@@ -1,0 +1,21 @@
+/**
+ * The homepage's words, in one place so they can change without touching
+ * components.
+ */
+
+/** Rotated through as the prompt box's placeholder; an empty send uses the one showing. */
+export const HOME_PROMPT_EXAMPLES: readonly string[] = [
+  'Fund early-career labs testing antivirals for long COVID',
+  'Find out why some people age more slowly',
+  'Cheap tests for microplastics in tap water',
+  'Better early detection for pancreatic cancer',
+];
+
+export const HOME_STEPS: readonly { readonly title: string; readonly text: string }[] = [
+  { title: 'Describe it', text: 'Say what you want answered. AI drafts the request.' },
+  { title: 'Scientists apply', text: 'Researchers send plans to answer it.' },
+  { title: 'Fund the best', text: 'You choose who gets the money.' },
+];
+
+/** Shown with a "wording pending review" mark until legal signs off on it. */
+export const HOME_TAX_LINE = 'Contributions can be tax-deductible.';
