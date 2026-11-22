@@ -18,6 +18,7 @@ import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { useRouter } from 'next/navigation';
 import { useCloseFundraise, useCompleteFundraise, useReopenFundraise } from '@/hooks/useFundraise';
 import { GrantModerationService } from '@/services/grant-moderation.service';
+import { PostService } from '@/services/post.service';
 import { handleDownload } from '@/utils/download';
 import { documentTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
 import { FundraiseModalConfig } from './WorkHeaderModals';
@@ -55,7 +56,7 @@ export function useWorkHeaderMenuItems({
   const [isClosingGrant, setIsClosingGrant] = useState(false);
   const [isInviteExpertsModalOpen, setIsInviteExpertsModalOpen] = useState(false);
 
-  const grant = work.note?.post?.grant;
+  const grant = work.grant;
   const canCloseGrant =
     isModerator &&
     work.contentType === 'funding_request' &&
@@ -81,13 +82,22 @@ export function useWorkHeaderMenuItems({
 
   const pdfFormat = work.formats?.find((format) => format.type === 'PDF');
 
-  const handleEdit = useCallback(() => {
-    if (selectedOrg && work.note) {
-      router.push(workspaceHref(documentTarget(work.note.id)));
+  const handleEdit = useCallback(async () => {
+    // A page rendered before sign-in has no note id: the API only sends it to
+    // editors, so ask again now that the request carries the user's session.
+    const noteId =
+      work.noteId ??
+      (selectedOrg
+        ? await PostService.get(String(work.id))
+            .then((post) => post.noteId)
+            .catch(() => null)
+        : null);
+    if (selectedOrg && noteId) {
+      router.push(workspaceHref(documentTarget(noteId)));
     } else {
       toast.error('Unable to edit');
     }
-  }, [work.note, selectedOrg, router]);
+  }, [work.id, work.noteId, selectedOrg, router]);
 
   const [{ isLoading: isClosingFundraise }, closeFundraise] = useCloseFundraise();
   const [{ isLoading: isCompletingFundraise }, completeFundraise] = useCompleteFundraise();

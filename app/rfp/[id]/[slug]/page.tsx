@@ -38,7 +38,7 @@ export default async function GrantSlugPage({ params }: Props) {
   return (
     <GrantContentSwitcher
       content={work.previewContent}
-      showProposalFilters={Boolean(work.note?.post?.grant?.description)}
+      showProposalFilters={Boolean(work.grant?.description)}
     />
   );
 }

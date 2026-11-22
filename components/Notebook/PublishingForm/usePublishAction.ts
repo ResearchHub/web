@@ -314,7 +314,7 @@ export function usePublishAction({
           ? 'ChangeLog'
           : (PUBLISH_LABEL[formData.articleType] ?? 'Post');
         const isNewGrant = formData.articleType === 'grant' && !formData.workId;
-        const isNewGrantPending = isNewGrant && response.note?.post?.grant?.status !== 'OPEN';
+        const isNewGrantPending = isNewGrant && response.grant?.status !== 'OPEN';
 
         if (isNewGrantPending) {
           toast.success(

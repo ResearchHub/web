@@ -74,7 +74,7 @@ function buildWorkStructuredData(work: Work, url: string, description: string) {
   const absoluteUrl = `${SITE_CONFIG.url}${url}`;
 
   if (work.contentType === 'funding_request') {
-    const grant = work.note?.post?.grant;
+    const grant = work.grant;
     if (grant) {
       return generateGrantStructuredData({
         title: work.title,
