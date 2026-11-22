@@ -205,9 +205,7 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
               ) : undefined
             }
           />
-          {!hideTitle && (
-            <span className="mt-1 block text-sm leading-tight line-clamp-2">{titleEl}</span>
-          )}
+          {!hideTitle && <span className="mt-1 text-sm leading-tight line-clamp-2">{titleEl}</span>}
           {!isRowLink && (
             <Tooltip content={new Date(entry.timestamp).toLocaleString()}>
               <span className="mt-1 block w-fit cursor-default text-xs text-gray-400">
