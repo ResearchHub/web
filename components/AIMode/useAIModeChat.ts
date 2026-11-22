@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { useAIMode } from './AIModeContext';
 import { untitledDraftTitle } from './copy';
 import { genericRfpGuide, type RfpGuide } from './rfpGuide';
+import { clearHandedOffPrompt, readHandedOffPrompt } from './promptHandoff';
 import { readHandedOffRfp, readHandedOffRfpGuide } from './rfpHandoff';
 import { rememberWorkspaceView } from './shell/workspaceView';
 import { useFundingIntent } from './start/useFundingIntent';
@@ -364,6 +365,56 @@ export function useAIModeChat(): AIModeChatState {
     },
     [setDraft, showAuthModal]
   );
+
+  // ---- a prompt handed over from the homepage ----
+  // It goes in the box at once, so the visitor sees their words, and goes
+  // out as the first message once the composer could send it: the same send
+  // as typing it here, which creates the note and its chat. A signed-out
+  // visitor is asked to log in first; the prompt waits in the tab until they
+  // are back signed in, and is sent then.
+  const handOffRef = useRef<'idle' | 'shown' | 'asked' | 'sent'>('idle');
+  // Only the RFP start screen it was handed to: the homepage asks for funding.
+  const onRfpStartScreen = target.kind === 'new' && intent === 'fund';
+  const { send: sessionSend, sendBlocked, composerBusy, draft: composerDraft } = session;
+  useEffect(() => {
+    if (!onRfpStartScreen || userLoading || handOffRef.current === 'sent') return;
+    const prompt = readHandedOffPrompt();
+    if (prompt == null) return;
+    if (handOffRef.current === 'idle') {
+      setDraft(prompt);
+      handOffRef.current = 'shown';
+      return;
+    }
+    // Edited (or cleared) before it went out: the box is theirs now, and
+    // what they send is up to them.
+    if (composerDraft.trim() !== prompt) {
+      handOffRef.current = 'sent';
+      clearHandedOffPrompt();
+      return;
+    }
+    if (signedOut) {
+      if (handOffRef.current !== 'asked') {
+        handOffRef.current = 'asked';
+        showAuthModal();
+      }
+      return;
+    }
+    if (selectedOrg == null || sendBlocked || composerBusy) return;
+    handOffRef.current = 'sent';
+    clearHandedOffPrompt();
+    void sessionSend(prompt);
+  }, [
+    onRfpStartScreen,
+    userLoading,
+    signedOut,
+    selectedOrg,
+    sendBlocked,
+    composerBusy,
+    composerDraft,
+    setDraft,
+    showAuthModal,
+    sessionSend,
+  ]);
 
   return {
     ...session,
