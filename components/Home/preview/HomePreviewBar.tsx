@@ -60,7 +60,7 @@ export function HomePreviewBar({
         <Choices
           label="Hero"
           keys={Object.keys(HOME_HEROES) as HomeHeroKey[]}
-          labelOf={(key) => HOME_HEROES[key]}
+          labelOf={(key) => HOME_HEROES[key].label}
           hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HERO_PARAM}=${key}`}
           current={hero}
         />

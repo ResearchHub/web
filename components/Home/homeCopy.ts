@@ -27,3 +27,6 @@ export const HOME_SCIENTIST_STEPS: readonly { readonly title: string; readonly t
   { title: 'Send a proposal', text: 'Your plan, budget and team.' },
   { title: 'Get funded', text: 'The funder picks the plan to back.' },
 ];
+
+/** The whole idea in one line, under the cleaner heroes' headlines. */
+export const HOME_PITCH = 'Describe a question to fund. Scientists send proposals to answer it.';

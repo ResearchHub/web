@@ -9,7 +9,7 @@ import { HomeWelcome } from './forYou/HomeWelcome';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeGreeting } from './HomeGreeting';
 import { HOME_COLUMNS } from './homeLayout';
-import { DEFAULT_HOME_HERO, isHomeHeroKey } from './hero/homeHeroes';
+import { DEFAULT_HOME_HERO, heroSitsInColumn, isHomeHeroKey } from './hero/homeHeroes';
 import { HomeHeroVariant } from './hero/HomeHeroVariant';
 import { OpenFundingGrid } from './OpenFundingGrid';
 import { useOpenFunding } from './useOpenFunding';
@@ -48,12 +48,14 @@ export function HomePage({
   const top: HomeTop = preview ? (preview.view() ?? 'visitor') : user ? 'greeting' : 'visitor';
   const firstName = preview ? preview.firstName : (user?.firstName ?? '');
   const signedIn = top !== 'visitor';
+  const visitorHero = hero ?? DEFAULT_HOME_HERO;
+  const heroInColumn = top === 'visitor' && heroSitsInColumn(visitorHero);
 
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
-      {top === 'visitor' ? (
+      {heroInColumn ? null : top === 'visitor' ? (
         <section className="-mt-6 pb-4 pt-8 tablet:!pb-6 tablet:!pt-12">
-          <HomeHeroVariant hero={hero ?? DEFAULT_HOME_HERO} openFunding={openFunding} />
+          <HomeHeroVariant hero={visitorHero} openFunding={openFunding} />
         </section>
       ) : top === 'greeting' ? (
         <section
@@ -76,9 +78,19 @@ export function HomePage({
         </section>
       )}
 
-      <section className={cn('pb-10', signedIn ? 'pt-8' : 'pt-10')}>
+      <section
+        className={cn(
+          'pb-10',
+          heroInColumn ? '-mt-6 pt-8 tablet:!pt-12' : signedIn ? 'pt-8' : 'pt-10'
+        )}
+      >
         <div className={cn('grid grid-cols-1 items-start gap-9', HOME_COLUMNS)}>
           <div className="min-w-0">
+            {heroInColumn && (
+              <div className="mb-10 tablet:!mb-12">
+                <HomeHeroVariant hero={visitorHero} openFunding={openFunding} />
+              </div>
+            )}
             <OpenFundingGrid openFunding={openFunding} />
           </div>
           <aside className="min-w-0 lg:!sticky lg:!top-5 lg:!max-h-[calc(100dvh-var(--top-bar-height)-40px)] lg:!overflow-y-auto">
@@ -88,10 +100,7 @@ export function HomePage({
       </section>
 
       {previewing && (
-        <HomePreviewBar
-          current={previewing}
-          hero={top === 'visitor' ? (hero ?? DEFAULT_HOME_HERO) : null}
-        />
+        <HomePreviewBar current={previewing} hero={top === 'visitor' ? visitorHero : null} />
       )}
     </PageLayout>
   );

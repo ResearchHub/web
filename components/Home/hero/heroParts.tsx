@@ -1,4 +1,5 @@
-import { FlaskConical, HandCoins, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowDown, FlaskConical, HandCoins, type LucideIcon } from 'lucide-react';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { cn } from '@/utils/styles';
 import { HOME_SCIENTIST_STEPS, HOME_STEPS } from '../homeCopy';
@@ -123,5 +124,21 @@ export function Faces({ faces }: { readonly faces: readonly Face[] }) {
       showLabel={false}
       disableTooltip
     />
+  );
+}
+
+/** The scientist's way in, as one quiet line: down to the open funding. */
+export function ScientistLink({ className }: { readonly className?: string }) {
+  return (
+    <p className={cn('text-[13.5px] text-gray-500', className)}>
+      Scientist?{' '}
+      <Link
+        href="#open"
+        className="inline-flex items-center gap-0.5 font-medium text-primary-600 hover:underline"
+      >
+        See open funding
+        <ArrowDown className="h-3.5 w-3.5" aria-hidden />
+      </Link>
+    </p>
   );
 }
