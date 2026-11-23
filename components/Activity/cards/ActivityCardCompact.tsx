@@ -39,6 +39,11 @@ interface ActivityCardCompactProps {
    * own links.
    */
   rowLink?: boolean;
+  /**
+   * One sentence beside the photo: the name, the action in gray, then what it
+   * is about in bold, with the time under it.
+   */
+  sentence?: boolean;
 }
 
 function isEntryAboutDocument(entry: FeedEntry, documentId: ID): boolean {
@@ -59,6 +64,7 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   entry,
   currentDocumentId,
   rowLink = false,
+  sentence = false,
 }) => {
   const { title, href } = getEntryMeta(entry);
 
@@ -97,7 +103,7 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
     <span className="text-gray-500">{title}</span>
   );
 
-  const trailing = (
+  const amounts = (
     <>
       {grantAmount && (
         <>
@@ -155,9 +161,53 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
           />
         </>
       )}
+    </>
+  );
+
+  const trailing = (
+    <>
+      {amounts}
       <ActivityActionIcon name={hasAmount ? null : actionIcon} />
     </>
   );
+
+  if (sentence) {
+    return (
+      <div className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0">
+        <div className="flex-shrink-0 pt-0.5">
+          <Avatar
+            src={message.actor.profileImage}
+            alt={message.actor.fullName || 'User'}
+            size={28}
+            authorId={message.actor.id}
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="line-clamp-3 text-sm leading-5">
+            <ActivityHeaderActionText
+              message={message}
+              trailing={amounts}
+              isAuthor={shouldShowAuthorBadge(entry, message.actor.id)}
+              quietVerb
+            />
+            <span className="text-gray-500">: </span>
+            {href ? (
+              <Link href={href} className="font-semibold text-gray-900 hover:underline">
+                {title}
+              </Link>
+            ) : (
+              <span className="font-semibold text-gray-900">{title}</span>
+            )}
+          </div>
+          <Tooltip content={new Date(entry.timestamp).toLocaleString()}>
+            <span className="mt-0.5 block w-fit cursor-default text-xs text-gray-400">
+              {formatTimeAgo(entry.timestamp)}
+            </span>
+          </Tooltip>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

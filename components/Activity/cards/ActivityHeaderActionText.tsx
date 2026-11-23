@@ -14,6 +14,8 @@ interface ActivityHeaderActionTextProps {
   message: ActivityHeaderMessage;
   authors?: AuthorProfile[];
   className?: string;
+  /** The verb in gray, so the names and what follows stand out. */
+  quietVerb?: boolean;
   /** Author on its own line; verb/target on the line below. */
   stacked?: boolean;
   /** Extra content (e.g. amount badges) rendered after the action text. */
@@ -75,6 +77,7 @@ export const ActivityHeaderActionText: FC<ActivityHeaderActionTextProps> = ({
   message,
   authors,
   className,
+  quietVerb = false,
   stacked = false,
   trailing,
   isAuthor = false,
@@ -87,14 +90,15 @@ export const ActivityHeaderActionText: FC<ActivityHeaderActionTextProps> = ({
     <AuthorName author={actor} showAuthorBadge={isAuthor} truncate={stacked} />
   );
 
+  const verbClass = quietVerb ? 'text-gray-500' : 'text-gray-900';
   const action = (
     <>
-      <span className="text-gray-900">{stacked ? verb : ` ${verb}`}</span>
+      <span className={verbClass}>{stacked ? verb : ` ${verb}`}</span>
       {target && (
         <>
           {' '}
           <AuthorName author={target.author} />
-          {target.suffix && <span className="text-gray-900">{target.suffix}</span>}
+          {target.suffix && <span className={verbClass}>{target.suffix}</span>}
         </>
       )}
       {trailing}

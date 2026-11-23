@@ -26,7 +26,12 @@ export function HomeActivityCard() {
 
   return (
     <SidebarCard
-      title="Recent activity"
+      title={
+        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-green-600" />
+          Activity
+        </span>
+      }
       className={cn(OPEN_RAIL, 'flex flex-col lg:!max-h-[calc(100vh-var(--top-bar-height)-40px)]')}
     >
       {entries.length === 0 ? (
@@ -34,9 +39,9 @@ export function HomeActivityCard() {
           {error ? 'Couldn’t load recent activity.' : 'Nothing yet.'}
         </p>
       ) : (
-        <div className="-mx-2 mt-2 flex flex-col lg:!min-h-0 lg:!flex-1 lg:!overflow-y-auto lg:!overscroll-contain">
+        <div className="mt-3 flex flex-col lg:!min-h-0 lg:!flex-1 lg:!overflow-y-auto lg:!overscroll-contain">
           {entries.map((entry) => (
-            <ActivityCardCompact key={entry.id} entry={entry} />
+            <ActivityCardCompact key={entry.id} entry={entry} sentence />
           ))}
         </div>
       )}

@@ -20,29 +20,18 @@ export function HomePage() {
   const signedIn = user != null;
 
   return (
-    <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false} className="-mb-6">
+    <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
       {signedIn ? (
         <section className="-mt-6 pb-1.5 pt-[22px]">
           <HomeGreeting firstName={user.firstName} />
         </section>
       ) : (
-        <section className="relative -mx-4 -mt-6 px-4 pb-[18px] pt-[22px] tablet:!-mx-8 tablet:!px-8 tablet:!pb-[26px] tablet:!pt-[34px]">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[300px] bg-[radial-gradient(55%_100%_at_50%_0%,theme(colors.primary.50)_0%,transparent_70%)]"
-          />
+        <section className="-mt-6 pb-[18px] pt-[22px] tablet:!pb-[26px] tablet:!pt-[34px]">
           <HomeHero />
         </section>
       )}
 
-      <section
-        className={cn(
-          '-mx-4 px-4 pb-14 tablet:!-mx-8 tablet:!px-8 tablet:!pb-16',
-          signedIn
-            ? 'pt-[18px]'
-            : 'pt-6 [border-image:linear-gradient(theme(colors.gray.100)_0_1px,theme(colors.gray.50)_1px)_fill_0//0_100vmax]'
-        )}
-      >
+      <section className={cn('pb-10', signedIn ? 'pt-[18px]' : 'pt-6')}>
         <div className="grid grid-cols-1 items-start gap-9 lg:!grid-cols-[minmax(0,1fr)_300px] wide:!grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0">
             <OpenFundingGrid />
