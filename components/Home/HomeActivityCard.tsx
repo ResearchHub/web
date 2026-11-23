@@ -1,7 +1,9 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
 import { ActivityCardCompact } from '@/components/Activity/cards/ActivityCardCompact';
+import { collapseRepeats } from '@/components/Activity/lib/collapseRepeats';
 import { Button, buttonVariants } from '@/components/ui/Button';
 import { SidebarCard, SidebarCardSkeleton } from '@/components/ui/SidebarCard';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
@@ -23,6 +25,7 @@ export function HomeActivityCard() {
   const { entries, isLoading, isLoadingMore, hasMore, loadMore, error } = useActivityFeed({
     pageSize: ACTIVITY_PAGE_SIZE,
   });
+  const rows = useMemo(() => collapseRepeats(entries), [entries]);
 
   if (isLoading && entries.length === 0) {
     return <SidebarCardSkeleton rows={6} className={UNBOXED} />;
@@ -39,8 +42,8 @@ export function HomeActivityCard() {
         </p>
       ) : (
         <div className="mt-3 flex flex-col">
-          {entries.map((entry) => (
-            <ActivityCardCompact key={entry.id} entry={entry} sentence />
+          {rows.map(({ entry, count }) => (
+            <ActivityCardCompact key={entry.id} entry={entry} sentence repeatCount={count} />
           ))}
         </div>
       )}

@@ -18,7 +18,7 @@ import { useRotatingExample } from './useRotatingExample';
 export function HomeHero() {
   const [value, setValue] = useState('');
   const { sending, submit } = useDraftItSubmit();
-  const { placeholder, example } = useRotatingExample(HOME_PROMPT_EXAMPLES, value !== '');
+  const { placeholder, example, stop } = useRotatingExample(HOME_PROMPT_EXAMPLES);
 
   const onSubmit = (event?: FormEvent) => {
     event?.preventDefault();
@@ -54,6 +54,7 @@ export function HomeHero() {
             rows={2}
             value={value}
             onChange={(event) => setValue(event.target.value)}
+            onFocus={stop}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
             autoComplete="off"

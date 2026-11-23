@@ -7,20 +7,20 @@ import { MENU_ROW } from '../components/HelpMenuItems';
 import { HelpSection, MenuSeparator, PhonePublishSection, SiteLinks } from './TopNavMenuParts';
 
 /**
- * The signed-out visitor's ☰ in the top bar: the sidebar's public places and
+ * The signed-out visitor's ☰ at the top bar's left: the sidebar's public places and
  * help. On a phone it also holds Publish and Log in, which the bar drops.
  */
 export function TopNavSiteMenu({ onLogIn }: { readonly onLogIn: () => void }) {
   return (
     <BaseMenu
-      align="end"
+      align="start"
       sideOffset={6}
       className="w-64 rounded-xl p-1.5 shadow-lg"
       trigger={
         <button
           type="button"
           aria-label="Menu"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 data-[state=open]:bg-gray-100"
+          className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 data-[state=open]:bg-gray-100"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>

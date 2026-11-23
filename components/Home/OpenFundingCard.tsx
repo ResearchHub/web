@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Award, Coins, FileUp } from 'lucide-react';
@@ -9,6 +11,10 @@ import { getGrantBadgeAmount } from '@/types/grant';
 import { formatDeadline } from '@/utils/date';
 import { buildWorkUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
+import { useRfpBackers } from './useRfpBackers';
+
+/** The cover's shape: wider than a share image, so the card stays short. */
+export const CARD_COVER = 'aspect-[2.8/1]';
 
 const usd = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`;
 
@@ -23,9 +29,9 @@ interface OpenFundingCardProps {
 }
 
 /**
- * One open RFP: its cover, funder, title, amount, whether it funds work or
- * is a prize pool, the faces of the first few who applied, and Contribute and
- * Apply. The title's link stretches over the whole card, so the card opens
+ * One open RFP: its cover, funder, title, who backed its pool and who
+ * applied, its amount, whether it funds work or is a prize pool, and
+ * Contribute and Apply. The title's link stretches over the whole card, so the card opens
  * the RFP's page while the two buttons stay buttons of their own.
  */
 export function OpenFundingCard({
@@ -42,10 +48,19 @@ export function OpenFundingCard({
   const deadline = grant.endDate ? formatDeadline(grant.endDate) : null;
   const prize = isAwardMechanism(grant.fundingMechanism);
   const applicants = grant.applicants ?? [];
+  const { ref, backers } = useRfpBackers(content.id, grant.fundingPool);
 
   return (
-    <article className="group/card relative flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary-500 has-[a:focus-visible]:ring-offset-2 motion-reduce:hover:translate-y-0">
-      <div className="relative aspect-[1.91/1] overflow-hidden border-b border-gray-100 bg-gradient-to-br from-primary-50 to-gray-50">
+    <article
+      ref={ref}
+      className="group/card relative flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary-500 has-[a:focus-visible]:ring-offset-2 motion-reduce:hover:translate-y-0"
+    >
+      <div
+        className={cn(
+          CARD_COVER,
+          'relative overflow-hidden border-b border-gray-100 bg-gradient-to-br from-primary-50 to-gray-50'
+        )}
+      >
         {content.previewImage && (
           <Image
             src={content.previewImage}
@@ -58,7 +73,7 @@ export function OpenFundingCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 px-3.5 pb-[13px] pt-3">
+      <div className="flex flex-1 flex-col gap-1 px-3.5 pb-3 pt-2.5">
         {(funder || deadline) && (
           <div className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-gray-500">
             {funder && <span className="truncate">{funder}</span>}
@@ -77,7 +92,31 @@ export function OpenFundingCard({
             {content.title}
           </Link>
         </h3>
-        <div className="mt-auto flex items-baseline gap-2 pt-0.5">
+
+        <div className="flex min-h-[22px] flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-gray-500">
+          {backers && backers.total > 0 && (
+            <People
+              faces={backers.top.map(({ fullName, profileImage }) => ({
+                src: profileImage,
+                alt: fullName,
+              }))}
+              label={`${backers.total} ${backers.total === 1 ? 'backer' : 'backers'}`}
+            />
+          )}
+          {applicants.length > 0 ? (
+            <People
+              faces={applicants.map(({ profile }) => ({
+                src: profile.profileImage || '',
+                alt: profile.fullName,
+              }))}
+              label={`${applicants.length} applied`}
+            />
+          ) : (
+            <span>No applicants yet</span>
+          )}
+        </div>
+
+        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-2 pt-1">
           <strong className="text-[19px] font-semibold tracking-tight text-gray-900">
             {usd(getGrantBadgeAmount(grant).usd)}
           </strong>
@@ -90,27 +129,6 @@ export function OpenFundingCard({
             {prize && <Award className="h-3 w-3" aria-hidden />}
             {prize ? 'Prize pool' : 'Funding'}
           </span>
-        </div>
-
-        <div className="flex min-h-[22px] items-center gap-2 text-[12.5px] text-gray-500">
-          {applicants.length === 0 ? (
-            <span className="min-w-0 truncate">No applicants yet</span>
-          ) : (
-            <span className="flex min-w-0 items-center gap-2">
-              <AvatarStack
-                items={applicants.slice(0, 3).map(({ profile }) => ({
-                  src: profile.profileImage || '',
-                  alt: profile.fullName,
-                }))}
-                size="xs"
-                maxItems={3}
-                spacing={-8}
-                showLabel={false}
-                disableTooltip
-              />
-              <span className="truncate">{applicants.length} applied</span>
-            </span>
-          )}
           {/* Above the stretched link, so a click on them is theirs. Contribute
               leads, as the pool card's Add to pool does on the RFP page. */}
           <span className="relative z-[1] ml-auto flex shrink-0 items-center gap-1.5">
@@ -139,5 +157,28 @@ export function OpenFundingCard({
         </div>
       </div>
     </article>
+  );
+}
+
+/** A few faces and what they did: the backers of the pool, or who applied. */
+function People({
+  faces,
+  label,
+}: {
+  readonly faces: readonly { src: string; alt: string }[];
+  readonly label: string;
+}) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <AvatarStack
+        items={faces.slice(0, 3).map((face) => ({ ...face }))}
+        size="xs"
+        maxItems={3}
+        spacing={-8}
+        showLabel={false}
+        disableTooltip
+      />
+      <span className="truncate">{label}</span>
+    </span>
   );
 }

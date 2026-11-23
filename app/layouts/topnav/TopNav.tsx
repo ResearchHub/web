@@ -17,10 +17,10 @@ import { TopNavSiteMenu } from './TopNavSiteMenu';
 
 /**
  * The top bar of a page without the left sidebar, holding what the sidebar
- * did: the logo with the search field beside it on the left; on the right
- * Drafts (signed in only), Publish, and a menu with the rest — the avatar's for
- * a signed-in user, a ☰ for a visitor. On a phone search is an icon and
- * Publish moves into that menu.
+ * did. On the left a visitor's ☰ menu, the logo and the search field; on the
+ * right Drafts (signed in only), Publish, then Log in and Sign up, or the
+ * avatar's menu, which holds what the ☰ does. On a phone search is an icon
+ * and Publish moves into the menu.
  */
 export function TopNav() {
   const { user, isLoading } = useUser();
@@ -44,6 +44,7 @@ export function TopNav() {
     <>
       <div className="border-b border-gray-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-[var(--top-bar-height)] max-w-[1320px] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
+          {!isLoading && !user && <TopNavSiteMenu onLogIn={logIn} />}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
             <span className="tablet:!hidden">
               <Icon name="flaskFrame" size={30} color="#3971ff" />
@@ -76,7 +77,6 @@ export function TopNav() {
             <TopNavAccountMenu user={user} />
           ) : (
             <>
-              <TopNavSiteMenu onLogIn={logIn} />
               <Button
                 variant="ghost"
                 size="md"

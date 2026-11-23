@@ -14,7 +14,7 @@ import { useRotatingExample } from './useRotatingExample';
 export function HomeGreeting({ firstName }: { readonly firstName: string }) {
   const [value, setValue] = useState('');
   const { sending, submit } = useDraftItSubmit();
-  const { placeholder, example } = useRotatingExample(HOME_PROMPT_EXAMPLES, value !== '');
+  const { placeholder, example, stop } = useRotatingExample(HOME_PROMPT_EXAMPLES);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -41,6 +41,7 @@ export function HomeGreeting({ firstName }: { readonly firstName: string }) {
           id="home-prompt"
           value={value}
           onChange={(event) => setValue(event.target.value)}
+          onFocus={stop}
           placeholder={placeholder}
           autoComplete="off"
           className="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-[15.5px] text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0"

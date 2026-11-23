@@ -14,7 +14,8 @@ import { OpenFundingGrid } from './OpenFundingGrid';
  * columns from 1024px up. A visitor gets the question and a prompt on the
  * left and how it works on the right; a signed-in user gets one line with the
  * prompt on the left. Then the open funding opportunities, with recent
- * activity beside them (under them on smaller screens).
+ * activity beside them, held in view as the cards scroll (under them on
+ * smaller screens).
  */
 export function HomePage() {
   const { user } = useUser();
@@ -38,7 +39,7 @@ export function HomePage() {
           <div className="min-w-0">
             <OpenFundingGrid />
           </div>
-          <aside className="min-w-0">
+          <aside className="min-w-0 lg:!sticky lg:!top-5 lg:!max-h-[calc(100dvh-var(--top-bar-height)-40px)] lg:!overflow-y-auto">
             <HomeActivityCard />
           </aside>
         </div>

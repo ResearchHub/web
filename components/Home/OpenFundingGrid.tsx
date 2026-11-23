@@ -12,7 +12,7 @@ import { buildWorkUrl } from '@/utils/url';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import { cn } from '@/utils/styles';
-import { OpenFundingCard } from './OpenFundingCard';
+import { CARD_COVER, OpenFundingCard } from './OpenFundingCard';
 import { useOpenFunding } from './useOpenFunding';
 
 type SortKey = 'newest' | 'funding' | 'fewest';
@@ -136,7 +136,6 @@ export function OpenFundingGrid() {
           aria-label="Sort opportunities"
           className="flex items-center gap-0.5 text-[13px] text-gray-400"
         >
-          <span className="mr-1.5">Sort</span>
           {SORTS.map(({ key, label }) => (
             <button
               key={key}
@@ -158,7 +157,7 @@ export function OpenFundingGrid() {
         <div className={GRID} aria-busy>
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="overflow-hidden rounded-[14px] border border-gray-200 bg-white">
-              <div className="aspect-[1.91/1] animate-pulse bg-gray-100" />
+              <div className={cn(CARD_COVER, 'animate-pulse bg-gray-100')} />
               <div className="space-y-2.5 p-4">
                 <div className="h-3 w-1/3 animate-pulse rounded bg-gray-100" />
                 <div className="h-4 w-4/5 animate-pulse rounded bg-gray-100" />
