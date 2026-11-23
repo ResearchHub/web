@@ -20,7 +20,7 @@ export function HomePage() {
   const signedIn = user != null;
 
   return (
-    <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false} className="-mb-4">
+    <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false} className="-mb-6">
       {signedIn ? (
         <section className="-mt-6 pb-1.5 pt-[22px]">
           <HomeGreeting firstName={user.firstName} />
@@ -40,7 +40,7 @@ export function HomePage() {
           '-mx-4 px-4 pb-14 tablet:!-mx-8 tablet:!px-8 tablet:!pb-16',
           signedIn
             ? 'pt-[18px]'
-            : 'border-t border-gray-100 bg-gradient-to-b from-gray-50 to-white to-[260px] pt-6'
+            : 'pt-6 [border-image:linear-gradient(theme(colors.gray.100)_0_1px,theme(colors.gray.50)_1px)_fill_0//0_100vmax]'
         )}
       >
         <div className="grid grid-cols-1 items-start gap-9 lg:!grid-cols-[minmax(0,1fr)_300px] wide:!grid-cols-[minmax(0,1fr)_320px]">
