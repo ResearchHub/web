@@ -100,8 +100,13 @@ export class ActivityService {
     return this.fetchActivity(`${this.BASE_PATH}/${endpoint}/?${queryParams.toString()}`);
   }
 
-  static getUserActivity(userId: number, params?: GetActorActivityParams): Promise<ActivityResult> {
-    return this.fetchActorActivity('user_activity', { user_id: userId.toString() }, params);
+  static getUserActivity(
+    // If `userId` is not provided, the API will return the signed-in user's activity.
+    userId?: number,
+    params?: GetActorActivityParams
+  ): Promise<ActivityResult> {
+    const actor: Record<string, string> = userId ? { user_id: userId.toString() } : {};
+    return this.fetchActorActivity('user_activity', actor, params);
   }
 
   /** `authorId` is an author profile id, not a user id. */

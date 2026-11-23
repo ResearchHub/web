@@ -19,7 +19,7 @@ export class FunderService {
    * Fetch activity on public documents involving a user.
    */
   static async getActivity(
-    userId: number,
+    userId?: number,
     options?: GetActorActivityParams
   ): Promise<ActivityResult> {
     return ActivityService.getUserActivity(userId, options);
