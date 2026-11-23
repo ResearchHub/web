@@ -1,11 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
-import { RfpPoolContributePanel } from '@/components/Funding/RfpPoolContributePanel';
-import { applyToRfp } from '@/components/Funding/lib/applyToRfp';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { buttonVariants } from '@/components/ui/Button';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
@@ -38,6 +37,13 @@ function sortEntries(entries: readonly FeedEntry[], key: SortKey): readonly Feed
   return entries;
 }
 
+// Contribute's panel (Stripe and all) and Apply's hand-off load on the first
+// click, not with the page: the grid shows every open RFP.
+const RfpPoolContributePanel = dynamic(
+  () => import('@/components/Funding/RfpPoolContributePanel').then((m) => m.RfpPoolContributePanel),
+  { ssr: false }
+);
+
 const GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
 
 const funderOf = (entry: FeedEntry) => {
@@ -46,9 +52,10 @@ const funderOf = (entry: FeedEntry) => {
 };
 
 /** Apply, as the RFP page's: a new proposal in the workspace with this RFP picked. */
-function applyFromCard(entry: FeedEntry, navigate: (href: string) => void) {
+async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
+  const { applyToRfp } = await import('@/components/Funding/lib/applyToRfp');
   applyToRfp({
     rfp: {
       id: String(grant.id),
@@ -179,7 +186,7 @@ export function OpenFundingGrid() {
                   ? () => openContribute(entry)
                   : undefined
               }
-              onApply={() => applyFromCard(entry, (href) => router.push(href))}
+              onApply={() => void applyFromCard(entry, (href) => router.push(href))}
             />
           ))}
         </div>
