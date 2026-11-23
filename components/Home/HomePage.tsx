@@ -25,16 +25,18 @@ export function HomePage() {
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
       {signedIn ? (
-        <section className={cn('-mt-6 grid grid-cols-1 gap-9 pb-1.5 pt-[22px]', HOME_COLUMNS)}>
+        <section
+          className={cn('-mt-6 grid grid-cols-1 gap-9 pb-1.5 pt-8 tablet:!pt-10', HOME_COLUMNS)}
+        >
           <HomeGreeting firstName={user.firstName} />
         </section>
       ) : (
-        <section className="-mt-6 pb-4 pt-[22px] tablet:!pb-6 tablet:!pt-[30px]">
+        <section className="-mt-6 pb-4 pt-8 tablet:!pb-6 tablet:!pt-12">
           <HomeHero />
         </section>
       )}
 
-      <section className={cn('pb-10', signedIn ? 'pt-[18px]' : 'pt-6')}>
+      <section className={cn('pb-10', signedIn ? 'pt-8' : 'pt-10')}>
         <div className={cn('grid grid-cols-1 items-start gap-9', HOME_COLUMNS)}>
           <div className="min-w-0">
             <OpenFundingGrid />

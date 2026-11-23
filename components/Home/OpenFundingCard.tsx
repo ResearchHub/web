@@ -2,8 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Award, Coins, FileUp } from 'lucide-react';
-import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
+import { Coins, FileUp } from 'lucide-react';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
@@ -29,9 +28,8 @@ interface OpenFundingCardProps {
 }
 
 /**
- * One open RFP: its cover, funder, title, who backed its pool and who
- * applied, its amount, whether it funds work or is a prize pool, and
- * Contribute and Apply. The title's link stretches over the whole card, so the card opens
+ * One open RFP: its cover, funder, title, who applied (or, until someone
+ * has, who backed its pool), its amount, and Contribute and Apply. The title's link stretches over the whole card, so the card opens
  * the RFP's page while the two buttons stay buttons of their own.
  */
 export function OpenFundingCard({
@@ -46,9 +44,12 @@ export function OpenFundingCard({
   const funder = grant.organization || content.organization;
   // Most open RFPs have no deadline; only one that does says so.
   const deadline = grant.endDate ? formatDeadline(grant.endDate) : null;
-  const prize = isAwardMechanism(grant.fundingMechanism);
   const applicants = grant.applicants ?? [];
-  const { ref, backers } = useRfpBackers(content.id, grant.fundingPool);
+  const { ref, backers, loading } = useRfpBackers(
+    content.id,
+    grant.fundingPool,
+    applicants.length === 0
+  );
 
   return (
     <article
@@ -94,15 +95,6 @@ export function OpenFundingCard({
         </h3>
 
         <div className="flex min-h-[22px] flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-gray-500">
-          {backers && backers.total > 0 && (
-            <People
-              faces={backers.top.map(({ fullName, profileImage }) => ({
-                src: profileImage,
-                alt: fullName,
-              }))}
-              label={`${backers.total} ${backers.total === 1 ? 'backer' : 'backers'}`}
-            />
-          )}
           {applicants.length > 0 ? (
             <People
               faces={applicants.map(({ profile }) => ({
@@ -111,8 +103,16 @@ export function OpenFundingCard({
               }))}
               label={`${applicants.length} applied`}
             />
+          ) : backers && backers.total > 0 ? (
+            <People
+              faces={backers.top.map(({ fullName, profileImage }) => ({
+                src: profileImage,
+                alt: fullName,
+              }))}
+              label={`${backers.total} ${backers.total === 1 ? 'backer' : 'backers'}`}
+            />
           ) : (
-            <span>No applicants yet</span>
+            !loading && <span>No applicants yet</span>
           )}
         </div>
 
@@ -120,15 +120,6 @@ export function OpenFundingCard({
           <strong className="text-[19px] font-semibold tracking-tight text-gray-900">
             {usd(getGrantBadgeAmount(grant).usd)}
           </strong>
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 rounded-md px-[7px] py-px text-[11.5px] font-semibold',
-              prize ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-500'
-            )}
-          >
-            {prize && <Award className="h-3 w-3" aria-hidden />}
-            {prize ? 'Prize pool' : 'Funding'}
-          </span>
           {/* Above the stretched link, so a click on them is theirs. Contribute
               leads, as the pool card's Add to pool does on the RFP page. */}
           <span className="relative z-[1] ml-auto flex shrink-0 items-center gap-1.5">
