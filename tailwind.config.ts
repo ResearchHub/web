@@ -117,6 +117,8 @@ export default {
         'pulse-dot': 'pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         radiate: 'radiate-circle 2.5s cubic-bezier(0, 0, 0.2, 1) infinite',
         fadeIn: 'fadeIn 0.3s ease-out',
+        // Held hidden through an `animation-delay`, for items that arrive one after another.
+        'rise-in': 'fadeIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both',
         'logo-marquee': 'logo-marquee 32s linear infinite',
         'feed-scroll': 'feed-scroll 26s linear infinite',
         // Single sweep. `both` keeps the streak parked off-screen during the
