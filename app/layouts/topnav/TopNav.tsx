@@ -42,8 +42,8 @@ export function TopNav() {
 
   return (
     <>
-      <div className="border-b border-gray-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[var(--top-bar-height)] max-w-[1320px] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
+      <div className="bg-white/95 backdrop-blur">
+        <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
           {!isLoading && !user && <TopNavSiteMenu onLogIn={logIn} />}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
             <span className="tablet:!hidden">
