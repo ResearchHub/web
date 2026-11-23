@@ -46,6 +46,8 @@ export const formatCurrency = ({
       }
       return `$${rounded}K`;
     }
+    // Whole dollars would round a sub-dollar amount to a misleading $0.
+    if (usdAmount > 0 && usdAmount < 1) return `$${usdAmount.toFixed(2)}`;
     return `$${Math.round(usdAmount).toLocaleString()}`;
   }
 

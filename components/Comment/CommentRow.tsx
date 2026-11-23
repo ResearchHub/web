@@ -234,11 +234,12 @@ export const CommentRow: FC<CommentRowProps> = ({
             createdDate={comment.createdDate}
             updatedDate={comment.updatedDate}
             className="text-[15px] leading-[22px] text-gray-900"
+            showLinkPreviews={false}
           />
         </div>
 
         {!hideActions && (
-          <div className="mt-1">
+          <div className="-ml-1.5 mt-4">
             <FeedItemActions
               metrics={{ votes: comment.score, comments: comment.childrenCount }}
               userVote={comment.userVote}
