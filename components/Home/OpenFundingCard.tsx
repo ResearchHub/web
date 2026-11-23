@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Award, Plus } from 'lucide-react';
+import { Award, Coins, FileUp } from 'lucide-react';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { AvatarStack } from '@/components/ui/AvatarStack';
+import { Button } from '@/components/ui/Button';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { getGrantBadgeAmount } from '@/types/grant';
 import { formatDeadline } from '@/utils/date';
@@ -15,14 +16,24 @@ interface OpenFundingCardProps {
   readonly entry: FeedEntry;
   /** Loads its cover straight away: the first cards on the page. */
   readonly priority?: boolean;
+  /** Opens the pool's Add to pool panel; absent when the RFP's pool is not open. */
+  readonly onContribute?: () => void;
+  /** Starts a proposal for this RFP in the workspace. */
+  readonly onApply: () => void;
 }
 
 /**
  * One open RFP: its cover, funder, title, amount, whether it funds work or
- * is a prize pool, and the faces of the first few who applied. The whole
- * card links to the RFP's page.
+ * is a prize pool, the faces of the first few who applied, and Contribute and
+ * Apply. The title's link stretches over the whole card, so the card opens
+ * the RFP's page while the two buttons stay buttons of their own.
  */
-export function OpenFundingCard({ entry, priority = false }: OpenFundingCardProps) {
+export function OpenFundingCard({
+  entry,
+  priority = false,
+  onContribute,
+  onApply,
+}: OpenFundingCardProps) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
   const href = buildWorkUrl({ id: content.id, slug: content.slug, contentType: 'funding_request' });
@@ -33,10 +44,7 @@ export function OpenFundingCard({ entry, priority = false }: OpenFundingCardProp
   const applicants = grant.applicants ?? [];
 
   return (
-    <Link
-      href={href}
-      className="group/card flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 motion-reduce:hover:translate-y-0"
-    >
+    <article className="group/card relative flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary-500 has-[a:focus-visible]:ring-offset-2 motion-reduce:hover:translate-y-0">
       <div className="relative aspect-[1.91/1] overflow-hidden border-b border-gray-100 bg-gradient-to-br from-primary-50 to-gray-50">
         {content.previewImage && (
           <Image
@@ -61,7 +69,13 @@ export function OpenFundingCard({ entry, priority = false }: OpenFundingCardProp
           </div>
         )}
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-[1.32] tracking-tight text-gray-900">
-          {content.title}
+          {/* Stretched over the card: the whole card opens the RFP. */}
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 after:content-['']"
+          >
+            {content.title}
+          </Link>
         </h3>
         <div className="mt-auto flex items-baseline gap-2 pt-0.5">
           <strong className="text-[19px] font-semibold tracking-tight text-gray-900">
@@ -80,14 +94,9 @@ export function OpenFundingCard({ entry, priority = false }: OpenFundingCardProp
 
         <div className="flex min-h-[22px] items-center gap-2 text-[12.5px] text-gray-500">
           {applicants.length === 0 ? (
-            <span className="inline-flex items-center gap-2 whitespace-nowrap font-medium text-primary-700">
-              <span className="grid h-[22px] w-[22px] place-items-center rounded-full border-[1.5px] border-dashed border-primary-300 text-primary-600">
-                <Plus className="h-3 w-3" aria-hidden />
-              </span>
-              Be the first to apply
-            </span>
+            <span className="min-w-0 truncate">No applicants yet</span>
           ) : (
-            <>
+            <span className="flex min-w-0 items-center gap-2">
               <AvatarStack
                 items={applicants.slice(0, 3).map(({ profile }) => ({
                   src: profile.profileImage || '',
@@ -99,14 +108,36 @@ export function OpenFundingCard({ entry, priority = false }: OpenFundingCardProp
                 showLabel={false}
                 disableTooltip
               />
-              <span>{applicants.length} applied</span>
-            </>
+              <span className="truncate">{applicants.length} applied</span>
+            </span>
           )}
-          <span className="ml-auto inline-flex items-center gap-1 font-semibold text-primary-600 opacity-100 transition-[opacity,transform] duration-200 tablet:!-translate-x-1 tablet:!opacity-0 tablet:group-hover/card:!translate-x-0 tablet:group-hover/card:!opacity-100 tablet:group-focus-visible/card:!translate-x-0 tablet:group-focus-visible/card:!opacity-100">
-            <ArrowRight className="h-4 w-4" aria-hidden />
+          {/* Above the stretched link, so a click on them is theirs. Contribute
+              leads, as the pool card's Add to pool does on the RFP page. */}
+          <span className="relative z-[1] ml-auto flex shrink-0 items-center gap-1.5">
+            {onContribute && (
+              <Button
+                size="sm"
+                onClick={onContribute}
+                aria-label={`Contribute to ${content.title}`}
+                className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+              >
+                <Coins className="h-3.5 w-3.5" aria-hidden />
+                Contribute
+              </Button>
+            )}
+            <Button
+              variant="outlined"
+              size="sm"
+              onClick={onApply}
+              aria-label={`Apply to ${content.title}`}
+              className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+            >
+              <FileUp className="h-3.5 w-3.5" aria-hidden />
+              Apply
+            </Button>
           </span>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

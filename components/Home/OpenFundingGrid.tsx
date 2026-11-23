@@ -2,10 +2,16 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
+import { RfpPoolContributePanel } from '@/components/Funding/RfpPoolContributePanel';
+import { applyToRfp } from '@/components/Funding/lib/applyToRfp';
+import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { buttonVariants } from '@/components/ui/Button';
+import AnalyticsService, { LogEvent } from '@/services/analytics.service';
+import { buildWorkUrl } from '@/utils/url';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
-import { getGrantBadgeAmount } from '@/types/grant';
+import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import { cn } from '@/utils/styles';
 import { OpenFundingCard } from './OpenFundingCard';
 import { useOpenFunding } from './useOpenFunding';
@@ -34,11 +40,73 @@ function sortEntries(entries: readonly FeedEntry[], key: SortKey): readonly Feed
 
 const GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
 
+const funderOf = (entry: FeedEntry) => {
+  const content = entry.content as FeedGrantContent;
+  return content.grant.organization || content.organization || '';
+};
+
+/** Apply, as the RFP page's: a new proposal in the workspace with this RFP picked. */
+function applyFromCard(entry: FeedEntry, navigate: (href: string) => void) {
+  const content = entry.content as FeedGrantContent;
+  const { grant } = content;
+  applyToRfp({
+    rfp: {
+      id: String(grant.id),
+      shortTitle: grant.shortTitle || content.title,
+      imageUrl: content.previewImage ?? '',
+      fundingAmount: grant.amount.usd ?? 0,
+      organization: funderOf(entry),
+      // The feed does not say whether proposals are private; the workspace
+      // asks the server when it needs to know.
+      fundingMechanism: grant.fundingMechanism ?? 'FUNDING',
+      pageHref: buildWorkUrl({
+        id: content.id,
+        slug: content.slug,
+        contentType: 'funding_request',
+      }),
+    },
+    page: 'home',
+    open: true,
+    navigate,
+  });
+}
+
 /** The open funding opportunities, as a grid of cards with a quiet sort above it. */
 export function OpenFundingGrid() {
   const { entries, isLoading, hasMore } = useOpenFunding();
   const [sort, setSort] = useState<SortKey>('newest');
-  const shown = useMemo(() => sortEntries(entries, sort), [entries, sort]);
+  // Pools a contribution here just changed, by grant: the cards show the new
+  // total at once, as the RFP page's pool card does, with no new request.
+  const [updatedPools, setUpdatedPools] = useState<Record<number, FundingPool>>({});
+  const withPools = useMemo(
+    () =>
+      entries.map((entry) => {
+        const content = entry.content as FeedGrantContent;
+        const pool = updatedPools[content.grant.id];
+        return pool
+          ? { ...entry, content: { ...content, grant: { ...content.grant, fundingPool: pool } } }
+          : entry;
+      }),
+    [entries, updatedPools]
+  );
+  const shown = useMemo(() => sortEntries(withPools, sort), [withPools, sort]);
+  const router = useRouter();
+  // The card whose pool the Contribute panel is adding to. Kept after the
+  // panel closes, so it can animate out with its content.
+  const [contributeTo, setContributeTo] = useState<FeedEntry | null>(null);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const contributing = contributeTo ? (contributeTo.content as FeedGrantContent) : null;
+  const contributingFunder = contributeTo ? funderOf(contributeTo) : '';
+
+  const openContribute = (entry: FeedEntry) => {
+    AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, {
+      page: 'home',
+      grant_id: String(grantOf(entry).id),
+      open: true,
+    });
+    setContributeTo(entry);
+    setIsPanelOpen(true);
+  };
 
   const summary = isLoading
     ? 'Give to one, or apply if you’re a scientist.'
@@ -102,7 +170,17 @@ export function OpenFundingGrid() {
       ) : (
         <div className={GRID}>
           {shown.map((entry, index) => (
-            <OpenFundingCard key={entry.id} entry={entry} priority={index < 3} />
+            <OpenFundingCard
+              key={entry.id}
+              entry={entry}
+              priority={index < 3}
+              onContribute={
+                grantOf(entry).fundingPool?.status === 'OPEN'
+                  ? () => openContribute(entry)
+                  : undefined
+              }
+              onApply={() => applyFromCard(entry, (href) => router.push(href))}
+            />
           ))}
         </div>
       )}
@@ -117,6 +195,21 @@ export function OpenFundingGrid() {
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
+      )}
+
+      {contributing?.grant.fundingPool && (
+        <RfpPoolContributePanel
+          isOpen={isPanelOpen}
+          onClose={() => setIsPanelOpen(false)}
+          fundingPool={contributing.grant.fundingPool}
+          title={contributing.title}
+          imageUrl={contributing.previewImage}
+          organization={contributingFunder || undefined}
+          isPrize={isAwardMechanism(contributing.grant.fundingMechanism)}
+          onContributeSuccess={(pool) => {
+            if (pool) setUpdatedPools((pools) => ({ ...pools, [contributing.grant.id]: pool }));
+          }}
+        />
       )}
     </section>
   );
