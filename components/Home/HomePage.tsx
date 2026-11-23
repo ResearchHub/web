@@ -36,7 +36,7 @@ export function HomePage() {
           <div className="min-w-0">
             <OpenFundingGrid />
           </div>
-          <aside className="min-w-0 lg:!sticky lg:!top-4">
+          <aside className="min-w-0">
             <HomeActivityCard />
           </aside>
         </div>

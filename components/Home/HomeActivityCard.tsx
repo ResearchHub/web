@@ -10,14 +10,18 @@ import { cn } from '@/utils/styles';
 /** No box and no rule: the list sits straight on the page. */
 const UNBOXED = 'rounded-none border-0 bg-transparent px-0 pt-0.5 shadow-none';
 
+/** About as tall as the open funding cards beside it. */
+const ACTIVITY_PAGE_SIZE = 30;
+
 /**
- * Recent activity across ResearchHub, as the RFP page's card: 20 rows, each
- * with what it is about, then Load more for the next 20, and once there are
- * no more, a link to the Activity page. Beside the cards it scrolls inside
- * itself, so the page does not grow with it.
+ * Recent activity across ResearchHub, one sentence a row: 30 rows, then Load
+ * more for the next 30, and once there are no more, a link to the Activity
+ * page. It runs down the page beside the cards.
  */
 export function HomeActivityCard() {
-  const { entries, isLoading, isLoadingMore, hasMore, loadMore, error } = useActivityFeed();
+  const { entries, isLoading, isLoadingMore, hasMore, loadMore, error } = useActivityFeed({
+    pageSize: ACTIVITY_PAGE_SIZE,
+  });
 
   if (isLoading && entries.length === 0) {
     return <SidebarCardSkeleton rows={6} className={UNBOXED} />;
@@ -30,14 +34,14 @@ export function HomeActivityCard() {
           Activity
         </span>
       }
-      className={cn(UNBOXED, 'flex flex-col lg:!max-h-[calc(100vh-var(--top-bar-height)-40px)]')}
+      className={cn(UNBOXED, 'flex flex-col')}
     >
       {entries.length === 0 ? (
         <p className="py-3 text-sm text-gray-500">
           {error ? 'Couldn’t load recent activity.' : 'Nothing yet.'}
         </p>
       ) : (
-        <div className="mt-3 flex flex-col lg:!min-h-0 lg:!flex-1 lg:!overflow-y-auto lg:!overscroll-contain">
+        <div className="mt-3 flex flex-col">
           {entries.map((entry) => (
             <ActivityCardCompact key={entry.id} entry={entry} sentence />
           ))}

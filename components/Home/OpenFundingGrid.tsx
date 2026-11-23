@@ -10,9 +10,6 @@ import { cn } from '@/utils/styles';
 import { OpenFundingCard } from './OpenFundingCard';
 import { useOpenFunding } from './useOpenFunding';
 
-/** The rest are on the Fund page. */
-const CARDS_SHOWN = 8;
-
 type SortKey = 'newest' | 'funding' | 'fewest';
 
 const SORTS: readonly { readonly key: SortKey; readonly label: string }[] = [
@@ -41,8 +38,7 @@ const GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
 export function OpenFundingGrid() {
   const { entries, isLoading, hasMore } = useOpenFunding();
   const [sort, setSort] = useState<SortKey>('newest');
-  const shown = useMemo(() => sortEntries(entries, sort).slice(0, CARDS_SHOWN), [entries, sort]);
-  const hasMoreThanShown = hasMore || entries.length > CARDS_SHOWN;
+  const shown = useMemo(() => sortEntries(entries, sort), [entries, sort]);
 
   const summary = isLoading
     ? 'Give to one, or apply if you’re a scientist.'
@@ -111,14 +107,13 @@ export function OpenFundingGrid() {
         </div>
       )}
 
-      {hasMoreThanShown && !isLoading && (
+      {hasMore && !isLoading && (
         <div className="mt-[18px] flex justify-center">
           <Link
             href="/fund"
             className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
           >
-            {/* Past one page the total is not known here. */}
-            {hasMore ? 'Show all' : `Show all ${entries.length}`}
+            See all on Fund
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>

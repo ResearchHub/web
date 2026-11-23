@@ -17,6 +17,8 @@ interface UseActivityFeedOptions {
   grantId?: number | string;
   disableCache?: boolean;
   enabled?: boolean;
+  /** Site-wide feed only; the service's default otherwise. */
+  pageSize?: number;
 }
 
 export function useActivityFeed({
@@ -27,6 +29,7 @@ export function useActivityFeed({
   grantId,
   disableCache = false,
   enabled = true,
+  pageSize,
 }: UseActivityFeedOptions = {}) {
   const restorationTab = useMemo(() => {
     const parts = ['activity'];
@@ -67,8 +70,8 @@ export function useActivityFeed({
             scope,
             disableCache,
           })
-        : ActivityService.getActivity({ page: pageNumber, scope, grantId, disableCache }),
-    [authorId, contentType, commentTypes, scope, grantId, disableCache]
+        : ActivityService.getActivity({ page: pageNumber, pageSize, scope, grantId, disableCache }),
+    [authorId, contentType, commentTypes, scope, grantId, disableCache, pageSize]
   );
 
   const fetchInitial = useCallback(async () => {

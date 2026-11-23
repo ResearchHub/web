@@ -29,7 +29,7 @@ export interface OpenFunding {
   /** Open RFPs, newest first. */
   readonly entries: readonly FeedEntry[];
   readonly isLoading: boolean;
-  /** The page held more than it showed: /fund has the rest. */
+  /** The feed goes on past this page (mostly closed RFPs): /fund has them. */
   readonly hasMore: boolean;
 }
 
