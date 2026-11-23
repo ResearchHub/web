@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import {
@@ -11,6 +11,8 @@ import { useFundingDrafting } from '@/components/Funding/useFundingDrafting';
 
 interface PublishMenuProps {
   forceMinimize?: boolean;
+  /** `topBar`: a compact outlined button for a top bar with no left sidebar. */
+  variant?: 'sidebar' | 'topBar';
   /** Runs once an item is picked, for a host that should then get out of the way. */
   onItemSelected?: () => void;
 }
@@ -23,15 +25,32 @@ interface PublishMenuProps {
  */
 export const PublishMenu: React.FC<PublishMenuProps> = ({
   forceMinimize = false,
+  variant = 'sidebar',
   onItemSelected,
 }) => {
-  const { executeAuthenticatedAction } = useAuthenticatedAction();
-  const { startNew } = useFundingDrafting();
+  const menuContent = <PublishMenuItems onItemSelected={onItemSelected} />;
 
-  const handleMenuItemClick = (item: FundingDraftOption) => {
-    executeAuthenticatedAction(() => startNew(item.intent));
-    onItemSelected?.();
-  };
+  if (variant === 'topBar') {
+    return (
+      <BaseMenu
+        trigger={
+          <button
+            type="button"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 data-[state=open]:bg-gray-50"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Publish
+            <ChevronDown className="h-3.5 w-3.5 text-gray-500" aria-hidden="true" />
+          </button>
+        }
+        align="end"
+        sideOffset={6}
+        className="w-[320px] p-1 rounded-xl"
+      >
+        {menuContent}
+      </BaseMenu>
+    );
+  }
 
   // Regular trigger for standard mode
   const standardTrigger = (
@@ -51,8 +70,6 @@ export const PublishMenu: React.FC<PublishMenuProps> = ({
       <Plus className="h-[22px] w-[22px] stroke-[1.5]" />
     </button>
   );
-
-  const menuContent = <FundingDraftMenuItems onSelect={handleMenuItemClick} />;
 
   return (
     <div className={`relative ${forceMinimize ? 'flex justify-center' : ''}`}>
@@ -78,3 +95,19 @@ export const PublishMenu: React.FC<PublishMenuProps> = ({
     </div>
   );
 };
+
+/**
+ * What Publish offers, as items of any `BaseMenu`: on a phone the top bar has
+ * no room for the button, so its menus list these instead.
+ */
+export function PublishMenuItems({ onItemSelected }: { readonly onItemSelected?: () => void }) {
+  const { executeAuthenticatedAction } = useAuthenticatedAction();
+  const { startNew } = useFundingDrafting();
+
+  const handleMenuItemClick = (item: FundingDraftOption) => {
+    executeAuthenticatedAction(() => startNew(item.intent));
+    onItemSelected?.();
+  };
+
+  return <FundingDraftMenuItems onSelect={handleMenuItemClick} />;
+}

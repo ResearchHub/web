@@ -1,0 +1,107 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Search } from 'lucide-react';
+import { SearchModal } from '@/components/Search/SearchModal';
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/icons';
+import { Logo } from '@/components/ui/Logo';
+import { useAuthModalContext } from '@/contexts/AuthModalContext';
+import { useUser } from '@/contexts/UserContext';
+import { PublishMenu } from '../PublishMenu';
+import { TopBarSearchButton } from '../topbar/TopBarSearchButton';
+import { TopNavAccountMenu } from './TopNavAccountMenu';
+import { TopNavDrafts } from './TopNavDrafts';
+import { TopNavSiteMenu } from './TopNavSiteMenu';
+
+/**
+ * The top bar of a page without the left sidebar, holding what the sidebar
+ * did: the logo, search, Drafts, Publish, and a menu with the rest — the
+ * avatar's for a signed-in user, a ☰ for a visitor. Publish moves into that
+ * menu on a phone.
+ */
+export function TopNav() {
+  const { user, isLoading } = useUser();
+  const { showAuthModal } = useAuthModalContext();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const openSearch = () => setIsSearchOpen(true);
+  const logIn = () => showAuthModal();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return (
+    <>
+      <div className="border-b border-gray-100 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-[var(--top-bar-height)] max-w-[1320px] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
+          <Link
+            href="/"
+            aria-label="ResearchHub home"
+            className="mr-auto flex shrink-0 items-center"
+          >
+            <span className="tablet:!hidden">
+              <Icon name="flaskFrame" size={30} color="#3971ff" />
+            </span>
+            <span className="hidden tablet:!block">
+              <Logo size={32} loading="eager" />
+            </span>
+          </Link>
+
+          <div className="hidden wide:!block">
+            <TopBarSearchButton onClick={openSearch} />
+          </div>
+          <button
+            type="button"
+            onClick={openSearch}
+            aria-label="Search"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 wide:!hidden"
+          >
+            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
+
+          <TopNavDrafts />
+          <div className="hidden tablet:!block">
+            <PublishMenu variant="topBar" />
+          </div>
+
+          {isLoading ? (
+            <div aria-hidden className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-gray-200" />
+          ) : user ? (
+            <TopNavAccountMenu user={user} />
+          ) : (
+            <>
+              <TopNavSiteMenu onLogIn={logIn} />
+              <Button
+                variant="ghost"
+                size="md"
+                onClick={logIn}
+                className="hidden whitespace-nowrap text-gray-700 hover:text-gray-900 tablet:!inline-flex"
+                data-testid="topbar-login-button"
+              >
+                Log in
+              </Button>
+              <Button
+                size="md"
+                onClick={logIn}
+                className="whitespace-nowrap bg-rhBlue-500 text-white hover:bg-rhBlue-600"
+              >
+                Sign up
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+    </>
+  );
+}
