@@ -18,7 +18,6 @@ import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { useRouter } from 'next/navigation';
 import { useCloseFundraise, useCompleteFundraise, useReopenFundraise } from '@/hooks/useFundraise';
 import { GrantModerationService } from '@/services/grant-moderation.service';
-import { PostService } from '@/services/post.service';
 import { handleDownload } from '@/utils/download';
 import { documentTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
 import { FundraiseModalConfig } from './WorkHeaderModals';
@@ -82,22 +81,13 @@ export function useWorkHeaderMenuItems({
 
   const pdfFormat = work.formats?.find((format) => format.type === 'PDF');
 
-  const handleEdit = useCallback(async () => {
-    // A page rendered before sign-in has no note id: the API only sends it to
-    // editors, so ask again now that the request carries the user's session.
-    const noteId =
-      work.noteId ??
-      (selectedOrg
-        ? await PostService.get(String(work.id))
-            .then((post) => post.noteId)
-            .catch(() => null)
-        : null);
-    if (selectedOrg && noteId) {
-      router.push(workspaceHref(documentTarget(noteId)));
+  const handleEdit = useCallback(() => {
+    if (selectedOrg && work.noteId) {
+      router.push(workspaceHref(documentTarget(work.noteId)));
     } else {
       toast.error('Unable to edit');
     }
-  }, [work.id, work.noteId, selectedOrg, router]);
+  }, [work.noteId, selectedOrg, router]);
 
   const [{ isLoading: isClosingFundraise }, closeFundraise] = useCloseFundraise();
   const [{ isLoading: isCompletingFundraise }, completeFundraise] = useCompleteFundraise();
