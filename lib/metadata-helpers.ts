@@ -95,6 +95,7 @@ function buildWorkStructuredData(work: Work, url: string, description: string) {
 
   if (work.contentType === 'preregistration') {
     const fundraise = work.fundraise;
+
     return generateProposalStructuredData({
       title: work.title,
       description,
