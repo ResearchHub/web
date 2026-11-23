@@ -11,7 +11,7 @@ import { OpenFundingCard } from './OpenFundingCard';
 import { useOpenFunding } from './useOpenFunding';
 
 /** The rest are on the Fund page. */
-const CARDS_SHOWN = 9;
+const CARDS_SHOWN = 8;
 
 type SortKey = 'newest' | 'funding' | 'fewest';
 
@@ -35,7 +35,7 @@ function sortEntries(entries: readonly FeedEntry[], key: SortKey): readonly Feed
   return entries;
 }
 
-const GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2 wide:!grid-cols-3';
+const GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
 
 /** The open funding opportunities, as a grid of cards with a quiet sort above it. */
 export function OpenFundingGrid() {

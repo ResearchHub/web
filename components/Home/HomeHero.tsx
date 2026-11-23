@@ -9,7 +9,7 @@ import { useRotatingExample } from './useRotatingExample';
 
 /**
  * The signed-out hero: the question, a prompt box whose footer carries the
- * tax note, and how it works in one row of four steps. Kept short so the open
+ * tax note, and how it works in one row of three steps. Kept short so the open
  * funding starts high on the page.
  */
 export function HomeHero() {
@@ -78,7 +78,7 @@ export function HomeHero() {
 
       <ol
         aria-label="How it works"
-        className="mx-auto mt-[18px] grid max-w-[920px] grid-cols-2 gap-y-3 tablet:!mt-[22px] tablet:!grid-cols-4 tablet:!gap-y-0"
+        className="mx-auto mt-[18px] grid max-w-[720px] grid-cols-3 tablet:!mt-[22px]"
       >
         {HOME_STEPS.map((step, index) => (
           <li key={step.title} className="relative flex items-start gap-2.5 px-2 tablet:!px-3">

@@ -7,9 +7,8 @@ import { SidebarCard, SidebarCardSkeleton } from '@/components/ui/SidebarCard';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
 import { cn } from '@/utils/styles';
 
-/** No box: a rule on its left beside the cards, on top when it falls under them. */
-const OPEN_RAIL =
-  'rounded-none border-0 border-t border-gray-200 bg-transparent px-0 pt-6 shadow-none lg:!border-l lg:!border-t-0 lg:!pl-6 lg:!pt-0.5';
+/** No box and no rule: the list sits straight on the page. */
+const UNBOXED = 'rounded-none border-0 bg-transparent px-0 pt-0.5 shadow-none';
 
 /**
  * Recent activity across ResearchHub, as the RFP page's card: 20 rows, each
@@ -21,18 +20,17 @@ export function HomeActivityCard() {
   const { entries, isLoading, isLoadingMore, hasMore, loadMore, error } = useActivityFeed();
 
   if (isLoading && entries.length === 0) {
-    return <SidebarCardSkeleton rows={6} className={OPEN_RAIL} />;
+    return <SidebarCardSkeleton rows={6} className={UNBOXED} />;
   }
 
   return (
     <SidebarCard
       title={
-        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-green-600" />
+        <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
           Activity
         </span>
       }
-      className={cn(OPEN_RAIL, 'flex flex-col lg:!max-h-[calc(100vh-var(--top-bar-height)-40px)]')}
+      className={cn(UNBOXED, 'flex flex-col lg:!max-h-[calc(100vh-var(--top-bar-height)-40px)]')}
     >
       {entries.length === 0 ? (
         <p className="py-3 text-sm text-gray-500">

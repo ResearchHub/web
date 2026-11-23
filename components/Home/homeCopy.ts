@@ -16,7 +16,6 @@ export const HOME_STEPS: readonly { readonly title: string; readonly text: strin
   { title: 'Describe it', text: 'AI drafts the opportunity.' },
   { title: 'Launch it', text: 'Edit it, set the amount, publish.' },
   { title: 'Scientists apply', text: 'Proposals are reviewed in the open.' },
-  { title: 'You fund', text: 'Back the proposals you choose.' },
 ];
 
 /** Shown with a "wording pending review" mark until legal signs off on it. */
