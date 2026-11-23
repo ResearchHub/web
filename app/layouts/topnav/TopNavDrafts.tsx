@@ -2,22 +2,16 @@
 
 import { useState } from 'react';
 import { FileText } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover';
-import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { useFundingNotes } from '@/contexts/FundingNotesContext';
-import { useUser } from '@/contexts/UserContext';
 import { SidebarDocuments } from '../components/SidebarDocuments';
 
 /**
- * The top bar's Drafts button, always there: the count of drafts, and the
- * sidebar's own drafts list in a panel under it, with New draft and See all.
- * Signed out, the panel asks the visitor to log in first.
+ * The top bar's Drafts button, for a signed-in user: the count of drafts, and
+ * the sidebar's own drafts list in a panel under it, with New draft and See all.
  */
 export function TopNavDrafts() {
   const [open, setOpen] = useState(false);
-  const { user } = useUser();
-  const { showAuthModal } = useAuthModalContext();
   const { status, draftCount } = useFundingNotes();
   const close = () => setOpen(false);
 
@@ -39,21 +33,6 @@ export function TopNavDrafts() {
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[300px] p-1.5">
-        {!user && (
-          <div className="border-b border-gray-100 px-2.5 pb-3 pt-1.5">
-            <p className="text-[13px] text-gray-500">Your drafts are saved to your account.</p>
-            <Button
-              size="sm"
-              className="mt-2"
-              onClick={() => {
-                close();
-                showAuthModal();
-              }}
-            >
-              Log in to see them
-            </Button>
-          </div>
-        )}
         <SidebarDocuments variant="popover" onNavigate={close} />
       </PopoverContent>
     </Popover>

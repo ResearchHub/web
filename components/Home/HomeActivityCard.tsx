@@ -6,6 +6,7 @@ import { Button, buttonVariants } from '@/components/ui/Button';
 import { SidebarCard, SidebarCardSkeleton } from '@/components/ui/SidebarCard';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
 import { cn } from '@/utils/styles';
+import { HOME_COLUMN_LABEL } from './homeLayout';
 
 /** No box and no rule: the list sits straight on the page. */
 const UNBOXED = 'rounded-none border-0 bg-transparent px-0 pt-0.5 shadow-none';
@@ -29,11 +30,7 @@ export function HomeActivityCard() {
 
   return (
     <SidebarCard
-      title={
-        <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-          Activity
-        </span>
-      }
+      title={<span className={HOME_COLUMN_LABEL}>Activity</span>}
       className={cn(UNBOXED, 'flex flex-col')}
     >
       {entries.length === 0 ? (

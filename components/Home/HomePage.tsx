@@ -6,12 +6,14 @@ import { cn } from '@/utils/styles';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeGreeting } from './HomeGreeting';
 import { HomeHero } from './HomeHero';
+import { HOME_COLUMNS } from './homeLayout';
 import { OpenFundingGrid } from './OpenFundingGrid';
 
 /**
- * The homepage, with no left sidebar: its links are in the top bar. A visitor
- * gets the question, a prompt and how it works; a signed-in user gets one
- * line with the prompt. Then the open funding opportunities, with recent
+ * The homepage, with no left sidebar: its links are in the top bar. Two
+ * columns from 1024px up. A visitor gets the question and a prompt on the
+ * left and how it works on the right; a signed-in user gets one line with the
+ * prompt on the left. Then the open funding opportunities, with recent
  * activity beside them (under them on smaller screens).
  */
 export function HomePage() {
@@ -22,17 +24,17 @@ export function HomePage() {
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
       {signedIn ? (
-        <section className="-mt-6 pb-1.5 pt-[22px]">
+        <section className={cn('-mt-6 grid grid-cols-1 gap-9 pb-1.5 pt-[22px]', HOME_COLUMNS)}>
           <HomeGreeting firstName={user.firstName} />
         </section>
       ) : (
-        <section className="-mt-6 pb-[18px] pt-[22px] tablet:!pb-[26px] tablet:!pt-[34px]">
+        <section className="-mt-6 pb-4 pt-[22px] tablet:!pb-6 tablet:!pt-[30px]">
           <HomeHero />
         </section>
       )}
 
       <section className={cn('pb-10', signedIn ? 'pt-[18px]' : 'pt-6')}>
-        <div className="grid grid-cols-1 items-start gap-9 lg:!grid-cols-[minmax(0,1fr)_300px] wide:!grid-cols-[minmax(0,1fr)_320px]">
+        <div className={cn('grid grid-cols-1 items-start gap-9', HOME_COLUMNS)}>
           <div className="min-w-0">
             <OpenFundingGrid />
           </div>

@@ -11,7 +11,7 @@ export const HOME_PROMPT_EXAMPLES: readonly string[] = [
   'Better early detection for pancreatic cancer',
 ];
 
-/** How it works, in one row under the prompt. */
+/** How it works, beside the prompt (see HomeSteps). */
 export const HOME_STEPS: readonly { readonly title: string; readonly text: string }[] = [
   { title: 'Describe it', text: 'AI drafts the opportunity.' },
   { title: 'Launch it', text: 'Edit it, set the amount, publish.' },
