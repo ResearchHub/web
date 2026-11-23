@@ -58,6 +58,8 @@ interface CommentItemProps {
   includeReplies?: boolean;
   showDebugInfo?: boolean;
   readOnly?: boolean;
+  /** The author of the reply this one answers, when that isn't the top comment. */
+  replyingTo?: string;
 }
 
 export const CommentItem = ({
@@ -70,6 +72,7 @@ export const CommentItem = ({
   includeReplies = true,
   showDebugInfo = false,
   readOnly = false,
+  replyingTo,
 }: CommentItemProps) => {
   const {
     updateComment,
@@ -324,6 +327,7 @@ export const CommentItem = ({
         hideActions={readOnly || !includeReplies || comment.isRemoved}
         workContentType={workContentType}
         showThreadLine={threadEntries.length > 0}
+        replyingTo={replyingTo}
       >
         {isReplying && !readOnly && (
           <div className="mt-3" data-testid="comment-reply-editor">
@@ -452,6 +456,7 @@ export const CommentItem = ({
                   showTooltips={showTooltips}
                   includeReplies={includeReplies}
                   readOnly={readOnly}
+                  replyingTo={entry.replyingTo}
                 />
               </div>
             );

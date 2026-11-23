@@ -2,7 +2,15 @@
 
 import { FC, ReactNode, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle, Flag, MoreHorizontal, Pen, Star, Trash2 } from 'lucide-react';
+import {
+  CheckCircle,
+  CornerDownRight,
+  Flag,
+  MoreHorizontal,
+  Pen,
+  Star,
+  Trash2,
+} from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { AuthorBadge } from '@/components/ui/AuthorBadge';
 import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
@@ -40,6 +48,8 @@ interface CommentRowProps {
   workContentType?: ContentType;
   /** Draw the thread line down from the avatar, joining this comment to its replies below. */
   showThreadLine?: boolean;
+  /** The author of the reply this one answers, shown under the byline. */
+  replyingTo?: string;
   /** Rendered under the row, inside its text column (the reply editor). */
   children?: ReactNode;
 }
@@ -60,6 +70,7 @@ export const CommentRow: FC<CommentRowProps> = ({
   hideActions = false,
   workContentType,
   showThreadLine = false,
+  replyingTo,
   children,
 }) => {
   const { user } = useUser();
@@ -159,6 +170,12 @@ export const CommentRow: FC<CommentRowProps> = ({
             </div>
             {author?.headline && (
               <p className="truncate text-xs leading-4 text-gray-500">{author.headline}</p>
+            )}
+            {replyingTo && (
+              <p className="flex items-center gap-1 text-xs leading-4 text-gray-500">
+                <CornerDownRight className="h-3 w-3" aria-hidden="true" />
+                Replying to <span className="font-medium text-gray-700">{replyingTo}</span>
+              </p>
             )}
           </div>
 
