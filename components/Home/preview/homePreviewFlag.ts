@@ -4,3 +4,6 @@ export const HOME_PREVIEWS_ENABLED =
 
 /** The query parameter that picks a preview: `/?as=funder`. */
 export const HOME_PREVIEW_PARAM = 'as';
+
+/** The query parameter that picks the signed-out hero: `/?hero=doors`. */
+export const HOME_HERO_PARAM = 'hero';

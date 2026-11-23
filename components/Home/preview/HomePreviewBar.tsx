@@ -1,25 +1,32 @@
 import Link from 'next/link';
 import { cn } from '@/utils/styles';
-import { HOME_PREVIEW_PARAM } from './homePreviewFlag';
+import { HOME_HEROES, type HomeHeroKey } from '../hero/homeHeroes';
+import { HOME_HERO_PARAM, HOME_PREVIEW_PARAM } from './homePreviewFlag';
 import { HOME_PREVIEWS, type HomePreviewKey } from './homePreviews';
 
-/**
- * The previews, as a bar at the foot of the window: the homepage as each kind
- * of user sees it, with made-up data. Development and preview deploys only.
- */
-export function HomePreviewBar({ current }: { readonly current: HomePreviewKey }) {
+const BAR =
+  'mx-auto flex w-fit max-w-[calc(100vw-32px)] items-center gap-1 overflow-x-auto rounded-full border border-gray-200 bg-white/95 p-1 shadow-lg backdrop-blur';
+
+function Choices<Key extends string>({
+  label,
+  keys,
+  labelOf,
+  hrefOf,
+  current,
+}: {
+  readonly label: string;
+  readonly keys: readonly Key[];
+  readonly labelOf: (key: Key) => string;
+  readonly hrefOf: (key: Key) => string;
+  readonly current: Key;
+}) {
   return (
-    <nav
-      aria-label="Preview the homepage as"
-      className="fixed inset-x-0 bottom-4 z-[70] mx-auto flex w-fit max-w-[calc(100vw-32px)] items-center gap-1 overflow-x-auto rounded-full border border-gray-200 bg-white/95 p-1 shadow-lg backdrop-blur"
-    >
-      <span className="whitespace-nowrap px-2.5 text-xs font-semibold text-gray-500">
-        Preview as
-      </span>
-      {(Object.keys(HOME_PREVIEWS) as HomePreviewKey[]).map((key) => (
+    <nav aria-label={label} className={BAR}>
+      <span className="whitespace-nowrap px-2.5 text-xs font-semibold text-gray-500">{label}</span>
+      {keys.map((key) => (
         <Link
           key={key}
-          href={`/?${HOME_PREVIEW_PARAM}=${key}`}
+          href={hrefOf(key)}
           scroll={false}
           aria-current={key === current ? 'page' : undefined}
           className={cn(
@@ -27,9 +34,48 @@ export function HomePreviewBar({ current }: { readonly current: HomePreviewKey }
             key === current ? 'bg-gray-900 text-white' : 'text-gray-600 hover:bg-gray-100'
           )}
         >
-          {HOME_PREVIEWS[key].label}
+          {labelOf(key)}
         </Link>
       ))}
     </nav>
+  );
+}
+
+/**
+ * The previews, as bars at the foot of the window: the homepage as each kind
+ * of user sees it, with made-up data, and for a visitor, the hero's
+ * variations. Development and preview deploys only.
+ */
+export function HomePreviewBar({
+  current,
+  hero,
+}: {
+  readonly current: HomePreviewKey;
+  /** The visitor's hero, when the preview is signed out. */
+  readonly hero: HomeHeroKey | null;
+}) {
+  return (
+    <div className="fixed inset-x-0 bottom-4 z-[70] flex flex-col gap-2">
+      {hero && (
+        <Choices
+          label="Hero"
+          keys={Object.keys(HOME_HEROES) as HomeHeroKey[]}
+          labelOf={(key) => HOME_HEROES[key]}
+          hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HERO_PARAM}=${key}`}
+          current={hero}
+        />
+      )}
+      <Choices
+        label="Preview as"
+        keys={Object.keys(HOME_PREVIEWS) as HomePreviewKey[]}
+        labelOf={(key) => HOME_PREVIEWS[key].label}
+        hrefOf={(key) =>
+          key === 'visitor' && hero
+            ? `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HERO_PARAM}=${hero}`
+            : `/?${HOME_PREVIEW_PARAM}=${key}`
+        }
+        current={current}
+      />
+    </div>
   );
 }

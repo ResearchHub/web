@@ -13,7 +13,7 @@ import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import { cn } from '@/utils/styles';
 import { CARD_COVER, OpenFundingCard } from './OpenFundingCard';
-import { useOpenFunding } from './useOpenFunding';
+import type { OpenFunding } from './useOpenFunding';
 
 type SortKey = 'newest' | 'funding' | 'fewest';
 
@@ -79,8 +79,8 @@ async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void)
 }
 
 /** The open funding opportunities, as a grid of cards with a quiet sort above it. */
-export function OpenFundingGrid() {
-  const { entries, isLoading, hasMore } = useOpenFunding();
+export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFunding }) {
+  const { entries, isLoading, hasMore } = openFunding;
   const [sort, setSort] = useState<SortKey>('newest');
   // Pools a contribution here just changed, by grant: the cards show the new
   // total at once, as the RFP page's pool card does, with no new request.

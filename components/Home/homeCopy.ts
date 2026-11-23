@@ -20,3 +20,10 @@ export const HOME_STEPS: readonly { readonly title: string; readonly text: strin
 
 /** Shown with a "wording pending review" mark until legal signs off on it. */
 export const HOME_TAX_LINE = 'Contributions can be tax-deductible.';
+
+/** How it works for a scientist, beside the funder's HOME_STEPS. */
+export const HOME_SCIENTIST_STEPS: readonly { readonly title: string; readonly text: string }[] = [
+  { title: 'Find an RFP', text: 'Open funding on a question you work on.' },
+  { title: 'Send a proposal', text: 'Your plan, budget and team.' },
+  { title: 'Get funded', text: 'The funder picks the plan to back.' },
+];

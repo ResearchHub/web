@@ -2,9 +2,13 @@ import { Metadata } from 'next';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { HomePage } from '@/components/Home/HomePage';
 import {
+  HOME_HERO_PARAM,
   HOME_PREVIEWS_ENABLED,
   HOME_PREVIEW_PARAM,
 } from '@/components/Home/preview/homePreviewFlag';
+
+const single = (value: string | string[] | undefined) =>
+  typeof value === 'string' ? value : undefined;
 
 export const metadata: Metadata = buildOpenGraphMetadata({
   title: 'Fund the science you want answered',
@@ -15,6 +19,11 @@ export const metadata: Metadata = buildOpenGraphMetadata({
 
 export default async function Home({ searchParams }: PageProps<'/'>) {
   // Read only where previews are on, so the production homepage stays static.
-  const previewKey = HOME_PREVIEWS_ENABLED ? (await searchParams)[HOME_PREVIEW_PARAM] : undefined;
-  return <HomePage previewKey={typeof previewKey === 'string' ? previewKey : undefined} />;
+  const params = HOME_PREVIEWS_ENABLED ? await searchParams : {};
+  return (
+    <HomePage
+      previewKey={single(params[HOME_PREVIEW_PARAM])}
+      heroKey={single(params[HOME_HERO_PARAM])}
+    />
+  );
 }

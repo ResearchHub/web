@@ -5,8 +5,8 @@ import { BACK_AN_RFP } from '../forYou/homeForYouModel';
 export interface HomePreview {
   readonly label: string;
   readonly firstName: string;
-  /** `null`: signed out. */
-  readonly view: HomeForYouView | null;
+  /** `null`: signed out. Built when shown, so its times are counted from then. */
+  readonly view: () => HomeForYouView | null;
 }
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -16,12 +16,12 @@ const SAMPLE_RFP = 'Gut microbiome and sleep in shift workers';
 const SAMPLE_PROPOSAL = 'Shift timing and the gut: a 12-week cohort';
 
 export const HOME_PREVIEWS = {
-  visitor: { label: 'Visitor', firstName: '', view: null },
-  new: { label: 'New user', firstName: 'Sam', view: { kind: 'new' } },
+  visitor: { label: 'Visitor', firstName: '', view: () => null },
+  new: { label: 'New user', firstName: 'Sam', view: () => ({ kind: 'new' }) },
   funder: {
     label: 'Funder',
     firstName: 'Sam',
-    view: {
+    view: () => ({
       kind: 'member',
       nextUp: {
         key: 'preview-rfp-new',
@@ -44,12 +44,12 @@ export const HOME_PREVIEWS = {
         timestamp: hoursAgo(2),
         actionLabel: 'Read the review',
       },
-    },
+    }),
   },
   'funder-closing': {
     label: 'Funder, RFP closing',
     firstName: 'Sam',
-    view: {
+    view: () => ({
       kind: 'member',
       nextUp: {
         key: 'preview-rfp-closing',
@@ -71,12 +71,12 @@ export const HOME_PREVIEWS = {
         timestamp: hoursAgo(5),
         actionLabel: 'Open RFP',
       },
-    },
+    }),
   },
   scientist: {
     label: 'Scientist, raising',
     firstName: 'Sam',
-    view: {
+    view: () => ({
       kind: 'member',
       nextUp: {
         key: 'preview-own-soon',
@@ -98,12 +98,12 @@ export const HOME_PREVIEWS = {
         timestamp: hoursAgo(1),
         actionLabel: 'Open proposal',
       },
-    },
+    }),
   },
   funded: {
     label: 'Scientist, funded',
     firstName: 'Sam',
-    view: {
+    view: () => ({
       kind: 'member',
       nextUp: {
         key: 'preview-own-update',
@@ -126,12 +126,12 @@ export const HOME_PREVIEWS = {
         timestamp: hoursAgo(20),
         actionLabel: 'Read the review',
       },
-    },
+    }),
   },
   quiet: {
     label: 'Nothing pressing',
     firstName: 'Sam',
-    view: {
+    view: () => ({
       kind: 'member',
       nextUp: BACK_AN_RFP,
       update: {
@@ -145,7 +145,7 @@ export const HOME_PREVIEWS = {
         timestamp: hoursAgo(3),
         actionLabel: 'See the RFP',
       },
-    },
+    }),
   },
 } as const satisfies Record<string, HomePreview>;
 

@@ -15,7 +15,8 @@ import { useRfpBackers } from './useRfpBackers';
 /** The cover's shape: wider than a share image, so the card stays short. */
 export const CARD_COVER = 'aspect-[2.8/1]';
 
-const usd = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`;
+/** A whole-dollar amount, as the cards and the hero show it: $27,596. */
+export const usd = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`;
 
 interface OpenFundingCardProps {
   readonly entry: FeedEntry;
