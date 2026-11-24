@@ -19,8 +19,11 @@ import { FeedItemBountyComment } from '@/components/Feed/items/FeedItemBountyCom
 import { SolutionModal } from '@/components/Comment/SolutionModal';
 import { ID } from '@/types/root';
 import { useUser } from '@/contexts/UserContext';
-import { flattenThread } from '@/components/Comment/lib/commentTreeUtils';
+import { flattenThread, listReplies } from '@/components/Comment/lib/commentTreeUtils';
 import { cn } from '@/utils/styles';
+
+/** The deepest a reply steps in under its comment. */
+const MAX_REPLY_DEPTH = 5;
 
 /**
  * The curved line joining the thread to an entry, from under the parent's avatar.
@@ -58,8 +61,10 @@ interface CommentItemProps {
   includeReplies?: boolean;
   showDebugInfo?: boolean;
   readOnly?: boolean;
-  /** The author of the reply this one answers, when that isn't the top comment. */
+  /** The author of the reply this one answers, when it sits flattened beside that reply. */
   replyingTo?: string;
+  /** How many replies deep this comment is: 0 for a top-level comment. */
+  depth?: number;
 }
 
 export const CommentItem = ({
@@ -73,6 +78,7 @@ export const CommentItem = ({
   showDebugInfo = false,
   readOnly = false,
   replyingTo,
+  depth = 0,
 }: CommentItemProps) => {
   const {
     updateComment,
@@ -107,9 +113,14 @@ export const CommentItem = ({
   const isBountyComment =
     comment.commentType === 'BOUNTY' ||
     (!!comment.bounties && Array.isArray(comment.bounties) && comment.bounties.length > 0);
-  // Only a top-level comment draws a thread; its replies come flattened beneath it.
   const isReply = typeof comment.parentId === 'number';
-  const threadEntries = includeReplies && !isReply ? flattenThread(comment) : [];
+  // Each reply steps in one level, down to the deepest; replies past it sit flattened beside it.
+  const threadEntries =
+    !includeReplies || depth >= MAX_REPLY_DEPTH
+      ? []
+      : depth === MAX_REPLY_DEPTH - 1
+        ? flattenThread(comment)
+        : listReplies(comment);
 
   // Handle editing a comment
   const handleEdit = async (params: {
@@ -427,9 +438,17 @@ export const CommentItem = ({
       {/* Comment content */}
       {renderContent()}
 
-      {/* The thread: every reply one level in, joined to the comment by a curved line. */}
+      {/* The thread: replies one level in, joined by a curved line from under this avatar. */}
       {threadEntries.length > 0 && (
-        <div className={isBountyComment ? 'ml-6 mt-2 border-l border-gray-200 pl-6' : 'ml-12'}>
+        <div
+          className={
+            isBountyComment
+              ? 'ml-6 mt-2 border-l border-gray-200 pl-6'
+              : isReply
+                ? 'ml-11'
+                : 'ml-12'
+          }
+        >
           {threadEntries.map((entry, index) => {
             const isLast = index === threadEntries.length - 1;
             if (entry.kind === 'more') {
@@ -457,6 +476,7 @@ export const CommentItem = ({
                   includeReplies={includeReplies}
                   readOnly={readOnly}
                   replyingTo={entry.replyingTo}
+                  depth={depth + 1}
                 />
               </div>
             );
