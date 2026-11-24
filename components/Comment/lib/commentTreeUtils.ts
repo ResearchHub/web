@@ -209,12 +209,14 @@ export type ThreadEntry =
   | { kind: 'reply'; comment: Comment; replyingTo?: string }
   | { kind: 'more'; parentId: number; remaining: number };
 
-/** Lists the "show more replies" entry when not all of a comment's replies are loaded. */
+/**
+ * Lists the "show more replies" entry when not all of a comment's replies are loaded.
+ * With none loaded, the count covers every reply below, since loading brings them all.
+ */
 const listMoreReplies = (parent: Comment): ThreadEntry[] => {
   const loaded = parent.replies?.length ?? 0;
-  return parent.childrenCount > loaded
-    ? [{ kind: 'more', parentId: parent.id, remaining: parent.childrenCount - loaded }]
-    : [];
+  const remaining = loaded ? parent.childrenCount - loaded : parent.hiddenRepliesCount;
+  return parent.childrenCount > loaded ? [{ kind: 'more', parentId: parent.id, remaining }] : [];
 };
 
 /** Lists a comment's direct replies, each to draw its own thread beneath it. */
