@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, FlaskConical, HandCoins, type LucideIcon } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { UpNextAction } from '@/components/Funding/dashboard/UpNext';
 import {
   STARTER_UP_NEXT,
@@ -14,21 +14,14 @@ import { HOME_FUNDER_LINE, HOME_SCIENTIST_LINE } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
 import { usd } from '../OpenFundingCard';
 import type { OpenFunding } from '../useOpenFunding';
-import { HOME_HEADLINES, type HomeHeadlineKey } from './homeHeadlines';
+import type { HomeSideSwitchKey } from './homeSideSwitches';
 import { openFundingTotals } from './openFundingTotals';
-
-type Side = 'funders' | 'scientists';
-
-const SIDES: readonly { readonly key: Side; readonly label: string; readonly icon: LucideIcon }[] =
-  [
-    { key: 'funders', label: 'For funders', icon: HandCoins },
-    { key: 'scientists', label: 'For scientists', icon: FlaskConical },
-  ];
+import { ChoiceCards, SentenceSwitch, type Side, SwitchLink, UnderlineTabs } from './SideSwitch';
 
 /** The same height as the prompt box, so switching tabs does not move the page. */
 const PANEL_BOX = 'min-h-[125px] rounded-2xl border border-gray-200 bg-white';
 const BUTTON =
-  'h-10 justify-center gap-2 rounded-xl px-3 text-[14px] font-semibold tablet:!px-4 tablet:!text-[14.5px]';
+  'h-10 justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13.5px] font-semibold tablet:!gap-2 tablet:!px-4 tablet:!text-[14.5px]';
 
 const START_A_PROPOSAL: UpNextItem = {
   ...STARTER_UP_NEXT.find((item) => item.draft === 'need_funding')!,
@@ -64,7 +57,9 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
       </div>
       <div className="grid w-full grid-cols-2 gap-2 tablet:!flex tablet:!w-auto">
         <Link href="#open" className={cn(buttonVariants(), BUTTON)}>
-          Browse <span className="hidden tablet:!inline">open </span>funding
+          <span>
+            Browse <span className="hidden tablet:!inline">open </span>funding
+          </span>
           <ArrowDown className="h-4 w-4 shrink-0" aria-hidden />
         </Link>
         <UpNextAction
@@ -76,56 +71,58 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
   );
 }
 
+/** The switch above the panel, or for `link`, nothing above it. */
+function SwitchAbove({
+  switchKey,
+  side,
+  onChange,
+  panelId,
+}: {
+  readonly switchKey: HomeSideSwitchKey;
+  readonly side: Side;
+  readonly onChange: (side: Side) => void;
+  readonly panelId: string;
+}) {
+  if (switchKey === 'underline')
+    return <UnderlineTabs side={side} onChange={onChange} panelId={panelId} className="mt-5" />;
+  if (switchKey === 'cards')
+    return <ChoiceCards side={side} onChange={onChange} className="mt-5" />;
+  if (switchKey === 'sentence')
+    return <SentenceSwitch side={side} onChange={onChange} className="mt-4" />;
+  return null;
+}
+
 /**
- * The visitor's hero, in the left column over the open funding: who the site
- * is for, then a tab for each side. Funders describe a question and get a
- * drafted RFP; scientists see what is open and start a proposal.
+ * The visitor's hero, in the left column over the open funding: the question,
+ * then a way to pick a side. Funders describe a question and get a drafted
+ * RFP; scientists see what is open and start a proposal. `switchKey` picks how
+ * the side is switched, while that is being decided.
  */
 export function HomeVisitorHero({
-  headline,
+  switchKey,
   openFunding,
 }: {
-  readonly headline: HomeHeadlineKey;
+  readonly switchKey: HomeSideSwitchKey;
   readonly openFunding: OpenFunding;
 }) {
   const [side, setSide] = useState<Side>('funders');
-  const id = useId();
-  const { lead, em } = HOME_HEADLINES[headline];
+  const panelId = useId();
+  const tabbed = switchKey === 'underline';
 
   return (
     <div>
       <h1 className="text-balance font-serif text-[30px] font-medium leading-[1.08] tracking-tight text-gray-900 tablet:!text-[42px]">
-        {lead} <em className="text-primary-600">{em}</em>
+        What should science <em className="text-primary-600">find out next?</em>
       </h1>
 
-      <div
-        role="tablist"
-        aria-label="Who you are"
-        className="mt-5 inline-flex rounded-xl bg-gray-100 p-1"
-      >
-        {SIDES.map(({ key, label, icon: Icon }) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            id={`${id}-${key}-tab`}
-            aria-selected={side === key}
-            aria-controls={`${id}-panel`}
-            onClick={() => setSide(key)}
-            className={cn(
-              'flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[14px] font-semibold transition-colors',
-              side === key
-                ? 'bg-white text-gray-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
-                : 'text-gray-500 hover:text-gray-900'
-            )}
-          >
-            <Icon className="h-4 w-4" aria-hidden />
-            {label}
-          </button>
-        ))}
-      </div>
+      <SwitchAbove switchKey={switchKey} side={side} onChange={setSide} panelId={panelId} />
 
-      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${side}-tab`}>
+      <div
+        id={panelId}
+        role={tabbed ? 'tabpanel' : undefined}
+        aria-labelledby={tabbed ? `${panelId}-${side}` : undefined}
+        aria-live={tabbed ? undefined : 'polite'}
+      >
         <p className="mb-3 mt-3 text-[14.5px] text-gray-500 tablet:!text-[15px]">
           {side === 'funders' ? HOME_FUNDER_LINE : HOME_SCIENTIST_LINE}
         </p>
@@ -135,6 +132,8 @@ export function HomeVisitorHero({
           <ScientistBox openFunding={openFunding} />
         )}
       </div>
+
+      {switchKey === 'link' && <SwitchLink side={side} onChange={setSide} className="mt-3" />}
     </div>
   );
 }

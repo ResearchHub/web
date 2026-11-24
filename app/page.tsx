@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { HomePage } from '@/components/Home/HomePage';
 import {
-  HOME_HEADLINE_PARAM,
+  HOME_SIDE_SWITCH_PARAM,
   HOME_PREVIEWS_ENABLED,
   HOME_PREVIEW_PARAM,
 } from '@/components/Home/preview/homePreviewFlag';
@@ -23,7 +23,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   return (
     <HomePage
       previewKey={single(params[HOME_PREVIEW_PARAM])}
-      headlineKey={single(params[HOME_HEADLINE_PARAM])}
+      switchKey={single(params[HOME_SIDE_SWITCH_PARAM])}
     />
   );
 }

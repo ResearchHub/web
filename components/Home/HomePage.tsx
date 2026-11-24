@@ -9,7 +9,7 @@ import { HomeWelcome } from './forYou/HomeWelcome';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeGreeting } from './HomeGreeting';
 import { HOME_COLUMNS } from './homeLayout';
-import { DEFAULT_HOME_HEADLINE, isHomeHeadlineKey } from './hero/homeHeadlines';
+import { DEFAULT_HOME_SIDE_SWITCH, isHomeSideSwitchKey } from './hero/homeSideSwitches';
 import { HomeVisitorHero } from './hero/HomeVisitorHero';
 import { OpenFundingGrid } from './OpenFundingGrid';
 import { useOpenFunding } from './useOpenFunding';
@@ -29,26 +29,27 @@ type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
  *
  * `previewKey` (development and preview deploys) shows the top as another kind
  * of user sees it, with made-up data: a brand-new user's welcome, or a
- * member's Up next and Latest cards. `headlineKey` picks the visitor's
- * headline, and on its own previews the page signed out.
+ * member's Up next and Latest cards. `switchKey` picks how the visitor's hero
+ * switches between funders and scientists, and on its own previews the page
+ * signed out.
  */
 export function HomePage({
   previewKey,
-  headlineKey,
+  switchKey,
 }: {
   readonly previewKey?: string;
-  readonly headlineKey?: string;
+  readonly switchKey?: string;
 }) {
   const { user } = useUser();
   const openFunding = useOpenFunding();
-  const headline = isHomeHeadlineKey(headlineKey) ? headlineKey : null;
-  const previewing = isHomePreviewKey(previewKey) ? previewKey : headline ? 'visitor' : null;
+  const sideSwitch = isHomeSideSwitchKey(switchKey) ? switchKey : null;
+  const previewing = isHomePreviewKey(previewKey) ? previewKey : sideSwitch ? 'visitor' : null;
   const preview = previewing ? HOME_PREVIEWS[previewing] : null;
   // Until the user is known, the visitor's hero: most people here are signed out.
   const top: HomeTop = preview ? (preview.view() ?? 'visitor') : user ? 'greeting' : 'visitor';
   const firstName = preview ? preview.firstName : (user?.firstName ?? '');
   const signedIn = top !== 'visitor';
-  const visitorHeadline = headline ?? DEFAULT_HOME_HEADLINE;
+  const visitorSwitch = sideSwitch ?? DEFAULT_HOME_SIDE_SWITCH;
 
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
@@ -78,7 +79,7 @@ export function HomePage({
           <div className="min-w-0">
             {top === 'visitor' && (
               <div className="mb-10 tablet:!mb-12">
-                <HomeVisitorHero headline={visitorHeadline} openFunding={openFunding} />
+                <HomeVisitorHero switchKey={visitorSwitch} openFunding={openFunding} />
               </div>
             )}
             <OpenFundingGrid openFunding={openFunding} />
@@ -92,7 +93,7 @@ export function HomePage({
       {previewing && (
         <HomePreviewBar
           current={previewing}
-          headline={top === 'visitor' ? visitorHeadline : null}
+          sideSwitch={top === 'visitor' ? visitorSwitch : null}
         />
       )}
     </PageLayout>

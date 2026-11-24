@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { cn } from '@/utils/styles';
-import { HOME_HEADLINES, type HomeHeadlineKey } from '../hero/homeHeadlines';
-import { HOME_HEADLINE_PARAM, HOME_PREVIEW_PARAM } from './homePreviewFlag';
+import { HOME_SIDE_SWITCHES, type HomeSideSwitchKey } from '../hero/homeSideSwitches';
+import { HOME_PREVIEW_PARAM, HOME_SIDE_SWITCH_PARAM } from './homePreviewFlag';
 import { HOME_PREVIEWS, type HomePreviewKey } from './homePreviews';
 
 const BAR =
@@ -43,26 +43,26 @@ function Choices<Key extends string>({
 
 /**
  * The previews, as bars at the foot of the window: the homepage as each kind
- * of user sees it, with made-up data, and for a visitor, the headlines to
- * choose from. Development and preview deploys only.
+ * of user sees it, with made-up data, and for a visitor, the ways to switch
+ * between funders and scientists. Development and preview deploys only.
  */
 export function HomePreviewBar({
   current,
-  headline,
+  sideSwitch,
 }: {
   readonly current: HomePreviewKey;
-  /** The visitor's headline, when the preview is signed out. */
-  readonly headline: HomeHeadlineKey | null;
+  /** How the visitor's hero switches sides, when the preview is signed out. */
+  readonly sideSwitch: HomeSideSwitchKey | null;
 }) {
   return (
     <div className="fixed inset-x-0 bottom-4 z-[70] flex flex-col gap-2">
-      {headline && (
+      {sideSwitch && (
         <Choices
-          label="Headline"
-          keys={Object.keys(HOME_HEADLINES) as HomeHeadlineKey[]}
-          labelOf={(key) => `${HOME_HEADLINES[key].lead} ${HOME_HEADLINES[key].em}`}
-          hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HEADLINE_PARAM}=${key}`}
-          current={headline}
+          label="Switch"
+          keys={Object.keys(HOME_SIDE_SWITCHES) as HomeSideSwitchKey[]}
+          labelOf={(key) => HOME_SIDE_SWITCHES[key]}
+          hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_SIDE_SWITCH_PARAM}=${key}`}
+          current={sideSwitch}
         />
       )}
       <Choices
@@ -70,8 +70,8 @@ export function HomePreviewBar({
         keys={Object.keys(HOME_PREVIEWS) as HomePreviewKey[]}
         labelOf={(key) => HOME_PREVIEWS[key].label}
         hrefOf={(key) =>
-          key === 'visitor' && headline
-            ? `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HEADLINE_PARAM}=${headline}`
+          key === 'visitor' && sideSwitch
+            ? `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_SIDE_SWITCH_PARAM}=${sideSwitch}`
             : `/?${HOME_PREVIEW_PARAM}=${key}`
         }
         current={current}
