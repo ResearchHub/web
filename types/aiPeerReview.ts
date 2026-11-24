@@ -67,6 +67,16 @@ export interface KeyInsightData {
   updatedDate: string | null;
 }
 
+/** The AI review's score in one of its four categories. */
+export interface AiReviewCategoryScore {
+  /** `overall_impact`, `importance_significance_innovation`, … */
+  key: string;
+  /** 1 to 5. */
+  score: number;
+  /** Rubric items the category was scored on. */
+  itemCount: number;
+}
+
 type ProposalReviewFields = {
   status: ReviewStatus;
   overallRating: OverallRating | null;
@@ -79,6 +89,8 @@ type ProposalReviewFields = {
   isAssessed: boolean | null;
   templateKey: string | null;
   templateLabel: string | null;
+  /** In the order the API lists them; empty when the payload has no `result_data`. */
+  categoryScores: AiReviewCategoryScore[];
 };
 
 export type ProposalReview = ProposalReviewFields & BaseTransformed<any>;
@@ -195,6 +207,20 @@ export function transformKeyInsight(raw: unknown): KeyInsightData | null {
   };
 }
 
+function transformCategoryScores(resultData: unknown): AiReviewCategoryScore[] {
+  if (resultData == null || typeof resultData !== 'object') return [];
+  const categories = (resultData as Record<string, unknown>).categories;
+  if (categories == null || typeof categories !== 'object') return [];
+  return Object.entries(categories as Record<string, unknown>).flatMap(([key, value]) => {
+    if (value == null || typeof value !== 'object') return [];
+    const o = value as Record<string, unknown>;
+    const score = numOrNull(o.score);
+    if (score === null || score < 1 || score > 5) return [];
+    const items = o.items != null && typeof o.items === 'object' ? Object.keys(o.items).length : 0;
+    return [{ key, score, itemCount: items }];
+  });
+}
+
 const reviewStatuses: ReviewStatus[] = ['pending', 'processing', 'completed', 'failed'];
 
 function parseReviewStatus(v: unknown): ReviewStatus {
@@ -215,4 +241,5 @@ export const transformProposalReview = createTransformer<any, ProposalReviewFiel
   isAssessed: typeof raw.is_assessed === 'boolean' ? raw.is_assessed : null,
   templateKey: strOrNull(raw.template_key),
   templateLabel: strOrNull(raw.template_label),
+  categoryScores: transformCategoryScores(raw.result_data),
 }));
