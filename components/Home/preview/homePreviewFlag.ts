@@ -4,6 +4,3 @@ export const HOME_PREVIEWS_ENABLED =
 
 /** The query parameter that picks a preview: `/?as=funder`. */
 export const HOME_PREVIEW_PARAM = 'as';
-
-/** The query parameter that picks how the visitor's hero switches sides: `/?switch=cards`. */
-export const HOME_SIDE_SWITCH_PARAM = 'switch';

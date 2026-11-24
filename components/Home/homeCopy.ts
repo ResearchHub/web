@@ -11,11 +11,10 @@ export const HOME_PROMPT_EXAMPLES: readonly string[] = [
   'Better early detection for pancreatic cancer',
 ];
 
-/** Shown with a "wording pending review" mark until legal signs off on it. */
-export const HOME_TAX_LINE = 'Contributions can be tax-deductible.';
-
+/** Beside Draft it, as on /give's hero. */
+export const HOME_TAX_ASSURANCE = 'Tax-deductible';
 /** Links to /give, which explains giving from a donor-advised fund through Endaoment. */
-export const HOME_DAF_LINE = 'You can also give from a DAF.';
+export const HOME_DAF_ASSURANCE = 'DAF eligible';
 
 /** What each of the hero's tabs says under it. */
 export const HOME_FUNDER_LINE =

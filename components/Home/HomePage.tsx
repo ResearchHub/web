@@ -9,7 +9,6 @@ import { HomeWelcome } from './forYou/HomeWelcome';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeGreeting } from './HomeGreeting';
 import { HOME_COLUMNS } from './homeLayout';
-import { DEFAULT_HOME_SIDE_SWITCH, isHomeSideSwitchKey } from './hero/homeSideSwitches';
 import { HomeVisitorHero } from './hero/HomeVisitorHero';
 import { OpenFundingGrid } from './OpenFundingGrid';
 import { useOpenFunding } from './useOpenFunding';
@@ -29,27 +28,17 @@ type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
  *
  * `previewKey` (development and preview deploys) shows the top as another kind
  * of user sees it, with made-up data: a brand-new user's welcome, or a
- * member's Up next and Latest cards. `switchKey` picks how the visitor's hero
- * switches between funders and scientists, and on its own previews the page
- * signed out.
+ * member's Up next and Latest cards.
  */
-export function HomePage({
-  previewKey,
-  switchKey,
-}: {
-  readonly previewKey?: string;
-  readonly switchKey?: string;
-}) {
+export function HomePage({ previewKey }: { readonly previewKey?: string }) {
   const { user } = useUser();
   const openFunding = useOpenFunding();
-  const sideSwitch = isHomeSideSwitchKey(switchKey) ? switchKey : null;
-  const previewing = isHomePreviewKey(previewKey) ? previewKey : sideSwitch ? 'visitor' : null;
+  const previewing = isHomePreviewKey(previewKey) ? previewKey : null;
   const preview = previewing ? HOME_PREVIEWS[previewing] : null;
   // Until the user is known, the visitor's hero: most people here are signed out.
   const top: HomeTop = preview ? (preview.view() ?? 'visitor') : user ? 'greeting' : 'visitor';
   const firstName = preview ? preview.firstName : (user?.firstName ?? '');
   const signedIn = top !== 'visitor';
-  const visitorSwitch = sideSwitch ?? DEFAULT_HOME_SIDE_SWITCH;
 
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
@@ -79,7 +68,7 @@ export function HomePage({
           <div className="min-w-0">
             {top === 'visitor' && (
               <div className="mb-10 tablet:!mb-12">
-                <HomeVisitorHero switchKey={visitorSwitch} openFunding={openFunding} />
+                <HomeVisitorHero openFunding={openFunding} />
               </div>
             )}
             <OpenFundingGrid openFunding={openFunding} />
@@ -90,12 +79,7 @@ export function HomePage({
         </div>
       </section>
 
-      {previewing && (
-        <HomePreviewBar
-          current={previewing}
-          sideSwitch={top === 'visitor' ? visitorSwitch : null}
-        />
-      )}
+      {previewing && <HomePreviewBar current={previewing} />}
     </PageLayout>
   );
 }

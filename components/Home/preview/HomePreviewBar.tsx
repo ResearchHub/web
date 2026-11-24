@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/utils/styles';
-import { HOME_SIDE_SWITCHES, type HomeSideSwitchKey } from '../hero/homeSideSwitches';
-import { HOME_PREVIEW_PARAM, HOME_SIDE_SWITCH_PARAM } from './homePreviewFlag';
+import { HOME_PREVIEW_PARAM } from './homePreviewFlag';
 import { HOME_PREVIEWS, type HomePreviewKey } from './homePreviews';
 
 const BAR =
@@ -43,37 +42,16 @@ function Choices<Key extends string>({
 
 /**
  * The previews, as bars at the foot of the window: the homepage as each kind
- * of user sees it, with made-up data, and for a visitor, the ways to switch
- * between funders and scientists. Development and preview deploys only.
+ * of user sees it, with made-up data. Development and preview deploys only.
  */
-export function HomePreviewBar({
-  current,
-  sideSwitch,
-}: {
-  readonly current: HomePreviewKey;
-  /** How the visitor's hero switches sides, when the preview is signed out. */
-  readonly sideSwitch: HomeSideSwitchKey | null;
-}) {
+export function HomePreviewBar({ current }: { readonly current: HomePreviewKey }) {
   return (
     <div className="fixed inset-x-0 bottom-4 z-[70] flex flex-col gap-2">
-      {sideSwitch && (
-        <Choices
-          label="Switch"
-          keys={Object.keys(HOME_SIDE_SWITCHES) as HomeSideSwitchKey[]}
-          labelOf={(key) => HOME_SIDE_SWITCHES[key]}
-          hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_SIDE_SWITCH_PARAM}=${key}`}
-          current={sideSwitch}
-        />
-      )}
       <Choices
         label="Preview as"
         keys={Object.keys(HOME_PREVIEWS) as HomePreviewKey[]}
         labelOf={(key) => HOME_PREVIEWS[key].label}
-        hrefOf={(key) =>
-          key === 'visitor' && sideSwitch
-            ? `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_SIDE_SWITCH_PARAM}=${sideSwitch}`
-            : `/?${HOME_PREVIEW_PARAM}=${key}`
-        }
+        hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=${key}`}
         current={current}
       />
     </div>

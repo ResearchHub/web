@@ -2,7 +2,6 @@ import { Metadata } from 'next';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { HomePage } from '@/components/Home/HomePage';
 import {
-  HOME_SIDE_SWITCH_PARAM,
   HOME_PREVIEWS_ENABLED,
   HOME_PREVIEW_PARAM,
 } from '@/components/Home/preview/homePreviewFlag';
@@ -20,10 +19,5 @@ export const metadata: Metadata = buildOpenGraphMetadata({
 export default async function Home({ searchParams }: PageProps<'/'>) {
   // Read only where previews are on, so the production homepage stays static.
   const params = HOME_PREVIEWS_ENABLED ? await searchParams : {};
-  return (
-    <HomePage
-      previewKey={single(params[HOME_PREVIEW_PARAM])}
-      switchKey={single(params[HOME_SIDE_SWITCH_PARAM])}
-    />
-  );
+  return <HomePage previewKey={single(params[HOME_PREVIEW_PARAM])} />;
 }

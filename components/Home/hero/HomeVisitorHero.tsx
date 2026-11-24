@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown } from 'lucide-react';
 import { UpNextAction } from '@/components/Funding/dashboard/UpNext';
@@ -14,11 +14,10 @@ import { HOME_FUNDER_LINE, HOME_SCIENTIST_LINE } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
 import { usd } from '../OpenFundingCard';
 import type { OpenFunding } from '../useOpenFunding';
-import type { HomeSideSwitchKey } from './homeSideSwitches';
 import { openFundingTotals } from './openFundingTotals';
-import { ChoiceCards, SentenceSwitch, type Side, SwitchLink, UnderlineTabs } from './SideSwitch';
+import { type Side, SwitchLink } from './SideSwitch';
 
-/** The same height as the prompt box, so switching tabs does not move the page. */
+/** The same height as the prompt box, so switching sides does not move the page. */
 const PANEL_BOX = 'min-h-[125px] rounded-2xl border border-gray-200 bg-white';
 const BUTTON =
   'h-10 justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-[13.5px] font-semibold tablet:!gap-2 tablet:!px-4 tablet:!text-[14.5px]';
@@ -71,43 +70,13 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
   );
 }
 
-/** The switch above the panel, or for `link`, nothing above it. */
-function SwitchAbove({
-  switchKey,
-  side,
-  onChange,
-  panelId,
-}: {
-  readonly switchKey: HomeSideSwitchKey;
-  readonly side: Side;
-  readonly onChange: (side: Side) => void;
-  readonly panelId: string;
-}) {
-  if (switchKey === 'underline')
-    return <UnderlineTabs side={side} onChange={onChange} panelId={panelId} className="mt-5" />;
-  if (switchKey === 'cards')
-    return <ChoiceCards side={side} onChange={onChange} className="mt-5" />;
-  if (switchKey === 'sentence')
-    return <SentenceSwitch side={side} onChange={onChange} className="mt-4" />;
-  return null;
-}
-
 /**
  * The visitor's hero, in the left column over the open funding: the question,
- * then a way to pick a side. Funders describe a question and get a drafted
- * RFP; scientists see what is open and start a proposal. `switchKey` picks how
- * the side is switched, while that is being decided.
+ * then the funder's prompt. A line under it switches to the scientist's side,
+ * what is open and a way to start a proposal, and back.
  */
-export function HomeVisitorHero({
-  switchKey,
-  openFunding,
-}: {
-  readonly switchKey: HomeSideSwitchKey;
-  readonly openFunding: OpenFunding;
-}) {
+export function HomeVisitorHero({ openFunding }: { readonly openFunding: OpenFunding }) {
   const [side, setSide] = useState<Side>('funders');
-  const panelId = useId();
-  const tabbed = switchKey === 'underline';
 
   return (
     <div>
@@ -115,15 +84,8 @@ export function HomeVisitorHero({
         What should science <em className="text-primary-600">find out next?</em>
       </h1>
 
-      <SwitchAbove switchKey={switchKey} side={side} onChange={setSide} panelId={panelId} />
-
-      <div
-        id={panelId}
-        role={tabbed ? 'tabpanel' : undefined}
-        aria-labelledby={tabbed ? `${panelId}-${side}` : undefined}
-        aria-live={tabbed ? undefined : 'polite'}
-      >
-        <p className="mb-3 mt-3 text-[14.5px] text-gray-500 tablet:!text-[15px]">
+      <div aria-live="polite">
+        <p className="mb-4 mt-2 text-[14.5px] text-gray-500 tablet:!mb-[18px] tablet:!text-[15.5px]">
           {side === 'funders' ? HOME_FUNDER_LINE : HOME_SCIENTIST_LINE}
         </p>
         {side === 'funders' ? (
@@ -133,7 +95,7 @@ export function HomeVisitorHero({
         )}
       </div>
 
-      {switchKey === 'link' && <SwitchLink side={side} onChange={setSide} className="mt-3" />}
+      <SwitchLink side={side} onChange={setSide} className="mt-3" />
     </div>
   );
 }

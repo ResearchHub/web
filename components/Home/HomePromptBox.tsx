@@ -2,39 +2,43 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
-import { HOME_DAF_LINE, HOME_PROMPT_EXAMPLES, HOME_TAX_LINE } from './homeCopy';
+import { HOME_DAF_ASSURANCE, HOME_PROMPT_EXAMPLES, HOME_TAX_ASSURANCE } from './homeCopy';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import { useRotatingExample } from './useRotatingExample';
 
-/** The tax note and the DAF link, marked until their wording is signed off. */
-export function HomeTaxNote({ className }: { readonly className?: string }) {
+/** Tax-deductible and DAF eligible, each with a green check, as on /give. DAF leads there. */
+function HomeAssurances({ className }: { readonly className?: string }) {
+  const check = (
+    <Check className="h-4 w-4 shrink-0 text-emerald-500" strokeWidth={2.5} aria-hidden />
+  );
   return (
-    <span
-      className={cn('text-[11.5px] leading-snug text-gray-400 tablet:!text-[12.5px]', className)}
+    <ul
+      className={cn(
+        'flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] font-medium text-gray-700 tablet:!text-[13.5px]',
+        className
+      )}
     >
-      {HOME_TAX_LINE}{' '}
-      <Link
-        href="/give"
-        className="underline decoration-gray-300 underline-offset-2 hover:text-gray-600"
-      >
-        {HOME_DAF_LINE}
-      </Link>{' '}
-      <span
-        title="This wording is waiting on review"
-        className="whitespace-nowrap font-medium text-amber-700"
-      >
-        Wording pending review.
-      </span>
-    </span>
+      <li className="flex items-center gap-1">
+        {check}
+        {HOME_TAX_ASSURANCE}
+      </li>
+      <li>
+        <Link href="/give" className="flex items-center gap-1 hover:text-gray-900 hover:underline">
+          {check}
+          {HOME_DAF_ASSURANCE}
+        </Link>
+      </li>
+    </ul>
   );
 }
 
 /**
- * The visitor's prompt: a two-line box whose footer carries the tax note and
- * Draft it, which opens an RFP drafted from the words.
+ * The visitor's prompt: a two-line box whose footer carries what a funder
+ * wants to know before giving, and Draft it, which opens an RFP drafted from
+ * the words.
  */
 export function HomePromptBox({ label }: { readonly label: string }) {
   const [value, setValue] = useState('');
@@ -73,7 +77,7 @@ export function HomePromptBox({ label }: { readonly label: string }) {
         className="block min-h-[58px] w-full resize-none border-0 bg-transparent px-4 pb-0.5 pt-3.5 text-base leading-[1.45] text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0 tablet:!px-5 tablet:!pt-4 tablet:!text-[17px]"
       />
       <div className="flex items-center gap-3 py-2 pl-4 pr-2 tablet:!pl-5">
-        <HomeTaxNote className="mr-auto min-w-0" />
+        <HomeAssurances className="mr-auto min-w-0" />
         <Button
           type="submit"
           disabled={sending}
