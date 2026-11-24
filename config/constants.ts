@@ -19,4 +19,4 @@ export const TURNSTILE_SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY || nu
 
 // ResearchHub's MCP server.
 export const MCP_SERVER_URL =
-  process.env.NEXT_PUBLIC_MCP_URL || 'https://mcp.researchhub.com/v1/mcp';
+  process.env.NEXT_PUBLIC_MCP_SERVER_URL || 'https://mcp.researchhub.com/v1/mcp';
