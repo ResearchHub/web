@@ -6,14 +6,11 @@ import { Activity, Check, Copy } from 'lucide-react';
 import { DashboardSection } from '@/components/Funding/dashboard/DashboardSection';
 import { FUNDING_KIND_ICON } from '@/components/Funding/fundingKind';
 import { Icon } from '@/components/ui/icons';
-import { cn } from '@/utils/styles';
 import { useCopy } from './useCopy';
 
 interface PromptGroup {
   title: string;
   icon: ReactNode;
-  /** The icon tile's colors, as on My Funding's Up next cards. */
-  tone: string;
   signIn: boolean;
   prompts: string[];
 }
@@ -23,7 +20,6 @@ const PROMPT_GROUPS: PromptGroup[] = [
   {
     title: 'Open RFPs',
     icon: <FontAwesomeIcon icon={FUNDING_KIND_ICON.rfp} className="h-5 w-5" />,
-    tone: 'bg-primary-50 text-primary-600',
     signIn: false,
     prompts: [
       'Show me the newest open funding on ResearchHub, then tell me what else I can ask you.',
@@ -34,7 +30,6 @@ const PROMPT_GROUPS: PromptGroup[] = [
   {
     title: 'Your funding',
     icon: <Icon name="fund" size={20} color="currentColor" />,
-    tone: 'bg-emerald-50 text-emerald-700',
     signIn: true,
     prompts: [
       "Summarize my ResearchHub funding: what I've given, what was matched, and which nonprofits I support.",
@@ -44,7 +39,6 @@ const PROMPT_GROUPS: PromptGroup[] = [
   {
     title: 'Activity on your work',
     icon: <Activity className="h-5 w-5" />,
-    tone: 'bg-amber-50 text-amber-700',
     signIn: true,
     prompts: [
       'What happened on the proposals I funded this week?',
@@ -85,10 +79,7 @@ export function TryAsking() {
             <div className="flex items-center gap-3 px-3 py-2">
               <span
                 aria-hidden="true"
-                className={cn(
-                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
-                  group.tone
-                )}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600"
               >
                 {group.icon}
               </span>
