@@ -115,12 +115,9 @@ export const CommentItem = ({
     (!!comment.bounties && Array.isArray(comment.bounties) && comment.bounties.length > 0);
   const isReply = typeof comment.parentId === 'number';
   // Each reply steps in one level, down to the deepest; replies past it sit flattened beside it.
-  const threadEntries =
-    !includeReplies || depth >= MAX_REPLY_DEPTH
-      ? []
-      : depth === MAX_REPLY_DEPTH - 1
-        ? flattenThread(comment)
-        : listReplies(comment);
+  const listThreadEntries = depth < MAX_REPLY_DEPTH - 1 ? listReplies : flattenThread;
+  const threadEntries = includeReplies && depth < MAX_REPLY_DEPTH ? listThreadEntries(comment) : [];
+  const threadIndent = isReply ? 'ml-11' : 'ml-12';
 
   // Handle editing a comment
   const handleEdit = async (params: {
@@ -440,15 +437,7 @@ export const CommentItem = ({
 
       {/* The thread: replies one level in, joined by a curved line from under this avatar. */}
       {threadEntries.length > 0 && (
-        <div
-          className={
-            isBountyComment
-              ? 'ml-6 mt-2 border-l border-gray-200 pl-6'
-              : isReply
-                ? 'ml-11'
-                : 'ml-12'
-          }
-        >
+        <div className={isBountyComment ? 'ml-6 mt-2 border-l border-gray-200 pl-6' : threadIndent}>
           {threadEntries.map((entry, index) => {
             const isLast = index === threadEntries.length - 1;
             if (entry.kind === 'more') {
