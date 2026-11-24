@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { DashboardSection, SeeAllButton } from '@/components/Funding/dashboard/DashboardSection';
 import { DISPLAY_FONT } from '@/components/Funding/dashboard/MyFundingHero';
@@ -9,6 +9,8 @@ import { Tabs } from '@/components/ui/Tabs';
 import { useUser } from '@/contexts/UserContext';
 import { AGENT_CLIENTS } from './agentClients';
 import { TryAsking } from './TryAsking';
+
+const MCP_DOCS_URL = 'https://docs.researchhub.com/researchhub/product-features/mcp-server';
 
 function AgentsHero({ tabs }: { readonly tabs: ReactNode }) {
   return (
@@ -50,22 +52,28 @@ export function ConnectAgent() {
   return (
     <PageLayout contentWidth="narrow" rightSidebar={false} topBanner={<AgentsHero tabs={tabs} />}>
       <div className="space-y-12 pb-6 pt-4">
-        <DashboardSection title={`Connect ResearchHub to ${client.name ?? client.label}`}>
+        <DashboardSection
+          title={`Connect ResearchHub to ${client.name ?? client.label}`}
+          action={user && <SeeAllButton href="/settings">Manage connected agents</SeeAllButton>}
+        >
           <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
             <Setup />
+            <p className="border-t border-gray-100 pt-4 text-sm text-gray-500">
+              Trouble connecting?{' '}
+              <a
+                href={MCP_DOCS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-primary-600 hover:underline"
+              >
+                Read the docs
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </p>
           </div>
         </DashboardSection>
 
         <TryAsking />
-
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-gray-50 px-4 py-3.5">
-          <p className="flex items-start gap-2.5 text-sm text-gray-600">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-            Read-only: your agent can look things up, but it can’t spend RSC, fund, apply, post or
-            change your account.
-          </p>
-          {user && <SeeAllButton href="/settings">Manage connected apps</SeeAllButton>}
-        </div>
       </div>
     </PageLayout>
   );
