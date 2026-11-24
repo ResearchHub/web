@@ -41,6 +41,8 @@ interface NavigationProps {
   onNavigate?: () => void;
 }
 
+const HOME_ICON_SIZE = 22;
+
 const navIconMap: Record<NavIconKey, NavIcon> = {
   home: {
     light: 'home1',
@@ -155,6 +157,8 @@ export const Navigation: React.FC<NavigationProps> = ({
     };
 
     const isHomeIcon = item.isFontAwesome && item.iconKey === 'home';
+    const homeIcon = isActive ? faHouseSolid : faHouseLight;
+    const [homeIconWidth, homeIconHeight] = homeIcon.icon;
 
     const iconContainerClass = cn(
       'flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center',
@@ -176,9 +180,12 @@ export const Navigation: React.FC<NavigationProps> = ({
         <div className={iconContainerClass}>
           {isHomeIcon ? (
             <FontAwesomeIcon
-              icon={isActive ? faHouseSolid : faHouseLight}
-              fontSize={22}
-              style={{ width: 24.75, height: 22 }}
+              icon={homeIcon}
+              fontSize={HOME_ICON_SIZE}
+              style={{
+                width: (HOME_ICON_SIZE * homeIconWidth) / homeIconHeight,
+                height: HOME_ICON_SIZE,
+              }}
               color={iconColor}
             />
           ) : item.isLucideStar ? (
