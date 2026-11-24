@@ -178,6 +178,7 @@ export const Navigation: React.FC<NavigationProps> = ({
             <FontAwesomeIcon
               icon={isActive ? faHouseSolid : faHouseLight}
               fontSize={22}
+              style={{ width: 24.75, height: 22 }}
               color={iconColor}
             />
           ) : item.isLucideStar ? (
