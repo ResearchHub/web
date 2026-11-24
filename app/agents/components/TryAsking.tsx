@@ -37,8 +37,8 @@ const PROMPT_GROUPS: PromptGroup[] = [
     tone: 'bg-emerald-50 text-emerald-700',
     signIn: true,
     prompts: [
-      'Summarize my ResearchHub funding: what I’ve given, what was matched, and which nonprofits I support.',
-      'Which proposals and grants am I supporting on ResearchHub? Include links.',
+      "Summarize my ResearchHub funding: what I've given, what was matched, and which nonprofits I support.",
+      'Which proposals and grants am I supporting on ResearchHub, and how much did I give to each? Include links.',
     ],
   },
   {
@@ -49,7 +49,7 @@ const PROMPT_GROUPS: PromptGroup[] = [
     prompts: [
       'What happened on the proposals I funded this week?',
       'Are there new peer reviews on my proposals?',
-      'How many applications has my ResearchHub RFP received, and how much has its pool raised?',
+      "Summarize the latest author updates on proposals I've funded.",
     ],
   },
 ];
