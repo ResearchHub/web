@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { ArrowUpRight, ChevronUp, CircleHelp, Megaphone, Sprout } from 'lucide-react';
+import { ArrowUpRight, Bot, ChevronUp, CircleHelp, Megaphone, Sprout } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useChangelogSeen } from '@/components/changelog/useChangelogSeen';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
@@ -57,6 +57,13 @@ export function SidebarHelpMenu() {
                 New
               </span>
             )}
+          </Link>
+        </DropdownMenu.Item>
+        {/* Connect AI agent */}
+        <DropdownMenu.Item asChild>
+          <Link href="/agents" className={MENU_ROW}>
+            <Bot className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+            <span className="flex-1">Connect AI agent</span>
           </Link>
         </DropdownMenu.Item>
         <DropdownMenu.Item asChild>
