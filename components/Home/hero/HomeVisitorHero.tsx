@@ -14,7 +14,7 @@ import { HOME_FUNDER_LINE, HOME_SCIENTIST_LINE } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
 import { usd } from '../OpenFundingCard';
 import { useHomeAnalytics } from '../homeAnalytics';
-import { DafLogoRow } from './DafLogoRow';
+import { DafProviderLine } from './DafProviderLine';
 import type { OpenFunding } from '../useOpenFunding';
 import { openFundingTotals } from './openFundingTotals';
 import { type Side, SwitchLink } from './SideSwitch';
@@ -104,7 +104,7 @@ export function HomeVisitorHero({ openFunding }: { readonly openFunding: OpenFun
         {side === 'funders' ? (
           <>
             <HomePromptBox label="Describe a question to fund" />
-            <DafLogoRow className="mt-4" />
+            <DafProviderLine className="mt-3 text-xs leading-5" />
           </>
         ) : (
           <ScientistBox openFunding={openFunding} />
