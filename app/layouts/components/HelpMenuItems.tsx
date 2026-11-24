@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { ArrowUpRight, Megaphone, Sprout } from 'lucide-react';
+import { ArrowUpRight, Bot, Megaphone, Sprout } from 'lucide-react';
 import { useChangelogSeen } from '@/components/changelog/useChangelogSeen';
 import { RESOURCE_LINKS } from './helpLinks';
 
@@ -13,7 +13,7 @@ export const MENU_ROW =
 export const MENU_SEPARATOR = 'mx-1 my-1.5 h-px bg-gray-100';
 
 /**
- * "Help & resources" as menu items: what's new, the Endowment and the
+ * "Help & resources" as menu items: what's new, connecting an AI agent, the Endowment and the
  * resource links. The sidebar's help menu and the top bar's menus list these
  * same rows.
  */
@@ -31,6 +31,12 @@ export function HelpMenuItems() {
               New
             </span>
           )}
+        </Link>
+      </DropdownMenu.Item>
+      <DropdownMenu.Item asChild>
+        <Link href="/agents" className={MENU_ROW}>
+          <Bot className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+          <span className="flex-1">Connect AI agent</span>
         </Link>
       </DropdownMenu.Item>
       <DropdownMenu.Item asChild>
