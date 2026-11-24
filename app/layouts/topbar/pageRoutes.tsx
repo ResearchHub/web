@@ -4,7 +4,7 @@ import {
   faBookmark as faBookmarkLight,
   faCommentsQuestion,
 } from '@fortawesome/pro-light-svg-icons';
-import { Shield, Users, Activity, Settings } from 'lucide-react';
+import { Shield, Users, Activity, Settings, Bot } from 'lucide-react';
 import { Icon } from '@/components/ui/icons';
 import { HOME_TAB_PATHS, isHomeTabPath } from '@/hooks/useFundTabs';
 
@@ -112,6 +112,13 @@ const ROUTE_RULES: RouteRule[] = [
     getInfo: () => ({
       title: 'Activity',
       icon: <Activity size={24} className="text-gray-900" />,
+    }),
+  },
+  {
+    match: (p) => p === '/agents',
+    getInfo: () => ({
+      title: 'AI Agents',
+      icon: <Bot size={24} className="text-gray-900" />,
     }),
   },
   {

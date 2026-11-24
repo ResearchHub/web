@@ -21,6 +21,12 @@ Dynamic content follows these URL patterns: authors at `/author/{id}`, posts at 
 - RFP and proposal URLs return that page as markdown when the request sends `Accept: text/markdown`
 - [Endowment](https://researchhub.com/endowment): Hold RSC on the platform to earn Funding Credits — yield distributed daily that can only be spent on funding preregistered research proposals. No lockups, principal is always revocable.
 
+## AI agents
+
+- MCP server: https://mcp.researchhub.com/v1/mcp. Streamable HTTP. Lists open RFPs without an account; after OAuth sign-in, also the user's funding overview and recent activity on their work
+- [Connect your AI agent](https://researchhub.com/agents): Setup for Claude, ChatGPT, Claude Code, Codex, Cursor and VS Code
+- [MCP server docs](https://docs.researchhub.com/researchhub/product-features/mcp-server): Tools, sign-in, data handling and troubleshooting
+
 ## Peer Review & Publishing
 
 - [Earn for Peer Reviews](https://researchhub.com/peer-review): Approved reviews of preprints and proposals earn $150 worth of RSC

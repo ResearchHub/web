@@ -160,6 +160,76 @@
     "adjusted_score": 2
   },
   {
+    "id": 11176182,
+    "content_type": "PAPER",
+    "content_object": {
+      "id": 11176182,
+      "created_date": "2026-04-13T23:56:08.873698Z",
+      "hub": {
+        "id": 61842,
+        "name": "Computational Biology",
+        "slug": "computational-biology"
+      },
+      "category": null,
+      "subcategory": {
+        "id": 75246,
+        "name": "Bioengineering",
+        "slug": "bioengineering"
+      },
+      "reviews": [],
+      "slug": "b6cx-26-a-multiplexed-dual-mrna-lnp-architecture-for-in-situ-neuroregeneration-in-adult-sma",
+      "unified_document_id": 9157050,
+      "journal": {
+        "id": 669833,
+        "name": "Neuroscience",
+        "slug": "neuroscience-1",
+        "image": null
+      },
+      "authors": [],
+      "raw_authors": null,
+      "title": "B6CX-26: A Multiplexed Dual mRNA-LNP Architecture for In-Situ Neuroregeneration in Adult SMA",
+      "abstract": "We present the B6CX-26 platform, a computationally engineered, non-viral polycistronic mRNA-LNP architecture targeting in-situ astrocyte-to-motor neuron reprogramming for Adult-onset Spinal Muscular Atrophy (SMA). The core architectural blueprint has undergone rigorous in-silico stress testing. Through systematic zero-CpG recoding and UTR optimization, the mRNA sequence achieved a thermodynamic ensemble prediction of -891.34 kcal/mol (via RNAfold), mathematically maximizing resistance to endonucleolytic cleavage. Furthermore, AlphaFold multimeric simulations of the translated reprogramming cassette validated high structural fidelity, achieving a global folding confidence (pTM) of 0.56 and an interface stability (ipTM) of 0.54. This paper details the mechanism of action, biophysical engineering metrics, and the roadmap toward in-vitro physical validation.",
+      "doi": "10.55277/researchhub.ayn7nn1y.1",
+      "work_type": "preprint",
+      "bounties": [],
+      "purchases": [],
+      "primary_image": null,
+      "primary_image_thumbnail": null
+    },
+    "created_date": null,
+    "action_date": "2026-04-13T23:56:08.873698Z",
+    "action": "PUBLISH",
+    "author": {
+      "id": 8607399,
+      "first_name": "Hassan",
+      "last_name": "Ali",
+      "profile_image": "https://lh3.googleusercontent.com/a/ACg8ocI97CAk2_9x8DbaGHWs_x_73b1TAlmUG5O6BQUDjd84y0paP_4=s96-c",
+      "headline": null,
+      "user": {
+        "id": 194380,
+        "first_name": "power",
+        "last_name": "2d",
+        "is_verified": false
+      }
+    },
+    "metrics": {
+      "votes": 1,
+      "replies": 2,
+      "review_metrics": {
+        "avg": 0,
+        "count": 0
+      },
+      "citations": 0,
+      "adjusted_score": 1
+    },
+    "hot_score_v2": 0,
+    "hot_score_breakdown": null,
+    "external_metadata": null,
+    "recommendation_id": null,
+    "pdf_copyright_allows_display": true,
+    "adjusted_score": 1
+  },
+  {
     "id": 11127432,
     "content_type": "PAPER",
     "content_object": {

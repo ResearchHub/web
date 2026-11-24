@@ -22,6 +22,7 @@ export const isHomeTabPath = (pathname: string) => HOME_TAB_PATHS.includes(pathn
 
 const TAB_ACTIVE_CLASS_NAME = 'border-b-primary-600 text-primary-600 !border-b-4';
 
+const TAB_ICON_SIZE = 18;
 const TAB_ICON_CLASS_NAME = 'w-[18px] h-[18px]';
 
 export const FUND_TABS = [
@@ -43,8 +44,8 @@ export const FUND_TABS = [
       </>
     ),
     href: '/fund',
-    icon: fontAwesomeTabIcon(faBullhorn),
-    activeIcon: fontAwesomeTabIcon(faBullhornSolid),
+    icon: fontAwesomeTabIcon(faBullhorn, TAB_ICON_SIZE),
+    activeIcon: fontAwesomeTabIcon(faBullhornSolid, TAB_ICON_SIZE),
     iconClassName: TAB_ICON_CLASS_NAME,
     activeClassName: TAB_ACTIVE_CLASS_NAME,
     scroll: false,
@@ -53,8 +54,8 @@ export const FUND_TABS = [
     id: 'proposals' as const,
     label: 'Proposals',
     href: '/fund/proposals',
-    icon: fontAwesomeTabIcon(faFileSignature),
-    activeIcon: fontAwesomeTabIcon(faFileSignatureSolid),
+    icon: fontAwesomeTabIcon(faFileSignature, TAB_ICON_SIZE),
+    activeIcon: fontAwesomeTabIcon(faFileSignatureSolid, TAB_ICON_SIZE),
     iconClassName: TAB_ICON_CLASS_NAME,
     activeClassName: TAB_ACTIVE_CLASS_NAME,
     scroll: false,

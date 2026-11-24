@@ -204,7 +204,7 @@ interface FeedItemActionsProps {
   className?: string;
   /**
    * `default` — flat icon row used by feed cards.
-   * `inline` — pill chrome for comment rows.
+   * `inline` — for comment rows: bare votes, no share or save.
    * `card` — for activity cards: bare votes with share and save kept beside them, every
    * icon in the same round button and drawn to the same size.
    */
@@ -496,15 +496,13 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
       menuItems.length > 0 ||
       !hideReportButton ||
       canHideFromFeed);
-  // Feed cards use bare icons; comment rows keep the pill chrome.
   const isFlat = variant === 'default';
   const isCard = variant === 'card';
   // Activity cards size each icon by the glyph it draws rather than by its box, so the
   // arrows, share and save all come out about 15px tall at one stroke weight.
   const cardIcon = { absoluteStrokeWidth: true, strokeWidth: 1.75 } as const;
-  const arrowIconProps = isCard
-    ? { ...cardIcon, size: 22 }
-    : { className: isFlat ? 'h-4 w-4' : 'h-[18px] w-[18px]' };
+  // Comment rows draw the same bare arrows as activity cards.
+  const arrowIconProps = isFlat ? { className: 'h-4 w-4' } : { ...cardIcon, size: 22 };
   const cardIconButtonClass = 'text-gray-500 hover:bg-gray-100 hover:text-gray-900';
 
   const shareButton = showShare ? (
@@ -693,13 +691,8 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
           <div
             className={cn(
               'flex items-center transition-all',
-              isFlat
-                ? cn('gap-2', isVoting && 'opacity-50')
-                : cn(
-                    // Activity cards leave the votes bare, like the icons beside them.
-                    !isCard && 'h-8 rounded-full bg-white px-1 shadow-sm ring-1 ring-gray-200/80',
-                    isVoting && 'opacity-50'
-                  )
+              isFlat && 'gap-2',
+              isVoting && 'opacity-50'
             )}
           >
             <button

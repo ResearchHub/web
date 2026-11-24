@@ -9,6 +9,7 @@ import {
   Search,
   Settings,
   Bookmark,
+  Bot,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { User } from '@/types/user';
@@ -185,6 +186,15 @@ export default function UserMenu({
             <div className="flex items-center">
               <Settings className="h-5 w-5 mr-3 text-gray-500" />
               <span className="text-sm text-gray-700">Settings</span>
+            </div>
+          </div>
+        </Link>
+
+        <Link href="/agents" className="block" onClick={() => setMenuOpenState(false)}>
+          <div className="w-full px-4 py-2 hover:bg-gray-50">
+            <div className="flex items-center">
+              <Bot className="h-5 w-5 mr-3 text-gray-500" />
+              <span className="text-sm text-gray-700">Connect AI agent</span>
             </div>
           </div>
         </Link>
