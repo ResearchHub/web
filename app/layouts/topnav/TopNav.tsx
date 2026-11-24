@@ -17,10 +17,10 @@ import { TopNavSiteMenu } from './TopNavSiteMenu';
 
 /**
  * The top bar of a page without the left sidebar, holding what the sidebar
- * did. On the left a visitor's ☰ menu, the logo and the search field; on the
- * right Drafts (signed in only), Publish, then Log in and Sign up, or the
- * avatar's menu, which holds what the ☰ does. On a phone search is an icon
- * and Publish moves into the menu.
+ * did. A visitor gets the ☰ menu, the logo, Log in and Sign up. A signed-in
+ * user gets the logo and the search field on the left, and Drafts, Publish and
+ * the avatar's menu on the right. On a phone search is an icon and Publish
+ * moves into the avatar's menu.
  */
 export function TopNav() {
   const { user, isLoading } = useUser();
@@ -30,6 +30,7 @@ export function TopNav() {
   const logIn = () => showAuthModal();
 
   useEffect(() => {
+    if (!user) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
         event.preventDefault();
@@ -38,7 +39,7 @@ export function TopNav() {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [user]);
 
   return (
     <>
@@ -54,22 +55,27 @@ export function TopNav() {
             </span>
           </Link>
 
-          <div className="ml-4 mr-auto hidden min-w-0 max-w-[360px] flex-1 tablet:!block wide:!ml-6">
-            <TopBarSearchButton onClick={openSearch} className="md:!w-full" />
-          </div>
-          <button
-            type="button"
-            onClick={openSearch}
-            aria-label="Search"
-            className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 tablet:!hidden"
-          >
-            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
-
-          {user && <TopNavDrafts />}
-          <div className="hidden tablet:!block">
-            <PublishMenu variant="topBar" />
-          </div>
+          {user ? (
+            <>
+              <div className="ml-4 mr-auto hidden min-w-0 max-w-[360px] flex-1 tablet:!block wide:!ml-6">
+                <TopBarSearchButton onClick={openSearch} className="md:!w-full" />
+              </div>
+              <button
+                type="button"
+                onClick={openSearch}
+                aria-label="Search"
+                className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 tablet:!hidden"
+              >
+                <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+              <TopNavDrafts />
+              <div className="hidden tablet:!block">
+                <PublishMenu variant="topBar" />
+              </div>
+            </>
+          ) : (
+            <span aria-hidden className="flex-1" />
+          )}
 
           {isLoading ? (
             <div aria-hidden className="h-8 w-8 shrink-0 animate-pulse rounded-full bg-gray-200" />
@@ -98,7 +104,7 @@ export function TopNav() {
         </div>
       </div>
 
-      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      {user && <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />}
     </>
   );
 }

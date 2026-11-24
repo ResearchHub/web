@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { cn } from '@/utils/styles';
-import { HOME_HEROES, type HomeHeroKey } from '../hero/homeHeroes';
-import { HOME_HERO_PARAM, HOME_PREVIEW_PARAM } from './homePreviewFlag';
+import { HOME_HEADLINES, type HomeHeadlineKey } from '../hero/homeHeadlines';
+import { HOME_HEADLINE_PARAM, HOME_PREVIEW_PARAM } from './homePreviewFlag';
 import { HOME_PREVIEWS, type HomePreviewKey } from './homePreviews';
 
 const BAR =
@@ -43,26 +43,26 @@ function Choices<Key extends string>({
 
 /**
  * The previews, as bars at the foot of the window: the homepage as each kind
- * of user sees it, with made-up data, and for a visitor, the hero's
- * variations. Development and preview deploys only.
+ * of user sees it, with made-up data, and for a visitor, the headlines to
+ * choose from. Development and preview deploys only.
  */
 export function HomePreviewBar({
   current,
-  hero,
+  headline,
 }: {
   readonly current: HomePreviewKey;
-  /** The visitor's hero, when the preview is signed out. */
-  readonly hero: HomeHeroKey | null;
+  /** The visitor's headline, when the preview is signed out. */
+  readonly headline: HomeHeadlineKey | null;
 }) {
   return (
     <div className="fixed inset-x-0 bottom-4 z-[70] flex flex-col gap-2">
-      {hero && (
+      {headline && (
         <Choices
-          label="Hero"
-          keys={Object.keys(HOME_HEROES) as HomeHeroKey[]}
-          labelOf={(key) => HOME_HEROES[key].label}
-          hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HERO_PARAM}=${key}`}
-          current={hero}
+          label="Headline"
+          keys={Object.keys(HOME_HEADLINES) as HomeHeadlineKey[]}
+          labelOf={(key) => `${HOME_HEADLINES[key].lead} ${HOME_HEADLINES[key].em}`}
+          hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HEADLINE_PARAM}=${key}`}
+          current={headline}
         />
       )}
       <Choices
@@ -70,8 +70,8 @@ export function HomePreviewBar({
         keys={Object.keys(HOME_PREVIEWS) as HomePreviewKey[]}
         labelOf={(key) => HOME_PREVIEWS[key].label}
         hrefOf={(key) =>
-          key === 'visitor' && hero
-            ? `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HERO_PARAM}=${hero}`
+          key === 'visitor' && headline
+            ? `/?${HOME_PREVIEW_PARAM}=visitor&${HOME_HEADLINE_PARAM}=${headline}`
             : `/?${HOME_PREVIEW_PARAM}=${key}`
         }
         current={current}

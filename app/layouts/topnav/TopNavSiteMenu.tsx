@@ -4,11 +4,11 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { LogIn, Menu } from 'lucide-react';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { MENU_ROW } from '../components/HelpMenuItems';
-import { HelpSection, MenuSeparator, PhonePublishSection, SiteLinks } from './TopNavMenuParts';
+import { HelpSection, MenuSeparator, SiteLinks } from './TopNavMenuParts';
 
 /**
  * The signed-out visitor's ☰ at the top bar's left: the sidebar's public places and
- * help. On a phone it also holds Publish and Log in, which the bar drops.
+ * help. On a phone it also holds Log in, which the bar drops.
  */
 export function TopNavSiteMenu({ onLogIn }: { readonly onLogIn: () => void }) {
   return (
@@ -26,7 +26,6 @@ export function TopNavSiteMenu({ onLogIn }: { readonly onLogIn: () => void }) {
         </button>
       }
     >
-      <PhonePublishSection />
       <SiteLinks signedIn={false} />
       <MenuSeparator />
       <HelpSection />

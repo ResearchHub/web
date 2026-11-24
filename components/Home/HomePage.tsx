@@ -9,8 +9,8 @@ import { HomeWelcome } from './forYou/HomeWelcome';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeGreeting } from './HomeGreeting';
 import { HOME_COLUMNS } from './homeLayout';
-import { DEFAULT_HOME_HERO, heroSitsInColumn, isHomeHeroKey } from './hero/homeHeroes';
-import { HomeHeroVariant } from './hero/HomeHeroVariant';
+import { DEFAULT_HOME_HEADLINE, isHomeHeadlineKey } from './hero/homeHeadlines';
+import { HomeVisitorHero } from './hero/HomeVisitorHero';
 import { OpenFundingGrid } from './OpenFundingGrid';
 import { useOpenFunding } from './useOpenFunding';
 import { HomePreviewBar } from './preview/HomePreviewBar';
@@ -21,43 +21,38 @@ type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
 
 /**
  * The homepage, with no left sidebar: its links are in the top bar. Two
- * columns from 1024px up. A visitor gets the question and a prompt on the
- * left and how it works on the right; a signed-in user gets one line with the
- * prompt on the left. Then the open funding opportunities, with recent
- * activity beside them, held in view as the cards scroll (under them on
- * smaller screens).
+ * columns from 1024px up: the open funding opportunities on the left, recent
+ * activity on the right, held in view as the cards scroll (under them on
+ * smaller screens). A visitor's hero sits in the left column over the open
+ * funding, with Activity beside it from the top; a signed-in user gets a
+ * greeting with the prompt across the top.
  *
  * `previewKey` (development and preview deploys) shows the top as another kind
  * of user sees it, with made-up data: a brand-new user's welcome, or a
- * member's Up next and Latest cards. `heroKey` picks a variation of the
- * visitor's hero, and on its own previews the page signed out.
+ * member's Up next and Latest cards. `headlineKey` picks the visitor's
+ * headline, and on its own previews the page signed out.
  */
 export function HomePage({
   previewKey,
-  heroKey,
+  headlineKey,
 }: {
   readonly previewKey?: string;
-  readonly heroKey?: string;
+  readonly headlineKey?: string;
 }) {
   const { user } = useUser();
   const openFunding = useOpenFunding();
-  const hero = isHomeHeroKey(heroKey) ? heroKey : null;
-  const previewing = isHomePreviewKey(previewKey) ? previewKey : hero ? 'visitor' : null;
+  const headline = isHomeHeadlineKey(headlineKey) ? headlineKey : null;
+  const previewing = isHomePreviewKey(previewKey) ? previewKey : headline ? 'visitor' : null;
   const preview = previewing ? HOME_PREVIEWS[previewing] : null;
   // Until the user is known, the visitor's hero: most people here are signed out.
   const top: HomeTop = preview ? (preview.view() ?? 'visitor') : user ? 'greeting' : 'visitor';
   const firstName = preview ? preview.firstName : (user?.firstName ?? '');
   const signedIn = top !== 'visitor';
-  const visitorHero = hero ?? DEFAULT_HOME_HERO;
-  const heroInColumn = top === 'visitor' && heroSitsInColumn(visitorHero);
+  const visitorHeadline = headline ?? DEFAULT_HOME_HEADLINE;
 
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
-      {heroInColumn ? null : top === 'visitor' ? (
-        <section className="-mt-6 pb-4 pt-8 tablet:!pb-6 tablet:!pt-12">
-          <HomeHeroVariant hero={visitorHero} openFunding={openFunding} />
-        </section>
-      ) : top === 'greeting' ? (
+      {top === 'visitor' ? null : top === 'greeting' ? (
         <section
           className={cn('-mt-6 grid grid-cols-1 gap-9 pb-1.5 pt-8 tablet:!pt-10', HOME_COLUMNS)}
         >
@@ -78,17 +73,12 @@ export function HomePage({
         </section>
       )}
 
-      <section
-        className={cn(
-          'pb-10',
-          heroInColumn ? '-mt-6 pt-8 tablet:!pt-12' : signedIn ? 'pt-8' : 'pt-10'
-        )}
-      >
+      <section className={cn('pb-10', signedIn ? 'pt-8' : '-mt-6 pt-8 tablet:!pt-12')}>
         <div className={cn('grid grid-cols-1 items-start gap-9', HOME_COLUMNS)}>
           <div className="min-w-0">
-            {heroInColumn && (
+            {top === 'visitor' && (
               <div className="mb-10 tablet:!mb-12">
-                <HomeHeroVariant hero={visitorHero} openFunding={openFunding} />
+                <HomeVisitorHero headline={visitorHeadline} openFunding={openFunding} />
               </div>
             )}
             <OpenFundingGrid openFunding={openFunding} />
@@ -100,7 +90,10 @@ export function HomePage({
       </section>
 
       {previewing && (
-        <HomePreviewBar current={previewing} hero={top === 'visitor' ? visitorHero : null} />
+        <HomePreviewBar
+          current={previewing}
+          headline={top === 'visitor' ? visitorHeadline : null}
+        />
       )}
     </PageLayout>
   );

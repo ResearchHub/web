@@ -1,20 +1,27 @@
 'use client';
 
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
-import { HOME_PROMPT_EXAMPLES, HOME_TAX_LINE } from './homeCopy';
+import { HOME_DAF_LINE, HOME_PROMPT_EXAMPLES, HOME_TAX_LINE } from './homeCopy';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import { useRotatingExample } from './useRotatingExample';
 
-/** The tax note, marked until its wording is signed off. */
+/** The tax note and the DAF link, marked until their wording is signed off. */
 export function HomeTaxNote({ className }: { readonly className?: string }) {
   return (
     <span
       className={cn('text-[11.5px] leading-snug text-gray-400 tablet:!text-[12.5px]', className)}
     >
       {HOME_TAX_LINE}{' '}
+      <Link
+        href="/give"
+        className="underline decoration-gray-300 underline-offset-2 hover:text-gray-600"
+      >
+        {HOME_DAF_LINE}
+      </Link>{' '}
       <span
         title="This wording is waiting on review"
         className="whitespace-nowrap font-medium text-amber-700"
