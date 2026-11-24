@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -12,7 +12,7 @@ import { buildWorkUrl } from '@/utils/url';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import { cn } from '@/utils/styles';
-import { CARD_COVER, OpenFundingCard } from './OpenFundingCard';
+import { CARD_GRID, CardGridSkeleton, OpenFundingCard } from './OpenFundingCard';
 import type { OpenFunding } from './useOpenFunding';
 
 type SortKey = 'newest' | 'funding' | 'fewest';
@@ -43,8 +43,6 @@ const RfpPoolContributePanel = dynamic(
   () => import('@/components/Funding/RfpPoolContributePanel').then((m) => m.RfpPoolContributePanel),
   { ssr: false }
 );
-
-const GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
 
 const funderOf = (entry: FeedEntry) => {
   const content = entry.content as FeedGrantContent;
@@ -78,8 +76,16 @@ async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void)
   });
 }
 
+interface OpenFundingGridProps {
+  readonly openFunding: OpenFunding;
+  /** Takes the place of the section's title and line. */
+  readonly heading?: ReactNode;
+  /** Lists a few of the proposals sent to each RFP on its card. */
+  readonly showProposals?: boolean;
+}
+
 /** The open funding opportunities, as a grid of cards with a quiet sort above it. */
-export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFunding }) {
+export function OpenFundingGrid({ openFunding, heading, showProposals }: OpenFundingGridProps) {
   const { entries, isLoading, hasMore } = openFunding;
   const [sort, setSort] = useState<SortKey>('newest');
   // Pools a contribution here just changed, by grant: the cards show the new
@@ -123,13 +129,17 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
     <section aria-labelledby="home-open" id="open">
       <div className="mb-3.5 flex flex-wrap items-end gap-x-5 gap-y-2">
         <div className="mr-auto">
-          <h2
-            id="home-open"
-            className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
-          >
-            Open funding opportunities
-          </h2>
-          <p className="mt-[3px] text-[13.5px] text-gray-500">{summary}</p>
+          {heading ?? (
+            <>
+              <h2
+                id="home-open"
+                className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
+              >
+                Open funding opportunities
+              </h2>
+              <p className="mt-[3px] text-[13.5px] text-gray-500">{summary}</p>
+            </>
+          )}
         </div>
         <div
           role="group"
@@ -154,18 +164,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
       </div>
 
       {isLoading ? (
-        <div className={GRID} aria-busy>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="overflow-hidden rounded-[14px] border border-gray-200 bg-white">
-              <div className={cn(CARD_COVER, 'animate-pulse bg-gray-100')} />
-              <div className="space-y-2.5 p-4">
-                <div className="h-3 w-1/3 animate-pulse rounded bg-gray-100" />
-                <div className="h-4 w-4/5 animate-pulse rounded bg-gray-100" />
-                <div className="h-6 w-1/4 animate-pulse rounded bg-gray-100" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <CardGridSkeleton />
       ) : shown.length === 0 ? (
         <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
           No open funding right now.{' '}
@@ -174,12 +173,13 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
           </Link>
         </p>
       ) : (
-        <div className={GRID}>
+        <div className={CARD_GRID}>
           {shown.map((entry, index) => (
             <OpenFundingCard
               key={entry.id}
               entry={entry}
               priority={index < 3}
+              showProposals={showProposals}
               onContribute={
                 grantOf(entry).fundingPool?.status === 'OPEN'
                   ? () => openContribute(entry)

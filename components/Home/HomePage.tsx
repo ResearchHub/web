@@ -12,6 +12,11 @@ import { HOME_COLUMNS } from './homeLayout';
 import { HomeVisitorHero } from './hero/HomeVisitorHero';
 import { OpenFundingGrid } from './OpenFundingGrid';
 import { useOpenFunding } from './useOpenFunding';
+import { OpenFundingList, OpenFundingListSkeleton } from '@/components/Funding/OpenFundingList';
+import { FundingTabs } from './proposals/FundingTabs';
+import { isProposalReveal } from './proposals/proposalReveals';
+import { ProposalsSection } from './proposals/ProposalsSection';
+import { useOpenProposals } from './proposals/useOpenProposals';
 import { HomePreviewBar } from './preview/HomePreviewBar';
 import { HOME_PREVIEWS, isHomePreviewKey } from './preview/homePreviews';
 
@@ -30,9 +35,17 @@ type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
  * of user sees it, with made-up data: a brand-new user's welcome, or a
  * member's Up next and Latest cards.
  */
-export function HomePage({ previewKey }: { readonly previewKey?: string }) {
+export function HomePage({
+  previewKey,
+  proposalReveal,
+}: {
+  readonly previewKey?: string;
+  readonly proposalReveal?: string;
+}) {
   const { user } = useUser();
   const openFunding = useOpenFunding();
+  const reveal = isProposalReveal(proposalReveal) ? proposalReveal : 'none';
+  const proposals = useOpenProposals({ enabled: reveal !== 'none' && reveal !== 'nested' });
   const previewing = isHomePreviewKey(previewKey) ? previewKey : null;
   const preview = previewing ? HOME_PREVIEWS[previewing] : null;
   // Until the user is known, the visitor's hero: most people here are signed out.
@@ -71,15 +84,33 @@ export function HomePage({ previewKey }: { readonly previewKey?: string }) {
                 <HomeVisitorHero openFunding={openFunding} />
               </div>
             )}
-            <OpenFundingGrid openFunding={openFunding} />
+            {reveal === 'tabs' ? (
+              <FundingTabs openFunding={openFunding} proposals={proposals} />
+            ) : (
+              <OpenFundingGrid openFunding={openFunding} showProposals={reveal === 'nested'} />
+            )}
+            {reveal === 'below' && <ProposalsSection proposals={proposals} />}
           </div>
           <aside className="min-w-0 lg:!sticky lg:!top-5 lg:!max-h-[calc(100dvh-var(--top-bar-height)-40px)] lg:!overflow-y-auto">
+            {reveal === 'aside' &&
+              (proposals.isLoading ? (
+                <OpenFundingListSkeleton rows={4} className="mb-8" />
+              ) : (
+                <OpenFundingList
+                  title="Proposals raising now"
+                  href="/fund/proposals"
+                  entries={proposals.entries.slice(0, 4)}
+                  className="mb-8"
+                />
+              ))}
             <HomeActivityCard />
           </aside>
         </div>
       </section>
 
-      {previewing && <HomePreviewBar current={previewing} />}
+      {(previewing || reveal !== 'none') && (
+        <HomePreviewBar current={previewing ?? 'visitor'} reveal={reveal} />
+      )}
     </PageLayout>
   );
 }

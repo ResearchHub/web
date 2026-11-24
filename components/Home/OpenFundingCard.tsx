@@ -3,17 +3,44 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Coins, FileUp } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
+import type { Application } from '@/types/funding';
 import { getGrantBadgeAmount } from '@/types/grant';
 import { formatDeadline } from '@/utils/date';
-import { buildWorkUrl } from '@/utils/url';
+import { buildWorkUrl, generateSlug } from '@/utils/url';
 import { cn } from '@/utils/styles';
 import { useRfpBackers } from './useRfpBackers';
 
 /** The cover's shape: wider than a share image, so the card stays short. */
 export const CARD_COVER = 'aspect-[2.8/1]';
+
+/** The two-column grid the homepage's cards sit in. */
+export const CARD_GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
+
+/** A card's frame, lifting on hover; its title's link is stretched over it. */
+export const CARD_SHELL =
+  'group/card relative flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary-500 has-[a:focus-visible]:ring-offset-2 motion-reduce:hover:translate-y-0';
+
+/** The grid's placeholder while its cards load. */
+export function CardGridSkeleton({ count = 6 }: { readonly count?: number }) {
+  return (
+    <div className={CARD_GRID} aria-busy>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="overflow-hidden rounded-[14px] border border-gray-200 bg-white">
+          <div className={cn(CARD_COVER, 'animate-pulse bg-gray-100')} />
+          <div className="space-y-2.5 p-4">
+            <div className="h-3 w-1/3 animate-pulse rounded bg-gray-100" />
+            <div className="h-4 w-4/5 animate-pulse rounded bg-gray-100" />
+            <div className="h-6 w-1/4 animate-pulse rounded bg-gray-100" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** A whole-dollar amount, as the cards and the hero show it: $27,596. */
 export const usd = (amount: number) => `$${Math.round(amount).toLocaleString('en-US')}`;
@@ -26,6 +53,44 @@ interface OpenFundingCardProps {
   readonly onContribute?: () => void;
   /** Starts a proposal for this RFP in the workspace. */
   readonly onApply: () => void;
+  /** Lists a few of the proposals sent to it. */
+  readonly showProposals?: boolean;
+}
+
+const PROPOSALS_ON_CARD = 2;
+
+type SentProposal = Application & {
+  preregistrationPostId: number;
+  fundraise: NonNullable<Application['fundraise']>;
+};
+
+const isSentProposal = (application: Application): application is SentProposal =>
+  application.preregistrationPostId != null && application.fundraise != null;
+
+/** A few of the proposals sent to an RFP, each opening its own page. */
+function SentProposals({ proposals }: { readonly proposals: readonly SentProposal[] }) {
+  return (
+    <ul className="relative z-[1] -mx-3.5 my-1 border-y border-gray-100 py-0.5">
+      {proposals.map(({ id, profile, preregistrationPostId, fundraise }) => (
+        <li key={id}>
+          <Link
+            href={buildWorkUrl({
+              id: preregistrationPostId,
+              contentType: 'preregistration',
+              slug: generateSlug(fundraise.title),
+            })}
+            className="flex items-center gap-2 px-3.5 py-1.5 text-[12.5px] transition-colors hover:bg-gray-50"
+          >
+            <Avatar src={profile.profileImage || ''} alt={profile.fullName} size="xxs" />
+            <span className="min-w-0 flex-1 truncate text-gray-700">{fundraise.title}</span>
+            {fundraise.goalAmount.usd > 0 && (
+              <span className="shrink-0 text-gray-400">asks {usd(fundraise.goalAmount.usd)}</span>
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /**
@@ -38,6 +103,7 @@ export function OpenFundingCard({
   priority = false,
   onContribute,
   onApply,
+  showProposals = false,
 }: OpenFundingCardProps) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
@@ -46,6 +112,7 @@ export function OpenFundingCard({
   // Most open RFPs have no deadline; only one that does says so.
   const deadline = grant.endDate ? formatDeadline(grant.endDate) : null;
   const applicants = grant.applicants ?? [];
+  const sent = showProposals ? applicants.filter(isSentProposal).slice(0, PROPOSALS_ON_CARD) : [];
   const { ref, backers, loading } = useRfpBackers(
     content.id,
     grant.fundingPool,
@@ -53,10 +120,7 @@ export function OpenFundingCard({
   );
 
   return (
-    <article
-      ref={ref}
-      className="group/card relative flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary-500 has-[a:focus-visible]:ring-offset-2 motion-reduce:hover:translate-y-0"
-    >
+    <article ref={ref} className={CARD_SHELL}>
       <div
         className={cn(
           CARD_COVER,
@@ -116,6 +180,8 @@ export function OpenFundingCard({
             !loading && <span>No applicants yet</span>
           )}
         </div>
+
+        {sent.length > 0 && <SentProposals proposals={sent} />}
 
         <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-2 pt-1">
           <strong className="text-[19px] font-semibold tracking-tight text-gray-900">
