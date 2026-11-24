@@ -33,7 +33,7 @@ export interface OpenFunding {
   readonly hasMore: boolean;
 }
 
-/** Open funding opportunities for the homepage: one request, once. */
+/** Open RFPs for the homepage: one request, once. */
 export function useOpenFunding(): OpenFunding {
   const [state, setState] = useState<OpenFunding>({ entries: [], isLoading: true, hasMore: false });
 

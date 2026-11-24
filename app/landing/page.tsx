@@ -5,7 +5,7 @@ import { HomePage } from '@/components/Home/HomePage';
 export const metadata: Metadata = buildOpenGraphMetadata({
   title: 'Fund the science you want answered',
   description:
-    'Describe what you want science to find out. ResearchHub drafts a funding opportunity that scientists can apply to, and you fund the best plan.',
+    'Describe what you want science to find out. ResearchHub drafts a request for proposals (RFP) that scientists can apply to, and you fund the best plan.',
   url: '/',
 });
 

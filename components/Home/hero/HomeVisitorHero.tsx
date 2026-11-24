@@ -54,7 +54,7 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
               {usd(totals.usd)}
             </p>
             <p className="mt-1.5 text-[13.5px] text-gray-500">
-              open across {totals.rfps} funding opportunities
+              open across {totals.rfps} {totals.rfps === 1 ? 'RFP' : 'RFPs'}
             </p>
           </>
         ) : (

@@ -78,7 +78,7 @@ async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void)
   });
 }
 
-/** The open funding opportunities, as a grid of cards with a quiet sort above it. */
+/** The open RFPs, as a grid of cards with a quiet sort above it. */
 export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFunding }) {
   const { entries, isLoading, hasMore } = openFunding;
   const [sort, setSort] = useState<SortKey>('newest');
@@ -135,13 +135,13 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
             id="home-open"
             className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
           >
-            Open funding opportunities
+            Open RFPs
           </h2>
           <p className="mt-[3px] text-[13.5px] text-gray-500">{summary}</p>
         </div>
         <div
           role="group"
-          aria-label="Sort opportunities"
+          aria-label="Sort RFPs"
           className="flex items-center gap-0.5 text-[13px] text-gray-400"
         >
           {SORTS.map(({ key, label }) => (

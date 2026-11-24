@@ -17,7 +17,7 @@ import { useOpenProposals } from './proposals/useOpenProposals';
 /**
  * The landing page `/` serves a signed-out visitor, with no left sidebar: its
  * links are in the top bar. Two columns from 1024px up: the hero, the open
- * funding opportunities and proposals raising now on the left, recent
+ * RFPs and proposals raising now on the left, recent
  * activity on the right, held in view as the cards scroll (under them on
  * smaller screens). Signing in here reloads `/`, which gives members the feed.
  */
