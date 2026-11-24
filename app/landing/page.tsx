@@ -16,8 +16,9 @@ export const metadata: Metadata = buildOpenGraphMetadata({
   url: '/',
 });
 
-export default async function Home({ searchParams }: PageProps<'/'>) {
-  // Read only where previews are on, so the production homepage stays static.
+/** What `/` serves a signed-out visitor; proxy.ts sends them here and signed-in users to the feed. */
+export default async function LandingPage({ searchParams }: PageProps<'/landing'>) {
+  // Read only where previews are on, so the production page stays static.
   const params = HOME_PREVIEWS_ENABLED ? await searchParams : {};
   return <HomePage previewKey={single(params[HOME_PREVIEW_PARAM])} />;
 }

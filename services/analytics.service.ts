@@ -43,6 +43,7 @@ export const LogEvent = {
   RFP_APPLICATION_SUBMITTED: 'rfp_application_submitted',
   // Homepage: what people do on /, from the hero down. components/Home/homeAnalytics.ts
   // sends them and says what each carries.
+  HOME_LANDING_PAGE_VIEWED: 'home_landing_page_viewed',
   HOME_SIDE_SWITCHED: 'home_side_switched',
   HOME_PROMPT_STARTED: 'home_prompt_started',
   HOME_PROMPT_SUBMITTED: 'home_prompt_submitted',

@@ -28,8 +28,7 @@ export const FUND_TABS = [
   {
     id: 'activity' as const,
     label: 'Activity',
-    // The homepage is the funding landing page; the feed lives on /activity.
-    href: '/activity',
+    href: '/',
     icon: RadiatingDotTabIcon,
     activeIcon: RadiatingDotTabIconActive,
     iconClassName: TAB_ICON_CLASS_NAME,

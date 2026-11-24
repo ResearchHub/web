@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
@@ -18,42 +20,44 @@ import { useOpenProposals } from './proposals/useOpenProposals';
 import { HomePreviewBar } from './preview/HomePreviewBar';
 import { HOME_PREVIEWS, isHomePreviewKey } from './preview/homePreviews';
 
-/** What the top of the page shows: the visitor's hero, a member's greeting, or what is for them. */
-type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
+/** What the top of the page shows: the visitor's hero, or, in a preview, what is for a member. */
+type HomeTop = 'visitor' | HomeForYouView;
 
 /**
- * The homepage, with no left sidebar: its links are in the top bar. Two
- * columns from 1024px up: the open funding opportunities on the left, then
- * proposals raising now, and recent activity on the right, held in view as the cards scroll (under them on
- * smaller screens). A visitor's hero sits in the left column over the open
- * funding, with Activity beside it from the top; a signed-in user gets a
- * greeting with the prompt across the top.
+ * The landing page `/` serves a signed-out visitor, with no left sidebar: its
+ * links are in the top bar. Two columns from 1024px up: the hero, the open
+ * funding opportunities and proposals raising now on the left, recent
+ * activity on the right, held in view as the cards scroll (under them on
+ * smaller screens). Signing in here reloads `/`, which gives members the feed.
  *
- * `previewKey` (development and preview deploys) shows the top as another kind
- * of user sees it, with made-up data: a brand-new user's welcome, or a
- * member's Up next and Latest cards.
+ * `previewKey` (development and preview deploys) shows the top as a member
+ * might see it one day, with made-up data: a brand-new user's welcome, or Up
+ * next and Latest cards.
  */
 export function HomePage({ previewKey }: { readonly previewKey?: string }) {
-  const { user } = useUser();
+  const { user, isLoading: isUserLoading } = useUser();
+  const router = useRouter();
   const analytics = useHomeAnalytics();
   const openFunding = useOpenFunding();
   const proposals = useOpenProposals();
   const previewing = isHomePreviewKey(previewKey) ? previewKey : null;
   const preview = previewing ? HOME_PREVIEWS[previewing] : null;
-  // Until the user is known, the visitor's hero: most people here are signed out.
-  const top: HomeTop = preview ? (preview.view() ?? 'visitor') : user ? 'greeting' : 'visitor';
-  const firstName = preview ? preview.firstName : (user?.firstName ?? '');
+  const top: HomeTop = preview ? (preview.view() ?? 'visitor') : 'visitor';
+  const firstName = preview?.firstName ?? '';
   const signedIn = top !== 'visitor';
+  const landed = !previewing && !isUserLoading && !user;
+
+  useEffect(() => {
+    if (landed) analytics.landingPageViewed();
+  }, [landed, analytics]);
+
+  useEffect(() => {
+    if (user && !previewing) router.refresh();
+  }, [user, previewing, router]);
 
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
-      {top === 'visitor' ? null : top === 'greeting' ? (
-        <section
-          className={cn('-mt-6 grid grid-cols-1 gap-9 pb-1.5 pt-8 tablet:!pt-10', HOME_COLUMNS)}
-        >
-          <HomeGreeting firstName={firstName} />
-        </section>
-      ) : top.kind === 'new' ? (
+      {top === 'visitor' ? null : top.kind === 'new' ? (
         <section className="-mt-6 pb-2 pt-8 tablet:!pt-10">
           <HomeWelcome firstName={firstName} />
         </section>

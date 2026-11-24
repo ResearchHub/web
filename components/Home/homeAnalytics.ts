@@ -18,8 +18,7 @@ export type HomeSection = 'open_funding' | 'proposals';
  * Every event the homepage sends, and what each one carries. Each also says
  * whether the person was signed in when it happened: a visitor who later signs
  * up has their earlier events joined to their account, so the user id cannot
- * tell the two apart afterwards. Arriving is Amplitude's own Page Viewed on
- * `/`. Contribute and Apply on an RFP card send the RFP funnel's events, with
+ * tell the two apart afterwards. Contribute and Apply on an RFP card send the RFP funnel's events, with
  * `page: 'home'`.
  */
 function homeEvents(signedIn: boolean) {
@@ -27,6 +26,8 @@ function homeEvents(signedIn: boolean) {
     void AnalyticsService.logEvent(event, { ...properties, signed_in: signedIn });
 
   return {
+    /** A signed-out visitor got the landing page: Page Viewed on `/` counts members too. */
+    landingPageViewed: () => log(LogEvent.HOME_LANDING_PAGE_VIEWED),
     sideSwitched: (to: 'funders' | 'scientists') => log(LogEvent.HOME_SIDE_SWITCHED, { to }),
     promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
     /** Sent on Draft it, before a visitor is asked to sign in. */
