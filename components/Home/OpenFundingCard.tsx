@@ -22,6 +22,30 @@ export const CARD_GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
 export const CARD_SHELL =
   'group/card relative flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary-500 has-[a:focus-visible]:ring-offset-2 motion-reduce:hover:translate-y-0';
 
+/** How every amount on the homepage is set. */
+export const AMOUNT = 'font-mono tabular-nums';
+
+/** Contribute on a card, above its stretched link so the click is the button's. */
+export function CardContributeButton({
+  title,
+  onClick,
+}: {
+  readonly title: string;
+  readonly onClick: () => void;
+}) {
+  return (
+    <Button
+      size="sm"
+      onClick={onClick}
+      aria-label={`Contribute to ${title}`}
+      className="relative z-[1] h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+    >
+      <Coins className="h-3.5 w-3.5" aria-hidden />
+      Contribute
+    </Button>
+  );
+}
+
 /** The grid's placeholder while its cards load. */
 export function CardGridSkeleton({ count = 6 }: { readonly count?: number }) {
   return (
@@ -144,23 +168,13 @@ export function OpenFundingCard({
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-2 pt-1">
-          <strong className="text-[19px] font-semibold tracking-tight text-gray-900">
+          <strong className={cn(AMOUNT, 'text-[18px] font-semibold tracking-tight text-gray-900')}>
             {usd(getGrantBadgeAmount(grant).usd)}
           </strong>
           {/* Above the stretched link, so a click on them is theirs. Contribute
               leads, as the pool card's Add to pool does on the RFP page. */}
           <span className="relative z-[1] ml-auto flex shrink-0 items-center gap-1.5">
-            {onContribute && (
-              <Button
-                size="sm"
-                onClick={onContribute}
-                aria-label={`Contribute to ${content.title}`}
-                className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
-              >
-                <Coins className="h-3.5 w-3.5" aria-hidden />
-                Contribute
-              </Button>
-            )}
+            {onContribute && <CardContributeButton title={content.title} onClick={onContribute} />}
             <Button
               variant="outlined"
               size="sm"

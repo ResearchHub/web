@@ -11,11 +11,19 @@ export const HOME_PROMPT_EXAMPLES: readonly string[] = [
   'Better early detection for pancreatic cancer',
 ];
 
-/** Beside Draft it, as on /give's hero. */
+/** Beside Draft it, each with a tooltip that says what it covers. */
 export const HOME_TAX_ASSURANCE = 'Tax-deductible';
 export const HOME_TAX_FOOTNOTE = 'Only for research connected to a nonprofit.';
-/** Links to /give, which explains giving from a donor-advised fund through Endaoment. */
 export const HOME_DAF_ASSURANCE = 'DAF eligible';
+export const HOME_DAF_FOOTNOTE = 'Give from your donor-advised fund:';
+/** In the order the DAF picker in PR #4545 lists them. */
+export const HOME_DAF_PROVIDERS: readonly string[] = [
+  'Fidelity Charitable',
+  'Schwab DAFgiving360',
+  'Vanguard Charitable',
+  'National Philanthropic Trust',
+  'Endaoment',
+];
 
 /** What each of the hero's tabs says under it. */
 export const HOME_FUNDER_LINE =

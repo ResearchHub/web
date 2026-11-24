@@ -50,6 +50,8 @@ export const LogEvent = {
   HOME_CTA_CLICKED: 'home_cta_clicked',
   HOME_SECTION_VIEWED: 'home_section_viewed',
   HOME_CARD_OPENED: 'home_card_opened',
+  HOME_CONTRIBUTE_CLICKED: 'home_contribute_clicked',
+  HOME_ASSURANCE_VIEWED: 'home_assurance_viewed',
   HOME_SORT_CHANGED: 'home_sort_changed',
   HOME_ACTIVITY_OPENED: 'home_activity_opened',
 } as const;

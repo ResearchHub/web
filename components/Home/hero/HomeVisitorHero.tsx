@@ -12,9 +12,8 @@ import { buttonVariants } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
 import { HOME_FUNDER_LINE, HOME_SCIENTIST_LINE } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
-import { usd } from '../OpenFundingCard';
+import { AMOUNT, usd } from '../OpenFundingCard';
 import { useHomeAnalytics } from '../homeAnalytics';
-import { DafProviderLine } from './DafProviderLine';
 import type { OpenFunding } from '../useOpenFunding';
 import { openFundingTotals } from './openFundingTotals';
 import { type Side, SwitchLink } from './SideSwitch';
@@ -46,7 +45,12 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
           <div className="h-[46px] w-44 animate-pulse rounded-md bg-gray-100" />
         ) : counted ? (
           <>
-            <p className="text-[24px] font-semibold leading-none tracking-tight text-gray-900">
+            <p
+              className={cn(
+                AMOUNT,
+                'text-[22px] font-semibold leading-none tracking-tight text-gray-900'
+              )}
+            >
               {usd(totals.usd)}
             </p>
             <p className="mt-1.5 text-[13.5px] text-gray-500">
@@ -102,10 +106,7 @@ export function HomeVisitorHero({ openFunding }: { readonly openFunding: OpenFun
           {side === 'funders' ? HOME_FUNDER_LINE : HOME_SCIENTIST_LINE}
         </p>
         {side === 'funders' ? (
-          <>
-            <HomePromptBox label="Describe a question to fund" />
-            <DafProviderLine className="mt-3 text-xs leading-5" />
-          </>
+          <HomePromptBox label="Describe a question to fund" />
         ) : (
           <ScientistBox openFunding={openFunding} />
         )}

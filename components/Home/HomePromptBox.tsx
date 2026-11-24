@@ -1,59 +1,14 @@
 'use client';
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
 import { useHomeAnalytics } from './homeAnalytics';
-import {
-  HOME_DAF_ASSURANCE,
-  HOME_PROMPT_EXAMPLES,
-  HOME_TAX_ASSURANCE,
-  HOME_TAX_FOOTNOTE,
-} from './homeCopy';
+import { HomeAssurances } from './HomeAssurances';
+import { HOME_PROMPT_EXAMPLES } from './homeCopy';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import { useRotatingExample } from './useRotatingExample';
-
-/** Tax-deductible and DAF eligible, each with a green check, as on /give. DAF leads there. */
-function HomeAssurances({ className }: { readonly className?: string }) {
-  const analytics = useHomeAnalytics();
-  const check = (
-    <Check className="h-4 w-4 shrink-0 text-emerald-500" strokeWidth={2.5} aria-hidden />
-  );
-  return (
-    <ul
-      className={cn(
-        'flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] font-medium text-gray-700 tablet:!text-[13.5px]',
-        className
-      )}
-    >
-      <li>
-        <Tooltip content={HOME_TAX_FOOTNOTE} position="top" width="w-56">
-          <span tabIndex={0} className="flex cursor-help items-center gap-1">
-            {check}
-            {HOME_TAX_ASSURANCE}
-            <span aria-hidden className="text-gray-400">
-              *
-            </span>
-            <span className="sr-only">: {HOME_TAX_FOOTNOTE}</span>
-          </span>
-        </Tooltip>
-      </li>
-      <li>
-        <Link
-          href="/give"
-          onClick={() => analytics.ctaClicked('give_daf')}
-          className="flex items-center gap-1 hover:text-gray-900 hover:underline"
-        >
-          {check}
-          {HOME_DAF_ASSURANCE}
-        </Link>
-      </li>
-    </ul>
-  );
-}
 
 /**
  * The visitor's prompt: a two-line box whose footer carries what a funder

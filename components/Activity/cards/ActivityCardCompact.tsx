@@ -81,7 +81,9 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   const hasAmount = hasActivityAmount(activityAmounts) || reviewScore != null;
   // In a sentence the amount is the news, so it reads at full size rather than as a tag.
   const amountSize = sentence ? 'md' : 'sm';
-  const amountClass = sentence ? 'whitespace-nowrap font-semibold' : 'align-middle';
+  const amountClass = sentence
+    ? 'whitespace-nowrap font-mono font-semibold tabular-nums'
+    : 'align-middle';
 
   const titleEl = href ? (
     <Link href={href} className="text-primary-600 hover:text-primary-800">

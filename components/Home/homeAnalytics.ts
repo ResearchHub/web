@@ -5,21 +5,18 @@ import { useUser } from '@/contexts/UserContext';
 import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analytics.service';
 
 /** The homepage's links and buttons that lead somewhere other than a card. */
-export type HomeCta =
-  | 'browse_funding'
-  | 'start_proposal'
-  | 'give_daf'
-  | 'see_all_rfps'
-  | 'see_all_proposals';
+export type HomeCta = 'browse_funding' | 'start_proposal' | 'see_all_rfps' | 'see_all_proposals';
 
 export type HomeSection = 'open_funding' | 'proposals';
+export type HomeCardKind = 'rfp' | 'proposal';
+export type HomeAssurance = 'tax_deductible' | 'daf_eligible';
 
 /**
  * Every event the homepage sends, and what each one carries. Each also says
  * whether the person was signed in when it happened: a visitor who later signs
  * up has their earlier events joined to their account, so the user id cannot
- * tell the two apart afterwards. Contribute and Apply on an RFP card send the RFP funnel's events, with
- * `page: 'home'`.
+ * tell the two apart afterwards. Contribute and Apply on an RFP card also send
+ * the RFP funnel's events, with `page: 'home'`.
  */
 function homeEvents(signedIn: boolean) {
   const log = (event: LogEventValue, properties?: Record<string, unknown>) =>
@@ -36,8 +33,14 @@ function homeEvents(signedIn: boolean) {
     ctaClicked: (cta: HomeCta) => log(LogEvent.HOME_CTA_CLICKED, { cta }),
     sectionViewed: (section: HomeSection) => log(LogEvent.HOME_SECTION_VIEWED, { section }),
     /** `id`: the post's, as on the page it opens; `position`: from 0, in the order shown. */
-    cardOpened: (kind: 'rfp' | 'proposal', id: number, position: number) =>
+    cardOpened: (kind: HomeCardKind, id: number, position: number) =>
       log(LogEvent.HOME_CARD_OPENED, { kind, id, position }),
+    /** Contribute on a card, before the panel asks for an amount. Same `id` and `position`. */
+    contributeClicked: (kind: HomeCardKind, id: number, position: number) =>
+      log(LogEvent.HOME_CONTRIBUTE_CLICKED, { kind, id, position }),
+    /** A tooltip beside Draft it opened; once per kind per visit. */
+    assuranceViewed: (assurance: HomeAssurance) =>
+      log(LogEvent.HOME_ASSURANCE_VIEWED, { assurance }),
     sortChanged: (sort: string) => log(LogEvent.HOME_SORT_CHANGED, { sort }),
     /** `to`: the kind of page the row led to, from its path: author, proposal, paper, ... */
     activityOpened: (href: string) =>

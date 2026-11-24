@@ -5,19 +5,21 @@ import Link from 'next/link';
 import type { FeedEntry, FeedPostContent } from '@/types/feed';
 import { buildWorkUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
-import { CARD_COVER, CARD_SHELL, usd } from '../OpenFundingCard';
+import { AMOUNT, CARD_COVER, CARD_SHELL, CardContributeButton, usd } from '../OpenFundingCard';
 
 /**
  * One proposal raising money: its cover, who wrote it and which RFP it
- * answers, its title, and how far it is to its goal. The whole card opens
- * the proposal, where it is funded.
+ * answers, its title, how far it is to its goal, and Contribute. The rest of
+ * the card opens the proposal.
  */
 export function OpenProposalCard({
   entry,
   onOpen,
+  onContribute,
 }: {
   readonly entry: FeedEntry;
   readonly onOpen?: () => void;
+  readonly onContribute?: () => void;
 }) {
   const content = entry.content as FeedPostContent;
   const href = buildWorkUrl({ id: content.id, slug: content.slug, contentType: 'preregistration' });
@@ -63,19 +65,31 @@ export function OpenProposalCard({
 
         <div className="mt-auto pt-2">
           <div className="flex items-baseline gap-1.5 text-[12.5px] text-gray-500">
-            <strong className="text-[15px] font-semibold tracking-tight text-gray-900">
+            <strong className={cn(AMOUNT, 'text-[15px] font-semibold text-gray-900')}>
               {usd(raised)}
             </strong>
-            raised of {usd(goal)}
-            <span className="ml-auto">
-              {funders} {funders === 1 ? 'funder' : 'funders'}
-            </span>
+            raised of <span className={AMOUNT}>{usd(goal)}</span>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
+          <div
+            role="progressbar"
+            aria-label="Funding progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(share * 100)}
+            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100"
+          >
             <div
-              className="h-full rounded-full bg-primary-500"
+              className="h-full rounded-full bg-emerald-500"
               style={{ width: `${Math.max(share * 100, 2)}%` }}
             />
+          </div>
+          <div className="mt-2.5 flex items-center gap-2 text-[12.5px] text-gray-500">
+            {funders} {funders === 1 ? 'funder' : 'funders'}
+            {onContribute && (
+              <span className="ml-auto">
+                <CardContributeButton title={content.title} onClick={onContribute} />
+              </span>
+            )}
           </div>
         </div>
       </div>

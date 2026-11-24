@@ -98,6 +98,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
   );
   const shown = useMemo(() => sortEntries(withPools, sort), [withPools, sort]);
   const router = useRouter();
+  const analytics = useHomeAnalytics();
   // The card whose pool the Contribute panel is adding to. Kept after the
   // panel closes, so it can animate out with its content.
   const [contributeTo, setContributeTo] = useState<FeedEntry | null>(null);
@@ -105,7 +106,8 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
   const contributing = contributeTo ? (contributeTo.content as FeedGrantContent) : null;
   const contributingFunder = contributeTo ? funderOf(contributeTo) : '';
 
-  const openContribute = (entry: FeedEntry) => {
+  const openContribute = (entry: FeedEntry, position: number) => {
+    analytics.contributeClicked('rfp', entry.content.id, position);
     AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, {
       page: 'home',
       grant_id: String(grantOf(entry).id),
@@ -115,7 +117,6 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
     setIsPanelOpen(true);
   };
 
-  const analytics = useHomeAnalytics();
   const headingRef = useSeenOnce<HTMLDivElement>(() => analytics.sectionViewed('open_funding'));
   const changeSort = (key: SortKey) => {
     setSort(key);
@@ -179,7 +180,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
               onOpen={() => analytics.cardOpened('rfp', entry.content.id, index)}
               onContribute={
                 grantOf(entry).fundingPool?.status === 'OPEN'
-                  ? () => openContribute(entry)
+                  ? () => openContribute(entry, index)
                   : undefined
               }
               onApply={() => void applyFromCard(entry, (href) => router.push(href))}
@@ -195,7 +196,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
             onClick={() => analytics.ctaClicked('see_all_rfps')}
             className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
           >
-            See all on Fund
+            See all
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
