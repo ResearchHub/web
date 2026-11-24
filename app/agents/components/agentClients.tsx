@@ -58,6 +58,8 @@ function Note({ children }: { readonly children: ReactNode }) {
 
 const json = (value: object) => JSON.stringify(value, null, 2);
 
+const CLAUDE_PLUGIN_URL = 'https://claude.ai/plugins/id/plugin_01AeyvD9m4x1Vew8jAYf8KX5';
+
 const CURSOR_INSTALL_URL = `cursor://anysphere.cursor-deeplink/mcp/install?name=${SERVER_NAME}&config=${encodeURIComponent(
   btoa(JSON.stringify({ url: MCP_SERVER_URL }))
 )}`;
@@ -69,15 +71,10 @@ const VS_CODE_INSTALL_URL = `https://vscode.dev/redirect/mcp/install?name=${SERV
 function ClaudeSetup() {
   return (
     <>
-      <ActionLink href="https://claude.ai/">Open Claude</ActionLink>
-      <Steps>
-        <li>
-          Open <UiLabel>Settings › Plugins</UiLabel> and select <UiLabel>Browse plugins</UiLabel>.
-        </li>
-        <li>
-          Search for <UiLabel>ResearchHub</UiLabel> and select <UiLabel>Connect</UiLabel>.
-        </li>
-      </Steps>
+      <ActionLink href={CLAUDE_PLUGIN_URL}>Add to Claude</ActionLink>
+      <p className={TEXT}>
+        On the ResearchHub plugin page, select <UiLabel>Connect</UiLabel>.
+      </p>
       <Note>
         On Team and Enterprise plans, an Owner may need to allow ResearchHub for your organization
         first.
