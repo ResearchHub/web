@@ -16,3 +16,7 @@ export const FOUNDATION_RFP_MIN_USD = 1000;
 
 // Cloudflare Turnstile sitekey
 export const TURNSTILE_SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY || null;
+
+// ResearchHub's MCP server.
+export const MCP_SERVER_URL =
+  process.env.NEXT_PUBLIC_MCP_URL || 'https://mcp.researchhub.com/v1/mcp';
