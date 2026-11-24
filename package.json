@@ -14,6 +14,7 @@
     "type-check:watch": "tsc --noEmit --watch",
     "test:smoke": "playwright test",
     "test:smoke:ui": "playwright test --ui",
+    "test:components": "playwright test --config playwright.components.config.ts",
     "prepare": "husky"
   },
   "dependencies": {
