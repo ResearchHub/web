@@ -35,7 +35,6 @@ interface CommentContextType {
   fetchComments: (page?: number) => Promise<void>;
   refresh: () => Promise<void>;
   loadMore: () => Promise<void>;
-  loadMoreReplies: (commentId: number) => Promise<void>;
   createComment: (content: CommentContent, rating?: number) => Promise<Comment | null>;
   createBounty: (
     content: CommentContent,
@@ -280,72 +279,6 @@ export const CommentProvider = ({
       console.error('Error refreshing comments:', err);
     }
   }, [documentId, contentType, state.sortBy, state.filter, commentType, getFilterToUse, debug]);
-
-  // Function to load more replies for a specific comment
-  const loadMoreReplies = useCallback(
-    async (commentId: number) => {
-      console.log(`[loadMoreReplies] Loading more replies for comment ${commentId}`);
-
-      try {
-        dispatch({ type: CommentActionType.LOAD_MORE_REPLIES_START });
-
-        // Find the comment in the tree
-        const comment = findCommentById(state.comments, commentId);
-
-        if (!comment) {
-          console.error(`[loadMoreReplies] Comment with ID ${commentId} not found`);
-          dispatch({
-            type: CommentActionType.LOAD_MORE_REPLIES_FAILURE,
-            payload: { error: 'Failed to load more replies' },
-          });
-          return;
-        }
-
-        // Calculate the page to fetch
-        const repliesCount = comment.replies?.length || 0;
-        const page = Math.floor(repliesCount / 10) + 1;
-
-        console.log(
-          `[loadMoreReplies] Comment ${commentId} has ${repliesCount} replies, fetching page ${page}`
-        );
-
-        // Fetch more replies from the API
-        const { replies, count } = await CommentService.fetchCommentReplies({
-          commentId,
-          documentId,
-          contentType,
-          page,
-          pageSize: 10,
-          sort: state.sortBy,
-        });
-
-        console.log(`[loadMoreReplies] Fetched ${replies.length} replies for comment ${commentId}`);
-
-        // Update the comments state with the new replies
-        dispatch({
-          type: CommentActionType.LOAD_MORE_REPLIES_SUCCESS,
-          payload: { commentId, replies },
-        });
-
-        // Log the updated state for debugging
-        setTimeout(() => {
-          const updatedComment = findCommentById(state.comments, commentId);
-          if (updatedComment) {
-            console.log(
-              `[loadMoreReplies] After update, comment ${commentId} has ${updatedComment.replies.length} replies`
-            );
-          }
-        }, 0);
-      } catch (error) {
-        console.error('[loadMoreReplies] Error loading more replies:', error);
-        dispatch({
-          type: CommentActionType.LOAD_MORE_REPLIES_FAILURE,
-          payload: { error: 'Failed to load more replies' },
-        });
-      }
-    },
-    [state.comments, documentId, contentType, state.sortBy]
-  );
 
   // Event handlers for comment events
   const handleCommentCreated = useCallback(
@@ -811,7 +744,6 @@ export const CommentProvider = ({
     fetchComments,
     refresh,
     loadMore,
-    loadMoreReplies,
     createComment,
     createBounty,
     createReply,

@@ -46,9 +46,6 @@ export enum CommentActionType {
   FORCE_REFRESH = 'FORCE_REFRESH',
   FORCE_REFRESH_SUCCESS = 'FORCE_REFRESH_SUCCESS',
   FORCE_REFRESH_FAILURE = 'FORCE_REFRESH_FAILURE',
-  LOAD_MORE_REPLIES_START = 'LOAD_MORE_REPLIES_START',
-  LOAD_MORE_REPLIES_SUCCESS = 'LOAD_MORE_REPLIES_SUCCESS',
-  LOAD_MORE_REPLIES_FAILURE = 'LOAD_MORE_REPLIES_FAILURE',
   CREATE_COMMENT_START = 'CREATE_COMMENT_START',
   CREATE_COMMENT_SUCCESS = 'CREATE_COMMENT_SUCCESS',
   CREATE_REPLY_START = 'CREATE_REPLY_START',
@@ -212,25 +209,6 @@ interface ForceRefreshFailureAction {
   };
 }
 
-interface LoadMoreRepliesStartAction {
-  type: CommentActionType.LOAD_MORE_REPLIES_START;
-}
-
-interface LoadMoreRepliesSuccessAction {
-  type: CommentActionType.LOAD_MORE_REPLIES_SUCCESS;
-  payload: {
-    commentId: number;
-    replies: Comment[];
-  };
-}
-
-interface LoadMoreRepliesFailureAction {
-  type: CommentActionType.LOAD_MORE_REPLIES_FAILURE;
-  payload: {
-    error: string;
-  };
-}
-
 interface CreateCommentStartAction {
   type: CommentActionType.CREATE_COMMENT_START;
 }
@@ -304,9 +282,6 @@ export type CommentAction =
   | ForceRefreshAction
   | ForceRefreshSuccessAction
   | ForceRefreshFailureAction
-  | LoadMoreRepliesStartAction
-  | LoadMoreRepliesSuccessAction
-  | LoadMoreRepliesFailureAction
   | CreateCommentStartAction
   | CreateCommentSuccessAction
   | CreateReplyStartAction
@@ -494,29 +469,6 @@ export const commentReducer = (state: CommentState, action: CommentAction): Comm
         loading: false,
         error: action.payload.error,
       };
-    case CommentActionType.LOAD_MORE_REPLIES_START:
-      return {
-        ...state,
-        loading: false,
-        error: null,
-      };
-    case CommentActionType.LOAD_MORE_REPLIES_SUCCESS:
-      return {
-        ...state,
-        comments: updateCommentsWithMoreReplies(
-          state.comments,
-          action.payload.commentId,
-          action.payload.replies
-        ),
-        loading: false,
-        error: null,
-      };
-    case CommentActionType.LOAD_MORE_REPLIES_FAILURE:
-      return {
-        ...state,
-        loading: false,
-        error: action.payload.error,
-      };
     case CommentActionType.CREATE_COMMENT_START:
       return {
         ...state,
@@ -609,32 +561,4 @@ const updateCommentVoteInComments = (
 
 const revertOptimisticUpdateInComments = (comments: Comment[], commentId: number): Comment[] => {
   return revertOptimisticUpdate(comments, commentId);
-};
-
-// Helper function to update a comment with more replies
-const updateCommentsWithMoreReplies = (
-  comments: Comment[],
-  commentId: number,
-  newReplies: Comment[]
-): Comment[] => {
-  return traverseCommentTree(comments, (currentComment) => {
-    if (currentComment.id === commentId) {
-      // Filter out any replies that are already in the comment's replies array
-      const existingReplyIds = new Set(currentComment.replies.map((reply) => reply.id));
-      const filteredNewReplies = newReplies.filter((reply) => !existingReplyIds.has(reply.id));
-
-      if (filteredNewReplies.length === 0) {
-        return currentComment;
-      }
-
-      // Create a new comment object with the updated replies
-      return {
-        ...currentComment,
-        replies: [...currentComment.replies, ...filteredNewReplies],
-      };
-    }
-
-    // Return the comment unchanged if it's not the one we're looking for
-    return currentComment;
-  });
 };

@@ -8,7 +8,6 @@ import 'highlight.js/styles/atom-one-dark.css';
 import { useSession } from 'next-auth/react';
 import { toast } from 'react-hot-toast';
 import { useComments } from '@/contexts/CommentContext';
-import LoadMoreReplies from './LoadMoreReplies';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { CommentContent } from './lib/types';
 import { AwardBountyModal } from '@/components/Comment/AwardBountyModal';
@@ -20,23 +19,19 @@ import { SolutionModal } from '@/components/Comment/SolutionModal';
 import { ID } from '@/types/root';
 import { useUser } from '@/contexts/UserContext';
 import { flattenThread } from '@/components/Comment/lib/commentTreeUtils';
-import { cn } from '@/utils/styles';
 
 /**
- * The curved line joining the thread to an entry, from under the parent's avatar.
- * The elbow meets a reply at its avatar and the shorter "show more" link at its text.
+ * The curved line joining the thread to a reply, from under the parent's avatar.
+ * The elbow meets the reply at its avatar.
  */
-const ThreadConnector = ({ isLast, isLoadMore }: { isLast: boolean; isLoadMore: boolean }) => (
+const ThreadConnector = ({ isLast }: { readonly isLast: boolean }) => (
   <>
     {!isLast && (
       <span aria-hidden="true" className="absolute -left-7 top-0 bottom-0 w-px bg-gray-300" />
     )}
     <span
       aria-hidden="true"
-      className={cn(
-        'absolute -left-7 top-0 w-6 rounded-bl-[10px] border-b border-l border-gray-300',
-        isLoadMore ? 'h-[22px]' : 'h-8'
-      )}
+      className="absolute -left-7 top-0 h-8 w-6 rounded-bl-[10px] border-b border-l border-gray-300"
     />
   </>
 );
@@ -82,7 +77,6 @@ export const CommentItem = ({
     replyingToCommentId,
     setEditingCommentId,
     setReplyingToCommentId,
-    loading,
     forceRefresh,
     updateCommentVote,
     bountyFilter,
@@ -432,21 +426,9 @@ export const CommentItem = ({
         <div className={isBountyComment ? 'ml-6 mt-2 border-l border-gray-200 pl-6' : 'ml-12'}>
           {threadEntries.map((entry, index) => {
             const isLast = index === threadEntries.length - 1;
-            if (entry.kind === 'more') {
-              return (
-                <div key={`more-${entry.parentId}`} className="relative pt-3">
-                  {!isBountyComment && <ThreadConnector isLast={isLast} isLoadMore />}
-                  <LoadMoreReplies
-                    commentId={entry.parentId}
-                    remainingCount={entry.remaining}
-                    isLoading={loading}
-                  />
-                </div>
-              );
-            }
             return (
               <div key={`reply-${entry.comment.id}`} className="relative pt-4">
-                {!isBountyComment && <ThreadConnector isLast={isLast} isLoadMore={false} />}
+                {!isBountyComment && <ThreadConnector isLast={isLast} />}
                 <CommentItem
                   comment={entry.comment}
                   contentType={contentType}
