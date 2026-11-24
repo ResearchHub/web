@@ -1,7 +1,8 @@
-import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analytics.service';
+'use client';
 
-/** Which homepage someone got: the visitor's hero, a member's greeting, or what is for them. */
-export type HomeView = 'visitor' | 'greeting' | 'new' | 'member';
+import { useMemo } from 'react';
+import { useUser } from '@/contexts/UserContext';
+import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analytics.service';
 
 /** The homepage's links and buttons that lead somewhere other than a card. */
 export type HomeCta =
@@ -13,26 +14,37 @@ export type HomeCta =
 
 export type HomeSection = 'open_funding' | 'proposals';
 
-const log = (event: LogEventValue, properties?: Record<string, unknown>) =>
-  void AnalyticsService.logEvent(event, properties);
-
 /**
- * Every event the homepage sends, and what each one carries. Contribute and
- * Apply on an RFP card send the RFP funnel's own events, with `page: 'home'`.
+ * Every event the homepage sends, and what each one carries. Each also says
+ * whether the person was signed in when it happened: a visitor who later signs
+ * up has their earlier events joined to their account, so the user id cannot
+ * tell the two apart afterwards. Arriving is Amplitude's own Page Viewed on
+ * `/`. Contribute and Apply on an RFP card send the RFP funnel's events, with
+ * `page: 'home'`.
  */
-export const homeAnalytics = {
-  viewed: (view: HomeView) => log(LogEvent.HOME_VIEWED, { view }),
-  sideSwitched: (to: 'funders' | 'scientists') => log(LogEvent.HOME_SIDE_SWITCHED, { to }),
-  promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
-  promptSubmitted: (usedExample: boolean, length: number) =>
-    log(LogEvent.HOME_PROMPT_SUBMITTED, { used_example: usedExample, length }),
-  ctaClicked: (cta: HomeCta) => log(LogEvent.HOME_CTA_CLICKED, { cta }),
-  sectionViewed: (section: HomeSection) => log(LogEvent.HOME_SECTION_VIEWED, { section }),
-  /** `id`: the post's, as on the page it opens; `position`: from 0, in the order shown. */
-  cardOpened: (kind: 'rfp' | 'proposal', id: number, position: number) =>
-    log(LogEvent.HOME_CARD_OPENED, { kind, id, position }),
-  sortChanged: (sort: string) => log(LogEvent.HOME_SORT_CHANGED, { sort }),
-  /** `to`: the kind of page the row led to, from its path: author, proposal, paper, ... */
-  activityOpened: (href: string) =>
-    log(LogEvent.HOME_ACTIVITY_OPENED, { to: href.split('/')[1] || 'home' }),
-};
+function homeEvents(signedIn: boolean) {
+  const log = (event: LogEventValue, properties?: Record<string, unknown>) =>
+    void AnalyticsService.logEvent(event, { ...properties, signed_in: signedIn });
+
+  return {
+    sideSwitched: (to: 'funders' | 'scientists') => log(LogEvent.HOME_SIDE_SWITCHED, { to }),
+    promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
+    /** Sent on Draft it, before a visitor is asked to sign in. */
+    promptSubmitted: (usedExample: boolean, length: number) =>
+      log(LogEvent.HOME_PROMPT_SUBMITTED, { used_example: usedExample, length }),
+    ctaClicked: (cta: HomeCta) => log(LogEvent.HOME_CTA_CLICKED, { cta }),
+    sectionViewed: (section: HomeSection) => log(LogEvent.HOME_SECTION_VIEWED, { section }),
+    /** `id`: the post's, as on the page it opens; `position`: from 0, in the order shown. */
+    cardOpened: (kind: 'rfp' | 'proposal', id: number, position: number) =>
+      log(LogEvent.HOME_CARD_OPENED, { kind, id, position }),
+    sortChanged: (sort: string) => log(LogEvent.HOME_SORT_CHANGED, { sort }),
+    /** `to`: the kind of page the row led to, from its path: author, proposal, paper, ... */
+    activityOpened: (href: string) =>
+      log(LogEvent.HOME_ACTIVITY_OPENED, { to: href.split('/')[1] || 'home' }),
+  };
+}
+
+export function useHomeAnalytics() {
+  const signedIn = useUser().user != null;
+  return useMemo(() => homeEvents(signedIn), [signedIn]);
+}

@@ -13,7 +13,7 @@ import { cn } from '@/utils/styles';
 import { HOME_FUNDER_LINE, HOME_SCIENTIST_LINE } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
 import { usd } from '../OpenFundingCard';
-import { homeAnalytics } from '../homeAnalytics';
+import { useHomeAnalytics } from '../homeAnalytics';
 import type { OpenFunding } from '../useOpenFunding';
 import { openFundingTotals } from './openFundingTotals';
 import { type Side, SwitchLink } from './SideSwitch';
@@ -30,6 +30,7 @@ const START_A_PROPOSAL: UpNextItem = {
 
 /** What is open now, and the two ways a scientist goes from here. */
 function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
+  const analytics = useHomeAnalytics();
   const totals = openFundingTotals(openFunding.entries);
   const counted = !openFunding.isLoading && totals.rfps > 0;
   return (
@@ -58,7 +59,7 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
       <div className="grid w-full grid-cols-2 gap-2 tablet:!flex tablet:!w-auto">
         <Link
           href="#open"
-          onClick={() => homeAnalytics.ctaClicked('browse_funding')}
+          onClick={() => analytics.ctaClicked('browse_funding')}
           className={cn(buttonVariants(), BUTTON)}
         >
           <span>
@@ -68,7 +69,7 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
         </Link>
         <UpNextAction
           item={START_A_PROPOSAL}
-          onFollow={() => homeAnalytics.ctaClicked('start_proposal')}
+          onFollow={() => analytics.ctaClicked('start_proposal')}
           className={cn(buttonVariants({ variant: 'outlined' }), BUTTON)}
         />
       </div>
@@ -83,9 +84,10 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
  */
 export function HomeVisitorHero({ openFunding }: { readonly openFunding: OpenFunding }) {
   const [side, setSide] = useState<Side>('funders');
+  const analytics = useHomeAnalytics();
   const switchTo = (next: Side) => {
     setSide(next);
-    homeAnalytics.sideSwitched(next);
+    analytics.sideSwitched(next);
   };
 
   return (

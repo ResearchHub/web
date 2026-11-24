@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
-import { homeAnalytics } from './homeAnalytics';
+import { useHomeAnalytics } from './homeAnalytics';
 import { HOME_DAF_ASSURANCE, HOME_PROMPT_EXAMPLES, HOME_TAX_ASSURANCE } from './homeCopy';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import { useRotatingExample } from './useRotatingExample';
 
 /** Tax-deductible and DAF eligible, each with a green check, as on /give. DAF leads there. */
 function HomeAssurances({ className }: { readonly className?: string }) {
+  const analytics = useHomeAnalytics();
   const check = (
     <Check className="h-4 w-4 shrink-0 text-emerald-500" strokeWidth={2.5} aria-hidden />
   );
@@ -29,7 +30,7 @@ function HomeAssurances({ className }: { readonly className?: string }) {
       <li>
         <Link
           href="/give"
-          onClick={() => homeAnalytics.ctaClicked('give_daf')}
+          onClick={() => analytics.ctaClicked('give_daf')}
           className="flex items-center gap-1 hover:text-gray-900 hover:underline"
         >
           {check}
@@ -50,12 +51,13 @@ export function HomePromptBox({ label }: { readonly label: string }) {
   const { sending, submit } = useDraftItSubmit();
   const { placeholder, example, stop } = useRotatingExample(HOME_PROMPT_EXAMPLES);
   const started = useRef(false);
+  const analytics = useHomeAnalytics();
 
   const onChange = (text: string) => {
     setValue(text);
     if (!started.current && text.trim()) {
       started.current = true;
-      homeAnalytics.promptStarted();
+      analytics.promptStarted();
     }
   };
 
@@ -63,7 +65,7 @@ export function HomePromptBox({ label }: { readonly label: string }) {
     event?.preventDefault();
     if (sending) return;
     const typed = value.trim();
-    homeAnalytics.promptSubmitted(!typed, (typed || example).length);
+    analytics.promptSubmitted(!typed, (typed || example).length);
     submit(typed || example);
   };
 

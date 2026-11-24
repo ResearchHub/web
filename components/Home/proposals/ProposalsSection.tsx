@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
 import { CARD_GRID, CardGridSkeleton } from '../OpenFundingCard';
-import { homeAnalytics } from '../homeAnalytics';
+import { useHomeAnalytics } from '../homeAnalytics';
 import { useSeenOnce } from '../useSeenOnce';
 import { OpenProposalCard } from './OpenProposalCard';
 import { type OpenProposals, PROPOSALS_SHOWN } from './useOpenProposals';
@@ -15,7 +15,8 @@ import { type OpenProposals, PROPOSALS_SHOWN } from './useOpenProposals';
  * directly. Nothing when none are open, including when they failed to load.
  */
 export function ProposalsSection({ proposals }: { readonly proposals: OpenProposals }) {
-  const headingRef = useSeenOnce<HTMLDivElement>(() => homeAnalytics.sectionViewed('proposals'));
+  const analytics = useHomeAnalytics();
+  const headingRef = useSeenOnce<HTMLDivElement>(() => analytics.sectionViewed('proposals'));
   if (!proposals.isLoading && proposals.entries.length === 0) return null;
 
   return (
@@ -40,7 +41,7 @@ export function ProposalsSection({ proposals }: { readonly proposals: OpenPropos
             <OpenProposalCard
               key={entry.id}
               entry={entry}
-              onOpen={() => homeAnalytics.cardOpened('proposal', entry.content.id, index)}
+              onOpen={() => analytics.cardOpened('proposal', entry.content.id, index)}
             />
           ))}
         </div>
@@ -49,7 +50,7 @@ export function ProposalsSection({ proposals }: { readonly proposals: OpenPropos
       <div className="mt-[18px] flex justify-center">
         <Link
           href="/fund/proposals"
-          onClick={() => homeAnalytics.ctaClicked('see_all_proposals')}
+          onClick={() => analytics.ctaClicked('see_all_proposals')}
           className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
         >
           See all proposals

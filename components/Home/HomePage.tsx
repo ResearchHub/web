@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
@@ -8,7 +7,7 @@ import { HomeForYou } from './forYou/HomeForYou';
 import type { HomeForYouView } from './forYou/homeForYouModel';
 import { HomeWelcome } from './forYou/HomeWelcome';
 import { HomeActivityCard } from './HomeActivityCard';
-import { homeAnalytics, type HomeView } from './homeAnalytics';
+import { useHomeAnalytics } from './homeAnalytics';
 import { HomeGreeting } from './HomeGreeting';
 import { HOME_COLUMNS } from './homeLayout';
 import { HomeVisitorHero } from './hero/HomeVisitorHero';
@@ -35,7 +34,8 @@ type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
  * member's Up next and Latest cards.
  */
 export function HomePage({ previewKey }: { readonly previewKey?: string }) {
-  const { user, isLoading: isUserLoading } = useUser();
+  const { user } = useUser();
+  const analytics = useHomeAnalytics();
   const openFunding = useOpenFunding();
   const proposals = useOpenProposals();
   const previewing = isHomePreviewKey(previewKey) ? previewKey : null;
@@ -44,12 +44,6 @@ export function HomePage({ previewKey }: { readonly previewKey?: string }) {
   const top: HomeTop = preview ? (preview.view() ?? 'visitor') : user ? 'greeting' : 'visitor';
   const firstName = preview ? preview.firstName : (user?.firstName ?? '');
   const signedIn = top !== 'visitor';
-  const view: HomeView = typeof top === 'string' ? top : top.kind;
-
-  // Once, when it is known who is here; previews are not visits.
-  useEffect(() => {
-    if (!previewing && !isUserLoading) homeAnalytics.viewed(view);
-  }, [previewing, isUserLoading, view]);
 
   return (
     <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
@@ -88,7 +82,7 @@ export function HomePage({ previewKey }: { readonly previewKey?: string }) {
           <aside
             onClickCapture={(event) => {
               const link = (event.target as Element).closest('a');
-              if (link) homeAnalytics.activityOpened(link.getAttribute('href') ?? '');
+              if (link) analytics.activityOpened(link.getAttribute('href') ?? '');
             }}
             className="min-w-0 lg:!sticky lg:!top-5 lg:!max-h-[calc(100dvh-var(--top-bar-height)-40px)] lg:!overflow-y-auto"
           >
