@@ -31,6 +31,8 @@ import {
 } from './lib/constants';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import type { PaymentIntentTarget } from '@/services/payment.service';
+import { useEndaoment } from '@/contexts/EndaomentContext';
+import type { DafProvider, DafProviderChoice } from '@/types/dafPledge';
 
 interface PaymentStepProps {
   /** Amount in RSC (before fees) */
@@ -70,6 +72,11 @@ interface PaymentStepProps {
   /** Called when Stripe context is ready for payment confirmation */
   onStripeReady?: (context: StripePaymentContext | null) => void;
   /**
+   * Called to continue with a grant from a DAF outside Endaoment. Without it,
+   * the DAF option is Endaoment's connect flow alone.
+   */
+  onDafGrantStart?: (provider: DafProvider) => void;
+  /**
    * False while the amount can't be paid (under the minimum, over the
    * maximum, or empty). Every way to pay waits, the wallet and Endaoment
    * buttons included.
@@ -108,6 +115,7 @@ export function PaymentStep({
   onPaymentRequestSuccess,
   onEndaomentPaymentConfirm,
   onStripeReady,
+  onDafGrantStart,
   canPay = true,
   isAward = false,
   pinActionIn,
@@ -160,6 +168,17 @@ export function PaymentStep({
   const [isCreditCardComplete, setIsCreditCardComplete] = useState(false);
   const [selectedEndaomentFund, setSelectedEndaomentFund] = useState<EndaomentFund | null>(null);
 
+  // Where the donor's DAF is. Someone already connected to Endaoment starts
+  // there; anyone else picks. Without the outside-DAF flow it is Endaoment.
+  const offersDafGrant = !!onDafGrantStart;
+  const { connected: isEndaomentConnected } = useEndaoment();
+  const [pickedDafProvider, setPickedDafProvider] = useState<DafProviderChoice | null>(null);
+  const dafProvider: DafProviderChoice | null = !offersDafGrant
+    ? 'ENDAOMENT'
+    : (pickedDafProvider ?? (isEndaomentConnected ? 'ENDAOMENT' : null));
+  const isDafGrant =
+    selectedMethod === 'endaoment' && dafProvider !== null && dafProvider !== 'ENDAOMENT';
+
   // Balance check uses the balance that matches the selected method
   // (pool holding for funding_pool, funding credits, or available + promotional RSC).
   const balanceForSelectedMethod =
@@ -210,6 +229,7 @@ export function PaymentStep({
   // Check if selected Endaoment fund has insufficient balance
   const isEndaomentInsufficientBalance = Boolean(
     selectedMethod === 'endaoment' &&
+    dafProvider === 'ENDAOMENT' &&
     selectedEndaomentFund &&
     (parseFloat(selectedEndaomentFund.usdcBalance) || 0) < amountInUsd
   );
@@ -312,6 +332,22 @@ export function PaymentStep({
           onSuccess={() => onPaymentRequestSuccess?.(selectedMethod)}
           onError={(err) => console.error('Payment request error:', err)}
         />
+      ) : selectedMethod === 'endaoment' && dafProvider !== 'ENDAOMENT' ? (
+        <Button
+          type="button"
+          variant="default"
+          disabled={isProcessing || !dafProvider}
+          className="w-full h-12 text-base"
+          onClick={() => {
+            if (dafProvider) onDafGrantStart?.(dafProvider);
+          }}
+        >
+          {isProcessing
+            ? 'Getting your grant details...'
+            : dafProvider
+              ? 'Continue'
+              : 'Pick where your DAF is'}
+        </Button>
       ) : selectedMethod === 'endaoment' ? (
         <EndaomentPaymentButton
           isProcessing={isProcessing}
@@ -356,6 +392,8 @@ export function PaymentStep({
           offerEndaoment={offerEndaoment}
           hasNonprofit={hasNonprofit}
           isAward={isAward}
+          dafProvider={offersDafGrant ? dafProvider : undefined}
+          onDafProviderChange={offersDafGrant ? setPickedDafProvider : undefined}
         />
 
         {/* Receipt-style line items */}
@@ -439,7 +477,9 @@ export function PaymentStep({
 
               {/* Total due with divider */}
               <div className="pt-3 mt-2 flex items-start justify-between border-t border-gray-200">
-                <span className="text-base font-semibold text-gray-900">Total Due</span>
+                <span className="text-base font-semibold text-gray-900">
+                  {isDafGrant ? 'Grant to recommend' : 'Total Due'}
+                </span>
                 <div className="flex flex-col items-end">
                   <span className="text-lg font-bold text-gray-900">{formatUsd(totalDueUsd)}</span>
                   {(selectedMethod === 'rsc' ||
