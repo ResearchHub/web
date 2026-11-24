@@ -92,6 +92,12 @@ Uses:
 
 Documentation: https://docs.researchhub.com
 
+## AI agents
+
+- MCP server: https://mcp.researchhub.com/v1/mcp. Streamable HTTP. Lists open RFPs without an account; after OAuth sign-in, also the user's funding overview and recent activity on their work
+- [Connect your AI agent](https://researchhub.com/agents): Setup for Claude, ChatGPT, Claude Code, Codex, Cursor and VS Code
+- [MCP server docs](https://docs.researchhub.com/researchhub/product-features/mcp-server): Tools, sign-in, data handling and troubleshooting
+
 ## Frequently Asked Questions
 
 ### Is content on ResearchHub open?
@@ -119,6 +125,7 @@ By holding RSC in a ResearchHub account, holders automatically earn yield as Fun
 - [Peer Review](https://researchhub.com/peer-review): Earn for peer reviews
 - [Proposals](https://researchhub.com/fund/proposals): Community research proposals seeking funding
 - [Journal](https://researchhub.com/journal): ResearchHub Journal
+- [Connect your AI agent](https://researchhub.com/agents): Connect AI agents to ResearchHub's MCP server
 - [Documentation](https://docs.researchhub.com): ResearchHub documentation
 - [Foundation](https://researchhub.foundation): ResearchHub Foundation
 - [X](https://x.com/researchhub): ResearchHub on X
