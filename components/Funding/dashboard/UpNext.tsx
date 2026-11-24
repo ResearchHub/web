@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Clock, Coins, Inbox, PenLine } from 'lucide-react';
+import { Clock, Inbox, PenLine } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { DashboardSection } from '@/components/Funding/dashboard/DashboardSection';
 import { FUNDING_KIND_ICON } from '@/components/Funding/fundingKind';
@@ -10,7 +10,7 @@ import { useFundingDrafting } from '@/components/Funding/useFundingDrafting';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { cn } from '@/utils/styles';
 
-const ICONS = { inbox: Inbox, clock: Clock, update: PenLine, contribute: Coins } as const;
+const ICONS = { inbox: Inbox, clock: Clock, update: PenLine } as const;
 
 /** Every card's action is secondary; none of them outranks the page's own. */
 const ACTION_CLASS =
@@ -29,20 +29,6 @@ function ItemIcon({ icon }: { readonly icon: UpNextItem['icon'] }) {
   }
   const Icon = ICONS[icon];
   return <Icon className="h-5 w-5" aria-hidden="true" />;
-}
-
-/** An item's icon on its tone's tile. */
-export function UpNextIcon({ item }: { readonly item: Pick<UpNextItem, 'icon' | 'tone'> }) {
-  return (
-    <span
-      className={cn(
-        'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
-        TONES[item.tone]
-      )}
-    >
-      <ItemIcon icon={item.icon} />
-    </span>
-  );
 }
 
 /** An item's action: a link, or a new draft started after signing in if need be. */
@@ -103,7 +89,14 @@ export function UpNext({ items, onFollow }: UpNextProps) {
               className="flex flex-col rounded-xl border border-gray-200 bg-white p-4"
             >
               <div className="flex gap-3">
-                <UpNextIcon item={item} />
+                <span
+                  className={cn(
+                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+                    TONES[item.tone]
+                  )}
+                >
+                  <ItemIcon icon={item.icon} />
+                </span>
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold text-gray-900">{item.title}</p>
                   <p className="mt-0.5 line-clamp-2 text-sm text-gray-500">{item.detail}</p>

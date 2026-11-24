@@ -4,9 +4,15 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
 import { useHomeAnalytics } from './homeAnalytics';
-import { HOME_DAF_ASSURANCE, HOME_PROMPT_EXAMPLES, HOME_TAX_ASSURANCE } from './homeCopy';
+import {
+  HOME_DAF_ASSURANCE,
+  HOME_PROMPT_EXAMPLES,
+  HOME_TAX_ASSURANCE,
+  HOME_TAX_FOOTNOTE,
+} from './homeCopy';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import { useRotatingExample } from './useRotatingExample';
 
@@ -23,9 +29,17 @@ function HomeAssurances({ className }: { readonly className?: string }) {
         className
       )}
     >
-      <li className="flex items-center gap-1">
-        {check}
-        {HOME_TAX_ASSURANCE}
+      <li>
+        <Tooltip content={HOME_TAX_FOOTNOTE} position="top" width="w-56">
+          <span tabIndex={0} className="flex cursor-help items-center gap-1">
+            {check}
+            {HOME_TAX_ASSURANCE}
+            <span aria-hidden className="text-gray-400">
+              *
+            </span>
+            <span className="sr-only">: {HOME_TAX_FOOTNOTE}</span>
+          </span>
+        </Tooltip>
       </li>
       <li>
         <Link

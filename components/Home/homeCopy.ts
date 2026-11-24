@@ -13,6 +13,7 @@ export const HOME_PROMPT_EXAMPLES: readonly string[] = [
 
 /** Beside Draft it, as on /give's hero. */
 export const HOME_TAX_ASSURANCE = 'Tax-deductible';
+export const HOME_TAX_FOOTNOTE = 'Only for research connected to a nonprofit.';
 /** Links to /give, which explains giving from a donor-advised fund through Endaoment. */
 export const HOME_DAF_ASSURANCE = 'DAF eligible';
 

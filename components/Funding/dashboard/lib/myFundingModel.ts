@@ -430,7 +430,7 @@ export function buildOwnFunders(
 export interface UpNextItem {
   readonly key: string;
   readonly tone: 'blue' | 'amber' | 'green';
-  readonly icon: 'inbox' | 'clock' | 'update' | 'contribute' | 'rfp' | 'proposal';
+  readonly icon: 'inbox' | 'clock' | 'update' | 'rfp' | 'proposal';
   readonly title: string;
   readonly detail: string;
   readonly actionLabel: string;
