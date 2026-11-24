@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -76,16 +76,8 @@ async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void)
   });
 }
 
-interface OpenFundingGridProps {
-  readonly openFunding: OpenFunding;
-  /** Takes the place of the section's title and line. */
-  readonly heading?: ReactNode;
-  /** Lists a few of the proposals sent to each RFP on its card. */
-  readonly showProposals?: boolean;
-}
-
 /** The open funding opportunities, as a grid of cards with a quiet sort above it. */
-export function OpenFundingGrid({ openFunding, heading, showProposals }: OpenFundingGridProps) {
+export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFunding }) {
   const { entries, isLoading, hasMore } = openFunding;
   const [sort, setSort] = useState<SortKey>('newest');
   // Pools a contribution here just changed, by grant: the cards show the new
@@ -129,17 +121,13 @@ export function OpenFundingGrid({ openFunding, heading, showProposals }: OpenFun
     <section aria-labelledby="home-open" id="open">
       <div className="mb-3.5 flex flex-wrap items-end gap-x-5 gap-y-2">
         <div className="mr-auto">
-          {heading ?? (
-            <>
-              <h2
-                id="home-open"
-                className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
-              >
-                Open funding opportunities
-              </h2>
-              <p className="mt-[3px] text-[13.5px] text-gray-500">{summary}</p>
-            </>
-          )}
+          <h2
+            id="home-open"
+            className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
+          >
+            Open funding opportunities
+          </h2>
+          <p className="mt-[3px] text-[13.5px] text-gray-500">{summary}</p>
         </div>
         <div
           role="group"
@@ -179,7 +167,6 @@ export function OpenFundingGrid({ openFunding, heading, showProposals }: OpenFun
               key={entry.id}
               entry={entry}
               priority={index < 3}
-              showProposals={showProposals}
               onContribute={
                 grantOf(entry).fundingPool?.status === 'OPEN'
                   ? () => openContribute(entry)

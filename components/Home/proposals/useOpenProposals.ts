@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 import { FeedService } from '@/services/feed.service';
 import type { FeedEntry } from '@/types/feed';
 
+/** As many as the homepage shows: two rows of two. */
+export const PROPOSALS_SHOWN = 4;
+
 const FIRST_PAGE = {
   page: 1,
-  pageSize: 6,
+  pageSize: PROPOSALS_SHOWN,
   endpoint: 'funding_feed',
   contentType: 'PREREGISTRATION',
   fundraiseStatus: 'OPEN',
@@ -19,11 +22,10 @@ export interface OpenProposals {
 }
 
 /** The first few proposals raising now, as /fund/proposals lists them: one request, once. */
-export function useOpenProposals({ enabled }: { readonly enabled: boolean }): OpenProposals {
+export function useOpenProposals(): OpenProposals {
   const [state, setState] = useState<OpenProposals>({ entries: [], isLoading: true });
 
   useEffect(() => {
-    if (!enabled) return;
     let cancelled = false;
     void FeedService.getFeed(FIRST_PAGE).then((result) => {
       if (!cancelled) setState({ entries: result.entries, isLoading: false });
@@ -31,7 +33,7 @@ export function useOpenProposals({ enabled }: { readonly enabled: boolean }): Op
     return () => {
       cancelled = true;
     };
-  }, [enabled]);
+  }, []);
 
   return state;
 }

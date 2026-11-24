@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/utils/styles';
-import { PROPOSAL_REVEALS, type ProposalReveal } from '../proposals/proposalReveals';
-import { HOME_PREVIEW_PARAM, PROPOSAL_REVEAL_PARAM } from './homePreviewFlag';
+import { HOME_PREVIEW_PARAM } from './homePreviewFlag';
 import { HOME_PREVIEWS, type HomePreviewKey } from './homePreviews';
 
 const BAR =
@@ -45,29 +44,14 @@ function Choices<Key extends string>({
  * The previews, as bars at the foot of the window: the homepage as each kind
  * of user sees it, with made-up data. Development and preview deploys only.
  */
-export function HomePreviewBar({
-  current,
-  reveal,
-}: {
-  readonly current: HomePreviewKey;
-  readonly reveal: ProposalReveal;
-}) {
-  const hrefFor = (as: HomePreviewKey, proposals: ProposalReveal) =>
-    `/?${HOME_PREVIEW_PARAM}=${as}&${PROPOSAL_REVEAL_PARAM}=${proposals}`;
+export function HomePreviewBar({ current }: { readonly current: HomePreviewKey }) {
   return (
     <div className="fixed inset-x-0 bottom-4 z-[70] flex flex-col gap-2">
-      <Choices
-        label="Proposals"
-        keys={Object.keys(PROPOSAL_REVEALS) as ProposalReveal[]}
-        labelOf={(key) => PROPOSAL_REVEALS[key]}
-        hrefOf={(key) => hrefFor(current, key)}
-        current={reveal}
-      />
       <Choices
         label="Preview as"
         keys={Object.keys(HOME_PREVIEWS) as HomePreviewKey[]}
         labelOf={(key) => HOME_PREVIEWS[key].label}
-        hrefOf={(key) => hrefFor(key, reveal)}
+        hrefOf={(key) => `/?${HOME_PREVIEW_PARAM}=${key}`}
         current={current}
       />
     </div>

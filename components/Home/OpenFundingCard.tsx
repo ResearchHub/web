@@ -3,14 +3,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Coins, FileUp } from 'lucide-react';
-import { Avatar } from '@/components/ui/Avatar';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
-import type { Application } from '@/types/funding';
 import { getGrantBadgeAmount } from '@/types/grant';
 import { formatDeadline } from '@/utils/date';
-import { buildWorkUrl, generateSlug } from '@/utils/url';
+import { buildWorkUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
 import { useRfpBackers } from './useRfpBackers';
 
@@ -53,44 +51,6 @@ interface OpenFundingCardProps {
   readonly onContribute?: () => void;
   /** Starts a proposal for this RFP in the workspace. */
   readonly onApply: () => void;
-  /** Lists a few of the proposals sent to it. */
-  readonly showProposals?: boolean;
-}
-
-const PROPOSALS_ON_CARD = 2;
-
-type SentProposal = Application & {
-  preregistrationPostId: number;
-  fundraise: NonNullable<Application['fundraise']>;
-};
-
-const isSentProposal = (application: Application): application is SentProposal =>
-  application.preregistrationPostId != null && application.fundraise != null;
-
-/** A few of the proposals sent to an RFP, each opening its own page. */
-function SentProposals({ proposals }: { readonly proposals: readonly SentProposal[] }) {
-  return (
-    <ul className="relative z-[1] -mx-3.5 my-1 border-y border-gray-100 py-0.5">
-      {proposals.map(({ id, profile, preregistrationPostId, fundraise }) => (
-        <li key={id}>
-          <Link
-            href={buildWorkUrl({
-              id: preregistrationPostId,
-              contentType: 'preregistration',
-              slug: generateSlug(fundraise.title),
-            })}
-            className="flex items-center gap-2 px-3.5 py-1.5 text-[12.5px] transition-colors hover:bg-gray-50"
-          >
-            <Avatar src={profile.profileImage || ''} alt={profile.fullName} size="xxs" />
-            <span className="min-w-0 flex-1 truncate text-gray-700">{fundraise.title}</span>
-            {fundraise.goalAmount.usd > 0 && (
-              <span className="shrink-0 text-gray-400">asks {usd(fundraise.goalAmount.usd)}</span>
-            )}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 /**
@@ -103,7 +63,6 @@ export function OpenFundingCard({
   priority = false,
   onContribute,
   onApply,
-  showProposals = false,
 }: OpenFundingCardProps) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
@@ -112,7 +71,6 @@ export function OpenFundingCard({
   // Most open RFPs have no deadline; only one that does says so.
   const deadline = grant.endDate ? formatDeadline(grant.endDate) : null;
   const applicants = grant.applicants ?? [];
-  const sent = showProposals ? applicants.filter(isSentProposal).slice(0, PROPOSALS_ON_CARD) : [];
   const { ref, backers, loading } = useRfpBackers(
     content.id,
     grant.fundingPool,
@@ -180,8 +138,6 @@ export function OpenFundingCard({
             !loading && <span>No applicants yet</span>
           )}
         </div>
-
-        {sent.length > 0 && <SentProposals proposals={sent} />}
 
         <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-2 pt-1">
           <strong className="text-[19px] font-semibold tracking-tight text-gray-900">

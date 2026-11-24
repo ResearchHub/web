@@ -12,9 +12,6 @@ import { HOME_COLUMNS } from './homeLayout';
 import { HomeVisitorHero } from './hero/HomeVisitorHero';
 import { OpenFundingGrid } from './OpenFundingGrid';
 import { useOpenFunding } from './useOpenFunding';
-import { OpenFundingList, OpenFundingListSkeleton } from '@/components/Funding/OpenFundingList';
-import { FundingTabs } from './proposals/FundingTabs';
-import { isProposalReveal } from './proposals/proposalReveals';
 import { ProposalsSection } from './proposals/ProposalsSection';
 import { useOpenProposals } from './proposals/useOpenProposals';
 import { HomePreviewBar } from './preview/HomePreviewBar';
@@ -25,8 +22,8 @@ type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
 
 /**
  * The homepage, with no left sidebar: its links are in the top bar. Two
- * columns from 1024px up: the open funding opportunities on the left, recent
- * activity on the right, held in view as the cards scroll (under them on
+ * columns from 1024px up: the open funding opportunities on the left, then
+ * proposals raising now, and recent activity on the right, held in view as the cards scroll (under them on
  * smaller screens). A visitor's hero sits in the left column over the open
  * funding, with Activity beside it from the top; a signed-in user gets a
  * greeting with the prompt across the top.
@@ -35,17 +32,10 @@ type HomeTop = 'visitor' | 'greeting' | HomeForYouView;
  * of user sees it, with made-up data: a brand-new user's welcome, or a
  * member's Up next and Latest cards.
  */
-export function HomePage({
-  previewKey,
-  proposalReveal,
-}: {
-  readonly previewKey?: string;
-  readonly proposalReveal?: string;
-}) {
+export function HomePage({ previewKey }: { readonly previewKey?: string }) {
   const { user } = useUser();
   const openFunding = useOpenFunding();
-  const reveal = isProposalReveal(proposalReveal) ? proposalReveal : 'none';
-  const proposals = useOpenProposals({ enabled: reveal !== 'none' && reveal !== 'nested' });
+  const proposals = useOpenProposals();
   const previewing = isHomePreviewKey(previewKey) ? previewKey : null;
   const preview = previewing ? HOME_PREVIEWS[previewing] : null;
   // Until the user is known, the visitor's hero: most people here are signed out.
@@ -84,33 +74,16 @@ export function HomePage({
                 <HomeVisitorHero openFunding={openFunding} />
               </div>
             )}
-            {reveal === 'tabs' ? (
-              <FundingTabs openFunding={openFunding} proposals={proposals} />
-            ) : (
-              <OpenFundingGrid openFunding={openFunding} showProposals={reveal === 'nested'} />
-            )}
-            {reveal === 'below' && <ProposalsSection proposals={proposals} />}
+            <OpenFundingGrid openFunding={openFunding} />
+            <ProposalsSection proposals={proposals} />
           </div>
           <aside className="min-w-0 lg:!sticky lg:!top-5 lg:!max-h-[calc(100dvh-var(--top-bar-height)-40px)] lg:!overflow-y-auto">
-            {reveal === 'aside' &&
-              (proposals.isLoading ? (
-                <OpenFundingListSkeleton rows={4} className="mb-8" />
-              ) : (
-                <OpenFundingList
-                  title="Proposals raising now"
-                  href="/fund/proposals"
-                  entries={proposals.entries.slice(0, 4)}
-                  className="mb-8"
-                />
-              ))}
             <HomeActivityCard />
           </aside>
         </div>
       </section>
 
-      {(previewing || reveal !== 'none') && (
-        <HomePreviewBar current={previewing ?? 'visitor'} reveal={reveal} />
-      )}
+      {previewing && <HomePreviewBar current={previewing} />}
     </PageLayout>
   );
 }

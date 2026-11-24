@@ -1,10 +1,20 @@
 'use client';
 
-import { ProposalGrid } from './ProposalGrid';
-import type { OpenProposals } from './useOpenProposals';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/Button';
+import { cn } from '@/utils/styles';
+import { CARD_GRID, CardGridSkeleton } from '../OpenFundingCard';
+import { OpenProposalCard } from './OpenProposalCard';
+import { type OpenProposals, PROPOSALS_SHOWN } from './useOpenProposals';
 
-/** Proposals raising now, as their own section under the open RFPs. */
+/**
+ * Proposals raising now, under the open RFPs: scientists' own plans, funded
+ * directly. Nothing when none are open, including when they failed to load.
+ */
 export function ProposalsSection({ proposals }: { readonly proposals: OpenProposals }) {
+  if (!proposals.isLoading && proposals.entries.length === 0) return null;
+
   return (
     <section aria-labelledby="home-proposals" className="mt-14">
       <div className="mb-3.5">
@@ -18,7 +28,26 @@ export function ProposalsSection({ proposals }: { readonly proposals: OpenPropos
           Scientists’ own plans, looking for funders. Give to one directly.
         </p>
       </div>
-      <ProposalGrid proposals={proposals} limit={4} />
+
+      {proposals.isLoading ? (
+        <CardGridSkeleton count={PROPOSALS_SHOWN} />
+      ) : (
+        <div className={CARD_GRID}>
+          {proposals.entries.map((entry) => (
+            <OpenProposalCard key={entry.id} entry={entry} />
+          ))}
+        </div>
+      )}
+
+      <div className="mt-[18px] flex justify-center">
+        <Link
+          href="/fund/proposals"
+          className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
+        >
+          See all proposals
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </div>
     </section>
   );
 }
