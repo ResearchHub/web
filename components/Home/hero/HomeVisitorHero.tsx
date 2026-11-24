@@ -13,6 +13,7 @@ import { cn } from '@/utils/styles';
 import { HOME_FUNDER_LINE, HOME_SCIENTIST_LINE } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
 import { usd } from '../OpenFundingCard';
+import { homeAnalytics } from '../homeAnalytics';
 import type { OpenFunding } from '../useOpenFunding';
 import { openFundingTotals } from './openFundingTotals';
 import { type Side, SwitchLink } from './SideSwitch';
@@ -55,7 +56,11 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
         )}
       </div>
       <div className="grid w-full grid-cols-2 gap-2 tablet:!flex tablet:!w-auto">
-        <Link href="#open" className={cn(buttonVariants(), BUTTON)}>
+        <Link
+          href="#open"
+          onClick={() => homeAnalytics.ctaClicked('browse_funding')}
+          className={cn(buttonVariants(), BUTTON)}
+        >
           <span>
             Browse <span className="hidden tablet:!inline">open </span>funding
           </span>
@@ -63,6 +68,7 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
         </Link>
         <UpNextAction
           item={START_A_PROPOSAL}
+          onFollow={() => homeAnalytics.ctaClicked('start_proposal')}
           className={cn(buttonVariants({ variant: 'outlined' }), BUTTON)}
         />
       </div>
@@ -77,6 +83,10 @@ function ScientistBox({ openFunding }: { readonly openFunding: OpenFunding }) {
  */
 export function HomeVisitorHero({ openFunding }: { readonly openFunding: OpenFunding }) {
   const [side, setSide] = useState<Side>('funders');
+  const switchTo = (next: Side) => {
+    setSide(next);
+    homeAnalytics.sideSwitched(next);
+  };
 
   return (
     <div>
@@ -95,7 +105,7 @@ export function HomeVisitorHero({ openFunding }: { readonly openFunding: OpenFun
         )}
       </div>
 
-      <SwitchLink side={side} onChange={setSide} className="mt-3" />
+      <SwitchLink side={side} onChange={switchTo} className="mt-3" />
     </div>
   );
 }

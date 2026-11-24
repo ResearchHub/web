@@ -63,7 +63,10 @@ export function UpNextAction({
     return (
       <button
         type="button"
-        onClick={() => executeAuthenticatedAction(() => startNew(draft))}
+        onClick={() => {
+          onFollow?.(item);
+          executeAuthenticatedAction(() => startNew(draft));
+        }}
         className={className}
       >
         {item.actionLabel}

@@ -51,6 +51,8 @@ interface OpenFundingCardProps {
   readonly onContribute?: () => void;
   /** Starts a proposal for this RFP in the workspace. */
   readonly onApply: () => void;
+  /** Called when the card is opened. */
+  readonly onOpen?: () => void;
 }
 
 /**
@@ -63,6 +65,7 @@ export function OpenFundingCard({
   priority = false,
   onContribute,
   onApply,
+  onOpen,
 }: OpenFundingCardProps) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
@@ -111,6 +114,7 @@ export function OpenFundingCard({
           {/* Stretched over the card: the whole card opens the RFP. */}
           <Link
             href={href}
+            onClick={onOpen}
             className="outline-none after:absolute after:inset-0 after:content-['']"
           >
             {content.title}

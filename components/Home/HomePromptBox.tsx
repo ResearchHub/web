@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
+import { homeAnalytics } from './homeAnalytics';
 import { HOME_DAF_ASSURANCE, HOME_PROMPT_EXAMPLES, HOME_TAX_ASSURANCE } from './homeCopy';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import { useRotatingExample } from './useRotatingExample';
@@ -26,7 +27,11 @@ function HomeAssurances({ className }: { readonly className?: string }) {
         {HOME_TAX_ASSURANCE}
       </li>
       <li>
-        <Link href="/give" className="flex items-center gap-1 hover:text-gray-900 hover:underline">
+        <Link
+          href="/give"
+          onClick={() => homeAnalytics.ctaClicked('give_daf')}
+          className="flex items-center gap-1 hover:text-gray-900 hover:underline"
+        >
           {check}
           {HOME_DAF_ASSURANCE}
         </Link>
@@ -44,10 +49,22 @@ export function HomePromptBox({ label }: { readonly label: string }) {
   const [value, setValue] = useState('');
   const { sending, submit } = useDraftItSubmit();
   const { placeholder, example, stop } = useRotatingExample(HOME_PROMPT_EXAMPLES);
+  const started = useRef(false);
+
+  const onChange = (text: string) => {
+    setValue(text);
+    if (!started.current && text.trim()) {
+      started.current = true;
+      homeAnalytics.promptStarted();
+    }
+  };
 
   const onSubmit = (event?: FormEvent) => {
     event?.preventDefault();
-    submit(value.trim() || example);
+    if (sending) return;
+    const typed = value.trim();
+    homeAnalytics.promptSubmitted(!typed, (typed || example).length);
+    submit(typed || example);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -69,7 +86,7 @@ export function HomePromptBox({ label }: { readonly label: string }) {
         id="home-prompt"
         rows={2}
         value={value}
-        onChange={(event) => setValue(event.target.value)}
+        onChange={(event) => onChange(event.target.value)}
         onFocus={stop}
         onKeyDown={onKeyDown}
         placeholder={placeholder}

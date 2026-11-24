@@ -12,7 +12,13 @@ import { CARD_COVER, CARD_SHELL, usd } from '../OpenFundingCard';
  * answers, its title, and how far it is to its goal. The whole card opens
  * the proposal, where it is funded.
  */
-export function OpenProposalCard({ entry }: { readonly entry: FeedEntry }) {
+export function OpenProposalCard({
+  entry,
+  onOpen,
+}: {
+  readonly entry: FeedEntry;
+  readonly onOpen?: () => void;
+}) {
   const content = entry.content as FeedPostContent;
   const href = buildWorkUrl({ id: content.id, slug: content.slug, contentType: 'preregistration' });
   const author = content.authors[0]?.fullName;
@@ -48,6 +54,7 @@ export function OpenProposalCard({ entry }: { readonly entry: FeedEntry }) {
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-[1.32] tracking-tight text-gray-900">
           <Link
             href={href}
+            onClick={onOpen}
             className="outline-none after:absolute after:inset-0 after:content-['']"
           >
             {content.title}

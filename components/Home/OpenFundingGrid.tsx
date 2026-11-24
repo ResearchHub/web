@@ -13,7 +13,9 @@ import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import { cn } from '@/utils/styles';
 import { CARD_GRID, CardGridSkeleton, OpenFundingCard } from './OpenFundingCard';
+import { homeAnalytics } from './homeAnalytics';
 import type { OpenFunding } from './useOpenFunding';
+import { useSeenOnce } from './useSeenOnce';
 
 type SortKey = 'newest' | 'funding' | 'fewest';
 
@@ -113,6 +115,12 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
     setIsPanelOpen(true);
   };
 
+  const headingRef = useSeenOnce<HTMLDivElement>(() => homeAnalytics.sectionViewed('open_funding'));
+  const changeSort = (key: SortKey) => {
+    setSort(key);
+    homeAnalytics.sortChanged(key);
+  };
+
   const summary = isLoading
     ? 'Give to one, or apply if you’re a scientist.'
     : `${entries.length} open now. Give to one, or apply if you’re a scientist.`;
@@ -120,7 +128,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
   return (
     <section aria-labelledby="home-open" id="open">
       <div className="mb-3.5 flex flex-wrap items-end gap-x-5 gap-y-2">
-        <div className="mr-auto">
+        <div ref={headingRef} className="mr-auto">
           <h2
             id="home-open"
             className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
@@ -139,7 +147,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
               key={key}
               type="button"
               aria-pressed={sort === key}
-              onClick={() => setSort(key)}
+              onClick={() => changeSort(key)}
               className={cn(
                 'rounded-md px-2 py-1 text-[13px] font-medium transition-colors',
                 sort === key ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:text-gray-900'
@@ -167,6 +175,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
               key={entry.id}
               entry={entry}
               priority={index < 3}
+              onOpen={() => homeAnalytics.cardOpened('rfp', entry.content.id, index)}
               onContribute={
                 grantOf(entry).fundingPool?.status === 'OPEN'
                   ? () => openContribute(entry)
@@ -182,6 +191,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
         <div className="mt-[18px] flex justify-center">
           <Link
             href="/fund"
+            onClick={() => homeAnalytics.ctaClicked('see_all_rfps')}
             className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
           >
             See all on Fund
