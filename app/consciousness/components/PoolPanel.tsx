@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
 import { Avatar } from '@/components/ui/Avatar';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
@@ -53,9 +54,9 @@ function BackerLine({ backer }: Readonly<{ backer: Backer }>) {
 
 /**
  * The backers' faces, overlapping, largest first, up to `max`; the rest are
- * counted in a +N chip. Hovering a face shows what that backer gave, and
- * hovering the chip lists everyone else with theirs. Tooltips open above the
- * row so they never cover the next face.
+ * counted in a +N chip. Hovering a face shows the backer's author card with
+ * what they gave below it, and hovering the chip lists everyone else with
+ * theirs. Tooltips open above the row so they never cover the next face.
  */
 export function BackerFaces({ rfp, size, max = 10 }: { rfp: RfpView; size: number; max?: number }) {
   const { pool } = poolFacts(rfp);
@@ -69,11 +70,17 @@ export function BackerFaces({ rfp, size, max = 10 }: { rfp: RfpView; size: numbe
           key={b.id}
           className="relative flex rounded-full ring-2 ring-[var(--o-ink)] hover:z-10"
         >
-          <Tooltip
-            content={<BackerLine backer={b} />}
-            position="top"
-            width="w-max"
-            wrapperAs="span"
+          <AuthorTooltip
+            authorId={b.authorId}
+            placement="top"
+            footer={
+              <div className="flex items-center justify-between border-t border-gray-200 px-4 py-2.5 text-sm">
+                <span className="text-gray-500">Contributed</span>
+                <span className="font-semibold tabular-nums text-gray-900">
+                  {formatUsd(b.amountUsd)}
+                </span>
+              </div>
+            }
           >
             <Avatar
               src={b.avatarUrl}
@@ -82,7 +89,7 @@ export function BackerFaces({ rfp, size, max = 10 }: { rfp: RfpView; size: numbe
               authorId={b.authorId}
               disableTooltip
             />
-          </Tooltip>
+          </AuthorTooltip>
         </span>
       ))}
       {rest.length > 0 && (
