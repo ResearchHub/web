@@ -56,6 +56,8 @@ export interface NoteGrantSettings {
   description: string | null;
   applicationVisibility: GrantApplicationVisibility | null;
   fundingMechanism: FundingMechanism;
+  /** Whether the pool will take donor-advised fund gifts. */
+  acceptsDaf: boolean;
   contacts: Contact[];
 }
 
@@ -103,6 +105,7 @@ export interface NoteGrantSettingsUpdate {
   description?: string;
   applicationVisibility?: GrantApplicationVisibility;
   fundingMechanism?: FundingMechanism;
+  acceptsDaf?: boolean;
   /** User ids, not author profile ids. */
   contactIds?: number[];
 }
@@ -147,6 +150,7 @@ const GRANT_SETTINGS_KEYS: Record<keyof NoteGrantSettingsUpdate, string> = {
   description: 'description',
   applicationVisibility: 'application_visibility',
   fundingMechanism: 'funding_mechanism',
+  acceptsDaf: 'accepts_daf',
   contactIds: 'contact_ids',
 };
 
@@ -264,6 +268,7 @@ const transformNoteGrantSettings = createTransformer<any, NoteGrantSettings>((ra
   description: raw.description ?? null,
   applicationVisibility: raw.application_visibility ?? null,
   fundingMechanism: parseFundingMechanism(raw.funding_mechanism),
+  acceptsDaf: Boolean(raw.accepts_daf),
   // Saved grant contacts are users, so they arrive as names rather than a label.
   contacts: (raw.contacts ?? []).map((contact: any) => ({
     id: contact.id,

@@ -284,6 +284,7 @@ export function usePublishAction({
               formData.articleType === 'grant' && !formData.workId
                 ? (formData.fundingMechanism ?? 'FUNDING')
                 : undefined,
+            acceptsDaf: formData.articleType === 'grant' ? Boolean(formData.acceptsDaf) : undefined,
             omitFundraiseGoal: isAwardApplication,
             isPublic: isNewProposal ? formData.isPublic : undefined,
             updateFundraiseGoal:
