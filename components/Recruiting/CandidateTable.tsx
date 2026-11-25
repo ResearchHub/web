@@ -1,0 +1,354 @@
+'use client';
+
+import type { MouseEvent, ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { Skeleton } from '@/components/ui/Skeleton';
+import type { RecruitingPerson } from '@/types/recruiting';
+import { cn } from '@/utils/styles';
+import { countryName } from './personFormat';
+
+interface CandidateTableProps {
+  /** Best fit first. */
+  readonly people: RecruitingPerson[];
+  /** The person whose panel is open. */
+  readonly selectedId: string | null;
+  readonly onSelect: (person: RecruitingPerson, trigger: HTMLElement) => void;
+  readonly onRemove: (person: RecruitingPerson) => void;
+}
+
+const TH =
+  'sticky top-0 z-10 border-b border-gray-200 bg-gray-50 px-2.5 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500';
+const TD = 'border-b border-gray-100 px-2.5 py-2.5 align-top';
+
+/** Stops a click on a link or button inside a row from also opening the row. */
+const stop = (event: MouseEvent) => event.stopPropagation();
+
+/** Papers past the first one, for a phone row's "+N more". */
+const morePapers = (person: RecruitingPerson): number =>
+  Math.max(person.matchedPapersCount, person.keyPapers.length) - 1;
+
+/**
+ * One person per row, in the agent's order, with fixed columns and no sort or
+ * filter. A row opens the person's panel; its name is the keyboard way in.
+ * From the tablet width up it is a table that scrolls inside its own pane
+ * under a sticky header; on a phone each person is a stacked row instead.
+ */
+export function CandidateTable(props: CandidateTableProps) {
+  return (
+    <>
+      <CandidateRows {...props} />
+      <CandidateGrid {...props} />
+    </>
+  );
+}
+
+/**
+ * The table. Fixed layout, so the columns keep the widths given here whatever
+ * the content: "Why they fit" takes what the others leave, and is the widest
+ * text column from a pane of about 880px (a 1280px window) up.
+ */
+function CandidateGrid({ people, selectedId, onSelect, onRemove }: CandidateTableProps) {
+  return (
+    <table className="hidden w-full min-w-[860px] table-fixed border-separate border-spacing-0 text-sm tablet:table">
+      <colgroup>
+        <col className="w-10" />
+        <col className="w-[128px]" />
+        <col className="w-[152px]" />
+        <col className="w-[104px]" />
+        <col />
+        <col className="w-[18%]" />
+        <col className="w-[72px]" />
+        <col className="w-10" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col" className={cn(TH, 'text-right')}>
+            <span aria-hidden="true">#</span>
+            <span className="sr-only">Rank</span>
+          </th>
+          <th scope="col" className={TH}>
+            Name
+          </th>
+          <th scope="col" className={TH}>
+            Institution
+          </th>
+          <th scope="col" className={TH}>
+            Country
+          </th>
+          <th scope="col" className={TH}>
+            Why they fit
+          </th>
+          <th scope="col" className={TH}>
+            Key papers
+          </th>
+          <th scope="col" className={TH}>
+            Links
+          </th>
+          <th scope="col" className={TH}>
+            <span className="sr-only">Remove</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {people.map((person) => {
+          const selected = person.openalexId === selectedId;
+          return (
+            <tr
+              key={person.openalexId}
+              onClick={(event) => {
+                const trigger = event.currentTarget.querySelector<HTMLElement>('[data-row-open]');
+                onSelect(person, trigger ?? event.currentTarget);
+              }}
+              className={cn(
+                'cursor-pointer transition-colors',
+                selected ? 'bg-primary-50/60' : 'hover:bg-gray-50'
+              )}
+            >
+              <td className={cn(TD, 'text-right tabular-nums text-gray-500')}>{person.rank}</td>
+              <td className={cn(TD, 'break-words')}>
+                <OpenButton person={person} selected={selected} onSelect={onSelect} />
+              </td>
+              <td className={cn(TD, 'text-gray-700')}>
+                <span className="line-clamp-2 break-words" title={person.institution || undefined}>
+                  {person.institution || '–'}
+                </span>
+              </td>
+              <td className={cn(TD, 'break-words text-gray-700')}>
+                {person.country ? (
+                  <span title={person.country}>{countryName(person.country)}</span>
+                ) : (
+                  '–'
+                )}
+              </td>
+              <td className={cn(TD, 'text-gray-700')}>
+                {/* Reasons are one line of at most 300 characters: shown whole
+                    but for the rare one that runs past six lines here. */}
+                <span className="line-clamp-6 break-words" title={person.reason || undefined}>
+                  {person.reason || '–'}
+                </span>
+              </td>
+              <td className={TD}>
+                {person.keyPapers.length === 0 ? (
+                  <span className="text-gray-400">–</span>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {person.keyPapers.map((paper, index) => (
+                      <li
+                        key={`${paper.url}-${index}`}
+                        className="line-clamp-2 break-words text-[13px] leading-snug"
+                      >
+                        <PaperTitle title={paper.title} url={paper.url} />
+                        {paper.year != null && (
+                          <span className="ml-1 text-xs text-gray-500">({paper.year})</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </td>
+              <td className={TD}>
+                <div className="flex flex-col gap-0.5">
+                  <ProfileLinks person={person} />
+                </div>
+              </td>
+              <td className={cn(TD, 'px-1.5')}>
+                <RemoveButton person={person} onRemove={onRemove} />
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * A phone's list: one stacked row per person, with everything the table's
+ * columns hold that fits a narrow screen. The row (or the name) opens the panel.
+ */
+function CandidateRows({ people, selectedId, onSelect, onRemove }: CandidateTableProps) {
+  return (
+    <ul className="tablet:hidden">
+      {people.map((person) => {
+        const selected = person.openalexId === selectedId;
+        const place = [person.institution, countryName(person.country)].filter(Boolean).join(' · ');
+        const firstPaper = person.keyPapers[0];
+        const more = morePapers(person);
+        return (
+          <li
+            key={person.openalexId}
+            onClick={(event) => {
+              const trigger = event.currentTarget.querySelector<HTMLElement>('[data-row-open]');
+              onSelect(person, trigger ?? event.currentTarget);
+            }}
+            className={cn(
+              'flex cursor-pointer gap-3 border-b border-gray-100 px-4 py-3 text-sm transition-colors',
+              selected ? 'bg-primary-50/60' : 'active:bg-gray-50'
+            )}
+          >
+            <span className="w-6 shrink-0 pt-px text-right tabular-nums text-gray-500">
+              {person.rank}
+            </span>
+            <div className="min-w-0 flex-1">
+              <OpenButton person={person} selected={selected} onSelect={onSelect} />
+              {place && <p className="mt-0.5 break-words text-xs text-gray-600">{place}</p>}
+              {person.reason && (
+                <p className="mt-1.5 line-clamp-5 break-words text-gray-700">{person.reason}</p>
+              )}
+              {firstPaper && (
+                <p className="mt-1.5 line-clamp-2 break-words text-[13px] leading-snug">
+                  <PaperTitle title={firstPaper.title} url={firstPaper.url} />
+                  {firstPaper.year != null && (
+                    <span className="ml-1 text-xs text-gray-500">({firstPaper.year})</span>
+                  )}
+                  {more > 0 && <span className="ml-1.5 text-xs text-gray-500">+{more} more</span>}
+                </p>
+              )}
+              <div className="mt-1.5 flex items-center gap-4 text-[13px]">
+                <ProfileLinks person={person} />
+                <span className="ml-auto">
+                  <RemoveButton person={person} onRemove={onRemove} />
+                </span>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function OpenButton({
+  person,
+  selected,
+  onSelect,
+}: {
+  readonly person: RecruitingPerson;
+  readonly selected: boolean;
+  readonly onSelect: CandidateTableProps['onSelect'];
+}) {
+  return (
+    <button
+      type="button"
+      data-row-open
+      onClick={(event) => {
+        event.stopPropagation();
+        onSelect(person, event.currentTarget);
+      }}
+      aria-haspopup="dialog"
+      aria-expanded={selected}
+      className="rounded text-left font-medium text-gray-900 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+    >
+      {person.name}
+    </button>
+  );
+}
+
+function ProfileLinks({ person }: { readonly person: RecruitingPerson }) {
+  return (
+    <>
+      <ExternalLink href={person.openalexUrl} label={`${person.name} on OpenAlex`}>
+        OpenAlex
+      </ExternalLink>
+      {person.orcidUrl && (
+        <ExternalLink href={person.orcidUrl} label={`${person.name} on ORCID`}>
+          ORCID
+        </ExternalLink>
+      )}
+    </>
+  );
+}
+
+function RemoveButton({
+  person,
+  onRemove,
+}: {
+  readonly person: RecruitingPerson;
+  readonly onRemove: (person: RecruitingPerson) => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`Remove ${person.name} from the list`}
+      title="Remove from list"
+      onClick={(event) => {
+        event.stopPropagation();
+        onRemove(person);
+      }}
+      className="flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 tablet:h-7 tablet:w-7"
+    >
+      <X className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+function PaperTitle({ title, url }: { readonly title: string; readonly url: string }) {
+  const text = title || 'Untitled paper';
+  if (!url) return <span className="text-gray-700">{text}</span>;
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={stop}
+      title={text}
+      className="rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+    >
+      {text}
+    </a>
+  );
+}
+
+function ExternalLink({
+  href,
+  label,
+  children,
+}: {
+  readonly href: string;
+  readonly label: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={stop}
+      aria-label={label}
+      className="w-fit rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+    >
+      {children}
+    </a>
+  );
+}
+
+/** The table's bones while the list loads (a phone's stacked rows below the tablet width). */
+export function CandidateTableSkeleton({ rows = 8 }: { readonly rows?: number }) {
+  return (
+    <div className="divide-y divide-gray-100" aria-hidden="true">
+      <div className="hidden h-9 border-b border-gray-200 bg-gray-50 tablet:block" />
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className="flex items-start gap-4 px-4 py-3 tablet:px-3">
+          <Skeleton className="h-4 w-6 shrink-0" />
+          <div className="min-w-0 flex-1 space-y-1.5 tablet:hidden">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-3 w-2/3" />
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-4/5" />
+          </div>
+          <Skeleton className="hidden h-4 w-28 tablet:block" />
+          <Skeleton className="hidden h-4 w-32 tablet:block" />
+          <Skeleton className="hidden h-4 w-16 tablet:block" />
+          <div className="hidden flex-1 space-y-1.5 tablet:block">
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-4/5" />
+          </div>
+          <div className="hidden w-[160px] space-y-1.5 tablet:block">
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-2/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
