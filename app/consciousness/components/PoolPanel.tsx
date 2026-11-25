@@ -42,7 +42,7 @@ export function PoolBar({ rfp, className }: { rfp: RfpView; className?: string }
 }
 
 /** A backer's name and what they have given, on one line. */
-function BackerLine({ backer }: { backer: Backer }) {
+function BackerLine({ backer }: Readonly<{ backer: Backer }>) {
   return (
     <span className="flex min-w-0 flex-1 items-center justify-between gap-3 whitespace-nowrap">
       <span className="truncate">{backer.name}</span>
