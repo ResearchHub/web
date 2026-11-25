@@ -16,6 +16,7 @@ import { NewlyCreatedProposalModal } from '@/components/modals/NewlyCreatedPropo
 import { useShareModalContext } from '@/contexts/ShareContext';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { useWorkTab } from './WorkHeader/WorkTabContext';
+import { ProposalKeyInsights } from './KeyInsights/ProposalKeyInsights';
 
 interface FundDocumentProps {
   work: Work;
@@ -238,6 +239,8 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
 
   return (
     <div className="mt-2">
+      {/* Outside the tab's content, so it stays open across tabs on a phone. */}
+      <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="main" />
       {renderTabContent}
       <NewlyCreatedProposalModal
         isOpen={isProposalVideoModalOpen}

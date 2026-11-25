@@ -1,0 +1,230 @@
+import '@/playwright.components.setup';
+import { createElement as h, type ReactElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, test, type Page } from '@playwright/test';
+import { transformProposalReview, type ProposalReview } from '@/types/aiPeerReview';
+import { KeyInsightsSection, KeyInsightsSidebarCard } from './KeyInsightsCards';
+import { KeyInsightsDetails, KeyInsightsSummary } from './KeyInsightsContent';
+import { buildKeyInsightsView, keyInsightsStamp } from './keyInsights';
+import { finalReview, inReviewReview, plainReview } from './keyInsightsFixtures';
+
+async function render(page: Page, element: ReactElement) {
+  await page.setContent(`<main>${renderToStaticMarkup(element)}</main>`);
+}
+
+function cardProps(raw: Record<string, unknown>) {
+  const review = transformProposalReview(raw) as ProposalReview;
+  const view = buildKeyInsightsView(review);
+  if (!view) throw new Error('fixture has no insights');
+  return {
+    view,
+    facts: review.keyInsight?.facts ?? [],
+    stamp: keyInsightsStamp(review),
+    bountyLabel: 'Review bounty · $150',
+    onShowTab: () => {},
+  };
+}
+
+test.describe('transformProposalReview', () => {
+  test("reads today's API: every insight clear, from the AI, with nothing new", () => {
+    const review = transformProposalReview(plainReview);
+    const items = review.keyInsight?.items ?? [];
+    expect(items).toHaveLength(7);
+    for (const item of items) {
+      expect(item).toMatchObject({
+        state: 'clear',
+        source: 'ai',
+        section: null,
+        checks: [],
+        bountyId: null,
+        suggestedOutcome: null,
+      });
+    }
+    expect(review.keyInsight?.facts).toEqual([]);
+    expect(review.isAssessed).toBeNull();
+    expect(review.templateLabel).toBeNull();
+  });
+
+  test('reads the new fields', () => {
+    const review = transformProposalReview(finalReview);
+    const items = review.keyInsight?.items ?? [];
+    expect(items.map((i) => i.state)).toEqual([
+      'clear',
+      'clear',
+      'clear',
+      'confirmed',
+      'clear',
+      'confirmed',
+      'not_confirmed',
+      'confirmed',
+      'removed',
+    ]);
+    expect(items[3]).toMatchObject({ section: 'Methods', bountyId: 31 });
+    expect(items[3].checks[0]).toMatchObject({
+      verdict: 'agree',
+      commentId: 901,
+      reviewer: { name: 'Lena Vogel', profileImage: null },
+    });
+    expect(items[7].source).toBe('review');
+    expect(review.isAssessed).toBe(true);
+    expect(review.templateLabel).toBe('Field study');
+    expect(review.keyInsight?.facts).toHaveLength(4);
+  });
+
+  test('reads an unknown state as clear and drops checks with no verdict', () => {
+    const review = transformProposalReview({
+      status: 'completed',
+      key_insight: {
+        tldr: 'x',
+        items: [
+          {
+            id: 1,
+            item_type: 'strength',
+            label: 'a',
+            description: 'b',
+            order: 0,
+            state: 'archived',
+            checks: [{ comment_id: 1, user_id: 2, verdict: 'maybe' }],
+          },
+        ],
+      },
+    });
+    expect(review.keyInsight?.items[0]).toMatchObject({ state: 'clear', checks: [] });
+  });
+});
+
+test.describe('buildKeyInsightsView', () => {
+  test('is empty without a finished AI review', () => {
+    expect(buildKeyInsightsView(null)).toBeNull();
+    expect(
+      buildKeyInsightsView(transformProposalReview({ ...plainReview, status: 'processing' }))
+    ).toBeNull();
+  });
+
+  test('counts what reviewers did, leaving out removed and not confirmed', () => {
+    const view = buildKeyInsightsView(transformProposalReview(finalReview));
+    expect(view).toMatchObject({
+      stage: 'final',
+      confirmedCount: 2,
+      addedCount: 1,
+      reviewerCount: 2,
+    });
+    expect(view?.strengths).toHaveLength(3);
+    expect(view?.weaknesses.map((i) => i.label)).toEqual([
+      'Reference test is not named',
+      'Budget leaves out field costs',
+      'Sample may be too small',
+      'Cross-reaction is not tested',
+    ]);
+    expect(view?.notConfirmed).toHaveLength(1);
+  });
+});
+
+test.describe('Key insights section', () => {
+  test('no review yet: closed, the counts and no review labels', async ({ page }) => {
+    await render(page, h(KeyInsightsSection, cardProps(plainReview)));
+    const section = page.getByRole('region', { name: 'Key insights' });
+    await expect(section.getByRole('heading', { name: 'Key insights' })).toBeVisible();
+    await expect(section.getByText('A 12-month field test')).toBeVisible();
+    await expect(
+      section.getByRole('img', { name: '3 strengths and 4 weaknesses.' })
+    ).toBeAttached();
+    await expect(section.locator('[data-state="clear"]')).toHaveCount(7);
+
+    const toggle = section.getByRole('button', { name: 'Show all 7' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(section.getByText('Reference test is not named')).toBeHidden();
+    await expect(section.getByText(/in review/i)).toHaveCount(0);
+    await expect(section.getByText('Beta')).toHaveCount(0);
+  });
+
+  test('no review yet, opened: every insight, none labelled, and no review strip', async ({
+    page,
+  }) => {
+    await render(page, h(KeyInsightsSection, { ...cardProps(plainReview), defaultOpen: true }));
+    const section = page.getByRole('region', { name: 'Key insights' });
+    await expect(section.getByRole('button', { name: 'Hide' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    await expect(section.getByRole('listitem')).toHaveCount(7);
+    await expect(
+      section.getByText(/In review|Confirmed by reviewers|Added from a review/)
+    ).toHaveCount(0);
+    await expect(section.getByText(/reviews in|Reviewed by/)).toHaveCount(0);
+    await expect(section.getByText('Asks', { exact: true })).toHaveCount(0);
+    await expect(section.getByText('Written by AI · Nov 12')).toBeVisible();
+    await expect(section.getByRole('button', { name: 'Read the full AI review' })).toBeVisible();
+  });
+
+  test('in review: striped segments, the strip, and only those insights labelled', async ({
+    page,
+  }) => {
+    await render(page, h(KeyInsightsSection, { ...cardProps(inReviewReview), defaultOpen: true }));
+    const section = page.getByRole('region', { name: 'Key insights' });
+    await expect(
+      section.getByRole('img', { name: '3 strengths and 4 weaknesses. 3 in review.' })
+    ).toBeAttached();
+    await expect(section.locator('[data-state="in_review"]')).toHaveCount(3);
+
+    await expect(section.getByText('Asks', { exact: true })).toBeVisible();
+    await expect(section.getByText('$18,000', { exact: true })).toBeVisible();
+    await expect(section.getByText('3 insights in review')).toBeVisible();
+    await expect(section.getByRole('img', { name: '1 of 2 reviews in' })).toBeAttached();
+    await expect(section.getByRole('button', { name: 'Review bounty · $150' })).toBeVisible();
+
+    const labelled = section.getByRole('listitem').filter({ hasText: 'In review' });
+    await expect(labelled).toHaveCount(3);
+    await expect(labelled.first()).toContainText('Reference test is not named');
+    await expect(
+      section.getByRole('listitem').filter({ hasText: 'Budget leaves out field costs' })
+    ).not.toContainText('In review');
+    await expect(section.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(0);
+  });
+
+  test('after the award: outcomes, quotes, and not confirmed behind "Show"', async ({ page }) => {
+    await render(page, h(KeyInsightsSection, { ...cardProps(finalReview), defaultOpen: true }));
+    const section = page.getByRole('region', { name: 'Key insights' });
+    await expect(section.locator('[data-state="in_review"]')).toHaveCount(0);
+    await expect(section.getByText('Reviewed by 2 people').first()).toBeVisible();
+    await expect(section.getByText('2 confirmed · 1 not confirmed · 1 added')).toBeVisible();
+    await expect(section.getByRole('button', { name: 'Read the reviews' })).toBeVisible();
+
+    await expect(section.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(2);
+    await expect(section.getByText('Added from a review')).toHaveCount(1);
+    await expect(section.getByText('Lena Vogel:')).toBeVisible();
+    await expect(section.getByText('Kwame Mensah:')).toBeVisible();
+
+    await expect(section.getByText('insight was not confirmed by reviewers')).toBeVisible();
+    await expect(section.getByRole('button', { name: 'Show', exact: true })).toHaveAttribute(
+      'aria-expanded',
+      'false'
+    );
+    await expect(section.getByText('No animal-use approval found')).toBeHidden();
+    await expect(section.getByText('Written by AI · Nov 12 · updated Nov 19')).toBeVisible();
+  });
+});
+
+test.describe('Key insights in the sidebar', () => {
+  test('shows the summary and "Open", not the insights', async ({ page }) => {
+    await render(page, h(KeyInsightsSidebarCard, cardProps(inReviewReview)));
+    const card = page.getByRole('region', { name: 'Key insights' });
+    await expect(card.getByRole('button', { name: 'Open' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
+    );
+    await expect(card.getByText('3 in review')).toBeVisible();
+    await expect(card.getByText('Reference test is not named')).toHaveCount(0);
+  });
+
+  test("the panel's content: the same summary and insights", async ({ page }) => {
+    const props = cardProps(finalReview);
+    await render(
+      page,
+      h('div', null, h(KeyInsightsSummary, { view: props.view }), h(KeyInsightsDetails, props))
+    );
+    await expect(page.getByText('A 12-month field test')).toBeVisible();
+    await expect(page.getByText('Cross-reaction is not tested')).toBeVisible();
+    await expect(page.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(2);
+  });
+});
