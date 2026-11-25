@@ -78,3 +78,16 @@ export function getPoolRscRaised(pool: FundingPool): FundingPoolAmount {
   const rscShare = Math.max(0, 1 - dafUsd / raised.usd);
   return { usd: raised.usd * rscShare, rsc: raised.rsc * rscShare };
 }
+
+/**
+ * Everything a pool has allocated to proposals: RSC plus donor-advised fund
+ * dollars, the dollars in RSC at the rate `amountRaised` uses.
+ */
+export function getPoolDistributedTotal(pool: FundingPool): FundingPoolAmount {
+  const distributed = pool.amountDistributed;
+  const dafUsd = pool.dafAmountDistributed.usd;
+  if (dafUsd <= 0) return distributed;
+  const raised = pool.amountRaised;
+  const rscPerUsd = raised.usd > 0 ? raised.rsc / raised.usd : 0;
+  return { usd: distributed.usd + dafUsd, rsc: distributed.rsc + dafUsd * rscPerUsd };
+}

@@ -16,6 +16,7 @@ import {
 import {
   formatFundingAmount,
   formatMoney,
+  getPoolDistributedTotal,
   getPoolRscRaised,
   getPoolSplit,
   toBackers,
@@ -120,7 +121,7 @@ export function GrantFundingPoolWidget({
       <div className="mt-3 space-y-1 border-t border-gray-100 pt-2.5 text-xs">
         {breakdownRow(
           isPrize ? 'Awarded to proposals' : 'Allocated to proposals',
-          format(fundingPool.amountDistributed)
+          format(getPoolDistributedTotal(fundingPool))
         )}
         {canManagePool &&
           isOpen &&
