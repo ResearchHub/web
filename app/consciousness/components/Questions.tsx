@@ -1,7 +1,11 @@
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import { Icon } from '@/components/ui/icons/Icon';
 import { cn } from '@/utils/styles';
 import type { SetId } from '../theme';
-import { QUESTIONS, type Question } from '../data/content';
+import { QUESTIONS, type FundedExperiment, type Question } from '../data/content';
+import { formatUsdShort } from '../data/rfp';
 import { Figure } from './Figure';
 import { TrackApplyLink } from './OrchActions';
 import { Rich } from './Rich';
@@ -57,11 +61,76 @@ function QuestionBlock({ q, n, flip, set }: { q: Question; n: number; flip: bool
           <Outcome side="for">{q.countsFor}</Outcome>
           <Outcome side="against">{q.countsAgainst}</Outcome>
         </div>
+        {q.funded && q.funded.length > 0 && <Funded id={q.id} items={q.funded} />}
         <div className="mt-6">
           <TrackApplyLink label="Propose an experiment" />
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * Experiments on a question recently funded on ResearchHub: a tinted callout in
+ * the question's own column, so it reads as part of that question.
+ */
+function Funded({ id, items }: { id: string; items: FundedExperiment[] }) {
+  return (
+    <div
+      role="group"
+      aria-labelledby={`q-${id}-funded`}
+      className="o-reveal mt-6 rounded-[14px] border border-[rgb(var(--o-gold-rgb)/0.22)] bg-[rgb(var(--o-gold-rgb)/0.08)] px-4 pb-2 pt-3.5"
+    >
+      <div
+        id={`q-${id}-funded`}
+        className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--o-gold)]"
+      >
+        {/* The left navigation's My Funding icon. */}
+        <Icon name="fund" size={18} color="var(--o-gold)" />
+        Recently funded
+      </div>
+      <p className="mt-1 text-[13px] leading-[1.5] text-[var(--o-soft)]">
+        Examples of experiments on this question funded on ResearchHub.
+      </p>
+      <ul className="mt-2 divide-y divide-[rgb(var(--o-gold-rgb)/0.18)]">
+        {items.map((e) => (
+          <li key={e.href}>
+            <Link href={e.href} className="group flex items-center gap-3 py-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={e.imageUrl}
+                alt=""
+                loading="lazy"
+                className="h-[60px] w-[100px] shrink-0 rounded-[8px] bg-[rgb(var(--o-text-rgb)/0.05)] object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-[14px] leading-snug text-[var(--o-text)] group-hover:underline group-hover:decoration-[color:var(--o-line-2)] group-hover:underline-offset-4">
+                  {e.title}
+                </span>
+                <div className="mt-1.5 flex items-center gap-1.5 text-[12.5px] text-[var(--o-mute)]">
+                  <span className="shrink-0 tabular-nums text-[var(--o-text)] [font-family:var(--font-geist-mono),ui-monospace,monospace]">
+                    {formatUsdShort(e.fundedUsd)}
+                  </span>
+                  <span aria-hidden>·</span>
+                  <Avatar
+                    src={e.authorImageUrl ?? null}
+                    alt={e.author}
+                    size={18}
+                    disableTooltip
+                    className="shrink-0"
+                  />
+                  <span className="truncate">{e.author}</span>
+                </div>
+              </div>
+              <ArrowUpRight
+                aria-hidden
+                className="h-3.5 w-3.5 shrink-0 text-[var(--o-mute)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
