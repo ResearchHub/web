@@ -9,7 +9,6 @@ export interface CreateFundingPoolContributionParams {
 }
 
 export interface DistributeFundingPoolDafParams {
-  /** Whole US cents. */
   amountCents: number;
   applicationId: ID;
 }

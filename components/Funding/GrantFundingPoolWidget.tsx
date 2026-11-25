@@ -39,7 +39,6 @@ interface GrantFundingPoolWidgetProps {
   isPrivate: boolean;
   /** Grant creators and moderators also see what is still waiting to be allocated. */
   canManagePool: boolean;
-  /** Grant creators, moderators and editors also see the RSC / donor-advised fund split. */
   canSeeBreakdown?: boolean;
   /** A prize RFP: the pool is the prize, paid to the proposals the funder awards. */
   isPrize?: boolean;
@@ -84,7 +83,6 @@ export function GrantFundingPoolWidget({
   const backers = toBackers(fundingPool.contributors.top, showUSD);
   const hasFaces = backerCount > 0 && backers.length > 0;
 
-  // Only pools that take, or have taken, donor-advised fund gifts have a split to show.
   const showDafBreakdown =
     canSeeBreakdown && (fundingPool.acceptsDaf || fundingPool.dafAmountRaised.usd > 0);
 

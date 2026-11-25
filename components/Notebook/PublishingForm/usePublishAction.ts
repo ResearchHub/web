@@ -284,7 +284,6 @@ export function usePublishAction({
               formData.articleType === 'grant' && !formData.workId
                 ? (formData.fundingMechanism ?? 'FUNDING')
                 : undefined,
-            // Prize RFPs don't take donor-advised fund gifts, whatever the hidden toggle says.
             acceptsDaf:
               formData.articleType === 'grant'
                 ? Boolean(formData.acceptsDaf) && !isAwardMechanism(formData.fundingMechanism)

@@ -174,7 +174,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const isPoolMode = props.mode === 'fundingPool';
   const fundraise = !isPoolMode ? props.fundraise : undefined;
   const fundingPool = isPoolMode ? props.fundingPool : undefined;
-  // An RFP funding pool offers DAF when its creator turned it on.
   const allowDafPayment = isPoolMode ? !!fundingPool?.acceptsDaf : (props.allowDafPayment ?? true);
   const isAward = !isPoolMode && isAwardProp;
   const poolName = isPoolMode && isAwardProp ? 'prize pool' : 'funding pool';
@@ -184,7 +183,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const { exchangeRate } = useExchangeRate();
   const isMobile = useIsMobile();
 
-  // DAF dollars in the linked RFP pool go only to nonprofit proposals.
   const linkedPoolHasDaf = !isPoolMode && getPoolDafHoldingUsd(work?.linkedGrant?.fundingPool) > 0;
   // Skipping the id entirely when DAF is off avoids the hook's nonprofit-link
   // and EIN-search round trips on every open.
@@ -198,7 +196,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     user,
     proposalHasNonprofit: nonprofit !== null,
   });
-  // A pool needs no nonprofit: the gift waits in the pool until it is allocated.
   const hasNonprofit = allowDafPayment && (isPoolMode || nonprofit !== null);
   // Listed once we know whether there is a nonprofit: enabled with one,
   // disabled with a reason without one.

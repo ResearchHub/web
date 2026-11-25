@@ -22,7 +22,6 @@ interface AllocateFundingPoolModalProps {
   fundingPool: FundingPool;
   applicationId: ID;
   proposalTitle: string;
-  /** Donor-advised fund dollars go only to proposals at nonprofits. */
   proposalHasNonprofit?: boolean;
   onSuccess: (updatedPool: FundingPool) => void;
 }
@@ -53,7 +52,6 @@ export function AllocateFundingPoolModal({
   const [source, setSource] = useState<PoolSource>(defaultSource);
   const isDaf = source === 'daf';
 
-  // DAF money is dollars, so it is always shown and entered in USD.
   const showUSD = isDaf || prefersUSD;
   const holdingDisplay = isDaf
     ? dafHoldingUsd
@@ -76,7 +74,6 @@ export function AllocateFundingPoolModal({
         holding: fundingPool.dafAmountHolding,
       }
     : {
-        // The combined total includes DAF dollars; this view is RSC only.
         raised: getPoolRscRaised(fundingPool),
         distributed: fundingPool.amountDistributed,
         holding: fundingPool.amountHolding,

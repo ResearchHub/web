@@ -161,7 +161,6 @@ export function PaymentStep({
     rscBalance,
     fundingCreditsBalance,
     fundingPoolHoldingRsc,
-    // Set once the proposal's nonprofit lookup finishes, which can be after the first pick.
     fundingPoolDaf?.holdingUsd,
     hasPickedMethod,
   ]);

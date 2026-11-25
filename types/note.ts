@@ -56,7 +56,6 @@ export interface NoteGrantSettings {
   description: string | null;
   applicationVisibility: GrantApplicationVisibility | null;
   fundingMechanism: FundingMechanism;
-  /** Whether the pool will take donor-advised fund gifts. */
   acceptsDaf: boolean;
   contacts: Contact[];
 }

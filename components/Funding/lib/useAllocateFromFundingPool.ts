@@ -10,13 +10,10 @@ import { canManageGrantPool } from './canManageGrantPool';
 export interface AllocateFromFundingPoolOption {
   fundingPool: FundingPool;
   applicationId: ID;
-  /** Donor-advised fund dollars the pool can still allocate. */
   dafHoldingUsd: number;
-  /** Whether the proposal is at a nonprofit, which DAF dollars require. */
   proposalHasNonprofit: boolean;
 }
 
-/** Donor-advised fund dollars a pool can still allocate. */
 export function getPoolDafHoldingUsd(fundingPool?: FundingPool | null): number {
   return fundingPool?.dafAmountHolding.usd ?? 0;
 }
@@ -25,7 +22,6 @@ interface UseAllocateFromFundingPoolOptions {
   enabled: boolean;
   work?: Work | null;
   user?: User | null;
-  /** Whether the proposal is at a nonprofit (DAF dollars go only there). */
   proposalHasNonprofit?: boolean;
 }
 

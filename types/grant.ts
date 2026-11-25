@@ -47,15 +47,10 @@ export interface FundingPool {
   status: FundingPoolStatus;
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
-  /** RSC raised plus donor-advised fund dollars: the one total everyone sees. */
   amountRaised: FundingPoolAmount;
-  /** Whether donors can give from a donor-advised fund (Endaoment). */
   acceptsDaf: boolean;
-  /** Donor-advised fund dollars given to the pool. */
   dafAmountRaised: FundingPoolUsdAmount;
-  /** Donor-advised fund dollars not yet allocated to a proposal. */
   dafAmountHolding: FundingPoolUsdAmount;
-  /** Donor-advised fund dollars allocated to proposals. */
   dafAmountDistributed: FundingPoolUsdAmount;
   /** Top contributors plus the count of everyone who contributed. */
   contributors: {
@@ -64,7 +59,6 @@ export interface FundingPool {
   };
 }
 
-/** Donor-advised fund amounts are dollars only. */
 export interface FundingPoolUsdAmount {
   usd: number;
 }
@@ -184,7 +178,6 @@ export interface Grant {
   contacts: Contact[];
   applicationVisibility: GrantApplicationVisibility;
   fundingMechanism: FundingMechanism;
-  /** Whether the RFP's funding pool takes donor-advised fund gifts. */
   acceptsDaf: boolean;
   fundingPool: FundingPool | null;
   applicants?: AuthorProfile[];
