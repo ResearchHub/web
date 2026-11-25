@@ -231,7 +231,7 @@ export function formatUsdContribution(c: UsdContribution): FormattedTransaction 
     content_title: null,
     content_id: null,
     content_slug: null,
-    object_id: c.fundraise as number,
+    object_id: (c.fundraise ?? c.fundingPool) as number,
     amount: c.amountRsc.toString(),
     created_date: c.createdDate,
     updated_date: c.updatedDate,
@@ -240,7 +240,10 @@ export function formatUsdContribution(c: UsdContribution): FormattedTransaction 
     formattedAmount: `-$${usdLabel}`,
     formattedUsdValue: `${rscLabel} RSC`,
     formattedDate: formatTimestamp(c.createdDate),
-    typeInfo: { label: 'Fundraise Contribution', icon: 'fund' },
+    typeInfo: {
+      label: c.fundingPool ? 'Funding pool contribution' : 'Fundraise Contribution',
+      icon: 'fund',
+    },
     isLocked: false,
     isPositive: false,
   };
