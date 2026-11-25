@@ -65,3 +65,16 @@ export function getPoolSplit(
   const raisedShare = showUSD ? raised.usd : raised.rsc;
   return { total, communityPercent: totalShare > 0 ? (raisedShare / totalShare) * 100 : 0 };
 }
+
+/**
+ * What backers gave a pool in RSC alone. `amountRaised` also counts
+ * donor-advised fund dollars, in both currencies at today's rate, so the DAF
+ * share comes off each in proportion.
+ */
+export function getPoolRscRaised(pool: FundingPool): FundingPoolAmount {
+  const raised = pool.amountRaised;
+  const dafUsd = pool.dafAmountRaised.usd;
+  if (dafUsd <= 0 || raised.usd <= 0) return raised;
+  const rscShare = Math.max(0, 1 - dafUsd / raised.usd);
+  return { usd: raised.usd * rscShare, rsc: raised.rsc * rscShare };
+}

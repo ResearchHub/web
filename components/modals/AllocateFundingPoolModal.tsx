@@ -10,6 +10,7 @@ import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { FundingPoolService } from '@/services/funding-pool.service';
 import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 import type { FundingPool } from '@/types/grant';
+import { getPoolRscRaised } from '@/components/Funding/lib/fundingAmounts';
 import { formatCurrency } from '@/utils/currency';
 import { validatePositiveDecimal } from '@/utils/number';
 import { cn } from '@/utils/styles';
@@ -21,11 +22,16 @@ interface AllocateFundingPoolModalProps {
   fundingPool: FundingPool;
   applicationId: ID;
   proposalTitle: string;
+  /** Donor-advised fund dollars go only to proposals at nonprofits. */
+  proposalHasNonprofit?: boolean;
   onSuccess: (updatedPool: FundingPool) => void;
 }
 
+type PoolSource = 'rsc' | 'daf';
+
 /**
- * Owner/mod modal to move RSC from the RFP funding pool into an open proposal fundraise.
+ * Owner/mod modal to move RSC, or donor-advised fund dollars, from the RFP
+ * funding pool into an open proposal fundraise.
  */
 export function AllocateFundingPoolModal({
   isOpen,
@@ -33,22 +39,48 @@ export function AllocateFundingPoolModal({
   fundingPool,
   applicationId,
   proposalTitle,
+  proposalHasNonprofit = false,
   onSuccess,
 }: AllocateFundingPoolModalProps) {
-  const { showUSD } = useCurrencyPreference();
+  const { showUSD: prefersUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
 
   const holdingRsc = fundingPool.amountHolding.rsc;
-  const holdingDisplay = showUSD ? fundingPool.amountHolding.usd : holdingRsc;
+  const dafHoldingUsd = fundingPool.dafAmountHolding.usd;
+  const hasDafMoney = dafHoldingUsd > 0;
+  const canUseDaf = hasDafMoney && proposalHasNonprofit;
+  const defaultSource: PoolSource = holdingRsc <= 0 && canUseDaf ? 'daf' : 'rsc';
+  const [source, setSource] = useState<PoolSource>(defaultSource);
+  const isDaf = source === 'daf';
+
+  // DAF money is dollars, so it is always shown and entered in USD.
+  const showUSD = isDaf || prefersUSD;
+  const holdingDisplay = isDaf
+    ? dafHoldingUsd
+    : showUSD
+      ? fundingPool.amountHolding.usd
+      : holdingRsc;
   const currencyLabel = showUSD ? 'USD' : 'RSC';
 
-  const formatPoolAmount = (amount: { usd: number; rsc: number }) =>
+  const formatPoolAmount = (amount: { usd: number; rsc?: number }) =>
     formatCurrency({
-      amount: showUSD ? amount.usd : amount.rsc,
+      amount: showUSD ? amount.usd : (amount.rsc ?? 0),
       showUSD,
       exchangeRate: 1,
       skipConversion: true,
     });
+  const summary = isDaf
+    ? {
+        raised: fundingPool.dafAmountRaised,
+        distributed: fundingPool.dafAmountDistributed,
+        holding: fundingPool.dafAmountHolding,
+      }
+    : {
+        // The combined total includes DAF dollars; this view is RSC only.
+        raised: getPoolRscRaised(fundingPool),
+        distributed: fundingPool.amountDistributed,
+        holding: fundingPool.amountHolding,
+      };
 
   const [amountInput, setAmountInput] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,6 +92,11 @@ export function AllocateFundingPoolModal({
     setAmountError(undefined);
     setIsSubmitting(false);
   }, [isOpen, fundingPool.id, applicationId, showUSD]);
+
+  useEffect(() => {
+    if (isOpen) setSource(defaultSource);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, fundingPool.id, applicationId]);
 
   const toRscAmount = useCallback(
     (displayAmount: number) => {
@@ -74,9 +111,9 @@ export function AllocateFundingPoolModal({
     (value: string) =>
       validatePositiveDecimal(value, {
         max: holdingDisplay,
-        maxError: `Cannot exceed ${formatPoolAmount(fundingPool.amountHolding)} holding`,
+        maxError: `Cannot exceed ${formatPoolAmount(summary.holding)} holding`,
       }),
-    [holdingDisplay, fundingPool.amountHolding, showUSD]
+    [holdingDisplay, summary.holding, showUSD]
   );
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -101,6 +138,24 @@ export function AllocateFundingPoolModal({
     const { amount: displayAmount, error } = validateAmount(amountInput);
     if (error || !Number.isFinite(displayAmount)) {
       setAmountError(error ?? 'Enter a valid positive amount');
+      return;
+    }
+
+    if (isDaf) {
+      setIsSubmitting(true);
+      try {
+        const updatedPool = await FundingPoolService.distributeDaf(fundingPool.id, {
+          amountCents: Math.round(Math.min(displayAmount, dafHoldingUsd) * 100),
+          applicationId,
+        });
+        toast.success('Allocated to proposal');
+        onSuccess(updatedPool);
+        onClose();
+      } catch (error) {
+        toast.error(extractApiErrorMessage(error, 'Failed to allocate from funding pool'));
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
@@ -142,7 +197,7 @@ export function AllocateFundingPoolModal({
     Number.isFinite(parsedDisplayAmount) &&
     parsedDisplayAmount > 0 &&
     parsedDisplayAmount <= holdingDisplay &&
-    (!showUSD || exchangeRate > 0) &&
+    (isDaf || !showUSD || exchangeRate > 0) &&
     !isSubmitting &&
     !amountError &&
     !parsedError;
@@ -155,18 +210,83 @@ export function AllocateFundingPoolModal({
           <span className="font-medium text-gray-900">{proposalTitle}</span>
         </p>
 
+        {hasDafMoney && (
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Allocate from">
+            {(
+              [
+                {
+                  value: 'rsc' as const,
+                  label: 'From RSC',
+                  balance: formatCurrency({
+                    amount: prefersUSD ? fundingPool.amountHolding.usd : holdingRsc,
+                    showUSD: prefersUSD,
+                    exchangeRate: 1,
+                    skipConversion: true,
+                  }),
+                  disabledReason: undefined,
+                },
+                {
+                  value: 'daf' as const,
+                  label: 'From DAF',
+                  balance: formatCurrency({
+                    amount: dafHoldingUsd,
+                    showUSD: true,
+                    exchangeRate: 1,
+                    skipConversion: true,
+                  }),
+                  disabledReason: proposalHasNonprofit ? undefined : 'Only for nonprofit proposals',
+                },
+              ] satisfies {
+                value: PoolSource;
+                label: string;
+                balance: string;
+                disabledReason?: string;
+              }[]
+            ).map((option) => {
+              const selected = source === option.value;
+              const disabled = !!option.disabledReason || isSubmitting;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={disabled}
+                  onClick={() => {
+                    setSource(option.value);
+                    setAmountInput('');
+                    setAmountError(undefined);
+                  }}
+                  className={cn(
+                    'rounded-lg border px-3 py-2.5 text-left transition-colors',
+                    selected
+                      ? 'border-primary-600 bg-primary-50'
+                      : 'border-gray-200 bg-white hover:border-gray-300',
+                    disabled && 'cursor-not-allowed opacity-60 hover:border-gray-200'
+                  )}
+                >
+                  <span className="block text-sm font-medium text-gray-900">{option.label}</span>
+                  <span className="block text-xs text-gray-500">
+                    {option.disabledReason ?? `${option.balance} available`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div className="rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-3">
           <div className="space-y-2 text-sm">
             <div className="flex items-center justify-between gap-3">
               <span className="text-gray-600">Total contribution by community</span>
               <span className="font-mono tabular-nums text-gray-900">
-                {formatPoolAmount(fundingPool.amountRaised)}
+                {formatPoolAmount(summary.raised)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className="text-gray-600">Already allocated to proposals</span>
               <span className="font-mono tabular-nums text-gray-900">
-                {formatPoolAmount(fundingPool.amountDistributed)}
+                {formatPoolAmount(summary.distributed)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-2">
@@ -177,7 +297,7 @@ export function AllocateFundingPoolModal({
                   hasFundsToAllocate ? 'text-green-600' : 'text-gray-400'
                 )}
               >
-                {formatPoolAmount(fundingPool.amountHolding)}
+                {formatPoolAmount(summary.holding)}
               </span>
             </div>
           </div>
