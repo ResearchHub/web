@@ -10,7 +10,6 @@ import { FUNDRAISE_DURATION_HELP } from '@/components/Notebook/PublishingForm/co
 import { GRANT_APPLICATION_VISIBILITY_HELP } from '@/components/Notebook/PublishingForm/components/GrantApplicationVisibilitySection';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { GrantFundingMechanismSection } from '@/components/Notebook/PublishingForm/components/GrantFundingMechanismSection';
-import { GrantAcceptsDafSection } from '@/components/Notebook/PublishingForm/components/GrantAcceptsDafSection';
 import {
   useIsLockedPrivate,
   useShowPrivateWarning,
@@ -152,7 +151,6 @@ export function PublishDialog({ title, onRename }: PublishDialogProps) {
 
                     {isNewProposal && <ProposalSettings />}
                     {isRfp && <GrantFundingMechanismSection className="px-0 py-0" />}
-                    {isRfp && <GrantAcceptsDafSection className="px-0 py-0" />}
                     {isRfp && !isUpdate && <RfpSettings />}
 
                     {showGuidelines && <PublishGuidelines variant={isRfp ? 'rfp' : 'default'} />}
