@@ -72,7 +72,7 @@ export interface RfpView {
   goalBy: string;
   /** Everyone who has added to the pool. */
   backerCount: number;
-  /** The top backers by amount, largest first (the API sends the top few). */
+  /** Every backer by amount, largest first. */
   backers: Backer[];
   /** Already paid out to funded proposals. */
   distributedUsd: number;

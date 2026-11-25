@@ -1,9 +1,16 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
 import { Avatar } from '@/components/ui/Avatar';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
-import { deadlinePhrase, formatDate, formatUsd, poolPercent, type RfpView } from '../data/rfp';
+import {
+  deadlinePhrase,
+  formatDate,
+  formatUsd,
+  poolPercent,
+  type Backer,
+  type RfpView,
+} from '../data/rfp';
 import { AddToPoolButton } from './OrchActions';
 
 function poolFacts(rfp: RfpView) {
@@ -34,22 +41,40 @@ export function PoolBar({ rfp, className }: { rfp: RfpView; className?: string }
   );
 }
 
+/** A backer's name and what they have given, on one line. */
+function BackerLine({ backer }: { backer: Backer }) {
+  return (
+    <span className="flex min-w-0 flex-1 items-center justify-between gap-3 whitespace-nowrap">
+      <span className="truncate">{backer.name}</span>
+      <span className="tabular-nums text-gray-500">{formatUsd(backer.amountUsd)}</span>
+    </span>
+  );
+}
+
 /**
- * The top backers' faces, overlapping, up to `max`. Each links to the backer's
- * profile and shows their author tooltip on hover, above the row so it never
- * covers the next face.
+ * The backers' faces, overlapping, largest first, up to `max`; the rest are
+ * counted in a +N chip. Hovering a face shows what that backer gave, and
+ * hovering the chip lists everyone else with theirs. Tooltips open above the
+ * row so they never cover the next face.
  */
 export function BackerFaces({ rfp, size, max = 10 }: { rfp: RfpView; size: number; max?: number }) {
   const { pool } = poolFacts(rfp);
   if (pool.backers.length === 0) return null;
+  const shown = pool.backers.slice(0, max);
+  const rest = pool.backers.slice(max);
   return (
     <span className="flex shrink-0 -space-x-2">
-      {pool.backers.slice(0, max).map((b) => (
+      {shown.map((b) => (
         <span
           key={b.id}
           className="relative flex rounded-full ring-2 ring-[var(--o-ink)] hover:z-10"
         >
-          <AuthorTooltip authorId={b.authorId} placement="top">
+          <Tooltip
+            content={<BackerLine backer={b} />}
+            position="top"
+            width="w-max"
+            wrapperAs="span"
+          >
             <Avatar
               src={b.avatarUrl}
               alt={b.name}
@@ -57,9 +82,35 @@ export function BackerFaces({ rfp, size, max = 10 }: { rfp: RfpView; size: numbe
               authorId={b.authorId}
               disableTooltip
             />
-          </AuthorTooltip>
+          </Tooltip>
         </span>
       ))}
+      {rest.length > 0 && (
+        <span className="relative flex rounded-full ring-2 ring-[var(--o-ink)]">
+          <Tooltip
+            content={
+              <ul className="max-h-72 space-y-1.5 overflow-y-auto text-left text-xs">
+                {rest.map((b) => (
+                  <li key={b.id} className="flex items-center gap-2">
+                    <Avatar src={b.avatarUrl} alt={b.name} size={20} disableTooltip />
+                    <BackerLine backer={b} />
+                  </li>
+                ))}
+              </ul>
+            }
+            position="top"
+            width="w-64"
+            wrapperAs="span"
+          >
+            <span
+              className="flex items-center justify-center rounded-full bg-[var(--o-ink2)] text-[10px] font-semibold tabular-nums text-[var(--o-soft)]"
+              style={{ width: size, height: size }}
+            >
+              +{rest.length}
+            </span>
+          </Tooltip>
+        </span>
+      )}
     </span>
   );
 }
@@ -77,7 +128,8 @@ export function daysLeft(iso: string): number {
  */
 export function PoolPanel({ rfp }: { rfp: RfpView }) {
   const { pool, pct, backersLabel } = poolFacts(rfp);
-  const more = pool.backerCount - pool.backers.length;
+  const topBackers = pool.backers.slice(0, 10);
+  const more = pool.backerCount - topBackers.length;
 
   return (
     <aside className="content-md:col-span-5" aria-label="Funding">
@@ -128,11 +180,11 @@ export function PoolPanel({ rfp }: { rfp: RfpView }) {
         </Link>
       )}
 
-      {pool.backers.length > 0 && (
+      {topBackers.length > 0 && (
         <div className="o-rule mt-8 border-t pt-5">
           <p className="text-[13px] text-[var(--o-mute)]">Top backers</p>
           <ul className="mt-3 space-y-3">
-            {pool.backers.map((b) => (
+            {topBackers.map((b) => (
               <li key={b.id} className="flex items-center gap-3 text-[15px]">
                 <Avatar src={b.avatarUrl} alt={b.name} size={30} authorId={b.authorId} />
                 <span className="min-w-0 flex-1 truncate">{b.name}</span>
