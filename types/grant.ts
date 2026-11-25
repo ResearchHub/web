@@ -47,12 +47,31 @@ export interface FundingPool {
   status: FundingPoolStatus;
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
+  /** RSC raised plus donor-advised fund dollars: the one total everyone sees. */
   amountRaised: FundingPoolAmount;
+  /** Whether donors can give from a donor-advised fund (Endaoment). */
+  acceptsDaf: boolean;
+  /** Donor-advised fund dollars given to the pool. */
+  dafAmountRaised: FundingPoolUsdAmount;
+  /** Donor-advised fund dollars not yet allocated to a proposal. */
+  dafAmountHolding: FundingPoolUsdAmount;
+  /** Donor-advised fund dollars allocated to proposals. */
+  dafAmountDistributed: FundingPoolUsdAmount;
   /** Top contributors plus the count of everyone who contributed. */
   contributors: {
     total: number;
     top: FundingPoolContributor[];
   };
+}
+
+/** Donor-advised fund amounts are dollars only. */
+export interface FundingPoolUsdAmount {
+  usd: number;
+}
+
+function parseFundingPoolUsdAmount(raw: unknown): FundingPoolUsdAmount {
+  const amount = raw as { usd?: unknown } | null | undefined;
+  return { usd: Number(amount?.usd ?? 0) || 0 };
 }
 
 function parseFundingPoolAmount(raw: unknown): FundingPoolAmount {
@@ -83,6 +102,10 @@ export function transformFundingPool(raw: any): FundingPool {
     amountHolding: parseFundingPoolAmount(raw.amount_holding),
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
+    acceptsDaf: Boolean(raw.accepts_daf),
+    dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
+    dafAmountHolding: parseFundingPoolUsdAmount(raw.daf_amount_holding),
+    dafAmountDistributed: parseFundingPoolUsdAmount(raw.daf_amount_distributed),
     // Feeds ship the pool without contributors; only the RFP page asks for them.
     contributors: {
       total: raw.contributors?.total ?? 0,
@@ -161,6 +184,8 @@ export interface Grant {
   contacts: Contact[];
   applicationVisibility: GrantApplicationVisibility;
   fundingMechanism: FundingMechanism;
+  /** Whether the RFP's funding pool takes donor-advised fund gifts. */
+  acceptsDaf: boolean;
   fundingPool: FundingPool | null;
   applicants?: AuthorProfile[];
   applications?: Application[];
@@ -204,6 +229,7 @@ export const transformGrant = createTransformer<any, Grant>((raw) => {
       : undefined,
     applicationVisibility: (raw.application_visibility as GrantApplicationVisibility) ?? 'OPTIONAL',
     fundingMechanism: parseFundingMechanism(raw.funding_mechanism),
+    acceptsDaf: Boolean(raw.accepts_daf),
     fundingPool: raw.funding_pool ? transformFundingPool(raw.funding_pool) : null,
     applications,
     applicants: applications?.map((application) => application.profile),
