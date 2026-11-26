@@ -11,6 +11,7 @@ import { ProposalSidebar } from '@/components/work/ProposalSidebar';
 import { ProposalByline } from '@/components/work/ProposalByline';
 import { ProposalTabs } from '@/components/work/ProposalTabs';
 import { ProposalActionBar } from '@/components/work/ProposalActionBar';
+import { DafPledgeCard } from '@/components/Funding/daf/DafPledgeCard';
 import { getProposalMetadata, getProposalOrNotFound } from '@/components/work/proposalRouteServer';
 import { RegisteredReportRouteTrackerLoader } from '@/components/work/RegisteredReportRouteTrackerLoader';
 import type { RegisteredReportTrackerStep } from '@/types/registeredReport';
@@ -126,6 +127,10 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
           }
         >
           <ProposalByline work={work} metadata={metadata} />
+          {/* The donor's own DAF gifts on their way, where the sidebar is hidden. */}
+          {metadata.fundraising && (
+            <DafPledgeCard fundraiseId={metadata.fundraising.id} className="mt-3 lg:hidden" />
+          )}
           <Suspense>{children}</Suspense>
           {metadata.fundraising && (
             <ProposalActionBar

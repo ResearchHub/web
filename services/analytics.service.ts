@@ -30,6 +30,7 @@ export const LogEvent = {
   FUNDRAISE_CONTRIBUTION_PAYMENT_METHOD_SELECTED: 'fundraise_contribution_payment_method_selected',
   FUNDRAISE_CONTRIBUTION_PAYMENT_SUCCESSFUL: 'fundraise_contribution_payment_successful',
   FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR: 'fundraise_contribution_payment_error',
+  FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED: 'fundraise_contribution_daf_grant_recommended',
   // RFP application funnel: a landing page's buttons, the workspace start
   // screen it leads to, the first message, the draft, and the submission.
   // Every event carries `grant_id`; landing-page ones also carry `page`.

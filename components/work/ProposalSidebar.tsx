@@ -9,6 +9,7 @@ import { ProposalFundingCard } from './ProposalFundingCard';
 import { ProposalReviewsCard } from './ProposalReviewsCard';
 import { AiPeerReviewSection } from './components/AiPeerReviewSection';
 import { NonprofitSection } from './components/NonprofitSection';
+import { DafPledgeCard } from '@/components/Funding/daf/DafPledgeCard';
 
 interface ProposalSidebarProps {
   work: Work;
@@ -46,6 +47,8 @@ export function ProposalSidebar({
         />
       )}
       {fundraise && !isAward && <ProposalFundingCard fundraise={fundraise} />}
+      {/* Only the donor sees their DAF gifts until Endaoment receives them. */}
+      {fundraise && !isAward && <DafPledgeCard fundraiseId={fundraise.id} />}
       <LinkedRfpCard work={work} />
       <ProposalReviewsCard work={work} />
       <AiPeerReviewSection aiPeerReview={work.aiPeerReview} />

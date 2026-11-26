@@ -18,6 +18,7 @@ import {
   type PaymentMethodType,
   type WalletAvailability,
 } from './lib';
+import { PAYMENT_FEES } from './lib/constants';
 import { CreditCardForm, type StripePaymentContext } from './CreditCardForm';
 import { useEndaoment } from '@/contexts/EndaomentContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
@@ -25,6 +26,9 @@ import { EndaomentFundSelector } from '@/components/Endaoment/EndaomentFundSelec
 import { useDisconnectEndaoment } from '@/components/Endaoment/lib/hooks/useDisconnectEndaoment';
 import { EndaomentFund } from '@/services/endaoment.service';
 import { formatUsdValue } from '@/utils/number';
+import type { DafProviderChoice } from '@/types/dafPledge';
+import { DafProviderPicker } from './daf/DafProviderPicker';
+import { getDafProvider } from './daf/dafProviders';
 
 interface PaymentOption {
   id: PaymentMethodType;
@@ -83,15 +87,24 @@ interface PaymentWidgetProps {
    * Pay) stay. A Stripe charge is an RSC purchase that lands in the escrow.
    */
   isAward?: boolean;
+  /**
+   * Where the donor's DAF is, once the DAF option is picked. Endaoment pays
+   * through its connection; any other provider gives a grant by hand.
+   */
+  dafProvider?: DafProviderChoice | null;
+  onDafProviderChange?: (provider: DafProviderChoice) => void;
 }
 
-/** Subtitle for the Endaoment (DAF) option, by availability and connection state. */
-function getEndaomentDescription(
+/** Subtitle for the DAF option, by availability, provider and connection state. */
+function getDafDescription(
   hasNonprofit: boolean,
+  provider: DafProviderChoice | null,
   connected: boolean,
   fund: EndaomentFund | null
 ): string {
   if (!hasNonprofit) return 'Not available for this proposal';
+  if (provider && provider !== 'ENDAOMENT') return getDafProvider(provider).name;
+  if (provider !== 'ENDAOMENT') return 'Fidelity, Schwab, Vanguard, Endaoment and more';
   if (!connected) return 'Via Endaoment';
   if (!fund) return 'Select a fund';
   return `Balance:  ${formatUsdValue(fund.usdcBalance, 0, false)}`;
@@ -122,6 +135,8 @@ export function PaymentWidget({
   offerEndaoment = false,
   hasNonprofit = false,
   isAward = false,
+  dafProvider = null,
+  onDafProviderChange,
 }: PaymentWidgetProps) {
   const selectedMethod = selectedPaymentMethod ?? null;
   const { isExpanded, toggleExpanded, selectMethod } = usePaymentMethod({
@@ -223,7 +238,7 @@ export function PaymentWidget({
     {
       id: 'endaoment',
       title: 'Donor-Advised Fund (DAF)',
-      description: getEndaomentDescription(hasNonprofit, connected, selectedEndaomentFund),
+      description: getDafDescription(hasNonprofit, dafProvider, connected, selectedEndaomentFund),
       disabledReason: hasNonprofit
         ? undefined
         : "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.",
@@ -518,29 +533,51 @@ export function PaymentWidget({
         </div>
       )}
 
-      {/* Endaoment Fund Selector - appears below widget when Endaoment is selected and connected */}
-      {selectedMethod === 'endaoment' && !isExpanded && connected && (
-        <div className="animate-in slide-in-from-top-2 duration-200">
-          <EndaomentFundSelector
-            funds={funds}
-            selectedFundId={selectedDafAccountId}
-            onSelectFund={setSelectedDafAccountId}
-            requiredAmountUsd={amountInUsd}
+      {/* Where the donor's DAF is, once the DAF option is picked */}
+      {selectedMethod === 'endaoment' && !isExpanded && onDafProviderChange && (
+        <div className="animate-in slide-in-from-top-2 duration-200 space-y-3">
+          <DafProviderPicker
+            selected={dafProvider}
+            onSelect={onDafProviderChange}
+            grantAmountUsd={amountInUsd * (1 + PAYMENT_FEES.endaoment / 100)}
           />
-          <div className="mt-2 text-center text-sm text-gray-500">
-            <span>Connected to Endaoment</span>
-            <span className="mx-1">&middot;</span>
-            <button
-              type="button"
-              onClick={disconnect}
-              disabled={isDisconnecting}
-              className="text-gray-400 hover:text-gray-600 hover:underline disabled:opacity-50"
-            >
-              {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
-            </button>
-          </div>
+          {dafProvider && dafProvider !== 'ENDAOMENT' && (
+            <p className="text-sm leading-relaxed text-gray-600">
+              Next you&apos;ll get three fields to paste into{' '}
+              {dafProvider === 'OTHER' ? 'your provider' : getDafProvider(dafProvider).name}. The
+              grant goes to Endaoment for the ResearchHub Charitable Fund, so there&apos;s no card
+              processing fee.
+            </p>
+          )}
         </div>
       )}
+
+      {/* Endaoment Fund Selector - appears below widget when Endaoment is picked and connected */}
+      {selectedMethod === 'endaoment' &&
+        !isExpanded &&
+        connected &&
+        (!onDafProviderChange || dafProvider === 'ENDAOMENT') && (
+          <div className="animate-in slide-in-from-top-2 duration-200">
+            <EndaomentFundSelector
+              funds={funds}
+              selectedFundId={selectedDafAccountId}
+              onSelectFund={setSelectedDafAccountId}
+              requiredAmountUsd={amountInUsd}
+            />
+            <div className="mt-2 text-center text-sm text-gray-500">
+              <span>Connected to Endaoment</span>
+              <span className="mx-1">&middot;</span>
+              <button
+                type="button"
+                onClick={disconnect}
+                disabled={isDisconnecting}
+                className="text-gray-400 hover:text-gray-600 hover:underline disabled:opacity-50"
+              >
+                {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
+              </button>
+            </div>
+          </div>
+        )}
 
       {/* CTA Button - hidden when used inside PaymentStep */}
       {!hideButton && (

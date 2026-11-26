@@ -37,6 +37,15 @@ import { useNonprofitByFundraiseId } from '@/hooks/useNonprofitByFundraiseId';
 import { getAvailableAndPromotionalRscBalance } from '@/components/ResearchCoin/lib/promotionalBalance';
 
 import AuthContent from '@/components/Auth/AuthContent';
+import { Alert } from '@/components/ui/Alert';
+import { DafPledgeService } from '@/services/dafPledge.service';
+import { notifyDafPledgesChanged } from '@/hooks/useMyDafPledges';
+import type { DafPledge, DafProvider } from '@/types/dafPledge';
+import { DafGrantSteps } from '@/components/Funding/daf/DafGrantSteps';
+import { DafGrantTracker } from '@/components/Funding/daf/DafGrantTracker';
+import { DafGrantStatusActions } from '@/components/Funding/daf/DafGrantStatusActions';
+import { getDafProvider } from '@/components/Funding/daf/dafProviders';
+import { formatCents } from '@/components/Funding/daf/formatCents';
 
 interface ContributeModalCommonProps {
   isOpen: boolean;
@@ -111,7 +120,11 @@ export type ContributeToFundraiseModalProps = ContributeModalCommonProps &
       }
   );
 
-type ModalView = 'funding' | 'auth' | 'payment' | 'done';
+/**
+ * dafSteps and dafStatus are a grant from a DAF outside Endaoment: the fields
+ * to copy into it, then where it is once the donor says it's sent.
+ */
+type ModalView = 'funding' | 'auth' | 'payment' | 'done' | 'dafSteps' | 'dafStatus';
 
 const DEFAULT_AMOUNT_USD = 1000;
 
@@ -223,6 +236,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const [paid, setPaid] = useState({ usd: 0, fromPool: false });
   const [selectedQuickAmount, setSelectedQuickAmount] = useState<number | null>(startQuickAmount);
   const [isSliderControlled, setIsSliderControlled] = useState(false);
+  const [dafPledge, setDafPledge] = useState<DafPledge | null>(null);
 
   // Each opening starts fresh. Resetting as it opens rather than as it closes
   // keeps the closing panel on the screen it showed (the done screen) while it
@@ -237,6 +251,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setError(null);
       setAmountError(undefined);
       setIsSliderControlled(false);
+      setDafPledge(null);
     }
   }
 
@@ -658,6 +673,52 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     [logFunnelStep, finishSuccess, contributionSuccessMessage]
   );
 
+  // A grant from a DAF outside Endaoment: a reference code and the fields to
+  // copy into it. Nothing counts toward the fundraise until staff receive it.
+  const handleDafGrantStart = async (provider: DafProvider) => {
+    if (!fundraise) return;
+    const amountProblem = getAmountProblem(amountUsd);
+    if (amountProblem) {
+      setError(amountProblem.message);
+      return;
+    }
+    try {
+      setIsContributing(true);
+      setError(null);
+      const pledge = await DafPledgeService.start(
+        fundraise.id,
+        Math.round(amountUsd * 100),
+        provider
+      );
+      setDafPledge(pledge);
+      setCurrentView('dafSteps');
+    } catch (err) {
+      setError(extractApiErrorMessage(err, 'Could not get your grant details. Please try again.'));
+    } finally {
+      setIsContributing(false);
+    }
+  };
+
+  const handleDafGrantConfirm = async () => {
+    if (!dafPledge) return;
+    try {
+      setIsContributing(true);
+      setError(null);
+      const pledge = await DafPledgeService.confirm(dafPledge.id);
+      setDafPledge(pledge);
+      notifyDafPledgesChanged();
+      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED, {
+        payment_method: 'daf_grant',
+        daf_provider: pledge.provider,
+      });
+      setCurrentView('dafStatus');
+    } catch (err) {
+      setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));
+    } finally {
+      setIsContributing(false);
+    }
+  };
+
   const defaultTitle = isPoolMode
     ? `Add to the ${poolName}`
     : isAward
@@ -675,6 +736,11 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         return 'Select Payment Method';
       case 'done':
         return isPoolMode ? 'Added to the pool' : 'Thank you';
+      case 'dafSteps':
+        if (!dafPledge) return 'Donor-advised fund';
+        return `Give ${formatCents(dafPledge.amountCents)} from ${getDafProvider(dafPledge.provider).titleName}`;
+      case 'dafStatus':
+        return 'Your DAF gift';
       default:
         return headerTitle ?? defaultTitle;
     }
@@ -733,6 +799,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       onPaymentRequestSuccess={handlePaymentRequestSuccess}
       onEndaomentPaymentConfirm={handleEndaomentPaymentConfirm}
       onStripeReady={handleStripeReady}
+      onDafGrantStart={fundraise ? handleDafGrantStart : undefined}
       canPay={canPay}
       pinActionIn={pinActionIn}
     />
@@ -744,6 +811,43 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   // Render content based on current view
   const renderContent = () => {
     const paidDisplay = `$${formatDollars(paid.usd)}`;
+    const pinIn = isPanel || isMobile ? footerContainer : undefined;
+
+    if (currentView === 'dafSteps' && dafPledge) {
+      const action = (
+        <div className="space-y-3">
+          {error && <Alert variant="error">{error}</Alert>}
+          <Button
+            type="button"
+            variant="default"
+            className="h-12 w-full text-base"
+            disabled={isContributing}
+            onClick={handleDafGrantConfirm}
+          >
+            {isContributing ? 'Saving...' : "I've recommended the grant"}
+          </Button>
+        </div>
+      );
+      return (
+        <div className="flex flex-1 flex-col">
+          <DafGrantSteps pledge={dafPledge} />
+          {pinIn ? (
+            <PinnedFooter container={pinIn}>{action}</PinnedFooter>
+          ) : (
+            <div className="pt-6">{action}</div>
+          )}
+        </div>
+      );
+    }
+
+    if (currentView === 'dafStatus' && dafPledge) {
+      return (
+        <div className="flex flex-1 flex-col">
+          <DafGrantTracker pledge={dafPledge} />
+          <DafGrantStatusActions pledge={dafPledge} onDone={onClose} pinIn={pinIn} />
+        </div>
+      );
+    }
 
     if (isPanel && currentView === 'done') {
       return (
@@ -883,11 +987,15 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
 
   // Back to the amount, from the payment methods or sign-in.
   const headerAction =
-    currentView === 'payment' || currentView === 'auth' ? (
+    currentView === 'payment' || currentView === 'auth' || currentView === 'dafSteps' ? (
       <button
         type="button"
+        aria-label="Back"
         className="p-1 -ml-1 text-gray-400 hover:text-gray-600 transition-colors"
-        onClick={() => setCurrentView('funding')}
+        onClick={() => {
+          setError(null);
+          setCurrentView(currentView === 'dafSteps' && !isPanel ? 'payment' : 'funding');
+        }}
       >
         <ArrowLeft className="h-5 w-5" />
       </button>
