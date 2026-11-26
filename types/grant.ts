@@ -65,8 +65,8 @@ function parseFundingPoolAmount(raw: unknown): FundingPoolAmount {
 
 function transformFundingPoolContributor(raw: any): FundingPoolContributor {
   const profile = raw.author_profile ?? {};
-  const firstName = raw.first_name ?? profile.first_name ?? '';
-  const lastName = raw.last_name ?? profile.last_name ?? '';
+  const firstName = profile.first_name ?? raw.first_name ?? '';
+  const lastName = profile.last_name ?? raw.last_name ?? '';
   return {
     id: raw.id,
     authorProfileId: profile.id ?? undefined,
