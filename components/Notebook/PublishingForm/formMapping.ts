@@ -32,6 +32,7 @@ export const FORM_DEFAULTS = {
   fundraiseEndDays: DEFAULT_FUNDRAISE_END_DAYS as '60',
   applicationVisibility: 'OPTIONAL' as const,
   fundingMechanism: 'FUNDING' as const,
+  acceptsDaf: false,
   isPublic: true,
 };
 
@@ -76,6 +77,7 @@ const populateGrantFields = (grant: any, setValue: SetValue) => {
   if (grant.fundingMechanism) {
     setValue('fundingMechanism', grant.fundingMechanism);
   }
+  setValue('acceptsDaf', Boolean(grant.acceptsDaf));
 };
 
 /** Populates the form from the work this note was published as. */
@@ -134,6 +136,7 @@ export const populateFormFromNoteDetails = (note: NoteWithContent, setValue: Set
       setValue('applicationVisibility', grantSettings.applicationVisibility);
     }
     setValue('fundingMechanism', grantSettings.fundingMechanism);
+    setValue('acceptsDaf', grantSettings.acceptsDaf);
     if (grantSettings.contacts.length > 0) {
       setValue(
         'contacts',
@@ -199,6 +202,8 @@ export const buildNoteDetailsUpdate = (
         : null;
     case 'fundingMechanism':
       return isGrant ? { grantSettings: { fundingMechanism: values.fundingMechanism } } : null;
+    case 'acceptsDaf':
+      return isGrant ? { grantSettings: { acceptsDaf: Boolean(values.acceptsDaf) } } : null;
     case 'fundraiseEndDays':
       return isProposal
         ? { preregistrationSettings: { durationDays: Number(values.fundraiseEndDays) } }

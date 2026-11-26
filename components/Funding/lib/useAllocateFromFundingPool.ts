@@ -10,12 +10,19 @@ import { canManageGrantPool } from './canManageGrantPool';
 export interface AllocateFromFundingPoolOption {
   fundingPool: FundingPool;
   applicationId: ID;
+  dafHoldingUsd: number;
+  proposalHasNonprofit: boolean;
+}
+
+export function getPoolDafHoldingUsd(fundingPool?: FundingPool | null): number {
+  return fundingPool?.dafAmountHolding.usd ?? 0;
 }
 
 interface UseAllocateFromFundingPoolOptions {
   enabled: boolean;
   work?: Work | null;
   user?: User | null;
+  proposalHasNonprofit?: boolean;
 }
 
 interface UseAllocateFromFundingPoolResult {
@@ -30,6 +37,7 @@ export function useAllocateFromFundingPool({
   enabled,
   work,
   user,
+  proposalHasNonprofit = false,
 }: UseAllocateFromFundingPoolOptions): UseAllocateFromFundingPoolResult {
   const allocateFromPool = useMemo((): AllocateFromFundingPoolOption | null => {
     const linked = work?.linkedGrant;
@@ -44,12 +52,14 @@ export function useAllocateFromFundingPool({
       return null;
     }
 
-    if (fundingPool.status !== 'OPEN' || (fundingPool.amountHolding.rsc ?? 0) <= 0) {
+    const dafHoldingUsd = getPoolDafHoldingUsd(fundingPool);
+    const hasHolding = (fundingPool.amountHolding.rsc ?? 0) > 0 || dafHoldingUsd > 0;
+    if (fundingPool.status !== 'OPEN' || !hasHolding) {
       return null;
     }
 
-    return { fundingPool, applicationId };
-  }, [enabled, work?.linkedGrant, user]);
+    return { fundingPool, applicationId, dafHoldingUsd, proposalHasNonprofit };
+  }, [enabled, work?.linkedGrant, user, proposalHasNonprofit]);
 
   return { allocateFromPool };
 }
