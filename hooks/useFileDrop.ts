@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { droppedFiles } from '@/utils/folderFiles';
 
 /**
- * Take files dropped on `targetRef`, and report whether a file drag is over
- * it. Passing null for `onFiles` leaves drops to the browser.
+ * Take files dropped on `targetRef`, with dropped folders opened up into the
+ * files inside them, and report whether a file drag is over it. Passing null
+ * for `onFiles` leaves drops to the browser.
  */
 export function useFileDrop(
   targetRef: RefObject<HTMLElement | null>,
@@ -44,8 +46,11 @@ export function useFileDrop(
       event.preventDefault();
       depth = 0;
       setDragging(false);
-      const files = Array.from(event.dataTransfer?.files ?? []);
-      if (files.length > 0) onFilesRef.current?.(files);
+      if (!event.dataTransfer) return;
+      // Read now: the drop's items are gone once the handler returns.
+      void droppedFiles(event.dataTransfer).then((files) => {
+        if (files.length > 0) onFilesRef.current?.(files);
+      });
     };
     target.addEventListener('dragenter', handleEnter);
     target.addEventListener('dragover', handleOver);

@@ -3,13 +3,15 @@
 import {
   useEffect,
   useRef,
+  useSyncExternalStore,
   type ChangeEvent,
   type ClipboardEvent,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
-import { ArrowUp, Paperclip, Square } from 'lucide-react';
+import { ArrowUp, FolderUp, Paperclip, Square } from 'lucide-react';
+import { canPickFolders, pickedFolderFiles } from '@/utils/folderFiles';
 import { pastedFiles } from '@/utils/pastedFiles';
 import { cn } from '@/utils/styles';
 import { useAgentFileLimits, type ChatAttachments } from '@/hooks/useChatAttachments';
@@ -79,6 +81,11 @@ interface ChatComposerProps {
 
 const COUNTER_THRESHOLD = MAX_CHAT_MESSAGE_LENGTH - 1000;
 
+const ATTACH_BUTTON_CLASS =
+  'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent';
+
+const subscribeToNothing = () => () => undefined;
+
 /**
  * Message input. The draft is owned by the parent so it survives failed sends
  * (409 races, validation errors) and chat switches.
@@ -106,9 +113,17 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
+  // Known only in the browser, so the server renders without the folder button.
+  const folderPicking = useSyncExternalStore(subscribeToNothing, canPickFolders, () => false);
   const fileLimits = useAgentFileLimits();
   const addFiles = attachments?.add ?? null;
   const dragging = useFileDrop(dropTargetRef ?? wrapperRef, disabled ? null : addFiles);
+
+  // React has no prop for it, and its presence alone turns the picker into a folder picker.
+  useEffect(() => {
+    folderInputRef.current?.setAttribute('webkitdirectory', '');
+  }, [folderPicking]);
 
   // Grow with content up to ~6 lines, then scroll.
   useEffect(() => {
@@ -134,6 +149,13 @@ export function ChatComposer({
   const handleFilesPicked = (event: ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(event.target.files ?? []);
     // Cleared so picking the same file again still fires a change.
+    event.target.value = '';
+    if (picked.length > 0) addFiles?.(picked);
+    textareaRef.current?.focus();
+  };
+
+  const handleFolderPicked = (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = pickedFolderFiles(Array.from(event.target.files ?? []));
     event.target.value = '';
     if (picked.length > 0) addFiles?.(picked);
     textareaRef.current?.focus();
@@ -202,7 +224,7 @@ export function ChatComposer({
       >
         {dragging && (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-lg border-2 border-dashed border-primary-400 bg-primary-50/95 text-sm font-medium text-primary-700">
-            Drop files to attach
+            Drop files or folders to attach
           </div>
         )}
         {attachments && (
@@ -240,11 +262,34 @@ export function ChatComposer({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={disabled}
                 title={`Attach files: PDF, Word, text, or images, up to ${maxFileMegabytes(fileLimits)} MB each`}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+                className={ATTACH_BUTTON_CLASS}
               >
                 <Paperclip className="h-4 w-4" aria-hidden="true" />
                 <span className="sr-only">Attach files</span>
               </button>
+              {folderPicking && (
+                <>
+                  <input
+                    ref={folderInputRef}
+                    type="file"
+                    onChange={handleFolderPicked}
+                    disabled={disabled}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => folderInputRef.current?.click()}
+                    disabled={disabled}
+                    title="Attach a folder: its PDF, Word, text, and image files"
+                    className={ATTACH_BUTTON_CLASS}
+                  >
+                    <FolderUp className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Attach a folder</span>
+                  </button>
+                </>
+              )}
             </>
           )}
           <div className="min-w-0 flex-1">{toolbar}</div>
