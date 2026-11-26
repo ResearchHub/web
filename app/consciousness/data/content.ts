@@ -577,6 +577,22 @@ export interface Question {
   countsAgainst: string;
   figure: { caption: string; legend: { label: string; tone: 'a' | 'b' | 'w' | 'f' }[] };
   sources: number[];
+  /** Experiments on this question already funded on ResearchHub, shown under it. */
+  funded?: FundedExperiment[];
+}
+
+/**
+ * A proposal on ResearchHub that was funded in full. Copied from the
+ * proposal and its finished fundraise, which no longer change.
+ */
+export interface FundedExperiment {
+  href: string;
+  title: string;
+  imageUrl: string;
+  author: string;
+  /** The author's profile photo; without one the avatar is generated from the name. */
+  authorImageUrl?: string;
+  fundedUsd: number;
 }
 
 /** Six open questions, each with a figure, then a text-only invitation to anything else. */
@@ -599,6 +615,25 @@ export const QUESTIONS: Question[] = [
       ],
     },
     sources: [11, 12],
+    funded: [
+      {
+        href: '/proposal/33257/drugging-the-hard-problem-with-general-anesthetics',
+        title: 'Drugging the “Hard Problem” with General Anesthetics',
+        imageUrl:
+          'https://storage.prod.researchhub.com/uploads/posts/users/210052/9e385acb-fe0b-43db-b52c-838f2054a0d0/cover.jpg',
+        author: 'Jarret Weinrich',
+        fundedUsd: 50_000,
+      },
+      {
+        href: '/proposal/32985/quantitative-testing-of-epothilone-b-modulation-of-isoflurane-sensitivity-in-zebrafish',
+        title:
+          'Quantitative Testing of Epothilone B Modulation of Isoflurane Sensitivity in Zebrafish',
+        imageUrl:
+          'https://storage.prod.researchhub.com/uploads/posts/users/208900/1348e859-e482-4c7b-b0d4-e639ffa6fd69/reshub-cover-image.png',
+        author: 'Railey White',
+        fundedUsd: 3_000,
+      },
+    ],
   },
   {
     id: 'computation',
