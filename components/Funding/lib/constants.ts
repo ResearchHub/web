@@ -33,12 +33,13 @@ export const METHODS_WITH_PROCESSING_FEE: PaymentMethodType[] = [
 /**
  * Per-method platform fee percentages.
  * RSC payments have a lower fee; credit card / wallet methods have a higher fee.
- * Allocating from an RFP funding pool has no platform fee.
+ * Allocating from an RFP funding pool (RSC or donor-advised fund dollars) has no platform fee.
  */
 export const PAYMENT_FEES = {
   rsc: PLATFORM_FEE_PERCENTAGE_RSC,
   funding_credits: PLATFORM_FEE_PERCENTAGE_RSC,
   funding_pool: 0,
+  funding_pool_daf: 0,
   credit_card: PLATFORM_FEE_PERCENTAGE_CARD,
   apple_pay: PLATFORM_FEE_PERCENTAGE_CARD,
   google_pay: PLATFORM_FEE_PERCENTAGE_CARD,
@@ -53,6 +54,7 @@ export type PaymentMethodType =
   | 'rsc'
   | 'funding_credits'
   | 'funding_pool'
+  | 'funding_pool_daf'
   | 'credit_card'
   | 'endaoment'
   | 'apple_pay'

@@ -6,6 +6,7 @@ interface SwitchProps {
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
   className?: string;
+  'aria-labelledby'?: string;
   variant?: 'default' | 'currency';
 }
 
@@ -15,6 +16,7 @@ export const Switch = ({
   disabled,
   className,
   variant = 'default',
+  'aria-labelledby': ariaLabelledBy,
 }: SwitchProps) => {
   const getBackgroundColor = () => {
     if (variant === 'currency') {
@@ -30,6 +32,7 @@ export const Switch = ({
       checked={checked}
       onChange={onCheckedChange}
       disabled={disabled}
+      aria-labelledby={ariaLabelledBy}
       className={cn(
         'inline-flex h-6 w-11 items-center rounded-full border-2 border-transparent transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
         getBackgroundColor(),

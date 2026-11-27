@@ -32,6 +32,7 @@ export interface PreregistrationPostParams {
   contacts?: number[];
   applicationVisibility?: 'OPTIONAL' | 'PRIVATE' | 'PUBLIC';
   fundingMechanism?: 'FUNDING' | 'AWARD';
+  acceptsDaf?: boolean;
 
   // Preregistration specific (create-only — server marks it read-only on update)
   isPublic?: boolean;
@@ -145,6 +146,9 @@ export const useUpsertPost = (): UseUpsertPostReturn => {
         }
         if (!postId && postParams.fundingMechanism) {
           payload.grant_funding_mechanism = postParams.fundingMechanism;
+        }
+        if (typeof postParams.acceptsDaf === 'boolean') {
+          payload.grant_accepts_daf = postParams.acceptsDaf;
         }
       }
 
