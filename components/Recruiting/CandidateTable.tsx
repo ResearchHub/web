@@ -376,7 +376,7 @@ function EmailAddress({ email }: { readonly email: string }) {
     <a
       href={`mailto:${email}`}
       onClick={stop}
-      className="rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      className="relative rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
     >
       {email}
     </a>
