@@ -55,7 +55,7 @@ export function useWorkHeaderMenuItems({
   const [isClosingGrant, setIsClosingGrant] = useState(false);
   const [isInviteExpertsModalOpen, setIsInviteExpertsModalOpen] = useState(false);
 
-  const grant = work.note?.post?.grant;
+  const grant = work.grant;
   const canCloseGrant =
     isModerator &&
     work.contentType === 'funding_request' &&
@@ -82,12 +82,12 @@ export function useWorkHeaderMenuItems({
   const pdfFormat = work.formats?.find((format) => format.type === 'PDF');
 
   const handleEdit = useCallback(() => {
-    if (selectedOrg && work.note) {
-      router.push(workspaceHref(documentTarget(work.note.id)));
+    if (selectedOrg && work.noteId) {
+      router.push(workspaceHref(documentTarget(work.noteId)));
     } else {
       toast.error('Unable to edit');
     }
-  }, [work.note, selectedOrg, router]);
+  }, [work.noteId, selectedOrg, router]);
 
   const [{ isLoading: isClosingFundraise }, closeFundraise] = useCloseFundraise();
   const [{ isLoading: isCompletingFundraise }, completeFundraise] = useCompleteFundraise();

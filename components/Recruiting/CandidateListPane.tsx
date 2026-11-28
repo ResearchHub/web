@@ -54,7 +54,7 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
   const [removeBusy, setRemoveBusy] = useState(false);
   const { removePerson } = list;
   // Where keyboard focus goes once a removed row is gone: the next row, else the heading.
-  const tableRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [focusAfterRemoval, setFocusAfterRemoval] = useState<{ index: number } | null>(null);
   useEffect(() => {
@@ -146,10 +146,9 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
 
       <div className="relative min-h-0 flex-1">
         {/* Focusable so the keyboard can scroll it sideways on a narrow screen. */}
-        <div
+        <section
           ref={tableRef}
           tabIndex={0}
-          role="region"
           aria-label="People on the list"
           className="h-full overflow-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
         >
@@ -170,7 +169,7 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
               No one is on the list now. Ask the agent in the chat to find more people.
             </p>
           ) : null}
-        </div>
+        </section>
 
         {selected && (
           <CandidatePanel

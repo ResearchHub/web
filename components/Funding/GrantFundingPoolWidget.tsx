@@ -15,6 +15,9 @@ import {
 } from '@/components/Funding/FundingCard';
 import {
   formatFundingAmount,
+  formatMoney,
+  getPoolDistributedTotal,
+  getPoolRscRaised,
   getPoolSplit,
   toBackers,
   visiblePercent,
@@ -36,6 +39,7 @@ interface GrantFundingPoolWidgetProps {
   isPrivate: boolean;
   /** Grant creators and moderators also see what is still waiting to be allocated. */
   canManagePool: boolean;
+  canSeeBreakdown?: boolean;
   /** A prize RFP: the pool is the prize, paid to the proposals the funder awards. */
   isPrize?: boolean;
   onApply: () => void;
@@ -57,6 +61,7 @@ export function GrantFundingPoolWidget({
   canApply,
   isPrivate,
   canManagePool,
+  canSeeBreakdown = false,
   isPrize = false,
   onApply,
   className,
@@ -77,6 +82,9 @@ export function GrantFundingPoolWidget({
   // and no faces to show for it.
   const backers = toBackers(fundingPool.contributors.top, showUSD);
   const hasFaces = backerCount > 0 && backers.length > 0;
+
+  const showDafBreakdown =
+    canSeeBreakdown && (fundingPool.acceptsDaf || fundingPool.dafAmountRaised.usd > 0);
 
   const breakdownRow = (label: ReactNode, value: string, emphasis = false) => (
     <div className="flex items-center justify-between gap-4">
@@ -111,12 +119,28 @@ export function GrantFundingPoolWidget({
       <div className="mt-3 space-y-1 border-t border-gray-100 pt-2.5 text-xs">
         {breakdownRow(
           isPrize ? 'Awarded to proposals' : 'Allocated to proposals',
-          format(fundingPool.amountDistributed)
+          format(getPoolDistributedTotal(fundingPool))
         )}
         {canManagePool &&
           isOpen &&
+          !showDafBreakdown &&
           breakdownRow('Available to allocate', format(fundingPool.amountHolding), true)}
       </div>
+      {showDafBreakdown && (
+        <div
+          className="mt-2.5 space-y-1 border-t border-gray-100 pt-2.5 text-xs"
+          data-testid="grant-funding-pool-breakdown"
+        >
+          {breakdownRow('Raised in RSC', format(getPoolRscRaised(fundingPool)))}
+          {breakdownRow('Raised via DAF', formatMoney(fundingPool.dafAmountRaised.usd, true))}
+          {breakdownRow('Available (RSC)', format(fundingPool.amountHolding), true)}
+          {breakdownRow(
+            'Available (DAF)',
+            formatMoney(fundingPool.dafAmountHolding.usd, true),
+            true
+          )}
+        </div>
+      )}
     </FundingPoolTip>
   );
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { RecruitingChatService } from '@/services/recruitingChat.service';
 import { ApiError } from '@/services/types/api';
 import {
+  RECRUITING_EMAIL_LOOKUP_BUSY_CODE,
   RECRUITING_PASS_REQUIRED_CODE,
   type RecruitingEmailStatus,
   type TransformedRecruitingList,
@@ -39,9 +40,13 @@ export type FindEmailOutcome =
   | { readonly ok: true }
   /**
    * `pass_required`: the account is not on the pass (403). `limit`: today's
-   * AI budget is used up (429). `not_found`: no longer on the list (404).
+   * AI budget is used up (429). `busy`: too many of the account's lookups are
+   * already running (429). `not_found`: no longer on the list (404).
    */
-  | { readonly ok: false; readonly reason: 'pass_required' | 'limit' | 'not_found' | 'error' };
+  | {
+      readonly ok: false;
+      readonly reason: 'pass_required' | 'limit' | 'busy' | 'not_found' | 'error';
+    };
 
 interface ListState {
   readonly chatId: number | null;
@@ -222,7 +227,12 @@ export function useRecruitingList(
         if (error.status === 403 && code === RECRUITING_PASS_REQUIRED_CODE) {
           return { ok: false, reason: 'pass_required' };
         }
-        if (error.status === 429) return { ok: false, reason: 'limit' };
+        if (error.status === 429) {
+          return {
+            ok: false,
+            reason: code === RECRUITING_EMAIL_LOOKUP_BUSY_CODE ? 'busy' : 'limit',
+          };
+        }
         if (error.status === 404) {
           void load(id);
           return { ok: false, reason: 'not_found' };
@@ -260,7 +270,7 @@ export function useRecruitingExport(chatId: number | null) {
       link.download = `recruiting-list-${chatId}.csv`;
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
       window.URL.revokeObjectURL(url);
       return true;
     } catch {

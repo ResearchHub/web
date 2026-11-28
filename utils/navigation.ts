@@ -30,7 +30,7 @@ export const navigateToAuthorProfile = (authorId: number | string | undefined, n
  * @param slug The post slug
  */
 export function handleFundraiseRedirect(work: Work, id: string, slug: string) {
-  if (work.note?.post?.fundraise) {
+  if (work.fundraise) {
     redirect(`/proposal/${id}/${slug}`);
   }
 }

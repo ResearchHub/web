@@ -4,7 +4,10 @@ import { FileUp, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { GrantFundingPoolWidget } from '@/components/Funding/GrantFundingPoolWidget';
 import { useGrantPage } from '@/components/Funding/GrantPageContext';
-import { canManageGrantPool } from '@/components/Funding/lib/canManageGrantPool';
+import {
+  canManageGrantPool,
+  canSeePoolBreakdown,
+} from '@/components/Funding/lib/canManageGrantPool';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { useUser } from '@/contexts/UserContext';
 
@@ -37,6 +40,7 @@ export function GrantPoolCard() {
         canApply={canApply}
         isPrivate={applicationVisibility === 'PRIVATE'}
         canManagePool={canManageGrantPool(user, grantCreatedByUserId)}
+        canSeeBreakdown={canSeePoolBreakdown(user, grantCreatedByUserId)}
         isPrize={isAwardMechanism(fundingMechanism)}
         onApply={applyToRfp}
       />
