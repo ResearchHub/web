@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RecruitingChatService } from '@/services/recruitingChat.service';
 import { ApiError } from '@/services/types/api';
-import type { TransformedRecruitingList } from '@/types/recruiting';
+import {
+  RECRUITING_PASS_REQUIRED_CODE,
+  type RecruitingEmailStatus,
+  type TransformedRecruitingList,
+  type TransformedRecruitingPerson,
+} from '@/types/recruiting';
 
 export type RecruitingListStatus =
   /** Nothing to show yet: the chat has not said whether it has a list. */
@@ -23,7 +28,20 @@ export interface UseRecruitingListResult {
   readonly retry: () => void;
   /** Remove one person for good. Resolves false when it failed. */
   readonly removePerson: (openalexId: string) => Promise<boolean>;
+  /**
+   * Start looking up one person's email. They show as `searching` at once;
+   * the result arrives with the list refetch the chat's socket nudge brings.
+   */
+  readonly findEmail: (openalexId: string) => Promise<FindEmailOutcome>;
 }
+
+export type FindEmailOutcome =
+  | { readonly ok: true }
+  /**
+   * `pass_required`: the account is not on the pass (403). `limit`: today's
+   * AI budget is used up (429). `not_found`: no longer on the list (404).
+   */
+  | { readonly ok: false; readonly reason: 'pass_required' | 'limit' | 'not_found' | 'error' };
 
 interface ListState {
   readonly chatId: number | null;
@@ -149,6 +167,72 @@ export function useRecruitingList(
     [chatId, load]
   );
 
+  /** Changes one person in the copy on screen, if it is still this chat's. */
+  const patchPerson = useCallback(
+    (
+      id: number,
+      openalexId: string,
+      update: (person: TransformedRecruitingPerson) => TransformedRecruitingPerson
+    ) => {
+      setState((prev) =>
+        prev.chatId !== id || prev.list == null
+          ? prev
+          : {
+              ...prev,
+              list: {
+                ...prev.list,
+                people: prev.list.people.map((person) =>
+                  person.openalexId === openalexId ? update(person) : person
+                ),
+              },
+            }
+      );
+    },
+    []
+  );
+
+  const findEmail = useCallback(
+    async (openalexId: string): Promise<FindEmailOutcome> => {
+      if (chatId == null) return { ok: false, reason: 'error' };
+      const id = chatId;
+      const before: RecruitingEmailStatus =
+        stateRef.current.list?.people.find((person) => person.openalexId === openalexId)
+          ?.emailStatus ?? 'none';
+      patchPerson(id, openalexId, (person) => ({ ...person, emailStatus: 'searching' }));
+      try {
+        const found = await RecruitingChatService.findEmail(id, openalexId);
+        patchPerson(id, openalexId, (person) =>
+          found.emailStatus === 'none'
+            ? person
+            : {
+                ...person,
+                email: found.email,
+                emailSourceUrl: found.emailSourceUrl,
+                emailStatus: found.emailStatus,
+              }
+        );
+        return { ok: true };
+      } catch (error) {
+        // Not started: put the person back as they were.
+        patchPerson(id, openalexId, (person) =>
+          person.emailStatus === 'searching' ? { ...person, emailStatus: before } : person
+        );
+        if (!(error instanceof ApiError)) return { ok: false, reason: 'error' };
+        const code = (error.errors as Record<string, unknown> | undefined)?.code;
+        if (error.status === 403 && code === RECRUITING_PASS_REQUIRED_CODE) {
+          return { ok: false, reason: 'pass_required' };
+        }
+        if (error.status === 429) return { ok: false, reason: 'limit' };
+        if (error.status === 404) {
+          void load(id);
+          return { ok: false, reason: 'not_found' };
+        }
+        return { ok: false, reason: 'error' };
+      }
+    },
+    [chatId, load, patchPerson]
+  );
+
   const own = state.chatId === chatId;
   const list = own ? state.list : null;
   let status: RecruitingListStatus;
@@ -158,7 +242,7 @@ export function useRecruitingList(
   else if (list == null) status = 'loading';
   else status = 'ready';
 
-  return { list, status, retry, removePerson };
+  return { list, status, retry, removePerson, findEmail };
 }
 
 /** Saves the open search's list as the server's CSV. */

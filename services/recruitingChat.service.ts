@@ -6,11 +6,14 @@ import type { GenerationRequest } from '@/types/agentModels';
 import {
   transformRecruitingList,
   transformRecruitingListSummary,
+  transformRecruitingPerson,
   type RecruitingChatApi,
   type RecruitingListApi,
   type RecruitingListSummaryApi,
+  type RecruitingPersonApi,
   type TransformedRecruitingList,
   type TransformedRecruitingListSummary,
+  type TransformedRecruitingPerson,
 } from '@/types/recruiting';
 
 const BASE_PATH = '/api/research_ai/recruiting/chats/';
@@ -89,6 +92,21 @@ export class RecruitingChatService {
       `${BASE_PATH}${chatId}/list/people/${encodeURIComponent(openalexId)}/`
     );
     return transformRecruitingListSummary(raw);
+  }
+
+  /**
+   * Starts looking up one listed person's email in the background (202) and
+   * returns them as they now stand (`emailStatus` `searching`). When the
+   * lookup finishes the list's version bumps and the chat socket says so.
+   * Throws `ApiError` 403 (`recruiting_pass_required`) for an account without
+   * the pass, 404 when they are not on the list, 429 when today's AI budget
+   * is used up.
+   */
+  static async findEmail(chatId: ChatId, openalexId: string): Promise<TransformedRecruitingPerson> {
+    const raw = await ApiClient.post<RecruitingPersonApi>(
+      `${BASE_PATH}${chatId}/list/people/${encodeURIComponent(openalexId)}/email/`
+    );
+    return transformRecruitingPerson(raw);
   }
 
   /** The list as the server's CSV, best fit first. */

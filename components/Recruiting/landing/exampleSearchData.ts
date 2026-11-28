@@ -16,7 +16,16 @@ const person = (
   rank: number,
   fields: Omit<
     RecruitingPerson,
-    'rank' | 'openalexId' | 'orcidUrl' | 'openalexUrl' | 'hIndex' | 'worksCount' | 'citedByCount'
+    | 'rank'
+    | 'openalexId'
+    | 'orcidUrl'
+    | 'openalexUrl'
+    | 'hIndex'
+    | 'worksCount'
+    | 'citedByCount'
+    | 'email'
+    | 'emailSourceUrl'
+    | 'emailStatus'
   >
 ): RecruitingPerson => ({
   rank,
@@ -27,6 +36,10 @@ const person = (
   hIndex: null,
   worksCount: null,
   citedByCount: null,
+  // No email column in the example: lookup is a pass feature, not shown here.
+  email: '',
+  emailSourceUrl: '',
+  emailStatus: 'none',
   ...fields,
 });
 

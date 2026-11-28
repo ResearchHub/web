@@ -9,6 +9,8 @@ import { RECRUITING_REFUSAL_CODES } from '@/types/recruiting';
 import type { User } from '@/types/user';
 import { cn } from '@/utils/styles';
 import { CandidateListPane } from './CandidateListPane';
+import { PassReturnBanner } from './pass/PassReturnBanner';
+import { RecruitingPassProvider } from './pass/RecruitingPassContext';
 import { RecruitingChatPane, type ChatPaneVariant } from './RecruitingChatPane';
 import {
   RecruitingNotAvailable,
@@ -154,9 +156,13 @@ function RecruitingTool({
   };
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-white">
-      <RecruitingTopBar user={user} state={state} />
-      {body()}
-    </div>
+    // The plan (one `access/` request) is asked for only once the tool itself shows.
+    <RecruitingPassProvider>
+      <div className="flex h-dvh flex-col overflow-hidden bg-white">
+        <RecruitingTopBar user={user} state={state} />
+        <PassReturnBanner />
+        {body()}
+      </div>
+    </RecruitingPassProvider>
   );
 }

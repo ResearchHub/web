@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { RecruitingPerson } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
-import { countryName } from './personFormat';
+import { countryName, isEmailAddress } from './personFormat';
 
 interface CandidateTableProps {
   /** Best fit first. */
@@ -27,6 +27,10 @@ const TD = 'border-b border-gray-100 px-2.5 py-2.5 align-top';
 
 /** Stops a click on a link or button inside a row from also opening the row. */
 const stop = (event: MouseEvent) => event.stopPropagation();
+
+/** The Email column shows once anyone on the list has had a lookup. */
+const hasEmailColumn = (people: RecruitingPerson[]): boolean =>
+  people.some((person) => person.emailStatus !== 'none');
 
 /** Papers past the first one, for a phone row's "+N more". */
 const morePapers = (person: RecruitingPerson): number =>
@@ -50,21 +54,31 @@ export function CandidateTable(props: CandidateTableProps) {
 /**
  * The table. Fixed layout, so the columns keep the widths given here whatever
  * the content: "Why they fit" takes what the others leave, and is the widest
- * text column from a pane of about 880px (a 1280px window) up.
+ * text column from a pane of about 880px (a 1280px window) up. Once anyone
+ * has an email (or a lookup running) the last column becomes "Contact": the
+ * address above the profile links, in one column rather than two, so "Why
+ * they fit" gives up as little room as it can and stays the widest text column
+ * at a 1440px window with the chat docked beside it.
  */
 function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: CandidateTableProps) {
   const readOnly = onSelect == null;
+  const withEmail = hasEmailColumn(people);
   return (
-    <table className="hidden w-full min-w-[860px] table-fixed border-separate border-spacing-0 text-sm tablet:table">
+    <table
+      className={cn(
+        'hidden w-full table-fixed border-separate border-spacing-0 text-sm tablet:table',
+        withEmail ? 'min-w-[940px]' : 'min-w-[860px]'
+      )}
+    >
       <colgroup>
         <col className="w-10" />
         <col className="w-[128px]" />
-        <col className="w-[152px]" />
+        <col className="w-[140px]" />
         <col className="w-[104px]" />
         <col />
-        <col className="w-[18%]" />
+        <col className="w-[15%]" />
         {/* Last column when there is no remove control: room before the edge. */}
-        <col className={onRemove ? 'w-[72px]' : 'w-[88px]'} />
+        <col className={withEmail ? 'w-[172px]' : onRemove ? 'w-[72px]' : 'w-[88px]'} />
         {onRemove && <col className="w-10" />}
       </colgroup>
       <thead>
@@ -89,7 +103,7 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
             Key papers
           </th>
           <th scope="col" className={TH}>
-            Links
+            {withEmail ? 'Contact' : 'Links'}
           </th>
           {onRemove && (
             <th scope="col" className={TH}>
@@ -159,9 +173,18 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
                 )}
               </td>
               <td className={TD}>
-                <div className="flex flex-col gap-0.5">
-                  <ProfileLinks person={person} readOnly={readOnly} />
-                </div>
+                {withEmail ? (
+                  <div className="flex flex-col gap-1 text-[13px]">
+                    <EmailCell person={person} />
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+                      <ProfileLinks person={person} readOnly={readOnly} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-0.5">
+                    <ProfileLinks person={person} readOnly={readOnly} />
+                  </div>
+                )}
               </td>
               {onRemove && (
                 <td className={cn(TD, 'px-1.5')}>
@@ -231,6 +254,11 @@ function CandidateRows({ people, selectedId = null, onSelect, onRemove }: Candid
                   </span>
                 )}
               </div>
+              {person.emailStatus === 'found' && person.email && (
+                <p className="mt-1 break-all text-[13px]">
+                  <EmailAddress email={person.email} />
+                </p>
+              )}
             </div>
           </li>
         );
@@ -317,6 +345,37 @@ function RemoveButton({
     >
       <X className="h-4 w-4" aria-hidden="true" />
     </button>
+  );
+}
+
+/** A listed person's email in its column: the address, "Looking…", or a dash. */
+function EmailCell({ person }: { readonly person: RecruitingPerson }) {
+  if (person.emailStatus === 'found' && person.email) {
+    return (
+      <span className="line-clamp-2 break-all" title={person.email}>
+        <EmailAddress email={person.email} />
+      </span>
+    );
+  }
+  if (person.emailStatus === 'searching') return <span className="text-gray-500">Looking…</span>;
+  return (
+    <span className="text-gray-400">
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">No email</span>
+    </span>
+  );
+}
+
+function EmailAddress({ email }: { readonly email: string }) {
+  if (!isEmailAddress(email)) return <span className="text-gray-700">{email}</span>;
+  return (
+    <a
+      href={`mailto:${email}`}
+      onClick={stop}
+      className="rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+    >
+      {email}
+    </a>
   );
 }
 

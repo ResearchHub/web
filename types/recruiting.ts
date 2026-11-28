@@ -41,6 +41,9 @@ export interface RecruitingPersonApi {
   cited_by_count: number | null;
   key_papers: RecruitingPaperApi[];
   matched_papers_count: number;
+  email?: string;
+  email_source_url?: string;
+  email_status?: string;
 }
 
 export interface RecruitingRemovedPersonApi {
@@ -96,7 +99,25 @@ export interface RecruitingPerson {
   keyPapers: RecruitingPaper[];
   /** Every paper of theirs that matched, of which `keyPapers` are the first. */
   matchedPapersCount: number;
+  /** Set once an email lookup found one; empty otherwise. */
+  email: string;
+  /** The public page the address was found on; empty without one. */
+  emailSourceUrl: string;
+  emailStatus: RecruitingEmailStatus;
 }
+
+/**
+ * Where the person's email lookup stands: never asked (`none`), running in
+ * the background (`searching`), or finished either way.
+ */
+export type RecruitingEmailStatus = 'none' | 'searching' | 'found' | 'not_found';
+
+const EMAIL_STATUSES: ReadonlySet<string> = new Set<RecruitingEmailStatus>([
+  'none',
+  'searching',
+  'found',
+  'not_found',
+]);
 
 export interface RecruitingRemovedPerson {
   openalexId: string;
@@ -156,6 +177,13 @@ export const transformRecruitingPerson = createTransformer<RecruitingPersonApi, 
     citedByCount: nonNegativeInt(raw.cited_by_count),
     keyPapers: (raw.key_papers ?? []).map(transformRecruitingPaper),
     matchedPapersCount: nonNegativeInt(raw.matched_papers_count) ?? 0,
+    email: raw.email ?? '',
+    emailSourceUrl: raw.email_source_url ?? '',
+    // A status this client does not know is treated as never asked.
+    emailStatus:
+      typeof raw.email_status === 'string' && EMAIL_STATUSES.has(raw.email_status)
+        ? (raw.email_status as RecruitingEmailStatus)
+        : 'none',
   })
 );
 
@@ -222,9 +250,42 @@ export interface RecruitingProfileApi {
   onboarded_date: string;
 }
 
+export interface RecruitingPlanApi {
+  extended: boolean;
+  pass_expires_at: string | null;
+  pass_price_usd: number;
+  pass_days: number;
+}
+
 export interface RecruitingAccessApi {
   status: string;
   profile: RecruitingProfileApi | null;
+  plan?: RecruitingPlanApi | null;
+}
+
+/**
+ * The pass: one payment for a number of days, not renewed. The public landing
+ * page makes no API calls and shows these; everywhere else reads them from
+ * `access/`'s `plan`. They must match the backend's `PASS_PRICE_USD` and
+ * `PASS_DAYS` in `research_ai/services/recruiting_chat/pass_service.py`
+ * (served as `plan.pass_price_usd` and `plan.pass_days`).
+ */
+export const RECRUITING_PASS_PRICE_USD = 50;
+export const RECRUITING_PASS_DAYS = 30;
+
+/** The `code` a request refused for want of the pass (403) carries. */
+export const RECRUITING_PASS_REQUIRED_CODE = 'recruiting_pass_required';
+
+export interface RecruitingPlan {
+  /**
+   * On the larger daily AI budget, with email lookup. True with a pass, and
+   * also without one (staff, or granted by hand).
+   */
+  extended: boolean;
+  /** When the pass ends; null without one. */
+  passExpiresAt: string | null;
+  passPriceUsd: number;
+  passDays: number;
 }
 
 export interface RecruitingProfile {
@@ -237,6 +298,8 @@ export interface RecruitingAccess {
   status: RecruitingAccessStatus;
   /** Set once the account has onboarded. */
   profile: RecruitingProfile | null;
+  /** Null when the response has none. */
+  plan: RecruitingPlan | null;
 }
 
 export type TransformedRecruitingAccess = RecruitingAccess & BaseTransformed<RecruitingAccessApi>;
@@ -270,5 +333,23 @@ export const transformRecruitingAccess = createTransformer<RecruitingAccessApi, 
           onboardedDate: raw.profile.onboarded_date ?? null,
         }
       : null,
+    plan: raw?.plan ? transformRecruitingPlan(raw.plan) : null,
   })
 );
+
+const positiveNumber = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+
+function transformRecruitingPlan(raw: RecruitingPlanApi): RecruitingPlan {
+  return {
+    extended: raw.extended === true,
+    passExpiresAt: typeof raw.pass_expires_at === 'string' ? raw.pass_expires_at : null,
+    passPriceUsd: positiveNumber(raw.pass_price_usd) ?? RECRUITING_PASS_PRICE_USD,
+    passDays: positiveNumber(raw.pass_days) ?? RECRUITING_PASS_DAYS,
+  };
+}
+
+/** What `pass/checkout/` answers: the Stripe-hosted page to send the browser to. */
+export interface RecruitingCheckoutApi {
+  checkout_url: string;
+}

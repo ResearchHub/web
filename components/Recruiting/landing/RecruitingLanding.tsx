@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { RECRUITING_PASS_DAYS, RECRUITING_PASS_PRICE_USD } from '@/types/recruiting';
+import { formatPassPrice, passDaysLabel } from '../pass/passFormat';
 import { ProductName } from '../RecruitingTopBar';
 import { ExampleSearch } from './ExampleSearch';
 import { GetStartedButton, LandingHeaderAction } from './LandingActions';
@@ -82,6 +84,20 @@ export function RecruitingLanding() {
           </div>
         </Section>
 
+        <Section id="pricing" title="Pricing">
+          <div className="mt-8 grid max-w-[800px] gap-4 tablet:grid-cols-2 tablet:gap-6">
+            <PlanCard name="Free" price="US$0" lines={['Try it with a daily allowance.']} />
+            <PlanCard
+              name="Pass"
+              price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} for ${passDaysLabel(RECRUITING_PASS_DAYS)}`}
+              lines={[
+                'Paid once, and not renewed.',
+                'A larger daily allowance, and email lookup for the people on your lists.',
+              ]}
+            />
+          </div>
+        </Section>
+
         <Section id="backed-by-papers" title="Every person is backed by their papers">
           <div className="mt-4 grid gap-8 tablet:grid-cols-[minmax(0,1fr)_auto] tablet:items-end">
             <p className="max-w-[680px] text-base leading-relaxed text-gray-600">
@@ -139,6 +155,31 @@ function Section({
         {children}
       </div>
     </section>
+  );
+}
+
+function PlanCard({
+  name,
+  price,
+  lines,
+}: {
+  readonly name: string;
+  readonly price: string;
+  readonly lines: readonly string[];
+}) {
+  return (
+    <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-6">
+      <h3 className="text-base font-semibold text-gray-900">{name}</h3>
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">{price}</p>
+      <div className="mt-3 flex-1 space-y-1.5 text-sm leading-relaxed text-gray-600">
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
+      <div className="mt-6">
+        <GetStartedButton />
+      </div>
+    </div>
   );
 }
 

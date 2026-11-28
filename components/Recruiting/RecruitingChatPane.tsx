@@ -5,12 +5,13 @@ import { ChatComposer, type ComposerNotice } from '@/components/AgentChat/ChatCo
 import { ChatTranscript } from '@/components/AgentChat/ChatTranscript';
 import { JumpToLatestButton } from '@/components/AgentChat/JumpToLatestButton';
 import { RefusalActions } from '@/components/AgentChat/RefusalActions';
-import { budgetSpentNotice } from '@/components/AgentChat/chatNotices';
+import { budgetSpentNotice, isBudgetNotice } from '@/components/AgentChat/chatNotices';
 import { ChatTranscriptSkeleton } from '@/components/skeletons/AIModeSkeleton';
 import { useJumpToLatest } from '@/hooks/useJumpToLatest';
 import type { ChatExecution } from '@/types/agentChat';
 import { isBudgetExhausted } from '@/types/researchAI';
 import { cn } from '@/utils/styles';
+import { useRecruitingPass } from './pass/RecruitingPassContext';
 import type { RecruitingChatState } from './useRecruitingChat';
 
 /** Roles, not people: a click puts one in the box to finish and send. */
@@ -95,10 +96,27 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
 
   // The daily limit shows as the assistant's own notice, before a send is
   // even tried; the table beside the chat stays readable and exportable.
+  // Without the larger allowance, the notice also offers the pass.
+  const { plan, openUpgrade } = useRecruitingPass();
   const budget = session.researchAI.budget;
-  const notice: ComposerNotice | null =
+  const baseNotice: ComposerNotice | null =
     session.notice ??
     (budget != null && isBudgetExhausted(budget) ? budgetSpentNotice(budget.resets_at) : null);
+  const notice: ComposerNotice | null =
+    baseNotice != null && plan != null && !plan.extended && isBudgetNotice(baseNotice)
+      ? {
+          ...baseNotice,
+          action: (
+            <button
+              type="button"
+              onClick={openUpgrade}
+              className="rounded font-medium text-primary-700 underline underline-offset-2 hover:text-primary-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              Get the pass for a larger daily allowance
+            </button>
+          ),
+        }
+      : baseNotice;
 
   const chatUnavailable =
     chatId != null && (chat.access === 'not_found' || chat.access === 'unauthorized');
