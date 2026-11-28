@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { RemovePersonDialog } from '@/components/modals/Recruiting/RemovePersonDialog';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRecruitingExport, type UseRecruitingListResult } from '@/hooks/useRecruitingList';
@@ -11,7 +12,6 @@ import { CandidatePanel } from './CandidatePanel';
 import { CandidateTable, CandidateTableSkeleton } from './CandidateTable';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { peopleLabel } from './personFormat';
-import { RemovePersonDialog } from './RemovePersonDialog';
 
 interface CandidateListPaneProps {
   readonly chatId: number;

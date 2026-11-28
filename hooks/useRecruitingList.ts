@@ -145,14 +145,18 @@ export function useRecruitingList(
           .filter((person) => person.openalexId !== openalexId)
           // The server renumbers the rest from 1, keeping their order.
           .map((person, index) => ({ ...person, rank: index + 1 }));
-        if (people.length !== summary.count) {
-          // The list moved on meanwhile (the agent changed it): read it whole.
+        // Every change bumps the version by one, so anything but the next
+        // version means the list also changed some other way meanwhile (the
+        // agent reranked or replaced it, say), even at the same count: the
+        // copy on screen is then not the server's list less one person.
+        const soleChange = summary.version === current.list.version + 1;
+        if (!soleChange || people.length !== summary.count) {
           void load(chatId);
           return true;
         }
         const list: TransformedRecruitingList = {
           ...current.list,
-          version: Math.max(current.list.version, summary.version),
+          version: summary.version,
           updatedDate: summary.updatedDate,
           count: summary.count,
           people,
