@@ -6,7 +6,7 @@ import { buildWorkUrl } from '@/utils/url';
 /** Content types that get an AI-written draft in the share modal. */
 const AI_SHARE_CONTENT_TYPES = new Set<ContentType>(['preregistration', 'funding_request']);
 
-type ShareVisibilityWork = Pick<Work, 'isPublic' | 'moderationStatus' | 'note' | 'grantSummary'>;
+type ShareVisibilityWork = Pick<Work, 'isPublic' | 'moderationStatus' | 'grant' | 'grantSummary'>;
 type ShareUrlWork = Pick<Work, 'id' | 'contentType' | 'slug' | 'postType'>;
 
 const AWAITING_APPROVAL = 'Available to share after approval';
@@ -22,14 +22,14 @@ function isBlockedModerationStatus(status: string | undefined | null): boolean {
  *
  * Proposals use `work.moderationStatus`. RFPs keep the post APPROVED and put
  * pending/declined on `grant.status` instead (`work.grantSummary` or
- * `work.note.post.grant`, depending on the payload).
+ * `work.grant`, depending on the payload).
  */
 export function getPublicShareBlockReason(work: ShareVisibilityWork): string | null {
   if (isBlockedModerationStatus(work.moderationStatus)) {
     return AWAITING_APPROVAL;
   }
 
-  const grantStatus = work.grantSummary?.status ?? work.note?.post?.grant?.status;
+  const grantStatus = work.grantSummary?.status ?? work.grant?.status;
   if (isBlockedModerationStatus(grantStatus)) {
     return AWAITING_APPROVAL;
   }

@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Bookmark,
+  Bot,
   ChevronRight,
   CircleDollarSign,
   CircleHelp,
@@ -220,6 +221,9 @@ export function YouAccountCard({
       </RowLink>
       <RowLink href="/settings" icon={lucide(Settings)} onNavigate={onNavigate}>
         Settings
+      </RowLink>
+      <RowLink href="/agents" icon={lucide(Bot)} onNavigate={onNavigate}>
+        Connect AI agent
       </RowLink>
       {!user.isVerified && (
         <button

@@ -53,6 +53,8 @@ export interface Comment {
   replies: Comment[];
   replyCount?: number;
   childrenCount: number;
+  /** Replies at every level below this one that the API left out for depth. */
+  hiddenRepliesCount: number;
   commentType: CommentType;
   bountyAmount?: number;
   awardedBountyAmount?: number;
@@ -131,6 +133,7 @@ export const transformComment = (raw: any): Comment => {
     reviewScore: raw.review?.score || 0,
     replyCount: raw.reply_count || raw.children_count || 0,
     childrenCount: raw.children_count || 0,
+    hiddenRepliesCount: raw.hidden_replies_count || 0,
     replies: (raw.replies || raw.children || []).map(transformComment),
     commentType,
     bountyAmount: raw.amount,

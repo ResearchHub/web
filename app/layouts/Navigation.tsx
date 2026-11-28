@@ -8,7 +8,7 @@ import { IconName } from '@/components/ui/icons/Icon';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHouse as faHouseSolid } from '@fortawesome/pro-solid-svg-icons';
 import { faHouse as faHouseLight } from '@fortawesome/pro-light-svg-icons';
-import { Star } from 'lucide-react';
+import { Bot, Star } from 'lucide-react';
 import { isHomeTabPath } from '@/hooks/useFundTabs';
 import { cn } from '@/utils/styles';
 
@@ -28,6 +28,7 @@ interface NavigationItem {
   isUnimplemented?: boolean;
   isFontAwesome?: boolean;
   isLucideStar?: boolean;
+  isLucideBot?: boolean;
   isHome?: boolean;
 }
 
@@ -40,6 +41,8 @@ interface NavigationProps {
   /** Runs once a link is followed: the menu holding the nav closes. */
   onNavigate?: () => void;
 }
+
+const HOME_ICON_SIZE = 22;
 
 const navIconMap: Record<NavIconKey, NavIcon> = {
   home: {
@@ -89,6 +92,12 @@ export const Navigation: React.FC<NavigationProps> = ({
       href: '/journal',
       iconKey: 'journal',
       description: 'Read and publish research papers',
+    },
+    {
+      label: 'AI Agents',
+      href: '/agents',
+      isLucideBot: true,
+      description: 'Connect your AI agent to ResearchHub',
     },
   ];
 
@@ -155,6 +164,8 @@ export const Navigation: React.FC<NavigationProps> = ({
     };
 
     const isHomeIcon = item.isFontAwesome && item.iconKey === 'home';
+    const homeIcon = isActive ? faHouseSolid : faHouseLight;
+    const [homeIconWidth, homeIconHeight] = homeIcon.icon;
 
     const iconContainerClass = cn(
       'flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center',
@@ -176,8 +187,12 @@ export const Navigation: React.FC<NavigationProps> = ({
         <div className={iconContainerClass}>
           {isHomeIcon ? (
             <FontAwesomeIcon
-              icon={isActive ? faHouseSolid : faHouseLight}
-              fontSize={22}
+              icon={homeIcon}
+              fontSize={HOME_ICON_SIZE}
+              style={{
+                width: (HOME_ICON_SIZE * homeIconWidth) / homeIconHeight,
+                height: HOME_ICON_SIZE,
+              }}
               color={iconColor}
             />
           ) : item.isLucideStar ? (
@@ -187,6 +202,8 @@ export const Navigation: React.FC<NavigationProps> = ({
               strokeWidth={isActive ? 2 : 2}
               fill={isActive ? iconColor : 'none'}
             />
+          ) : item.isLucideBot ? (
+            <Bot size={22} color={iconColor} strokeWidth={isActive ? 2.25 : 2} />
           ) : item.iconKey ? (
             <Icon name={getIconName() as IconName} size={26} color={iconColor} />
           ) : (

@@ -113,6 +113,11 @@ export function PaymentStep({
   pinActionIn,
 }: PaymentStepProps) {
   const fundingPoolHoldingRsc = allocateFromPool?.fundingPool.amountHolding.rsc ?? null;
+  const fundingPoolDafHoldingUsd = allocateFromPool?.dafHoldingUsd ?? 0;
+  const fundingPoolDaf =
+    allocateFromPool?.proposalHasNonprofit && fundingPoolDafHoldingUsd > 0
+      ? { holdingUsd: fundingPoolDafHoldingUsd, amountUsd: amountInUsd }
+      : null;
 
   const defaultPaymentMethod = useMemo(() => {
     const method = getDefaultPaymentMethod(
@@ -121,7 +126,8 @@ export function PaymentStep({
       amountInRsc,
       PLATFORM_FEE_PERCENTAGE_RSC,
       walletAvailability,
-      fundingPoolHoldingRsc
+      fundingPoolHoldingRsc,
+      fundingPoolDaf
     );
     if (!isAward || (method != null && AWARD_PAYMENT_METHODS.includes(method))) return method;
     return 'rsc';
@@ -131,6 +137,7 @@ export function PaymentStep({
     amountInRsc,
     walletAvailability,
     fundingPoolHoldingRsc,
+    fundingPoolDaf?.holdingUsd,
     isAward,
   ]);
 
@@ -154,6 +161,7 @@ export function PaymentStep({
     rscBalance,
     fundingCreditsBalance,
     fundingPoolHoldingRsc,
+    fundingPoolDaf?.holdingUsd,
     hasPickedMethod,
   ]);
 
@@ -185,7 +193,8 @@ export function PaymentStep({
     selectedMethod && selectedMethod in PAYMENT_FEES
       ? PAYMENT_FEES[selectedMethod as keyof typeof PAYMENT_FEES]
       : PLATFORM_FEE_PERCENTAGE_RSC;
-  const isFundingPoolMethod = selectedMethod === 'funding_pool';
+  const isFundingPoolDafMethod = selectedMethod === 'funding_pool_daf';
+  const isFundingPoolMethod = selectedMethod === 'funding_pool' || isFundingPoolDafMethod;
   const platformFeeUsd = isFundingPoolMethod ? 0 : amountInUsd * (currentFeePercentage / 100);
 
   // Payment processing fee only for non-RSC methods
@@ -206,12 +215,14 @@ export function PaymentStep({
       selectedMethod === 'funding_credits' ||
       selectedMethod === 'funding_pool') &&
     insufficientBalance;
+  const isPoolDafInsufficientBalance =
+    isFundingPoolDafMethod && amountInUsd > fundingPoolDafHoldingUsd;
 
   // Check if selected Endaoment fund has insufficient balance
   const isEndaomentInsufficientBalance = Boolean(
     selectedMethod === 'endaoment' &&
     selectedEndaomentFund &&
-    (parseFloat(selectedEndaomentFund.usdcBalance) || 0) < amountInUsd
+    (parseFloat(selectedEndaomentFund.usdcBalance) || 0) < totalDueUsd
   );
 
   // Check if credit card is selected but not complete
@@ -222,6 +233,7 @@ export function PaymentStep({
     isProcessing ||
     !selectedMethod ||
     isRscInsufficientBalance ||
+    isPoolDafInsufficientBalance ||
     isCreditCardIncomplete;
   const confirmLabel = isFundingPoolMethod ? 'Confirm & Allocate' : 'Confirm & Pay';
 
@@ -275,7 +287,7 @@ export function PaymentStep({
   const alerts = (
     <>
       {/* Insufficient balance alert for RSC / pool */}
-      {isRscInsufficientBalance &&
+      {(isRscInsufficientBalance || isPoolDafInsufficientBalance) &&
         (isFundingPoolMethod ? (
           <Alert variant="error">
             Amount exceeds the funding pool balance available to allocate.

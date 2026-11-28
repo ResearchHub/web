@@ -23,6 +23,7 @@ import {
   type PaymentMethodType,
   type StripePaymentContext,
 } from '@/components/Funding';
+import { getPoolDafHoldingUsd } from '@/components/Funding/lib/useAllocateFromFundingPool';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
@@ -59,8 +60,8 @@ interface ContributeModalCommonProps {
    */
   progressOverride?: { currentAmountUsd: number; goalAmountUsd: number };
   /**
-   * Whether to offer the Endaoment donor-advised fund option. Forced off in
-   * fundingPool mode (RSC / credits / card / Apple Pay only).
+   * Whether to offer the Endaoment donor-advised fund option. In fundingPool
+   * mode the pool decides (`fundingPool.acceptsDaf`).
    */
   allowDafPayment?: boolean;
   /**
@@ -173,8 +174,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const isPoolMode = props.mode === 'fundingPool';
   const fundraise = !isPoolMode ? props.fundraise : undefined;
   const fundingPool = isPoolMode ? props.fundingPool : undefined;
-  // DAF is never offered for RFP funding pools.
-  const allowDafPayment = isPoolMode ? false : (props.allowDafPayment ?? true);
+  const allowDafPayment = isPoolMode ? !!fundingPool?.acceptsDaf : (props.allowDafPayment ?? true);
   const isAward = !isPoolMode && isAwardProp;
   const poolName = isPoolMode && isAwardProp ? 'prize pool' : 'funding pool';
 
@@ -183,26 +183,30 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const { exchangeRate } = useExchangeRate();
   const isMobile = useIsMobile();
 
+  const linkedPoolHasDaf = !isPoolMode && getPoolDafHoldingUsd(work?.linkedGrant?.fundingPool) > 0;
+  // Skipping the id entirely when DAF is off avoids the hook's nonprofit-link
+  // and EIN-search round trips on every open.
+  const { nonprofit, isLoading: isNonprofitLoading } = useNonprofitByFundraiseId(
+    (allowDafPayment || linkedPoolHasDaf) && fundraise ? fundraise.id : undefined
+  );
   // Grant creators/mods can allocate from the linked RFP pool on proposal fundraises.
   const { allocateFromPool } = useAllocateFromFundingPool({
     enabled: isOpen && !isPoolMode && !!work?.linkedGrant,
     work,
     user,
+    proposalHasNonprofit: nonprofit !== null,
   });
-  // Skipping the id entirely when DAF is off avoids the hook's nonprofit-link
-  // and EIN-search round trips on every open.
-  const { nonprofit, isLoading: isNonprofitLoading } = useNonprofitByFundraiseId(
-    allowDafPayment && fundraise ? fundraise.id : undefined
-  );
-  const hasNonprofit = allowDafPayment && nonprofit !== null;
+  const hasNonprofit = allowDafPayment && (isPoolMode || nonprofit !== null);
   // Listed once we know whether there is a nonprofit: enabled with one,
   // disabled with a reason without one.
-  const offerEndaoment = allowDafPayment && !isNonprofitLoading;
+  const offerEndaoment = allowDafPayment && (isPoolMode || !isNonprofitLoading);
   const contributionSuccessMessage =
     successMessage ??
     (isPoolMode
       ? `Your contribution has been added to the RFP ${poolName}.`
       : 'Your contribution has been successfully added to the fundraise.');
+  const dafSuccessMessage =
+    successMessage ?? 'Your gift is on its way from your donor-advised fund.';
   // Opens on the usual amount, or on what's left when a cap is lower, so the
   // first amount shown can be paid.
   const startAmountUsd =
@@ -427,6 +431,17 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
           applicationId: allocateFromPool.applicationId,
         });
         toastMessage = 'Allocated to proposal';
+      } else if (paymentMethod === 'funding_pool_daf') {
+        if (!allocateFromPool || amountUsd > allocateFromPool.dafHoldingUsd) {
+          setError('Amount exceeds the funding pool balance available to allocate.');
+          setIsContributing(false);
+          return;
+        }
+        updatedPool = await FundingPoolService.distributeDaf(allocateFromPool.fundingPool.id, {
+          amountCents: Math.round(amountUsd * 100),
+          applicationId: allocateFromPool.applicationId,
+        });
+        toastMessage = 'Allocated to proposal';
       } else if (paymentMethod === 'rsc' || paymentMethod === 'funding_credits') {
         // The backend draws from funding credits only when that payment method
         // is selected. Otherwise it draws from available and promotional RSC.
@@ -518,7 +533,11 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_SUCCESSFUL, {
         payment_method: paymentMethod,
       });
-      finishSuccess(toastMessage, updatedPool, paymentMethod === 'funding_pool');
+      finishSuccess(
+        toastMessage,
+        updatedPool,
+        paymentMethod === 'funding_pool' || paymentMethod === 'funding_pool_daf'
+      );
     } catch (err) {
       console.error('Failed to contribute:', err);
       AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
@@ -560,7 +579,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
 
   const handleEndaomentPaymentConfirm = useCallback(
     async (originFundId: string) => {
-      if (!fundraise) return;
+      if (!fundraise && !fundingPool) return;
 
       const amountProblem = getAmountProblem(amountUsd);
       if (amountProblem) {
@@ -578,16 +597,26 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         setIsContributing(true);
         setError(null);
 
-        await FundraiseService.createEndaomentContribution(
-          fundraise.id,
-          originFundId,
-          Math.round(amountUsd * 100) // must be in cents
-        );
+        const amountCents = Math.round(amountUsd * 100);
+        let updatedPool: FundingPool | undefined;
+        if (fundingPool) {
+          updatedPool = await FundingPoolService.createEndaomentContribution(
+            fundingPool.id,
+            originFundId,
+            amountCents
+          );
+        } else if (fundraise) {
+          await FundraiseService.createEndaomentContribution(
+            fundraise.id,
+            originFundId,
+            amountCents
+          );
+        }
 
         logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_SUCCESSFUL, {
           payment_method: 'endaoment',
         });
-        finishSuccess(contributionSuccessMessage);
+        finishSuccess(dafSuccessMessage, updatedPool);
       } catch (err) {
         console.error('Failed to contribute via Endaoment:', err);
         AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
@@ -596,19 +625,25 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
           error_type: 'api',
           error_message: 'Request failed',
         });
-        setError('Something went wrong with your Endaoment payment. Please try again.');
+        setError(
+          extractApiErrorMessage(
+            err,
+            'Something went wrong with your Endaoment payment. Please try again.'
+          )
+        );
       } finally {
         setIsContributing(false);
       }
     },
     [
       fundraise,
+      fundingPool,
       analyticsTarget,
       amountUsd,
       maxAmountUsd,
       logFunnelStep,
       finishSuccess,
-      contributionSuccessMessage,
+      dafSuccessMessage,
     ]
   );
 

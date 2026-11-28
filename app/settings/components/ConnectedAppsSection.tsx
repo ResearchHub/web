@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Plug } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { RevokeConnectedAppModal } from '@/components/modals/RevokeConnectedAppModal';
@@ -75,11 +76,14 @@ export function ConnectedAppsSection() {
 
   return (
     <section className="rounded-lg border border-gray-200 bg-white">
-      <header className="rounded-t-lg border-b border-gray-200 bg-gray-50 px-6 py-4">
+      <header className="flex items-center justify-between gap-4 rounded-t-lg border-b border-gray-200 bg-gray-50 px-6 py-4">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
           <Plug className="h-5 w-5" />
           Connected apps
         </h2>
+        <Link href="/agents" className="text-sm font-medium text-primary-600 hover:underline">
+          Connect an AI agent
+        </Link>
       </header>
 
       <div className="p-6">
