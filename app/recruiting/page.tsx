@@ -11,7 +11,7 @@ const RECRUITING_LANDING_INDEXABLE = false;
 
 const TITLE = 'ResearchHub Recruiting';
 const DESCRIPTION =
-  'Describe a role in a chat and get one ranked list of researchers who fit it, each backed by their published papers.';
+  'Find scientists by the methods they’ve published. Describe a role in plain words and get a ranked list, with the papers behind each person.';
 
 export const metadata: Metadata = {
   ...buildOpenGraphMetadata({ title: TITLE, description: DESCRIPTION, url: '/recruiting' }),

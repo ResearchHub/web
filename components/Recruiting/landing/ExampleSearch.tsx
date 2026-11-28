@@ -18,7 +18,7 @@ export function ExampleSearch() {
       <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-2.5">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-gray-900">
-            Protein design ML scientist
+            T cell CRISPR screening scientist
           </p>
           <p className="text-xs text-gray-500">{peopleLabel(EXAMPLE_PEOPLE.length)}</p>
         </div>

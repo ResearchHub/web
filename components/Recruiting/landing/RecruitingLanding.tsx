@@ -8,24 +8,59 @@ import { GetStartedButton, LandingHeaderAction } from './LandingActions';
 
 const CONTAINER = 'mx-auto w-full max-w-[1120px] px-4 tablet:px-6';
 
-const STEPS: ReadonlyArray<{ title: string; body: string }> = [
+/** What searching papers changes for a recruiter used to searching profiles. */
+const REASONS: ReadonlyArray<{ title: string; body: string }> = [
   {
-    title: 'Describe the role',
-    body: 'Write the brief in the chat as you would to a colleague: the field, the skills, the seniority and where the person should be.',
+    title: 'Search down to the method',
+    body: 'Ask for the technique, the model system and the setting, not only the field. People are matched on what their papers describe.',
   },
   {
-    title: 'Get one ranked list',
-    body: 'The agent searches the published research and builds one list of researchers, best fit first. Each person comes with a reason they fit and the papers behind it.',
+    title: 'No keywords to guess',
+    body: 'Write the role in plain words, with no boolean strings. That helps most when the role is outside your own background, such as a computational one.',
   },
   {
-    title: 'Refine it and export',
-    body: 'Ask for changes in the chat, such as “only people in Europe” or “more recent papers”, or remove people by hand. Then export the list as a CSV.',
+    title: 'Dated evidence',
+    body: 'A profile shows what someone last typed into it. Key papers come with their year, and you can ask for people who published on the topic recently.',
+  },
+  {
+    title: 'Check before you reach out',
+    body: 'Each person has a one-line reason they fit and up to three papers behind it, so you can judge the match before you send a message.',
   },
 ];
 
+const STEPS: ReadonlyArray<{ title: string; body: string }> = [
+  {
+    title: 'Describe the role',
+    body: 'Your notes from a call with the hiring manager are enough. If there is a job description, paste it, link to it or attach it.',
+  },
+  {
+    title: 'Get one ranked list',
+    body: 'The agent searches the published research and builds a list of about 25 people, or up to 100 if you ask, best fit first. It tells you what it assumed, so you can correct it.',
+  },
+  {
+    title: 'Refine it and export',
+    body: 'Say what is a must and what is only a preference: “prefer people in the US, but keep strong fits elsewhere”. Remove people by hand, then export a CSV to share or take to your ATS.',
+  },
+];
+
+/** Where the data is strong and where it is thin, said plainly. */
+const GOOD_FIT: readonly string[] = [
+  'Scientific roles where people publish: R&D, translational, computational.',
+  'Specialist searches, where a job title says little about the methods someone knows.',
+  'Recruiting from universities, institutes and company teams that publish.',
+];
+
+const POOR_FIT: readonly string[] = [
+  'People in industry who have stopped publishing are thin or missing, and there is no job history.',
+  'Location is the institution and country on record, which can be out of date. There is no city or metro filter.',
+  'It finds people. Screening notes, outreach and pipeline stay in the tools you use now.',
+];
+
 /**
- * `/recruiting`: what ResearchHub Recruiting does, how it works, an example
- * search, and the way in. Public and bare, with its own header and footer.
+ * `/recruiting`: what ResearchHub Recruiting does, an example search, why it
+ * starts from papers, how it works, where it does not fit, and the way in.
+ * Public and bare, with its own header and footer. Claims here must match what
+ * the recruiting agent and its tools can do.
  */
 export function RecruitingLanding() {
   return (
@@ -41,17 +76,43 @@ export function RecruitingLanding() {
       <main className="flex-1">
         <section className={`${CONTAINER} pb-14 pt-14 tablet:pb-20 tablet:pt-24`}>
           <h1 className="max-w-[760px] text-3xl font-semibold tracking-tight text-gray-900 tablet:text-[44px] tablet:leading-[1.15]">
-            Find researchers through the work they’ve published.
+            Find scientists by the methods they’ve published, not the keywords on a profile.
           </h1>
           <p className="mt-5 max-w-[640px] text-base leading-relaxed text-gray-600 tablet:text-lg">
-            Describe a role in a chat. ResearchHub Recruiting builds a ranked list of researchers
-            who fit it, and every person on the list is backed by their published papers.
+            Describe the role in plain words, down to the technique. ResearchHub Recruiting builds a
+            ranked list of researchers who fit it, each with the reason and the papers that show it.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <GetStartedButton />
-            <p className="text-sm text-gray-500">Free to try, with a daily allowance.</p>
+            <p className="text-sm text-gray-500">
+              Free to try, with a daily allowance. No job description needed.
+            </p>
           </div>
         </section>
+
+        <Section
+          id="example"
+          title="An example search"
+          intro="An illustrative brief and list, laid out as the tool shows them."
+          tinted
+        >
+          <div className="mt-8">
+            <ExampleSearch />
+          </div>
+        </Section>
+
+        <Section id="why-papers" title="Why start from papers">
+          <dl className="mt-8 grid gap-8 tablet:grid-cols-2 tablet:gap-x-10">
+            {REASONS.map((reason) => (
+              <div key={reason.title}>
+                <dt className="text-base font-semibold text-gray-900">{reason.title}</dt>
+                <dd className="mt-2 max-w-[480px] text-sm leading-relaxed text-gray-600">
+                  {reason.body}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
 
         <Section id="how-it-works" title="How it works">
           <ol className="mt-8 grid gap-8 tablet:grid-cols-3 tablet:gap-10">
@@ -73,14 +134,10 @@ export function RecruitingLanding() {
           </ol>
         </Section>
 
-        <Section
-          id="example"
-          title="An example search"
-          intro="A brief, and the list the agent built from it, as the tool shows it."
-          tinted
-        >
-          <div className="mt-8">
-            <ExampleSearch />
+        <Section id="fit" title="Where it fits, and where it doesn’t" tinted>
+          <div className="mt-8 grid gap-8 tablet:grid-cols-2 tablet:gap-x-10">
+            <FitList title="A good fit" items={GOOD_FIT} />
+            <FitList title="Know before you start" items={POOR_FIT} />
           </div>
         </Section>
 
@@ -91,22 +148,10 @@ export function RecruitingLanding() {
               name="Pass"
               price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} for ${passDaysLabel(RECRUITING_PASS_DAYS)}`}
               lines={[
-                'Paid once, and not renewed.',
+                'Paid once. No subscription or annual contract.',
                 'A larger daily allowance, and email lookup for the people on your lists.',
               ]}
             />
-          </div>
-        </Section>
-
-        <Section id="backed-by-papers" title="Every person is backed by their papers">
-          <div className="mt-4 grid gap-8 tablet:grid-cols-[minmax(0,1fr)_auto] tablet:items-end">
-            <p className="max-w-[680px] text-base leading-relaxed text-gray-600">
-              Each row says why the person fits and lists the papers that show it, so you can open
-              the work and judge for yourself. The data comes from the open research literature.
-            </p>
-            <div>
-              <GetStartedButton />
-            </div>
           </div>
         </Section>
       </main>
@@ -155,6 +200,19 @@ function Section({
         {children}
       </div>
     </section>
+  );
+}
+
+function FitList({ title, items }: { readonly title: string; readonly items: readonly string[] }) {
+  return (
+    <div>
+      <h3 className="text-base font-semibold text-gray-900">{title}</h3>
+      <ul className="mt-3 max-w-[480px] list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
