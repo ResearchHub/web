@@ -276,6 +276,9 @@ export const RECRUITING_PASS_DAYS = 30;
 /** The `code` a request refused for want of the pass (403) carries. */
 export const RECRUITING_PASS_REQUIRED_CODE = 'recruiting_pass_required';
 
+/** The `code` a lookup refused because too many are already running (429) carries. */
+export const RECRUITING_EMAIL_LOOKUP_BUSY_CODE = 'email_lookup_busy';
+
 export interface RecruitingPlan {
   /**
    * On the larger daily AI budget, with email lookup. True with a pass, and

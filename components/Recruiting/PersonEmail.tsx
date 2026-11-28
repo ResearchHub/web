@@ -58,6 +58,9 @@ export function PersonEmail({ person, onFindEmail }: PersonEmailProps) {
         setMessage(budgetSpentNotice(researchAI.budget?.resets_at ?? null).text);
         void researchAI.refreshBudget(true);
         return;
+      case 'busy':
+        setMessage('Several email lookups are already running. Try again when one finishes.');
+        return;
       case 'not_found':
         setMessage('They’re no longer on this list.');
         return;

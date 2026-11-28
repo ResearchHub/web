@@ -100,7 +100,7 @@ export class RecruitingChatService {
    * lookup finishes the list's version bumps and the chat socket says so.
    * Throws `ApiError` 403 (`recruiting_pass_required`) for an account without
    * the pass, 404 when they are not on the list, 429 when today's AI budget
-   * is used up.
+   * is used up or (`email_lookup_busy`) too many lookups are already running.
    */
   static async findEmail(chatId: ChatId, openalexId: string): Promise<TransformedRecruitingPerson> {
     const raw = await ApiClient.post<RecruitingPersonApi>(
