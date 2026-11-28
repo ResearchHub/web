@@ -48,6 +48,18 @@ export type FindEmailOutcome =
       readonly reason: 'pass_required' | 'limit' | 'busy' | 'not_found' | 'error';
     };
 
+type FindEmailRefusal = Exclude<FindEmailOutcome, { readonly ok: true }>['reason'];
+
+/** Why the server refused to start an email lookup, read from its error. */
+function findEmailRefusal(error: unknown): FindEmailRefusal {
+  if (!(error instanceof ApiError)) return 'error';
+  const code = (error.errors as Record<string, unknown> | undefined)?.code;
+  if (error.status === 403 && code === RECRUITING_PASS_REQUIRED_CODE) return 'pass_required';
+  if (error.status === 429) return code === RECRUITING_EMAIL_LOOKUP_BUSY_CODE ? 'busy' : 'limit';
+  if (error.status === 404) return 'not_found';
+  return 'error';
+}
+
 interface ListState {
   readonly chatId: number | null;
   readonly list: TransformedRecruitingList | null;
@@ -238,22 +250,10 @@ export function useRecruitingList(
         patchPerson(id, openalexId, (person) =>
           person.emailStatus === 'searching' ? { ...person, emailStatus: before } : person
         );
-        if (!(error instanceof ApiError)) return { ok: false, reason: 'error' };
-        const code = (error.errors as Record<string, unknown> | undefined)?.code;
-        if (error.status === 403 && code === RECRUITING_PASS_REQUIRED_CODE) {
-          return { ok: false, reason: 'pass_required' };
-        }
-        if (error.status === 429) {
-          return {
-            ok: false,
-            reason: code === RECRUITING_EMAIL_LOOKUP_BUSY_CODE ? 'busy' : 'limit',
-          };
-        }
-        if (error.status === 404) {
-          void load(id);
-          return { ok: false, reason: 'not_found' };
-        }
-        return { ok: false, reason: 'error' };
+        const reason = findEmailRefusal(error);
+        // Not on the list any more: whatever the screen shows is stale.
+        if (reason === 'not_found') void load(id);
+        return { ok: false, reason };
       }
     },
     [chatId, load, patchPerson]
