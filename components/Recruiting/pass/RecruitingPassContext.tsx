@@ -11,10 +11,10 @@ import {
   type ReactNode,
 } from 'react';
 import { useRouter } from 'next/navigation';
+import { UpgradeDialog } from '@/components/modals/Recruiting/UpgradeDialog';
 import { takeBeforeCheckout, useRecruitingPlan } from '@/hooks/useRecruitingPass';
 import { useResearchAI } from '@/hooks/useResearchAI';
 import type { RecruitingPlan } from '@/types/recruiting';
-import { UpgradeDialog } from './UpgradeDialog';
 
 /** What the page says after coming back from Stripe. */
 export type PassReturnNote =

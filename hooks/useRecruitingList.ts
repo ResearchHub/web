@@ -210,6 +210,18 @@ export function useRecruitingList(
       patchPerson(id, openalexId, (person) => ({ ...person, emailStatus: 'searching' }));
       try {
         const found = await RecruitingChatService.findEmail(id, openalexId);
+        const current = stateRef.current;
+        const onScreen =
+          current.chatId === id
+            ? current.list?.people.find((person) => person.openalexId === openalexId)?.emailStatus
+            : undefined;
+        if (onScreen != null && onScreen !== 'searching') {
+          // A list read landed while the request was out, and may already hold
+          // the finished lookup: read again rather than put this answer, which
+          // is from before it, over that one.
+          void load(id);
+          return { ok: true };
+        }
         patchPerson(id, openalexId, (person) =>
           found.emailStatus === 'none'
             ? person
