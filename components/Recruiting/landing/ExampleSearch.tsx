@@ -25,14 +25,13 @@ export function ExampleSearch() {
       </div>
 
       {/* Focusable so the keyboard can scroll it sideways on a narrow screen. */}
-      <div
+      <section
         tabIndex={0}
-        role="region"
         aria-label="Example list of people"
         className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
       >
         <CandidateTable people={EXAMPLE_PEOPLE} />
-      </div>
+      </section>
 
       <figcaption className="border-t border-gray-200 px-4 py-3 text-xs text-gray-500 tablet:px-5">
         Illustrative example. The people, institutions and papers shown are fictional.

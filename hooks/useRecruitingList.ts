@@ -260,7 +260,7 @@ export function useRecruitingExport(chatId: number | null) {
       link.download = `recruiting-list-${chatId}.csv`;
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
       window.URL.revokeObjectURL(url);
       return true;
     } catch {

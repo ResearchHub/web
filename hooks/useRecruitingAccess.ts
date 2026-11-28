@@ -100,6 +100,34 @@ const firstMessage = (value: unknown): string | null => {
   return null;
 };
 
+/** What a failed onboarding submission tells the screen: refused, invalid fields, or an error. */
+function onboardingFailure(error: unknown): RecruitingOnboardingOutcome {
+  if (!(error instanceof ApiError)) return { ok: false, reason: 'error', message: null };
+  const body = (error.errors ?? {}) as Record<string, unknown>;
+  if (error.status === 403) {
+    if (body.code === RECRUITING_REFUSAL_CODES.unavailable || body.code == null) {
+      return { ok: false, reason: 'unavailable' };
+    }
+    return { ok: false, reason: 'error', message: firstMessage(body.detail) };
+  }
+  if (error.status === 400) {
+    const fieldErrors: RecruitingOnboardingErrors = {};
+    for (const [key, field] of Object.entries(API_FIELDS)) {
+      const message = firstMessage(body[key]);
+      if (message) fieldErrors[field] = message;
+    }
+    if (Object.keys(fieldErrors).length > 0) {
+      return { ok: false, reason: 'invalid', fieldErrors };
+    }
+    return {
+      ok: false,
+      reason: 'error',
+      message: firstMessage(body.non_field_errors) ?? firstMessage(body.detail),
+    };
+  }
+  return { ok: false, reason: 'error', message: null };
+}
+
 /** Sends the onboarding screen; at most one submission at a time. */
 export function useRecruitingOnboarding(
   onAccess: (status: RecruitingAccessStatus, profile: RecruitingProfile | null) => void
@@ -117,30 +145,7 @@ export function useRecruitingOnboarding(
         onAccess(access.status, access.profile);
         return { ok: true, status: access.status };
       } catch (error) {
-        if (!(error instanceof ApiError)) return { ok: false, reason: 'error', message: null };
-        const body = (error.errors ?? {}) as Record<string, unknown>;
-        if (error.status === 403) {
-          if (body.code === RECRUITING_REFUSAL_CODES.unavailable || body.code == null) {
-            return { ok: false, reason: 'unavailable' };
-          }
-          return { ok: false, reason: 'error', message: firstMessage(body.detail) };
-        }
-        if (error.status === 400) {
-          const fieldErrors: RecruitingOnboardingErrors = {};
-          for (const [key, field] of Object.entries(API_FIELDS)) {
-            const message = firstMessage(body[key]);
-            if (message) fieldErrors[field] = message;
-          }
-          if (Object.keys(fieldErrors).length > 0) {
-            return { ok: false, reason: 'invalid', fieldErrors };
-          }
-          return {
-            ok: false,
-            reason: 'error',
-            message: firstMessage(body.non_field_errors) ?? firstMessage(body.detail),
-          };
-        }
-        return { ok: false, reason: 'error', message: null };
+        return onboardingFailure(error);
       } finally {
         busyRef.current = false;
         setSubmitting(false);
