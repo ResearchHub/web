@@ -178,7 +178,8 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
 
 /**
  * A phone's list: one stacked row per person, with everything the table's
- * columns hold that fits a narrow screen. The row (or the name) opens the panel.
+ * columns hold that fits a narrow screen. A tap on the row opens the panel: the
+ * name's button covers the row, so there is no click handler on the row itself.
  */
 function CandidateRows({ people, selectedId = null, onSelect, onRemove }: CandidateTableProps) {
   const readOnly = onSelect == null;
@@ -192,15 +193,8 @@ function CandidateRows({ people, selectedId = null, onSelect, onRemove }: Candid
         return (
           <li
             key={person.openalexId}
-            onClick={
-              onSelect &&
-              ((event) => {
-                const trigger = event.currentTarget.querySelector<HTMLElement>('[data-row-open]');
-                onSelect(person, trigger ?? event.currentTarget);
-              })
-            }
             className={cn(
-              'flex gap-3 border-b border-gray-100 px-4 py-3 text-sm',
+              'relative flex gap-3 border-b border-gray-100 px-4 py-3 text-sm',
               !readOnly && 'cursor-pointer transition-colors',
               !readOnly && (selected ? 'bg-primary-50/60' : 'active:bg-gray-50')
             )}
@@ -209,7 +203,7 @@ function CandidateRows({ people, selectedId = null, onSelect, onRemove }: Candid
               {person.rank}
             </span>
             <div className="min-w-0 flex-1">
-              <PersonName person={person} selected={selected} onSelect={onSelect} />
+              <PersonName person={person} selected={selected} onSelect={onSelect} stretch />
               {place && <p className="mt-0.5 break-words text-xs text-gray-600">{place}</p>}
               {person.reason && (
                 <p className="mt-1.5 line-clamp-5 break-words text-gray-700">{person.reason}</p>
@@ -244,10 +238,17 @@ function PersonName({
   person,
   selected,
   onSelect,
+  stretch = false,
 }: {
   readonly person: RecruitingPerson;
   readonly selected: boolean;
   readonly onSelect: CandidateTableProps['onSelect'];
+  /**
+   * Spread the button's hit area over its row (the nearest positioned
+   * ancestor), so a tap anywhere on a phone row opens the panel. The links and
+   * buttons in the row are positioned too, so they stay on top of it.
+   */
+  readonly stretch?: boolean;
 }) {
   if (onSelect == null) return <span className="font-medium text-gray-900">{person.name}</span>;
   return (
@@ -260,7 +261,10 @@ function PersonName({
       }}
       aria-haspopup="dialog"
       aria-expanded={selected}
-      className="rounded text-left font-medium text-gray-900 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      className={cn(
+        'rounded text-left font-medium text-gray-900 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+        stretch && "after:absolute after:inset-0 after:content-['']"
+      )}
     >
       {person.name}
     </button>
@@ -313,7 +317,7 @@ function RemoveButton({
         event.stopPropagation();
         onRemove(person);
       }}
-      className="flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 tablet:h-7 tablet:w-7"
+      className="relative flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 tablet:h-7 tablet:w-7"
     >
       <X className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -330,7 +334,7 @@ function PaperTitle({ title, url }: { readonly title: string; readonly url: stri
       rel="noopener noreferrer"
       onClick={stop}
       title={text}
-      className="rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      className="relative rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
     >
       {text}
     </a>
@@ -353,7 +357,7 @@ function ExternalLink({
       rel="noopener noreferrer"
       onClick={stop}
       aria-label={label}
-      className="w-fit rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      className="relative w-fit rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
     >
       {children}
     </a>

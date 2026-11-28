@@ -28,8 +28,20 @@ export type SearchRoute =
   | { readonly kind: 'search'; readonly chatId: number }
   | { readonly kind: 'invalid' };
 
+/**
+ * Drops leading and trailing slashes. An index walk rather than a regex, whose
+ * trailing `\/+$` backtracks over every run of slashes it cannot end on.
+ */
+function trimSlashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '/') start++;
+  while (end > start && value[end - 1] === '/') end--;
+  return value.slice(start, end);
+}
+
 export function parseSearchPath(pathname: string | null): SearchRoute {
-  const rest = (pathname ?? '').slice(RECRUITING_SEARCH_PATH.length).replace(/^\/+|\/+$/g, '');
+  const rest = trimSlashes((pathname ?? '').slice(RECRUITING_SEARCH_PATH.length));
   if (rest === '') return { kind: 'new' };
   if (!/^\d+$/.test(rest)) return { kind: 'invalid' };
   const chatId = Number(rest);
