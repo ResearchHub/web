@@ -48,11 +48,24 @@ export interface FundingPool {
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
+  acceptsDaf: boolean;
+  dafAmountRaised: FundingPoolUsdAmount;
+  dafAmountHolding: FundingPoolUsdAmount;
+  dafAmountDistributed: FundingPoolUsdAmount;
   /** Top contributors plus the count of everyone who contributed. */
   contributors: {
     total: number;
     top: FundingPoolContributor[];
   };
+}
+
+export interface FundingPoolUsdAmount {
+  usd: number;
+}
+
+function parseFundingPoolUsdAmount(raw: unknown): FundingPoolUsdAmount {
+  const amount = raw as { usd?: unknown } | null | undefined;
+  return { usd: Number(amount?.usd ?? 0) || 0 };
 }
 
 function parseFundingPoolAmount(raw: unknown): FundingPoolAmount {
@@ -65,8 +78,8 @@ function parseFundingPoolAmount(raw: unknown): FundingPoolAmount {
 
 function transformFundingPoolContributor(raw: any): FundingPoolContributor {
   const profile = raw.author_profile ?? {};
-  const firstName = raw.first_name ?? profile.first_name ?? '';
-  const lastName = raw.last_name ?? profile.last_name ?? '';
+  const firstName = profile.first_name ?? raw.first_name ?? '';
+  const lastName = profile.last_name ?? raw.last_name ?? '';
   return {
     id: raw.id,
     authorProfileId: profile.id ?? undefined,
@@ -83,6 +96,10 @@ export function transformFundingPool(raw: any): FundingPool {
     amountHolding: parseFundingPoolAmount(raw.amount_holding),
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
+    acceptsDaf: Boolean(raw.accepts_daf),
+    dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
+    dafAmountHolding: parseFundingPoolUsdAmount(raw.daf_amount_holding),
+    dafAmountDistributed: parseFundingPoolUsdAmount(raw.daf_amount_distributed),
     // Feeds ship the pool without contributors; only the RFP page asks for them.
     contributors: {
       total: raw.contributors?.total ?? 0,
@@ -161,6 +178,7 @@ export interface Grant {
   contacts: Contact[];
   applicationVisibility: GrantApplicationVisibility;
   fundingMechanism: FundingMechanism;
+  acceptsDaf: boolean;
   fundingPool: FundingPool | null;
   applicants?: AuthorProfile[];
   applications?: Application[];
@@ -204,6 +222,7 @@ export const transformGrant = createTransformer<any, Grant>((raw) => {
       : undefined,
     applicationVisibility: (raw.application_visibility as GrantApplicationVisibility) ?? 'OPTIONAL',
     fundingMechanism: parseFundingMechanism(raw.funding_mechanism),
+    acceptsDaf: Boolean(raw.accepts_daf),
     fundingPool: raw.funding_pool ? transformFundingPool(raw.funding_pool) : null,
     applications,
     applicants: applications?.map((application) => application.profile),

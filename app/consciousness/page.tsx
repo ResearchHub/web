@@ -31,7 +31,7 @@ async function loadRfp(preview: string | string[] | undefined) {
   if (postId == null) return null;
   try {
     const work: Work = await PostService.get(String(postId));
-    const grant = work.note?.post?.grant;
+    const grant = work.grant;
     if (!grant?.id) return null;
     return { work, grant };
   } catch {

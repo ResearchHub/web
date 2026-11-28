@@ -185,13 +185,26 @@ export function PaymentWidget({
   };
 
   const fundingPoolHoldingRsc = allocateFromPool?.fundingPool.amountHolding.rsc ?? 0;
+  const fundingPoolDafHoldingUsd = allocateFromPool?.dafHoldingUsd ?? 0;
+  const showPoolRsc = !!allocateFromPool && fundingPoolHoldingRsc > 0;
+  const showPoolDaf = !!allocateFromPool && fundingPoolDafHoldingUsd > 0;
 
   const paymentOptions: PaymentOption[] = [
     {
       id: 'funding_pool',
       // Paying a prize comes out of the RFP's prize pool.
-      title: isAward ? 'Prize pool' : 'Funding pool',
+      title: isAward ? 'Prize pool' : showPoolDaf ? 'Funding pool (RSC)' : 'Funding pool',
       description: renderRscBalance(fundingPoolHoldingRsc),
+      icon: <Coins className="h-[18px] w-[18px] text-primary-600" />,
+      badge: 'No fee',
+    },
+    {
+      id: 'funding_pool_daf',
+      title: 'Funding pool (DAF)',
+      description: `$${formatWhole(fundingPoolDafHoldingUsd)} available`,
+      disabledReason: allocateFromPool?.proposalHasNonprofit
+        ? undefined
+        : 'Only for nonprofit proposals',
       icon: <Coins className="h-[18px] w-[18px] text-primary-600" />,
       badge: 'No fee',
     },
@@ -259,9 +272,8 @@ export function PaymentWidget({
   const visiblePaymentOptions = paymentOptions.filter((option) => {
     if (HIDDEN_PAYMENT_METHODS.includes(option.id)) return false;
     if (isAward && !AWARD_PAYMENT_METHODS.includes(option.id)) return false;
-    if (option.id === 'funding_pool') {
-      return !!allocateFromPool && fundingPoolHoldingRsc > 0;
-    }
+    if (option.id === 'funding_pool') return showPoolRsc;
+    if (option.id === 'funding_pool_daf') return showPoolDaf;
     if (option.id === 'funding_credits') {
       return fundingCreditsBalance > 0;
     }
@@ -298,6 +310,12 @@ export function PaymentWidget({
           text: 'Preview Payment',
           onClick: () => onPreviewTransaction('funding_pool'),
           disabled: isButtonDisabled || amountInRsc > fundingPoolHoldingRsc,
+        };
+      case 'funding_pool_daf':
+        return {
+          text: 'Preview Payment',
+          onClick: () => onPreviewTransaction('funding_pool_daf'),
+          disabled: isButtonDisabled || amountInUsd > fundingPoolDafHoldingUsd,
         };
       case 'rsc':
       case 'funding_credits':
