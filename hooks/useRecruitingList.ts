@@ -6,6 +6,8 @@ import { ApiError } from '@/services/types/api';
 import {
   RECRUITING_PASS_REQUIRED_CODE,
   type RecruitingEmailStatus,
+  type RecruitingFilters,
+  type RecruitingRefill,
   type TransformedRecruitingList,
   type TransformedRecruitingPerson,
 } from '@/types/recruiting';
@@ -33,7 +35,32 @@ export interface UseRecruitingListResult {
    * the result arrives with the list refetch the chat's socket nudge brings.
    */
   readonly findEmail: (openalexId: string) => Promise<FindEmailOutcome>;
+  /**
+   * Replace the search's filters. The new filters show at once, and the list
+   * is read again for the people they leave; the refill turn the server
+   * starts shows in the chat like any other.
+   */
+  readonly saveFilters: (filters: RecruitingFilters) => Promise<SaveFiltersOutcome>;
 }
+
+export type SaveFiltersOutcome =
+  | { readonly ok: true; readonly refill: RecruitingRefill }
+  /**
+   * `pass_required`: this account may not change filters (403).
+   * `turn_running`: the agent is working on this search (409). `invalid`: a
+   * value the server does not accept (400, with its message in `detail`).
+   */
+  | {
+      readonly ok: false;
+      readonly reason: 'pass_required' | 'turn_running' | 'invalid' | 'not_found' | 'error';
+      readonly detail?: string;
+    };
+
+/** The codes a refusal for want of the pass may carry: the filters route's, and the email lookup's. */
+const PASS_REQUIRED_CODES: ReadonlySet<unknown> = new Set([
+  'pass_required',
+  RECRUITING_PASS_REQUIRED_CODE,
+]);
 
 export type FindEmailOutcome =
   | { readonly ok: true }
@@ -233,6 +260,51 @@ export function useRecruitingList(
     [chatId, load, patchPerson]
   );
 
+  const saveFilters = useCallback(
+    async (filters: RecruitingFilters): Promise<SaveFiltersOutcome> => {
+      if (chatId == null) return { ok: false, reason: 'error' };
+      const id = chatId;
+      try {
+        const saved = await RecruitingChatService.saveFilters(id, filters);
+        setState((prev) =>
+          prev.chatId !== id || prev.list == null
+            ? prev
+            : {
+                ...prev,
+                list: {
+                  ...prev.list,
+                  filters: saved.filters,
+                  filtersFromBrief: saved.filtersFromBrief,
+                },
+              }
+        );
+        // The people who fail the new filters are gone from the server's
+        // list: read it now rather than wait for the chat to report the
+        // version. Read even when the version did not move, so a fetch begun
+        // before the save cannot land the old filters after it.
+        if (requestedRef.current.chatId === id) {
+          requestedRef.current = {
+            chatId: id,
+            version: Math.max(requestedRef.current.version, saved.list.version),
+          };
+        }
+        void load(id);
+        return { ok: true, refill: saved.refill };
+      } catch (error) {
+        if (!(error instanceof ApiError)) return { ok: false, reason: 'error' };
+        const code = (error.errors as Record<string, unknown> | undefined)?.code;
+        if (error.status === 403 && PASS_REQUIRED_CODES.has(code)) {
+          return { ok: false, reason: 'pass_required' };
+        }
+        if (error.status === 409) return { ok: false, reason: 'turn_running' };
+        if (error.status === 400) return { ok: false, reason: 'invalid', detail: error.message };
+        if (error.status === 404) return { ok: false, reason: 'not_found' };
+        return { ok: false, reason: 'error' };
+      }
+    },
+    [chatId, load]
+  );
+
   const own = state.chatId === chatId;
   const list = own ? state.list : null;
   let status: RecruitingListStatus;
@@ -242,7 +314,7 @@ export function useRecruitingList(
   else if (list == null) status = 'loading';
   else status = 'ready';
 
-  return { list, status, retry, removePerson, findEmail };
+  return { list, status, retry, removePerson, findEmail, saveFilters };
 }
 
 /** Saves the open search's list as the server's CSV. */

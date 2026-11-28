@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Download, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -19,13 +19,24 @@ interface CandidateListPaneProps {
   readonly list: UseRecruitingListResult;
   /** The chat's own count, shown while the list itself loads. */
   readonly expectedCount: number;
+  /** An agent turn is running while the chat is out of sight. */
+  readonly updating?: boolean;
+  /** Shown between the heading and the table: the filters in force, when the rail is hidden. */
+  readonly filterBar?: ReactNode;
 }
 
 /**
  * The search's list: its title, how many people, Export CSV, and the table,
  * with a person's panel over it and a confirmation before a removal.
  */
-export function CandidateListPane({ chatId, title, list, expectedCount }: CandidateListPaneProps) {
+export function CandidateListPane({
+  chatId,
+  title,
+  list,
+  expectedCount,
+  updating = false,
+  filterBar,
+}: CandidateListPaneProps) {
   const people = list.list?.people ?? [];
   const { exporting, exportCsv } = useRecruitingExport(chatId);
   const { upgradeOpen } = useRecruitingPass();
@@ -113,8 +124,15 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
           {showSkeleton ? (
             <Skeleton className="mt-1 h-3 w-20" />
           ) : (
-            <p className="text-xs text-gray-500" aria-live="polite">
+            <p className="flex items-center gap-1.5 text-xs text-gray-500" aria-live="polite">
               {peopleLabel(count)}
+              {updating && (
+                <span className="flex items-center gap-1 text-primary-700">
+                  <span aria-hidden="true">·</span>
+                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  Updating list…
+                </span>
+              )}
             </p>
           )}
         </div>
@@ -129,6 +147,8 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
           {exporting ? 'Exporting…' : 'Export CSV'}
         </Button>
       </div>
+
+      {filterBar}
 
       {list.status === 'error' && (
         <div

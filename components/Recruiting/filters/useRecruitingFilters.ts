@@ -1,0 +1,168 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import { budgetSpentNotice } from '@/components/AgentChat/chatNotices';
+import {
+  EMPTY_RECRUITING_FILTERS,
+  type RecruitingFilterKey,
+  type RecruitingFilters,
+} from '@/types/recruiting';
+import { useRecruitingPass } from '../pass/RecruitingPassContext';
+import type { RecruitingChatState } from '../useRecruitingChat';
+import { filtersKey, inDisplayOrder } from './filterState';
+
+export interface FilterNote {
+  readonly tone: 'warning' | 'error' | 'info';
+  readonly text: string;
+}
+
+export interface RecruitingFiltersController {
+  /** The filters in force; null until the list has loaded. */
+  readonly saved: RecruitingFilters | null;
+  /** What the rail shows: the saved filters with any unapplied edits. */
+  readonly draft: RecruitingFilters;
+  readonly setDraft: (update: (draft: RecruitingFilters) => RecruitingFilters) => void;
+  /** The draft differs from the saved filters. */
+  readonly dirty: boolean;
+  readonly fromBrief: ReadonlySet<RecruitingFilterKey>;
+  /** This account may change the filters. False until the list has loaded. */
+  readonly editable: boolean;
+  /** An agent turn is running (or a message is on its way): Apply waits. */
+  readonly turnRunning: boolean;
+  /** The PUT is in flight. */
+  readonly applying: boolean;
+  /** Saves the draft. Resolves true when the filters were saved. */
+  readonly apply: () => Promise<boolean>;
+  /** Puts the draft back to the saved filters. */
+  readonly discard: () => void;
+  /** What the last Apply, or a change from the chat, has to say; null for nothing. */
+  readonly note: FilterNote | null;
+}
+
+const DISCARDED_NOTE: FilterNote = {
+  tone: 'info',
+  text: 'The agent changed the filters, so your unapplied edits were cleared.',
+};
+
+/**
+ * The filter rail's state for the open search: a local draft over the saved
+ * filters, applied with one PUT. When the saved filters change underneath
+ * (the agent set one during a turn), unapplied edits give way to them.
+ */
+export function useRecruitingFilters(state: RecruitingChatState): RecruitingFiltersController {
+  const { chatId, list, session } = state;
+  const { openUpgrade, recheckPlan } = useRecruitingPass();
+  const current = list.list;
+  const saved = current?.filters ?? null;
+  const savedKey = saved == null ? null : filtersKey(saved);
+
+  const [draft, setDraftState] = useState<RecruitingFilters>(saved ?? EMPTY_RECRUITING_FILTERS);
+  // The saved filters the draft started from, and whose search they were.
+  const [base, setBase] = useState<{ chatId: number | null; key: string | null }>({
+    chatId,
+    key: savedKey,
+  });
+  const [applying, setApplying] = useState(false);
+  const [note, setNote] = useState<FilterNote | null>(null);
+
+  // The saved filters moved (another search, a save, or the agent): the
+  // draft starts again from them. Set during render, so no frame shows the
+  // old draft over the new filters.
+  if (base.chatId !== chatId || base.key !== savedKey) {
+    const sameSearch = base.chatId === chatId && base.key != null && savedKey != null;
+    const draftKey = filtersKey(draft);
+    // Edits of the user's own that the new filters do not already hold.
+    const hadEdits = sameSearch && draftKey !== base.key && draftKey !== savedKey;
+    setBase({ chatId, key: savedKey });
+    setDraftState(saved ?? EMPTY_RECRUITING_FILTERS);
+    setNote(hadEdits ? DISCARDED_NOTE : sameSearch ? note : null);
+  }
+
+  const setDraft = useCallback((update: (draft: RecruitingFilters) => RecruitingFilters) => {
+    setDraftState((prev) => inDisplayOrder(update(prev)));
+    setNote((prev) => (prev?.tone === 'info' ? null : prev));
+  }, []);
+
+  const dirty = savedKey != null && filtersKey(draft) !== savedKey;
+  const editable = current?.filtersEditable === true;
+  const turnRunning = session.chat.isBusy || session.messagePending;
+
+  const { saveFilters } = list;
+  const { refetch } = session.chat;
+  const { budget, refreshBudget } = session.researchAI;
+  const apply = useCallback(async (): Promise<boolean> => {
+    if (!dirty || !editable || turnRunning || applying) return false;
+    setApplying(true);
+    setNote(null);
+    const outcome = await saveFilters(draft);
+    setApplying(false);
+    if (outcome.ok) {
+      // The chat's "Filters changed" line and the refill turn, without
+      // waiting for the socket's nudge.
+      refetch();
+      if (outcome.refill === 'skipped_budget') {
+        setNote({ tone: 'warning', text: budgetSpentNotice(budget?.resets_at ?? null).text });
+        // The composer's own limit notice reads the budget.
+        void refreshBudget(true);
+      }
+      return true;
+    }
+    switch (outcome.reason) {
+      case 'pass_required':
+        // The plan on screen was out of date (a pass that just ended, say).
+        void recheckPlan();
+        openUpgrade();
+        setNote({ tone: 'warning', text: 'Changing filters comes with the pass.' });
+        break;
+      case 'turn_running':
+        refetch();
+        setNote({
+          tone: 'warning',
+          text: 'The agent is working on this search. Apply again once it finishes.',
+        });
+        break;
+      case 'invalid':
+        setNote({ tone: 'error', text: outcome.detail || 'Those filters can’t be saved.' });
+        break;
+      case 'not_found':
+        setNote({ tone: 'error', text: 'This search is no longer available.' });
+        break;
+      default:
+        setNote({ tone: 'error', text: 'Couldn’t apply the filters. Please try again.' });
+    }
+    return false;
+  }, [
+    dirty,
+    editable,
+    turnRunning,
+    applying,
+    saveFilters,
+    draft,
+    refetch,
+    budget,
+    refreshBudget,
+    recheckPlan,
+    openUpgrade,
+  ]);
+
+  const discard = useCallback(() => {
+    setDraftState(saved ?? EMPTY_RECRUITING_FILTERS);
+    setNote(null);
+  }, [saved]);
+
+  const fromBrief = new Set(current?.filtersFromBrief ?? []);
+
+  return {
+    saved,
+    draft,
+    setDraft,
+    dirty,
+    fromBrief,
+    editable,
+    turnRunning,
+    applying,
+    apply,
+    discard,
+    note,
+  };
+}

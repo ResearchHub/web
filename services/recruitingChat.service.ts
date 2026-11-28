@@ -4,19 +4,28 @@ import { WS_ROUTES } from './websocket';
 import type { AgentChatListItem, CancelTurnResponse, SendMessageResponse } from '@/types/agentChat';
 import type { GenerationRequest } from '@/types/agentModels';
 import {
+  toRecruitingFiltersApi,
+  transformRecruitingFiltersSave,
+  transformRecruitingInstitutionMatch,
   transformRecruitingList,
   transformRecruitingListSummary,
   transformRecruitingPerson,
   type RecruitingChatApi,
+  type RecruitingFilters,
+  type RecruitingFiltersSaveApi,
+  type RecruitingInstitutionMatch,
+  type RecruitingInstitutionMatchApi,
   type RecruitingListApi,
   type RecruitingListSummaryApi,
   type RecruitingPersonApi,
+  type TransformedRecruitingFiltersSave,
   type TransformedRecruitingList,
   type TransformedRecruitingListSummary,
   type TransformedRecruitingPerson,
 } from '@/types/recruiting';
 
 const BASE_PATH = '/api/research_ai/recruiting/chats/';
+const INSTITUTIONS_PATH = '/api/research_ai/recruiting/institutions/';
 
 type ChatId = string | number;
 
@@ -112,6 +121,36 @@ export class RecruitingChatService {
   /** The list as the server's CSV, best fit first. */
   static async exportCsv(chatId: ChatId): Promise<Blob> {
     return ApiClient.getBlob(`${BASE_PATH}${chatId}/list/export/`);
+  }
+
+  // ---- filters ----
+
+  /**
+   * Replaces the search's filters. The server drops everyone who fails them
+   * from the list at once, writes the change into the chat, and (budget
+   * allowing) starts one turn that refills the list. Throws `ApiError` 403
+   * (`pass_required`) for an account that may not change filters, 409
+   * (`turn_running`) while a turn runs, 400 for a value it does not accept.
+   */
+  static async saveFilters(
+    chatId: ChatId,
+    filters: RecruitingFilters
+  ): Promise<TransformedRecruitingFiltersSave> {
+    const raw = await ApiClient.put<RecruitingFiltersSaveApi>(
+      `${BASE_PATH}${chatId}/filters/`,
+      toRecruitingFiltersApi(filters)
+    );
+    return transformRecruitingFiltersSave(raw);
+  }
+
+  /** Institutions whose name matches `query` (at least 2 characters), for the pickers; at most 10. */
+  static async searchInstitutions(query: string): Promise<RecruitingInstitutionMatch[]> {
+    const raw = await ApiClient.get<{ results?: RecruitingInstitutionMatchApi[] }>(
+      `${INSTITUTIONS_PATH}?q=${encodeURIComponent(query)}`
+    );
+    return (raw.results ?? [])
+      .filter((match) => typeof match?.id === 'string' && match.id !== '')
+      .map(transformRecruitingInstitutionMatch);
   }
 }
 

@@ -44,6 +44,9 @@ export interface RecruitingPersonApi {
   email?: string;
   email_source_url?: string;
   email_status?: string;
+  sector?: string | null;
+  first_paper_year?: number | null;
+  experience_years?: number | null;
 }
 
 export interface RecruitingRemovedPersonApi {
@@ -56,6 +59,38 @@ export interface RecruitingListApi extends RecruitingListSummaryApi {
   conversation_id: number;
   people: RecruitingPersonApi[];
   removed: RecruitingRemovedPersonApi[];
+  filters?: RecruitingFiltersApi | null;
+  filters_from_brief?: string[] | null;
+  filters_editable?: boolean;
+}
+
+export interface RecruitingInstitutionApi {
+  id: string;
+  name: string;
+}
+
+/** The search's saved filters (`list/`'s `filters`, and the body of `PUT filters/`). */
+export interface RecruitingFiltersApi {
+  countries: string[];
+  sectors: string[];
+  institutions_include: RecruitingInstitutionApi[];
+  institutions_exclude: RecruitingInstitutionApi[];
+  published_within_years: number | null;
+  experience: string[];
+}
+
+/** What `PUT chats/<id>/filters/` answers. */
+export interface RecruitingFiltersSaveApi {
+  filters: RecruitingFiltersApi;
+  filters_from_brief: string[];
+  list: RecruitingListSummaryApi;
+  refill: string;
+}
+
+/** One match of `GET institutions/?q=`. */
+export interface RecruitingInstitutionMatchApi extends RecruitingInstitutionApi {
+  country?: string | null;
+  type?: string | null;
 }
 
 /** A recruiting chat as the API returns it: the assistant's chat plus its list summary. */
@@ -104,6 +139,12 @@ export interface RecruitingPerson {
   /** The public page the address was found on; empty without one. */
   emailSourceUrl: string;
   emailStatus: RecruitingEmailStatus;
+  /** Where their current position is; null when unknown. */
+  sector: RecruitingSector | null;
+  /** Year of their first paper (stray early papers ignored); null when unknown. */
+  firstPaperYear: number | null;
+  /** Years since that first paper; null when unknown. */
+  experienceYears: number | null;
 }
 
 /**
@@ -131,6 +172,97 @@ export interface RecruitingList extends RecruitingListSummary {
   people: RecruitingPerson[];
   /** People the user removed by hand; the agent cannot add them back. */
   removed: RecruitingRemovedPerson[];
+  /** The rules the search enforces; everyone listed passes them. */
+  filters: RecruitingFilters;
+  /** Filters whose value the agent set (from the brief or the chat) and the user has not changed since. */
+  filtersFromBrief: RecruitingFilterKey[];
+  /** Whether this account may change the filters (the pass, staff, or granted by hand). */
+  filtersEditable: boolean;
+}
+
+// ---- filters ----
+
+/** Where a person's current position is: a company, a research body of any kind, or neither. */
+export type RecruitingSector = 'academia' | 'industry' | 'other';
+export const RECRUITING_SECTORS: readonly RecruitingSector[] = ['academia', 'industry', 'other'];
+
+/** Years since the first paper, in the ranges the server accepts. */
+export type RecruitingExperienceRange = '0-5' | '6-10' | '11-15' | '16+';
+export const RECRUITING_EXPERIENCE_RANGES: readonly RecruitingExperienceRange[] = [
+  '0-5',
+  '6-10',
+  '11-15',
+  '16+',
+];
+
+/** "Published any paper in the last N years"; null is any time. */
+export type RecruitingPublishedWithin = 1 | 2 | 3 | 5;
+export const RECRUITING_PUBLISHED_WITHIN: readonly RecruitingPublishedWithin[] = [1, 2, 3, 5];
+
+/** The most institutions each picker takes. */
+export const RECRUITING_MAX_INSTITUTIONS = 20;
+
+/** An OpenAlex institution (bare `I…` id) and its display name. */
+export interface RecruitingInstitution {
+  id: string;
+  name: string;
+}
+
+export interface RecruitingInstitutionMatch extends RecruitingInstitution {
+  /** ISO country code, or empty. */
+  country: string;
+  /** OpenAlex's institution type (`education`, `company`, ...), or empty. */
+  type: string;
+}
+
+export interface RecruitingFilters {
+  /** ISO 3166-1 alpha-2, upper case; empty is any location. */
+  countries: string[];
+  sectors: RecruitingSector[];
+  /** Only people currently at one of these (or a subsidiary). */
+  institutionsInclude: RecruitingInstitution[];
+  /** Nobody currently at one of these (or a subsidiary). */
+  institutionsExclude: RecruitingInstitution[];
+  publishedWithinYears: RecruitingPublishedWithin | null;
+  experience: RecruitingExperienceRange[];
+}
+
+export type RecruitingFilterKey = keyof RecruitingFilters;
+
+export const EMPTY_RECRUITING_FILTERS: RecruitingFilters = {
+  countries: [],
+  sectors: [],
+  institutionsInclude: [],
+  institutionsExclude: [],
+  publishedWithinYears: null,
+  experience: [],
+};
+
+/** The wire key of each filter (`filters_from_brief` names them so). */
+const FILTER_WIRE_KEYS: Record<RecruitingFilterKey, keyof RecruitingFiltersApi> = {
+  countries: 'countries',
+  sectors: 'sectors',
+  institutionsInclude: 'institutions_include',
+  institutionsExclude: 'institutions_exclude',
+  publishedWithinYears: 'published_within_years',
+  experience: 'experience',
+};
+
+const FILTER_KEYS_BY_WIRE = new Map<string, RecruitingFilterKey>(
+  Object.entries(FILTER_WIRE_KEYS).map(([key, wire]) => [wire, key as RecruitingFilterKey])
+);
+
+export type RecruitingRefill =
+  /** A turn started that refills the list under the new filters. */
+  | 'started'
+  /** Today's AI budget is used up: the list was pruned but not refilled. */
+  | 'skipped_budget';
+
+export interface RecruitingFiltersSave {
+  filters: RecruitingFilters;
+  filtersFromBrief: RecruitingFilterKey[];
+  list: RecruitingListSummary;
+  refill: RecruitingRefill;
 }
 
 export type TransformedRecruitingListSummary = RecruitingListSummary &
@@ -139,6 +271,8 @@ export type TransformedRecruitingPerson = RecruitingPerson & BaseTransformed<Rec
 export type TransformedRecruitingList = Omit<RecruitingList, 'people'> & {
   people: TransformedRecruitingPerson[];
 } & BaseTransformed<RecruitingListApi>;
+export type TransformedRecruitingFiltersSave = RecruitingFiltersSave &
+  BaseTransformed<RecruitingFiltersSaveApi>;
 
 // ---- transformers ----
 
@@ -184,8 +318,106 @@ export const transformRecruitingPerson = createTransformer<RecruitingPersonApi, 
       typeof raw.email_status === 'string' && EMAIL_STATUSES.has(raw.email_status)
         ? (raw.email_status as RecruitingEmailStatus)
         : 'none',
+    sector: oneOf(raw.sector, RECRUITING_SECTORS),
+    firstPaperYear: nonNegativeInt(raw.first_paper_year),
+    experienceYears: nonNegativeInt(raw.experience_years),
   })
 );
+
+/** `value` when it is one of `allowed`, else null. */
+function oneOf<T extends string | number>(value: unknown, allowed: readonly T[]): T | null {
+  return allowed.includes(value as T) ? (value as T) : null;
+}
+
+/** The values of `values` that are in `allowed`, once each, in the order given. */
+function someOf<T extends string>(values: unknown, allowed: readonly T[]): T[] {
+  if (!Array.isArray(values)) return [];
+  return Array.from(new Set(values.filter((value): value is T => allowed.includes(value as T))));
+}
+
+function transformInstitutions(values: unknown): RecruitingInstitution[] {
+  if (!Array.isArray(values)) return [];
+  const seen = new Set<string>();
+  const institutions: RecruitingInstitution[] = [];
+  for (const value of values as Partial<RecruitingInstitutionApi>[]) {
+    const id = typeof value?.id === 'string' ? value.id.trim() : '';
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    institutions.push({ id, name: (typeof value.name === 'string' && value.name) || id });
+  }
+  return institutions;
+}
+
+/** The filters on the wire, read leniently: an unknown value is dropped, a missing key is no filter. */
+export function transformRecruitingFilters(
+  raw: Partial<RecruitingFiltersApi> | null | undefined
+): RecruitingFilters {
+  const countries = Array.isArray(raw?.countries)
+    ? Array.from(
+        new Set(
+          raw.countries
+            .filter((code): code is string => typeof code === 'string')
+            .map((code) => code.trim().toUpperCase())
+            .filter((code) => /^[A-Z]{2}$/.test(code))
+        )
+      )
+    : [];
+  return {
+    countries,
+    sectors: someOf(raw?.sectors, RECRUITING_SECTORS),
+    institutionsInclude: transformInstitutions(raw?.institutions_include),
+    institutionsExclude: transformInstitutions(raw?.institutions_exclude),
+    publishedWithinYears: oneOf(raw?.published_within_years, RECRUITING_PUBLISHED_WITHIN),
+    experience: someOf(raw?.experience, RECRUITING_EXPERIENCE_RANGES),
+  };
+}
+
+/** The filters as `PUT filters/` takes them: every key, so the whole set is replaced. */
+export function toRecruitingFiltersApi(filters: RecruitingFilters): RecruitingFiltersApi {
+  const institutions = (list: RecruitingInstitution[]) =>
+    list.map(({ id, name }) => ({ id, name }));
+  return {
+    countries: [...filters.countries],
+    sectors: [...filters.sectors],
+    institutions_include: institutions(filters.institutionsInclude),
+    institutions_exclude: institutions(filters.institutionsExclude),
+    published_within_years: filters.publishedWithinYears,
+    experience: [...filters.experience],
+  };
+}
+
+/** `filters_from_brief`'s wire keys as filter keys; unknown ones are dropped. */
+export function transformFilterKeys(raw: unknown): RecruitingFilterKey[] {
+  if (!Array.isArray(raw)) return [];
+  const keys = new Set<RecruitingFilterKey>();
+  for (const wire of raw) {
+    const key = typeof wire === 'string' ? FILTER_KEYS_BY_WIRE.get(wire) : undefined;
+    if (key) keys.add(key);
+  }
+  return Array.from(keys);
+}
+
+export const transformRecruitingFiltersSave = createTransformer<
+  RecruitingFiltersSaveApi,
+  RecruitingFiltersSave
+>((raw) => ({
+  filters: transformRecruitingFilters(raw?.filters),
+  filtersFromBrief: transformFilterKeys(raw?.filters_from_brief),
+  list: transformRecruitingListSummary(raw?.list),
+  // A refill this client does not know is treated as started: the chat shows what happens.
+  refill: raw?.refill === 'skipped_budget' ? 'skipped_budget' : 'started',
+}));
+
+export function transformRecruitingInstitutionMatch(
+  raw: RecruitingInstitutionMatchApi
+): RecruitingInstitutionMatch {
+  return {
+    id: raw.id,
+    name: raw.name || raw.id,
+    country: typeof raw.country === 'string' ? raw.country.toUpperCase() : '',
+    type: typeof raw.type === 'string' ? raw.type : '',
+  };
+}
 
 export const transformRecruitingList = createTransformer<
   RecruitingListApi,
@@ -201,6 +433,10 @@ export const transformRecruitingList = createTransformer<
     name: person.name,
     removedDate: person.removed_date ?? null,
   })),
+  filters: transformRecruitingFilters(raw.filters),
+  filtersFromBrief: transformFilterKeys(raw.filters_from_brief),
+  // Without the field the rail is locked; the server enforces it either way.
+  filtersEditable: raw.filters_editable === true,
 }));
 
 // ---- reading the chat ----
