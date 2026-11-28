@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       image: work.image,
       publishedTime: work.publishedDate || work.createdDate,
       modifiedTime: work.updatedDate,
-      expirationTime: work.note?.post?.grant?.endDate,
+      expirationTime: work.grant?.endDate,
       authors: work.authors.map((a) => a.authorProfile.fullName),
     });
   } catch {
@@ -59,7 +59,7 @@ export default async function GrantSlugLayout({ params, children }: Props) {
     notFound();
   }
 
-  const grant = work.note?.post?.grant;
+  const grant = work.grant;
   const grantId = grant?.id ?? undefined;
   const grantTitle = grant?.shortTitle || work.title;
 

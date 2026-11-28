@@ -4,15 +4,16 @@ import { Journal } from './journal';
 import { Topic, transformTopic } from './topic';
 import { createTransformer, BaseTransformed } from './transformer';
 import { Hub } from './hub';
-import { NoteWithContent, transformNoteWithContent } from './note';
 import { stripHtml } from '../utils/stringUtils';
 import { transformTip, Tip } from './tip';
 import { transformProposalReview, type ProposalReview } from './aiPeerReview';
 import {
   parseFundingMechanism,
   transformFundingPool,
+  transformGrant,
   type FundingMechanism,
   type FundingPool,
+  type Grant,
   type GrantApplicationVisibility,
 } from './grant';
 import { Fundraise, ReviewMetrics, transformFundraise } from './funding';
@@ -106,7 +107,8 @@ export interface Work {
   }>;
   metrics?: ContentMetrics;
   versions?: DocumentVersion[];
-  note?: NoteWithContent;
+  grant?: Grant;
+  noteId?: number | null;
   image?: string;
   previewContent?: string;
   contentUrl?: string;
@@ -364,7 +366,8 @@ export const transformWork = createTransformer<any, Work>((raw) => {
     registeredReportId: raw.registered_report_id ?? null,
     postType: raw.document_type || raw.type || raw.unified_document?.document_type,
     fundraise: raw.fundraise ? transformFundraise(raw.fundraise) : undefined,
-    note: raw.note ? transformNoteWithContent(raw.note) : undefined,
+    grant: raw.grant ? transformGrant(raw.grant) : undefined,
+    noteId: raw.note_id ?? null,
     previewContent: raw.full_markdown || '',
     contentUrl: raw.post_src,
     tips: tips,
@@ -391,7 +394,8 @@ export const transformPost = createTransformer<any, Work>((raw) => {
           raw.type === 'GRANT'
         ? 'funding_request'
         : 'post',
-    note: raw.note ? transformNoteWithContent(raw.note) : undefined,
+    grant: raw.grant ? transformGrant(raw.grant) : undefined,
+    noteId: raw.note_id ?? null,
     publishedDate: raw.created_date, // Posts use created_date for both
     previewContent: raw.full_markdown || '',
     contentUrl: raw.post_src,
