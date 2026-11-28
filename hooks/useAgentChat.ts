@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { debounce, type DebouncedFunc } from 'lodash-es';
 import {
   chatErrorBody,
+  chatErrorCode,
   chatErrorDetail,
   chatErrorStatus,
   sendFailureOutcome,
@@ -615,6 +616,8 @@ export interface UseAgentChatListResult {
   scopeKey: string | null;
   /** The server's `detail` copy behind a `hidden` or `error` access state. */
   accessDetail: string | null;
+  /** The server's machine-readable `code` behind a `hidden` access state, if it sent one. */
+  accessCode: string | null;
   refresh: () => Promise<void>;
   createChat: (init?: ChatCreateInit) => Promise<AgentChat | null>;
 }
@@ -631,6 +634,7 @@ export function useAgentChatList(
   const [chats, setChats] = useState<AgentChatListItem[]>([]);
   const [access, setAccess] = useState<ChatListAccess>('loading');
   const [accessDetail, setAccessDetail] = useState<string | null>(null);
+  const [accessCode, setAccessCode] = useState<string | null>(null);
   const [scopeKey, setScopeKey] = useState<string | null>(null);
   const seqRef = useRef(0);
   // Same stale-continuation guard as the chat hook: a createChat bound to a
@@ -647,6 +651,7 @@ export function useAgentChatList(
       setScopeKey(transport.key);
       setAccess('ok');
       setAccessDetail(null);
+      setAccessCode(null);
     } catch (err) {
       if (seq !== seqRef.current) return;
       const status = chatErrorStatus(err);
@@ -656,6 +661,7 @@ export function useAgentChatList(
       setAccessDetail(chatErrorDetail(err) ?? null);
       if (status === 401 || status === 403 || status === 404) {
         setAccess('hidden');
+        setAccessCode(chatErrorCode(err) ?? null);
       } else {
         setAccess((prev) => (prev === 'ok' ? 'ok' : 'error'));
       }
@@ -669,6 +675,7 @@ export function useAgentChatList(
     setScopeKey(null);
     setAccess('loading');
     setAccessDetail(null);
+    setAccessCode(null);
     if (enabled && transport != null) {
       refresh();
     }
@@ -686,6 +693,7 @@ export function useAgentChatList(
         const status = chatErrorStatus(err);
         if ((status === 401 || status === 403) && epoch === epochRef.current) {
           setAccess('hidden');
+          setAccessCode(chatErrorCode(err) ?? null);
         }
         return null;
       }
@@ -693,5 +701,5 @@ export function useAgentChatList(
     [transport, refresh]
   );
 
-  return { chats, access, scopeKey, accessDetail, refresh, createChat };
+  return { chats, access, scopeKey, accessDetail, accessCode, refresh, createChat };
 }

@@ -199,3 +199,76 @@ export function latestActivityListVersion(executions: readonly ChatExecution[]):
   }
   return newest;
 }
+
+// ---- access and onboarding ----
+//
+// `/api/research_ai/recruiting/access/` says whether the signed-in account can
+// use Recruiting now, must onboard first, or cannot use it yet; onboarding
+// (`.../onboarding/`) answers with the same shape.
+
+/** The `code` a refused recruiting request (403) carries. */
+export const RECRUITING_REFUSAL_CODES = {
+  /** Signed in and allowed to onboard, but has not yet. */
+  onboardingRequired: 'recruiting_onboarding_required',
+  /** This account cannot use Recruiting yet. */
+  unavailable: 'recruiting_unavailable',
+} as const;
+
+export type RecruitingAccessStatus = 'ready' | 'needs_onboarding' | 'unavailable';
+
+export interface RecruitingProfileApi {
+  company: string;
+  hiring_focus: string;
+  onboarded_date: string;
+}
+
+export interface RecruitingAccessApi {
+  status: string;
+  profile: RecruitingProfileApi | null;
+}
+
+export interface RecruitingProfile {
+  company: string;
+  hiringFocus: string;
+  onboardedDate: string | null;
+}
+
+export interface RecruitingAccess {
+  status: RecruitingAccessStatus;
+  /** Set once the account has onboarded. */
+  profile: RecruitingProfile | null;
+}
+
+export type TransformedRecruitingAccess = RecruitingAccess & BaseTransformed<RecruitingAccessApi>;
+
+/** What the onboarding screen sends. */
+export interface RecruitingOnboardingInput {
+  company: string;
+  hiringFocus: string;
+  acceptTerms: boolean;
+}
+
+/** The longest values the server accepts. */
+export const RECRUITING_ONBOARDING_LIMITS = { company: 200, hiringFocus: 500 } as const;
+
+const ACCESS_STATUSES: ReadonlySet<string> = new Set<RecruitingAccessStatus>([
+  'ready',
+  'needs_onboarding',
+  'unavailable',
+]);
+
+export const transformRecruitingAccess = createTransformer<RecruitingAccessApi, RecruitingAccess>(
+  (raw) => ({
+    // A status this client does not know is treated as no access.
+    status: ACCESS_STATUSES.has(raw?.status)
+      ? (raw.status as RecruitingAccessStatus)
+      : 'unavailable',
+    profile: raw?.profile
+      ? {
+          company: raw.profile.company ?? '',
+          hiringFocus: raw.profile.hiring_focus ?? '',
+          onboardedDate: raw.profile.onboarded_date ?? null,
+        }
+      : null,
+  })
+);
