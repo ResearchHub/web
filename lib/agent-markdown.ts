@@ -26,7 +26,7 @@ function body(work: Work): string {
 
 /** Public RFP as markdown. Peer review text is never included. */
 export function renderRfpMarkdown(work: Work, path: string): string {
-  const grant = work.note?.post?.grant;
+  const grant = work.grant;
   const amount = storedGrantAmount(grant?.amount, grant?.currency);
   const amountLabel = amount ? `${amount.value} ${amount.currency}` : undefined;
   const facts = lines([
