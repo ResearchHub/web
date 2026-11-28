@@ -8,6 +8,11 @@ export interface CreateFundingPoolContributionParams {
   useCredits?: boolean;
 }
 
+export interface DistributeFundingPoolDafParams {
+  amountCents: number;
+  applicationId: ID;
+}
+
 export interface DistributeFundingPoolParams {
   amount: number;
   applicationId: ID;
@@ -21,7 +26,7 @@ export class FundingPoolService {
 
   /**
    * Contribute RSC (wallet balance or funding credits) into the pool.
-   * Pool contributions are RSC-only.
+   * Donor-advised fund gifts go through `createEndaomentContribution`.
    *
    * @param poolId - Funding pool id
    * @param params - Contribution amount and whether to use funding credits
@@ -52,6 +57,50 @@ export class FundingPoolService {
   static async distribute(poolId: ID, params: DistributeFundingPoolParams): Promise<FundingPool> {
     const response = await ApiClient.post<any>(`${this.POOL_BASE_PATH}/${poolId}/distribute/`, {
       amount: roundRscAmount(params.amount),
+      application_id: params.applicationId,
+    });
+    return transformFundingPool(response);
+  }
+
+  /**
+   * Give to the pool from a donor-advised fund via Endaoment.
+   * The backend adds the 9% fee on top of the amount.
+   *
+   * @param poolId - Funding pool id
+   * @param originFundId - The Endaoment fund to pay from
+   * @param amountCents - Gift amount in whole US cents, before the fee
+   * @returns The updated funding pool
+   */
+  static async createEndaomentContribution(
+    poolId: ID,
+    originFundId: string,
+    amountCents: number
+  ): Promise<FundingPool> {
+    const response = await ApiClient.post<any>(
+      `${this.POOL_BASE_PATH}/${poolId}/create_contribution/`,
+      {
+        amount: Math.round(amountCents),
+        amount_currency: 'USD',
+        origin_fund_id: originFundId,
+      }
+    );
+    return transformFundingPool(response);
+  }
+
+  /**
+   * Allocate donor-advised fund dollars from the pool to a nonprofit proposal.
+   * Records the allocation only; staff pay it out when the proposal completes.
+   *
+   * @param poolId - Funding pool id
+   * @param params - Amount in whole US cents and the proposal's application id
+   * @returns The updated funding pool
+   */
+  static async distributeDaf(
+    poolId: ID,
+    params: DistributeFundingPoolDafParams
+  ): Promise<FundingPool> {
+    const response = await ApiClient.post<any>(`${this.POOL_BASE_PATH}/${poolId}/distribute_daf/`, {
+      amount_cents: Math.round(params.amountCents),
       application_id: params.applicationId,
     });
     return transformFundingPool(response);

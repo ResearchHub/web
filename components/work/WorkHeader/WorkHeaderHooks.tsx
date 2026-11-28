@@ -116,9 +116,7 @@ export function useWorkPermissions(work: Work) {
   const isGrantContact =
     user?.authorProfile != null &&
     work.contentType === 'funding_request' &&
-    work.note?.post?.grant?.contacts?.some(
-      (contact) => contact.authorProfile?.id === user.authorProfile?.id
-    );
+    work.grant?.contacts?.some((contact) => contact.authorProfile?.id === user.authorProfile?.id);
 
   const canEdit = (() => {
     if (isRegisteredReport) {
@@ -137,7 +135,7 @@ export function useWorkPermissions(work: Work) {
       case 'preregistration':
         return isAuthor || isPrivilegedEditor;
       default:
-        return !!(selectedOrg && work.note);
+        return !!(selectedOrg && work.noteId);
     }
   })();
 

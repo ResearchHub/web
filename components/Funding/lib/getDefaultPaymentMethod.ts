@@ -6,7 +6,9 @@ import { type WalletAvailability } from './useWalletAvailability';
  * actual wallet availability (from Stripe's canMakePayment check).
  *
  * Priority:
- * 1. Funding pool — grant creators/mods allocating from RFP holdings (no fees)
+ * 1. Funding pool — grant creators/mods allocating from RFP holdings (no fees):
+ *    RSC when it covers the amount, else donor-advised fund dollars when the
+ *    proposal is at a nonprofit and they cover it
  * 2. Funding Credits — if the user's funding credits cover the contribution
  * 3. RSC - if available + promotional RSC covers the contribution
  * 4. Apple Pay - if available on this device
@@ -22,10 +24,18 @@ export function getDefaultPaymentMethod(
   amountInRsc: number,
   platformFeePercent: number,
   walletAvailability: WalletAvailability,
-  fundingPoolHoldingRsc?: number | null
+  fundingPoolHoldingRsc?: number | null,
+  fundingPoolDaf?: { holdingUsd: number; amountUsd: number } | null
 ): PaymentMethodType | null {
-  if (fundingPoolHoldingRsc != null && fundingPoolHoldingRsc >= amountInRsc) {
+  if (
+    fundingPoolHoldingRsc != null &&
+    fundingPoolHoldingRsc > 0 &&
+    fundingPoolHoldingRsc >= amountInRsc
+  ) {
     return 'funding_pool';
+  }
+  if (fundingPoolDaf && fundingPoolDaf.holdingUsd >= fundingPoolDaf.amountUsd) {
+    return 'funding_pool_daf';
   }
 
   const rscAmountWithFees = amountInRsc * (1 + platformFeePercent / 100);
