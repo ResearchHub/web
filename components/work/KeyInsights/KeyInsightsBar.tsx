@@ -23,34 +23,37 @@ function segmentStyle(item: KeyInsightItem): CSSProperties {
 
 interface KeyInsightsBarProps {
   strengths: KeyInsightItem[];
+  inReview: KeyInsightItem[];
   weaknesses: KeyInsightItem[];
   /** What the bar shows, for screen readers. */
   label: string;
 }
 
+function Segments({ items }: { items: KeyInsightItem[] }) {
+  return items.map((item) => (
+    <span
+      key={item.id}
+      data-state={item.state}
+      className="flex-1 rounded-[3px]"
+      style={segmentStyle(item)}
+    />
+  ));
+}
+
 /**
- * The balance of strengths to weaknesses: one segment per insight, strengths
- * first, a gap, then weaknesses. Segments still with reviewers are striped.
+ * The balance of the scientific points: one segment per point, strengths
+ * first, then those with reviewers (striped), then weaknesses, with a gap
+ * between groups.
  */
-export function KeyInsightsBar({ strengths, weaknesses, label }: KeyInsightsBarProps) {
+export function KeyInsightsBar({ strengths, inReview, weaknesses, label }: KeyInsightsBarProps) {
+  const groups = [strengths, inReview, weaknesses].filter((g) => g.length > 0);
   return (
     <div role="img" aria-label={label} className="flex h-2.5 gap-[3px]">
-      {strengths.map((item) => (
-        <span
-          key={item.id}
-          data-state={item.state}
-          className="flex-1 rounded-[3px]"
-          style={segmentStyle(item)}
-        />
-      ))}
-      {strengths.length > 0 && weaknesses.length > 0 && <span className="w-1.5 shrink-0" />}
-      {weaknesses.map((item) => (
-        <span
-          key={item.id}
-          data-state={item.state}
-          className="flex-1 rounded-[3px]"
-          style={segmentStyle(item)}
-        />
+      {groups.map((group, i) => (
+        <span key={i} className="contents">
+          {i > 0 && <span className="w-1.5 shrink-0" />}
+          <Segments items={group} />
+        </span>
       ))}
     </div>
   );

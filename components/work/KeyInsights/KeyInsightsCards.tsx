@@ -11,7 +11,7 @@ import {
   KeyInsightsSummary,
   type KeyInsightsTab,
 } from './KeyInsightsContent';
-import type { KeyInsightsView } from './keyInsights';
+import { shownCount, type KeyInsightsView } from './keyInsights';
 
 export interface KeyInsightsCardProps {
   view: KeyInsightsView;
@@ -39,7 +39,7 @@ export function KeyInsightsSection({
 }: KeyInsightsCardProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const detailsId = useId();
-  const total = props.view.strengths.length + props.view.weaknesses.length;
+  const total = shownCount(props.view);
   const Chevron = isOpen ? ChevronUp : ChevronDown;
 
   return (

@@ -1,6 +1,6 @@
 /**
  * `ai_peer_review` payloads in the shape of the option F contract
- * (`key_insight.items[]` with `state`, `source`, `checks`, …), for the
+ * (`key_insight.items[]` with `kind`, `state`, `source`, `checks`, …), for the
  * component tests and for trying the section locally before the backend
  * sends these fields. `plain` is today's API: no new fields at all.
  */
@@ -32,26 +32,35 @@ const texts = {
     'Budget',
   ],
   w3: [
-    'Sample may be too small',
+    "Sample size isn't justified",
     '120 cattle in six herds, with no calculation showing that is enough.',
     'Study design',
   ],
   w4: [
-    'No animal-use approval found',
+    'No animal-use approval',
     'The proposal does not mention ethics approval for sampling cattle.',
     'Ethics',
   ],
   w5: [
-    'Cross-reaction is not tested',
+    "Cross-reaction isn't tested",
     'Other mycobacteria are common in these herds and could trigger the test.',
     'Methods',
+  ],
+  w6: [
+    'Herd conditions may skew results',
+    'Six herds in one district may not represent the farms the test is meant for.',
+    'Study design',
   ],
 } as const;
 
 type Key = keyof typeof texts;
 
 const TLDR =
-  'A 12-month field test of a low-cost CRISPR test for bovine tuberculosis, in six smallholder herds.';
+  'A 12-month field test of a low-cost CRISPR test for bovine tuberculosis, in six smallholder herds. ' +
+  'The test is promising, but how accuracy is measured and the sample size need explaining.';
+
+/** Facts the proposal states or not: approvals, budget lines, the data plan. */
+const ADMINISTRATIVE: readonly Key[] = ['s3', 'w2', 'w4'];
 
 const lena = { id: 55, first_name: 'Lena', last_name: 'Vogel', profile_image: null };
 const kwame = { id: 56, first_name: 'Kwame', last_name: 'Mensah', profile_image: null };
@@ -72,6 +81,7 @@ function item(key: Key, id: number, order: number, extra: Record<string, unknown
   return {
     ...plainItem(key, id, order),
     section: texts[key][2],
+    kind: ADMINISTRATIVE.includes(key) ? 'administrative' : 'scientific',
     state: 'clear',
     source: 'ai',
     source_comment_id: null,
@@ -125,7 +135,7 @@ export const plainReview = review({
   ],
 });
 
-/** Three weaknesses with reviewers through a $150 bounty; one review in so far. */
+/** Three scientific weaknesses with reviewers through a $150 bounty; one review in so far. */
 export const inReviewReview = review(
   {
     facts: FACTS,
@@ -140,7 +150,8 @@ export const inReviewReview = review(
       }),
       item('w2', 5, 4),
       item('w3', 6, 5, { state: 'in_review', bounty_id: 31 }),
-      item('w4', 7, 6, { state: 'in_review', bounty_id: 31 }),
+      item('w4', 7, 6),
+      item('w6', 8, 7, { state: 'in_review', bounty_id: 31 }),
     ],
   },
   { is_assessed: false, template_key: 'field_study', template_label: 'Field study' }
@@ -180,7 +191,8 @@ export const finalReview = review(
           },
         ],
       }),
-      item('w4', 7, 6, {
+      item('w4', 7, 6),
+      item('w6', 8, 7, {
         state: 'not_confirmed',
         bounty_id: 31,
         checks: [
@@ -188,13 +200,13 @@ export const finalReview = review(
             comment_id: 901,
             user_id: 55,
             verdict: 'disagree',
-            note: 'Approval is in the appendix.',
+            note: 'The six herds cover the farm types the RFP names.',
             user: lena,
           },
         ],
       }),
-      item('w5', 8, 7, { state: 'confirmed', source: 'review', source_comment_id: 902 }),
-      item('w1', 9, 8, { state: 'removed' }),
+      item('w5', 9, 8, { state: 'confirmed', source: 'review', source_comment_id: 902 }),
+      item('w1', 10, 9, { state: 'removed' }),
     ],
   },
   { is_assessed: true, template_key: 'field_study', template_label: 'Field study' }

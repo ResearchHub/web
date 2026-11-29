@@ -14,9 +14,16 @@ export const REVIEWS_PER_BOUNTY = 2;
 
 export interface KeyInsightsView {
   tldr: string;
-  /** Shown to readers, in order: everything but removed and not confirmed. */
+  /**
+   * Shown to readers, in order: the scientific points but removed and not
+   * confirmed. A point with reviewers leaves its group for `inReview` until it
+   * is decided.
+   */
   strengths: KeyInsightItem[];
   weaknesses: KeyInsightItem[];
+  inReview: KeyInsightItem[];
+  /** The administrative points, for the "Approvals and admin" checklist. */
+  admin: KeyInsightItem[];
   /** Reviewers did not confirm these; they sit behind "Show". */
   notConfirmed: KeyInsightItem[];
   stage: KeyInsightsStage;
@@ -49,14 +56,17 @@ export function buildKeyInsightsView(
   const inReview = shown.filter((i) => i.state === 'in_review');
   const decided = sorted.filter((i) => i.state === 'confirmed' || i.state === 'not_confirmed');
   const added = shown.filter((i) => i.source === 'review');
+  const scientific = shown.filter((i) => i.kind === 'scientific' && i.state !== 'in_review');
 
   const stage: KeyInsightsStage =
     inReview.length > 0 ? 'review' : decided.length > 0 || added.length > 0 ? 'final' : 'plain';
 
   return {
     tldr,
-    strengths: shown.filter((i) => i.itemType === 'strength'),
-    weaknesses: shown.filter((i) => i.itemType === 'weakness'),
+    strengths: scientific.filter((i) => i.itemType === 'strength'),
+    weaknesses: scientific.filter((i) => i.itemType === 'weakness'),
+    inReview,
+    admin: shown.filter((i) => i.kind === 'administrative' && i.state !== 'in_review'),
     notConfirmed,
     stage,
     inReviewCount: inReview.length,
@@ -68,6 +78,23 @@ export function buildKeyInsightsView(
     ),
     bountyId: inReview.find((i) => i.bountyId !== null)?.bountyId ?? null,
   };
+}
+
+/** Every point a reader sees, for "Show all N". */
+export function shownCount(view: KeyInsightsView): number {
+  return view.strengths.length + view.weaknesses.length + view.inReview.length + view.admin.length;
+}
+
+/**
+ * The summary's first sentence, and the rest: phones show only the first.
+ * A sentence ends at ".", "!" or "?" followed by a space and a capital or digit.
+ */
+export function splitTldr(tldr: string): [string, string] {
+  const text = tldr.trim();
+  const match = /[.!?](?=\s+["“(]?[A-Z0-9])/.exec(text);
+  if (!match) return [text, ''];
+  const end = match.index + 1;
+  return [text.slice(0, end), text.slice(end).trim()];
 }
 
 export function plural(count: number, one: string, many: string): string {

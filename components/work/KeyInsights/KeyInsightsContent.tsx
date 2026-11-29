@@ -5,7 +5,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Check,
-  Clock,
+  CircleAlert,
   Sparkles,
   UserCheck,
   UserRound,
@@ -20,6 +20,7 @@ import {
   plural,
   quotedCheck,
   reviewedByText,
+  splitTldr,
   stageNote,
   type KeyInsightsView,
 } from './keyInsights';
@@ -49,6 +50,8 @@ export function KeyInsightsSummary({
   size?: 'main' | 'side';
 }) {
   const note = stageNote(view);
+  const [firstSentence, rest] = splitTldr(view.tldr);
+  const pointCount = view.strengths.length + view.inReview.length + view.weaknesses.length;
   const counts = `${plural(view.strengths.length, 'strength', 'strengths')} and ${plural(
     view.weaknesses.length,
     'weakness',
@@ -64,13 +67,18 @@ export function KeyInsightsSummary({
             size === 'main' ? 'text-base' : 'line-clamp-4 text-[13.5px]'
           )}
         >
-          {view.tldr}
+          {firstSentence}
+          {/* Two sentences on wider screens; the first alone on a phone. */}
+          {rest && (
+            <span className={size === 'main' ? 'hidden mobile:inline' : undefined}> {rest}</span>
+          )}
         </p>
       )}
-      {view.strengths.length + view.weaknesses.length > 0 && (
+      {pointCount > 0 && (
         <div className="flex flex-col gap-1.5">
           <KeyInsightsBar
             strengths={view.strengths}
+            inReview={view.inReview}
             weaknesses={view.weaknesses}
             label={note ? `${counts}. ${note}.` : `${counts}.`}
           />
@@ -166,7 +174,10 @@ export function KeyInsightsDetails({
         >
           <InsightGroup title="Strengths" items={view.strengths} />
           <InsightGroup title="Weaknesses" items={view.weaknesses} />
+          <InsightGroup title="In review" items={view.inReview} />
         </div>
+
+        <AdminChecklist items={view.admin} />
 
         <NotConfirmed items={view.notConfirmed} />
       </div>
@@ -258,8 +269,47 @@ function InsightGroup({ title, items }: { title: string; items: KeyInsightItem[]
   );
 }
 
+/**
+ * The administrative points as a short checklist: in place (strengths) or
+ * missing (weaknesses), one line each.
+ */
+function AdminChecklist({ items }: { items: KeyInsightItem[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section className="mb-3.5 flex flex-col">
+      <h3 className="flex items-center gap-1.5 pb-2 text-sm font-semibold text-gray-900">
+        Approvals and admin
+        <CountBadge count={items.length} />
+      </h3>
+      <ul className="flex flex-col gap-1.5 rounded-lg bg-gray-50 px-3 py-2.5">
+        {items.map((item) => {
+          const inPlace = item.itemType === 'strength';
+          const Icon = inPlace ? Check : CircleAlert;
+          const label = item.label.trim() || item.description.trim();
+          return (
+            <li key={item.id} className="flex gap-2 text-[13px] leading-[19px]">
+              <Icon
+                aria-hidden="true"
+                strokeWidth={2.6}
+                className={cn(
+                  'mt-0.5 h-3.5 w-3.5 shrink-0',
+                  inPlace ? 'text-teal-700' : 'text-amber-700'
+                )}
+              />
+              <span className="min-w-0 flex-1 text-pretty text-gray-700">
+                <span className="sr-only">{inPlace ? 'In place: ' : 'Missing: '}</span>
+                <span className="font-semibold text-gray-900">{label}</span>
+                {item.section && <span className="text-gray-500"> · {item.section}</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 const CHIPS = {
-  in_review: { text: 'In review', Icon: Clock, className: 'border-dashed bg-white' },
   confirmed: { text: 'Confirmed by reviewers', Icon: Check, className: 'bg-primary-50' },
   added: { text: 'Added from a review', Icon: UserRound, className: 'bg-primary-50' },
   not_confirmed: {
@@ -269,9 +319,9 @@ const CHIPS = {
   },
 } as const;
 
-/** The label an insight carries: only those that went to reviewers, or came from them. */
+/** The label an insight carries: only those reviewers decided, or that came from a review. */
 function chipFor(item: KeyInsightItem): keyof typeof CHIPS | null {
-  if (item.state === 'in_review') return 'in_review';
+  // Points with reviewers sit under their own "In review" heading.
   if (item.state === 'not_confirmed') return 'not_confirmed';
   if (item.source === 'review') return 'added';
   if (item.state === 'confirmed') return 'confirmed';
