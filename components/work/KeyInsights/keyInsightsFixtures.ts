@@ -1,6 +1,6 @@
 /**
  * `ai_peer_review` payloads in the shape of the option F contract
- * (`key_insight.items[]` with `kind`, `state`, `source`, `checks`, …), for the
+ * (`key_insight.items[]` with `state`, `source`, `checks`, …), for the
  * component tests and for trying the section locally before the backend
  * sends these fields. `plain` is today's API: no new fields at all.
  */
@@ -59,9 +59,6 @@ const TLDR =
   'A 12-month field test of a low-cost CRISPR test for bovine tuberculosis, in six smallholder herds. ' +
   'The test is promising, but how accuracy is measured and the sample size need explaining.';
 
-/** Facts the proposal states or not: approvals, budget lines, the data plan. */
-const ADMINISTRATIVE: readonly Key[] = ['s3', 'w2', 'w4'];
-
 const lena = { id: 55, first_name: 'Lena', last_name: 'Vogel', profile_image: null };
 const kwame = { id: 56, first_name: 'Kwame', last_name: 'Mensah', profile_image: null };
 
@@ -81,7 +78,6 @@ function item(key: Key, id: number, order: number, extra: Record<string, unknown
   return {
     ...plainItem(key, id, order),
     section: texts[key][2],
-    kind: ADMINISTRATIVE.includes(key) ? 'administrative' : 'scientific',
     state: 'clear',
     source: 'ai',
     source_comment_id: null,
@@ -115,8 +111,8 @@ function review(keyInsight: Record<string, unknown>, extra: Record<string, unkno
   };
 }
 
+/** The AI's facts; "Asks" comes from the proposal's funding goal instead. */
 export const FACTS = [
-  { label: 'Asks', value: '$18,000' },
   { label: 'Runs', value: '12 months' },
   { label: 'Tests', value: '120 cattle' },
   { label: 'Team', value: '3 people' },
@@ -135,7 +131,7 @@ export const plainReview = review({
   ],
 });
 
-/** Three scientific weaknesses with reviewers through a $150 bounty; one review in so far. */
+/** Three weaknesses with reviewers through a $150 bounty; one review in so far. */
 export const inReviewReview = review(
   {
     facts: FACTS,
@@ -175,6 +171,7 @@ export const finalReview = review(
             note: 'Without culture confirmation the accuracy figures cannot be interpreted.',
             user: lena,
           },
+          { comment_id: 902, user_id: 56, verdict: 'partly', note: '', user: kwame },
         ],
       }),
       item('w2', 5, 4),

@@ -9,29 +9,21 @@ import { formatDate } from '@/utils/date';
  */
 export type KeyInsightsStage = 'plain' | 'review' | 'final';
 
-/** Reviews a review bounty accepts: the top two per proposal. */
-export const REVIEWS_PER_BOUNTY = 2;
-
 export interface KeyInsightsView {
   tldr: string;
   /**
-   * Shown to readers, in order: the scientific points but removed and not
-   * confirmed. A point with reviewers leaves its group for `inReview` until it
-   * is decided.
+   * Shown to readers, in order: every point but removed and not confirmed. A
+   * point with reviewers leaves its group for `inReview` until it is decided.
    */
   strengths: KeyInsightItem[];
   weaknesses: KeyInsightItem[];
   inReview: KeyInsightItem[];
-  /** The administrative points, for the "Approvals and admin" checklist. */
-  admin: KeyInsightItem[];
   /** Reviewers did not confirm these; they sit behind "Show". */
   notConfirmed: KeyInsightItem[];
   stage: KeyInsightsStage;
   inReviewCount: number;
   confirmedCount: number;
   addedCount: number;
-  /** Distinct reviews answering the insights now in review. */
-  reviewsIn: number;
   /** Distinct people whose answers decided the insights. */
   reviewerCount: number;
   /** The review bounty the open insights belong to, if any. */
@@ -56,23 +48,21 @@ export function buildKeyInsightsView(
   const inReview = shown.filter((i) => i.state === 'in_review');
   const decided = sorted.filter((i) => i.state === 'confirmed' || i.state === 'not_confirmed');
   const added = shown.filter((i) => i.source === 'review');
-  const scientific = shown.filter((i) => i.kind === 'scientific' && i.state !== 'in_review');
+  const settled = shown.filter((i) => i.state !== 'in_review');
 
   const stage: KeyInsightsStage =
     inReview.length > 0 ? 'review' : decided.length > 0 || added.length > 0 ? 'final' : 'plain';
 
   return {
     tldr,
-    strengths: scientific.filter((i) => i.itemType === 'strength'),
-    weaknesses: scientific.filter((i) => i.itemType === 'weakness'),
+    strengths: settled.filter((i) => i.itemType === 'strength'),
+    weaknesses: settled.filter((i) => i.itemType === 'weakness'),
     inReview,
-    admin: shown.filter((i) => i.kind === 'administrative' && i.state !== 'in_review'),
     notConfirmed,
     stage,
     inReviewCount: inReview.length,
     confirmedCount: shown.filter((i) => i.state === 'confirmed' && i.source === 'ai').length,
     addedCount: added.length,
-    reviewsIn: distinct(inReview.flatMap((i) => i.checks.map((c) => c.commentId))),
     reviewerCount: distinct(
       [...decided.flatMap((i) => i.checks), ...added.flatMap((i) => i.checks)].map((c) => c.userId)
     ),
@@ -82,7 +72,7 @@ export function buildKeyInsightsView(
 
 /** Every point a reader sees, for "Show all N". */
 export function shownCount(view: KeyInsightsView): number {
-  return view.strengths.length + view.weaknesses.length + view.inReview.length + view.admin.length;
+  return view.strengths.length + view.weaknesses.length + view.inReview.length;
 }
 
 /**
@@ -125,7 +115,7 @@ export function outcomeText(view: KeyInsightsView): string {
     .join(' · ');
 }
 
-/** What a reviewer said about a confirmed insight: the first answer with a note. */
+/** What a reviewer said about a confirmed point: the first answer with a note. */
 export function quotedCheck(item: KeyInsightItem): KeyInsightCheck | null {
   if (item.state !== 'confirmed') return null;
   return (
@@ -133,6 +123,12 @@ export function quotedCheck(item: KeyInsightItem): KeyInsightCheck | null {
     item.checks.find((c) => c.note.trim() !== '') ??
     null
   );
+}
+
+/** Other reviewers who agreed (fully or partly) with a confirmed point, beside the quoted one. */
+export function moreAgreedCount(item: KeyInsightItem, quoted: KeyInsightCheck): number {
+  const others = item.checks.filter((c) => c !== quoted && c.verdict !== 'disagree');
+  return new Set(others.map((c, i) => c.userId ?? `check-${i}`)).size;
 }
 
 /** "Written by AI · Nov 12", with "· updated Nov 19" once the insights changed on a later day. */
