@@ -1,14 +1,17 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { isFoundationBounty } from '@/components/Bounty/lib/bountyUtil';
 import { useWorkTab } from '@/components/work/WorkHeader/WorkTabContext';
 import { useShowProposalTab } from '@/components/work/lib/workTabs';
 import { FOUNDATION_BOUNTY_FLAT_USD } from '@/config/constants';
+import { useUser } from '@/contexts/UserContext';
+import { AiPeerReviewService } from '@/services/aiPeerReview.service';
 import type { KeyInsightFact } from '@/types/aiPeerReview';
 import type { Bounty } from '@/types/bounty';
 import type { Work } from '@/types/work';
 import { KeyInsightsSection, KeyInsightsSidebarCard } from './KeyInsightsCards';
+import { KeyInsightsEditedNotice, type KeyInsightsRerunState } from './KeyInsightsEditedNotice';
 import { buildKeyInsightsView, keyInsightsStamp } from './keyInsights';
 
 /** The review bounty's link text: "Review bounty · $150" for the Foundation's. */
@@ -46,11 +49,36 @@ interface ProposalKeyInsightsProps {
 /** The AI's key insights on a proposal page, in the place the open tab calls for. */
 export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsightsProps) {
   const { activeTab } = useWorkTab();
+  const { user } = useUser();
+  const [rerunState, setRerunState] = useState<KeyInsightsRerunState>('idle');
   const showTab = useShowProposalTab(work);
   const review = work.aiPeerReview;
   const view = useMemo(() => buildKeyInsightsView(review), [review]);
 
   if (!view || !review) return null;
+
+  // Editors and moderators; the endpoint checks again.
+  const canRerun =
+    (!!user?.isModerator || !!user?.authorProfile?.isHubEditor) &&
+    review.unifiedDocumentId !== null;
+  const rerun = async () => {
+    if (review.unifiedDocumentId === null) return;
+    setRerunState('sending');
+    try {
+      await AiPeerReviewService.rerunProposalReview(review.unifiedDocumentId, review.grantId);
+      setRerunState('started');
+    } catch {
+      setRerunState('failed');
+    }
+  };
+  const notice =
+    canRerun && (review.proposalEditedSince || rerunState === 'started') ? (
+      <KeyInsightsEditedNotice
+        editedSince={review.proposalEditedSince}
+        rerunState={rerunState}
+        onRerun={rerun}
+      />
+    ) : null;
   const isProposalTab = activeTab === 'paper';
   if (place === 'sidebar' && isProposalTab) return null;
 
@@ -60,6 +88,7 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
     stamp: keyInsightsStamp(review),
     bountyLabel: reviewBountyLabel(bounties, view.bountyId),
     onShowTab: showTab,
+    notice,
   };
 
   if (place === 'sidebar') return <KeyInsightsSidebarCard {...props} />;

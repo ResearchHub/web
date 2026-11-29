@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, Sparkles } from 'lucide-react';
 import { SidePanel } from '@/components/ui/SidePanel';
 import type { KeyInsightFact } from '@/types/aiPeerReview';
@@ -21,6 +21,8 @@ export interface KeyInsightsCardProps {
   onShowTab: (tab: KeyInsightsTab) => void;
   /** Starts opened; for tests and links that open the insights. */
   defaultOpen?: boolean;
+  /** A slim strip above the title, such as the editors' "Proposal edited" notice. */
+  notice?: ReactNode;
   className?: string;
 }
 
@@ -35,6 +37,7 @@ const HEADER_BUTTON =
 export function KeyInsightsSection({
   defaultOpen = false,
   className,
+  notice,
   ...props
 }: KeyInsightsCardProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -44,6 +47,7 @@ export function KeyInsightsSection({
 
   return (
     <section aria-label="Key insights" className={cn(CARD, className)}>
+      {notice}
       <KeyInsightsHeader
         action={
           <button
@@ -73,6 +77,7 @@ export function KeyInsightsSidebarCard({
   defaultOpen = false,
   className,
   onShowTab,
+  notice,
   ...props
 }: KeyInsightsCardProps) {
   const [isPanelOpen, setIsPanelOpen] = useState(defaultOpen);
@@ -85,6 +90,7 @@ export function KeyInsightsSidebarCard({
 
   return (
     <section aria-label="Key insights" className={cn(CARD, className)}>
+      {notice}
       <KeyInsightsHeader
         action={
           <button

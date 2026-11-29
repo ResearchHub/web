@@ -68,6 +68,9 @@ export interface KeyInsightData {
 }
 
 type ProposalReviewFields = {
+  /** The proposal and RFP the review belongs to; a re-run names both. */
+  unifiedDocumentId: number | null;
+  grantId: number | null;
   status: ReviewStatus;
   overallRating: OverallRating | null;
   keyInsight: KeyInsightData | null;
@@ -79,6 +82,12 @@ type ProposalReviewFields = {
   isAssessed: boolean | null;
   templateKey: string | null;
   templateLabel: string | null;
+  /**
+   * When the proposal was saved with new text after the last run, and the AI
+   * did not re-run because an editor had started. `null` otherwise, and before
+   * the backend sends it.
+   */
+  proposalEditedSince: string | null;
 };
 
 export type ProposalReview = ProposalReviewFields & BaseTransformed<any>;
@@ -208,6 +217,8 @@ function parseOverallRating(v: unknown): OverallRating | null {
 }
 
 export const transformProposalReview = createTransformer<any, ProposalReviewFields>((raw) => ({
+  unifiedDocumentId: numOrNull(raw.unified_document_id),
+  grantId: numOrNull(raw.grant_id),
   status: parseReviewStatus(raw.status),
   overallRating: parseOverallRating(raw.overall_rating),
   keyInsight: transformKeyInsight(raw.key_insight),
@@ -215,4 +226,5 @@ export const transformProposalReview = createTransformer<any, ProposalReviewFiel
   isAssessed: typeof raw.is_assessed === 'boolean' ? raw.is_assessed : null,
   templateKey: strOrNull(raw.template_key),
   templateLabel: strOrNull(raw.template_label),
+  proposalEditedSince: strOrNull(raw.proposal_edited_since),
 }));
