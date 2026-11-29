@@ -45,6 +45,19 @@ const DISCARDED_NOTE: FilterNote = {
 };
 
 /**
+ * The note once the draft has started again from new saved filters: say the
+ * user's edits went, keep what it said within the same search, else nothing.
+ */
+function noteAfterReset(
+  hadEdits: boolean,
+  sameSearch: boolean,
+  note: FilterNote | null
+): FilterNote | null {
+  if (hadEdits) return DISCARDED_NOTE;
+  return sameSearch ? note : null;
+}
+
+/**
  * The filter rail's state for the open search: a local draft over the saved
  * filters, applied with one PUT. When the saved filters change underneath
  * (the agent set one during a turn), unapplied edits give way to them.
@@ -56,7 +69,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   const saved = current?.filters ?? null;
   const savedKey = saved == null ? null : filtersKey(saved);
 
-  const [draft, setDraftState] = useState<RecruitingFilters>(saved ?? EMPTY_RECRUITING_FILTERS);
+  const [draft, setDraft] = useState<RecruitingFilters>(saved ?? EMPTY_RECRUITING_FILTERS);
   // The saved filters the draft started from, and whose search they were.
   const [base, setBase] = useState<{ chatId: number | null; key: string | null }>({
     chatId,
@@ -74,12 +87,12 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     // Edits of the user's own that the new filters do not already hold.
     const hadEdits = sameSearch && draftKey !== base.key && draftKey !== savedKey;
     setBase({ chatId, key: savedKey });
-    setDraftState(saved ?? EMPTY_RECRUITING_FILTERS);
-    setNote(hadEdits ? DISCARDED_NOTE : sameSearch ? note : null);
+    setDraft(saved ?? EMPTY_RECRUITING_FILTERS);
+    setNote(noteAfterReset(hadEdits, sameSearch, note));
   }
 
-  const setDraft = useCallback((update: (draft: RecruitingFilters) => RecruitingFilters) => {
-    setDraftState((prev) => inDisplayOrder(update(prev)));
+  const updateDraft = useCallback((update: (draft: RecruitingFilters) => RecruitingFilters) => {
+    setDraft((prev) => inDisplayOrder(update(prev)));
     setNote((prev) => (prev?.tone === 'info' ? null : prev));
   }, []);
 
@@ -146,7 +159,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   ]);
 
   const discard = useCallback(() => {
-    setDraftState(saved ?? EMPTY_RECRUITING_FILTERS);
+    setDraft(saved ?? EMPTY_RECRUITING_FILTERS);
     setNote(null);
   }, [saved]);
 
@@ -155,7 +168,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   return {
     saved,
     draft,
-    setDraft,
+    setDraft: updateDraft,
     dirty,
     fromBrief,
     editable,

@@ -25,11 +25,9 @@ let allCountries: CountryOption[] | null = null;
 
 /** Every country, by English name. */
 export function countryOptions(): CountryOption[] {
-  if (allCountries == null) {
-    allCountries = ISO_CODES.split(' ')
-      .map((code) => ({ code, name: countryName(code) }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'en'));
-  }
+  allCountries ??= ISO_CODES.split(' ')
+    .map((code) => ({ code, name: countryName(code) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'));
   return allCountries;
 }
 

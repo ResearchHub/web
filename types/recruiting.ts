@@ -503,11 +503,7 @@ export function readChatAccess(chat: AgentChat | null): RecruitingChatAccess {
   const canSend = raw.can_send !== false;
   return {
     canSend,
-    reason: canSend
-      ? null
-      : SEND_BLOCKS.includes(raw.reason as RecruitingSendBlock)
-        ? (raw.reason as RecruitingSendBlock)
-        : null,
+    reason: canSend ? null : oneOf(raw.reason, SEND_BLOCKS),
     followupsLeft: nonNegativeInt(raw.followups_left),
   };
 }

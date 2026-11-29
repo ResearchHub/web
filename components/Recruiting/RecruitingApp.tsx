@@ -4,6 +4,7 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { MessageSquare, PanelRightClose } from 'lucide-react';
+import { FiltersSheet } from '@/components/modals/Recruiting/FiltersSheet';
 import { Tabs } from '@/components/ui/Tabs';
 import { useUser } from '@/contexts/UserContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -13,7 +14,6 @@ import { cn } from '@/utils/styles';
 import { CandidateListPane } from './CandidateListPane';
 import { FilterPanel } from './filters/FilterPanel';
 import { FilterSummaryBar, focusNextFrame } from './filters/FilterSummaryBar';
-import { FiltersSheet } from './filters/FiltersSheet';
 import { useRecruitingFilters } from './filters/useRecruitingFilters';
 import { PassReturnBanner } from './pass/PassReturnBanner';
 import { RecruitingPassProvider, useRecruitingPass } from './pass/RecruitingPassContext';
@@ -132,29 +132,8 @@ function SearchBody({
   }, []);
 
   const loaded = chatId != null && chat.chat != null;
-  // Once the table has docked for a search it stays docked, so a filter
-  // that leaves nobody (until the refill) does not swap the page back to
-  // the centred chat.
-  const [dockedChat, setDockedChat] = useState<number | null>(null);
-  const hasPeople = loaded && state.peopleCount > 0;
-  useEffect(() => {
-    if (hasPeople && chatId != null) setDockedChat(chatId);
-  }, [hasPeople, chatId]);
-  const docked = loaded && (hasPeople || dockedChat === chatId);
-
-  // ---- the collapsed chat's dot: working, or replied since it was collapsed ----
-  const messagesNow = loaded ? (chat.chat?.messages.length ?? 0) : null;
-  const [seen, setSeen] = useState<{ chatId: number; messages: number } | null>(null);
-  useEffect(() => {
-    if (panels.chatOpen) {
-      setSeen(null);
-    } else if (chatId != null && messagesNow != null && seen?.chatId !== chatId) {
-      setSeen({ chatId, messages: messagesNow });
-    }
-  }, [panels.chatOpen, chatId, messagesNow, seen]);
-  const chatNews =
-    filters.turnRunning ||
-    (seen != null && seen.chatId === chatId && messagesNow != null && messagesNow > seen.messages);
+  const docked = useDocked(state, loaded, filters.turnRunning);
+  const chatNews = useChatNews(state, loaded, panels.chatOpen, filters.turnRunning);
 
   if (route.kind === 'invalid' || chat.access === 'not_found') {
     return <SearchNotFound onNewSearch={state.newSearch} />;
@@ -163,15 +142,7 @@ function SearchBody({
     return <SearchLoadFailed onRetry={chat.refetch} />;
   }
 
-  const hasMessages =
-    chat.pendingSend != null ||
-    session.messagePending ||
-    (loaded && ((chat.chat?.messages.length ?? 0) > 0 || (chat.chat?.executions.length ?? 0) > 0));
-  const variant: ChatPaneVariant = docked
-    ? 'docked'
-    : chatId == null || (loaded && !hasMessages)
-      ? 'start'
-      : 'centred';
+  const variant = chatPaneVariant(state, loaded, docked);
 
   // While the chat is out of sight, the table says when the agent is at work.
   const chatHidden = isTablet ? !panels.chatOpen : mobileTab !== 'chat';
@@ -234,18 +205,7 @@ function SearchBody({
       )}
       <section
         aria-label="Chat"
-        className={cn(
-          'min-h-0 min-w-0 flex-col',
-          docked
-            ? cn(
-                'flex-1',
-                mobileTab === 'chat' ? 'flex' : 'hidden',
-                panels.chatOpen
-                  ? 'tablet:flex tablet:w-[400px] tablet:flex-none tablet:border-l tablet:border-gray-200'
-                  : 'tablet:hidden'
-              )
-            : 'flex flex-1'
-        )}
+        className={chatSectionClass(docked, mobileTab === 'chat', panels.chatOpen)}
       >
         {docked && (
           <ChatHeader
@@ -270,6 +230,82 @@ function SearchBody({
 }
 
 const TABLET_QUERY = '(min-width: 768px)';
+
+/**
+ * Whether the list docks beside the chat (with the filter rail). It docks
+ * once the search has people, and stays docked for the rest of the visit, so
+ * a filter that leaves nobody (until the refill) does not swap the page back
+ * to the centred chat. A saved list with nobody on it docks too once no turn
+ * is running, so a search whose filters left nobody can still have them
+ * relaxed after a reload. (While the first turn runs the list may exist
+ * before anyone is on it; the centred chat shows that turn.)
+ */
+function useDocked(state: RecruitingChatState, loaded: boolean, turnRunning: boolean): boolean {
+  const { chatId } = state;
+  const [dockedChat, setDockedChat] = useState<number | null>(null);
+  const hasPeople = loaded && state.peopleCount > 0;
+  useEffect(() => {
+    if (hasPeople && chatId != null) setDockedChat(chatId);
+  }, [hasPeople, chatId]);
+  const savedEmptyList = state.list.list != null && !turnRunning;
+  return loaded && (hasPeople || dockedChat === chatId || savedEmptyList);
+}
+
+/**
+ * The collapsed chat's dot: the agent is working, or has replied since the
+ * chat was collapsed.
+ */
+function useChatNews(
+  state: RecruitingChatState,
+  loaded: boolean,
+  chatOpen: boolean,
+  turnRunning: boolean
+): boolean {
+  const { chatId } = state;
+  const messagesNow = loaded ? (state.session.chat.chat?.messages.length ?? 0) : null;
+  const [seen, setSeen] = useState<{ chatId: number; messages: number } | null>(null);
+  useEffect(() => {
+    if (chatOpen) {
+      setSeen(null);
+    } else if (chatId != null && messagesNow != null && seen?.chatId !== chatId) {
+      setSeen({ chatId, messages: messagesNow });
+    }
+  }, [chatOpen, chatId, messagesNow, seen]);
+  if (turnRunning) return true;
+  return seen?.chatId === chatId && messagesNow != null && messagesNow > seen.messages;
+}
+
+/** Docked beside the list; a new search's box; or a chat with no list yet, centred. */
+function chatPaneVariant(
+  state: RecruitingChatState,
+  loaded: boolean,
+  docked: boolean
+): ChatPaneVariant {
+  if (docked) return 'docked';
+  const { chatId, session } = state;
+  const { chat } = session;
+  const hasMessages =
+    chat.pendingSend != null ||
+    session.messagePending ||
+    (loaded && ((chat.chat?.messages.length ?? 0) > 0 || (chat.chat?.executions.length ?? 0) > 0));
+  return chatId == null || (loaded && !hasMessages) ? 'start' : 'centred';
+}
+
+/**
+ * The chat section's classes. Docked: a tab of its own on a phone, and from
+ * the tablet width a 400px column, hidden while collapsed. Otherwise it fills
+ * the page.
+ */
+function chatSectionClass(docked: boolean, chatTab: boolean, chatOpen: boolean): string {
+  if (!docked) return 'min-h-0 min-w-0 flex-col flex flex-1';
+  return cn(
+    'min-h-0 min-w-0 flex-col flex-1',
+    chatTab ? 'flex' : 'hidden',
+    chatOpen
+      ? 'tablet:flex tablet:w-[400px] tablet:flex-none tablet:border-l tablet:border-gray-200'
+      : 'tablet:hidden'
+  );
+}
 
 /**
  * Keeps the open search in step with the plan. When the plan changes (a

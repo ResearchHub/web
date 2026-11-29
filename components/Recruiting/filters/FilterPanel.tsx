@@ -26,7 +26,7 @@ import {
   SECTOR_LABELS,
 } from './filterFormat';
 import { filterChanged, toggled } from './filterState';
-import type { RecruitingFiltersController } from './useRecruitingFilters';
+import type { FilterNote, RecruitingFiltersController } from './useRecruitingFilters';
 
 interface FilterPanelProps {
   readonly controller: RecruitingFiltersController;
@@ -44,8 +44,7 @@ interface FilterPanelProps {
  * filters in force show, read-only, with the way to the pass.
  */
 export function FilterPanel({ controller, variant, onClose, onApplied }: FilterPanelProps) {
-  const { saved, draft, setDraft, dirty, fromBrief, editable, turnRunning, applying, note } =
-    controller;
+  const { saved, draft, setDraft, dirty, fromBrief, editable, turnRunning, applying } = controller;
   const titleId = useId();
   const loaded = saved != null;
   const locked = loaded && !editable;
@@ -69,51 +68,15 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
       role={sheet ? undefined : 'region'}
       aria-labelledby={titleId}
     >
-      <div
-        className={cn(
-          'flex shrink-0 items-center gap-2 border-b border-gray-200 px-4',
-          sheet ? 'h-12' : 'h-10'
-        )}
-      >
-        <h2 id={titleId} className="flex-1 text-sm font-semibold text-gray-900">
-          Filters
-        </h2>
-        <button
-          type="button"
-          onClick={() => setDraft(() => EMPTY_RECRUITING_FILTERS)}
-          disabled={disabled || !hasFilters(draft)}
-          className="rounded px-1 text-xs font-medium text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
-        >
-          Clear all
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={sheet ? 'Close filters' : 'Hide filters'}
-          title={sheet ? 'Close' : 'Hide filters'}
-          className="-mr-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-        >
-          {sheet ? (
-            <X className="h-5 w-5" aria-hidden="true" />
-          ) : (
-            <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
-      </div>
+      <PanelHeader
+        titleId={titleId}
+        sheet={sheet}
+        clearDisabled={disabled || !hasFilters(draft)}
+        onClearAll={() => setDraft(() => EMPTY_RECRUITING_FILTERS)}
+        onClose={onClose}
+      />
 
-      {locked && (
-        <div className="shrink-0 border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-xs text-gray-600">
-          <p className="flex items-start gap-1.5">
-            <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-500" aria-hidden="true" />
-            <span>
-              Changing filters comes with the pass. <PassOfferLink />
-            </span>
-          </p>
-          {hasFilters(draft) && (
-            <p className="mt-1 pl-5">The agent applies hard requirements from your brief.</p>
-          )}
-        </div>
-      )}
+      {locked && <LockedNote briefFilters={hasFilters(draft)} />}
 
       {/* `fieldset disabled` turns off every control inside at once. */}
       <fieldset
@@ -126,9 +89,9 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
           title="Location"
           help="Where they work now."
           fromBrief={briefKey('countries')}
-          onClear={
-            draft.countries.length > 0 ? () => setDraft((d) => ({ ...d, countries: [] })) : null
-          }
+          onClear={clearIf(draft.countries.length > 0, () =>
+            setDraft((d) => ({ ...d, countries: [] }))
+          )}
         >
           <CountryPicker draft={draft} setDraft={setDraft} disabled={disabled} />
         </FilterSection>
@@ -137,7 +100,9 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
           title="Sector"
           help={SECTOR_HELP}
           fromBrief={briefKey('sectors')}
-          onClear={draft.sectors.length > 0 ? () => setDraft((d) => ({ ...d, sectors: [] })) : null}
+          onClear={clearIf(draft.sectors.length > 0, () =>
+            setDraft((d) => ({ ...d, sectors: [] }))
+          )}
         >
           <ChoiceList>
             {RECRUITING_SECTORS.map((sector) => (
@@ -157,11 +122,10 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
           title="Institutions"
           help={INSTITUTIONS_HELP}
           fromBrief={false}
-          onClear={
-            draft.institutionsInclude.length > 0 || draft.institutionsExclude.length > 0
-              ? () => setDraft((d) => ({ ...d, institutionsInclude: [], institutionsExclude: [] }))
-              : null
-          }
+          onClear={clearIf(
+            draft.institutionsInclude.length > 0 || draft.institutionsExclude.length > 0,
+            () => setDraft((d) => ({ ...d, institutionsInclude: [], institutionsExclude: [] }))
+          )}
         >
           <div className="space-y-3">
             <SubFilter label="Only at" fromBrief={briefKey('institutionsInclude')}>
@@ -201,9 +165,9 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
           title="Research experience"
           help={EXPERIENCE_HELP}
           fromBrief={briefKey('experience')}
-          onClear={
-            draft.experience.length > 0 ? () => setDraft((d) => ({ ...d, experience: [] })) : null
-          }
+          onClear={clearIf(draft.experience.length > 0, () =>
+            setDraft((d) => ({ ...d, experience: [] }))
+          )}
         >
           <ChoiceList>
             {RECRUITING_EXPERIENCE_RANGES.map((range) => (
@@ -220,49 +184,144 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
         </FilterSection>
       </fieldset>
 
-      <div
-        className={cn(
-          'shrink-0 space-y-2 border-t border-gray-200 bg-white px-4 py-3',
-          sheet && 'pb-[max(0.75rem,env(safe-area-inset-bottom))]'
-        )}
+      <PanelFooter
+        controller={controller}
+        sheet={sheet}
+        locked={locked}
+        applyHint={applyHint}
+        onApply={() => void onApply()}
+      />
+    </div>
+  );
+}
+
+/** A section's "Clear", offered only while its filter is set. */
+function clearIf(set: boolean, clear: () => void): (() => void) | null {
+  return set ? clear : null;
+}
+
+function PanelHeader({
+  titleId,
+  sheet,
+  clearDisabled,
+  onClearAll,
+  onClose,
+}: {
+  readonly titleId: string;
+  readonly sheet: boolean;
+  readonly clearDisabled: boolean;
+  readonly onClearAll: () => void;
+  readonly onClose: () => void;
+}) {
+  return (
+    <div
+      className={cn(
+        'flex shrink-0 items-center gap-2 border-b border-gray-200 px-4',
+        sheet ? 'h-12' : 'h-10'
+      )}
+    >
+      <h2 id={titleId} className="flex-1 text-sm font-semibold text-gray-900">
+        Filters
+      </h2>
+      <button
+        type="button"
+        onClick={onClearAll}
+        disabled={clearDisabled}
+        className="rounded px-1 text-xs font-medium text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline"
       >
-        {note && (
-          <p
-            role={note.tone === 'info' ? 'status' : 'alert'}
-            className={cn(
-              'flex items-start gap-1.5 text-xs',
-              note.tone === 'error'
-                ? 'text-red-600'
-                : note.tone === 'warning'
-                  ? 'text-amber-800'
-                  : 'text-gray-600'
-            )}
-          >
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {note.text}
-          </p>
+        Clear all
+      </button>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={sheet ? 'Close filters' : 'Hide filters'}
+        title={sheet ? 'Close' : 'Hide filters'}
+        className="-mr-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      >
+        {sheet ? (
+          <X className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
         )}
-        {applyHint && <p className="text-xs text-gray-500">{applyHint}</p>}
-        <div className="flex items-center gap-2">
-          {dirty && !applying && (
-            <Button variant="ghost" size="sm" onClick={controller.discard} className="px-2">
-              Discard
-            </Button>
-          )}
-          <Button
-            size={sheet ? 'md' : 'sm'}
-            onClick={() => void onApply()}
-            disabled={!dirty || !editable || turnRunning || applying}
-            className="flex-1 gap-1.5"
-          >
-            {applying ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              locked && <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            {applying ? 'Applying…' : 'Apply'}
+      </button>
+    </div>
+  );
+}
+
+/** Without the pass: what is locked, the way to the pass, and that the brief still counts. */
+function LockedNote({ briefFilters }: { readonly briefFilters: boolean }) {
+  return (
+    <div className="shrink-0 border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-xs text-gray-600">
+      <p className="flex items-start gap-1.5">
+        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-500" aria-hidden="true" />
+        <span>
+          Changing filters comes with the pass. <PassOfferLink />
+        </span>
+      </p>
+      {briefFilters && (
+        <p className="mt-1 pl-5">The agent applies hard requirements from your brief.</p>
+      )}
+    </div>
+  );
+}
+
+const NOTE_TONE_CLASS: Record<FilterNote['tone'], string> = {
+  error: 'text-red-600',
+  warning: 'text-amber-800',
+  info: 'text-gray-600',
+};
+
+/** The bottom bar: what the last Apply said, then Discard and Apply. */
+function PanelFooter({
+  controller,
+  sheet,
+  locked,
+  applyHint,
+  onApply,
+}: {
+  readonly controller: RecruitingFiltersController;
+  readonly sheet: boolean;
+  readonly locked: boolean;
+  readonly applyHint: string | null;
+  readonly onApply: () => void;
+}) {
+  const { dirty, editable, turnRunning, applying, note } = controller;
+  return (
+    <div
+      className={cn(
+        'shrink-0 space-y-2 border-t border-gray-200 bg-white px-4 py-3',
+        sheet && 'pb-[max(0.75rem,env(safe-area-inset-bottom))]'
+      )}
+    >
+      {note && (
+        <p
+          role={note.tone === 'info' ? 'status' : 'alert'}
+          className={cn('flex items-start gap-1.5 text-xs', NOTE_TONE_CLASS[note.tone])}
+        >
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {note.text}
+        </p>
+      )}
+      {applyHint && <p className="text-xs text-gray-500">{applyHint}</p>}
+      <div className="flex items-center gap-2">
+        {dirty && !applying && (
+          <Button variant="ghost" size="sm" onClick={controller.discard} className="px-2">
+            Discard
           </Button>
-        </div>
+        )}
+        <Button
+          size={sheet ? 'md' : 'sm'}
+          onClick={onApply}
+          disabled={!dirty || !editable || turnRunning || applying}
+          className="flex-1 gap-1.5"
+        >
+          {applying ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            locked && <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          {applying ? 'Applying…' : 'Apply'}
+        </Button>
       </div>
     </div>
   );

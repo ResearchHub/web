@@ -113,6 +113,30 @@ export function CandidateListPane({
     list.list == null && (list.status === 'loading' || list.status === 'unknown');
   const count = list.list != null ? people.length : expectedCount;
 
+  // The skeleton, the people, or (with nobody left to show) a line saying so.
+  let tableBody: ReactNode = null;
+  if (showSkeleton) {
+    tableBody = <CandidateTableSkeleton />;
+  } else if (people.length > 0) {
+    tableBody = (
+      <CandidateTable
+        people={people}
+        selectedId={selectedId}
+        onSelect={(person, trigger) => {
+          returnFocusRef.current = trigger;
+          setSelectedId(person.openalexId);
+        }}
+        onRemove={setRemoving}
+      />
+    );
+  } else if (list.list != null && !morePeople) {
+    tableBody = (
+      <p className="px-4 py-10 text-center text-sm text-gray-500">
+        No one is on the list now. Ask the agent in the chat to find more people.
+      </p>
+    );
+  }
+
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-white">
       <div className="flex shrink-0 items-center gap-3 border-b border-gray-200 px-4 py-2.5">
@@ -176,23 +200,7 @@ export function CandidateListPane({
           aria-label="People on the list"
           className="h-full overflow-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
         >
-          {showSkeleton ? (
-            <CandidateTableSkeleton />
-          ) : people.length > 0 ? (
-            <CandidateTable
-              people={people}
-              selectedId={selectedId}
-              onSelect={(person, trigger) => {
-                returnFocusRef.current = trigger;
-                setSelectedId(person.openalexId);
-              }}
-              onRemove={setRemoving}
-            />
-          ) : list.list != null && !morePeople ? (
-            <p className="px-4 py-10 text-center text-sm text-gray-500">
-              No one is on the list now. Ask the agent in the chat to find more people.
-            </p>
-          ) : null}
+          {tableBody}
           {morePeople && !showSkeleton && (
             // Sticky to the left edge, so it stays in view while the table scrolls sideways.
             <div className="sticky left-0 flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-100 bg-gray-50 px-4 py-3.5">

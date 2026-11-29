@@ -133,48 +133,46 @@ export function FilterCombobox({
           )
         )}
       </div>
-      <ul
-        id={listId}
-        role="listbox"
-        aria-label={label}
+      {/* The listbox holds only options; a line about there being none sits beside it. */}
+      <div
         className={cn(
           'absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg',
           !open && 'hidden'
         )}
       >
-        {options.map((option, index) => (
-          <li
-            key={option.id}
-            id={optionId(index)}
-            role="option"
-            aria-selected={index === activeIndex}
-            // Keeps focus in the box, so the list does not close before the click lands.
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => pick(option)}
-            // The box handles the keyboard; this covers a screen reader that sends keys to the option.
-            onKeyDown={(event) => {
-              if (event.key !== 'Enter' && event.key !== ' ') return;
-              event.preventDefault();
-              pick(option);
-            }}
-            onMouseEnter={() => setActive(index)}
-            className={cn(
-              'cursor-pointer px-3 py-1.5 text-sm text-gray-800',
-              index === activeIndex && 'bg-gray-100'
-            )}
-          >
-            <span className="block truncate">{option.label}</span>
-            {option.detail && (
-              <span className="block truncate text-xs text-gray-500">{option.detail}</span>
-            )}
-          </li>
-        ))}
+        <ul id={listId} role="listbox" aria-label={label}>
+          {options.map((option, index) => (
+            <li
+              key={option.id}
+              id={optionId(index)}
+              role="option"
+              aria-selected={index === activeIndex}
+              // Keeps focus in the box, so the list does not close before the click lands.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => pick(option)}
+              // The box handles the keyboard; this covers a screen reader that sends keys to the option.
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                pick(option);
+              }}
+              onMouseEnter={() => setActive(index)}
+              className={cn(
+                'cursor-pointer px-3 py-1.5 text-sm text-gray-800',
+                index === activeIndex && 'bg-gray-100'
+              )}
+            >
+              <span className="block truncate">{option.label}</span>
+              {option.detail && (
+                <span className="block truncate text-xs text-gray-500">{option.detail}</span>
+              )}
+            </li>
+          ))}
+        </ul>
         {options.length === 0 && (
-          <li role="presentation" className="px-3 py-1.5 text-sm text-gray-500">
-            {loading ? 'Searching…' : emptyText}
-          </li>
+          <p className="px-3 py-1.5 text-sm text-gray-500">{loading ? 'Searching…' : emptyText}</p>
         )}
-      </ul>
+      </div>
     </div>
   );
 }

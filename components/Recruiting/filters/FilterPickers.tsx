@@ -1,7 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { INSTITUTION_QUERY_MIN, useInstitutionSearch } from '@/hooks/useInstitutionSearch';
+import {
+  INSTITUTION_QUERY_MIN,
+  useInstitutionSearch,
+  type InstitutionSearch,
+} from '@/hooks/useInstitutionSearch';
 import {
   RECRUITING_MAX_INSTITUTIONS,
   type RecruitingFilters,
@@ -46,7 +50,8 @@ export function CountryPicker({ draft, setDraft, disabled }: PickerProps) {
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Add a region">
+      {/* A fieldset is a group to assistive tech; min-w-0 undoes its min-content width. */}
+      <fieldset className="flex min-w-0 flex-wrap gap-1.5" aria-label="Add a region">
         {REGION_SHORTCUTS.map((region) => {
           const included = regionIncluded(region, chosen);
           return (
@@ -74,7 +79,7 @@ export function CountryPicker({ draft, setDraft, disabled }: PickerProps) {
             </button>
           );
         })}
-      </div>
+      </fieldset>
       <FilterCombobox
         label="Add a country"
         query={query}
@@ -111,6 +116,15 @@ export function CountryPicker({ draft, setDraft, disabled }: PickerProps) {
   );
 }
 
+/** What the institution list says when it has no matches; null for nothing yet. */
+function institutionEmptyText(query: string, search: InstitutionSearch): string | null {
+  const length = query.trim().length;
+  if (length > 0 && length < INSTITUTION_QUERY_MIN) return 'Type at least two letters';
+  if (search.failed) return 'Couldn’t search institutions. Try again.';
+  if (search.settled) return 'No institution by that name';
+  return null;
+}
+
 interface InstitutionPickerProps extends PickerProps {
   readonly side: 'institutionsInclude' | 'institutionsExclude';
   readonly label: string;
@@ -141,14 +155,7 @@ export function InstitutionPicker({
     [search.results, chosen]
   );
 
-  const tooShort = query.trim().length > 0 && query.trim().length < INSTITUTION_QUERY_MIN;
-  const emptyText = tooShort
-    ? 'Type at least two letters'
-    : search.failed
-      ? 'Couldn’t search institutions. Try again.'
-      : search.settled
-        ? 'No institution by that name'
-        : null;
+  const emptyText = institutionEmptyText(query, search);
 
   const remove = (institution: RecruitingInstitution) =>
     setDraft((prev) => ({

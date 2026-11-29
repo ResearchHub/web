@@ -125,7 +125,16 @@ export function useRecruitingList(
   const removalsRef = useRef(0);
   const [removalsSettled, setRemovalsSettled] = useState(0);
 
+  // The open search, for continuations that finish after the user moved on.
+  const chatIdRef = useRef(chatId);
+  chatIdRef.current = chatId;
+
   const load = useCallback(async (id: number) => {
+    // A save, removal or lookup for a search the user has since left must not
+    // start a fetch: it would supersede the open search's own (whose version
+    // is already recorded, so nothing would fetch it again) and land the old
+    // search's list in its place.
+    if (chatIdRef.current !== id) return;
     const seq = ++seqRef.current;
     try {
       const list = await RecruitingChatService.getList(id);
@@ -292,6 +301,9 @@ export function useRecruitingList(
       const id = chatId;
       try {
         const saved = await RecruitingChatService.saveFilters(id, filters);
+        // Saved, but the user has opened another search meanwhile: leave
+        // that one's list alone (this one is read again when it is reopened).
+        if (chatIdRef.current !== id) return { ok: true, refill: saved.refill };
         setState((prev) =>
           prev.chatId !== id || prev.list == null
             ? prev
