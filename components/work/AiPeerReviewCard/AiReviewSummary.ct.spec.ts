@@ -81,8 +81,27 @@ test.describe('AI review summary', () => {
     await expect(page.getByText('Not counted yet')).toHaveCount(0);
     await expect(page.getByText(/Template:/)).toHaveCount(0);
     await expect(page.getByRole('img', { name: 'Rigor and feasibility, 2 of 5' })).toBeAttached();
-    await expect(page.getByRole('listitem')).toHaveCount(4);
+    await expect(page.getByRole('listitem')).toHaveCount(3);
     await expect(page.getByText('19 items')).toBeVisible();
+  });
+
+  test('Overall impact leads, bold and larger, above the other bars', async ({ page }) => {
+    await renderSummary(page, todaysReview);
+    const lead = page.getByTestId('ai-review-overall-impact');
+    await expect(lead.getByText('Overall impact', { exact: true })).toHaveClass(/font-bold/);
+    await expect(lead.getByText('Overall impact', { exact: true })).toHaveClass(/text-lg/);
+    await expect(lead.getByRole('img', { name: 'Overall impact, 4 of 5' })).toBeAttached();
+    await expect(page.getByRole('listitem').filter({ hasText: 'Overall impact' })).toHaveCount(0);
+    const leadBox = await lead.boundingBox();
+    const listBox = await page.getByRole('list').boundingBox();
+    expect(leadBox!.y).toBeLessThan(listBox!.y);
+  });
+
+  test('without an Overall impact category, every category is a bar', async ({ page }) => {
+    const { overall_impact: _omit, ...rest } = resultData.categories;
+    await renderSummary(page, { ...todaysReview, result_data: { categories: rest } });
+    await expect(page.getByTestId('ai-review-overall-impact')).toHaveCount(0);
+    await expect(page.getByRole('listitem')).toHaveCount(3);
   });
 
   test('waiting for an editor: "Not counted yet" and the template', async ({ page }) => {

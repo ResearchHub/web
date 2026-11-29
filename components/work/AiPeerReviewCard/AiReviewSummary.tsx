@@ -10,6 +10,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   additional_review_criteria: 'Additional criteria',
 };
 
+/** The category that leads the review, above the others' bars. */
+const OVERALL_IMPACT = 'overall_impact';
+
 function categoryLabel(key: string): string {
   if (CATEGORY_LABELS[key]) return CATEGORY_LABELS[key];
   const words = key.replace(/_/g, ' ');
@@ -56,7 +59,8 @@ interface AiReviewSummaryProps {
 
 /**
  * The AI review at a glance, above its text: the score, whether it counts yet,
- * the template it used, and one bar per category.
+ * the template it used, Overall impact as the lead line, and one bar for each
+ * other category.
  */
 export function AiReviewSummary({
   score,
@@ -68,6 +72,8 @@ export function AiReviewSummary({
   onToggleFullReview,
 }: AiReviewSummaryProps) {
   const itemCount = categories.reduce((sum, c) => sum + c.itemCount, 0);
+  const overallImpact = categories.find((c) => c.key === OVERALL_IMPACT);
+  const otherCategories = categories.filter((c) => c.key !== OVERALL_IMPACT);
 
   return (
     <div className="mt-2 flex flex-col gap-3" data-testid="ai-review-summary">
@@ -97,9 +103,33 @@ export function AiReviewSummary({
         )}
       </div>
 
-      {categories.length > 0 && (
+      {overallImpact && (
+        <div
+          className="flex items-center gap-3 rounded-lg border border-violet-200 bg-violet-50 px-3.5 py-3"
+          data-testid="ai-review-overall-impact"
+        >
+          <span className="min-w-0 flex-[1_1_200px] text-lg font-bold leading-6 text-gray-900">
+            {categoryLabel(OVERALL_IMPACT)}
+          </span>
+          <span
+            role="img"
+            aria-label={`${categoryLabel(OVERALL_IMPACT)}, ${overallImpact.score} of 5`}
+            className="block h-2.5 max-w-[220px] flex-[1_1_120px] overflow-hidden rounded-full bg-violet-100"
+          >
+            <span
+              className="block h-2.5 rounded-full bg-gradient-to-r from-violet-500 to-primary-600"
+              style={{ width: `${overallImpact.score * 20}%` }}
+            />
+          </span>
+          <span className="w-[42px] shrink-0 text-right text-lg font-bold text-gray-900">
+            {overallImpact.score}/5
+          </span>
+        </div>
+      )}
+
+      {otherCategories.length > 0 && (
         <ul className="flex flex-col rounded-lg border border-gray-200 bg-white px-3.5 py-1">
-          {categories.map((category) => {
+          {otherCategories.map((category) => {
             const label = categoryLabel(category.key);
             return (
               <li
