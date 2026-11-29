@@ -31,6 +31,11 @@ export interface KeyInsightCheck {
   userId: number | null;
   verdict: KeyInsightVerdict;
   note: string;
+  /**
+   * One or two sentences the AI wrote from the answer after the award; `null`
+   * until written, and for answers on reviews that were not awarded.
+   */
+  summary: string | null;
   /** The reviewer, when the API sends them; without it the note has no name. */
   reviewer: { name: string; profileImage: string | null } | null;
 }
@@ -155,6 +160,7 @@ function transformCheck(raw: unknown): KeyInsightCheck | null {
     userId: numOrNull(o.user_id),
     verdict,
     note: str(o.note),
+    summary: strOrNull(o.summary)?.trim() ?? null,
     reviewer: transformReviewer(o.user ?? o.reviewer),
   };
 }

@@ -7,11 +7,8 @@ import type { KeyInsightCheck, KeyInsightFact, KeyInsightItem } from '@/types/ai
 import { cn } from '@/utils/styles';
 import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
 import {
-  moreAgreedCount,
-  outcomeText,
   plural,
-  quotedCheck,
-  reviewedByText,
+  summarisedChecks,
   splitTldr,
   stageNote,
   type KeyInsightsView,
@@ -162,7 +159,7 @@ export function KeyInsightsDetails({
         <ReviewStrip view={view} bountyLabel={bountyLabel} onShowTab={onShowTab} />
 
         <div
-          className={cn('flex flex-col', facts.length === 0 && view.stage === 'plain' && 'mt-4')}
+          className={cn('flex flex-col', facts.length === 0 && view.stage !== 'review' && 'mt-4')}
         >
           <InsightGroup title="Strengths" items={view.strengths} />
           <InsightGroup title="Weaknesses" items={view.weaknesses} />
@@ -186,7 +183,7 @@ export function KeyInsightsDetails({
   );
 }
 
-/** Where the review bounty stands: insights with reviewers, or what came of them. */
+/** While points are with reviewers: how many, and the bounty that asks about them. */
 function ReviewStrip({
   view,
   bountyLabel,
@@ -196,12 +193,7 @@ function ReviewStrip({
   bountyLabel: string;
   onShowTab: (tab: KeyInsightsTab) => void;
 }) {
-  if (view.stage === 'plain') return null;
-  const inReview = view.stage === 'review';
-  const title = inReview
-    ? `${plural(view.inReviewCount, 'point', 'points')} in review`
-    : reviewedByText(view);
-  const sub = inReview ? '' : outcomeText(view);
+  if (view.stage !== 'review') return null;
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg border border-primary-200 bg-primary-50 px-3.5 py-3">
@@ -211,18 +203,15 @@ function ReviewStrip({
       >
         <UserCheck className="h-4 w-4" />
       </span>
-      <div className="flex min-w-0 flex-[1_1_180px] flex-col gap-1.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-2.5 gap-y-0.5">
-          <span className="text-sm font-semibold text-gray-900">{title}</span>
-          {sub && <span className="text-[13px] leading-[18px] text-gray-700">{sub}</span>}
-        </div>
-      </div>
+      <span className="min-w-0 flex-[1_1_180px] text-sm font-semibold text-gray-900">
+        {plural(view.inReviewCount, 'point', 'points')} in review
+      </span>
       <button
         type="button"
-        onClick={() => onShowTab(inReview ? 'bounties' : 'reviews')}
+        onClick={() => onShowTab('bounties')}
         className="whitespace-nowrap text-[13px] font-semibold text-primary-600 hover:text-primary-700"
       >
-        {inReview ? bountyLabel : 'Read the reviews'}
+        {bountyLabel}
       </button>
     </div>
   );
@@ -269,7 +258,7 @@ function InsightRow({ item }: { item: KeyInsightItem }) {
   const Icon = isStrength ? ArrowUpRight : ArrowDownRight;
   const chipKey = chipFor(item);
   const chip = chipKey ? CHIPS[chipKey] : null;
-  const quote = quotedCheck(item);
+  const summaries = summarisedChecks(item);
   const label = item.label.trim();
   const description = item.description !== item.label ? item.description.trim() : '';
 
@@ -313,7 +302,7 @@ function InsightRow({ item }: { item: KeyInsightItem }) {
             )}
           </p>
         ) : null}
-        {quote && <ReviewerQuote check={quote} moreAgreed={moreAgreedCount(item, quote)} />}
+        {summaries.length > 0 && <AnswerSummaries checks={summaries} />}
       </div>
     </li>
   );
@@ -329,35 +318,46 @@ function initials(name: string): string {
 }
 
 /** One reviewer's note, and how many others agreed. */
-function ReviewerQuote({ check, moreAgreed }: { check: KeyInsightCheck; moreAgreed: number }) {
-  const name = check.reviewer?.name ?? 'A reviewer';
+const VERDICTS = { agree: 'Agree', partly: 'Partly', disagree: 'Disagree' } as const;
+
+/** The reviewers' answers under a decided point, one line each, as the AI summarised them. */
+function AnswerSummaries({ checks }: { checks: KeyInsightCheck[] }) {
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex gap-2 rounded-md bg-gray-50 px-2.5 py-2">
-        {check.reviewer?.profileImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={check.reviewer.profileImage}
-            alt=""
-            className="h-[22px] w-[22px] shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-amber-800"
-          >
-            {check.reviewer ? initials(name) : <UserRound className="h-3 w-3" />}
-          </span>
-        )}
-        <p className="min-w-0 flex-1 text-pretty text-[13px] leading-[19px] text-gray-700">
-          <span className="font-semibold text-gray-900">{name}:</span> {check.note}
-        </p>
-      </div>
-      {moreAgreed > 0 && (
-        <span className="pl-2.5 text-xs text-gray-600">
-          {plural(moreAgreed, 'more reviewer', 'more reviewers')} agreed
-        </span>
-      )}
+    <div className="flex flex-col gap-2 rounded-md bg-gray-50 px-2.5 py-2">
+      <span className="inline-flex items-center gap-1 text-xs leading-4 text-gray-600">
+        <Sparkles aria-hidden="true" className="h-3 w-3 text-primary-600" />
+        Reviewers&apos; answers, summarised by AI
+      </span>
+      <ul className="flex flex-col gap-2">
+        {checks.map((check, index) => {
+          const name = check.reviewer?.name ?? 'A reviewer';
+          return (
+            <li key={check.commentId ?? `check-${index}`} className="flex gap-2">
+              {check.reviewer?.profileImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={check.reviewer.profileImage}
+                  alt=""
+                  className="h-[22px] w-[22px] shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-amber-800"
+                >
+                  {check.reviewer ? initials(name) : <UserRound className="h-3 w-3" />}
+                </span>
+              )}
+              <p className="min-w-0 flex-1 text-pretty text-[13px] leading-[19px] text-gray-700">
+                <span className="font-semibold text-gray-900">
+                  {name} · {VERDICTS[check.verdict]}:
+                </span>{' '}
+                {check.summary}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -373,7 +373,7 @@ function NotConfirmed({ items }: { items: KeyInsightItem[] }) {
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] leading-[18px] text-gray-700">
         <span>
           <span className="font-semibold text-gray-900">{items.length}</span>{' '}
-          {items.length === 1 ? 'insight was' : 'insights were'} not confirmed by reviewers
+          {items.length === 1 ? 'point was' : 'points were'} not confirmed by reviewers
         </span>
         <button
           type="button"

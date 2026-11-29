@@ -104,14 +104,9 @@ test.describe('buildKeyInsightsView', () => {
     ).toBeNull();
   });
 
-  test('counts what reviewers did, leaving out removed and not confirmed', () => {
+  test('after the award, leaves out removed and not confirmed', () => {
     const view = buildKeyInsightsView(transformProposalReview(finalReview));
-    expect(view).toMatchObject({
-      stage: 'final',
-      confirmedCount: 2,
-      addedCount: 1,
-      reviewerCount: 2,
-    });
+    expect(view).toMatchObject({ stage: 'final', inReviewCount: 0 });
     expect(view?.strengths).toHaveLength(3);
     expect(view?.weaknesses.map((i) => i.label)).toEqual([
       'Reference test is not named',
@@ -235,26 +230,42 @@ test.describe('Key insights section', () => {
     await expect(section.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(0);
   });
 
-  test('after the award: outcomes, quotes, and not confirmed behind "Show"', async ({ page }) => {
+  test('after the award: no strip, AI summaries, not confirmed behind "Show"', async ({ page }) => {
     await render(page, h(KeyInsightsSection, { ...cardProps(finalReview), defaultOpen: true }));
     const section = page.getByRole('region', { name: 'Key insights' });
     await expect(section.locator('[data-state="in_review"]')).toHaveCount(0);
-    await expect(section.getByText('Reviewed by 2 people').first()).toBeVisible();
-    await expect(section.getByText('2 confirmed · 1 not confirmed · 1 added')).toBeVisible();
-    await expect(section.getByRole('button', { name: 'Read the reviews' })).toBeVisible();
+    await expect(section.getByText(/Reviewed by|points? in review|confirmed · /)).toHaveCount(0);
+    await expect(
+      section.getByRole('button', { name: /Read the reviews|Review bounty/ })
+    ).toHaveCount(0);
 
     await expect(section.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(2);
     await expect(section.getByText('Added from a review')).toHaveCount(1);
-    await expect(section.getByText('Lena Vogel:')).toBeVisible();
-    await expect(section.getByText('Kwame Mensah:')).toBeVisible();
-    await expect(section.getByText('1 more reviewer agreed')).toHaveCount(1);
+
+    // One box per decided point; a line per check that has a summary.
+    const refTest = section
+      .getByRole('listitem')
+      .filter({ hasText: 'Reference test is not named' });
+    await expect(refTest.getByText("Reviewers' answers, summarised by AI")).toBeVisible();
+    await expect(refTest.getByText('Lena Vogel · Agree:')).toBeVisible();
+    await expect(refTest.getByText('Kwame Mensah · Partly:')).toBeVisible();
+    await expect(refTest.getByText('culture confirmation is needed to trust')).toBeVisible();
+    // Never the full answer.
+    await expect(section.getByText('Without culture confirmation the accuracy')).toHaveCount(0);
+
+    const sample = section.getByRole('listitem').filter({ hasText: "Sample size isn't justified" });
+    await expect(sample.getByText('Kwame Mensah · Agree:')).toBeVisible();
+    await expect(sample.getByText(/Ana Ruiz/)).toHaveCount(0);
+
+    // An open or undecided point has no box.
+    await expect(section.getByText("Reviewers' answers, summarised by AI")).toHaveCount(3);
     // The section is a grey label after the text, not a link.
     await expect(
       section.locator('span.text-gray-500', { hasText: 'Methods' }).first()
     ).toBeVisible();
     await expect(section.getByRole('link')).toHaveCount(0);
 
-    await expect(section.getByText('insight was not confirmed by reviewers')).toBeVisible();
+    await expect(section.getByText('point was not confirmed by reviewers')).toBeVisible();
     await expect(section.getByRole('button', { name: 'Show', exact: true })).toHaveAttribute(
       'aria-expanded',
       'false'
@@ -358,5 +369,36 @@ test.describe('Proposal edited after the insights (editors)', () => {
       h(KeyInsightsSidebarCard, { ...cardProps(finalReview), notice: notice('idle') })
     );
     await expect(page.getByRole('button', { name: 'Re-run' })).toBeVisible();
+  });
+});
+
+test.describe("Reviewers' answers summarised by AI", () => {
+  test('reads checks[].summary, null when missing', () => {
+    const items = transformProposalReview(finalReview).keyInsight?.items ?? [];
+    expect(items[3].checks.map((c) => c.summary)).toEqual([
+      'The test is never named; culture confirmation is needed to trust the accuracy figures.',
+      'The test and how samples reach a lab should be stated.',
+    ]);
+    expect(items[5].checks[1].summary).toBeNull();
+  });
+
+  test('no summaries yet: no box, and no fallback to the full answer', async ({ page }) => {
+    const unsummarised = JSON.parse(
+      JSON.stringify(finalReview).replace(/"summary":"[^"]*"/g, '"summary":null')
+    );
+    await render(page, h(KeyInsightsSection, { ...cardProps(unsummarised), defaultOpen: true }));
+    const section = page.getByRole('region', { name: 'Key insights' });
+    await expect(section.getByText("Reviewers' answers, summarised by AI")).toHaveCount(0);
+    await expect(
+      section.getByText(/Without culture confirmation|120 animals will not/)
+    ).toHaveCount(0);
+    await expect(section.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(2);
+  });
+
+  test('a not confirmed point carries its summaries behind "Show"', async ({ page }) => {
+    await render(page, h(KeyInsightsSection, { ...cardProps(finalReview), defaultOpen: true }));
+    // The list is `hidden` until "Show", so role queries skip it.
+    const herd = page.locator('li', { hasText: 'Herd conditions may skew results' });
+    await expect(herd.getByText('Lena Vogel · Disagree:')).toBeAttached();
   });
 });
