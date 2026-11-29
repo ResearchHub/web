@@ -62,6 +62,9 @@ export interface RecruitingListApi extends RecruitingListSummaryApi {
   filters?: RecruitingFiltersApi | null;
   filters_from_brief?: string[] | null;
   filters_editable?: boolean;
+  /** Missing on a backend without the free limits: the whole list is shown. */
+  full_access?: boolean;
+  more_people?: boolean;
 }
 
 export interface RecruitingInstitutionApi {
@@ -96,6 +99,14 @@ export interface RecruitingInstitutionMatchApi extends RecruitingInstitutionApi 
 /** A recruiting chat as the API returns it: the assistant's chat plus its list summary. */
 export interface RecruitingChatApi extends AgentChat {
   list?: RecruitingListSummaryApi | null;
+  /** Whether the recruiter may write in this chat now; missing means yes. */
+  access?: RecruitingChatAccessApi | null;
+}
+
+export interface RecruitingChatAccessApi {
+  can_send: boolean;
+  reason: string | null;
+  followups_left: number | null;
 }
 
 // ---- models ----
@@ -178,6 +189,14 @@ export interface RecruitingList extends RecruitingListSummary {
   filtersFromBrief: RecruitingFilterKey[];
   /** Whether this account may change the filters (the pass, staff, or granted by hand). */
   filtersEditable: boolean;
+  /**
+   * The viewer sees everyone on the list: an extended account, or a list that
+   * became full access under one. False on a free account's list, which shows
+   * only its top few people.
+   */
+  fullAccess: boolean;
+  /** The list holds people this viewer cannot see. Never how many. */
+  morePeople: boolean;
 }
 
 // ---- filters ----
@@ -437,6 +456,8 @@ export const transformRecruitingList = createTransformer<
   filtersFromBrief: transformFilterKeys(raw.filters_from_brief),
   // Without the field the rail is locked; the server enforces it either way.
   filtersEditable: raw.filters_editable === true,
+  fullAccess: raw.full_access !== false,
+  morePeople: raw.full_access === false && raw.more_people === true,
 }));
 
 // ---- reading the chat ----
@@ -445,6 +466,63 @@ export const transformRecruitingList = createTransformer<
 export function readListSummary(chat: AgentChat | null): TransformedRecruitingListSummary | null {
   const raw = (chat as RecruitingChatApi | null)?.list;
   return raw ? transformRecruitingListSummary(raw) : null;
+}
+
+/**
+ * Why a free account may not write in a chat: its follow-ups are used up
+ * (`followup_limit`), a pass that opened the list has ended (`pass_ended`),
+ * or it has no searches left for an empty chat (`search_limit`).
+ */
+export type RecruitingSendBlock = 'followup_limit' | 'pass_ended' | 'search_limit';
+
+const SEND_BLOCKS: readonly RecruitingSendBlock[] = [
+  'followup_limit',
+  'pass_ended',
+  'search_limit',
+];
+
+export interface RecruitingChatAccess {
+  canSend: boolean;
+  /** Null when `canSend`, or for a reason this client does not know. */
+  reason: RecruitingSendBlock | null;
+  /** Follow-up messages left in a free search; null when there is no cap. */
+  followupsLeft: number | null;
+}
+
+/** May write, no cap: what a chat without `access` (an older backend) means. */
+export const OPEN_CHAT_ACCESS: RecruitingChatAccess = {
+  canSend: true,
+  reason: null,
+  followupsLeft: null,
+};
+
+/** What a recruiting chat's representation says about writing in it. */
+export function readChatAccess(chat: AgentChat | null): RecruitingChatAccess {
+  const raw = (chat as RecruitingChatApi | null)?.access;
+  if (raw == null || typeof raw !== 'object') return OPEN_CHAT_ACCESS;
+  const canSend = raw.can_send !== false;
+  return {
+    canSend,
+    reason: canSend
+      ? null
+      : SEND_BLOCKS.includes(raw.reason as RecruitingSendBlock)
+        ? (raw.reason as RecruitingSendBlock)
+        : null,
+    followupsLeft: nonNegativeInt(raw.followups_left),
+  };
+}
+
+/** The `code` of a 403 that refuses one message for a free account's limits. */
+export const RECRUITING_LIMIT_CODES: Record<RecruitingSendBlock, string> = {
+  search_limit: 'recruiting_search_limit',
+  followup_limit: 'recruiting_followup_limit',
+  pass_ended: 'recruiting_pass_ended',
+};
+
+/** The limit a refusal's `code` names, or null for any other code. */
+export function sendBlockForCode(code: string | undefined): RecruitingSendBlock | null {
+  if (!code) return null;
+  return SEND_BLOCKS.find((block) => RECRUITING_LIMIT_CODES[block] === code) ?? null;
 }
 
 /**
@@ -491,6 +569,12 @@ export interface RecruitingPlanApi {
   pass_expires_at: string | null;
   pass_price_usd: number;
   pass_days: number;
+  // Missing on a backend without the free limits.
+  free_searches?: number | null;
+  free_searches_left?: number | null;
+  can_start_search?: boolean;
+  free_visible_people?: number | null;
+  free_followups?: number | null;
 }
 
 export interface RecruitingAccessApi {
@@ -509,6 +593,16 @@ export interface RecruitingAccessApi {
 export const RECRUITING_PASS_PRICE_USD = 50;
 export const RECRUITING_PASS_DAYS = 30;
 
+/**
+ * A free account's limits, for the public landing page (no API calls) and as
+ * the fallback when `plan` does not carry them. They must match the backend's
+ * values, served as `plan.free_searches`, `plan.free_visible_people` and
+ * `plan.free_followups`.
+ */
+export const RECRUITING_FREE_SEARCHES = 2;
+export const RECRUITING_FREE_VISIBLE_PEOPLE = 5;
+export const RECRUITING_FREE_FOLLOWUPS = 3;
+
 /** The `code` a request refused for want of the pass (403) carries. */
 export const RECRUITING_PASS_REQUIRED_CODE = 'recruiting_pass_required';
 
@@ -522,6 +616,16 @@ export interface RecruitingPlan {
   passExpiresAt: string | null;
   passPriceUsd: number;
   passDays: number;
+  /** Free searches an account gets for its lifetime. */
+  freeSearches: number;
+  /** Free searches left; null for an extended account (or an older backend). */
+  freeSearchesLeft: number | null;
+  /** A new search may be started now. True when the backend does not say. */
+  canStartSearch: boolean;
+  /** People a free account sees on each list. */
+  freeVisiblePeople: number;
+  /** Follow-up messages a free search allows after its brief. */
+  freeFollowups: number;
 }
 
 export interface RecruitingProfile {
@@ -582,6 +686,11 @@ function transformRecruitingPlan(raw: RecruitingPlanApi): RecruitingPlan {
     passExpiresAt: typeof raw.pass_expires_at === 'string' ? raw.pass_expires_at : null,
     passPriceUsd: positiveNumber(raw.pass_price_usd) ?? RECRUITING_PASS_PRICE_USD,
     passDays: positiveNumber(raw.pass_days) ?? RECRUITING_PASS_DAYS,
+    freeSearches: nonNegativeInt(raw.free_searches) ?? RECRUITING_FREE_SEARCHES,
+    freeSearchesLeft: raw.extended === true ? null : nonNegativeInt(raw.free_searches_left),
+    canStartSearch: raw.can_start_search !== false,
+    freeVisiblePeople: nonNegativeInt(raw.free_visible_people) ?? RECRUITING_FREE_VISIBLE_PEOPLE,
+    freeFollowups: nonNegativeInt(raw.free_followups) ?? RECRUITING_FREE_FOLLOWUPS,
   };
 }
 

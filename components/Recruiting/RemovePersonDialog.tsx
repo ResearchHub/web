@@ -11,6 +11,8 @@ interface RemovePersonDialogProps {
   readonly removing: boolean;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
+  /** A free account's list, which shows only its top people. */
+  readonly lockedList?: boolean;
 }
 
 /** Confirms a removal, which the server cannot undo. */
@@ -19,6 +21,7 @@ export function RemovePersonDialog({
   removing,
   onCancel,
   onConfirm,
+  lockedList = false,
 }: RemovePersonDialogProps) {
   // Who it is about outlives `person` while the dialog animates closed.
   const shownRef = useRef<RecruitingPerson | null>(person);
@@ -48,6 +51,11 @@ export function RemovePersonDialog({
         <span className="font-medium text-gray-900">{shown?.name}</span> will be taken off this
         search’s list, and the agent won’t add them back. This can’t be undone.
       </p>
+      {lockedList && (
+        <p className="mt-2 text-sm text-gray-600">
+          On a free search their place stays empty: no one else from the list moves up.
+        </p>
+      )}
     </BaseModal>
   );
 }

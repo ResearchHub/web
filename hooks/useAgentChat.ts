@@ -500,7 +500,7 @@ export function useAgentChat({
 
   const handleSendFailure = useCallback(
     (err: unknown, epoch: number): SendOutcome => {
-      const outcome = sendFailureOutcome(err);
+      const outcome = sendFailureOutcome(err, transport?.refusalCodes);
       if (outcome.reason === 'usage_limit') recordLimit(chatErrorBody(err));
       else void refreshBudget(true);
       if (outcome.reason === 'model_not_allowed') void refreshCatalog(true);
@@ -510,7 +510,15 @@ export function useAgentChat({
       if (epoch !== epochRef.current) return outcome;
       setPendingSend(null);
       // Raced an active turn — refetch so the busy state renders truthfully.
-      if (outcome.reason === 'busy' || outcome.reason === 'account_busy') fetchChat('live');
+      // Raced an active turn, or refused for a limit the chat on screen did
+      // not show yet: refetch so the chat renders what is true now.
+      if (
+        outcome.reason === 'busy' ||
+        outcome.reason === 'account_busy' ||
+        outcome.reason === 'refused'
+      ) {
+        fetchChat('live');
+      }
       if (outcome.reason === 'not_found') setAccess('not_found');
       // Session expired or permission revoked mid-chat: mirror a failed GET
       // so the access gate reacts instead of showing generic composer errors.
@@ -520,7 +528,7 @@ export function useAgentChat({
       }
       return outcome;
     },
-    [fetchChat, refreshBudget, refreshCatalog, recordLimit]
+    [transport, fetchChat, refreshBudget, refreshCatalog, recordLimit]
   );
 
   const send = useCallback(

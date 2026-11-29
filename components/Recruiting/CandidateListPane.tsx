@@ -9,6 +9,8 @@ import { useRecruitingExport, type UseRecruitingListResult } from '@/hooks/useRe
 import type { RecruitingPerson } from '@/types/recruiting';
 import { CandidatePanel } from './CandidatePanel';
 import { CandidateTable, CandidateTableSkeleton } from './CandidateTable';
+import { MORE_PEOPLE_TEXT } from './pass/limitCopy';
+import { PassOfferButton } from './pass/PassOffer';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { peopleLabel } from './personFormat';
 import { RemovePersonDialog } from './RemovePersonDialog';
@@ -105,6 +107,8 @@ export function CandidateListPane({
     if (!ok) toast.error('Couldn’t export the list. Please try again.');
   };
 
+  // A free account's list: its top people show, and a row says more fit (never how many).
+  const morePeople = list.list?.morePeople === true;
   const showSkeleton =
     list.list == null && (list.status === 'loading' || list.status === 'unknown');
   const count = list.list != null ? people.length : expectedCount;
@@ -185,11 +189,18 @@ export function CandidateListPane({
               }}
               onRemove={setRemoving}
             />
-          ) : list.list != null ? (
+          ) : list.list != null && !morePeople ? (
             <p className="px-4 py-10 text-center text-sm text-gray-500">
               No one is on the list now. Ask the agent in the chat to find more people.
             </p>
           ) : null}
+          {morePeople && !showSkeleton && (
+            // Sticky to the left edge, so it stays in view while the table scrolls sideways.
+            <div className="sticky left-0 flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-100 bg-gray-50 px-4 py-3.5">
+              <p className="min-w-0 flex-1 text-sm text-gray-700">{MORE_PEOPLE_TEXT}</p>
+              <PassOfferButton />
+            </div>
+          )}
         </div>
 
         {selected && (
@@ -204,6 +215,7 @@ export function CandidateListPane({
       </div>
 
       <RemovePersonDialog
+        lockedList={list.list != null && !list.list.fullAccess}
         person={removing}
         removing={removeBusy}
         onCancel={() => setRemoving(null)}

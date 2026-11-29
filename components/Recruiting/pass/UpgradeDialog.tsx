@@ -91,12 +91,17 @@ export function UpgradeDialog({ isOpen, onClose, plan, activating }: UpgradeDial
               For those {days} you get:
             </p>
             <ul className="list-disc space-y-1 pl-5 text-gray-700">
-              <li>a larger daily allowance for the agent</li>
+              <li>the full list for every search, including ones you have already run</li>
+              <li>as many searches as you like, within a larger daily allowance</li>
+              <li>filters you can change, and follow-up messages to refine a search</li>
               <li>email lookup for the people on your lists</li>
             </ul>
           </>
         )}
         <p>It isn’t renewed: nothing more is charged after this payment.</p>
+        {!extending && (
+          <p>When it ends, the lists you built with it stay yours to view and export.</p>
+        )}
         <p className="text-xs text-gray-500">
           Payment is handled by Stripe, and you come back here afterwards.
         </p>

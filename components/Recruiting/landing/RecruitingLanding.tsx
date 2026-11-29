@@ -1,12 +1,28 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { RECRUITING_PASS_DAYS, RECRUITING_PASS_PRICE_USD } from '@/types/recruiting';
+import {
+  RECRUITING_FREE_FOLLOWUPS,
+  RECRUITING_FREE_SEARCHES,
+  RECRUITING_FREE_VISIBLE_PEOPLE,
+  RECRUITING_PASS_DAYS,
+  RECRUITING_PASS_PRICE_USD,
+} from '@/types/recruiting';
+import { countWord } from '../pass/limitCopy';
 import { formatPassPrice, passDaysLabel } from '../pass/passFormat';
 import { ProductName } from '../RecruitingTopBar';
 import { ExampleSearch } from './ExampleSearch';
 import { GetStartedButton, LandingHeaderAction } from './LandingActions';
 
 const CONTAINER = 'mx-auto w-full max-w-[1120px] px-4 tablet:px-6';
+
+const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+const FREE_TRIAL = `Free to try: ${countWord(RECRUITING_FREE_SEARCHES)} searches, with the top ${countWord(RECRUITING_FREE_VISIBLE_PEOPLE)} people for each.`;
+
+const FREE_LINES: readonly string[] = [
+  `${capitalised(countWord(RECRUITING_FREE_SEARCHES))} searches, with the top ${countWord(RECRUITING_FREE_VISIBLE_PEOPLE)} people on each list.`,
+  `Filters read from your brief, and up to ${countWord(RECRUITING_FREE_FOLLOWUPS)} follow-ups for each search.`,
+];
 
 const STEPS: ReadonlyArray<{ title: string; body: string }> = [
   {
@@ -49,7 +65,7 @@ export function RecruitingLanding() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <GetStartedButton />
-            <p className="text-sm text-gray-500">Free to try, with a daily allowance.</p>
+            <p className="text-sm text-gray-500">{FREE_TRIAL}</p>
           </div>
         </section>
 
@@ -86,13 +102,14 @@ export function RecruitingLanding() {
 
         <Section id="pricing" title="Pricing">
           <div className="mt-8 grid max-w-[800px] gap-4 tablet:grid-cols-2 tablet:gap-6">
-            <PlanCard name="Free" price="US$0" lines={['Try it with a daily allowance.']} />
+            <PlanCard name="Free" price="US$0" lines={FREE_LINES} />
             <PlanCard
               name="Pass"
               price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} for ${passDaysLabel(RECRUITING_PASS_DAYS)}`}
               lines={[
                 'Paid once, and not renewed.',
-                'A larger daily allowance, and email lookup for the people on your lists.',
+                'The full list for every search, and as many searches as you like within a daily allowance.',
+                'Filters you can change, follow-ups, and email lookup for the people on your lists.',
               ]}
             />
           </div>

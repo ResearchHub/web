@@ -16,7 +16,7 @@ import { FilterSummaryBar, focusNextFrame } from './filters/FilterSummaryBar';
 import { FiltersSheet } from './filters/FiltersSheet';
 import { useRecruitingFilters } from './filters/useRecruitingFilters';
 import { PassReturnBanner } from './pass/PassReturnBanner';
-import { RecruitingPassProvider } from './pass/RecruitingPassContext';
+import { RecruitingPassProvider, useRecruitingPass } from './pass/RecruitingPassContext';
 import { RecruitingChatPane, type ChatPaneVariant } from './RecruitingChatPane';
 import {
   RecruitingNotAvailable,
@@ -117,6 +117,7 @@ function SearchBody({
   const { chat } = session;
   const panels = usePanelLayout();
   const filters = useRecruitingFilters(state);
+  usePlanFollowing(state);
   const isTablet = useMediaQuery(TABLET_QUERY) ?? true;
 
   // On a phone the list and the chat are two tabs.
@@ -269,6 +270,47 @@ function SearchBody({
 }
 
 const TABLET_QUERY = '(min-width: 768px)';
+
+/**
+ * Keeps the open search in step with the plan. When the plan changes (a
+ * pass bought and activated on the way back from checkout, or one that
+ * ended), the chat, the list and the searches are read again, so hidden
+ * people, the composer and the filter rail follow without a reload; a
+ * limit notice from before goes.
+ */
+function usePlanFollowing(state: RecruitingChatState) {
+  const { plan, recheckPlan } = useRecruitingPass();
+  const { session, list, searches, chatId } = state;
+  const refetchChat = session.chat.refetch;
+  const { clearNotice } = session;
+  const reloadList = list.retry;
+  const refreshSearches = searches.refresh;
+  // Only a list that exists is read again (a chat without one has nothing to fetch).
+  const hasListRef = useRef(false);
+  hasListRef.current = list.list != null;
+
+  const extended = plan?.extended ?? null;
+  const prevExtendedRef = useRef(extended);
+  useEffect(() => {
+    const before = prevExtendedRef.current;
+    prevExtendedRef.current = extended;
+    if (before == null || extended == null || before === extended) return;
+    clearNotice();
+    refetchChat();
+    if (hasListRef.current) reloadList();
+    void refreshSearches();
+  }, [extended, clearNotice, refetchChat, reloadList, refreshSearches]);
+
+  // Each search a free account starts uses up one of its free searches: on
+  // the way to a new one, ask how many are left (another tab may have used one).
+  const freeAccount = plan != null && !plan.extended;
+  const prevChatIdRef = useRef(chatId);
+  useEffect(() => {
+    const before = prevChatIdRef.current;
+    prevChatIdRef.current = chatId;
+    if (before != null && chatId == null && freeAccount) void recheckPlan();
+  }, [chatId, freeAccount, recheckPlan]);
+}
 
 /** The docked chat's own bar, from the tablet width up, with the control that collapses it. */
 function ChatHeader({ onCollapse }: { readonly onCollapse: () => void }) {

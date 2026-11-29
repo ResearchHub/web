@@ -9,8 +9,16 @@ import { budgetSpentNotice, isBudgetNotice } from '@/components/AgentChat/chatNo
 import { ChatTranscriptSkeleton } from '@/components/skeletons/AIModeSkeleton';
 import { useJumpToLatest } from '@/hooks/useJumpToLatest';
 import type { ChatExecution } from '@/types/agentChat';
+import { sendBlockForCode, type RecruitingSendBlock } from '@/types/recruiting';
 import { isBudgetExhausted } from '@/types/researchAI';
 import { cn } from '@/utils/styles';
+import {
+  followupsLeftText,
+  freeSearchesLeftText,
+  noSearchesLeftText,
+  sendBlockText,
+} from './pass/limitCopy';
+import { PassOfferButton, PassOfferLink } from './pass/PassOffer';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
 import type { RecruitingChatState } from './useRecruitingChat';
 
@@ -94,16 +102,44 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
     );
   };
 
+  // ---- a free account's limits ----
+  // The chat says whether the recruiter may write in it. A send the server
+  // refused for a limit (the chat or plan on screen was stale: another tab
+  // used the last search, say) refetches the chat, whose `access` then says
+  // so; with no chat yet (its creation was refused) the refusal itself counts.
+  const { plan, openUpgrade, recheckPlan } = useRecruitingPass();
+  const access = state.chatAccess;
+  const refusedBlock = sendBlockForCode(session.notice?.code);
+  const block: RecruitingSendBlock | 'unknown' | null = !access.canSend
+    ? (access.reason ?? 'unknown')
+    : chatId == null
+      ? refusedBlock
+      : null;
+  // A refusal means the plan on screen is out of date (the chat refetches itself).
+  useEffect(() => {
+    if (refusedBlock != null) void recheckPlan();
+  }, [refusedBlock, recheckPlan]);
+  const noSearchesLeft =
+    onStart && (block === 'search_limit' || (plan != null && !plan.canStartSearch));
+  const lockedNotice: ComposerNotice | null =
+    block != null
+      ? {
+          tone: 'warning',
+          text: sendBlockText(block === 'unknown' ? null : block, plan),
+          action: <PassOfferLink />,
+        }
+      : null;
+
   // The daily limit shows as the assistant's own notice, before a send is
   // even tried; the table beside the chat stays readable and exportable.
   // Without the larger allowance, the notice also offers the pass.
-  const { plan, openUpgrade } = useRecruitingPass();
   const budget = session.researchAI.budget;
   const baseNotice: ComposerNotice | null =
     session.notice ??
     (budget != null && isBudgetExhausted(budget) ? budgetSpentNotice(budget.resets_at) : null);
   const notice: ComposerNotice | null =
-    baseNotice != null && plan != null && !plan.extended && isBudgetNotice(baseNotice)
+    lockedNotice ??
+    (baseNotice != null && plan != null && !plan.extended && isBudgetNotice(baseNotice)
       ? {
           ...baseNotice,
           action: (
@@ -116,7 +152,7 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
             </button>
           ),
         }
-      : baseNotice;
+      : baseNotice);
 
   const chatUnavailable =
     chatId != null && (chat.access === 'not_found' || chat.access === 'unauthorized');
@@ -133,20 +169,48 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
       busy={session.composerBusy}
       canStop={session.canStop}
       disabled={composerDisabled}
-      sendDisabled={session.sendBlocked}
-      notice={notice}
+      sendDisabled={session.sendBlocked || block != null || noSearchesLeft}
+      // The no-searches-left panel says it already.
+      notice={noSearchesLeft ? null : notice}
       attachments={session.attachments}
       dropTargetRef={paneRef}
       className={cn('border-t-0', onStart ? 'bg-white pt-0' : 'bg-gray-50')}
       boxClassName={onStart ? 'rounded-2xl shadow-sm' : undefined}
       minRows={onStart ? 3 : 1}
       placeholder={
-        onStart
-          ? 'Describe the role: field, seniority, location, must-haves…'
-          : 'Refine the list, or ask about someone…'
+        block != null
+          ? LOCKED_PLACEHOLDER[block]
+          : onStart
+            ? 'Describe the role: field, seniority, location, must-haves…'
+            : 'Refine the list, or ask about someone…'
       }
     />
   );
+
+  // Free searches left, under a new search's box.
+  const searchesLeft =
+    plan != null && !plan.extended && plan.freeSearchesLeft != null ? plan.freeSearchesLeft : null;
+
+  if (onStart && noSearchesLeft) {
+    // No brief box: the pass is the way on. A brief the server just refused
+    // stays in a box below, so it is not lost.
+    return (
+      <div ref={paneRef} className="flex h-full min-h-0 flex-col overflow-y-auto bg-white">
+        <div className="m-auto w-full max-w-[680px] px-4 py-10 tablet:px-6">
+          <h1 className="mb-1 text-center text-xl font-semibold text-gray-900">
+            No free searches left
+          </h1>
+          <div className="mt-4 flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-5 py-5 text-center">
+            <p className="text-sm text-gray-700">
+              {noSearchesLeftText(plan)} The lists you have built stay here to view and export.
+            </p>
+            <PassOfferButton />
+          </div>
+          {draft.trim() !== '' && <div className="mt-6">{composer}</div>}
+        </div>
+      </div>
+    );
+  }
 
   if (onStart) {
     return (
@@ -160,6 +224,11 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
             ranked list of researchers who fit.
           </p>
           {composer}
+          {searchesLeft != null && (
+            <p className="mt-3 text-center text-xs text-gray-500">
+              {freeSearchesLeftText(searchesLeft)} <PassOfferLink />
+            </p>
+          )}
           <div className="mt-6">
             <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-gray-500">
               Examples
@@ -216,8 +285,21 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
           className={cn('w-full py-3', docked ? 'px-3' : 'mx-auto max-w-[760px] px-3 tablet:px-5')}
         >
           {composer}
+          {block == null && access.followupsLeft != null && (
+            <p className="mt-1.5 px-1 text-xs text-gray-500">
+              {followupsLeftText(access.followupsLeft)}
+            </p>
+          )}
         </div>
       </div>
     </div>
   );
 }
+
+/** The composer's placeholder while sending is locked. */
+const LOCKED_PLACEHOLDER: Record<RecruitingSendBlock | 'unknown', string> = {
+  followup_limit: 'No follow-ups left in this free search',
+  pass_ended: 'Your pass has ended',
+  search_limit: 'No free searches left',
+  unknown: 'Sending is locked for this search',
+};

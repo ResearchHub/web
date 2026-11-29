@@ -139,14 +139,22 @@ export type SendOutcome =
         | 'invalid'
         | 'not_found'
         | 'unauthorized'
+        | 'refused'
         | 'error';
       detail?: string;
       /** The server's machine code for a refused message, e.g. `attachment_not_ready`. */
       code?: string;
     };
 
-/** Maps a failed send POST to its outcome; the state side-effects stay in `send`. */
-export function sendFailureOutcome(err: unknown): Extract<SendOutcome, { ok: false }> {
+/**
+ * Maps a failed send POST to its outcome; the state side-effects stay in
+ * `send`. A 403 whose code is in `refusalCodes` refuses this message only
+ * (`refused`); any other 403 means the chat is no longer the user's.
+ */
+export function sendFailureOutcome(
+  err: unknown,
+  refusalCodes?: ReadonlySet<string>
+): Extract<SendOutcome, { ok: false }> {
   const detail = chatErrorDetail(err);
   const code = chatErrorCode(err);
   switch (chatErrorStatus(err)) {
@@ -166,8 +174,12 @@ export function sendFailureOutcome(err: unknown): Extract<SendOutcome, { ok: fal
         detail,
         code,
       };
-    case 401:
     case 403:
+      if (code != null && refusalCodes?.has(code)) {
+        return { ok: false, reason: 'refused', detail, code };
+      }
+      return { ok: false, reason: 'unauthorized', detail };
+    case 401:
       return { ok: false, reason: 'unauthorized', detail };
     case 404:
       return { ok: false, reason: 'not_found', detail };

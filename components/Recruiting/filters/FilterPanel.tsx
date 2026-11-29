@@ -13,7 +13,7 @@ import {
   type RecruitingPublishedWithin,
 } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
-import { useRecruitingPass } from '../pass/RecruitingPassContext';
+import { PassOfferLink } from '../pass/PassOffer';
 import { CountryPicker, InstitutionPicker } from './FilterPickers';
 import {
   EXPERIENCE_HELP,
@@ -44,7 +44,6 @@ interface FilterPanelProps {
  * filters in force show, read-only, with the way to the pass.
  */
 export function FilterPanel({ controller, variant, onClose, onApplied }: FilterPanelProps) {
-  const { openUpgrade } = useRecruitingPass();
   const { saved, draft, setDraft, dirty, fromBrief, editable, turnRunning, applying, note } =
     controller;
   const titleId = useId();
@@ -107,14 +106,7 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
           <p className="flex items-start gap-1.5">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-500" aria-hidden="true" />
             <span>
-              Changing filters comes with the pass.{' '}
-              <button
-                type="button"
-                onClick={openUpgrade}
-                className="rounded font-medium text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-              >
-                See the pass
-              </button>
+              Changing filters comes with the pass. <PassOfferLink />
             </span>
           </p>
           {hasFilters(draft) && (

@@ -4,6 +4,7 @@ import { WS_ROUTES } from './websocket';
 import type { AgentChatListItem, CancelTurnResponse, SendMessageResponse } from '@/types/agentChat';
 import type { GenerationRequest } from '@/types/agentModels';
 import {
+  RECRUITING_LIMIT_CODES,
   toRecruitingFiltersApi,
   transformRecruitingFiltersSave,
   transformRecruitingInstitutionMatch,
@@ -169,4 +170,6 @@ export const recruitingChatTransport: ChatTransport = {
   cancelTurn: (chatId) => RecruitingChatService.cancelTurn(chatId),
   socketUrl: (chatId) => WS_ROUTES.RECRUITING_CHAT(chatId),
   deleteChat: (chatId) => RecruitingChatService.deleteChat(chatId),
+  // A free account's limits refuse the message, not the chat.
+  refusalCodes: new Set(Object.values(RECRUITING_LIMIT_CODES)),
 };
