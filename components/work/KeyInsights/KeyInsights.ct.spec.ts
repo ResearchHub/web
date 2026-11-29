@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { transformProposalReview, type ProposalReview } from '@/types/aiPeerReview';
 import { KeyInsightsSection, KeyInsightsSidebarCard } from './KeyInsightsCards';
 import { KeyInsightsDetails, KeyInsightsSummary } from './KeyInsightsContent';
-import { buildKeyInsightsView, keyInsightsStamp } from './keyInsights';
+import { buildKeyInsightsView, keyInsightsStamp, splitTldr } from './keyInsights';
 import { finalReview, inReviewReview, plainReview } from './keyInsightsFixtures';
 
 async function render(page: Page, element: ReactElement) {
@@ -32,6 +32,7 @@ test.describe('transformProposalReview', () => {
     expect(items).toHaveLength(7);
     for (const item of items) {
       expect(item).toMatchObject({
+        kind: 'scientific',
         state: 'clear',
         source: 'ai',
         section: null,
@@ -55,9 +56,15 @@ test.describe('transformProposalReview', () => {
       'confirmed',
       'clear',
       'confirmed',
+      'clear',
       'not_confirmed',
       'confirmed',
       'removed',
+    ]);
+    expect(items.filter((i) => i.kind === 'administrative').map((i) => i.label)).toEqual([
+      'Protocol and data will be open',
+      'Budget leaves out field costs',
+      'No animal-use approval',
     ]);
     expect(items[3]).toMatchObject({ section: 'Methods', bountyId: 31 });
     expect(items[3].checks[0]).toMatchObject({
@@ -65,7 +72,7 @@ test.describe('transformProposalReview', () => {
       commentId: 901,
       reviewer: { name: 'Lena Vogel', profileImage: null },
     });
-    expect(items[7].source).toBe('review');
+    expect(items[8].source).toBe('review');
     expect(review.isAssessed).toBe(true);
     expect(review.templateLabel).toBe('Field study');
     expect(review.keyInsight?.facts).toHaveLength(4);
@@ -109,14 +116,52 @@ test.describe('buildKeyInsightsView', () => {
       addedCount: 1,
       reviewerCount: 2,
     });
-    expect(view?.strengths).toHaveLength(3);
+    expect(view?.strengths).toHaveLength(2);
     expect(view?.weaknesses.map((i) => i.label)).toEqual([
       'Reference test is not named',
+      "Sample size isn't justified",
+      "Cross-reaction isn't tested",
+    ]);
+    expect(view?.inReview).toEqual([]);
+    expect(view?.admin.map((i) => i.label)).toEqual([
+      'Protocol and data will be open',
       'Budget leaves out field costs',
-      'Sample may be too small',
-      'Cross-reaction is not tested',
+      'No animal-use approval',
     ]);
     expect(view?.notConfirmed).toHaveLength(1);
+  });
+
+  test('points with reviewers leave their group; admin points go to the checklist', () => {
+    const view = buildKeyInsightsView(transformProposalReview(inReviewReview));
+    expect(view?.strengths.map((i) => i.label)).toEqual([
+      'Works at the herd, with no lab',
+      'Detects DNA, not antibodies',
+    ]);
+    expect(view?.weaknesses).toEqual([]);
+    expect(view?.inReview.map((i) => i.label)).toEqual([
+      'Reference test is not named',
+      "Sample size isn't justified",
+      'Herd conditions may skew results',
+    ]);
+    expect(view?.admin).toHaveLength(3);
+  });
+
+  test("without kind (today's API), every point is scientific", () => {
+    const view = buildKeyInsightsView(transformProposalReview(plainReview));
+    expect(view?.strengths).toHaveLength(3);
+    expect(view?.weaknesses).toHaveLength(4);
+    expect(view?.admin).toEqual([]);
+  });
+});
+
+test.describe('splitTldr', () => {
+  test('splits the first sentence from the rest', () => {
+    expect(splitTldr('One thing. Two things.')).toEqual(['One thing.', 'Two things.']);
+    expect(splitTldr('Only one sentence.')).toEqual(['Only one sentence.', '']);
+    expect(splitTldr('Costs $1.5 million. It runs 2 years.')).toEqual([
+      'Costs $1.5 million.',
+      'It runs 2 years.',
+    ]);
   });
 });
 
@@ -126,6 +171,7 @@ test.describe('Key insights section', () => {
     const section = page.getByRole('region', { name: 'Key insights' });
     await expect(section.getByRole('heading', { name: 'Key insights' })).toBeVisible();
     await expect(section.getByText('A 12-month field test')).toBeVisible();
+    await expect(section.getByText('The test is promising')).toBeAttached();
     await expect(
       section.getByRole('img', { name: '3 strengths and 4 weaknesses.' })
     ).toBeAttached();
@@ -136,6 +182,11 @@ test.describe('Key insights section', () => {
     await expect(section.getByText('Reference test is not named')).toBeHidden();
     await expect(section.getByText(/in review/i)).toHaveCount(0);
     await expect(section.getByText('Beta')).toHaveCount(0);
+  });
+
+  test('"Show all" counts every point, admin and in review too', async ({ page }) => {
+    await render(page, h(KeyInsightsSection, cardProps(inReviewReview)));
+    await expect(page.getByRole('button', { name: 'Show all 8' })).toBeVisible();
   });
 
   test('no review yet, opened: every insight, none labelled, and no review strip', async ({
@@ -152,18 +203,17 @@ test.describe('Key insights section', () => {
       section.getByText(/In review|Confirmed by reviewers|Added from a review/)
     ).toHaveCount(0);
     await expect(section.getByText(/reviews in|Reviewed by/)).toHaveCount(0);
+    await expect(section.getByRole('heading', { name: /Approvals and admin/ })).toHaveCount(0);
     await expect(section.getByText('Asks', { exact: true })).toHaveCount(0);
     await expect(section.getByText('Written by AI · Nov 12')).toBeVisible();
     await expect(section.getByRole('button', { name: 'Read the full AI review' })).toBeVisible();
   });
 
-  test('in review: striped segments, the strip, and only those insights labelled', async ({
-    page,
-  }) => {
+  test('in review: striped segments, the strip, and an "In review" group', async ({ page }) => {
     await render(page, h(KeyInsightsSection, { ...cardProps(inReviewReview), defaultOpen: true }));
     const section = page.getByRole('region', { name: 'Key insights' });
     await expect(
-      section.getByRole('img', { name: '3 strengths and 4 weaknesses. 3 in review.' })
+      section.getByRole('img', { name: '2 strengths and 0 weaknesses. 3 in review.' })
     ).toBeAttached();
     await expect(section.locator('[data-state="in_review"]')).toHaveCount(3);
 
@@ -173,12 +223,15 @@ test.describe('Key insights section', () => {
     await expect(section.getByRole('img', { name: '1 of 2 reviews in' })).toBeAttached();
     await expect(section.getByRole('button', { name: 'Review bounty · $150' })).toBeVisible();
 
-    const labelled = section.getByRole('listitem').filter({ hasText: 'In review' });
-    await expect(labelled).toHaveCount(3);
-    await expect(labelled.first()).toContainText('Reference test is not named');
-    await expect(
-      section.getByRole('listitem').filter({ hasText: 'Budget leaves out field costs' })
-    ).not.toContainText('In review');
+    const groups = section.getByRole('heading', { level: 3 });
+    await expect(groups).toHaveText(['Strengths2', 'In review3', 'Approvals and admin3']);
+    const inReview = section.locator('section').filter({
+      has: page.getByRole('heading', { name: /^In review/ }),
+    });
+    await expect(inReview.getByRole('listitem')).toHaveCount(3);
+    await expect(inReview.getByRole('listitem').first()).toContainText(
+      'Reference test is not named'
+    );
     await expect(section.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(0);
   });
 
@@ -200,7 +253,14 @@ test.describe('Key insights section', () => {
       'aria-expanded',
       'false'
     );
-    await expect(section.getByText('No animal-use approval found')).toBeHidden();
+    await expect(section.getByText('Herd conditions may skew results')).toBeHidden();
+    await expect(section.getByRole('heading', { level: 3 })).toHaveText([
+      'Strengths2',
+      'Weaknesses3',
+      'Approvals and admin3',
+    ]);
+    await expect(section.getByText('Missing:')).toHaveCount(2);
+    await expect(section.getByText('In place:')).toHaveCount(1);
     await expect(section.getByText('Written by AI · Nov 12 · updated Nov 19')).toBeVisible();
   });
 });
@@ -224,7 +284,7 @@ test.describe('Key insights in the sidebar', () => {
       h('div', null, h(KeyInsightsSummary, { view: props.view }), h(KeyInsightsDetails, props))
     );
     await expect(page.getByText('A 12-month field test')).toBeVisible();
-    await expect(page.getByText('Cross-reaction is not tested')).toBeVisible();
+    await expect(page.getByText("Cross-reaction isn't tested")).toBeVisible();
     await expect(page.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(2);
   });
 });
