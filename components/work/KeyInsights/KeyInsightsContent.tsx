@@ -1,21 +1,13 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Check,
-  CircleAlert,
-  Sparkles,
-  UserCheck,
-  UserRound,
-} from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Check, Sparkles, UserCheck, UserRound } from 'lucide-react';
 import { CountBadge } from '@/components/ui/CountBadge';
 import type { KeyInsightCheck, KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
 import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
 import {
-  REVIEWS_PER_BOUNTY,
+  moreAgreedCount,
   outcomeText,
   plural,
   quotedCheck,
@@ -177,8 +169,6 @@ export function KeyInsightsDetails({
           <InsightGroup title="In review" items={view.inReview} />
         </div>
 
-        <AdminChecklist items={view.admin} />
-
         <NotConfirmed items={view.notConfirmed} />
       </div>
 
@@ -209,10 +199,9 @@ function ReviewStrip({
   if (view.stage === 'plain') return null;
   const inReview = view.stage === 'review';
   const title = inReview
-    ? `${plural(view.inReviewCount, 'insight', 'insights')} in review`
+    ? `${plural(view.inReviewCount, 'point', 'points')} in review`
     : reviewedByText(view);
-  const reviewsIn = Math.min(view.reviewsIn, REVIEWS_PER_BOUNTY);
-  const sub = inReview ? `${reviewsIn} of ${REVIEWS_PER_BOUNTY} reviews in` : outcomeText(view);
+  const sub = inReview ? '' : outcomeText(view);
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg border border-primary-200 bg-primary-50 px-3.5 py-3">
@@ -227,19 +216,6 @@ function ReviewStrip({
           <span className="text-sm font-semibold text-gray-900">{title}</span>
           {sub && <span className="text-[13px] leading-[18px] text-gray-700">{sub}</span>}
         </div>
-        {inReview && (
-          <div role="img" aria-label={sub} className="flex h-1.5 gap-1">
-            {Array.from({ length: REVIEWS_PER_BOUNTY }, (_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  'flex-1 rounded-[3px]',
-                  i < reviewsIn ? 'bg-primary-600' : 'bg-primary-200'
-                )}
-              />
-            ))}
-          </div>
-        )}
       </div>
       <button
         type="button"
@@ -264,46 +240,6 @@ function InsightGroup({ title, items }: { title: string; items: KeyInsightItem[]
         {items.map((item) => (
           <InsightRow key={item.id} item={item} />
         ))}
-      </ul>
-    </section>
-  );
-}
-
-/**
- * The administrative points as a short checklist: in place (strengths) or
- * missing (weaknesses), one line each.
- */
-function AdminChecklist({ items }: { items: KeyInsightItem[] }) {
-  if (items.length === 0) return null;
-  return (
-    <section className="mb-3.5 flex flex-col">
-      <h3 className="flex items-center gap-1.5 pb-2 text-sm font-semibold text-gray-900">
-        Approvals and admin
-        <CountBadge count={items.length} />
-      </h3>
-      <ul className="flex flex-col gap-1.5 rounded-lg bg-gray-50 px-3 py-2.5">
-        {items.map((item) => {
-          const inPlace = item.itemType === 'strength';
-          const Icon = inPlace ? Check : CircleAlert;
-          const label = item.label.trim() || item.description.trim();
-          return (
-            <li key={item.id} className="flex gap-2 text-[13px] leading-[19px]">
-              <Icon
-                aria-hidden="true"
-                strokeWidth={2.6}
-                className={cn(
-                  'mt-0.5 h-3.5 w-3.5 shrink-0',
-                  inPlace ? 'text-teal-700' : 'text-amber-700'
-                )}
-              />
-              <span className="min-w-0 flex-1 text-pretty text-gray-700">
-                <span className="sr-only">{inPlace ? 'In place: ' : 'Missing: '}</span>
-                <span className="font-semibold text-gray-900">{label}</span>
-                {item.section && <span className="text-gray-500"> · {item.section}</span>}
-              </span>
-            </li>
-          );
-        })}
       </ul>
     </section>
   );
@@ -377,7 +313,7 @@ function InsightRow({ item }: { item: KeyInsightItem }) {
             )}
           </p>
         ) : null}
-        {quote && <ReviewerQuote check={quote} />}
+        {quote && <ReviewerQuote check={quote} moreAgreed={moreAgreedCount(item, quote)} />}
       </div>
     </li>
   );
@@ -392,28 +328,36 @@ function initials(name: string): string {
     .join('');
 }
 
-function ReviewerQuote({ check }: { check: KeyInsightCheck }) {
+/** One reviewer's note, and how many others agreed. */
+function ReviewerQuote({ check, moreAgreed }: { check: KeyInsightCheck; moreAgreed: number }) {
   const name = check.reviewer?.name ?? 'A reviewer';
   return (
-    <div className="flex gap-2 rounded-md bg-gray-50 px-2.5 py-2">
-      {check.reviewer?.profileImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={check.reviewer.profileImage}
-          alt=""
-          className="h-[22px] w-[22px] shrink-0 rounded-full object-cover"
-        />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-amber-800"
-        >
-          {check.reviewer ? initials(name) : <UserRound className="h-3 w-3" />}
+    <div className="flex flex-col gap-1">
+      <div className="flex gap-2 rounded-md bg-gray-50 px-2.5 py-2">
+        {check.reviewer?.profileImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={check.reviewer.profileImage}
+            alt=""
+            className="h-[22px] w-[22px] shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-amber-100 text-[9px] font-bold text-amber-800"
+          >
+            {check.reviewer ? initials(name) : <UserRound className="h-3 w-3" />}
+          </span>
+        )}
+        <p className="min-w-0 flex-1 text-pretty text-[13px] leading-[19px] text-gray-700">
+          <span className="font-semibold text-gray-900">{name}:</span> {check.note}
+        </p>
+      </div>
+      {moreAgreed > 0 && (
+        <span className="pl-2.5 text-xs text-gray-600">
+          {plural(moreAgreed, 'more reviewer', 'more reviewers')} agreed
         </span>
       )}
-      <p className="min-w-0 flex-1 text-pretty text-[13px] leading-[19px] text-gray-700">
-        <span className="font-semibold text-gray-900">{name}:</span> {check.note}
-      </p>
     </div>
   );
 }

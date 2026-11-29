@@ -16,17 +16,7 @@ export type KeyInsightState =
   | 'in_review'
   | 'confirmed'
   | 'not_confirmed'
-  | 'removed'
-  | 'author_asked'
-  | 'author_answered';
-
-/**
- * `scientific`: needs judgment (design, sample size, reference test) and can go
- * to reviewers. `administrative`: a fact the proposal states or not (approvals,
- * budget lines, data plan). Today's API has no kind, so every item reads as
- * scientific.
- */
-export type KeyInsightKind = 'scientific' | 'administrative';
+  | 'removed';
 
 /** Whether the AI wrote the insight, or it came from a human review. */
 export type KeyInsightSource = 'ai' | 'review';
@@ -49,7 +39,6 @@ export interface KeyInsightItem {
   id: number;
   order: number;
   itemType: KeyInsightItemType;
-  kind: KeyInsightKind;
   label: string;
   description: string;
   /** The proposal section the insight is about, such as "Methods". */
@@ -121,8 +110,6 @@ const itemStates = [
   'confirmed',
   'not_confirmed',
   'removed',
-  'author_asked',
-  'author_answered',
 ] as const;
 const verdicts = ['agree', 'partly', 'disagree'] as const;
 const outcomes = ['confirmed', 'not_confirmed', 'split'] as const;
@@ -159,7 +146,6 @@ function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightIte
     id: numOrNull(raw.id) ?? 0,
     order: numOrNull(raw.order) ?? 0,
     itemType: itemTypeRaw,
-    kind: raw.kind === 'administrative' ? 'administrative' : 'scientific',
     label: str(raw.label),
     description: str(raw.description),
     section: strOrNull(raw.section),

@@ -5,6 +5,7 @@ import { isFoundationBounty } from '@/components/Bounty/lib/bountyUtil';
 import { useWorkTab } from '@/components/work/WorkHeader/WorkTabContext';
 import { useShowProposalTab } from '@/components/work/lib/workTabs';
 import { FOUNDATION_BOUNTY_FLAT_USD } from '@/config/constants';
+import type { KeyInsightFact } from '@/types/aiPeerReview';
 import type { Bounty } from '@/types/bounty';
 import type { Work } from '@/types/work';
 import { KeyInsightsSection, KeyInsightsSidebarCard } from './KeyInsightsCards';
@@ -16,6 +17,19 @@ export function reviewBountyLabel(bounties: Bounty[], bountyId: number | null): 
   return bounty && isFoundationBounty(bounty)
     ? `Review bounty · $${FOUNDATION_BOUNTY_FLAT_USD}`
     : 'Review bounty';
+}
+
+/**
+ * The facts boxes: "Asks" from the proposal's funding goal, then the AI's
+ * facts (any "Asks" of its own is dropped, so the goal wins).
+ */
+export function keyInsightsFacts(
+  goalUsd: number | null | undefined,
+  aiFacts: KeyInsightFact[]
+): KeyInsightFact[] {
+  const others = aiFacts.filter((f) => f.label.trim().toLowerCase() !== 'asks');
+  if (!goalUsd || goalUsd <= 0) return others;
+  return [{ label: 'Asks', value: `$${Math.round(goalUsd).toLocaleString('en-US')}` }, ...others];
 }
 
 interface ProposalKeyInsightsProps {
@@ -42,7 +56,7 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
 
   const props = {
     view,
-    facts: review.keyInsight?.facts ?? [],
+    facts: keyInsightsFacts(work.fundraise?.goalAmount?.usd, review.keyInsight?.facts ?? []),
     stamp: keyInsightsStamp(review),
     bountyLabel: reviewBountyLabel(bounties, view.bountyId),
     onShowTab: showTab,

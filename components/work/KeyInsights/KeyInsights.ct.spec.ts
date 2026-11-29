@@ -7,6 +7,7 @@ import { KeyInsightsSection, KeyInsightsSidebarCard } from './KeyInsightsCards';
 import { KeyInsightsDetails, KeyInsightsSummary } from './KeyInsightsContent';
 import { buildKeyInsightsView, keyInsightsStamp, splitTldr } from './keyInsights';
 import { finalReview, inReviewReview, plainReview } from './keyInsightsFixtures';
+import { keyInsightsFacts } from './ProposalKeyInsights';
 
 async function render(page: Page, element: ReactElement) {
   await page.setContent(`<main>${renderToStaticMarkup(element)}</main>`);
@@ -18,7 +19,7 @@ function cardProps(raw: Record<string, unknown>) {
   if (!view) throw new Error('fixture has no insights');
   return {
     view,
-    facts: review.keyInsight?.facts ?? [],
+    facts: keyInsightsFacts(18000, review.keyInsight?.facts ?? []),
     stamp: keyInsightsStamp(review),
     bountyLabel: 'Review bounty · $150',
     onShowTab: () => {},
@@ -32,7 +33,6 @@ test.describe('transformProposalReview', () => {
     expect(items).toHaveLength(7);
     for (const item of items) {
       expect(item).toMatchObject({
-        kind: 'scientific',
         state: 'clear',
         source: 'ai',
         section: null,
@@ -61,11 +61,6 @@ test.describe('transformProposalReview', () => {
       'confirmed',
       'removed',
     ]);
-    expect(items.filter((i) => i.kind === 'administrative').map((i) => i.label)).toEqual([
-      'Protocol and data will be open',
-      'Budget leaves out field costs',
-      'No animal-use approval',
-    ]);
     expect(items[3]).toMatchObject({ section: 'Methods', bountyId: 31 });
     expect(items[3].checks[0]).toMatchObject({
       verdict: 'agree',
@@ -75,7 +70,7 @@ test.describe('transformProposalReview', () => {
     expect(items[8].source).toBe('review');
     expect(review.isAssessed).toBe(true);
     expect(review.templateLabel).toBe('Field study');
-    expect(review.keyInsight?.facts).toHaveLength(4);
+    expect(review.keyInsight?.facts).toHaveLength(3);
   });
 
   test('reads an unknown state as clear and drops checks with no verdict', () => {
@@ -116,41 +111,45 @@ test.describe('buildKeyInsightsView', () => {
       addedCount: 1,
       reviewerCount: 2,
     });
-    expect(view?.strengths).toHaveLength(2);
+    expect(view?.strengths).toHaveLength(3);
     expect(view?.weaknesses.map((i) => i.label)).toEqual([
       'Reference test is not named',
+      'Budget leaves out field costs',
       "Sample size isn't justified",
+      'No animal-use approval',
       "Cross-reaction isn't tested",
     ]);
     expect(view?.inReview).toEqual([]);
-    expect(view?.admin.map((i) => i.label)).toEqual([
-      'Protocol and data will be open',
-      'Budget leaves out field costs',
-      'No animal-use approval',
-    ]);
     expect(view?.notConfirmed).toHaveLength(1);
   });
 
-  test('points with reviewers leave their group; admin points go to the checklist', () => {
+  test('points with reviewers leave their group until decided', () => {
     const view = buildKeyInsightsView(transformProposalReview(inReviewReview));
-    expect(view?.strengths.map((i) => i.label)).toEqual([
-      'Works at the herd, with no lab',
-      'Detects DNA, not antibodies',
+    expect(view?.strengths).toHaveLength(3);
+    expect(view?.weaknesses.map((i) => i.label)).toEqual([
+      'Budget leaves out field costs',
+      'No animal-use approval',
     ]);
-    expect(view?.weaknesses).toEqual([]);
     expect(view?.inReview.map((i) => i.label)).toEqual([
       'Reference test is not named',
       "Sample size isn't justified",
       'Herd conditions may skew results',
     ]);
-    expect(view?.admin).toHaveLength(3);
   });
+});
 
-  test("without kind (today's API), every point is scientific", () => {
-    const view = buildKeyInsightsView(transformProposalReview(plainReview));
-    expect(view?.strengths).toHaveLength(3);
-    expect(view?.weaknesses).toHaveLength(4);
-    expect(view?.admin).toEqual([]);
+test.describe('keyInsightsFacts', () => {
+  test('"Asks" comes from the funding goal, ahead of the AI\'s facts', () => {
+    const ai = [
+      { label: 'Asks', value: '$1' },
+      { label: 'Runs', value: '12 months' },
+    ];
+    expect(keyInsightsFacts(18000, ai)).toEqual([
+      { label: 'Asks', value: '$18,000' },
+      { label: 'Runs', value: '12 months' },
+    ]);
+    expect(keyInsightsFacts(undefined, ai)).toEqual([{ label: 'Runs', value: '12 months' }]);
+    expect(keyInsightsFacts(0, [])).toEqual([]);
   });
 });
 
@@ -184,7 +183,7 @@ test.describe('Key insights section', () => {
     await expect(section.getByText('Beta')).toHaveCount(0);
   });
 
-  test('"Show all" counts every point, admin and in review too', async ({ page }) => {
+  test('"Show all" counts every point, in review too', async ({ page }) => {
     await render(page, h(KeyInsightsSection, cardProps(inReviewReview)));
     await expect(page.getByRole('button', { name: 'Show all 8' })).toBeVisible();
   });
@@ -203,8 +202,8 @@ test.describe('Key insights section', () => {
       section.getByText(/In review|Confirmed by reviewers|Added from a review/)
     ).toHaveCount(0);
     await expect(section.getByText(/reviews in|Reviewed by/)).toHaveCount(0);
-    await expect(section.getByRole('heading', { name: /Approvals and admin/ })).toHaveCount(0);
-    await expect(section.getByText('Asks', { exact: true })).toHaveCount(0);
+    await expect(section.getByText('Asks', { exact: true })).toBeVisible();
+    await expect(section.getByText('Runs', { exact: true })).toHaveCount(0);
     await expect(section.getByText('Written by AI · Nov 12')).toBeVisible();
     await expect(section.getByRole('button', { name: 'Read the full AI review' })).toBeVisible();
   });
@@ -213,18 +212,18 @@ test.describe('Key insights section', () => {
     await render(page, h(KeyInsightsSection, { ...cardProps(inReviewReview), defaultOpen: true }));
     const section = page.getByRole('region', { name: 'Key insights' });
     await expect(
-      section.getByRole('img', { name: '2 strengths and 0 weaknesses. 3 in review.' })
+      section.getByRole('img', { name: '3 strengths and 2 weaknesses. 3 in review.' })
     ).toBeAttached();
     await expect(section.locator('[data-state="in_review"]')).toHaveCount(3);
 
     await expect(section.getByText('Asks', { exact: true })).toBeVisible();
     await expect(section.getByText('$18,000', { exact: true })).toBeVisible();
-    await expect(section.getByText('3 insights in review')).toBeVisible();
-    await expect(section.getByRole('img', { name: '1 of 2 reviews in' })).toBeAttached();
+    await expect(section.getByText('3 points in review')).toBeVisible();
+    await expect(section.getByText(/reviews in/)).toHaveCount(0);
     await expect(section.getByRole('button', { name: 'Review bounty · $150' })).toBeVisible();
 
     const groups = section.getByRole('heading', { level: 3 });
-    await expect(groups).toHaveText(['Strengths2', 'In review3', 'Approvals and admin3']);
+    await expect(groups).toHaveText(['Strengths3', 'Weaknesses2', 'In review3']);
     const inReview = section.locator('section').filter({
       has: page.getByRole('heading', { name: /^In review/ }),
     });
@@ -247,6 +246,12 @@ test.describe('Key insights section', () => {
     await expect(section.getByText('Added from a review')).toHaveCount(1);
     await expect(section.getByText('Lena Vogel:')).toBeVisible();
     await expect(section.getByText('Kwame Mensah:')).toBeVisible();
+    await expect(section.getByText('1 more reviewer agreed')).toHaveCount(1);
+    // The section is a grey label after the text, not a link.
+    await expect(
+      section.locator('span.text-gray-500', { hasText: 'Methods' }).first()
+    ).toBeVisible();
+    await expect(section.getByRole('link')).toHaveCount(0);
 
     await expect(section.getByText('insight was not confirmed by reviewers')).toBeVisible();
     await expect(section.getByRole('button', { name: 'Show', exact: true })).toHaveAttribute(
@@ -255,12 +260,10 @@ test.describe('Key insights section', () => {
     );
     await expect(section.getByText('Herd conditions may skew results')).toBeHidden();
     await expect(section.getByRole('heading', { level: 3 })).toHaveText([
-      'Strengths2',
-      'Weaknesses3',
-      'Approvals and admin3',
+      'Strengths3',
+      'Weaknesses5',
     ]);
-    await expect(section.getByText('Missing:')).toHaveCount(2);
-    await expect(section.getByText('In place:')).toHaveCount(1);
+    await expect(section.getByText(/Approvals and admin|Template/)).toHaveCount(0);
     await expect(section.getByText('Written by AI · Nov 12 · updated Nov 19')).toBeVisible();
   });
 });
