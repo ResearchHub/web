@@ -10,7 +10,7 @@ import type { RecruitingPerson } from '@/types/recruiting';
 
 /** The brief, as the recruiter typed it into the chat. */
 export const EXAMPLE_BRIEF =
-  'Senior machine learning scientist for a protein design team. Looking for people who have published on protein language models or structure prediction in the last five years, ideally with open-source code. Europe or North America.';
+  'Senior scientist for a cell therapy team. Must have run pooled CRISPR screens in primary human T cells, ideally in vivo, and led the work as first or last author in the last five years. Prefer people in the US, but keep strong fits elsewhere.';
 
 const person = (
   rank: number,
@@ -54,102 +54,105 @@ export const EXAMPLE_PEOPLE: RecruitingPerson[] = [
   person(1, {
     name: 'Ilse Varnholt',
     institution: 'Altmoor Institute of Technology',
-    country: 'DE',
+    country: 'US',
     reason:
-      'Leads a group on protein language models; first author of two structure prediction papers since 2022, both with released code.',
+      'First author of two papers on pooled CRISPR screens in primary human T cells (2023, 2025), the latest in vivo in a solid tumor model.',
     orcid: 'example',
     keyPapers: [
       {
-        title: 'Sequence-only folding with sparse attention priors',
+        title: 'In vivo pooled CRISPR screening in primary human T cells',
+        year: 2025,
+        venue: '',
+        url: '',
+      },
+      {
+        title: 'A genome-wide knockout screen for T cell persistence',
+        year: 2023,
+        venue: '',
+        url: '',
+      },
+    ],
+    matchedPapersCount: 6,
+  }),
+  person(2, {
+    name: 'Tomas Okafor-Lind',
+    institution: 'University of Westmere',
+    country: 'US',
+    reason:
+      'Last author on CRISPR activation and interference screens for T cell exhaustion, from 2022 to 2025.',
+    orcid: 'example',
+    keyPapers: [
+      {
+        title: 'Paired CRISPRa and CRISPRi screens in exhausted T cells',
+        year: 2025,
+        venue: '',
+        url: '',
+      },
+      {
+        title: 'Transcription factor screens for CAR T cell fitness',
         year: 2024,
         venue: '',
         url: '',
       },
-      { title: 'Scaling laws for protein language models', year: 2023, venue: '', url: '' },
+      { title: 'Base editing screens in primary human T cells', year: 2022, venue: '', url: '' },
+    ],
+    matchedPapersCount: 9,
+  }),
+  person(3, {
+    name: 'Mira Tessaro',
+    institution: 'Carrow Polytechnic',
+    country: 'US',
+    reason:
+      'First author in 2024 on single-cell readouts of pooled screens in primary human CAR T cells; in vitro only.',
+    orcid: '',
+    keyPapers: [
       {
-        title: 'Benchmarking structure predictors on designed proteins',
+        title: 'Single-cell readout of pooled perturbations in CAR T cells',
+        year: 2024,
+        venue: '',
+        url: '',
+      },
+    ],
+    matchedPapersCount: 4,
+  }),
+  person(4, {
+    name: 'Daniel Brannick-Wu',
+    institution: 'Lakeshore Institute for Computational Biology',
+    country: 'CA',
+    reason:
+      'Outside the US, but a close match: first author of an in vivo screen in primary human T cells (2024) and a method paper on library delivery (2022).',
+    orcid: 'example',
+    keyPapers: [
+      {
+        title: 'Compact guide libraries for in vivo T cell screens',
+        year: 2024,
+        venue: '',
+        url: '',
+      },
+      {
+        title: 'Delivering pooled libraries to primary human T cells',
         year: 2022,
         venue: '',
         url: '',
       },
     ],
-    matchedPapersCount: 9,
-  }),
-  person(2, {
-    name: 'Tomas Okafor-Lind',
-    institution: 'University of Westmere',
-    country: 'CA',
-    reason:
-      'Postdoc whose recent work fine-tunes protein language models for binder design; maintains an open-source design toolkit.',
-    orcid: 'example',
-    keyPapers: [
-      {
-        title: 'Fine-tuning language models for de novo binder design',
-        year: 2025,
-        venue: '',
-        url: '',
-      },
-      { title: 'An open toolkit for inverse folding', year: 2024, venue: '', url: '' },
-    ],
     matchedPapersCount: 5,
-  }),
-  person(3, {
-    name: 'Mira Tessaro',
-    institution: 'Carrow Polytechnic',
-    country: 'IT',
-    reason:
-      'Works on structure prediction for antibodies; several papers on loop modelling, most with code and benchmarks.',
-    orcid: '',
-    keyPapers: [
-      {
-        title: 'Antibody loop modelling with geometric transformers',
-        year: 2024,
-        venue: '',
-        url: '',
-      },
-      { title: 'A benchmark for antibody structure prediction', year: 2023, venue: '', url: '' },
-    ],
-    matchedPapersCount: 6,
-  }),
-  person(4, {
-    name: 'Daniel Brannick-Wu',
-    institution: 'Lakeshore Institute for Computational Biology',
-    country: 'US',
-    reason:
-      'Senior author on protein language model pretraining papers; moved from structure prediction to design in 2023.',
-    orcid: 'example',
-    keyPapers: [
-      {
-        title: 'Pretraining objectives for protein sequence models',
-        year: 2023,
-        venue: '',
-        url: '',
-      },
-      { title: 'Learned priors for protein backbone generation', year: 2024, venue: '', url: '' },
-      { title: 'Evolutionary context without alignments', year: 2021, venue: '', url: '' },
-    ],
-    matchedPapersCount: 11,
   }),
   person(5, {
     name: 'Saskia Halvorsen-Ruiz',
     institution: 'Eastvale Technical University',
-    country: 'NL',
+    country: 'US',
     reason:
-      'PhD finishing in 2026; thesis on uncertainty in structure prediction, with two first-author papers and public code.',
+      'Last author on pooled knockouts in primary human regulatory T cells (2023); the in vivo work is in mouse cells.',
     orcid: '',
     keyPapers: [
       {
-        title: 'Calibrated confidence for predicted protein structures',
-        year: 2025,
+        title: 'Pooled knockout screens in human regulatory T cells',
+        year: 2023,
         venue: '',
         url: '',
       },
-      {
-        title: 'When do structure predictors fail on designed sequences?',
-        year: 2024,
-        venue: '',
-        url: '',
-      },
+      { title: 'Arrayed editing of primary T cells at scale', year: 2022, venue: '', url: '' },
     ],
     matchedPapersCount: 3,
   }),
@@ -158,12 +161,16 @@ export const EXAMPLE_PEOPLE: RecruitingPerson[] = [
     institution: 'Halden Research Centre',
     country: 'CH',
     reason:
-      'Industry-facing research scientist; papers on protein language model embeddings for stability and expression.',
+      'Outside the US; first author in 2024 on screens for cytokine resistance in primary human T cells, in vitro.',
     orcid: 'example',
     keyPapers: [
-      { title: 'Embedding-based prediction of protein stability', year: 2024, venue: '', url: '' },
-      { title: 'Expression-aware sequence design', year: 2023, venue: '', url: '' },
+      {
+        title: 'A screen for resistance to suppressive cytokines in human T cells',
+        year: 2024,
+        venue: '',
+        url: '',
+      },
     ],
-    matchedPapersCount: 4,
+    matchedPapersCount: 2,
   }),
 ];
