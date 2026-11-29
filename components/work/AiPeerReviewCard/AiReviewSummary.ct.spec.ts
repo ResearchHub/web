@@ -13,9 +13,12 @@ const category = (score: number, items: number) => ({
   ),
 });
 
+const RATIONALE =
+  'A cheap field test would change how herds are screened. The accuracy claims need a named reference test.';
+
 const resultData = {
   categories: {
-    overall_impact: category(4, 4),
+    overall_impact: { ...category(4, 4), rationale: RATIONALE },
     importance_significance_innovation: category(4, 4),
     rigor_and_feasibility: category(2, 6),
     additional_review_criteria: category(3, 5),
@@ -42,7 +45,6 @@ async function renderSummary(page: Page, raw: Record<string, unknown>, isOpen = 
   const element = h(AiReviewSummary, {
     score: 3,
     notCounted: isAiReviewNotCounted(review, comment()),
-    templateLabel: review.templateLabel,
     categories: review.categoryScores,
     isFullReviewOpen: isOpen,
     fullReviewId: 'full-review',
@@ -55,10 +57,10 @@ test.describe('AI review scores', () => {
   test('reads the category scores from result_data', () => {
     const review = transformProposalReview(todaysReview);
     expect(review.categoryScores).toEqual([
-      { key: 'overall_impact', score: 4, itemCount: 4 },
-      { key: 'importance_significance_innovation', score: 4, itemCount: 4 },
-      { key: 'rigor_and_feasibility', score: 2, itemCount: 6 },
-      { key: 'additional_review_criteria', score: 3, itemCount: 5 },
+      { key: 'overall_impact', score: 4, itemCount: 4, rationale: RATIONALE },
+      { key: 'importance_significance_innovation', score: 4, itemCount: 4, rationale: null },
+      { key: 'rigor_and_feasibility', score: 2, itemCount: 6, rationale: null },
+      { key: 'additional_review_criteria', score: 3, itemCount: 5, rationale: null },
     ]);
     expect(transformProposalReview({ status: 'completed' }).categoryScores).toEqual([]);
   });
@@ -79,10 +81,8 @@ test.describe('AI review summary', () => {
     await renderSummary(page, todaysReview);
     await expect(page.getByText('3.0')).toBeVisible();
     await expect(page.getByText('Not counted yet')).toHaveCount(0);
-    await expect(page.getByText(/Template:/)).toHaveCount(0);
     await expect(page.getByRole('img', { name: 'Rigor and feasibility, 2 of 5' })).toBeAttached();
     await expect(page.getByRole('listitem')).toHaveCount(3);
-    await expect(page.getByText('19 items')).toBeVisible();
   });
 
   test('Overall impact leads, bold and larger, above the other bars', async ({ page }) => {
@@ -91,6 +91,7 @@ test.describe('AI review summary', () => {
     await expect(lead.getByText('Overall impact', { exact: true })).toHaveClass(/font-bold/);
     await expect(lead.getByText('Overall impact', { exact: true })).toHaveClass(/text-lg/);
     await expect(lead.getByRole('img', { name: 'Overall impact, 4 of 5' })).toBeAttached();
+    await expect(lead.getByText(RATIONALE)).toBeVisible();
     await expect(page.getByRole('listitem').filter({ hasText: 'Overall impact' })).toHaveCount(0);
     const leadBox = await lead.boundingBox();
     const listBox = await page.getByRole('list').boundingBox();
@@ -104,19 +105,18 @@ test.describe('AI review summary', () => {
     await expect(page.getByRole('listitem')).toHaveCount(3);
   });
 
-  test('waiting for an editor: "Not counted yet" and the template', async ({ page }) => {
+  test('waiting for an editor: "Not counted yet", no template line', async ({ page }) => {
     await renderSummary(page, inReviewReview);
     await expect(page.getByText('Not counted yet')).toBeVisible();
-    await expect(page.getByText('Template: Field study')).toBeVisible();
+    await expect(page.getByText(/Template|items/)).toHaveCount(0);
     const toggle = page.getByRole('button', { name: 'Show the full review' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toHaveAttribute('aria-controls', 'full-review');
   });
 
-  test('after the award: counted, template kept', async ({ page }) => {
+  test('after the award: counted', async ({ page }) => {
     await renderSummary(page, awardedReview, true);
     await expect(page.getByText('Not counted yet')).toHaveCount(0);
-    await expect(page.getByText('Template: Field study')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Hide the full review' })).toBeVisible();
   });
 });

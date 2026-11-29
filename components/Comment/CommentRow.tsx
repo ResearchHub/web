@@ -260,7 +260,6 @@ export const CommentRow: FC<CommentRowProps> = ({
           <AiReviewSummary
             score={comment.reviewScore}
             notCounted={isAiReviewNotCounted(aiPeerReview, comment)}
-            templateLabel={aiPeerReview?.templateLabel ?? null}
             categories={aiCategories}
             isFullReviewOpen={isFullAiReviewOpen}
             fullReviewId={bodyId}

@@ -1,4 +1,4 @@
-import { LayoutTemplate, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import type { AiReviewCategoryScore, ProposalReview } from '@/types/aiPeerReview';
 import type { Comment } from '@/types/comment';
 
@@ -47,7 +47,6 @@ interface AiReviewSummaryProps {
   /** 1 to 5; nothing shows when it is 0. */
   score: number;
   notCounted: boolean;
-  templateLabel: string | null;
   categories: AiReviewCategoryScore[];
   /** Whether the full review is showing under the summary. */
   isFullReviewOpen: boolean;
@@ -59,19 +58,17 @@ interface AiReviewSummaryProps {
 
 /**
  * The AI review at a glance, above its text: the score, whether it counts yet,
- * the template it used, Overall impact as the lead line, and one bar for each
- * other category.
+ * Overall impact as the lead block with its rationale, and one bar for each
+ * other category. No template line until review templates exist (BE-d).
  */
 export function AiReviewSummary({
   score,
   notCounted,
-  templateLabel,
   categories,
   isFullReviewOpen,
   fullReviewId,
   onToggleFullReview,
 }: AiReviewSummaryProps) {
-  const itemCount = categories.reduce((sum, c) => sum + c.itemCount, 0);
   const overallImpact = categories.find((c) => c.key === OVERALL_IMPACT);
   const otherCategories = categories.filter((c) => c.key !== OVERALL_IMPACT);
 
@@ -95,35 +92,36 @@ export function AiReviewSummary({
             Not counted yet
           </span>
         )}
-        {templateLabel && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-xs font-medium text-violet-800">
-            <LayoutTemplate className="h-3 w-3" aria-hidden="true" />
-            Template: {templateLabel}
-          </span>
-        )}
       </div>
 
       {overallImpact && (
         <div
-          className="flex items-center gap-3 rounded-lg border border-violet-200 bg-violet-50 px-3.5 py-3"
+          className="flex flex-col gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3.5 py-3"
           data-testid="ai-review-overall-impact"
         >
-          <span className="min-w-0 flex-[1_1_200px] text-lg font-bold leading-6 text-gray-900">
-            {categoryLabel(OVERALL_IMPACT)}
-          </span>
-          <span
-            role="img"
-            aria-label={`${categoryLabel(OVERALL_IMPACT)}, ${overallImpact.score} of 5`}
-            className="block h-2.5 max-w-[220px] flex-[1_1_120px] overflow-hidden rounded-full bg-violet-100"
-          >
+          <div className="flex items-center gap-3">
+            <span className="min-w-0 flex-[1_1_200px] text-lg font-bold leading-6 text-gray-900">
+              {categoryLabel(OVERALL_IMPACT)}
+            </span>
             <span
-              className="block h-2.5 rounded-full bg-gradient-to-r from-violet-500 to-primary-600"
-              style={{ width: `${overallImpact.score * 20}%` }}
-            />
-          </span>
-          <span className="w-[42px] shrink-0 text-right text-lg font-bold text-gray-900">
-            {overallImpact.score}/5
-          </span>
+              role="img"
+              aria-label={`${categoryLabel(OVERALL_IMPACT)}, ${overallImpact.score} of 5`}
+              className="block h-2.5 max-w-[220px] flex-[1_1_120px] overflow-hidden rounded-full bg-violet-100"
+            >
+              <span
+                className="block h-2.5 rounded-full bg-gradient-to-r from-violet-500 to-primary-600"
+                style={{ width: `${overallImpact.score * 20}%` }}
+              />
+            </span>
+            <span className="w-[42px] shrink-0 text-right text-lg font-bold text-gray-900">
+              {overallImpact.score}/5
+            </span>
+          </div>
+          {overallImpact.rationale && (
+            <p className="text-pretty text-sm leading-[21px] text-gray-800">
+              {overallImpact.rationale}
+            </p>
+          )}
         </div>
       )}
 
@@ -158,21 +156,16 @@ export function AiReviewSummary({
         </ul>
       )}
 
-      {(itemCount > 0 || onToggleFullReview) && (
-        <div className="flex flex-col items-start gap-3">
-          {itemCount > 0 && <span className="text-[13px] text-gray-600">{itemCount} items</span>}
-          {onToggleFullReview && (
-            <button
-              type="button"
-              aria-expanded={isFullReviewOpen}
-              aria-controls={fullReviewId}
-              onClick={onToggleFullReview}
-              className="text-sm font-semibold text-primary-600 hover:text-primary-700"
-            >
-              {isFullReviewOpen ? 'Hide the full review' : 'Show the full review'}
-            </button>
-          )}
-        </div>
+      {onToggleFullReview && (
+        <button
+          type="button"
+          aria-expanded={isFullReviewOpen}
+          aria-controls={fullReviewId}
+          onClick={onToggleFullReview}
+          className="self-start text-sm font-semibold text-primary-600 hover:text-primary-700"
+        >
+          {isFullReviewOpen ? 'Hide the full review' : 'Show the full review'}
+        </button>
       )}
     </div>
   );

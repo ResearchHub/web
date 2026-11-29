@@ -75,6 +75,8 @@ export interface AiReviewCategoryScore {
   score: number;
   /** Rubric items the category was scored on. */
   itemCount: number;
+  /** Why the AI gave the score; the prompt keeps Overall impact's to two sentences. */
+  rationale: string | null;
 }
 
 type ProposalReviewFields = {
@@ -217,7 +219,7 @@ function transformCategoryScores(resultData: unknown): AiReviewCategoryScore[] {
     const score = numOrNull(o.score);
     if (score === null || score < 1 || score > 5) return [];
     const items = o.items != null && typeof o.items === 'object' ? Object.keys(o.items).length : 0;
-    return [{ key, score, itemCount: items }];
+    return [{ key, score, itemCount: items, rationale: strOrNull(o.rationale)?.trim() ?? null }];
   });
 }
 
