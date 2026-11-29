@@ -78,3 +78,46 @@ export function RecruitingShellSkeleton() {
     </div>
   );
 }
+
+/** Whether this account may use Recruiting could not be checked. */
+export function RecruitingAccessFailed({ onRetry }: { readonly onRetry: () => void }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-white">
+      <header className="flex h-12 shrink-0 items-center border-b border-gray-200 px-4">
+        <ProductName />
+      </header>
+      <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+        <h1 className="text-lg font-semibold text-gray-900">Couldn’t open Recruiting.</h1>
+        <p className="max-w-md text-sm text-gray-600">
+          Something went wrong while checking your account. Please try again.
+        </p>
+        <Button variant="outlined" size="sm" onClick={onRetry} className="mt-2">
+          Try again
+        </Button>
+      </main>
+    </div>
+  );
+}
+
+/** The onboarding screen's bones, while the account is being checked. */
+export function RecruitingOnboardingSkeleton() {
+  return (
+    <div className="flex min-h-screen flex-col bg-white" aria-busy="true">
+      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-gray-200 px-4">
+        <ProductName />
+        <div className="flex-1" />
+        <Skeleton className="h-7 w-7 rounded-full" />
+      </div>
+      <div className="mx-auto w-full max-w-[480px] px-4 pt-12 tablet:pt-20">
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="mt-3 h-4 w-80 max-w-full" />
+        <Skeleton className="mt-8 h-4 w-32" />
+        <Skeleton className="mt-2 h-11 w-full" />
+        <Skeleton className="mt-6 h-4 w-40" />
+        <Skeleton className="mt-2 h-24 w-full" />
+        <Skeleton className="mt-6 h-4 w-72 max-w-full" />
+        <Skeleton className="mt-8 h-10 w-full" />
+      </div>
+    </div>
+  );
+}

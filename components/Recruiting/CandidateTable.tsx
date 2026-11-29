@@ -11,9 +11,14 @@ interface CandidateTableProps {
   /** Best fit first. */
   readonly people: RecruitingPerson[];
   /** The person whose panel is open. */
-  readonly selectedId: string | null;
-  readonly onSelect: (person: RecruitingPerson, trigger: HTMLElement) => void;
-  readonly onRemove: (person: RecruitingPerson) => void;
+  readonly selectedId?: string | null;
+  /**
+   * Opens a person's panel. Without it (and `onRemove`) the table is read-only,
+   * as the landing page's example shows it: no panel, no removal, and profile
+   * links shown as plain labels.
+   */
+  readonly onSelect?: (person: RecruitingPerson, trigger: HTMLElement) => void;
+  readonly onRemove?: (person: RecruitingPerson) => void;
 }
 
 const TH =
@@ -47,7 +52,8 @@ export function CandidateTable(props: CandidateTableProps) {
  * the content: "Why they fit" takes what the others leave, and is the widest
  * text column from a pane of about 880px (a 1280px window) up.
  */
-function CandidateGrid({ people, selectedId, onSelect, onRemove }: CandidateTableProps) {
+function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: CandidateTableProps) {
+  const readOnly = onSelect == null;
   return (
     <table className="hidden w-full min-w-[860px] table-fixed border-separate border-spacing-0 text-sm tablet:table">
       <colgroup>
@@ -57,8 +63,9 @@ function CandidateGrid({ people, selectedId, onSelect, onRemove }: CandidateTabl
         <col className="w-[104px]" />
         <col />
         <col className="w-[18%]" />
-        <col className="w-[72px]" />
-        <col className="w-10" />
+        {/* Last column when there is no remove control: room before the edge. */}
+        <col className={onRemove ? 'w-[72px]' : 'w-[88px]'} />
+        {onRemove && <col className="w-10" />}
       </colgroup>
       <thead>
         <tr>
@@ -84,9 +91,11 @@ function CandidateGrid({ people, selectedId, onSelect, onRemove }: CandidateTabl
           <th scope="col" className={TH}>
             Links
           </th>
-          <th scope="col" className={TH}>
-            <span className="sr-only">Remove</span>
-          </th>
+          {onRemove && (
+            <th scope="col" className={TH}>
+              <span className="sr-only">Remove</span>
+            </th>
+          )}
         </tr>
       </thead>
       <tbody>
@@ -95,18 +104,21 @@ function CandidateGrid({ people, selectedId, onSelect, onRemove }: CandidateTabl
           return (
             <tr
               key={person.openalexId}
-              onClick={(event) => {
-                const trigger = event.currentTarget.querySelector<HTMLElement>('[data-row-open]');
-                onSelect(person, trigger ?? event.currentTarget);
-              }}
+              onClick={
+                onSelect &&
+                ((event) => {
+                  const trigger = event.currentTarget.querySelector<HTMLElement>('[data-row-open]');
+                  onSelect(person, trigger ?? event.currentTarget);
+                })
+              }
               className={cn(
-                'cursor-pointer transition-colors',
-                selected ? 'bg-primary-50/60' : 'hover:bg-gray-50'
+                !readOnly && 'cursor-pointer transition-colors',
+                !readOnly && (selected ? 'bg-primary-50/60' : 'hover:bg-gray-50')
               )}
             >
               <td className={cn(TD, 'text-right tabular-nums text-gray-500')}>{person.rank}</td>
               <td className={cn(TD, 'break-words')}>
-                <OpenButton person={person} selected={selected} onSelect={onSelect} />
+                <PersonName person={person} selected={selected} onSelect={onSelect} />
               </td>
               <td className={cn(TD, 'text-gray-700')}>
                 <span className="line-clamp-2 break-words" title={person.institution || undefined}>
@@ -148,12 +160,14 @@ function CandidateGrid({ people, selectedId, onSelect, onRemove }: CandidateTabl
               </td>
               <td className={TD}>
                 <div className="flex flex-col gap-0.5">
-                  <ProfileLinks person={person} />
+                  <ProfileLinks person={person} readOnly={readOnly} />
                 </div>
               </td>
-              <td className={cn(TD, 'px-1.5')}>
-                <RemoveButton person={person} onRemove={onRemove} />
-              </td>
+              {onRemove && (
+                <td className={cn(TD, 'px-1.5')}>
+                  <RemoveButton person={person} onRemove={onRemove} />
+                </td>
+              )}
             </tr>
           );
         })}
@@ -167,7 +181,8 @@ function CandidateGrid({ people, selectedId, onSelect, onRemove }: CandidateTabl
  * columns hold that fits a narrow screen. A tap on the row opens the panel: the
  * name's button covers the row, so there is no click handler on the row itself.
  */
-function CandidateRows({ people, selectedId, onSelect, onRemove }: CandidateTableProps) {
+function CandidateRows({ people, selectedId = null, onSelect, onRemove }: CandidateTableProps) {
+  const readOnly = onSelect == null;
   return (
     <ul className="tablet:hidden">
       {people.map((person) => {
@@ -179,15 +194,16 @@ function CandidateRows({ people, selectedId, onSelect, onRemove }: CandidateTabl
           <li
             key={person.openalexId}
             className={cn(
-              'relative flex cursor-pointer gap-3 border-b border-gray-100 px-4 py-3 text-sm transition-colors',
-              selected ? 'bg-primary-50/60' : 'active:bg-gray-50'
+              'relative flex gap-3 border-b border-gray-100 px-4 py-3 text-sm',
+              !readOnly && 'cursor-pointer transition-colors',
+              !readOnly && (selected ? 'bg-primary-50/60' : 'active:bg-gray-50')
             )}
           >
             <span className="w-6 shrink-0 pt-px text-right tabular-nums text-gray-500">
               {person.rank}
             </span>
             <div className="min-w-0 flex-1">
-              <OpenButton person={person} selected={selected} onSelect={onSelect} stretch />
+              <PersonName person={person} selected={selected} onSelect={onSelect} stretch />
               {place && <p className="mt-0.5 break-words text-xs text-gray-600">{place}</p>}
               {person.reason && (
                 <p className="mt-1.5 line-clamp-5 break-words text-gray-700">{person.reason}</p>
@@ -202,10 +218,12 @@ function CandidateRows({ people, selectedId, onSelect, onRemove }: CandidateTabl
                 </p>
               )}
               <div className="mt-1.5 flex items-center gap-4 text-[13px]">
-                <ProfileLinks person={person} />
-                <span className="ml-auto">
-                  <RemoveButton person={person} onRemove={onRemove} />
-                </span>
+                <ProfileLinks person={person} readOnly={readOnly} />
+                {onRemove && (
+                  <span className="ml-auto">
+                    <RemoveButton person={person} onRemove={onRemove} />
+                  </span>
+                )}
               </div>
             </div>
           </li>
@@ -215,7 +233,8 @@ function CandidateRows({ people, selectedId, onSelect, onRemove }: CandidateTabl
   );
 }
 
-function OpenButton({
+/** The person's name: the button that opens their panel, or plain text when read-only. */
+function PersonName({
   person,
   selected,
   onSelect,
@@ -231,6 +250,7 @@ function OpenButton({
    */
   readonly stretch?: boolean;
 }) {
+  if (onSelect == null) return <span className="font-medium text-gray-900">{person.name}</span>;
   return (
     <button
       type="button"
@@ -251,7 +271,22 @@ function OpenButton({
   );
 }
 
-function ProfileLinks({ person }: { readonly person: RecruitingPerson }) {
+function ProfileLinks({
+  person,
+  readOnly,
+}: {
+  readonly person: RecruitingPerson;
+  readonly readOnly: boolean;
+}) {
+  if (readOnly) {
+    // What the tool links to, as labels: a read-only list's people have no profiles to open.
+    return (
+      <>
+        <span className="text-gray-500">OpenAlex</span>
+        {person.orcid && <span className="text-gray-500">ORCID</span>}
+      </>
+    );
+  }
   return (
     <>
       <ExternalLink href={person.openalexUrl} label={`${person.name} on OpenAlex`}>
