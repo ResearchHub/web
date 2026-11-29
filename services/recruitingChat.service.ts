@@ -1,0 +1,115 @@
+import { ApiClient } from './client';
+import type { ChatCreateInit, ChatTransport } from './chatTransport';
+import { WS_ROUTES } from './websocket';
+import type { AgentChatListItem, CancelTurnResponse, SendMessageResponse } from '@/types/agentChat';
+import type { GenerationRequest } from '@/types/agentModels';
+import {
+  transformRecruitingList,
+  transformRecruitingListSummary,
+  type RecruitingChatApi,
+  type RecruitingListApi,
+  type RecruitingListSummaryApi,
+  type TransformedRecruitingList,
+  type TransformedRecruitingListSummary,
+} from '@/types/recruiting';
+
+const BASE_PATH = '/api/research_ai/recruiting/chats/';
+
+type ChatId = string | number;
+
+/**
+ * REST layer for ResearchHub Recruiting. A recruiting chat is one search: it
+ * has the assistant chat's routes and shapes (kept raw, see
+ * `types/agentChat.ts`), plus one ranked list of researchers that can be
+ * read, trimmed by hand, and exported as CSV.
+ */
+export class RecruitingChatService {
+  // ---- chats ----
+
+  /** The user's searches, newest activity first. */
+  static async listChats(): Promise<AgentChatListItem[]> {
+    const response = await ApiClient.get<{ chats: AgentChatListItem[] }>(BASE_PATH);
+    return response.chats ?? [];
+  }
+
+  static async createChat(init?: ChatCreateInit): Promise<RecruitingChatApi> {
+    return ApiClient.post<RecruitingChatApi>(BASE_PATH, init?.title ? { title: init.title } : {});
+  }
+
+  static async getChat(chatId: ChatId, options?: { live?: boolean }): Promise<RecruitingChatApi> {
+    const suffix = options?.live ? '?activity=live' : '';
+    return ApiClient.get<RecruitingChatApi>(`${BASE_PATH}${chatId}/${suffix}`);
+  }
+
+  static async sendMessage(
+    chatId: ChatId,
+    message: string,
+    generation?: GenerationRequest,
+    fileIds: number[] = []
+  ): Promise<SendMessageResponse> {
+    return ApiClient.post<SendMessageResponse>(`${BASE_PATH}${chatId}/messages/`, {
+      message,
+      ...generation,
+      ...(fileIds.length > 0 && { file_ids: fileIds }),
+    });
+  }
+
+  static async renameChat(
+    chatId: ChatId,
+    title: string
+  ): Promise<{ conversation_id: number; title: string }> {
+    return ApiClient.patch(`${BASE_PATH}${chatId}/`, { title });
+  }
+
+  static async cancelTurn(chatId: ChatId): Promise<CancelTurnResponse> {
+    return ApiClient.post<CancelTurnResponse>(`${BASE_PATH}${chatId}/cancel/`);
+  }
+
+  /** Deletes the search, its chat and its list. Refused (409) while a turn runs. */
+  static async deleteChat(chatId: ChatId): Promise<void> {
+    await ApiClient.deleteNoContent(`${BASE_PATH}${chatId}/`);
+  }
+
+  // ---- the list ----
+
+  static async getList(chatId: ChatId): Promise<TransformedRecruitingList> {
+    const raw = await ApiClient.get<RecruitingListApi>(`${BASE_PATH}${chatId}/list/`);
+    return transformRecruitingList(raw);
+  }
+
+  /**
+   * Takes one person off the list for good: the agent cannot add them back.
+   * Returns the list's new summary; 404 when they are not on it.
+   */
+  static async removePerson(
+    chatId: ChatId,
+    openalexId: string
+  ): Promise<TransformedRecruitingListSummary> {
+    const raw = await ApiClient.delete<RecruitingListSummaryApi>(
+      `${BASE_PATH}${chatId}/list/people/${encodeURIComponent(openalexId)}/`
+    );
+    return transformRecruitingListSummary(raw);
+  }
+
+  /** The list as the server's CSV, best fit first. */
+  static async exportCsv(chatId: ChatId): Promise<Blob> {
+    return ApiClient.getBlob(`${BASE_PATH}${chatId}/list/export/`);
+  }
+}
+
+/**
+ * The chat hooks' transport for recruiting chats. One object for the life of
+ * the app: the hooks reset whenever their transport's identity changes.
+ */
+export const recruitingChatTransport: ChatTransport = {
+  key: 'recruiting',
+  listChats: () => RecruitingChatService.listChats(),
+  createChat: (init) => RecruitingChatService.createChat(init),
+  getChat: (chatId, options) => RecruitingChatService.getChat(chatId, options),
+  sendMessage: (chatId, message, generation, fileIds) =>
+    RecruitingChatService.sendMessage(chatId, message, generation, fileIds),
+  renameChat: (chatId, title) => RecruitingChatService.renameChat(chatId, title),
+  cancelTurn: (chatId) => RecruitingChatService.cancelTurn(chatId),
+  socketUrl: (chatId) => WS_ROUTES.RECRUITING_CHAT(chatId),
+  deleteChat: (chatId) => RecruitingChatService.deleteChat(chatId),
+};

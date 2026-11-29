@@ -54,6 +54,7 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
 export const config = {
   matcher: [
     '/workspace',
+    '/recruiting/search/:path*',
     '/referral',
     '/lists',
     '/list/:path*',
