@@ -10,6 +10,7 @@ import { useRecruitingExport, type UseRecruitingListResult } from '@/hooks/useRe
 import type { RecruitingPerson } from '@/types/recruiting';
 import { CandidatePanel } from './CandidatePanel';
 import { CandidateTable, CandidateTableSkeleton } from './CandidateTable';
+import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { peopleLabel } from './personFormat';
 
 interface CandidateListPaneProps {
@@ -27,6 +28,7 @@ interface CandidateListPaneProps {
 export function CandidateListPane({ chatId, title, list, expectedCount }: CandidateListPaneProps) {
   const people = list.list?.people ?? [];
   const { exporting, exportCsv } = useRecruitingExport(chatId);
+  const { upgradeOpen } = useRecruitingPass();
 
   // ---- the person panel ----
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -174,7 +176,8 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
             person={selected}
             onClose={closePanel}
             onRemove={setRemoving}
-            escapeSuspended={removing != null}
+            onFindEmail={list.findEmail}
+            escapeSuspended={removing != null || upgradeOpen}
           />
         )}
       </div>

@@ -3,7 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RecruitingChatService } from '@/services/recruitingChat.service';
 import { ApiError } from '@/services/types/api';
-import type { TransformedRecruitingList } from '@/types/recruiting';
+import {
+  RECRUITING_EMAIL_LOOKUP_BUSY_CODE,
+  RECRUITING_PASS_REQUIRED_CODE,
+  type RecruitingEmailStatus,
+  type TransformedRecruitingList,
+  type TransformedRecruitingPerson,
+} from '@/types/recruiting';
 
 export type RecruitingListStatus =
   /** Nothing to show yet: the chat has not said whether it has a list. */
@@ -23,6 +29,35 @@ export interface UseRecruitingListResult {
   readonly retry: () => void;
   /** Remove one person for good. Resolves false when it failed. */
   readonly removePerson: (openalexId: string) => Promise<boolean>;
+  /**
+   * Start looking up one person's email. They show as `searching` at once;
+   * the result arrives with the list refetch the chat's socket nudge brings.
+   */
+  readonly findEmail: (openalexId: string) => Promise<FindEmailOutcome>;
+}
+
+export type FindEmailOutcome =
+  | { readonly ok: true }
+  /**
+   * `pass_required`: the account is not on the pass (403). `limit`: today's
+   * AI budget is used up (429). `busy`: too many of the account's lookups are
+   * already running (429). `not_found`: no longer on the list (404).
+   */
+  | {
+      readonly ok: false;
+      readonly reason: 'pass_required' | 'limit' | 'busy' | 'not_found' | 'error';
+    };
+
+type FindEmailRefusal = Exclude<FindEmailOutcome, { readonly ok: true }>['reason'];
+
+/** Why the server refused to start an email lookup, read from its error. */
+function findEmailRefusal(error: unknown): FindEmailRefusal {
+  if (!(error instanceof ApiError)) return 'error';
+  const code = (error.errors as Record<string, unknown> | undefined)?.code;
+  if (error.status === 403 && code === RECRUITING_PASS_REQUIRED_CODE) return 'pass_required';
+  if (error.status === 429) return code === RECRUITING_EMAIL_LOOKUP_BUSY_CODE ? 'busy' : 'limit';
+  if (error.status === 404) return 'not_found';
+  return 'error';
 }
 
 interface ListState {
@@ -153,6 +188,77 @@ export function useRecruitingList(
     [chatId, load]
   );
 
+  /** Changes one person in the copy on screen, if it is still this chat's. */
+  const patchPerson = useCallback(
+    (
+      id: number,
+      openalexId: string,
+      update: (person: TransformedRecruitingPerson) => TransformedRecruitingPerson
+    ) => {
+      setState((prev) =>
+        prev.chatId !== id || prev.list == null
+          ? prev
+          : {
+              ...prev,
+              list: {
+                ...prev.list,
+                people: prev.list.people.map((person) =>
+                  person.openalexId === openalexId ? update(person) : person
+                ),
+              },
+            }
+      );
+    },
+    []
+  );
+
+  const findEmail = useCallback(
+    async (openalexId: string): Promise<FindEmailOutcome> => {
+      if (chatId == null) return { ok: false, reason: 'error' };
+      const id = chatId;
+      const before: RecruitingEmailStatus =
+        stateRef.current.list?.people.find((person) => person.openalexId === openalexId)
+          ?.emailStatus ?? 'none';
+      patchPerson(id, openalexId, (person) => ({ ...person, emailStatus: 'searching' }));
+      try {
+        const found = await RecruitingChatService.findEmail(id, openalexId);
+        const current = stateRef.current;
+        const onScreen =
+          current.chatId === id
+            ? current.list?.people.find((person) => person.openalexId === openalexId)?.emailStatus
+            : undefined;
+        if (onScreen != null && onScreen !== 'searching') {
+          // A list read landed while the request was out, and may already hold
+          // the finished lookup: read again rather than put this answer, which
+          // is from before it, over that one.
+          void load(id);
+          return { ok: true };
+        }
+        patchPerson(id, openalexId, (person) =>
+          found.emailStatus === 'none'
+            ? person
+            : {
+                ...person,
+                email: found.email,
+                emailSourceUrl: found.emailSourceUrl,
+                emailStatus: found.emailStatus,
+              }
+        );
+        return { ok: true };
+      } catch (error) {
+        // Not started: put the person back as they were.
+        patchPerson(id, openalexId, (person) =>
+          person.emailStatus === 'searching' ? { ...person, emailStatus: before } : person
+        );
+        const reason = findEmailRefusal(error);
+        // Not on the list any more: whatever the screen shows is stale.
+        if (reason === 'not_found') void load(id);
+        return { ok: false, reason };
+      }
+    },
+    [chatId, load, patchPerson]
+  );
+
   const own = state.chatId === chatId;
   const list = own ? state.list : null;
   let status: RecruitingListStatus;
@@ -162,7 +268,7 @@ export function useRecruitingList(
   else if (list == null) status = 'loading';
   else status = 'ready';
 
-  return { list, status, retry, removePerson };
+  return { list, status, retry, removePerson, findEmail };
 }
 
 /** Saves the open search's list as the server's CSV. */

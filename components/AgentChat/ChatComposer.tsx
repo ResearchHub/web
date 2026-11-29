@@ -21,6 +21,8 @@ import { ComposerAttachmentList } from './ChatAttachments';
 export interface ComposerNotice {
   tone: 'warning' | 'error';
   text: string;
+  /** A control shown after the text, such as a host's own offer; none by default. */
+  action?: ReactNode;
 }
 
 interface ChatComposerProps {
@@ -173,6 +175,7 @@ export function ChatComposer({
           )}
         >
           {notice.text}
+          {notice.action && <> {notice.action}</>}
         </output>
       )}
       {attachments?.notice && (

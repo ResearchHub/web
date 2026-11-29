@@ -3,20 +3,24 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ExternalLink, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
 import type { RecruitingPerson } from '@/types/recruiting';
+import { PersonEmail } from './PersonEmail';
 import { countryName, formatCount } from './personFormat';
 
 interface CandidatePanelProps {
   readonly person: RecruitingPerson;
   readonly onClose: () => void;
   readonly onRemove: (person: RecruitingPerson) => void;
+  readonly onFindEmail: (openalexId: string) => Promise<FindEmailOutcome>;
   /** Escape belongs to something above the panel (the remove dialog). */
   readonly escapeSuspended: boolean;
 }
 
 /**
  * One person, over the table: who they are, their numbers, why the agent
- * picked them, the papers the API has for them, and their profiles. Not a
+ * picked them, the papers the API has for them, their email (a lookup the
+ * pass allows), and their profiles. Not a
  * route and not modal: the chat beside it stays usable. Focus moves to the
  * panel when it opens; Escape or the close button closes it, and the caller
  * hands focus back to the row.
@@ -25,6 +29,7 @@ export function CandidatePanel({
   person,
   onClose,
   onRemove,
+  onFindEmail,
   escapeSuspended,
 }: CandidatePanelProps) {
   const titleId = useId();
@@ -130,6 +135,10 @@ export function CandidatePanel({
               {morePapers} more matching {morePapers === 1 ? 'paper' : 'papers'} not shown.
             </p>
           )}
+        </PanelSection>
+
+        <PanelSection title="Email">
+          <PersonEmail key={person.openalexId} person={person} onFindEmail={onFindEmail} />
         </PanelSection>
 
         <PanelSection title="Profiles">

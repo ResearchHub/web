@@ -8,6 +8,7 @@ import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import type { User } from '@/types/user';
 import { signOutUser } from '@/utils/auth';
 import { cn } from '@/utils/styles';
+import { PassControl } from './pass/PassControl';
 import { SearchesMenu } from './SearchesMenu';
 import type { RecruitingChatState } from './useRecruitingChat';
 
@@ -36,7 +37,8 @@ interface RecruitingTopBarProps {
 
 /**
  * The tool's own slim bar, in place of ResearchHub's: the product name, the
- * user's searches, a new search, and the account menu at the right.
+ * user's searches, a new search, and at the right the plan (upgrade, or the
+ * pass's end) and the account menu.
  */
 export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
   return (
@@ -62,7 +64,7 @@ export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
       </Button>
 
       <div className="flex-1" />
-      {/* Reserved: the pass / upgrade control goes here, before the account menu. */}
+      <PassControl />
       <AccountMenu user={user} />
     </header>
   );
