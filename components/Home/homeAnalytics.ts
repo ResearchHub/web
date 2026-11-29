@@ -5,10 +5,12 @@ import { useUser } from '@/contexts/UserContext';
 import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analytics.service';
 
 /** The homepage's links and buttons that lead somewhere other than a card. */
-export type HomeCta = 'browse_funding' | 'start_proposal' | 'see_all_rfps' | 'see_all_proposals';
+export type HomeCta = 'see_all_rfps' | 'see_all_proposals';
 
-export type HomeSection = 'open_funding' | 'proposals';
+export type HomeSection = 'open_funding';
 export type HomeCardKind = 'rfp' | 'proposal';
+/** The tabs over the cards: open RFPs, and proposals raising now. */
+export type HomeTab = 'rfps' | 'proposals';
 export type HomeAssurance = 'tax_deductible' | 'daf_eligible';
 
 /**
@@ -25,7 +27,6 @@ function homeEvents(signedIn: boolean) {
   return {
     /** A signed-out visitor got the landing page: Page Viewed on `/` counts members too. */
     landingPageViewed: () => log(LogEvent.HOME_LANDING_PAGE_VIEWED),
-    sideSwitched: (to: 'funders' | 'scientists') => log(LogEvent.HOME_SIDE_SWITCHED, { to }),
     promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
     /** Sent on Draft it, before a visitor is asked to sign in. */
     promptSubmitted: (usedExample: boolean, length: number) =>
@@ -41,7 +42,9 @@ function homeEvents(signedIn: boolean) {
     /** A tooltip beside Draft it opened; once per kind per visit. */
     assuranceViewed: (assurance: HomeAssurance) =>
       log(LogEvent.HOME_ASSURANCE_VIEWED, { assurance }),
-    sortChanged: (sort: string) => log(LogEvent.HOME_SORT_CHANGED, { sort }),
+    tabSwitched: (to: HomeTab) => log(LogEvent.HOME_TAB_SWITCHED, { to }),
+    /** `tab`: which list was sorted, since both offer Newest. */
+    sortChanged: (tab: HomeTab, sort: string) => log(LogEvent.HOME_SORT_CHANGED, { tab, sort }),
     /** `to`: the kind of page the row led to, from its path: author, proposal, paper, ... */
     activityOpened: (href: string) =>
       log(LogEvent.HOME_ACTIVITY_OPENED, { to: href.split('/')[1] || 'home' }),

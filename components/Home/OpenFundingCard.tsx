@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Coins, FileUp } from 'lucide-react';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
+import { CoverBadge } from '@/components/work/WorkCover';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { getGrantBadgeAmount } from '@/types/grant';
 import { formatDeadline } from '@/utils/date';
@@ -71,22 +72,25 @@ interface OpenFundingCardProps {
   readonly entry: FeedEntry;
   /** Loads its cover straight away: the first cards on the page. */
   readonly priority?: boolean;
+  /** No longer taking proposals: badged Closed on its cover, with no actions. */
+  readonly closed?: boolean;
   /** Opens the pool's Add to pool panel; absent when the RFP's pool is not open. */
   readonly onContribute?: () => void;
-  /** Starts a proposal for this RFP in the workspace. */
-  readonly onApply: () => void;
+  /** Starts a proposal for this RFP in the workspace; absent once it is closed. */
+  readonly onApply?: () => void;
   /** Called when the card is opened. */
   readonly onOpen?: () => void;
 }
 
 /**
- * One open RFP: its cover, funder, title, who applied (or, until someone
+ * One RFP: its cover, funder, title, who applied (or, until someone
  * has, who backed its pool), its amount, and Contribute and Apply. The title's link stretches over the whole card, so the card opens
  * the RFP's page while the two buttons stay buttons of their own.
  */
 export function OpenFundingCard({
   entry,
   priority = false,
+  closed = false,
   onContribute,
   onApply,
   onOpen,
@@ -98,10 +102,11 @@ export function OpenFundingCard({
   // Most open RFPs have no deadline; only one that does says so.
   const deadline = grant.endDate ? formatDeadline(grant.endDate) : null;
   const applicants = grant.applicants ?? [];
+  // A closed RFP with no applicants shows nobody, so it asks for no backers.
   const { ref, backers, loading } = useRfpBackers(
     content.id,
     grant.fundingPool,
-    applicants.length === 0
+    applicants.length === 0 && !closed
   );
 
   return (
@@ -119,8 +124,16 @@ export function OpenFundingCard({
             fill
             priority={priority}
             sizes="(min-width: 1200px) 320px, (min-width: 768px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 group-hover/card:scale-[1.025] motion-reduce:group-hover/card:scale-100"
+            className={cn(
+              'object-cover transition-transform duration-500 group-hover/card:scale-[1.025] motion-reduce:group-hover/card:scale-100',
+              closed && 'grayscale-[60%]'
+            )}
           />
+        )}
+        {closed && (
+          <span className="absolute left-2.5 top-2.5">
+            <CoverBadge>Closed</CoverBadge>
+          </span>
         )}
       </div>
 
@@ -163,7 +176,7 @@ export function OpenFundingCard({
               label={`${backers.total} ${backers.total === 1 ? 'backer' : 'backers'}`}
             />
           ) : (
-            !loading && <span>No applicants yet</span>
+            !loading && !closed && <span>No applicants yet</span>
           )}
         </div>
 
@@ -175,16 +188,18 @@ export function OpenFundingCard({
               leads, as the pool card's Add to pool does on the RFP page. */}
           <span className="relative z-[1] ml-auto flex shrink-0 items-center gap-1.5">
             {onContribute && <CardContributeButton title={content.title} onClick={onContribute} />}
-            <Button
-              variant="outlined"
-              size="sm"
-              onClick={onApply}
-              aria-label={`Apply to ${content.title}`}
-              className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
-            >
-              <FileUp className="h-3.5 w-3.5" aria-hidden />
-              Apply
-            </Button>
+            {onApply && (
+              <Button
+                variant="outlined"
+                size="sm"
+                onClick={onApply}
+                aria-label={`Apply to ${content.title}`}
+                className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+              >
+                <FileUp className="h-3.5 w-3.5" aria-hidden />
+                Apply
+              </Button>
+            )}
           </span>
         </div>
       </div>

@@ -16,7 +16,9 @@ import { useScrollContainer } from '@/contexts/ScrollContainerContext';
 
 export type FundTab = 'activity' | 'fund' | 'proposals';
 
-export const HOME_TAB_PATHS = ['/', '/fund', '/fund/proposals'];
+// `/` is the feed only for members (visitors get the landing page there), so
+// the Activity tab leads to `/activity`, which shows the same feed to anyone.
+export const HOME_TAB_PATHS = ['/', '/activity', '/fund', '/fund/proposals'];
 
 export const isHomeTabPath = (pathname: string) => HOME_TAB_PATHS.includes(pathname);
 
@@ -29,7 +31,7 @@ export const FUND_TABS = [
   {
     id: 'activity' as const,
     label: 'Activity',
-    href: '/',
+    href: '/activity',
     icon: RadiatingDotTabIcon,
     activeIcon: RadiatingDotTabIconActive,
     iconClassName: TAB_ICON_CLASS_NAME,

@@ -31,42 +31,6 @@ function ItemIcon({ icon }: { readonly icon: UpNextItem['icon'] }) {
   return <Icon className="h-5 w-5" aria-hidden="true" />;
 }
 
-/** An item's action: a link, or a new draft started after signing in if need be. */
-export function UpNextAction({
-  item,
-  onFollow,
-  className = ACTION_CLASS,
-}: {
-  readonly item: UpNextItem;
-  readonly onFollow?: (item: UpNextItem) => void;
-  readonly className?: string;
-}) {
-  const { executeAuthenticatedAction } = useAuthenticatedAction();
-  const { startNew } = useFundingDrafting();
-  const { draft } = item;
-
-  if (draft) {
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          onFollow?.(item);
-          executeAuthenticatedAction(() => startNew(draft));
-        }}
-        className={className}
-      >
-        {item.actionLabel}
-      </button>
-    );
-  }
-  if (!item.href) return null;
-  return (
-    <Link href={item.href} onClick={() => onFollow?.(item)} className={className}>
-      {item.actionLabel}
-    </Link>
-  );
-}
-
 interface UpNextProps {
   readonly items: readonly UpNextItem[];
   /** Called when the user follows an item, so an RFP's proposals can be marked seen. */
@@ -75,12 +39,16 @@ interface UpNextProps {
 
 /** What needs the user now, at most two cards; nothing at all when nothing does. */
 export function UpNext({ items, onFollow }: UpNextProps) {
+  const { executeAuthenticatedAction } = useAuthenticatedAction();
+  const { startNew } = useFundingDrafting();
+
   if (items.length === 0) return null;
 
   return (
     <DashboardSection title="Up next">
       <div className="grid gap-3 sm:grid-cols-2">
         {items.map((item) => {
+          const { draft } = item;
           return (
             // Cards in a row share a height, and each action sits at the foot
             // of its card so the buttons line up however long the text runs.
@@ -103,7 +71,25 @@ export function UpNext({ items, onFollow }: UpNextProps) {
                 </div>
               </div>
               <div className="mt-auto pt-3.5">
-                <UpNextAction item={item} onFollow={onFollow} />
+                {draft ? (
+                  <button
+                    type="button"
+                    onClick={() => executeAuthenticatedAction(() => startNew(draft))}
+                    className={ACTION_CLASS}
+                  >
+                    {item.actionLabel}
+                  </button>
+                ) : (
+                  item.href && (
+                    <Link
+                      href={item.href}
+                      onClick={() => onFollow?.(item)}
+                      className={ACTION_CLASS}
+                    >
+                      {item.actionLabel}
+                    </Link>
+                  )
+                )}
               </div>
             </div>
           );

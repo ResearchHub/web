@@ -9,7 +9,6 @@ import type { FeedEntry, FeedPostContent } from '@/types/feed';
 import { cn } from '@/utils/styles';
 import { CARD_GRID, CardGridSkeleton } from '../OpenFundingCard';
 import { useHomeAnalytics } from '../homeAnalytics';
-import { useSeenOnce } from '../useSeenOnce';
 import { OpenProposalCard } from './OpenProposalCard';
 import { type OpenProposals, PROPOSALS_SHOWN } from './useOpenProposals';
 
@@ -20,12 +19,11 @@ const ProposalContributePanel = dynamic(
 );
 
 /**
- * Proposals raising now, under the open RFPs: scientists' own plans, funded
- * directly. Nothing when none are open, including when they failed to load.
+ * The proposals tab: scientists' own plans raising money now, funded
+ * directly. While a new order loads, the last one stays, dimmed.
  */
-export function ProposalsSection({ proposals }: { readonly proposals: OpenProposals }) {
+export function ProposalGrid({ proposals }: { readonly proposals: OpenProposals }) {
   const analytics = useHomeAnalytics();
-  const headingRef = useSeenOnce<HTMLDivElement>(() => analytics.sectionViewed('proposals'));
   // Kept after the panel closes, so it can animate out with its content.
   const [contributeTo, setContributeTo] = useState<FeedPostContent | null>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -36,26 +34,23 @@ export function ProposalsSection({ proposals }: { readonly proposals: OpenPropos
     setIsPanelOpen(true);
   };
 
-  if (!proposals.isLoading && proposals.entries.length === 0) return null;
-
   return (
-    <section aria-labelledby="home-proposals" className="mt-14">
-      <div ref={headingRef} className="mb-3.5">
-        <h2
-          id="home-proposals"
-          className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
-        >
-          Proposals raising now
-        </h2>
-        <p className="mt-[3px] text-[13.5px] text-gray-500">
-          Scientists’ own plans, looking for funders. Give to one directly.
-        </p>
-      </div>
-
+    <div>
       {proposals.isLoading ? (
         <CardGridSkeleton count={PROPOSALS_SHOWN} />
+      ) : proposals.entries.length === 0 ? (
+        <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
+          No proposals raising money right now.
+        </p>
       ) : (
-        <div className={CARD_GRID}>
+        <div
+          aria-busy={proposals.isSorting}
+          className={cn(
+            CARD_GRID,
+            'transition-opacity duration-150',
+            proposals.isSorting && 'opacity-60'
+          )}
+        >
           {proposals.entries.map((entry, index) => (
             <OpenProposalCard
               key={entry.id}
@@ -77,7 +72,7 @@ export function ProposalsSection({ proposals }: { readonly proposals: OpenPropos
           onClick={() => analytics.ctaClicked('see_all_proposals')}
           className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
         >
-          See all
+          See all proposals
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
@@ -93,6 +88,6 @@ export function ProposalsSection({ proposals }: { readonly proposals: OpenPropos
           onContributeSuccess={proposals.refresh}
         />
       )}
-    </section>
+    </div>
   );
 }

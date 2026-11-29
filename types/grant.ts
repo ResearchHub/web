@@ -91,9 +91,17 @@ export function transformFundingPool(raw: any): FundingPool {
   };
 }
 
-/** Whether a grant takes proposals: open, and before its end date if it has one. */
-export function isGrantActive(grant: { status?: string; endDate?: string | null }): boolean {
-  return isOpenBeforeDeadline(grant);
+/**
+ * Whether a grant takes proposals: open, and before its end date if it has
+ * one. Feed entries carry no end date, only the server's `isExpired`, so that
+ * counts too.
+ */
+export function isGrantActive(grant: {
+  status?: string;
+  endDate?: string | null;
+  isExpired?: boolean;
+}): boolean {
+  return !grant.isExpired && isOpenBeforeDeadline(grant);
 }
 
 /**

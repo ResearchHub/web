@@ -44,7 +44,6 @@ export const LogEvent = {
   // Homepage: what people do on /, from the hero down. components/Home/homeAnalytics.ts
   // sends them and says what each carries.
   HOME_LANDING_PAGE_VIEWED: 'home_landing_page_viewed',
-  HOME_SIDE_SWITCHED: 'home_side_switched',
   HOME_PROMPT_STARTED: 'home_prompt_started',
   HOME_PROMPT_SUBMITTED: 'home_prompt_submitted',
   HOME_CTA_CLICKED: 'home_cta_clicked',
@@ -52,6 +51,7 @@ export const LogEvent = {
   HOME_CARD_OPENED: 'home_card_opened',
   HOME_CONTRIBUTE_CLICKED: 'home_contribute_clicked',
   HOME_ASSURANCE_VIEWED: 'home_assurance_viewed',
+  HOME_TAB_SWITCHED: 'home_tab_switched',
   HOME_SORT_CHANGED: 'home_sort_changed',
   HOME_ACTIVITY_OPENED: 'home_activity_opened',
 } as const;

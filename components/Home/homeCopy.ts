@@ -25,7 +25,6 @@ export const HOME_DAF_PROVIDERS: readonly string[] = [
   'Endaoment',
 ];
 
-/** What each of the hero's tabs says under it. */
+/** What the hero says under its question. */
 export const HOME_FUNDER_LINE =
   'Describe a question in a sentence. We’ll draft a request for proposals (RFP) for scientists to apply to.';
-export const HOME_SCIENTIST_LINE = 'Find funding for your research, or start a proposal.';

@@ -9,15 +9,13 @@ import { HomeActivityCard } from './HomeActivityCard';
 import { useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS } from './homeLayout';
 import { HomeVisitorHero } from './hero/HomeVisitorHero';
-import { OpenFundingGrid } from './OpenFundingGrid';
+import { MarketSection } from './MarketSection';
 import { useOpenFunding } from './useOpenFunding';
-import { ProposalsSection } from './proposals/ProposalsSection';
-import { useOpenProposals } from './proposals/useOpenProposals';
 
 /**
  * The landing page `/` serves a signed-out visitor, with no left sidebar: its
  * links are in the top bar. Two columns from 1024px up: the hero, the open
- * RFPs and proposals raising now on the left, recent
+ * RFPs and proposals raising now (a tab each) on the left, recent
  * activity on the right, held in view as the cards scroll (under them on
  * smaller screens). Signing in here reloads `/`, which gives members the feed.
  */
@@ -26,7 +24,6 @@ export function HomePage() {
   const router = useRouter();
   const analytics = useHomeAnalytics();
   const openFunding = useOpenFunding();
-  const proposals = useOpenProposals();
   const landed = !isUserLoading && !user;
 
   useEffect(() => {
@@ -43,10 +40,9 @@ export function HomePage() {
         <div className={cn('grid grid-cols-1 items-start gap-9', HOME_COLUMNS)}>
           <div className="min-w-0">
             <div className="mb-10 tablet:!mb-12">
-              <HomeVisitorHero openFunding={openFunding} />
+              <HomeVisitorHero />
             </div>
-            <OpenFundingGrid openFunding={openFunding} />
-            <ProposalsSection proposals={proposals} />
+            <MarketSection openFunding={openFunding} />
           </div>
           <aside
             onClickCapture={(event) => {

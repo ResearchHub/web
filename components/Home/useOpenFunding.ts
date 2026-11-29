@@ -8,8 +8,8 @@ import { isGrantActive } from '@/types/grant';
 
 /**
  * The same first page /fund asks for (newest 20 of the grant feed), so it is
- * served from the cache the backend keeps warm for it. Closed RFPs and the
- * Foundation's unfunded placeholders are left out, as on /fund.
+ * served from the cache the backend keeps warm for it. The Foundation's
+ * unfunded placeholders are left out, as on /fund; closed RFPs stay, marked.
  */
 const FIRST_PAGE = {
   page: 1,
@@ -19,21 +19,26 @@ const FIRST_PAGE = {
   ordering: 'newest',
 } as const;
 
-export function isOpenRfp(entry: FeedEntry): boolean {
+function isListedRfp(entry: FeedEntry): boolean {
   if (entry.contentType !== 'GRANT') return false;
   const { grant } = entry.content as FeedGrantContent;
-  return grant != null && isGrantActive(grant) && !isUnderfundedFoundationRfp(entry);
+  return grant != null && !isUnderfundedFoundationRfp(entry);
+}
+
+/** Still taking proposals: open, and not past its deadline. */
+export function isOpenRfp(entry: FeedEntry): boolean {
+  return isGrantActive((entry.content as FeedGrantContent).grant);
 }
 
 export interface OpenFunding {
-  /** Open RFPs, newest first. */
+  /** RFPs, open and closed, newest first. */
   readonly entries: readonly FeedEntry[];
   readonly isLoading: boolean;
   /** The feed goes on past this page (mostly closed RFPs): /fund has them. */
   readonly hasMore: boolean;
 }
 
-/** Open RFPs for the homepage: one request, once. */
+/** RFPs for the homepage: one request, once. */
 export function useOpenFunding(): OpenFunding {
   const [state, setState] = useState<OpenFunding>({ entries: [], isLoading: true, hasMore: false });
 
@@ -42,7 +47,7 @@ export function useOpenFunding(): OpenFunding {
     void FeedService.getFeed(FIRST_PAGE).then((result) => {
       if (cancelled) return;
       setState({
-        entries: result.entries.filter(isOpenRfp),
+        entries: result.entries.filter(isListedRfp),
         isLoading: false,
         hasMore: result.hasMore,
       });

@@ -14,12 +14,11 @@ import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import { cn } from '@/utils/styles';
 import { CARD_GRID, CardGridSkeleton, OpenFundingCard } from './OpenFundingCard';
 import { useHomeAnalytics } from './homeAnalytics';
-import type { OpenFunding } from './useOpenFunding';
-import { useSeenOnce } from './useSeenOnce';
+import { isOpenRfp, type OpenFunding } from './useOpenFunding';
 
-type SortKey = 'newest' | 'funding' | 'fewest';
+export type RfpSort = 'newest' | 'funding' | 'fewest';
 
-const SORTS: readonly { readonly key: SortKey; readonly label: string }[] = [
+export const RFP_SORTS: readonly { readonly key: RfpSort; readonly label: string }[] = [
   { key: 'newest', label: 'Newest' },
   { key: 'funding', label: 'Most funding' },
   { key: 'fewest', label: 'Fewest applicants' },
@@ -30,13 +29,17 @@ const amountOf = (entry: FeedEntry) => getGrantBadgeAmount(grantOf(entry)).usd;
 const applicantsOf = (entry: FeedEntry) => grantOf(entry).applicants?.length ?? 0;
 
 /**
- * Sorted here, over what was loaded: the open RFPs are a short list, all on
- * the page. The order they came in is newest first.
+ * Sorted here, over what was loaded: the RFPs are a short list, all on the
+ * page. Open ones come first whatever the order; they came in newest first.
  */
-function sortEntries(entries: readonly FeedEntry[], key: SortKey): readonly FeedEntry[] {
-  if (key === 'funding') return [...entries].sort((a, b) => amountOf(b) - amountOf(a));
-  if (key === 'fewest') return [...entries].sort((a, b) => applicantsOf(a) - applicantsOf(b));
-  return entries;
+function sortEntries(entries: readonly FeedEntry[], key: RfpSort): readonly FeedEntry[] {
+  const sorted =
+    key === 'funding'
+      ? [...entries].sort((a, b) => amountOf(b) - amountOf(a))
+      : key === 'fewest'
+        ? [...entries].sort((a, b) => applicantsOf(a) - applicantsOf(b))
+        : entries;
+  return [...sorted.filter(isOpenRfp), ...sorted.filter((entry) => !isOpenRfp(entry))];
 }
 
 // Contribute's panel (Stripe and all) and Apply's hand-off load on the first
@@ -78,10 +81,15 @@ async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void)
   });
 }
 
-/** The open RFPs, as a grid of cards with a quiet sort above it. */
-export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFunding }) {
+/** The open RFPs tab: a grid of cards in the order picked above it. */
+export function OpenFundingGrid({
+  openFunding,
+  sort,
+}: {
+  readonly openFunding: OpenFunding;
+  readonly sort: RfpSort;
+}) {
   const { entries, isLoading, hasMore } = openFunding;
-  const [sort, setSort] = useState<SortKey>('newest');
   // Pools a contribution here just changed, by grant: the cards show the new
   // total at once, as the RFP page's pool card does, with no new request.
   const [updatedPools, setUpdatedPools] = useState<Record<number, FundingPool>>({});
@@ -117,55 +125,13 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
     setIsPanelOpen(true);
   };
 
-  const headingRef = useSeenOnce<HTMLDivElement>(() => analytics.sectionViewed('open_funding'));
-  const changeSort = (key: SortKey) => {
-    setSort(key);
-    analytics.sortChanged(key);
-  };
-
-  const summary = isLoading
-    ? 'Give to one, or apply if you’re a scientist.'
-    : `${entries.length} open now. Give to one, or apply if you’re a scientist.`;
-
   return (
-    <section aria-labelledby="home-open" id="open">
-      <div className="mb-3.5 flex flex-wrap items-end gap-x-5 gap-y-2">
-        <div ref={headingRef} className="mr-auto">
-          <h2
-            id="home-open"
-            className="font-serif text-2xl font-medium leading-[1.1] tracking-tight text-gray-900 tablet:!text-[27px]"
-          >
-            Open RFPs
-          </h2>
-          <p className="mt-[3px] text-[13.5px] text-gray-500">{summary}</p>
-        </div>
-        <div
-          role="group"
-          aria-label="Sort RFPs"
-          className="flex items-center gap-0.5 text-[13px] text-gray-400"
-        >
-          {SORTS.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={sort === key}
-              onClick={() => changeSort(key)}
-              className={cn(
-                'rounded-md px-2 py-1 text-[13px] font-medium transition-colors',
-                sort === key ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:text-gray-900'
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
+    <div>
       {isLoading ? (
         <CardGridSkeleton />
       ) : shown.length === 0 ? (
         <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
-          No open funding right now.{' '}
+          No open RFPs right now.{' '}
           <Link href="/fund" className="font-medium text-primary-600 hover:underline">
             See all RFPs
           </Link>
@@ -178,12 +144,17 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
               entry={entry}
               priority={index < 3}
               onOpen={() => analytics.cardOpened('rfp', entry.content.id, index)}
+              closed={!isOpenRfp(entry)}
               onContribute={
-                grantOf(entry).fundingPool?.status === 'OPEN'
+                isOpenRfp(entry) && grantOf(entry).fundingPool?.status === 'OPEN'
                   ? () => openContribute(entry, index)
                   : undefined
               }
-              onApply={() => void applyFromCard(entry, (href) => router.push(href))}
+              onApply={
+                isOpenRfp(entry)
+                  ? () => void applyFromCard(entry, (href) => router.push(href))
+                  : undefined
+              }
             />
           ))}
         </div>
@@ -196,7 +167,7 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
             onClick={() => analytics.ctaClicked('see_all_rfps')}
             className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
           >
-            See all
+            See all RFPs
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
@@ -216,6 +187,6 @@ export function OpenFundingGrid({ openFunding }: { readonly openFunding: OpenFun
           }}
         />
       )}
-    </section>
+    </div>
   );
 }
