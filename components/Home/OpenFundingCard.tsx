@@ -131,9 +131,13 @@ export function OpenFundingCard({
           />
         )}
         {closed && (
-          <span className="absolute left-2.5 top-2.5">
-            <CoverBadge>Closed</CoverBadge>
-          </span>
+          <>
+            {/* A light shade over the cover, so a closed RFP reads as closed at a glance. */}
+            <div aria-hidden className="absolute inset-0 bg-gray-900/25" />
+            <span className="absolute left-2.5 top-2.5">
+              <CoverBadge>Closed</CoverBadge>
+            </span>
+          </>
         )}
       </div>
 
