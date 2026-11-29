@@ -10,8 +10,15 @@ import {
   RECRUITING_PASS_PRICE_USD,
   type RecruitingPlan,
 } from '@/types/recruiting';
-import { RECRUITING_HOME_PATH, RECRUITING_SEARCH_PATH } from '../recruitingRoutes';
-import { formatPassDate, formatPassPrice, passDaysLabel } from './passFormat';
+import {
+  RECRUITING_HOME_PATH,
+  RECRUITING_SEARCH_PATH,
+} from '@/components/Recruiting/recruitingRoutes';
+import {
+  formatPassDate,
+  formatPassPrice,
+  passDaysLabel,
+} from '@/components/Recruiting/pass/passFormat';
 
 interface UpgradeDialogProps {
   readonly isOpen: boolean;

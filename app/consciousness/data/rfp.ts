@@ -72,7 +72,7 @@ export interface RfpView {
   goalBy: string;
   /** Everyone who has added to the pool. */
   backerCount: number;
-  /** The top backers by amount, largest first (the API sends the top few). */
+  /** Every backer by amount, largest first. */
   backers: Backer[];
   /** Already paid out to funded proposals. */
   distributedUsd: number;
@@ -87,7 +87,7 @@ export interface RfpView {
 
 /** The page's figures from the RFP post (`PostService.get`), or an empty pool. */
 export function rfpView(work: Work | null): RfpView {
-  const grant: Grant | undefined = work?.note?.post?.grant;
+  const grant: Grant | undefined = work?.grant;
   const pool = grant?.fundingPool ?? null;
   const top = pool?.contributors.top ?? [];
   return {

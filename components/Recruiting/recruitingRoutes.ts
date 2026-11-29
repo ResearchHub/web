@@ -28,8 +28,23 @@ export type SearchRoute =
   | { readonly kind: 'search'; readonly chatId: number }
   | { readonly kind: 'invalid' };
 
+/**
+ * Drops trailing slashes. An index walk rather than `/\/+$/`, which backtracks
+ * over every run of slashes it cannot end on.
+ */
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end--;
+  return value.slice(0, end);
+}
+
+/** Drops leading and trailing slashes. */
+function trimSlashes(value: string): string {
+  return trimTrailingSlashes(value).replace(/^\/+/, '');
+}
+
 export function parseSearchPath(pathname: string | null): SearchRoute {
-  const rest = (pathname ?? '').slice(RECRUITING_SEARCH_PATH.length).replace(/^\/+|\/+$/g, '');
+  const rest = trimSlashes((pathname ?? '').slice(RECRUITING_SEARCH_PATH.length));
   if (rest === '') return { kind: 'new' };
   if (!/^\d+$/.test(rest)) return { kind: 'invalid' };
   const chatId = Number(rest);
@@ -54,7 +69,7 @@ export const onboardingHref = (next?: string | null): string =>
  */
 export function safeRecruitingNext(next: string | null | undefined): string | null {
   const path = safeRelativePath(next);
-  if (path == null || !path.startsWith(`${RECRUITING_HOME_PATH}/`)) return null;
-  const pathname = path.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+  if (!path?.startsWith(`${RECRUITING_HOME_PATH}/`)) return null;
+  const pathname = trimTrailingSlashes(path.split(/[?#]/, 1)[0]);
   return pathname === RECRUITING_ONBOARDING_PATH ? null : path;
 }

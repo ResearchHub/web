@@ -65,7 +65,7 @@ export function takeReturnPath(): string | null {
   clearReturnPath();
   try {
     const parsed = JSON.parse(stored) as Partial<StoredReturnPath> | null;
-    const savedAt = typeof parsed?.savedAt === 'number' ? parsed.savedAt : NaN;
+    const savedAt = typeof parsed?.savedAt === 'number' ? parsed.savedAt : Number.NaN;
     const age = Date.now() - savedAt;
     if (!(age >= 0 && age <= MAX_AGE_MS)) return null;
     return safeRelativePath(parsed?.path);

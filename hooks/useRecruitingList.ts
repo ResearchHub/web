@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { RecruitingChatService } from '@/services/recruitingChat.service';
 import { ApiError } from '@/services/types/api';
 import {
+  RECRUITING_EMAIL_LOOKUP_BUSY_CODE,
   RECRUITING_PASS_REQUIRED_CODE,
   type RecruitingEmailStatus,
   type RecruitingFilters,
@@ -66,9 +67,25 @@ export type FindEmailOutcome =
   | { readonly ok: true }
   /**
    * `pass_required`: the account is not on the pass (403). `limit`: today's
-   * AI budget is used up (429). `not_found`: no longer on the list (404).
+   * AI budget is used up (429). `busy`: too many of the account's lookups are
+   * already running (429). `not_found`: no longer on the list (404).
    */
-  | { readonly ok: false; readonly reason: 'pass_required' | 'limit' | 'not_found' | 'error' };
+  | {
+      readonly ok: false;
+      readonly reason: 'pass_required' | 'limit' | 'busy' | 'not_found' | 'error';
+    };
+
+type FindEmailRefusal = Exclude<FindEmailOutcome, { readonly ok: true }>['reason'];
+
+/** Why the server refused to start an email lookup, read from its error. */
+function findEmailRefusal(error: unknown): FindEmailRefusal {
+  if (!(error instanceof ApiError)) return 'error';
+  const code = (error.errors as Record<string, unknown> | undefined)?.code;
+  if (error.status === 403 && code === RECRUITING_PASS_REQUIRED_CODE) return 'pass_required';
+  if (error.status === 429) return code === RECRUITING_EMAIL_LOOKUP_BUSY_CODE ? 'busy' : 'limit';
+  if (error.status === 404) return 'not_found';
+  return 'error';
+}
 
 interface ListState {
   readonly chatId: number | null;
@@ -167,14 +184,18 @@ export function useRecruitingList(
           .filter((person) => person.openalexId !== openalexId)
           // The server renumbers the rest from 1, keeping their order.
           .map((person, index) => ({ ...person, rank: index + 1 }));
-        if (people.length !== summary.count) {
-          // The list moved on meanwhile (the agent changed it): read it whole.
+        // Every change bumps the version by one, so anything but the next
+        // version means the list also changed some other way meanwhile (the
+        // agent reranked or replaced it, say), even at the same count: the
+        // copy on screen is then not the server's list less one person.
+        const soleChange = summary.version === current.list.version + 1;
+        if (!soleChange || people.length !== summary.count) {
           void load(chatId);
           return true;
         }
         const list: TransformedRecruitingList = {
           ...current.list,
-          version: Math.max(current.list.version, summary.version),
+          version: summary.version,
           updatedDate: summary.updatedDate,
           count: summary.count,
           people,
@@ -228,6 +249,18 @@ export function useRecruitingList(
       patchPerson(id, openalexId, (person) => ({ ...person, emailStatus: 'searching' }));
       try {
         const found = await RecruitingChatService.findEmail(id, openalexId);
+        const current = stateRef.current;
+        const onScreen =
+          current.chatId === id
+            ? current.list?.people.find((person) => person.openalexId === openalexId)?.emailStatus
+            : undefined;
+        if (onScreen != null && onScreen !== 'searching') {
+          // A list read landed while the request was out, and may already hold
+          // the finished lookup: read again rather than put this answer, which
+          // is from before it, over that one.
+          void load(id);
+          return { ok: true };
+        }
         patchPerson(id, openalexId, (person) =>
           found.emailStatus === 'none'
             ? person
@@ -244,17 +277,10 @@ export function useRecruitingList(
         patchPerson(id, openalexId, (person) =>
           person.emailStatus === 'searching' ? { ...person, emailStatus: before } : person
         );
-        if (!(error instanceof ApiError)) return { ok: false, reason: 'error' };
-        const code = (error.errors as Record<string, unknown> | undefined)?.code;
-        if (error.status === 403 && code === RECRUITING_PASS_REQUIRED_CODE) {
-          return { ok: false, reason: 'pass_required' };
-        }
-        if (error.status === 429) return { ok: false, reason: 'limit' };
-        if (error.status === 404) {
-          void load(id);
-          return { ok: false, reason: 'not_found' };
-        }
-        return { ok: false, reason: 'error' };
+        const reason = findEmailRefusal(error);
+        // Not on the list any more: whatever the screen shows is stale.
+        if (reason === 'not_found') void load(id);
+        return { ok: false, reason };
       }
     },
     [chatId, load, patchPerson]
@@ -332,7 +358,7 @@ export function useRecruitingExport(chatId: number | null) {
       link.download = `recruiting-list-${chatId}.csv`;
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
+      link.remove();
       window.URL.revokeObjectURL(url);
       return true;
     } catch {

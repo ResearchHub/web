@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { RemovePersonDialog } from '@/components/modals/Recruiting/RemovePersonDialog';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRecruitingExport, type UseRecruitingListResult } from '@/hooks/useRecruitingList';
@@ -13,7 +14,6 @@ import { MORE_PEOPLE_TEXT } from './pass/limitCopy';
 import { PassOfferButton } from './pass/PassOffer';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { peopleLabel } from './personFormat';
-import { RemovePersonDialog } from './RemovePersonDialog';
 
 interface CandidateListPaneProps {
   readonly chatId: number;
@@ -67,7 +67,7 @@ export function CandidateListPane({
   const [removeBusy, setRemoveBusy] = useState(false);
   const { removePerson } = list;
   // Where keyboard focus goes once a removed row is gone: the next row, else the heading.
-  const tableRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [focusAfterRemoval, setFocusAfterRemoval] = useState<{ index: number } | null>(null);
   useEffect(() => {
@@ -170,10 +170,9 @@ export function CandidateListPane({
 
       <div className="relative min-h-0 flex-1">
         {/* Focusable so the keyboard can scroll it sideways on a narrow screen. */}
-        <div
+        <section
           ref={tableRef}
           tabIndex={0}
-          role="region"
           aria-label="People on the list"
           className="h-full overflow-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
         >
@@ -201,7 +200,7 @@ export function CandidateListPane({
               <PassOfferButton />
             </div>
           )}
-        </div>
+        </section>
 
         {selected && (
           <CandidatePanel

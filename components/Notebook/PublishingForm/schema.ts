@@ -74,6 +74,7 @@ export const publishingFormSchema = z
     fundraiseEndDays: z.enum(['30', '60', '90']).optional(),
     applicationVisibility: z.enum(['OPTIONAL', 'PRIVATE', 'PUBLIC'] as const).optional(),
     fundingMechanism: z.enum(['FUNDING', 'AWARD'] as const).optional(),
+    acceptsDaf: z.boolean().optional(),
     isPublic: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
