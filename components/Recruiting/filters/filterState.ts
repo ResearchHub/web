@@ -9,19 +9,21 @@ import {
   type RecruitingInstitution,
 } from '@/types/recruiting';
 
+const byText = (a: string, b: string) => a.localeCompare(b);
+
 /**
  * A key that is equal for two sets of filters exactly when they mean the
  * same thing: order inside a filter, and institution names, do not matter.
  */
 export function filtersKey(filters: RecruitingFilters): string {
-  const ids = (list: RecruitingInstitution[]) => list.map((item) => item.id).sort();
+  const ids = (list: RecruitingInstitution[]) => list.map((item) => item.id).sort(byText);
   return JSON.stringify([
-    [...filters.countries].sort(),
-    [...filters.sectors].sort(),
+    [...filters.countries].sort(byText),
+    [...filters.sectors].sort(byText),
     ids(filters.institutionsInclude),
     ids(filters.institutionsExclude),
     filters.publishedWithinYears,
-    [...filters.experience].sort(),
+    [...filters.experience].sort(byText),
   ]);
 }
 
@@ -37,7 +39,7 @@ export function filterChanged(
     return JSON.stringify(
       (value as Array<string | RecruitingInstitution>)
         .map((item) => (typeof item === 'string' ? item : item.id))
-        .sort()
+        .sort(byText)
     );
   };
   return pick(a) !== pick(b);

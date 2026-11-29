@@ -151,6 +151,12 @@ export function FilterCombobox({
             // Keeps focus in the box, so the list does not close before the click lands.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => pick(option)}
+            // The box handles the keyboard; this covers a screen reader that sends keys to the option.
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              pick(option);
+            }}
             onMouseEnter={() => setActive(index)}
             className={cn(
               'cursor-pointer px-3 py-1.5 text-sm text-gray-800',
