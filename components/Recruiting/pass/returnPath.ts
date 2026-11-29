@@ -17,5 +17,5 @@ export function currentReturnPath(outcome?: string): string {
   if (outcome) params.set(PASS_OUTCOME_PARAM, outcome);
   const query = params.toString();
   const path = inTool ? window.location.pathname : RECRUITING_SEARCH_PATH;
-  return `${path}${query ? `?${query}` : ''}`;
+  return query ? `${path}?${query}` : path;
 }
