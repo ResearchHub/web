@@ -28,7 +28,7 @@ import {
 import { useRecruitingChat } from './useRecruitingChat';
 
 /**
- * ResearchHub Recruiting, the tool: its own bar, then a new search's box, or
+ * Scientist Finder, the tool: its own bar, then a new search's box, or
  * a search's chat with its list beside it. Mounted by the `/recruiting/search`
  * layout so it stays mounted as the URL moves between searches (a first
  * message's chat is created, and the page moves to it, mid-send).
@@ -67,7 +67,7 @@ function RecruitingTool({
   const [mobileTab, setMobileTab] = useState<'list' | 'chat'>('list');
 
   // Every page asks for the listing, and a refused one says why: an account
-  // that may use Recruiting but has not onboarded goes to onboarding, and
+  // that may use Scientist Finder but has not onboarded goes to onboarding, and
   // comes back here once it is done.
   const router = useRouter();
   const needsOnboarding =

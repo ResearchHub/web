@@ -21,7 +21,7 @@ const BASE_PATH = '/api/research_ai/recruiting/chats/';
 type ChatId = string | number;
 
 /**
- * REST layer for ResearchHub Recruiting. A recruiting chat is one search: it
+ * REST layer for Scientist Finder. A recruiting chat is one search: it
  * has the assistant chat's routes and shapes (kept raw, see
  * `types/agentChat.ts`), plus one ranked list of researchers that can be
  * read, trimmed by hand, and exported as CSV.

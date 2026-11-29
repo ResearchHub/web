@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { RECRUITING_PASS_DAYS, RECRUITING_PASS_PRICE_USD } from '@/types/recruiting';
 import { formatPassPrice, passDaysLabel } from '../pass/passFormat';
+import { PRODUCT_SHORT_NAME } from '../productName';
 import { ProductName } from '../RecruitingTopBar';
 import { ExampleSearch } from './ExampleSearch';
 import { GetStartedButton, LandingHeaderAction } from './LandingActions';
@@ -57,7 +58,7 @@ const POOR_FIT: readonly string[] = [
 ];
 
 /**
- * `/recruiting`: what ResearchHub Recruiting does, an example search, why it
+ * `/recruiting`: what Scientist Finder does, an example search, why it
  * starts from papers, how it works, where it does not fit, and the way in.
  * Public and bare, with its own header and footer. Claims here must match what
  * the recruiting agent and its tools can do.
@@ -79,7 +80,7 @@ export function RecruitingLanding() {
             Find scientists by the methods they’ve published, not the keywords on a profile.
           </h1>
           <p className="mt-5 max-w-[640px] text-base leading-relaxed text-gray-600 tablet:text-lg">
-            Describe the role in plain words, down to the technique. ResearchHub Recruiting builds a
+            Describe the role in plain words, down to the technique. {PRODUCT_SHORT_NAME} builds a
             ranked list of researchers who fit it, each with the reason and the papers that show it.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
