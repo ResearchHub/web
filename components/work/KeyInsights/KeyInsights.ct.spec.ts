@@ -8,6 +8,7 @@ import { KeyInsightsDetails, KeyInsightsSummary } from './KeyInsightsContent';
 import { buildKeyInsightsView, keyInsightsStamp, splitTldr } from './keyInsights';
 import { finalReview, inReviewReview, plainReview } from './keyInsightsFixtures';
 import { keyInsightsFacts } from './ProposalKeyInsights';
+import { KeyInsightsEditedNotice } from './KeyInsightsEditedNotice';
 
 async function render(page: Page, element: ReactElement) {
   await page.setContent(`<main>${renderToStaticMarkup(element)}</main>`);
@@ -289,5 +290,73 @@ test.describe('Key insights in the sidebar', () => {
     await expect(page.getByText('A 12-month field test')).toBeVisible();
     await expect(page.getByText("Cross-reaction isn't tested")).toBeVisible();
     await expect(page.getByText('Confirmed by reviewers', { exact: true })).toHaveCount(2);
+  });
+});
+
+test.describe('Proposal edited after the insights (editors)', () => {
+  const EDITED = '2026-11-27T15:00:00Z';
+  const notice = (rerunState: 'idle' | 'sending' | 'started' | 'failed') =>
+    h(KeyInsightsEditedNotice, { editedSince: EDITED, rerunState, onRerun: () => {} });
+
+  test('reads proposal_edited_since and the ids a re-run needs', () => {
+    const review = transformProposalReview({
+      ...finalReview,
+      unified_document_id: 88,
+      grant_id: 12,
+      proposal_edited_since: EDITED,
+    });
+    expect(review).toMatchObject({
+      unifiedDocumentId: 88,
+      grantId: 12,
+      proposalEditedSince: EDITED,
+    });
+    expect(transformProposalReview(plainReview).proposalEditedSince).toBeNull();
+  });
+
+  test('the notice sits at the top of the section, with "Re-run"', async ({ page }) => {
+    await render(
+      page,
+      h(KeyInsightsSection, { ...cardProps(finalReview), notice: notice('idle') })
+    );
+    const section = page.getByRole('region', { name: 'Key insights' });
+    await expect(
+      section.getByText(
+        'Proposal edited Nov 27, after these insights. They update only when you re-run.'
+      )
+    ).toBeVisible();
+    const rerun = section.getByRole('button', { name: 'Re-run' });
+    await expect(rerun).toBeEnabled();
+    const top = await section.boundingBox();
+    const noticeBox = await section.getByText(/^Proposal edited/).boundingBox();
+    const title = await section.getByRole('heading', { name: 'Key insights' }).boundingBox();
+    expect(noticeBox!.y).toBeLessThan(title!.y);
+    expect(noticeBox!.y - top!.y).toBeLessThan(20);
+  });
+
+  test('while sending, the button is busy', async ({ page }) => {
+    await render(page, notice('sending'));
+    await expect(page.getByRole('button', { name: 'Re-running…' })).toBeDisabled();
+  });
+
+  test('once started, the processing state replaces the button', async ({ page }) => {
+    await render(page, notice('started'));
+    await expect(page.getByRole('status')).toHaveText(
+      'Re-running the AI review. The key insights update when it finishes.'
+    );
+    await expect(page.getByRole('button')).toHaveCount(0);
+  });
+
+  test('when the request fails, it says so and "Re-run" stays', async ({ page }) => {
+    await render(page, notice('failed'));
+    await expect(page.getByRole('alert')).toHaveText('The re-run did not start. Try again.');
+    await expect(page.getByRole('button', { name: 'Re-run' })).toBeEnabled();
+  });
+
+  test('the sidebar card carries the notice too', async ({ page }) => {
+    await render(
+      page,
+      h(KeyInsightsSidebarCard, { ...cardProps(finalReview), notice: notice('idle') })
+    );
+    await expect(page.getByRole('button', { name: 'Re-run' })).toBeVisible();
   });
 });
