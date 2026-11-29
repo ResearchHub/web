@@ -18,7 +18,7 @@ function noteText(note: PassReturnNote): string {
     case 'active': {
       const end = formatPassDate(note.expiresAt, true);
       return end
-        ? `Payment received. Your pass is active until ${end}.`
+        ? `Payment received. Your pass is active, and renews on ${end}.`
         : 'Payment received. Your pass is active.';
     }
     case 'slow':

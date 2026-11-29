@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { RECRUITING_PASS_DAYS, RECRUITING_PASS_PRICE_USD } from '@/types/recruiting';
-import { formatPassPrice, passDaysLabel } from '../pass/passFormat';
+import { RECRUITING_PASS_PRICE_USD } from '@/types/recruiting';
+import { formatPassPrice } from '../pass/passFormat';
 import { ProductName } from '../RecruitingTopBar';
 import { ExampleSearch } from './ExampleSearch';
 import { GetStartedButton, LandingHeaderAction } from './LandingActions';
@@ -89,9 +89,9 @@ export function RecruitingLanding() {
             <PlanCard name="Free" price="US$0" lines={['Try it with a daily allowance.']} />
             <PlanCard
               name="Pass"
-              price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} for ${passDaysLabel(RECRUITING_PASS_DAYS)}`}
+              price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} a month`}
               lines={[
-                'Paid once, and not renewed.',
+                'Renews every month until you cancel. Cancel any time.',
                 'A larger daily allowance, and email lookup for the people on your lists.',
               ]}
             />
