@@ -117,7 +117,8 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
       // The no-searches-left panel says it already.
       notice={noSearchesLeft ? null : notice}
       attachments={session.attachments}
-      voiceSessionKey={session.sessionKey}
+      // Speaking spends the daily budget, so not for a message that cannot be sent.
+      voiceSessionKey={block != null || noSearchesLeft ? undefined : session.sessionKey}
       dropTargetRef={paneRef}
       className={cn('border-t-0', onStart ? 'bg-white pt-0' : 'bg-gray-50')}
       boxClassName={onStart ? 'rounded-2xl shadow-sm' : undefined}
