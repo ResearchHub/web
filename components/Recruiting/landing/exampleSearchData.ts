@@ -26,6 +26,7 @@ const person = (
     | 'email'
     | 'emailSourceUrl'
     | 'emailStatus'
+    | 'reasonPending'
     | 'sector'
     | 'firstPaperYear'
     | 'experienceYears'
@@ -43,6 +44,7 @@ const person = (
   email: '',
   emailSourceUrl: '',
   emailStatus: 'none',
+  reasonPending: false,
   // Not shown in the table, so not made up here.
   sector: null,
   firstPaperYear: null,

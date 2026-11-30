@@ -33,6 +33,8 @@ export interface RecruitingPersonApi {
   institution: string;
   country: string;
   reason: string | null;
+  /** Missing on a backend without the refill job: no reason is on its way. */
+  reason_pending?: boolean;
   orcid: string;
   orcid_url: string;
   openalex_url: string;
@@ -65,6 +67,14 @@ export interface RecruitingListApi extends RecruitingListSummaryApi {
   /** Missing on a backend without the free limits: the whole list is shown. */
   full_access?: boolean;
   more_people?: boolean;
+  /** Missing on a backend without the refill job: none is running. */
+  refill?: RecruitingRefillStateApi | null;
+}
+
+/** Where the list's refill job stands (`list/`'s `refill`). */
+export interface RecruitingRefillStateApi {
+  status?: string;
+  can_retry?: boolean;
 }
 
 export interface RecruitingInstitutionApi {
@@ -88,6 +98,12 @@ export interface RecruitingFiltersSaveApi {
   filters_from_brief: string[];
   list: RecruitingListSummaryApi;
   refill: string;
+}
+
+/** What `POST chats/<id>/refill/` answers. */
+export interface RecruitingRefillStartApi {
+  refill: string;
+  list: RecruitingListSummaryApi;
 }
 
 /** One match of `GET institutions/?q=`. */
@@ -133,7 +149,10 @@ export interface RecruitingPerson {
   institution: string;
   /** ISO country code, or empty. */
   country: string;
+  /** Why the agent picked them; empty when none was given, or while `reasonPending`. */
   reason: string | null;
+  /** Their reason is still being written. */
+  reasonPending: boolean;
   orcid: string;
   /** Empty without an ORCID. */
   orcidUrl: string;
@@ -197,6 +216,8 @@ export interface RecruitingList extends RecruitingListSummary {
   fullAccess: boolean;
   /** The list holds people this viewer cannot see. Never how many. */
   morePeople: boolean;
+  /** Where the job that refills the list after a filter change stands. */
+  refill: RecruitingRefillState;
 }
 
 // ---- filters ----
@@ -274,8 +295,39 @@ const FILTER_KEYS_BY_WIRE = new Map<string, RecruitingFilterKey>(
 export type RecruitingRefill =
   /** A turn started that refills the list under the new filters. */
   | 'started'
+  /** A background job started that refills the list under the new filters; no turn runs. */
+  | 'job_started'
+  /** There is nobody to look for: the list already holds what the filters leave. */
+  | 'not_needed'
   /** Today's AI budget is used up: the list was pruned but not refilled. */
-  | 'skipped_budget';
+  | 'skipped_budget'
+  /** Too many jobs are running for this account: pruned but not refilled. */
+  | 'skipped_limit';
+
+const REFILLS: readonly RecruitingRefill[] = [
+  'started',
+  'job_started',
+  'not_needed',
+  'skipped_budget',
+  'skipped_limit',
+];
+
+export type RecruitingRefillStatus = 'idle' | 'running' | 'failed';
+const REFILL_STATUSES: readonly RecruitingRefillStatus[] = ['idle', 'running', 'failed'];
+
+export interface RecruitingRefillState {
+  status: RecruitingRefillStatus;
+  /** The last refill did not finish and may be tried again. */
+  canRetry: boolean;
+}
+
+/** No job, nothing to try again: what a list without `refill` (an older backend) means. */
+export const IDLE_RECRUITING_REFILL: RecruitingRefillState = { status: 'idle', canRetry: false };
+
+export interface RecruitingRefillStart {
+  refill: RecruitingRefill;
+  list: RecruitingListSummary;
+}
 
 export interface RecruitingFiltersSave {
   filters: RecruitingFilters;
@@ -292,6 +344,8 @@ export type TransformedRecruitingList = Omit<RecruitingList, 'people'> & {
 } & BaseTransformed<RecruitingListApi>;
 export type TransformedRecruitingFiltersSave = RecruitingFiltersSave &
   BaseTransformed<RecruitingFiltersSaveApi>;
+export type TransformedRecruitingRefillStart = RecruitingRefillStart &
+  BaseTransformed<RecruitingRefillStartApi>;
 
 // ---- filter options (`GET filter-options/`) ----
 //
@@ -360,6 +414,7 @@ export const transformRecruitingPerson = createTransformer<RecruitingPersonApi, 
     institution: raw.institution ?? '',
     country: raw.country ?? '',
     reason: raw.reason ?? null,
+    reasonPending: raw.reason_pending === true && !raw.reason,
     orcid: raw.orcid ?? '',
     orcidUrl: raw.orcid_url ?? '',
     openalexUrl: raw.openalex_url ?? '',
@@ -454,6 +509,26 @@ export function transformFilterKeys(raw: unknown): RecruitingFilterKey[] {
   return Array.from(keys);
 }
 
+/**
+ * What became of a refill. A backend that does not say started a turn (as they
+ * all once did); a value this client does not know leaves nothing to wait for,
+ * and the list, read again after it, says where its refill stands.
+ */
+function transformRefill(value: unknown): RecruitingRefill {
+  if (typeof value !== 'string' || value === '') return 'started';
+  return oneOf(value, REFILLS) ?? 'not_needed';
+}
+
+/** The list's refill state, read leniently: missing or unknown is idle. */
+function transformRefillState(
+  raw: RecruitingRefillStateApi | null | undefined
+): RecruitingRefillState {
+  return {
+    status: oneOf(raw?.status, REFILL_STATUSES) ?? IDLE_RECRUITING_REFILL.status,
+    canRetry: raw?.can_retry === true,
+  };
+}
+
 export const transformRecruitingFiltersSave = createTransformer<
   RecruitingFiltersSaveApi,
   RecruitingFiltersSave
@@ -461,8 +536,15 @@ export const transformRecruitingFiltersSave = createTransformer<
   filters: transformRecruitingFilters(raw?.filters),
   filtersFromBrief: transformFilterKeys(raw?.filters_from_brief),
   list: transformRecruitingListSummary(raw?.list),
-  // A refill this client does not know is treated as started: the chat shows what happens.
-  refill: raw?.refill === 'skipped_budget' ? 'skipped_budget' : 'started',
+  refill: transformRefill(raw?.refill),
+}));
+
+export const transformRecruitingRefillStart = createTransformer<
+  RecruitingRefillStartApi,
+  RecruitingRefillStart
+>((raw) => ({
+  refill: transformRefill(raw?.refill),
+  list: transformRecruitingListSummary(raw?.list),
 }));
 
 export function transformRecruitingInstitutionMatch(
@@ -540,6 +622,7 @@ export const transformRecruitingList = createTransformer<
   filtersEditable: raw.filters_editable === true,
   fullAccess: raw.full_access !== false,
   morePeople: raw.full_access === false && raw.more_people === true,
+  refill: transformRefillState(raw.refill),
 }));
 
 // ---- reading the chat ----

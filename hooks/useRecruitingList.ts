@@ -4,11 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { RecruitingChatService } from '@/services/recruitingChat.service';
 import { ApiError } from '@/services/types/api';
 import {
+  IDLE_RECRUITING_REFILL,
   RECRUITING_EMAIL_LOOKUP_BUSY_CODE,
   RECRUITING_PASS_REQUIRED_CODE,
   type RecruitingEmailStatus,
   type RecruitingFilters,
+  type RecruitingListSummary,
   type RecruitingRefill,
+  type RecruitingRefillState,
   type TransformedRecruitingList,
   type TransformedRecruitingPerson,
 } from '@/types/recruiting';
@@ -29,6 +32,8 @@ export interface UseRecruitingListResult {
   readonly status: RecruitingListStatus;
   /** Fetch the list again after a failure. */
   readonly retry: () => void;
+  /** Fetch the list again; resolves once the fetch settles, a failed one too. */
+  readonly refresh: () => Promise<void>;
   /** Remove one person for good. Resolves false when it failed. */
   readonly removePerson: (openalexId: string) => Promise<boolean>;
   /**
@@ -38,10 +43,12 @@ export interface UseRecruitingListResult {
   readonly findEmail: (openalexId: string) => Promise<FindEmailOutcome>;
   /**
    * Replace the search's filters. The new filters show at once, and the list
-   * is read again for the people they leave; the refill turn the server
-   * starts shows in the chat like any other.
+   * is read again for the people they leave. A refill job shows as the list's
+   * own `refill`; a refill turn shows in the chat like any other.
    */
   readonly saveFilters: (filters: RecruitingFilters) => Promise<SaveFiltersOutcome>;
+  /** Try again to refill the list, after a refill that failed or never ran. */
+  readonly retryRefill: () => Promise<RetryRefillOutcome>;
 }
 
 export type SaveFiltersOutcome =
@@ -56,6 +63,20 @@ export type SaveFiltersOutcome =
       readonly reason: 'pass_required' | 'turn_running' | 'invalid' | 'not_found' | 'error';
       readonly detail?: string;
     };
+
+export type RetryRefillOutcome =
+  | { readonly ok: true; readonly refill: RecruitingRefill }
+  /**
+   * `pass_required`: this account may not refill the list (403).
+   * `turn_running`: the agent is working on this search (409). `limit`:
+   * today's AI budget is used up (429).
+   */
+  | {
+      readonly ok: false;
+      readonly reason: 'pass_required' | 'turn_running' | 'limit' | 'not_found' | 'error';
+    };
+
+type RetryRefillRefusal = Exclude<RetryRefillOutcome, { readonly ok: true }>['reason'];
 
 /** The codes a refusal for want of the pass may carry: the filters route's, and the email lookup's. */
 const PASS_REQUIRED_CODES: ReadonlySet<unknown> = new Set([
@@ -87,6 +108,30 @@ function findEmailRefusal(error: unknown): FindEmailRefusal {
   return 'error';
 }
 
+/** Why the server refused to try a refill again, read from its error. */
+function retryRefillRefusal(error: unknown): RetryRefillRefusal {
+  if (!(error instanceof ApiError)) return 'error';
+  const code = (error.errors as Record<string, unknown> | undefined)?.code;
+  if (error.status === 403 && PASS_REQUIRED_CODES.has(code)) return 'pass_required';
+  if (error.status === 409) return 'turn_running';
+  if (error.status === 429) return 'limit';
+  if (error.status === 404) return 'not_found';
+  return 'error';
+}
+
+/**
+ * The list's refill state once the server has answered a filter change or a
+ * retry, until the list is read again: a job that started runs, and one that
+ * was running was stopped for it. The rest is the read's to tell.
+ */
+function refillOnceAnswered(
+  before: RecruitingRefillState,
+  refill: RecruitingRefill
+): RecruitingRefillState {
+  if (refill === 'job_started') return { status: 'running', canRetry: false };
+  return before.status === 'running' ? IDLE_RECRUITING_REFILL : before;
+}
+
 interface ListState {
   readonly chatId: number | null;
   readonly list: TransformedRecruitingList | null;
@@ -112,6 +157,8 @@ export function useRecruitingList(
   const [state, setState] = useState<ListState>(EMPTY);
   const stateRef = useRef(state);
   stateRef.current = state;
+  // Fetches not yet settled.
+  const loadingRef = useRef(0);
   // Response ordering: only the newest request for the open chat lands.
   const seqRef = useRef(0);
   // The highest version a fetch has been started for, per chat, so a render
@@ -136,10 +183,16 @@ export function useRecruitingList(
     // search's list in its place.
     if (chatIdRef.current !== id) return;
     const seq = ++seqRef.current;
+    loadingRef.current += 1;
     try {
       const list = await RecruitingChatService.getList(id);
       if (seq !== seqRef.current) return;
-      setState({ chatId: id, list, failed: false });
+      setState((prev) => {
+        // Read before a removal that is already on screen: its version has been
+        // asked for, so the people it brings back would not be taken off again.
+        const older = prev.chatId === id && prev.list != null && list.version < prev.list.version;
+        return { chatId: id, list: older ? prev.list : list, failed: false };
+      });
     } catch {
       if (seq !== seqRef.current) return;
       setState((prev) => ({
@@ -147,6 +200,8 @@ export function useRecruitingList(
         list: prev.chatId === id ? prev.list : null,
         failed: true,
       }));
+    } finally {
+      loadingRef.current -= 1;
     }
   }, []);
 
@@ -180,6 +235,11 @@ export function useRecruitingList(
   const retry = useCallback(() => {
     if (chatId != null) void load(chatId);
   }, [chatId, load]);
+
+  const refresh = useCallback(
+    () => (chatId == null ? Promise.resolve() : load(chatId)),
+    [chatId, load]
+  );
 
   const removePerson = useCallback(
     async (openalexId: string): Promise<boolean> => {
@@ -263,13 +323,15 @@ export function useRecruitingList(
           current.chatId === id
             ? current.list?.people.find((person) => person.openalexId === openalexId)?.emailStatus
             : undefined;
-        if (onScreen != null && onScreen !== 'searching') {
-          // A list read landed while the request was out, and may already hold
-          // the finished lookup: read again rather than put this answer, which
-          // is from before it, over that one.
-          void load(id);
-          return { ok: true };
-        }
+        const readLanded = onScreen != null && onScreen !== 'searching';
+        // A list read landed while the request was out, and may already hold
+        // the finished lookup: read again rather than put this answer, which
+        // is from before it, over that one. One still out may be from before
+        // the request, and would put the person back: the new read replaces it.
+        if (readLanded || loadingRef.current > 0) void load(id);
+        // A read that knows of no lookup is from before this answer, which
+        // shows until the new read lands.
+        if (readLanded && onScreen !== 'none') return { ok: true };
         patchPerson(id, openalexId, (person) =>
           found.emailStatus === 'none'
             ? person
@@ -295,6 +357,42 @@ export function useRecruitingList(
     [chatId, load, patchPerson]
   );
 
+  /**
+   * The server answered a filter change or a refill: show what it says, then
+   * read the list now rather than wait for the chat to report its version.
+   * Read even when the version did not move, so a fetch begun before the
+   * request cannot land what it changed after it.
+   */
+  const showRefill = useCallback(
+    (
+      id: number,
+      refill: RecruitingRefill,
+      summary: RecruitingListSummary,
+      changes: Partial<Pick<TransformedRecruitingList, 'filters' | 'filtersFromBrief'>> = {}
+    ) => {
+      setState((prev) =>
+        prev.chatId !== id || prev.list == null
+          ? prev
+          : {
+              ...prev,
+              list: {
+                ...prev.list,
+                ...changes,
+                refill: refillOnceAnswered(prev.list.refill, refill),
+              },
+            }
+      );
+      if (requestedRef.current.chatId === id) {
+        requestedRef.current = {
+          chatId: id,
+          version: Math.max(requestedRef.current.version, summary.version),
+        };
+      }
+      void load(id);
+    },
+    [load]
+  );
+
   const saveFilters = useCallback(
     async (filters: RecruitingFilters): Promise<SaveFiltersOutcome> => {
       if (chatId == null) return { ok: false, reason: 'error' };
@@ -304,29 +402,11 @@ export function useRecruitingList(
         // Saved, but the user has opened another search meanwhile: leave
         // that one's list alone (this one is read again when it is reopened).
         if (chatIdRef.current !== id) return { ok: true, refill: saved.refill };
-        setState((prev) =>
-          prev.chatId !== id || prev.list == null
-            ? prev
-            : {
-                ...prev,
-                list: {
-                  ...prev.list,
-                  filters: saved.filters,
-                  filtersFromBrief: saved.filtersFromBrief,
-                },
-              }
-        );
-        // The people who fail the new filters are gone from the server's
-        // list: read it now rather than wait for the chat to report the
-        // version. Read even when the version did not move, so a fetch begun
-        // before the save cannot land the old filters after it.
-        if (requestedRef.current.chatId === id) {
-          requestedRef.current = {
-            chatId: id,
-            version: Math.max(requestedRef.current.version, saved.list.version),
-          };
-        }
-        void load(id);
+        // The people who fail the new filters are gone from the server's list.
+        showRefill(id, saved.refill, saved.list, {
+          filters: saved.filters,
+          filtersFromBrief: saved.filtersFromBrief,
+        });
         return { ok: true, refill: saved.refill };
       } catch (error) {
         if (!(error instanceof ApiError)) return { ok: false, reason: 'error' };
@@ -340,8 +420,21 @@ export function useRecruitingList(
         return { ok: false, reason: 'error' };
       }
     },
-    [chatId, load]
+    [chatId, showRefill]
   );
+
+  const retryRefill = useCallback(async (): Promise<RetryRefillOutcome> => {
+    if (chatId == null) return { ok: false, reason: 'error' };
+    const id = chatId;
+    try {
+      const started = await RecruitingChatService.retryRefill(id);
+      // The user has opened another search meanwhile: leave that one's list alone.
+      if (chatIdRef.current === id) showRefill(id, started.refill, started.list);
+      return { ok: true, refill: started.refill };
+    } catch (error) {
+      return { ok: false, reason: retryRefillRefusal(error) };
+    }
+  }, [chatId, showRefill]);
 
   const own = state.chatId === chatId;
   const list = own ? state.list : null;
@@ -352,7 +445,16 @@ export function useRecruitingList(
   else if (list == null) status = 'loading';
   else status = 'ready';
 
-  return { list, status, retry, removePerson, findEmail, saveFilters };
+  return {
+    list,
+    status,
+    retry,
+    refresh,
+    removePerson,
+    findEmail,
+    saveFilters,
+    retryRefill,
+  };
 }
 
 /** Saves the open search's list as the server's CSV. */

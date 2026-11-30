@@ -145,8 +145,9 @@ function SearchBody({
   const variant = chatPaneVariant(state, loaded, docked);
 
   // While the chat is out of sight, the table says when the agent is at work.
+  // A refill job shows nowhere but here, so it is said either way.
   const chatHidden = isTablet ? !panels.chatOpen : mobileTab !== 'chat';
-  const updating = filters.listWorking && chatHidden;
+  const updating = filters.refilling || (filters.listWorking && chatHidden);
 
   return (
     // The chat keeps its place in the tree as the table docks beside it, so
@@ -191,6 +192,16 @@ function SearchBody({
             expectedCount={state.peopleCount}
             updating={updating}
             working={filters.listWorking}
+            refilling={filters.refilling}
+            refillRetry={
+              filters.refillFailed
+                ? {
+                    onRetry: filters.retryRefill,
+                    retrying: filters.retrying,
+                    note: filters.retryNote,
+                  }
+                : null
+            }
             current={state.listIsCurrent}
             filterBar={
               <FilterSummaryBar
