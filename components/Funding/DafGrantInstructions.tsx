@@ -1,10 +1,10 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { Copy, ExternalLink } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import { Alert } from '@/components/ui/Alert';
 import { Button, buttonVariants } from '@/components/ui/Button';
-import { CopyableText } from '@/components/ui/CopyableText';
 import { Input } from '@/components/ui/form/Input';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
@@ -42,6 +42,12 @@ export function DafGrantInstructions({
     { label: 'Amount', value: grantUsd },
   ];
 
+  const copyField = (value: string) =>
+    navigator.clipboard.writeText(value).then(
+      () => toast.success('Copied to clipboard'),
+      () => toast.error('Failed to copy')
+    );
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const donor = new FormData(event.currentTarget);
@@ -58,13 +64,26 @@ export function DafGrantInstructions({
       <ol className="space-y-5 text-sm text-gray-600">
         <li>
           <p className="font-medium text-gray-900">1. Copy these into your grant</p>
-          <dl className="mt-2 divide-y divide-gray-200 rounded-lg border border-gray-200">
+          <dl className="mt-2 space-y-2">
             {fields.map(({ label, value }) => (
-              <div key={label} className="flex items-center justify-between gap-3 px-3 py-2">
-                <dt className="shrink-0 text-gray-500">{label}</dt>
-                <dd className="min-w-0 font-medium text-gray-900">
-                  <CopyableText value={value} className="whitespace-normal" />
-                </dd>
+              <div
+                key={label}
+                className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <dt className="text-xs text-gray-500">{label}</dt>
+                  <dd className="font-medium text-gray-900">{value}</dd>
+                </div>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  size="icon"
+                  aria-label={`Copy ${label}`}
+                  className="h-8 w-8 shrink-0"
+                  onClick={() => copyField(value)}
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
               </div>
             ))}
           </dl>
