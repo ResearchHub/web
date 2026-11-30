@@ -334,7 +334,7 @@ function usePlanFollowing(state: RecruitingChatState) {
     prevExtendedRef.current = extended;
     if (before == null || extended == null || before === extended) return;
     clearNotice();
-    refetchChat();
+    void refetchChat();
     if (hasListRef.current) reloadList();
     void refreshSearches();
   }, [extended, clearNotice, refetchChat, reloadList, refreshSearches]);

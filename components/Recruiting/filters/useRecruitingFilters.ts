@@ -158,7 +158,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
       setRefillAfter(outcome.refill === 'started' ? { chatId: id, executionId } : null);
       // The chat's "Filters changed" line and the refill turn, without
       // waiting for the socket's nudge.
-      refetch();
+      void refetch();
       if (outcome.refill === 'skipped_budget') {
         setNote({ tone: 'warning', text: budgetSpentNotice(budget?.resets_at ?? null).text });
         // The composer's own limit notice reads the budget.
@@ -174,7 +174,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
         setNote({ tone: 'warning', text: 'Changing filters comes with the pass.' });
         break;
       case 'turn_running':
-        refetch();
+        void refetch();
         setNote({
           tone: 'warning',
           text: 'The agent is working on this search. Apply again once it finishes.',
