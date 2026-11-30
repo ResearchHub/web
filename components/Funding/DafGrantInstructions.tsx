@@ -1,6 +1,6 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Copy, ExternalLink } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Alert } from '@/components/ui/Alert';
@@ -48,6 +48,13 @@ export function DafGrantInstructions({
       () => toast.error('Failed to copy')
     );
 
+  const [isDonorFilled, setIsDonorFilled] = useState(false);
+
+  const handleChange = (event: FormEvent<HTMLFormElement>) =>
+    setIsDonorFilled(
+      [...new FormData(event.currentTarget).values()].every((value) => String(value).trim())
+    );
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const donor = new FormData(event.currentTarget);
@@ -60,7 +67,7 @@ export function DafGrantInstructions({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onChange={handleChange} onSubmit={handleSubmit} className="space-y-6">
       <ol className="space-y-5 text-sm text-gray-600">
         <li>
           <p className="font-medium text-gray-900">1. Copy these into your grant</p>
@@ -151,7 +158,11 @@ export function DafGrantInstructions({
 
       {error && <Alert variant="error">{error}</Alert>}
 
-      <Button type="submit" disabled={isConfirming} className="h-12 w-full text-base">
+      <Button
+        type="submit"
+        disabled={isConfirming || !isDonorFilled}
+        className="h-12 w-full text-base"
+      >
         {isConfirming ? 'Saving...' : 'I’ve recommended the grant'}
       </Button>
     </form>
