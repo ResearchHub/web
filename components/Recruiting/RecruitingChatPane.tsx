@@ -1,25 +1,31 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
-import { ChatComposer, type ComposerNotice } from '@/components/AgentChat/ChatComposer';
+import { useCallback, useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { ChatComposer } from '@/components/AgentChat/ChatComposer';
 import { ChatTranscript } from '@/components/AgentChat/ChatTranscript';
 import { JumpToLatestButton } from '@/components/AgentChat/JumpToLatestButton';
 import { RefusalActions } from '@/components/AgentChat/RefusalActions';
-import { budgetSpentNotice, isBudgetNotice } from '@/components/AgentChat/chatNotices';
 import { ChatTranscriptSkeleton } from '@/components/skeletons/AIModeSkeleton';
 import { useJumpToLatest } from '@/hooks/useJumpToLatest';
 import type { ChatExecution } from '@/types/agentChat';
-import { isBudgetExhausted } from '@/types/researchAI';
 import { cn } from '@/utils/styles';
+import { followupsLeftText, freeSearchesLeftText, noSearchesLeftText } from './pass/limitCopy';
+import { PassOfferButton, PassOfferLink } from './pass/PassOffer';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
+import { useComposerLimits, type ComposerBlock } from './useComposerLimits';
 import type { RecruitingChatState } from './useRecruitingChat';
 
-/** Roles, not people: a click puts one in the box to finish and send. */
+/**
+ * Roles life sciences recruiters fill (clinical development, biotech R&D
+ * leadership, bench, computational), not people: a click puts one in the box to
+ * finish and send. The agent turns a "must" into a filter, so each brief keeps
+ * to what it can filter on and leaves the rest as a preference.
+ */
 const EXAMPLE_BRIEFS = [
-  'Senior machine learning scientist for protein structure prediction, with recent papers on diffusion models. Based in the US or Europe.',
-  'Computational chemist experienced in molecular dynamics of membrane proteins, open to a postdoc-level role.',
-  'Clinical data scientist with peer-reviewed work on causal inference from electronic health records.',
-  'Battery materials researcher focused on solid-state electrolytes, ideally with industry collaborations.',
+  'Clinical development lead in radiation oncology, with papers from patient trials. Must have more than 10 years of research experience; time at a pharma or biotech company is a plus.',
+  'Director of antibody discovery for a biotech startup: has led bispecific or T cell engager work as last author. Must be in the US, ideally the San Francisco Bay Area.',
+  'Senior scientist for a cell therapy bench team, hands-on with flow cytometry, qPCR and CAR T potency assays. Must have published in the last three years.',
+  'Computational biologist for an oncology drug discovery team: single-cell and spatial transcriptomics of patient tumors, ideally has built the analysis methods and not only used them.',
 ] as const;
 
 export type ChatPaneVariant =
@@ -94,29 +100,8 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
     );
   };
 
-  // The daily limit shows as the assistant's own notice, before a send is
-  // even tried; the table beside the chat stays readable and exportable.
-  // Without the larger allowance, the notice also offers the pass.
-  const { plan, openUpgrade } = useRecruitingPass();
-  const budget = session.researchAI.budget;
-  const baseNotice: ComposerNotice | null =
-    session.notice ??
-    (budget != null && isBudgetExhausted(budget) ? budgetSpentNotice(budget.resets_at) : null);
-  const notice: ComposerNotice | null =
-    baseNotice != null && plan != null && !plan.extended && isBudgetNotice(baseNotice)
-      ? {
-          ...baseNotice,
-          action: (
-            <button
-              type="button"
-              onClick={openUpgrade}
-              className="rounded font-medium text-primary-700 underline underline-offset-2 hover:text-primary-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-            >
-              Get the pass for a larger daily allowance
-            </button>
-          ),
-        }
-      : baseNotice;
+  // ---- a free account's limits, and the daily budget ----
+  const { block, noSearchesLeft, notice, searchesLeft } = useComposerLimits(state, onStart);
 
   const chatUnavailable =
     chatId != null && (chat.access === 'not_found' || chat.access === 'unauthorized');
@@ -133,58 +118,40 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
       busy={session.composerBusy}
       canStop={session.canStop}
       disabled={composerDisabled}
-      sendDisabled={session.sendBlocked}
-      notice={notice}
+      sendDisabled={session.sendBlocked || block != null || noSearchesLeft}
+      // The no-searches-left panel says it already.
+      notice={noSearchesLeft ? null : notice}
       attachments={session.attachments}
+      // Speaking spends the daily budget, so not for a message that cannot be sent.
+      voiceSessionKey={block != null || noSearchesLeft ? undefined : session.sessionKey}
       dropTargetRef={paneRef}
       className={cn('border-t-0', onStart ? 'bg-white pt-0' : 'bg-gray-50')}
       boxClassName={onStart ? 'rounded-2xl shadow-sm' : undefined}
       minRows={onStart ? 3 : 1}
-      placeholder={
-        onStart
-          ? 'Describe the role: field, seniority, location, must-haves…'
-          : 'Refine the list, or ask about someone…'
-      }
+      placeholder={composerPlaceholder(block, onStart)}
     />
   );
 
+  if (onStart && noSearchesLeft) {
+    return (
+      <NoSearchesLeftScreen paneRef={paneRef} composer={draft.trim() === '' ? null : composer} />
+    );
+  }
+
   if (onStart) {
     return (
-      <div ref={paneRef} className="flex h-full min-h-0 flex-col overflow-y-auto bg-white">
-        <div className="m-auto w-full max-w-[680px] px-4 py-10 tablet:px-6">
-          <h1 className="mb-1 text-center text-xl font-semibold text-gray-900">
-            Who are you looking for?
-          </h1>
-          <p className="mb-5 text-center text-sm text-gray-600">
-            Describe the role, paste a job post or a link, or attach a file. The agent builds a
-            ranked list of researchers who fit.
-          </p>
-          {composer}
-          <div className="mt-6">
-            <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-gray-500">
-              Examples
-            </p>
-            <ul className="grid gap-2 tablet:grid-cols-2">
-              {EXAMPLE_BRIEFS.map((brief) => (
-                <li key={brief}>
-                  <button
-                    type="button"
-                    onClick={() => loadDraft(brief)}
-                    disabled={session.composerBusy}
-                    className="h-full w-full rounded-lg border border-gray-200 px-3 py-2.5 text-left text-sm leading-snug text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-60"
-                  >
-                    {brief}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
+      <StartScreen
+        paneRef={paneRef}
+        composer={composer}
+        searchesLeft={searchesLeft}
+        examplesDisabled={session.composerBusy}
+        onExample={loadDraft}
+      />
     );
   }
 
   const docked = variant === 'docked';
+  const { followupsLeft } = state.chatAccess;
   const width = docked ? 'px-4' : 'mx-auto max-w-[760px] px-4 tablet:px-6';
 
   return (
@@ -216,8 +183,113 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
           className={cn('w-full py-3', docked ? 'px-3' : 'mx-auto max-w-[760px] px-3 tablet:px-5')}
         >
           {composer}
+          {block == null && followupsLeft != null && (
+            <p className="mt-1.5 px-1 text-xs text-gray-500">{followupsLeftText(followupsLeft)}</p>
+          )}
         </div>
       </div>
     </div>
   );
 }
+
+/**
+ * A new search with no free searches left: no brief box, the pass is the
+ * way on. A brief the server just refused stays in a box below, so it is
+ * not lost.
+ */
+function NoSearchesLeftScreen({
+  paneRef,
+  composer,
+}: {
+  readonly paneRef: RefObject<HTMLDivElement | null>;
+  /** The box, only while it holds a brief; null otherwise. */
+  readonly composer: ReactNode;
+}) {
+  const { plan } = useRecruitingPass();
+  return (
+    <div ref={paneRef} className="flex h-full min-h-0 flex-col overflow-y-auto bg-white">
+      <div className="m-auto w-full max-w-[680px] px-4 py-10 tablet:px-6">
+        <h1 className="mb-1 text-center text-xl font-semibold text-gray-900">
+          No free searches left
+        </h1>
+        <div className="mt-4 flex flex-col items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-5 py-5 text-center">
+          <p className="text-sm text-gray-700">
+            {noSearchesLeftText(plan)} The lists you have built stay here to view and export.
+          </p>
+          <PassOfferButton />
+        </div>
+        {composer != null && <div className="mt-6">{composer}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** A new search: the box in the middle, free searches left, and example briefs. */
+function StartScreen({
+  paneRef,
+  composer,
+  searchesLeft,
+  examplesDisabled,
+  onExample,
+}: {
+  readonly paneRef: RefObject<HTMLDivElement | null>;
+  readonly composer: ReactNode;
+  readonly searchesLeft: number | null;
+  readonly examplesDisabled: boolean;
+  readonly onExample: (brief: string) => void;
+}) {
+  return (
+    <div ref={paneRef} className="flex h-full min-h-0 flex-col overflow-y-auto bg-white">
+      <div className="m-auto w-full max-w-[680px] px-4 py-10 tablet:px-6">
+        <h1 className="mb-1 text-center text-xl font-semibold text-gray-900">
+          Who are you looking for?
+        </h1>
+        <p className="mb-5 text-center text-sm text-gray-600">
+          Describe the role, paste a job post or a link, or attach a file. The agent builds a ranked
+          list of researchers who fit.
+        </p>
+        {composer}
+        {searchesLeft != null && (
+          <p className="mt-3 text-center text-xs text-gray-500">
+            {freeSearchesLeftText(searchesLeft)} <PassOfferLink />
+          </p>
+        )}
+        <div className="mt-6">
+          <p className="mb-2 px-1 text-xs font-medium uppercase tracking-wide text-gray-500">
+            Examples
+          </p>
+          <ul className="grid gap-2 tablet:grid-cols-2">
+            {EXAMPLE_BRIEFS.map((brief) => (
+              <li key={brief}>
+                <button
+                  type="button"
+                  onClick={() => onExample(brief)}
+                  disabled={examplesDisabled}
+                  className="flex h-full w-full items-start rounded-lg border border-gray-200 px-3 py-2.5 text-left text-sm leading-snug text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-60"
+                >
+                  {brief}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The box's placeholder: what locks it, or what to type there. */
+function composerPlaceholder(block: ComposerBlock | null, onStart: boolean): string {
+  if (block != null) return LOCKED_PLACEHOLDER[block];
+  return onStart
+    ? 'Describe the role: field, seniority, location, must-haves…'
+    : 'Refine the list, or ask about someone…';
+}
+
+/** The composer's placeholder while sending is locked. */
+const LOCKED_PLACEHOLDER: Record<ComposerBlock, string> = {
+  followup_limit: 'No follow-ups left in this free search',
+  pass_ended: 'Your pass has ended',
+  search_limit: 'No free searches left',
+  unknown: 'Sending is locked for this search',
+};

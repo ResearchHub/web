@@ -5,53 +5,39 @@ import { Loader2 } from 'lucide-react';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
 import { usePassCheckout } from '@/hooks/useRecruitingPass';
-import {
-  RECRUITING_PASS_DAYS,
-  RECRUITING_PASS_PRICE_USD,
-  type RecruitingPlan,
-} from '@/types/recruiting';
-import {
-  RECRUITING_HOME_PATH,
-  RECRUITING_SEARCH_PATH,
-} from '@/components/Recruiting/recruitingRoutes';
-import {
-  formatPassDate,
-  formatPassPrice,
-  passDaysLabel,
-} from '@/components/Recruiting/pass/passFormat';
+import { paymentFailed, RECRUITING_PASS_PRICE_USD, type RecruitingPlan } from '@/types/recruiting';
+import { ManageBillingButton } from '@/components/Recruiting/pass/ManageBilling';
+import { formatPassPrice } from '@/components/Recruiting/pass/passFormat';
+import { currentReturnPath } from '@/components/Recruiting/pass/returnPath';
 
 interface UpgradeDialogProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
-  /** Null while `access/` has not answered: the price and length fall back to the constants. */
+  /** Null while `access/` has not answered: the price falls back to the constant. */
   readonly plan: RecruitingPlan | null;
   /** A payment came back and its pass has not shown yet. */
   readonly activating: boolean;
-}
-
-/** Where Stripe sends the user back to: this page, without a previous `?pass=`. */
-function currentReturnPath(): string {
-  const params = new URLSearchParams(window.location.search);
-  params.delete('pass');
-  const query = params.toString();
-  const path = `${window.location.pathname}${query ? `?${query}` : ''}`;
-  return path.startsWith(`${RECRUITING_HOME_PATH}/`) ? path : RECRUITING_SEARCH_PATH;
+  /** The server says the account is subscribed, which `plan` does not show. */
+  readonly onPlanOutdated: () => void;
 }
 
 /**
- * What the pass is, exactly, and the way to buy it: a button that opens
- * Stripe's checkout. With a pass already, the same dialog extends it.
+ * What the pass is, exactly, and the way to subscribe: a button that opens
+ * Stripe's checkout. An account that is subscribed already (its payment
+ * failed, say) is sent to its billing instead of paying twice.
  */
-export function UpgradeDialog({ isOpen, onClose, plan, activating }: UpgradeDialogProps) {
-  const { starting, error, start, clearError } = usePassCheckout();
+export function UpgradeDialog({
+  isOpen,
+  onClose,
+  plan,
+  activating,
+  onPlanOutdated,
+}: UpgradeDialogProps) {
+  const { starting, error, start, clearError } = usePassCheckout(onPlanOutdated);
   const continueRef = useRef<HTMLButtonElement>(null);
 
   const price = formatPassPrice(plan?.passPriceUsd ?? RECRUITING_PASS_PRICE_USD);
-  const dayCount = plan?.passDays ?? RECRUITING_PASS_DAYS;
-  const days = passDaysLabel(dayCount);
-  const passEnd =
-    plan?.extended && plan.passExpiresAt ? formatPassDate(plan.passExpiresAt, true) : '';
-  const extending = passEnd !== '';
+  const subscription = plan?.subscription ?? null;
 
   const close = () => {
     if (starting) return;
@@ -59,12 +45,31 @@ export function UpgradeDialog({ isOpen, onClose, plan, activating }: UpgradeDial
     onClose();
   };
 
+  if (subscription != null) {
+    const failed = paymentFailed(subscription);
+    return (
+      <BaseModal
+        isOpen={isOpen}
+        onClose={close}
+        title={failed ? 'Update your payment' : 'You’re subscribed to the pass'}
+        size="sm"
+      >
+        <p className="text-sm leading-relaxed text-gray-600">
+          {failed
+            ? 'Your last payment didn’t go through. Once you update your card and the payment succeeds, you have the pass again.'
+            : 'Your card, your invoices and cancelling are on your billing page.'}
+        </p>
+        <ManageBillingButton className="mt-4" />
+      </BaseModal>
+    );
+  }
+
   return (
     <BaseModal
       isOpen={isOpen}
       onClose={close}
       initialFocus={continueRef}
-      title={extending ? 'Extend your pass' : `Get the ${dayCount}-day pass`}
+      title="Subscribe to the pass"
       size="sm"
       footer={
         <div className="flex justify-end gap-2">
@@ -85,32 +90,30 @@ export function UpgradeDialog({ isOpen, onClose, plan, activating }: UpgradeDial
       }
     >
       <div className="space-y-3 text-sm leading-relaxed text-gray-600">
-        {extending ? (
-          <p>
-            Your pass runs until <span className="font-medium text-gray-900">{passEnd}</span>.
-            Another payment of <span className="font-medium text-gray-900">{price}</span> adds{' '}
-            {days} to it.
-          </p>
-        ) : (
-          <>
-            <p>
-              One payment of <span className="font-medium text-gray-900">{price}</span> for {days}.
-              For those {days} you get:
-            </p>
-            <ul className="list-disc space-y-1 pl-5 text-gray-700">
-              <li>a larger daily allowance for the agent</li>
-              <li>email lookup for the people on your lists</li>
-            </ul>
-          </>
-        )}
-        <p>It isn’t renewed: nothing more is charged after this payment.</p>
+        <p>
+          The pass is <span className="font-medium text-gray-900">{price} a month</span>. With it
+          you get:
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-gray-700">
+          <li>the full list for every search, including ones you have already run</li>
+          <li>as many searches as you like, within a larger daily allowance</li>
+          <li>filters you can change, and follow-up messages to refine a search</li>
+          <li>email lookup for the people on your lists</li>
+        </ul>
+        <p>
+          You’re charged {price} today, and it{' '}
+          <span className="font-medium text-gray-900">renews every month until you cancel</span>.
+          You can cancel any time from Manage billing, and you keep the pass to the end of the month
+          you’ve paid for.
+        </p>
+        <p>When it ends, the lists you built with it stay yours to view and export.</p>
         <p className="text-xs text-gray-500">
           Payment is handled by Stripe, and you come back here afterwards.
         </p>
         {activating && (
           <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            Your last payment is still being activated. Give it a minute and reload the page before
-            paying again.
+            Your payment is still being activated. Give it a minute and reload the page before
+            trying again.
           </p>
         )}
         {error && (

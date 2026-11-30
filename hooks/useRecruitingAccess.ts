@@ -31,7 +31,7 @@ interface AccessState {
 }
 
 /**
- * Whether the signed-in account can use Recruiting now, must onboard first,
+ * Whether the signed-in account can use Scientist Finder now, must onboard first,
  * or cannot use it yet. Asks once `enabled` (the session is signed in).
  */
 export function useRecruitingAccess(enabled: boolean): UseRecruitingAccessResult {

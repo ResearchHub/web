@@ -26,6 +26,9 @@ const person = (
     | 'email'
     | 'emailSourceUrl'
     | 'emailStatus'
+    | 'sector'
+    | 'firstPaperYear'
+    | 'experienceYears'
   >
 ): RecruitingPerson => ({
   rank,
@@ -40,6 +43,10 @@ const person = (
   email: '',
   emailSourceUrl: '',
   emailStatus: 'none',
+  // Not shown in the table, so not made up here.
+  sector: null,
+  firstPaperYear: null,
+  experienceYears: null,
   ...fields,
 });
 
