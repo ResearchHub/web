@@ -30,6 +30,32 @@ const AUDIT_RFP_POST_ID =
     ? String(auditRfp.productionPostId)
     : null);
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- next.config.js is CommonJS
+const rfpLandings = require('./components/RfpLanding/landings.json');
+
+/**
+ * Landing pages registered in `components/RfpLanding/landings.json` (/knots
+ * and any built since): each RFP's own page sends visitors to its landing
+ * page, as above. The post is picked the same way, and by the same file, as
+ * `landingRfpPostId` in `components/RfpLanding/liveRfp.ts`.
+ */
+const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(({ slug, envVar, productionPostId }) => {
+  const postId =
+    process.env[envVar] ||
+    (process.env.VERCEL_ENV === 'production' && productionPostId != null
+      ? String(productionPostId)
+      : null);
+  if (!postId) return [];
+  return [
+    {
+      source: `/rfp/${postId}/:path*`,
+      missing: [{ type: 'query', key: 'view' }],
+      destination: `/${slug}`,
+      permanent: false,
+    },
+  ];
+});
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
@@ -57,6 +83,8 @@ const nextConfig = {
           },
         ]
       : []),
+    // Every registered RFP landing page, the same way.
+    ...RFP_LANDING_REDIRECTS,
     // The page's first address, from its preview (PR #1298).
     {
       source: '/orch-or/figures',

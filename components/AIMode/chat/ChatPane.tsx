@@ -321,6 +321,7 @@ export function ChatPane({
             composer={composer}
             greeting={AI_MODE_GREETING}
             intent={state.intent}
+            documentName={state.selectedGrant ? state.rfpGuide?.documentName : undefined}
             guide={
               guideInline && state.rfpGuide && state.selectedGrant ? (
                 <RfpGuideRow guide={state.rfpGuide} grant={state.selectedGrant} />

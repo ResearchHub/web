@@ -20,6 +20,11 @@ function logReadRfp(grant: SelectedGrantDetails, placement: 'cover' | 'button' |
   AnalyticsService.logEvent(LogEvent.RFP_GUIDE_READ_CLICKED, { grant_id: grant.id, placement });
 }
 
+/** "What to put in your proposal", or the call's own name for what is written. */
+function partsTitle(guide: RfpGuide): string {
+  return `What to put in your ${guide.documentName ?? 'proposal'}`;
+}
+
 /** "ResearchHub · $100k goal · about 2 pages" */
 function factsLine(guide: RfpGuide, grant: SelectedGrantDetails): string {
   const funding =
@@ -62,7 +67,7 @@ export function RfpGuidePanel({ guide, grant }: RfpGuideProps) {
         </header>
         {guide.summary && <p className="text-sm leading-relaxed text-gray-600">{guide.summary}</p>}
 
-        <ol aria-label="What to put in your proposal" className="flex flex-col">
+        <ol aria-label={partsTitle(guide)} className="flex flex-col">
           {guide.include.map((item, index) => (
             <li
               key={item.title}
@@ -113,7 +118,7 @@ export function RfpGuideRow({ guide, grant }: RfpGuideProps) {
       >
         <GuideThumb grant={grant} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-semibold text-gray-900">What to put in your proposal</span>
+          <span className="text-sm font-semibold text-gray-900">{partsTitle(guide)}</span>
           <span className="text-[13px] text-gray-500">{parts}</span>
         </span>
         <ChevronRight className="h-[18px] w-[18px] shrink-0 text-gray-400" aria-hidden="true" />
@@ -128,9 +133,7 @@ export function RfpGuideRow({ guide, grant }: RfpGuideProps) {
           <div className="flex items-center gap-3 pr-8">
             <GuideThumb grant={grant} large />
             <span className="flex min-w-0 flex-col gap-px">
-              <span className="text-[15px] font-semibold text-gray-900">
-                What to put in your proposal
-              </span>
+              <span className="text-[15px] font-semibold text-gray-900">{partsTitle(guide)}</span>
               <span className="line-clamp-2 text-[13px] text-gray-500">
                 {grant.shortTitle} · {guide.length}
               </span>
