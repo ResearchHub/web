@@ -16,9 +16,9 @@ const formatCents = (cents: number) =>
   (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
 /**
- * Grants donors recommended from DAFs outside Endaoment. Staff match each one
- * by its reference code when the money reaches the ResearchHub Charitable
- * Fund, then mark it received, which adds it to the proposal's total.
+ * Grants donors recommended from DAFs outside Endaoment that are still open.
+ * Each is received automatically once Endaoment completes its pledge; staff
+ * mark one received here when the money lands without that.
  */
 export function DafGrantsContent() {
   const [referenceCode, setReferenceCode] = useState('');
@@ -49,9 +49,9 @@ export function DafGrantsContent() {
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-gray-900">DAF grants</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Mark a grant received once it reaches the ResearchHub Charitable Fund at Endaoment. Match
-          it by the reference code in the grant purpose. The list shows grants donors say they sent;
-          search a code to find any open grant.
+          Grants are received automatically within an hour of Endaoment completing their pledge.
+          Mark one received here only if it reached the ResearchHub Charitable Fund without that,
+          matching it by the reference code in the grant purpose.
         </p>
         <form onSubmit={handleSearch} className="mt-4">
           <Input

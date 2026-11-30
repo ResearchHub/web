@@ -33,7 +33,7 @@ export function DafGrantInstructions({
   const fields = [
     { label: 'Charity', value: DAF_GRANT_PAYEE.name },
     { label: 'EIN', value: DAF_GRANT_PAYEE.ein },
-    { label: 'Grant purpose', value: `ResearchHub Charitable Fund – ${grant.referenceCode}` },
+    { label: 'Grant purpose', value: grant.grantPurpose },
     { label: 'Amount', value: grantUsd },
   ];
 
@@ -53,8 +53,8 @@ export function DafGrantInstructions({
             ))}
           </dl>
           <p className="mt-2 text-xs text-gray-500">
-            Endaoment is the 501(c)(3) that holds the ResearchHub Charitable Fund. The reference
-            code is how we credit this proposal.
+            Endaoment is the 501(c)(3) that holds the ResearchHub Charitable Fund. Copy the grant
+            purpose exactly: it routes the grant to our fund and credits this proposal.
           </p>
         </li>
         <li>

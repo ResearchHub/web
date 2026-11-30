@@ -4,10 +4,7 @@ import { useEffect, useState } from 'react';
 import { DafGrantService } from '@/services/dafGrant.service';
 import type { DafGrant } from '@/types/dafGrant';
 
-/**
- * The DAF grants donors say they sent, or the open grant with `referenceCode`,
- * for staff to match and receive.
- */
+/** Every open DAF grant, or the one with `referenceCode`, for staff to match and receive. */
 export function usePendingDafGrants(referenceCode: string) {
   const [dafGrants, setDafGrants] = useState<DafGrant[]>([]);
   const [isLoading, setIsLoading] = useState(true);

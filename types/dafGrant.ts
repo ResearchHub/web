@@ -19,6 +19,8 @@ export interface DafGrant {
   sponsor: DafSponsor;
   /** Goes in the grant purpose so staff can match the money to this gift. */
   referenceCode: string;
+  /** The purpose line, naming our fund, that Endaoment needs to route the grant. */
+  grantPurpose: string;
   status: DafGrantStatus;
   createdDate: string;
   /** Who sent the grant and which proposal it funds, served to moderators only. */
@@ -34,6 +36,7 @@ export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
   feeCents: raw.fee_cents,
   sponsor: raw.sponsor,
   referenceCode: raw.reference_code,
+  grantPurpose: raw.grant_purpose,
   status: raw.status,
   createdDate: raw.created_date,
   donorName: raw.donor_name,
