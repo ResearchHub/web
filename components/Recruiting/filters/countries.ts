@@ -1,5 +1,5 @@
 /**
- * Helpers over the location filter's countries and region shortcuts. Both
+ * Helpers over the location filter's countries, shortcuts and regions. All
  * come from the backend (`GET filter-options/`, see
  * `useRecruitingFilterOptions`), which is the one list of them; nothing here
  * holds codes of its own.

@@ -70,7 +70,7 @@ export function hasFilters(filters: RecruitingFilters): boolean {
  * countries, else their names. Without the options yet, names only.
  */
 function countriesSummary(countries: string[], options: RecruitingFilterOptions | null): string {
-  const region = options == null ? null : regionMatching(countries, options.regions);
+  const region = options == null ? null : regionMatching(countries, options.namedRegions);
   if (region) return region.label;
   return listNames(
     countries.map((code) => filterCountryName(code, options)),

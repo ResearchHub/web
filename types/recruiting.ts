@@ -295,12 +295,14 @@ export type TransformedRecruitingFiltersSave = RecruitingFiltersSave &
 
 // ---- filter options (`GET filter-options/`) ----
 //
-// The countries the location filter accepts and the region shortcuts that
-// fill it in, served by the backend so the two sides cannot drift.
+// The countries the location filter accepts, the shortcuts that fill it in and
+// the regions shown by name, served by the backend so the sides cannot drift.
 
 export interface RecruitingFilterOptionsApi {
   countries?: { code?: unknown; name?: unknown }[] | null;
   regions?: { id?: unknown; label?: unknown; countries?: unknown }[] | null;
+  /** Absent from servers that name the same regions they offer as shortcuts. */
+  named_regions?: { id?: unknown; label?: unknown; countries?: unknown }[] | null;
 }
 
 export interface RecruitingCountry {
@@ -320,8 +322,10 @@ export interface RecruitingRegion {
 export interface RecruitingFilterOptions {
   /** Every country the filter accepts, in the server's order (by name). */
   countries: RecruitingCountry[];
-  /** The rail's region shortcuts, in display order. */
+  /** The rail's shortcuts (a country or a region), in display order. */
   regions: RecruitingRegion[];
+  /** Regions shown by name when a filter holds exactly their countries. */
+  namedRegions: RecruitingRegion[];
 }
 
 export type TransformedRecruitingFilterOptions = RecruitingFilterOptions &
@@ -513,6 +517,7 @@ export const transformRecruitingFilterOptions = createTransformer<
 >((raw) => ({
   countries: transformFilterCountries(raw?.countries),
   regions: transformFilterRegions(raw?.regions),
+  namedRegions: transformFilterRegions(raw?.named_regions ?? raw?.regions),
 }));
 
 export const transformRecruitingList = createTransformer<
