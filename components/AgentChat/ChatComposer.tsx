@@ -14,9 +14,12 @@ import { pastedFiles } from '@/utils/pastedFiles';
 import { cn } from '@/utils/styles';
 import { useAgentFileLimits, type ChatAttachments } from '@/hooks/useChatAttachments';
 import { useFileDrop } from '@/hooks/useFileDrop';
+import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { MAX_CHAT_MESSAGE_LENGTH } from '@/types/agentChat';
 import { agentFileExtensions, maxFileMegabytes } from '@/types/agentFile';
+import { insertSpokenText } from './insertSpokenText';
 import { ComposerAttachmentList } from './ChatAttachments';
+import { VoiceInputControls } from './VoiceInputControls';
 
 export interface ComposerNotice {
   tone: 'warning' | 'error';
@@ -75,6 +78,11 @@ interface ChatComposerProps {
   readonly boxClassName?: string;
   /** Lines the empty box shows; it still grows with the text from there. */
   readonly minRows?: number;
+  /**
+   * The open chat, for speaking into it: a recording is dropped when this
+   * changes. Left out, the composer offers no microphone.
+   */
+  readonly voiceSessionKey?: string;
   /** Classes for the send button while a message can go, in place of the brand blue. */
   readonly sendClassName?: string;
 }
@@ -104,6 +112,7 @@ export function ChatComposer({
   dropTargetRef,
   boxClassName,
   minRows = 1,
+  voiceSessionKey,
   sendClassName,
 }: ChatComposerProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -111,6 +120,25 @@ export function ChatComposer({
   const fileLimits = useAgentFileLimits();
   const addFiles = attachments?.add ?? null;
   const dragging = useFileDrop(dropTargetRef ?? wrapperRef, disabled ? null : addFiles);
+
+  // Until the box has had focus its caret sits at the start, where no one put it.
+  const caretPlacedRef = useRef(false);
+  const handleSpokenText = (spoken: string) => {
+    const textarea = textareaRef.current;
+    const caret =
+      textarea && caretPlacedRef.current
+        ? { start: textarea.selectionStart, end: textarea.selectionEnd }
+        : { start: value.length, end: value.length };
+    const next = insertSpokenText(value, spoken, caret, MAX_CHAT_MESSAGE_LENGTH);
+    onChange(next.value);
+    // After React has put the text in the box.
+    requestAnimationFrame(() => {
+      textarea?.focus();
+      textarea?.setSelectionRange(next.caret, next.caret);
+    });
+  };
+  const voice = useVoiceInput({ sessionKey: voiceSessionKey ?? null, onText: handleSpokenText });
+  const voiceActive = voice.phase !== 'idle';
 
   // Grow with content up to ~6 lines, then scroll.
   useEffect(() => {
@@ -123,7 +151,11 @@ export function ChatComposer({
   // The server refuses the whole message if any of its files cannot be sent.
   const filesReady = attachments?.ready ?? true;
   const hasContent = value.trim().length > 0 || (attachments?.sendableAlone ?? false);
-  const canSend = !disabled && !sendDisabled && !busy && hasContent && filesReady;
+  // Sending mid-recording would leave the spoken words behind.
+  const canSend = !disabled && !sendDisabled && !busy && !voiceActive && hasContent && filesReady;
+  let sendTitle = 'Send message';
+  if (voiceActive) sendTitle = 'Finish your recording first';
+  else if (!filesReady) sendTitle = 'Waiting for attached files';
   const waitingElsewhere = attachments?.waitingElsewhere ?? 0;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -131,6 +163,14 @@ export function ChatComposer({
       event.preventDefault();
       if (canSend) onSend();
     }
+  };
+
+  const handleEscape = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape' || !voiceActive) return;
+    event.preventDefault();
+    event.stopPropagation();
+    voice.cancel();
+    textareaRef.current?.focus();
   };
 
   const handleFilesPicked = (event: ChangeEvent<HTMLInputElement>) => {
@@ -164,6 +204,7 @@ export function ChatComposer({
   return (
     <div
       ref={wrapperRef}
+      onKeyDown={handleEscape}
       className={cn('border-t border-gray-100 bg-white px-3 pb-3 pt-2', className)}
     >
       {notice && (
@@ -180,6 +221,9 @@ export function ChatComposer({
       )}
       {attachments?.notice && (
         <output className="mb-1.5 block text-xs text-red-600">{attachments.notice}</output>
+      )}
+      {voice.notice && (
+        <output className="mb-1.5 block text-xs text-amber-600">{voice.notice}</output>
       )}
       {waitingElsewhere > 0 && (
         <output className="mb-1.5 block text-xs text-gray-600">
@@ -217,6 +261,9 @@ export function ChatComposer({
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
+          onFocus={() => {
+            caretPlacedRef.current = true;
+          }}
           rows={minRows}
           maxLength={MAX_CHAT_MESSAGE_LENGTH}
           disabled={disabled}
@@ -251,6 +298,13 @@ export function ChatComposer({
             </>
           )}
           <div className="min-w-0 flex-1">{toolbar}</div>
+          {voiceSessionKey != null && (
+            <VoiceInputControls
+              voice={voice}
+              // A chat being created is about to change the session under it.
+              disabled={disabled || (busy && !canStop)}
+            />
+          )}
           {busy && canStop ? (
             <button
               type="button"
@@ -266,7 +320,7 @@ export function ChatComposer({
               type="button"
               onClick={onSend}
               disabled={!canSend}
-              title={filesReady ? 'Send message' : 'Waiting for attached files'}
+              title={sendTitle}
               className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors',
                 canSend

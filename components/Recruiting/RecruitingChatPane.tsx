@@ -136,6 +136,7 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
       sendDisabled={session.sendBlocked}
       notice={notice}
       attachments={session.attachments}
+      voiceSessionKey={session.sessionKey}
       dropTargetRef={paneRef}
       className={cn('border-t-0', onStart ? 'bg-white pt-0' : 'bg-gray-50')}
       boxClassName={onStart ? 'rounded-2xl shadow-sm' : undefined}
