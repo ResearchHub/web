@@ -1,12 +1,28 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { RECRUITING_PASS_PRICE_USD } from '@/types/recruiting';
+import {
+  RECRUITING_FREE_FOLLOWUPS,
+  RECRUITING_FREE_SEARCHES,
+  RECRUITING_FREE_VISIBLE_PEOPLE,
+  RECRUITING_PASS_PRICE_USD,
+} from '@/types/recruiting';
+import { countWord } from '../pass/limitCopy';
 import { formatPassPrice } from '../pass/passFormat';
+import { PRODUCT_SHORT_NAME } from '../productName';
 import { ProductName } from '../RecruitingTopBar';
 import { ExampleSearch } from './ExampleSearch';
 import { GetStartedButton, LandingHeaderAction } from './LandingActions';
 
 const CONTAINER = 'mx-auto w-full max-w-[1120px] px-4 tablet:px-6';
+
+const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+const FREE_TRIAL = `Free to try: ${countWord(RECRUITING_FREE_SEARCHES)} searches, with the top ${countWord(RECRUITING_FREE_VISIBLE_PEOPLE)} people for each.`;
+
+const FREE_LINES: readonly string[] = [
+  `${capitalised(countWord(RECRUITING_FREE_SEARCHES))} searches, with the top ${countWord(RECRUITING_FREE_VISIBLE_PEOPLE)} people on each list.`,
+  `Filters read from your brief, and up to ${countWord(RECRUITING_FREE_FOLLOWUPS)} follow-ups for each search.`,
+];
 
 /** What searching papers changes for a recruiter used to searching profiles. */
 const REASONS: ReadonlyArray<{ title: string; body: string }> = [
@@ -57,7 +73,7 @@ const POOR_FIT: readonly string[] = [
 ];
 
 /**
- * `/recruiting`: what ResearchHub Recruiting does, an example search, why it
+ * `/recruiting`: what Scientist Finder does, an example search, why it
  * starts from papers, how it works, where it does not fit, and the way in.
  * Public and bare, with its own header and footer. Claims here must match what
  * the recruiting agent and its tools can do.
@@ -79,14 +95,12 @@ export function RecruitingLanding() {
             Find scientists by the methods they’ve published, not the keywords on a profile.
           </h1>
           <p className="mt-5 max-w-[640px] text-base leading-relaxed text-gray-600 tablet:text-lg">
-            Describe the role in plain words, down to the technique. ResearchHub Recruiting builds a
+            Describe the role in plain words, down to the technique. {PRODUCT_SHORT_NAME} builds a
             ranked list of researchers who fit it, each with the reason and the papers that show it.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <GetStartedButton />
-            <p className="text-sm text-gray-500">
-              Free to try, with a daily allowance. No job description needed.
-            </p>
+            <p className="text-sm text-gray-500">{FREE_TRIAL} No job description needed.</p>
           </div>
         </section>
 
@@ -143,13 +157,14 @@ export function RecruitingLanding() {
 
         <Section id="pricing" title="Pricing">
           <div className="mt-8 grid max-w-[800px] gap-4 tablet:grid-cols-2 tablet:gap-6">
-            <PlanCard name="Free" price="US$0" lines={['Try it with a daily allowance.']} />
+            <PlanCard name="Free" price="US$0" lines={FREE_LINES} />
             <PlanCard
               name="Pass"
               price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} a month`}
               lines={[
                 'Renews every month until you cancel. No annual contract.',
-                'A larger daily allowance, and email lookup for the people on your lists.',
+                'The full list for every search, and as many searches as you like within a daily allowance.',
+                'Filters you can change, follow-ups, and email lookup for the people on your lists.',
               ]}
             />
           </div>

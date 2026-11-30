@@ -267,6 +267,20 @@ export class ApiClient {
     return response.json();
   }
 
+  static async put<T>(path: string, body?: any): Promise<T> {
+    const headers = await this.getHeaders('PUT');
+    const response = await fetch(
+      `${this.baseURL}${path}`,
+      this.getFetchOptions('PUT', headers, body)
+    );
+
+    if (!response.ok) {
+      throw await this.toApiError(response);
+    }
+
+    return response.json();
+  }
+
   static async delete<T>(path: string, body?: any): Promise<T> {
     try {
       const headers = await this.getHeaders('DELETE');

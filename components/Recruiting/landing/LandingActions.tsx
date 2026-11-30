@@ -6,6 +6,7 @@ import { buttonVariants } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { rememberReturnPath } from '@/utils/authReturn';
 import { cn } from '@/utils/styles';
+import { PRODUCT_SHORT_NAME } from '../productName';
 import { RECRUITING_START_PATH, signInHref } from '../recruitingRoutes';
 
 /**
@@ -39,7 +40,7 @@ export function GetStartedButton({ className }: { readonly className?: string })
   );
 }
 
-/** The header's right end: "Sign in" when signed out, "Open Recruiting" when signed in. */
+/** The header's right end: "Sign in" when signed out, "Open Scientist Finder" when signed in. */
 export function LandingHeaderAction() {
   const { status, href, onClick } = useStartLink();
   if (status === 'loading') return <Skeleton className="h-8 w-28" />;
@@ -52,7 +53,7 @@ export function LandingHeaderAction() {
         size: 'sm',
       })}
     >
-      {status === 'authenticated' ? 'Open Recruiting' : 'Sign in'}
+      {status === 'authenticated' ? `Open ${PRODUCT_SHORT_NAME}` : 'Sign in'}
     </Link>
   );
 }

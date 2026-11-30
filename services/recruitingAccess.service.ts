@@ -11,9 +11,9 @@ import {
 const BASE_PATH = '/api/research_ai/recruiting';
 
 /**
- * Whether the signed-in account may use ResearchHub Recruiting and on which
- * plan, the one-screen onboarding that opens it, and subscribing to the pass. The chats themselves
- * are in `recruitingChat.service.ts`.
+ * Whether the signed-in account may use Scientist Finder and on which plan,
+ * the one-screen onboarding that opens it, and subscribing to the pass. The
+ * chats themselves are in `recruitingChat.service.ts`.
  */
 export class RecruitingAccessService {
   /** `ready`, `needs_onboarding` or `unavailable`, with the profile once onboarded. */

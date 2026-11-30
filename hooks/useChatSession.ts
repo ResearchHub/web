@@ -19,7 +19,7 @@ import {
 } from '@/hooks/useChatAttachments';
 import { useResearchAI } from '@/hooks/useResearchAI';
 import type { ChatTransport } from '@/services/chatTransport';
-import { chatErrorDetail } from '@/services/notebookChat.service';
+import { chatErrorCode, chatErrorDetail } from '@/services/notebookChat.service';
 import { isActiveExecutionStatus, type AgentChat } from '@/types/agentChat';
 import type { GenerationRequest } from '@/types/agentModels';
 import { canSelectAIModel, isBudgetExhausted } from '@/types/researchAI';
@@ -227,12 +227,14 @@ export function useChatSession({
         setCreatingChat(true);
         let created: AgentChat | null = null;
         let failure: string | null = null;
+        let failureCode: string | undefined;
         let creationTransport = transport;
         try {
           if (transportForNewChat) creationTransport = await transportForNewChat();
           created = await creationTransport.createChat();
         } catch (error) {
           failure = chatErrorDetail(error) ?? null;
+          failureCode = chatErrorCode(error);
         }
         // A newer creation may own the flag by now — a stale settle must not
         // unblock its composer while that creation is still in flight.
@@ -248,9 +250,11 @@ export function useChatSession({
         if (!created) {
           attachments.settle(held, UNSENT);
           setDraft(text);
+          const refused = failureCode != null && transport.refusalCodes?.has(failureCode);
           setNotice({
-            tone: 'error',
+            tone: refused ? 'warning' : 'error',
             text: failure ?? 'Couldn’t start a chat. Please try again.',
+            code: failureCode,
           });
           return;
         }

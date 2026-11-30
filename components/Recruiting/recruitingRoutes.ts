@@ -1,7 +1,7 @@
 import { safeRelativePath } from '@/utils/authReturn';
 
 /**
- * Where ResearchHub Recruiting lives:
+ * Where Scientist Finder lives:
  *
  * - `/recruiting` — the public landing page.
  * - `/recruiting/start` — signed in: sends the user on to the tool or to

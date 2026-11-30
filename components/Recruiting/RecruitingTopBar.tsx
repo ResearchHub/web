@@ -9,23 +9,28 @@ import type { User } from '@/types/user';
 import { signOutUser } from '@/utils/auth';
 import { cn } from '@/utils/styles';
 import { PassControl } from './pass/PassControl';
+import { PRODUCT_SHORT_NAME } from './productName';
 import { SearchesMenu } from './SearchesMenu';
 import type { RecruitingChatState } from './useRecruitingChat';
 
-export const PRODUCT_NAME = 'ResearchHub Recruiting';
+interface ProductNameProps {
+  readonly className?: string;
+  /** Beside the tool's own controls, where the full name needs a wider screen. */
+  readonly compact?: boolean;
+}
 
 /** The product's name, as the bar's left end and the plain pages show it. */
-export function ProductName({ className }: { readonly className?: string }) {
+export function ProductName({ className, compact = false }: ProductNameProps) {
   return (
-    // A phone has room for the short form only; it is never cut off.
+    // A narrow screen has room for the short form only; it is never cut off.
     <span
       className={cn(
         'shrink-0 whitespace-nowrap text-[15px] font-semibold text-gray-900',
         className
       )}
     >
-      <span className="hidden tablet:inline">ResearchHub </span>
-      <span className="text-primary-600">Recruiting</span>
+      <span className="text-primary-600">{PRODUCT_SHORT_NAME}</span>
+      <span className={cn('hidden', compact ? 'lg:inline' : 'tablet:inline')}> by ResearchHub</span>
     </span>
   );
 }
@@ -43,7 +48,7 @@ interface RecruitingTopBarProps {
 export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-gray-200 bg-white px-3 tablet:gap-2 tablet:px-4">
-      <ProductName className="mr-1 tablet:mr-3" />
+      <ProductName compact className="mr-1 tablet:mr-3" />
       <SearchesMenu
         searches={state.searchItems}
         access={state.searches.access}
