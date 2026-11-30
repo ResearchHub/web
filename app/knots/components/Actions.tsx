@@ -1,0 +1,87 @@
+'use client';
+
+import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useRfpActions } from '@/components/RfpLanding/LiveRfpActions';
+import AnalyticsService, { LogEvent } from '@/services/analytics.service';
+import { cn } from '@/utils/styles';
+import { HOW_TO_APPLY_ID } from '../data/content';
+
+type Size = 'sm' | 'md' | 'lg';
+
+const SIZES: Record<Size, string> = {
+  sm: 'h-9 px-4 text-[13px]',
+  md: 'h-11 px-5 text-[14px]',
+  lg: 'h-[52px] px-7 text-[15.5px]',
+};
+
+/**
+ * The page's one action: start a letter of intent, drafted in the AI
+ * workspace with the call's guide beside it.
+ */
+export function WriteLetterButton({
+  size = 'md',
+  label = 'Write a letter of intent',
+  className,
+}: {
+  size?: Size;
+  label?: string;
+  className?: string;
+}) {
+  const { submitProposal } = useRfpActions();
+  return (
+    <button
+      type="button"
+      onClick={submitProposal}
+      className={cn('k-btn k-btn-warm', SIZES[size], className)}
+    >
+      {label}
+      <ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2.4} />
+    </button>
+  );
+}
+
+/** Down to the study ideas. */
+export function StudiesLink({
+  size = 'md',
+  label = 'See the 11 study ideas',
+  className,
+}: {
+  size?: Size;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <a href="#studies" className={cn('k-btn k-btn-line', SIZES[size], className)}>
+      {label}
+      <ArrowDown aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+    </a>
+  );
+}
+
+/**
+ * A quiet link down to "How to apply". `placement` says where on the page it
+ * was clicked, for the funnel.
+ */
+export function HowToApplyLink({
+  placement,
+  className,
+}: {
+  placement: 'hero' | 'dock';
+  className?: string;
+}) {
+  return (
+    <a
+      href={`#${HOW_TO_APPLY_ID}`}
+      onClick={() =>
+        AnalyticsService.logEvent(LogEvent.RFP_HOW_TO_APPLY_CLICKED, { page: 'knots', placement })
+      }
+      className={cn(
+        'inline-flex items-center gap-1 text-[13.5px] font-medium text-[var(--k-soft)] underline decoration-[color:var(--k-line-2)] underline-offset-4 transition-colors hover:text-[var(--k-text)]',
+        className
+      )}
+    >
+      How to apply
+      <ArrowDown aria-hidden className="h-3.5 w-3.5" strokeWidth={2.2} />
+    </a>
+  );
+}
