@@ -52,7 +52,7 @@ export function DafGrantInstructions({
 
   const handleChange = (event: FormEvent<HTMLFormElement>) =>
     setIsDonorFilled(
-      [...new FormData(event.currentTarget).values()].every((value) => String(value).trim())
+      [...new FormData(event.currentTarget).values()].every((value) => (value as string).trim())
     );
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
