@@ -14,6 +14,7 @@ import { EndaomentPaymentButton } from '@/components/Endaoment/EndaomentPaymentB
 import { InsufficientBalanceAlert } from './InsufficientBalanceAlert';
 import { EndaomentInsufficientFundsAlert } from '@/components/Endaoment/EndaomentInsufficientFundsAlert';
 import type { EndaomentFund } from '@/services/endaoment.service';
+import type { DafSponsor } from '@/types/dafGrant';
 import {
   usePaymentCalculations,
   getDefaultPaymentMethod,
@@ -24,6 +25,7 @@ import {
 import type { StripePaymentContext } from './CreditCardForm';
 import {
   AWARD_PAYMENT_METHODS,
+  DAF_SPONSORS,
   PAYMENT_FEES,
   PLATFORM_FEE_PERCENTAGE_RSC,
   PAYMENT_PROCESSING_FEE,
@@ -53,16 +55,20 @@ interface PaymentStepProps {
   walletAvailability: WalletAvailability;
   /** Whether to list the Endaoment (DAF) option at all */
   offerEndaoment?: boolean;
+  /** Whether to list the grant-from-another-DAF option at all */
+  offerDafGrant?: boolean;
   /** Whether the fundraise has a non-profit org (enables the Endaoment option) */
   hasNonprofit?: boolean;
   /** Whether the action is being processed */
   isProcessing?: boolean;
   /** Error message to display */
   error?: string | null;
-  /** Called when payment is confirmed (excludes endaoment which has separate flow) */
+  /** Called when payment is confirmed (excludes the DAF methods, which have separate flows) */
   onConfirmPayment: (
-    paymentMethod: Exclude<PaymentMethodType, 'endaoment'>
+    paymentMethod: Exclude<PaymentMethodType, 'endaoment' | 'daf_grant'>
   ) => void | Promise<void>;
+  /** Called when the donor continues to recommend a grant from another DAF */
+  onDafGrantStart?: (sponsor: DafSponsor) => void;
   /** Called when Apple Pay/Google Pay payment succeeds */
   onPaymentRequestSuccess?: (paymentMethod?: 'apple_pay' | 'google_pay') => void;
   /** Called when Endaoment payment is confirmed */
@@ -101,12 +107,14 @@ export function PaymentStep({
   paymentTarget,
   walletAvailability,
   offerEndaoment = false,
+  offerDafGrant = false,
   hasNonprofit = false,
   isProcessing = false,
   error,
   onConfirmPayment,
   onPaymentRequestSuccess,
   onEndaomentPaymentConfirm,
+  onDafGrantStart,
   onStripeReady,
   canPay = true,
   isAward = false,
@@ -167,6 +175,7 @@ export function PaymentStep({
 
   const [isCreditCardComplete, setIsCreditCardComplete] = useState(false);
   const [selectedEndaomentFund, setSelectedEndaomentFund] = useState<EndaomentFund | null>(null);
+  const [dafSponsor, setDafSponsor] = useState<DafSponsor>('FIDELITY_CHARITABLE');
 
   // Balance check uses the balance that matches the selected method
   // (pool holding for funding_pool, funding credits, or available + promotional RSC).
@@ -235,14 +244,21 @@ export function PaymentStep({
     isRscInsufficientBalance ||
     isPoolDafInsufficientBalance ||
     isCreditCardIncomplete;
-  const confirmLabel = isFundingPoolMethod ? 'Confirm & Allocate' : 'Confirm & Pay';
+  const isDafGrantMethod = selectedMethod === 'daf_grant';
+  const confirmLabel = isFundingPoolMethod
+    ? 'Confirm & Allocate'
+    : isDafGrantMethod
+      ? 'Continue'
+      : 'Confirm & Pay';
 
   const handleConfirm = useCallback(() => {
     // Endaoment uses a separate flow (handleEndaomentConfirm).
-    if (selectedMethod && selectedMethod !== 'endaoment') {
+    if (selectedMethod === 'daf_grant') {
+      onDafGrantStart?.(dafSponsor);
+    } else if (selectedMethod && selectedMethod !== 'endaoment') {
       onConfirmPayment(selectedMethod);
     }
-  }, [selectedMethod, onConfirmPayment]);
+  }, [selectedMethod, onConfirmPayment, onDafGrantStart, dafSponsor]);
 
   const handleEndaomentConfirm = useCallback(() => {
     if (selectedEndaomentFund && onEndaomentPaymentConfirm) {
@@ -366,9 +382,30 @@ export function PaymentStep({
           hideButton
           walletAvailability={walletAvailability}
           offerEndaoment={offerEndaoment}
+          offerDafGrant={offerDafGrant}
           hasNonprofit={hasNonprofit}
           isAward={isAward}
         />
+
+        {isDafGrantMethod && (
+          <div>
+            <label htmlFor="daf-sponsor" className="block text-sm font-medium text-gray-700">
+              Where is your DAF?
+            </label>
+            <select
+              id="daf-sponsor"
+              value={dafSponsor}
+              onChange={(event) => setDafSponsor(event.target.value as DafSponsor)}
+              className="mt-1.5 w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+            >
+              {Object.entries(DAF_SPONSORS).map(([sponsor, { name }]) => (
+                <option key={sponsor} value={sponsor}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Receipt-style line items */}
         {selectedMethod && (
@@ -451,7 +488,9 @@ export function PaymentStep({
 
               {/* Total due with divider */}
               <div className="pt-3 mt-2 flex items-start justify-between border-t border-gray-200">
-                <span className="text-base font-semibold text-gray-900">Total Due</span>
+                <span className="text-base font-semibold text-gray-900">
+                  {isDafGrantMethod ? 'Grant to recommend' : 'Total Due'}
+                </span>
                 <div className="flex flex-col items-end">
                   <span className="text-lg font-bold text-gray-900">{formatUsd(totalDueUsd)}</span>
                   {(selectedMethod === 'rsc' ||

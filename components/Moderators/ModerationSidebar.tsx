@@ -1,7 +1,16 @@
 'use client';
 
 import { FC } from 'react';
-import { Flag, UserRoundPen, Users, DollarSign, FileCheck, BookOpen, EyeOff } from 'lucide-react';
+import {
+  Flag,
+  UserRoundPen,
+  Users,
+  DollarSign,
+  FileCheck,
+  BookOpen,
+  EyeOff,
+  Landmark,
+} from 'lucide-react';
 import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
 
@@ -49,6 +58,12 @@ const navigationItems: SidebarNavItem[] = [
     href: '/moderators/auto-payments',
     icon: DollarSign,
     description: 'Audit automated payments',
+  },
+  {
+    name: 'DAF grants',
+    href: '/moderators/daf-grants',
+    icon: Landmark,
+    description: 'Mark DAF grants received',
   },
 ];
 

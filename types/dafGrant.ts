@@ -1,0 +1,35 @@
+import { createTransformer } from './transformer';
+import { ID } from './root';
+
+export type DafSponsor =
+  | 'FIDELITY_CHARITABLE'
+  | 'SCHWAB_DAFGIVING360'
+  | 'VANGUARD_CHARITABLE'
+  | 'NATIONAL_PHILANTHROPIC_TRUST'
+  | 'OTHER';
+
+export type DafGrantStatus = 'STARTED' | 'RECOMMENDED' | 'RECEIVED' | 'CANCELLED';
+
+/** A grant a donor recommends from a DAF held outside Endaoment (`/api/daf_grant/`). */
+export interface DafGrant {
+  id: number;
+  fundraiseId: ID;
+  amountCents: number;
+  feeCents: number;
+  sponsor: DafSponsor;
+  /** Goes in the grant purpose so staff can match the money to this gift. */
+  referenceCode: string;
+  status: DafGrantStatus;
+  createdDate: string;
+}
+
+export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
+  id: raw.id,
+  fundraiseId: raw.fundraise,
+  amountCents: raw.amount_cents,
+  feeCents: raw.fee_cents,
+  sponsor: raw.sponsor,
+  referenceCode: raw.reference_code,
+  status: raw.status,
+  createdDate: raw.created_date,
+}));

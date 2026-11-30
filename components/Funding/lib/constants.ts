@@ -1,3 +1,6 @@
+import type { DafSponsor } from '@/types/dafGrant';
+import { isProduction } from '@/utils/featureFlags';
+
 /**
  * Platform fee percentage for RSC payments.
  * Credit card methods (credit_card, apple_pay, google_pay, paypal) use a higher rate.
@@ -45,6 +48,7 @@ export const PAYMENT_FEES = {
   google_pay: PLATFORM_FEE_PERCENTAGE_CARD,
   paypal: PLATFORM_FEE_PERCENTAGE_CARD,
   endaoment: PLATFORM_FEE_PERCENTAGE_CARD,
+  daf_grant: PLATFORM_FEE_PERCENTAGE_CARD,
 } as const;
 
 /**
@@ -57,6 +61,7 @@ export type PaymentMethodType =
   | 'funding_pool_daf'
   | 'credit_card'
   | 'endaoment'
+  | 'daf_grant'
   | 'apple_pay'
   | 'google_pay'
   | 'paypal';
@@ -64,8 +69,26 @@ export type PaymentMethodType =
 /**
  * Payment methods that are temporarily hidden from the UI.
  * These can be re-enabled when the integration is complete.
+ * Grants from other DAFs stay off production until Endaoment confirms it accepts them.
  */
-export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = ['paypal'];
+export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = isProduction()
+  ? ['paypal', 'daf_grant']
+  : ['paypal'];
+
+/** The 501(c)(3) a donor's DAF sponsor pays; it holds the ResearchHub Charitable Fund. */
+export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
+
+/** DAF sponsors a donor can recommend a grant from, with where to sign in. */
+export const DAF_SPONSORS: Record<DafSponsor, { name: string; url: string | null }> = {
+  FIDELITY_CHARITABLE: { name: 'Fidelity Charitable', url: 'https://www.fidelitycharitable.org' },
+  SCHWAB_DAFGIVING360: { name: 'Schwab DAFgiving360', url: 'https://www.dafgiving360.org' },
+  VANGUARD_CHARITABLE: { name: 'Vanguard Charitable', url: 'https://www.vanguardcharitable.org' },
+  NATIONAL_PHILANTHROPIC_TRUST: {
+    name: 'National Philanthropic Trust',
+    url: 'https://www.nptrust.org',
+  },
+  OTHER: { name: 'Another provider', url: null },
+};
 
 export const AWARD_PAYMENT_METHODS: readonly PaymentMethodType[] = [
   'rsc',

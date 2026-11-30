@@ -10,6 +10,7 @@ import {
   FundingTotal,
 } from '@/components/Funding/FundingCard';
 import { FundButton } from '@/components/Funding/FundButton';
+import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants';
 import { useFundraiseSummary } from '@/components/Funding/lib/useFundraiseSummary';
 import type { Fundraise } from '@/types/funding';
 
@@ -80,6 +81,8 @@ export function ProposalFundingCard({ fundraise }: { fundraise: Fundraise }) {
           {summary.percent}%
         </span>
       </div>
+
+      <RecommendedDafGrants fundraiseId={fundraise.id} />
 
       {summary.isActive && (
         <FundButton data-testid="proposal-fund" className="mt-4 w-full font-semibold">
