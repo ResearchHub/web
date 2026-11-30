@@ -31,7 +31,7 @@ import type { AgentFile } from '@/types/agentFile';
 import type { GenerationRequest } from '@/types/agentModels';
 
 /** Fallback poll cadence while a turn runs; the socket nudge usually wins. */
-const POLL_INTERVAL_MS = 5000;
+export const POLL_INTERVAL_MS = 5000;
 /** Lifecycle events and stream repair requests collapse into one refetch. */
 const NUDGE_DEBOUNCE_MS = 250;
 const MAX_STREAM_NARRATION_CHARS = 100_000;
@@ -273,7 +273,8 @@ export interface UseAgentChatResult {
   ) => Promise<SendOutcome>;
   cancel: () => Promise<void>;
   rename: (title: string) => Promise<boolean>;
-  refetch: () => void;
+  /** Resolves once the fetch settles; a failed one resolves too. */
+  refetch: () => Promise<void>;
 }
 
 /**
@@ -591,9 +592,7 @@ export function useAgentChat({
     [transport, chatId]
   );
 
-  const refetch = useCallback(() => {
-    fetchChat('live');
-  }, [fetchChat]);
+  const refetch = useCallback(() => fetchChat('live'), [fetchChat]);
 
   return {
     chat,

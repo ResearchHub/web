@@ -33,6 +33,8 @@ export interface RecruitingChatState {
   readonly listSummary: RecruitingListSummary | null;
   /** Whether the recruiter may write in the open chat; open while it loads, or for a new search. */
   readonly chatAccess: RecruitingChatAccess;
+  /** `list` is at the newest version the chat has reported: no newer copy is still to come. */
+  readonly listIsCurrent: boolean;
   /**
    * People to show: the fetched list's count once it is current, else the
    * chat's own summary. Decides whether the table docks beside the chat.
@@ -176,6 +178,7 @@ export function useRecruitingChat(chatId: number | null, enabled: boolean): Recr
     list,
     listSummary,
     chatAccess,
+    listIsCurrent,
     peopleCount,
     title,
     openSearch,

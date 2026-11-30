@@ -146,7 +146,7 @@ function SearchBody({
 
   // While the chat is out of sight, the table says when the agent is at work.
   const chatHidden = isTablet ? !panels.chatOpen : mobileTab !== 'chat';
-  const updating = filters.turnRunning && chatHidden;
+  const updating = filters.listWorking && chatHidden;
 
   return (
     // The chat keeps its place in the tree as the table docks beside it, so
@@ -190,6 +190,8 @@ function SearchBody({
             list={state.list}
             expectedCount={state.peopleCount}
             updating={updating}
+            working={filters.listWorking}
+            current={state.listIsCurrent}
             filterBar={
               <FilterSummaryBar
                 buttonRef={filtersButtonRef}
@@ -332,7 +334,7 @@ function usePlanFollowing(state: RecruitingChatState) {
     prevExtendedRef.current = extended;
     if (before == null || extended == null || before === extended) return;
     clearNotice();
-    refetchChat();
+    void refetchChat();
     if (hasListRef.current) reloadList();
     void refreshSearches();
   }, [extended, clearNotice, refetchChat, reloadList, refreshSearches]);

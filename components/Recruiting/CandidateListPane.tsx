@@ -23,6 +23,10 @@ interface CandidateListPaneProps {
   readonly expectedCount: number;
   /** An agent turn is running while the chat is out of sight. */
   readonly updating?: boolean;
+  /** The agent is working on the search, so an empty list may be about to fill. */
+  readonly working?: boolean;
+  /** `list` is the newest copy there is; false while a newer one is on its way. */
+  readonly current?: boolean;
   /** Shown between the heading and the table: the filters in force, when the rail is hidden. */
   readonly filterBar?: ReactNode;
 }
@@ -37,6 +41,8 @@ export function CandidateListPane({
   list,
   expectedCount,
   updating = false,
+  working = false,
+  current = true,
   filterBar,
 }: CandidateListPaneProps) {
   const people = list.list?.people ?? [];
@@ -113,7 +119,24 @@ export function CandidateListPane({
     list.list == null && (list.status === 'loading' || list.status === 'unknown');
   const count = list.list != null ? people.length : expectedCount;
 
-  // The skeleton, the people, or (with nobody left to show) a line saying so.
+  // An empty list is only final once no turn is running and no newer copy is
+  // on its way. A newer copy that failed to load is the error bar's to explain.
+  let emptyText: ReactNode = null;
+  if (working || (!current && list.status !== 'error')) {
+    emptyText = (
+      <>
+        <Loader2
+          className="mr-2 inline h-4 w-4 animate-spin align-text-bottom text-primary-600"
+          aria-hidden="true"
+        />
+        The agent is working on this search. People it lists will show here.
+      </>
+    );
+  } else if (current) {
+    emptyText = 'No one is on the list now. Ask the agent in the chat to find more people.';
+  }
+
+  // The skeleton, the people, or (with nobody to show) a line saying why.
   let tableBody: ReactNode = null;
   if (showSkeleton) {
     tableBody = <CandidateTableSkeleton />;
@@ -129,11 +152,9 @@ export function CandidateListPane({
         onRemove={setRemoving}
       />
     );
-  } else if (list.list != null && !morePeople) {
+  } else if (list.list != null && !morePeople && emptyText != null) {
     tableBody = (
-      <p className="px-4 py-10 text-center text-sm text-gray-500">
-        No one is on the list now. Ask the agent in the chat to find more people.
-      </p>
+      <output className="block px-4 py-10 text-center text-sm text-gray-500">{emptyText}</output>
     );
   }
 
