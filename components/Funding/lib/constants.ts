@@ -78,32 +78,59 @@ export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = isProduction()
 /** The 501(c)(3) a donor's DAF sponsor pays; it holds the ResearchHub Charitable Fund. */
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
 
-/** DAF sponsors a donor can recommend a grant from, with where to sign in. */
-/** Each sponsor's site, and its smallest grant in USD where it has one. */
+/**
+ * DAF sponsors a donor can recommend a grant from: the badge and hint on each
+ * sponsor's card, where to sign in, and its smallest grant in USD where it has one.
+ */
 export const DAF_SPONSORS: Record<
   DafSponsor,
-  { name: string; url: string | null; minimumGrantUsd?: number }
+  {
+    name: string;
+    initials: string;
+    badgeClassName: string;
+    hint: string;
+    url: string | null;
+    minimumGrantUsd?: number;
+  }
 > = {
   FIDELITY_CHARITABLE: {
     name: 'Fidelity Charitable',
+    initials: 'FC',
+    badgeClassName: 'bg-green-700',
+    hint: 'Paste 4 fields',
     url: 'https://www.fidelitycharitable.org',
     minimumGrantUsd: 50,
   },
   SCHWAB_DAFGIVING360: {
     name: 'Schwab DAFgiving360',
+    initials: 'S',
+    badgeClassName: 'bg-sky-600',
+    hint: 'Paste 4 fields',
     url: 'https://www.dafgiving360.org',
     minimumGrantUsd: 50,
   },
   VANGUARD_CHARITABLE: {
     name: 'Vanguard Charitable',
+    initials: 'V',
+    badgeClassName: 'bg-red-800',
+    hint: '$500 minimum',
     url: 'https://www.vanguardcharitable.org',
     minimumGrantUsd: 500,
   },
   NATIONAL_PHILANTHROPIC_TRUST: {
     name: 'National Philanthropic Trust',
+    initials: 'NPT',
+    badgeClassName: 'bg-violet-700',
+    hint: 'Paste 4 fields',
     url: 'https://www.nptrust.org',
   },
-  OTHER: { name: 'Another provider', url: null },
+  OTHER: {
+    name: 'Another provider',
+    initials: '+',
+    badgeClassName: 'bg-gray-500',
+    hint: 'Community foundation, bank…',
+    url: null,
+  },
 };
 
 export const AWARD_PAYMENT_METHODS: readonly PaymentMethodType[] = [

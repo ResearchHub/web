@@ -390,21 +390,46 @@ export function PaymentStep({
 
         {isDafGrantMethod && (
           <div>
-            <label htmlFor="daf-sponsor" className="block text-sm font-medium text-gray-700">
-              Where is your DAF?
-            </label>
-            <select
-              id="daf-sponsor"
-              value={dafSponsor}
-              onChange={(event) => setDafSponsor(event.target.value as DafSponsor)}
-              className="mt-1.5 w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-            >
-              {Object.entries(DAF_SPONSORS).map(([sponsor, { name }]) => (
-                <option key={sponsor} value={sponsor}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <p className="text-sm font-medium text-gray-700">Where is your DAF?</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {(Object.keys(DAF_SPONSORS) as DafSponsor[]).map((sponsor) => {
+                const { name, initials, badgeClassName, hint } = DAF_SPONSORS[sponsor];
+                return (
+                  <button
+                    key={sponsor}
+                    type="button"
+                    aria-pressed={sponsor === dafSponsor}
+                    onClick={() => setDafSponsor(sponsor)}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors',
+                      sponsor === dafSponsor
+                        ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
+                        : 'border-gray-200 hover:border-gray-300'
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold text-white',
+                        badgeClassName
+                      )}
+                    >
+                      {initials}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium leading-tight text-gray-900">
+                        {name}
+                      </span>
+                      <span className="block truncate text-xs text-gray-500">{hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+              Next you&apos;ll get the fields to paste into {DAF_SPONSORS[dafSponsor].name}. The
+              grant goes to Endaoment for the ResearchHub Charitable Fund, so there&apos;s no
+              processing fee.
+            </p>
             {isBelowDafMinimum && (
               <p className="mt-1.5 text-xs text-amber-700">
                 {DAF_SPONSORS[dafSponsor].name} grants start at {formatUsd(dafMinimumGrantUsd)}.
