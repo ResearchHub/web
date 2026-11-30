@@ -15,12 +15,17 @@ import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { useComposerLimits, type ComposerBlock } from './useComposerLimits';
 import type { RecruitingChatState } from './useRecruitingChat';
 
-/** Roles, not people: a click puts one in the box to finish and send. */
+/**
+ * Roles life sciences recruiters fill (clinical development, biotech R&D
+ * leadership, bench, computational), not people: a click puts one in the box to
+ * finish and send. The agent turns a "must" into a filter, so each brief keeps
+ * to what it can filter on and leaves the rest as a preference.
+ */
 const EXAMPLE_BRIEFS = [
-  'Senior machine learning scientist for protein structure prediction, with recent papers on diffusion models. Based in the US or Europe.',
-  'Computational chemist experienced in molecular dynamics of membrane proteins, open to a postdoc-level role.',
-  'Clinical data scientist with peer-reviewed work on causal inference from electronic health records.',
-  'Battery materials researcher focused on solid-state electrolytes, ideally with industry collaborations.',
+  'Clinical development lead in radiation oncology, with papers from patient trials. Must have more than 10 years of research experience; time at a pharma or biotech company is a plus.',
+  'Director of antibody discovery for a biotech startup: has led bispecific or T cell engager work as last author. Must be in the US, ideally the San Francisco Bay Area.',
+  'Senior scientist for a cell therapy bench team, hands-on with flow cytometry, qPCR and CAR T potency assays. Must have published in the last three years.',
+  'Computational biologist for an oncology drug discovery team: single-cell and spatial transcriptomics of patient tumors, ideally has built the analysis methods and not only used them.',
 ] as const;
 
 export type ChatPaneVariant =
