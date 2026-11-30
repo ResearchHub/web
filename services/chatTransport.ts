@@ -49,6 +49,12 @@ export interface ChatTransport {
   socketUrl(chatId: ChatId): string;
   /** The notebook's chats keep their note: `deleteNotes` is the assistant surface's. */
   deleteChat(chatId: ChatId, options?: { deleteNotes?: boolean }): Promise<void>;
+  /**
+   * 403 codes that refuse one message (a plan's limit, say) without taking
+   * the chat away: the send fails with reason `refused` and the chat stays
+   * open. Any other 403 on send is treated as lost access.
+   */
+  readonly refusalCodes?: ReadonlySet<string>;
 }
 
 const transports = new Map<string, ChatTransport>();

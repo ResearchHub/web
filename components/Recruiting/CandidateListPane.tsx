@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Download, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { RemovePersonDialog } from '@/components/modals/Recruiting/RemovePersonDialog';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +10,8 @@ import { useRecruitingExport, type UseRecruitingListResult } from '@/hooks/useRe
 import type { RecruitingPerson } from '@/types/recruiting';
 import { CandidatePanel } from './CandidatePanel';
 import { CandidateTable, CandidateTableSkeleton } from './CandidateTable';
+import { MORE_PEOPLE_TEXT } from './pass/limitCopy';
+import { PassOfferButton } from './pass/PassOffer';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { peopleLabel } from './personFormat';
 
@@ -19,13 +21,24 @@ interface CandidateListPaneProps {
   readonly list: UseRecruitingListResult;
   /** The chat's own count, shown while the list itself loads. */
   readonly expectedCount: number;
+  /** An agent turn is running while the chat is out of sight. */
+  readonly updating?: boolean;
+  /** Shown between the heading and the table: the filters in force, when the rail is hidden. */
+  readonly filterBar?: ReactNode;
 }
 
 /**
  * The search's list: its title, how many people, Export CSV, and the table,
  * with a person's panel over it and a confirmation before a removal.
  */
-export function CandidateListPane({ chatId, title, list, expectedCount }: CandidateListPaneProps) {
+export function CandidateListPane({
+  chatId,
+  title,
+  list,
+  expectedCount,
+  updating = false,
+  filterBar,
+}: CandidateListPaneProps) {
   const people = list.list?.people ?? [];
   const { exporting, exportCsv } = useRecruitingExport(chatId);
   const { upgradeOpen } = useRecruitingPass();
@@ -94,9 +107,35 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
     if (!ok) toast.error('Couldn’t export the list. Please try again.');
   };
 
+  // A free account's list: its top people show, and a row says more fit (never how many).
+  const morePeople = list.list?.morePeople === true;
   const showSkeleton =
     list.list == null && (list.status === 'loading' || list.status === 'unknown');
   const count = list.list != null ? people.length : expectedCount;
+
+  // The skeleton, the people, or (with nobody left to show) a line saying so.
+  let tableBody: ReactNode = null;
+  if (showSkeleton) {
+    tableBody = <CandidateTableSkeleton />;
+  } else if (people.length > 0) {
+    tableBody = (
+      <CandidateTable
+        people={people}
+        selectedId={selectedId}
+        onSelect={(person, trigger) => {
+          returnFocusRef.current = trigger;
+          setSelectedId(person.openalexId);
+        }}
+        onRemove={setRemoving}
+      />
+    );
+  } else if (list.list != null && !morePeople) {
+    tableBody = (
+      <p className="px-4 py-10 text-center text-sm text-gray-500">
+        No one is on the list now. Ask the agent in the chat to find more people.
+      </p>
+    );
+  }
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-white">
@@ -113,8 +152,15 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
           {showSkeleton ? (
             <Skeleton className="mt-1 h-3 w-20" />
           ) : (
-            <p className="text-xs text-gray-500" aria-live="polite">
+            <p className="flex items-center gap-1.5 text-xs text-gray-500" aria-live="polite">
               {peopleLabel(count)}
+              {updating && (
+                <span className="flex items-center gap-1 text-primary-700">
+                  <span aria-hidden="true">·</span>
+                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  Updating list…
+                </span>
+              )}
             </p>
           )}
         </div>
@@ -129,6 +175,8 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
           {exporting ? 'Exporting…' : 'Export CSV'}
         </Button>
       </div>
+
+      {filterBar}
 
       {list.status === 'error' && (
         <div
@@ -152,23 +200,14 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
           aria-label="People on the list"
           className="h-full overflow-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
         >
-          {showSkeleton ? (
-            <CandidateTableSkeleton />
-          ) : people.length > 0 ? (
-            <CandidateTable
-              people={people}
-              selectedId={selectedId}
-              onSelect={(person, trigger) => {
-                returnFocusRef.current = trigger;
-                setSelectedId(person.openalexId);
-              }}
-              onRemove={setRemoving}
-            />
-          ) : list.list != null ? (
-            <p className="px-4 py-10 text-center text-sm text-gray-500">
-              No one is on the list now. Ask the agent in the chat to find more people.
-            </p>
-          ) : null}
+          {tableBody}
+          {morePeople && !showSkeleton && (
+            // Sticky to the left edge, so it stays in view while the table scrolls sideways.
+            <div className="sticky left-0 flex w-full flex-wrap items-center gap-x-4 gap-y-2 border-b border-gray-100 bg-gray-50 px-4 py-3.5">
+              <p className="min-w-0 flex-1 text-sm text-gray-700">{MORE_PEOPLE_TEXT}</p>
+              <PassOfferButton />
+            </div>
+          )}
         </section>
 
         {selected && (
@@ -183,6 +222,7 @@ export function CandidateListPane({ chatId, title, list, expectedCount }: Candid
       </div>
 
       <RemovePersonDialog
+        lockedList={list.list != null && !list.list.fullAccess}
         person={removing}
         removing={removeBusy}
         onCancel={() => setRemoving(null)}

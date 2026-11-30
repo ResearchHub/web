@@ -11,7 +11,10 @@ import { recruitingChatTransport } from '@/services/recruitingChat.service';
 import type { AgentChat, AgentChatListItem } from '@/types/agentChat';
 import {
   latestActivityListVersion,
+  OPEN_CHAT_ACCESS,
+  readChatAccess,
   readListSummary,
+  type RecruitingChatAccess,
   type RecruitingListSummary,
 } from '@/types/recruiting';
 import { newSearchHref, searchHref } from './recruitingRoutes';
@@ -28,6 +31,8 @@ export interface RecruitingChatState {
   readonly list: UseRecruitingListResult;
   /** What the open chat last said about its list; null before it loads. */
   readonly listSummary: RecruitingListSummary | null;
+  /** Whether the recruiter may write in the open chat; open while it loads, or for a new search. */
+  readonly chatAccess: RecruitingChatAccess;
   /**
    * People to show: the fetched list's count once it is current, else the
    * chat's own summary. Decides whether the table docks beside the chat.
@@ -70,6 +75,10 @@ export function useRecruitingChat(chatId: number | null, enabled: boolean): Recr
   // ---- the list follows the chat ----
   const openChat = chat.chat?.conversation_id === chatId ? chat.chat : null;
   const listSummary = useMemo(() => readListSummary(openChat), [openChat]);
+  const chatAccess = useMemo(
+    () => (openChat == null ? OPEN_CHAT_ACCESS : readChatAccess(openChat)),
+    [openChat]
+  );
   const activityVersion = useMemo(
     () => latestActivityListVersion(openChat?.executions ?? []),
     [openChat]
@@ -166,6 +175,7 @@ export function useRecruitingChat(chatId: number | null, enabled: boolean): Recr
     searchItems,
     list,
     listSummary,
+    chatAccess,
     peopleCount,
     title,
     openSearch,

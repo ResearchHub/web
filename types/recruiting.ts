@@ -44,6 +44,9 @@ export interface RecruitingPersonApi {
   email?: string;
   email_source_url?: string;
   email_status?: string;
+  sector?: string | null;
+  first_paper_year?: number | null;
+  experience_years?: number | null;
 }
 
 export interface RecruitingRemovedPersonApi {
@@ -56,11 +59,54 @@ export interface RecruitingListApi extends RecruitingListSummaryApi {
   conversation_id: number;
   people: RecruitingPersonApi[];
   removed: RecruitingRemovedPersonApi[];
+  filters?: RecruitingFiltersApi | null;
+  filters_from_brief?: string[] | null;
+  filters_editable?: boolean;
+  /** Missing on a backend without the free limits: the whole list is shown. */
+  full_access?: boolean;
+  more_people?: boolean;
+}
+
+export interface RecruitingInstitutionApi {
+  id: string;
+  name: string;
+}
+
+/** The search's saved filters (`list/`'s `filters`, and the body of `PUT filters/`). */
+export interface RecruitingFiltersApi {
+  countries: string[];
+  sectors: string[];
+  institutions_include: RecruitingInstitutionApi[];
+  institutions_exclude: RecruitingInstitutionApi[];
+  published_within_years: number | null;
+  experience: string[];
+}
+
+/** What `PUT chats/<id>/filters/` answers. */
+export interface RecruitingFiltersSaveApi {
+  filters: RecruitingFiltersApi;
+  filters_from_brief: string[];
+  list: RecruitingListSummaryApi;
+  refill: string;
+}
+
+/** One match of `GET institutions/?q=`. */
+export interface RecruitingInstitutionMatchApi extends RecruitingInstitutionApi {
+  country?: string | null;
+  type?: string | null;
 }
 
 /** A recruiting chat as the API returns it: the assistant's chat plus its list summary. */
 export interface RecruitingChatApi extends AgentChat {
   list?: RecruitingListSummaryApi | null;
+  /** Whether the recruiter may write in this chat now; missing means yes. */
+  access?: RecruitingChatAccessApi | null;
+}
+
+export interface RecruitingChatAccessApi {
+  can_send: boolean;
+  reason: string | null;
+  followups_left: number | null;
 }
 
 // ---- models ----
@@ -104,6 +150,12 @@ export interface RecruitingPerson {
   /** The public page the address was found on; empty without one. */
   emailSourceUrl: string;
   emailStatus: RecruitingEmailStatus;
+  /** Where their current position is; null when unknown. */
+  sector: RecruitingSector | null;
+  /** Year of their first paper (stray early papers ignored); null when unknown. */
+  firstPaperYear: number | null;
+  /** Years since that first paper; null when unknown. */
+  experienceYears: number | null;
 }
 
 /**
@@ -131,6 +183,105 @@ export interface RecruitingList extends RecruitingListSummary {
   people: RecruitingPerson[];
   /** People the user removed by hand; the agent cannot add them back. */
   removed: RecruitingRemovedPerson[];
+  /** The rules the search enforces; everyone listed passes them. */
+  filters: RecruitingFilters;
+  /** Filters whose value the agent set (from the brief or the chat) and the user has not changed since. */
+  filtersFromBrief: RecruitingFilterKey[];
+  /** Whether this account may change the filters (the pass, staff, or granted by hand). */
+  filtersEditable: boolean;
+  /**
+   * The viewer sees everyone on the list: an extended account, or a list that
+   * became full access under one. False on a free account's list, which shows
+   * only its top few people.
+   */
+  fullAccess: boolean;
+  /** The list holds people this viewer cannot see. Never how many. */
+  morePeople: boolean;
+}
+
+// ---- filters ----
+
+/** Where a person's current position is: a company, a research body of any kind, or neither. */
+export type RecruitingSector = 'academia' | 'industry' | 'other';
+export const RECRUITING_SECTORS: readonly RecruitingSector[] = ['academia', 'industry', 'other'];
+
+/** Years since the first paper, in the ranges the server accepts. */
+export type RecruitingExperienceRange = '0-5' | '6-10' | '11-15' | '16+';
+export const RECRUITING_EXPERIENCE_RANGES: readonly RecruitingExperienceRange[] = [
+  '0-5',
+  '6-10',
+  '11-15',
+  '16+',
+];
+
+/** "Published any paper in the last N years"; null is any time. */
+export type RecruitingPublishedWithin = 1 | 2 | 3 | 5;
+export const RECRUITING_PUBLISHED_WITHIN: readonly RecruitingPublishedWithin[] = [1, 2, 3, 5];
+
+/** The most institutions each picker takes. */
+export const RECRUITING_MAX_INSTITUTIONS = 20;
+
+/** An OpenAlex institution (bare `I…` id) and its display name. */
+export interface RecruitingInstitution {
+  id: string;
+  name: string;
+}
+
+export interface RecruitingInstitutionMatch extends RecruitingInstitution {
+  /** ISO country code, or empty. */
+  country: string;
+  /** OpenAlex's institution type (`education`, `company`, ...), or empty. */
+  type: string;
+}
+
+export interface RecruitingFilters {
+  /** ISO 3166-1 alpha-2, upper case; empty is any location. */
+  countries: string[];
+  sectors: RecruitingSector[];
+  /** Only people currently at one of these (or a subsidiary). */
+  institutionsInclude: RecruitingInstitution[];
+  /** Nobody currently at one of these (or a subsidiary). */
+  institutionsExclude: RecruitingInstitution[];
+  publishedWithinYears: RecruitingPublishedWithin | null;
+  experience: RecruitingExperienceRange[];
+}
+
+export type RecruitingFilterKey = keyof RecruitingFilters;
+
+export const EMPTY_RECRUITING_FILTERS: RecruitingFilters = {
+  countries: [],
+  sectors: [],
+  institutionsInclude: [],
+  institutionsExclude: [],
+  publishedWithinYears: null,
+  experience: [],
+};
+
+/** The wire key of each filter (`filters_from_brief` names them so). */
+const FILTER_WIRE_KEYS: Record<RecruitingFilterKey, keyof RecruitingFiltersApi> = {
+  countries: 'countries',
+  sectors: 'sectors',
+  institutionsInclude: 'institutions_include',
+  institutionsExclude: 'institutions_exclude',
+  publishedWithinYears: 'published_within_years',
+  experience: 'experience',
+};
+
+const FILTER_KEYS_BY_WIRE = new Map<string, RecruitingFilterKey>(
+  Object.entries(FILTER_WIRE_KEYS).map(([key, wire]) => [wire, key as RecruitingFilterKey])
+);
+
+export type RecruitingRefill =
+  /** A turn started that refills the list under the new filters. */
+  | 'started'
+  /** Today's AI budget is used up: the list was pruned but not refilled. */
+  | 'skipped_budget';
+
+export interface RecruitingFiltersSave {
+  filters: RecruitingFilters;
+  filtersFromBrief: RecruitingFilterKey[];
+  list: RecruitingListSummary;
+  refill: RecruitingRefill;
 }
 
 export type TransformedRecruitingListSummary = RecruitingListSummary &
@@ -139,6 +290,8 @@ export type TransformedRecruitingPerson = RecruitingPerson & BaseTransformed<Rec
 export type TransformedRecruitingList = Omit<RecruitingList, 'people'> & {
   people: TransformedRecruitingPerson[];
 } & BaseTransformed<RecruitingListApi>;
+export type TransformedRecruitingFiltersSave = RecruitingFiltersSave &
+  BaseTransformed<RecruitingFiltersSaveApi>;
 
 // ---- transformers ----
 
@@ -184,8 +337,106 @@ export const transformRecruitingPerson = createTransformer<RecruitingPersonApi, 
       typeof raw.email_status === 'string' && EMAIL_STATUSES.has(raw.email_status)
         ? (raw.email_status as RecruitingEmailStatus)
         : 'none',
+    sector: oneOf(raw.sector, RECRUITING_SECTORS),
+    firstPaperYear: nonNegativeInt(raw.first_paper_year),
+    experienceYears: nonNegativeInt(raw.experience_years),
   })
 );
+
+/** `value` when it is one of `allowed`, else null. */
+function oneOf<T extends string | number>(value: unknown, allowed: readonly T[]): T | null {
+  return allowed.includes(value as T) ? (value as T) : null;
+}
+
+/** The values of `values` that are in `allowed`, once each, in the order given. */
+function someOf<T extends string>(values: unknown, allowed: readonly T[]): T[] {
+  if (!Array.isArray(values)) return [];
+  return Array.from(new Set(values.filter((value): value is T => allowed.includes(value as T))));
+}
+
+function transformInstitutions(values: unknown): RecruitingInstitution[] {
+  if (!Array.isArray(values)) return [];
+  const seen = new Set<string>();
+  const institutions: RecruitingInstitution[] = [];
+  for (const value of values as Partial<RecruitingInstitutionApi>[]) {
+    const id = typeof value?.id === 'string' ? value.id.trim() : '';
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    institutions.push({ id, name: (typeof value.name === 'string' && value.name) || id });
+  }
+  return institutions;
+}
+
+/** The filters on the wire, read leniently: an unknown value is dropped, a missing key is no filter. */
+export function transformRecruitingFilters(
+  raw: Partial<RecruitingFiltersApi> | null | undefined
+): RecruitingFilters {
+  const countries = Array.isArray(raw?.countries)
+    ? Array.from(
+        new Set(
+          raw.countries
+            .filter((code): code is string => typeof code === 'string')
+            .map((code) => code.trim().toUpperCase())
+            .filter((code) => /^[A-Z]{2}$/.test(code))
+        )
+      )
+    : [];
+  return {
+    countries,
+    sectors: someOf(raw?.sectors, RECRUITING_SECTORS),
+    institutionsInclude: transformInstitutions(raw?.institutions_include),
+    institutionsExclude: transformInstitutions(raw?.institutions_exclude),
+    publishedWithinYears: oneOf(raw?.published_within_years, RECRUITING_PUBLISHED_WITHIN),
+    experience: someOf(raw?.experience, RECRUITING_EXPERIENCE_RANGES),
+  };
+}
+
+/** The filters as `PUT filters/` takes them: every key, so the whole set is replaced. */
+export function toRecruitingFiltersApi(filters: RecruitingFilters): RecruitingFiltersApi {
+  const institutions = (list: RecruitingInstitution[]) =>
+    list.map(({ id, name }) => ({ id, name }));
+  return {
+    countries: [...filters.countries],
+    sectors: [...filters.sectors],
+    institutions_include: institutions(filters.institutionsInclude),
+    institutions_exclude: institutions(filters.institutionsExclude),
+    published_within_years: filters.publishedWithinYears,
+    experience: [...filters.experience],
+  };
+}
+
+/** `filters_from_brief`'s wire keys as filter keys; unknown ones are dropped. */
+export function transformFilterKeys(raw: unknown): RecruitingFilterKey[] {
+  if (!Array.isArray(raw)) return [];
+  const keys = new Set<RecruitingFilterKey>();
+  for (const wire of raw) {
+    const key = typeof wire === 'string' ? FILTER_KEYS_BY_WIRE.get(wire) : undefined;
+    if (key) keys.add(key);
+  }
+  return Array.from(keys);
+}
+
+export const transformRecruitingFiltersSave = createTransformer<
+  RecruitingFiltersSaveApi,
+  RecruitingFiltersSave
+>((raw) => ({
+  filters: transformRecruitingFilters(raw?.filters),
+  filtersFromBrief: transformFilterKeys(raw?.filters_from_brief),
+  list: transformRecruitingListSummary(raw?.list),
+  // A refill this client does not know is treated as started: the chat shows what happens.
+  refill: raw?.refill === 'skipped_budget' ? 'skipped_budget' : 'started',
+}));
+
+export function transformRecruitingInstitutionMatch(
+  raw: RecruitingInstitutionMatchApi
+): RecruitingInstitutionMatch {
+  return {
+    id: raw.id,
+    name: raw.name || raw.id,
+    country: typeof raw.country === 'string' ? raw.country.toUpperCase() : '',
+    type: typeof raw.type === 'string' ? raw.type : '',
+  };
+}
 
 export const transformRecruitingList = createTransformer<
   RecruitingListApi,
@@ -201,6 +452,12 @@ export const transformRecruitingList = createTransformer<
     name: person.name,
     removedDate: person.removed_date ?? null,
   })),
+  filters: transformRecruitingFilters(raw.filters),
+  filtersFromBrief: transformFilterKeys(raw.filters_from_brief),
+  // Without the field the rail is locked; the server enforces it either way.
+  filtersEditable: raw.filters_editable === true,
+  fullAccess: raw.full_access !== false,
+  morePeople: raw.full_access === false && raw.more_people === true,
 }));
 
 // ---- reading the chat ----
@@ -209,6 +466,59 @@ export const transformRecruitingList = createTransformer<
 export function readListSummary(chat: AgentChat | null): TransformedRecruitingListSummary | null {
   const raw = (chat as RecruitingChatApi | null)?.list;
   return raw ? transformRecruitingListSummary(raw) : null;
+}
+
+/**
+ * Why a free account may not write in a chat: its follow-ups are used up
+ * (`followup_limit`), a pass that opened the list has ended (`pass_ended`),
+ * or it has no searches left for an empty chat (`search_limit`).
+ */
+export type RecruitingSendBlock = 'followup_limit' | 'pass_ended' | 'search_limit';
+
+const SEND_BLOCKS: readonly RecruitingSendBlock[] = [
+  'followup_limit',
+  'pass_ended',
+  'search_limit',
+];
+
+export interface RecruitingChatAccess {
+  canSend: boolean;
+  /** Null when `canSend`, or for a reason this client does not know. */
+  reason: RecruitingSendBlock | null;
+  /** Follow-up messages left in a free search; null when there is no cap. */
+  followupsLeft: number | null;
+}
+
+/** May write, no cap: what a chat without `access` (an older backend) means. */
+export const OPEN_CHAT_ACCESS: RecruitingChatAccess = {
+  canSend: true,
+  reason: null,
+  followupsLeft: null,
+};
+
+/** What a recruiting chat's representation says about writing in it. */
+export function readChatAccess(chat: AgentChat | null): RecruitingChatAccess {
+  const raw = (chat as RecruitingChatApi | null)?.access;
+  if (raw == null || typeof raw !== 'object') return OPEN_CHAT_ACCESS;
+  const canSend = raw.can_send !== false;
+  return {
+    canSend,
+    reason: canSend ? null : oneOf(raw.reason, SEND_BLOCKS),
+    followupsLeft: nonNegativeInt(raw.followups_left),
+  };
+}
+
+/** The `code` of a 403 that refuses one message for a free account's limits. */
+export const RECRUITING_LIMIT_CODES: Record<RecruitingSendBlock, string> = {
+  search_limit: 'recruiting_search_limit',
+  followup_limit: 'recruiting_followup_limit',
+  pass_ended: 'recruiting_pass_ended',
+};
+
+/** The limit a refusal's `code` names, or null for any other code. */
+export function sendBlockForCode(code: string | undefined): RecruitingSendBlock | null {
+  if (!code) return null;
+  return SEND_BLOCKS.find((block) => RECRUITING_LIMIT_CODES[block] === code) ?? null;
 }
 
 /**
@@ -255,6 +565,12 @@ export interface RecruitingPlanApi {
   pass_expires_at: string | null;
   pass_price_usd: number;
   pass_days: number;
+  // Missing on a backend without the free limits.
+  free_searches?: number | null;
+  free_searches_left?: number | null;
+  can_start_search?: boolean;
+  free_visible_people?: number | null;
+  free_followups?: number | null;
 }
 
 export interface RecruitingAccessApi {
@@ -273,6 +589,16 @@ export interface RecruitingAccessApi {
 export const RECRUITING_PASS_PRICE_USD = 50;
 export const RECRUITING_PASS_DAYS = 30;
 
+/**
+ * A free account's limits, for the public landing page (no API calls) and as
+ * the fallback when `plan` does not carry them. They must match the backend's
+ * values, served as `plan.free_searches`, `plan.free_visible_people` and
+ * `plan.free_followups`.
+ */
+export const RECRUITING_FREE_SEARCHES = 2;
+export const RECRUITING_FREE_VISIBLE_PEOPLE = 5;
+export const RECRUITING_FREE_FOLLOWUPS = 3;
+
 /** The `code` a request refused for want of the pass (403) carries. */
 export const RECRUITING_PASS_REQUIRED_CODE = 'recruiting_pass_required';
 
@@ -289,6 +615,16 @@ export interface RecruitingPlan {
   passExpiresAt: string | null;
   passPriceUsd: number;
   passDays: number;
+  /** Free searches an account gets for its lifetime. */
+  freeSearches: number;
+  /** Free searches left; null for an extended account (or an older backend). */
+  freeSearchesLeft: number | null;
+  /** A new search may be started now. True when the backend does not say. */
+  canStartSearch: boolean;
+  /** People a free account sees on each list. */
+  freeVisiblePeople: number;
+  /** Follow-up messages a free search allows after its brief. */
+  freeFollowups: number;
 }
 
 export interface RecruitingProfile {
@@ -349,6 +685,11 @@ function transformRecruitingPlan(raw: RecruitingPlanApi): RecruitingPlan {
     passExpiresAt: typeof raw.pass_expires_at === 'string' ? raw.pass_expires_at : null,
     passPriceUsd: positiveNumber(raw.pass_price_usd) ?? RECRUITING_PASS_PRICE_USD,
     passDays: positiveNumber(raw.pass_days) ?? RECRUITING_PASS_DAYS,
+    freeSearches: nonNegativeInt(raw.free_searches) ?? RECRUITING_FREE_SEARCHES,
+    freeSearchesLeft: raw.extended === true ? null : nonNegativeInt(raw.free_searches_left),
+    canStartSearch: raw.can_start_search !== false,
+    freeVisiblePeople: nonNegativeInt(raw.free_visible_people) ?? RECRUITING_FREE_VISIBLE_PEOPLE,
+    freeFollowups: nonNegativeInt(raw.free_followups) ?? RECRUITING_FREE_FOLLOWUPS,
   };
 }
 
