@@ -2,12 +2,9 @@ import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
 import { ActionDock } from './components/ActionDock';
 import { Hero } from './components/Hero';
-import { HeroSwitcher } from './components/HeroSwitcher';
 import { Letter } from './components/Letter';
 import { AboutResearchHub, Faq, KnotsFooter, References, Seven } from './components/Sections';
 import { Studies } from './components/Studies';
-import { parseHero } from './art/heroes';
-import { parseSeven } from './art/seven';
 import { PROPOSAL_GUIDE } from './data/content';
 import { FUND_PANEL, rfpPostId, rfpView } from './data/rfp';
 
@@ -27,21 +24,12 @@ export default async function KnotsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  // The hero is the thermogram. The other candidate figures are for design
-  // review, so `?hero=` only applies with `?design=1`, which also shows the
-  // switcher (all of them side by side are at /knots/heroes).
-  const design = params.design === '1';
-  const hero = parseHero(design ? params.hero : undefined);
-  // The seven explanations have candidate figures too: `?seven=<id>` shows
-  // one, with a switcher between them in the section itself.
-  const reviewSeven = params.seven !== undefined;
-  const seven = parseSeven(params.seven);
   const live = await loadLiveRfp(rfpPostId(params.rfp));
   const rfp = rfpView(live?.work ?? null);
   const page = (
     <>
-      <Hero rfp={rfp} hero={hero} />
-      <Seven variant={seven} review={reviewSeven} />
+      <Hero rfp={rfp} />
+      <Seven />
       <Studies />
       <Letter />
       <Faq />
@@ -49,7 +37,6 @@ export default async function KnotsPage({
       <References />
       <ActionDock rfp={rfp} />
       <KnotsFooter rfpHref={rfp.rfpHref} />
-      {design && <HeroSwitcher current={hero} />}
     </>
   );
   if (!live) return page;

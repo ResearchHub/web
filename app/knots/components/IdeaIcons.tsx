@@ -1,14 +1,20 @@
-import type { ReactNode } from 'react';
-import { to } from './ExplanationsFilms';
+import type { CSSProperties, ReactNode } from 'react';
 
 /**
  * Flat, printed icons for the seven ideas about what a knot is, in the manner
  * of the four on /consciousness: two or three flat inks from the page's ramp,
  * the second printed a little off. Each is drawn holding: cool, with the
- * tight spot in rose. Where motion is welcome it lets go and resets on the
- * films' clock (`k-film-*` in knots.css), and what a release would bring
- * shows warm. They are pictures of the plain names, not measurements.
+ * tight spot in rose. Where motion is welcome it plays as a small film: it
+ * lets go and resets on one clock (7s, the release 40% of the way in), and
+ * what a release would bring shows warm. The loops are in knots.css
+ * (`k-film-*`): `k-film-hold` shows while the knot holds, `k-film-after` once
+ * it has let go, `k-film-slow` and `k-film-fade` arrive or ease slowly after
+ * it, and `k-film-move` takes a part to `--k-film-to`. They are pictures of
+ * the plain names, not measurements.
  */
+
+/** Where a `k-film-move` part ends up once the knot has let go. */
+const to = (transform: string) => ({ '--k-film-to': transform }) as CSSProperties;
 
 const COLD = 'var(--k-cold)';
 const OFF = 'var(--k-violet)';

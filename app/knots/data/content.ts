@@ -16,149 +16,81 @@ import type { RfpGuide } from '@/components/AIMode/rfpGuide';
 /* Seven explanations -------------------------------------------------------- */
 
 /**
- * The seven accounts of what a knot is, each in the project's own words
- * (its Hypotheses page): where it puts the knot, and what a recording at the
- * moment of release would show on that account. `trace` names the shape
- * `Trace` draws for it; the shapes are illustrative, not measurements.
+ * The seven accounts of what a knot is, from the project's Hypotheses page.
+ * The comment over each entry is the account's name there and who proposed
+ * it.
  */
 export interface Explanation {
   id: string;
-  name: string;
-  /** Who proposed it, and when. */
-  from: string;
-  claim: string;
-  where: string;
-  /** What is recorded, and what it would do at a release. */
-  measure: string;
-  shows: string;
-  trace: 'flood' | 'slow-rise' | 'slow-fall' | 'unstick' | 'dip' | 'silence' | 'flat';
   /**
-   * The same account for a general reader, in our words and not the
-   * project's: a plain name, a short one for a tab, what the account says,
-   * an everyday likeness ("Like ...") and what would happen when a knot
-   * lets go. The likenesses are aids, not claims the accounts make.
+   * The account for a general reader, in our words and not the project's: a
+   * plain name, what the account says and what would happen when a knot
+   * lets go.
    */
-  plain: { name: string; short: string; says: string; like: string; after: string };
+  plain: { name: string; says: string; after: string };
 }
 
 export const EXPLANATIONS: Explanation[] = [
   {
+    // Perforators: this project’s proposal, 2026.
     id: 'perforators',
-    name: 'Perforators',
-    from: 'This project’s proposal · 2026',
-    claim: 'A small artery held shut by its own wall, where it pierces the fascia.',
-    where: 'At the fascia, on its vessels',
-    measure: 'Skin blood flow at the spot',
-    shows: 'Flow floods in',
-    trace: 'flood',
     plain: {
       name: 'A pinched blood vessel',
-      short: 'Pinched vessel',
       says: 'A tiny artery squeezes itself shut at the point where it passes through the fascia, the tough wrapping under the skin. The skin above it goes short of blood.',
-      like: 'a kinked garden hose',
       after: 'The vessel opens and blood rushes back in.',
     },
   },
   {
+    // Vascular latch: Johnson, 2023.
     id: 'latch',
-    name: 'Vascular latch',
-    from: 'Johnson · 2023',
-    claim: 'Smooth muscle around a small artery, latched: a held prediction.',
-    where: 'Anywhere there are small arteries',
-    measure: 'Blood flow at the spot',
-    shows: 'Flow rises slowly',
-    trace: 'slow-rise',
     plain: {
       name: 'A clamped blood vessel',
-      short: 'Clamped vessel',
       says: 'The ring of muscle around a small artery locks tight and stays that way. It could happen anywhere small arteries run.',
-      like: 'a clamp left on a hose',
       after: 'The grip eases and blood flow creeps back up.',
     },
   },
   {
+    // Trigger points: Travell, Simons, 1983–2004.
     id: 'trigger',
-    name: 'Trigger points',
-    from: 'Travell · Simons · 1983–2004',
-    claim: 'A contraction knot in a taut band of muscle, at an overactive motor endplate.',
-    where: 'In muscle, where its nerve enters',
-    measure: 'Stiffness in the muscle',
-    shows: 'Stiffness falls',
-    trace: 'slow-fall',
     plain: {
       name: 'A tiny cramp in a muscle',
-      short: 'Muscle cramp',
       says: 'A small patch of muscle fibres stays clenched, making a tight band with a lump in it.',
-      like: 'a snag pulled tight in a rope',
       after: 'The lump softens and the muscle loosens.',
     },
   },
   {
+    // Densification: Stecco, 2011.
     id: 'densification',
-    name: 'Densification',
-    from: 'Stecco · 2011',
-    claim: 'Hyaluronan between the fascial layers turned viscous, so the layers stop gliding.',
-    where: 'In the gliding layer',
-    measure: 'Sliding between the layers',
-    shows: 'The layers slide again',
-    trace: 'unstick',
     plain: {
       name: 'Layers stuck together',
-      short: 'Sticky layers',
       says: 'The slippery fluid between the body’s sliding layers turns thick and gluey, so the layers stop gliding over each other.',
-      like: 'honey between two plates',
       after: 'The layers start sliding again.',
     },
   },
   {
+    // Nerves: Quintner, Cohen, 1994.
     id: 'nerves',
-    name: 'Nerves',
-    from: 'Quintner · Cohen · 1994',
-    claim: 'A sensitised nerve and its sheath, not a lesion in muscle.',
-    where: 'Fixed points, where nerves pierce the fascia',
-    measure: 'Firing in the nerve',
-    shows: 'The nerve’s firing falls',
-    trace: 'dip',
     plain: {
       name: 'An irritated nerve',
-      short: 'Irritated nerve',
       says: 'A nerve and its sleeve turn over-sensitive where the nerve passes through the fascia. The muscle itself is fine.',
-      like: 'a smoke alarm that goes off at toast',
       after: 'The nerve calms down and fires less.',
     },
   },
   {
+    // Motor switch: Johansson, Sojka; Heckman, Gorassini, 1991–2024.
     id: 'motor',
-    name: 'Motor switch',
-    from: 'Johansson · Sojka; Heckman · Gorassini · 1991–2024',
-    claim: 'A few motor units that switch on under stress and stay on.',
-    where: 'In muscle, switched from the spinal cord',
-    measure: 'One motor unit, by surface EMG',
-    shows: 'A motor unit falls silent',
-    trace: 'silence',
     plain: {
       name: 'A muscle switch stuck on',
-      short: 'Stuck switch',
       says: 'Under stress, a few muscle fibres are switched on from the spinal cord and never switched off.',
-      like: 'a light left on',
       after: 'The fibres switch off and go quiet.',
     },
   },
   {
+    // Perception: clinical medicine.
     id: 'perception',
-    name: 'Perception',
-    from: 'Clinical medicine',
-    claim:
-      'No special structure: the spinal cord and brain turn ordinary signals into a felt knot.',
-    where: 'In the spinal cord and brain',
-    measure: 'Any instrument, at the spot',
-    shows: 'Nothing in the tissue',
-    trace: 'flat',
     plain: {
       name: 'A feeling made by the brain',
-      short: 'Made by the brain',
       says: 'Nothing unusual is in the tissue. The spinal cord and brain turn ordinary signals into the feeling of a knot.',
-      like: 'feeling your phone buzz when it didn’t',
       after: 'Nothing changes at the spot itself.',
     },
   },

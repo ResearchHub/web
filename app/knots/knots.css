@@ -225,215 +225,13 @@
   }
 }
 
-/* The seven explanations (Explanations.tsx) --------------------------------- */
+/* The seven ideas (ExplanationsRow.tsx) ------------------------------------ */
 
-/* Each account's place in the cross-section lights when it is chosen. */
-.knots .k-xs [data-locus] {
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-.knots .k-xs[data-active='perforators'] [data-locus='perforators'],
-.knots .k-xs[data-active='latch'] [data-locus='latch'],
-.knots .k-xs[data-active='trigger'] [data-locus='trigger'],
-.knots .k-xs[data-active='densification'] [data-locus='densification'],
-.knots .k-xs[data-active='nerves'] [data-locus='nerves'],
-.knots .k-xs[data-active='motor'] [data-locus='motor'],
-.knots .k-xs[data-active='perception'] [data-locus='perception'] {
-  opacity: 1;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .knots .k-xs .k-pulse {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: k-pulse 2.6s ease-in-out infinite;
-  }
-  /* The trace draws itself each time an account is chosen. */
-  .knots .k-trace-line {
-    stroke-dasharray: 1;
-    animation: k-draw 2.4s cubic-bezier(0.3, 0.1, 0.3, 1) both;
-  }
-  .knots .k-trace-before {
-    stroke-dasharray: 1;
-    animation: k-draw 0.7s linear both;
-  }
-  .knots .k-trace-line {
-    animation-delay: 0.7s;
-  }
-  .knots .k-fade-in {
-    animation: k-fade 0.5s ease-out both;
-  }
-}
-@keyframes k-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.9);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
-@keyframes k-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes k-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* The section acting an account out (Explanations with `living`): the knot
-   holds, then lets go. `--k-xs-t` is how long that account takes to change;
-   `--k-xs-to` is where a moving part ends up. Without `data-phase` the
-   section shows the knot holding. */
-.knots .k-xs .k-xs-before,
-.knots .k-xs .k-xs-after,
-.knots .k-xs .k-xs-dim {
-  transition: opacity var(--k-xs-t, 0.6s) ease;
-}
-.knots .k-xs .k-xs-after {
-  opacity: 0;
-}
-.knots .k-xs .k-xs-part {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    transform var(--k-xs-t, 0.6s) cubic-bezier(0.3, 1.3, 0.5, 1),
-    opacity var(--k-xs-t, 0.6s) ease;
-}
-.knots .k-xs .k-xs-late {
-  transition-delay: 0.9s;
-}
-.knots .k-xs[data-phase='released'] .k-xs-before {
-  opacity: 0;
-}
-.knots .k-xs[data-phase='released'] .k-xs-after {
-  opacity: 1;
-}
-.knots .k-xs[data-phase='released'] .k-xs-dim {
-  opacity: 0.36;
-}
-.knots .k-xs[data-phase='released'] .k-xs-part {
-  transform: var(--k-xs-to);
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Flow along a vessel, or impulses along a nerve. */
-  .knots .k-xs .k-xs-flow {
-    animation: k-xs-flow 0.9s linear infinite;
-  }
-  .knots .k-xs .k-xs-spark {
-    animation: k-xs-spark 0.6s steps(2, jump-none) infinite;
-  }
-  /* The trace reaches the release as the section lets go. */
-  .knots [data-living='true'] .k-trace-before {
-    animation-duration: var(--k-hold, 2.4s);
-  }
-  .knots [data-living='true'] .k-trace-line {
-    animation-delay: var(--k-hold, 2.4s);
-  }
-}
-@keyframes k-xs-flow {
-  to {
-    stroke-dashoffset: -24;
-  }
-}
-@keyframes k-xs-spark {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.15;
-  }
-}
-
-/* The seven traces on one recorder (ExplanationsRecorder.tsx). Drawn
-   complete; where motion is welcome a pen crosses all seven lanes together,
-   and each lane's reading shows as the pen passes the release (3/8 of the
-   way across, so 3/8 of the pass). */
-.knots .k-rec-pen {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .knots .k-rec-ink {
-    animation: k-rec-ink 9s linear infinite;
-  }
-  .knots .k-rec-pen {
-    animation: k-rec-pen 9s linear infinite;
-  }
-  .knots .k-rec-shows {
-    animation: k-rec-shows 9s ease-out infinite;
-  }
-}
-@keyframes k-rec-ink {
-  0% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 1;
-  }
-  56%,
-  94% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  100% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
-  }
-}
-@keyframes k-rec-pen {
-  0% {
-    left: 0%;
-    opacity: 1;
-  }
-  56% {
-    left: 100%;
-    opacity: 1;
-  }
-  59%,
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
-}
-@keyframes k-rec-shows {
-  0%,
-  20% {
-    opacity: 0.22;
-  }
-  25%,
-  94% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.22;
-  }
-}
-
-/* Seven small films (ExplanationsFilms.tsx). Drawn holding; where motion is
-   welcome all seven run on one clock, the release 40% of the way in. */
+/* Each idea's icon (IdeaIcons.tsx) is a small film. Drawn holding; where
+   motion is welcome all seven run one loop, the release 40% of the way in. */
 .knots .k-film-after,
 .knots .k-film-slow {
   opacity: 0;
-}
-/* A plain-word label on a picture, haloed so it reads over the drawing. */
-.knots .k-film-label {
-  font-family: var(--k-mono);
-  font-size: 7px;
-  fill: var(--k-soft);
-  stroke: var(--k-night-2);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-  paint-order: stroke;
 }
 .knots .k-film-move,
 .knots .k-film-move-slow {
@@ -459,17 +257,12 @@
   .knots .k-film-move-slow {
     animation: k-film-move-slow 7s ease-in-out infinite;
   }
-  .knots .k-film-glide {
-    animation: k-film-glide 7s ease-in-out infinite;
-  }
+  /* Flow along a vessel, or impulses along a nerve. */
   .knots .k-film-flow {
-    animation: k-xs-flow 0.9s linear infinite;
+    animation: k-film-flow 0.9s linear infinite;
   }
   .knots .k-film-spark {
-    animation: k-xs-spark 0.6s steps(2, jump-none) infinite;
-  }
-  .knots .k-film-ink {
-    animation: k-film-ink 7s linear infinite;
+    animation: k-film-spark 0.6s steps(2, jump-none) infinite;
   }
 }
 @keyframes k-film-hold {
@@ -550,49 +343,22 @@
     transform: none;
   }
 }
-@keyframes k-film-glide {
-  0%,
-  44% {
-    transform: none;
-  }
-  56% {
-    transform: translateX(16px);
-  }
-  68% {
-    transform: translateX(-10px);
-  }
-  80% {
-    transform: translateX(14px);
-  }
-  94% {
-    transform: translateX(4px);
-  }
-  100% {
-    transform: none;
+@keyframes k-film-flow {
+  to {
+    stroke-dashoffset: -24;
   }
 }
-@keyframes k-film-ink {
-  0% {
-    clip-path: inset(0 100% 0 0);
+@keyframes k-film-spark {
+  from {
     opacity: 1;
   }
-  40% {
-    clip-path: inset(0 62.5% 0 0);
-    opacity: 1;
-  }
-  76%,
-  94% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  100% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
+  to {
+    opacity: 0.15;
   }
 }
 
-/* The seven ideas' icons (IdeaIcons.tsx) run the films' loops, each a little
-   after the one before, so the row lets go from left to right. */
+/* Each icon starts a little after the one before, so the row lets go from
+   left to right. */
 .knots .k-idea-icon * {
   animation-delay: calc(var(--i, 0) * 0.45s);
 }
@@ -646,28 +412,6 @@
 }
 .knots .k-side:focus-visible {
   box-shadow: inset 0 0 0 2px rgb(var(--k-text-rgb) / 0.25);
-}
-
-/* The tab that is on fills along its top edge for as long as it shows. */
-.knots .k-tab-fill {
-  transform: scaleX(0);
-  transform-origin: left;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .knots [data-auto='true'] [aria-selected='true'] .k-tab-fill {
-    animation: k-fill var(--k-dwell, 6s) linear both;
-  }
-}
-.knots [data-auto='false'] [aria-selected='true'] .k-tab-fill {
-  transform: none;
-}
-@keyframes k-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
 }
 
 /* The studies --------------------------------------------------------------- */
@@ -846,6 +590,16 @@
 .knots [data-seq='run'] .k-sheet-line {
   animation: k-write 0.5s cubic-bezier(0.3, 0.6, 0.3, 1) both;
   animation-delay: calc(var(--p) * 0.85s + var(--l) * 0.13s + 0.15s);
+}
+@keyframes k-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes k-write {
   from {

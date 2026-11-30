@@ -1,5 +1,5 @@
 /**
- * What every hero figure shares: a scene that can be stepped and drawn, and
+ * What a hero figure is built on: a scene that can be stepped and drawn, and
  * the loop that plays it on a canvas. A scene knows nothing of frames,
  * resizing or visibility; `play` sizes the canvas, feeds it the pointer,
  * pauses it off screen, and, where motion is not welcome (or a moment is
@@ -11,7 +11,7 @@ export interface HeroOptions {
   night: string;
   /** Draw one finished frame and stop (reduced motion). */
   still?: boolean;
-  /** Design review: hold the figure this many seconds into its play. */
+  /** Hold the figure this many seconds into its play (`?knots-hero-t`). */
   at?: number | null;
   onReady?: () => void;
 }
@@ -24,12 +24,8 @@ export interface HeroHandle {
 export type HeroStart = (canvas: HTMLCanvasElement, options: HeroOptions) => HeroHandle;
 
 export interface Scene {
-  /**
-   * The canvas's size in CSS pixels and its pixel ratio. `inset` is how much
-   * of the bottom the hero covers with something of its own (`data-hero-inset`),
-   * so a figure can stay clear.
-   */
-  resize(width: number, height: number, dpr: number, inset: number): void;
+  /** The canvas's size in CSS pixels and its pixel ratio. */
+  resize(width: number, height: number, dpr: number): void;
   step(dt: number): void;
   draw(): void;
   /** The pointer, in CSS pixels from the canvas's top left. */
@@ -51,35 +47,6 @@ export function mulberry(seed: number): () => number {
   };
 }
 
-export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-
-/** 0 before `a`, 1 after `b`, eased between. */
-export function ramp(t: number, a: number, b: number): number {
-  const x = clamp01((t - a) / (b - a));
-  return x * x * (3 - 2 * x);
-}
-
-/** A bell around zero: 1 at 0, falling off over `width`. */
-export const bell = (x: number, width: number) => Math.exp(-((x / width) ** 2));
-
-/** The page's thermal ramp, cool to warm, as stops for canvas gradients and mixing. */
-export const RAMP = ['#6f68e0', '#a548b8', '#e6477b', '#ff7d45', '#ffba4d', '#ffedc7'] as const;
-
-function channel(hex: string, at: number): number {
-  return parseInt(hex.slice(at, at + 2), 16);
-}
-
-/** A colour along the thermal ramp: 0 cool, 1 warm. */
-export function thermal(heat: number, alpha = 1): string {
-  const x = clamp01(heat) * (RAMP.length - 1);
-  const i = Math.min(RAMP.length - 2, Math.floor(x));
-  const f = x - i;
-  const a = RAMP[i];
-  const b = RAMP[i + 1];
-  const mix = (at: number) => Math.round(channel(a, at) + (channel(b, at) - channel(a, at)) * f);
-  return `rgb(${mix(1)} ${mix(3)} ${mix(5)} / ${alpha})`;
-}
-
 const STEP = 1 / 60;
 
 /** Plays `scene` on `canvas` until disposed. */
@@ -97,9 +64,7 @@ export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptio
       canvas.width = w;
       canvas.height = h;
     }
-    // Whatever the hero lays along its bottom edge, when it marks one.
-    const strip = canvas.parentElement?.querySelector('[data-hero-inset]');
-    scene.resize(width, height, dpr, strip ? strip.getBoundingClientRect().height : 0);
+    scene.resize(width, height, dpr);
   };
 
   let ready = false;
