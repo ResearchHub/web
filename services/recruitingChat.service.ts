@@ -158,7 +158,7 @@ export class RecruitingChatService {
       .map(transformRecruitingInstitutionMatch);
   }
 
-  /** The countries the location filter accepts, and the region shortcuts that fill it in. */
+  /** The countries the location filter accepts, its shortcuts and its named regions. */
   static async getFilterOptions(): Promise<TransformedRecruitingFilterOptions> {
     const raw = await ApiClient.get<RecruitingFilterOptionsApi>(FILTER_OPTIONS_PATH);
     return transformRecruitingFilterOptions(raw);

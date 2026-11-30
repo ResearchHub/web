@@ -56,7 +56,7 @@ function countryMatches(
 }
 
 /**
- * Countries: region shortcuts that add a region's countries, a box to add
+ * Countries: shortcuts that add a country or a region's, a box to add
  * one by name, and the chosen countries as chips that can be taken out. The
  * countries and regions come from the filter options: until they load the
  * box waits and the shortcuts are hidden; if they fail, a line offers to ask
@@ -119,7 +119,7 @@ export function CountryPicker({ draft, setDraft, disabled }: PickerProps) {
   );
 }
 
-/** The chips that add a region's countries; one already in the list shows as chosen. */
+/** The chips that add a country or a region's; one already in the list shows as chosen. */
 function RegionShortcuts({
   regions,
   chosen,
@@ -133,7 +133,7 @@ function RegionShortcuts({
 }) {
   return (
     // A fieldset is a group to assistive tech; min-w-0 undoes its min-content width.
-    <fieldset className="flex min-w-0 flex-wrap gap-1.5" aria-label="Add a region">
+    <fieldset className="flex min-w-0 flex-wrap gap-1.5" aria-label="Location shortcuts">
       {regions.map((region) => {
         const included = regionIncluded(region, chosen);
         return (
@@ -153,9 +153,7 @@ function RegionShortcuts({
                 ? 'border-primary-200 bg-primary-50 text-primary-700'
                 : 'border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50'
             )}
-            title={
-              included ? `${region.label} is in the list` : `Add the ${region.label} countries`
-            }
+            title={included ? `${region.label} is in the list` : `Add ${region.label} to the list`}
           >
             + {region.label}
           </button>
