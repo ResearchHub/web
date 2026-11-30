@@ -112,9 +112,9 @@ export function DafGrantInstructions({
         <li>
           <p className="font-medium text-gray-900">3. Tell us it&apos;s on its way</p>
           <p className="mt-1">
-            Use the name your DAF account is under. Endaoment matches your grant with it and emails
-            you when it lands. It&apos;s added to the proposal&apos;s total then, usually in 1–3
-            weeks.
+            Endaoment needs the name your DAF account is under and your address to match your grant.
+            They&apos;ll email you when it lands, and it&apos;s added to the proposal&apos;s total
+            then, usually in 1–3 weeks.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Input
