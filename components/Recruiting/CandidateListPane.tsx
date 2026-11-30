@@ -45,6 +45,39 @@ interface RefillRetry {
 }
 
 /**
+ * What an empty list says; null for nothing. It is only final once no turn or
+ * refill is running and no newer copy is on its way. A newer copy that failed
+ * to load is the error bar's to explain.
+ */
+function emptyListText({
+  working,
+  refilling,
+  current,
+  failed,
+}: {
+  readonly working: boolean;
+  readonly refilling: boolean;
+  readonly current: boolean;
+  readonly failed: boolean;
+}): ReactNode {
+  if (working || refilling || (!current && !failed)) {
+    return (
+      <>
+        <Loader2
+          className="mr-2 inline h-4 w-4 animate-spin align-text-bottom text-primary-600"
+          aria-hidden="true"
+        />
+        {refilling && !working
+          ? 'The list is being updated. People who fit will show here.'
+          : 'The agent is working on this search. People it lists will show here.'}
+      </>
+    );
+  }
+  if (!current) return null;
+  return 'No one is on the list now. Ask the agent in the chat to find more people.';
+}
+
+/**
  * The search's list: its title, how many people, Export CSV, and the table,
  * with a person's panel over it and a confirmation before a removal.
  */
@@ -145,24 +178,12 @@ export function CandidateListPane({
     list.list == null && (list.status === 'loading' || list.status === 'unknown');
   const count = list.list != null ? people.length : expectedCount;
 
-  // An empty list is only final once no turn or refill is running and no newer
-  // copy is on its way. A newer copy that failed to load is the error bar's to explain.
-  let emptyText: ReactNode = null;
-  if (working || refilling || (!current && list.status !== 'error')) {
-    emptyText = (
-      <>
-        <Loader2
-          className="mr-2 inline h-4 w-4 animate-spin align-text-bottom text-primary-600"
-          aria-hidden="true"
-        />
-        {refilling && !working
-          ? 'The list is being updated. People who fit will show here.'
-          : 'The agent is working on this search. People it lists will show here.'}
-      </>
-    );
-  } else if (current) {
-    emptyText = 'No one is on the list now. Ask the agent in the chat to find more people.';
-  }
+  const emptyText = emptyListText({
+    working,
+    refilling,
+    current,
+    failed: list.status === 'error',
+  });
 
   // The skeleton, the people, or (with nobody to show) a line saying why.
   let tableBody: ReactNode = null;
