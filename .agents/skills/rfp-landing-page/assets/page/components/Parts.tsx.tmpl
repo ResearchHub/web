@@ -1,0 +1,84 @@
+import type { ReactNode } from 'react';
+import { cn } from '@/utils/styles';
+import type { Headline } from '../data/content';
+
+/** True when the page's ground is dark: the ResearchHub logo is then drawn white. */
+export const ON_DARK = false;
+
+/** The page's column. */
+export function Wrap({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn('mx-auto w-full max-w-[1200px] px-5 tablet:px-10 content-lg:px-12', className)}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** A headline's words, the last of them in the accent. */
+export function HeadlineText({ head }: { head: Headline }) {
+  return (
+    <>
+      {head.text} <em>{head.emphasis}</em>
+    </>
+  );
+}
+
+/**
+ * A section's headline, and its only title: nothing sits above it (no
+ * label, no number) and no subtitle sits under it.
+ */
+export function SectionHead({
+  id,
+  head,
+  className,
+}: {
+  id: string;
+  head: Headline;
+  className?: string;
+}) {
+  return (
+    <h2
+      id={id}
+      className={cn(
+        '__p__-reveal __p__-display max-w-[15em] text-[clamp(38px,5vw,72px)] leading-[0.98]',
+        className
+      )}
+    >
+      <HeadlineText head={head} />
+    </h2>
+  );
+}
+
+/** The optional paragraph under a section's headline: one or two short sentences. */
+export function Lead({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn('__p__-reveal __p__-prose mt-6 max-w-[36em] tablet:text-[18px]', className)}>
+      {children}
+    </p>
+  );
+}
+
+/** A section of the page. */
+export function Section({
+  id,
+  labelledBy,
+  children,
+  className,
+}: {
+  id?: string;
+  labelledBy: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={labelledBy}
+      className={cn('scroll-mt-10 py-16 tablet:py-28', className)}
+    >
+      <Wrap>{children}</Wrap>
+    </section>
+  );
+}

@@ -1,0 +1,55 @@
+import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
+import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
+import { ActionDock } from './components/ActionDock';
+import { Hero } from './components/Hero';
+import { HowToApply } from './components/HowToApply';
+import { Ideas } from './components/Ideas';
+import { Items } from './components/Items';
+import { AboutResearchHub, Faq, Footer, References } from './components/Sections';
+import { PROPOSAL_GUIDE } from './data/content';
+import { FUND_PANEL, rfpPostId, rfpView } from './data/rfp';
+
+/**
+ * TODO: say in three or four lines which call this page is for, what it asks
+ * of a reader, and what its look is.
+ *
+ * The page stands in for the RFP's own page and shares the other RFP landing
+ * pages' plumbing (`components/RfpLanding`). All text is server-rendered;
+ * the figures start once their scripts load. It makes the one request the
+ * RFP's own page makes (`PostService.get`, on the server) and no other.
+ */
+export default async function __Slug__Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const live = await loadLiveRfp(rfpPostId(params.rfp));
+  const rfp = rfpView(live?.work ?? null);
+  const page = (
+    <>
+      <Hero rfp={rfp} />
+      <Ideas />
+      <Items />
+      <HowToApply />
+      <Faq />
+      <AboutResearchHub />
+      <References />
+      <ActionDock rfp={rfp} />
+      <Footer rfpHref={rfp.rfpHref} />
+    </>
+  );
+  if (!live) return page;
+  return (
+    <LiveRfpActions
+      page="__slug__"
+      grant={live.grant}
+      title={live.work.title}
+      imageUrl={live.work.image ?? null}
+      guide={PROPOSAL_GUIDE}
+      fund={FUND_PANEL}
+    >
+      {page}
+    </LiveRfpActions>
+  );
+}

@@ -1,0 +1,63 @@
+import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
+import {
+  landingRfpPostId,
+  liveRfpView,
+  statusLabel,
+  type LiveRfpView,
+} from '@/components/RfpLanding/liveRfp';
+import type { Work } from '@/types/work';
+import { FUND_LABEL } from './content';
+
+/**
+ * Which ResearchHub post this page stands in for, and what the page shows
+ * from it.
+ *
+ * The post is the one registered as `__slug__` in
+ * `components/RfpLanding/landings.json`: its `productionPostId` on
+ * production deploys, `__SLUG___RFP_POST_ID` anywhere else, and
+ * `?rfp=<post id>` previews any. `next.config.js` reads the same file to
+ * send /rfp/<id>/<slug> here.
+ */
+export function rfpPostId(preview?: string | string[]): number | null {
+  return landingRfpPostId('__slug__', preview);
+}
+
+/**
+ * Everything the page shows about the RFP: the amount raised, the funder,
+ * the backers, the status and the counts all come from the live post, so a
+ * change made on the RFP shows here with no change to the page.
+ */
+export type RfpView = LiveRfpView;
+
+/** The page's live figures from the RFP post, or a call that has not opened. */
+export function rfpView(work: Work | null): RfpView {
+  return liveRfpView(work);
+}
+
+/**
+ * "Open", "Opening soon" or "Closed" for the bar at the bottom. For a call
+ * with a real deadline, use `statusLabel(rfp)` as it is ("Open until 31
+ * March 2027").
+ */
+export function callStatus(rfp: RfpView): string {
+  return rfp.status === 'OPEN' ? 'Open' : statusLabel(rfp);
+}
+
+/**
+ * The line at the foot of the hero's box and in the contribute panel. It is
+ * a claim about this RFP's pool, so it stays only once ResearchHub has said
+ * this pool's contributions qualify. It says "qualifying" because only
+ * money that reaches the nonprofit fund is deductible, not a ResearchHub
+ * balance. Set it to null for a pool that does not qualify.
+ *
+ * TODO(launch): confirmed for this pool by <who>, <date>.
+ */
+export const TAX_LINE: string | null = 'Tax deductible on qualifying contributions';
+
+/** The contribute panel's words, opened by the fund button. */
+export const FUND_PANEL: FundPanelCopy = {
+  headerTitle: FUND_LABEL,
+  successTitle: 'You put {amount} toward the research',
+  successText: 'Thank you for backing the work under this call.',
+  ...(TAX_LINE ? { taxLine: TAX_LINE } : {}),
+};

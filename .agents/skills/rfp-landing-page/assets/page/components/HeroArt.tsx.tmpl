@@ -1,0 +1,56 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { cn } from '@/utils/styles';
+
+/**
+ * The hero's figure (`art/hero.ts`), behind the text. Its script loads after
+ * the page is interactive, and the canvas fades in once the first frame is
+ * drawn. With reduced motion (or `?__slug__-motion=reduce`) it draws one
+ * finished frame, and `?__slug__-t=<seconds>` holds it at that moment of its
+ * play; if it cannot start (or with `?__slug__-art=off`) the hero keeps its
+ * plain ground and still reads.
+ */
+export function HeroArt() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('__slug__-art') === 'off') return;
+    const still =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      q.get('__slug__-motion') === 'reduce';
+    const at = q.has('__slug__-t') ? Number(q.get('__slug__-t')) : null;
+    const css = getComputedStyle(canvas);
+    const ground = css.getPropertyValue('--__p__-ground').trim();
+    const accent = css.getPropertyValue('--__p__-accent').trim();
+    let handle: { dispose: () => void } | null = null;
+    let cancelled = false;
+    import('../art/hero')
+      .then(({ createHero }) => {
+        if (cancelled) return;
+        handle = createHero(canvas, { ground, accent, still, at, onReady: () => setReady(true) });
+      })
+      .catch((error) => {
+        console.warn('The hero figure failed to start; showing the plain ground.', error);
+      });
+    return () => {
+      cancelled = true;
+      handle?.dispose();
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className={cn(
+        'absolute inset-0 h-full w-full transition-opacity duration-[1400ms]',
+        ready ? 'opacity-100' : 'opacity-0'
+      )}
+    />
+  );
+}
