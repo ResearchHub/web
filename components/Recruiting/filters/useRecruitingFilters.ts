@@ -29,6 +29,11 @@ export interface RecruitingFiltersController {
   readonly editable: boolean;
   /** An agent turn is running (or a message is on its way): Apply waits. */
   readonly turnRunning: boolean;
+  /**
+   * The list is being worked on: a save is in flight, its refill turn has
+   * started but is not in the chat yet, or a turn is running.
+   */
+  readonly listWorking: boolean;
   /** The PUT is in flight. */
   readonly applying: boolean;
   /** Saves the draft. Resolves true when the filters were saved. */
@@ -77,6 +82,12 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   });
   const [applying, setApplying] = useState(false);
   const [note, setNote] = useState<FilterNote | null>(null);
+  // A save started a refill turn: the chat's newest turn as it was before the
+  // save, until the chat shows a newer one.
+  const [refillAfter, setRefillAfter] = useState<{
+    chatId: number | null;
+    executionId: number | null;
+  } | null>(null);
 
   // The saved filters moved (another search, a save, or the agent): the
   // draft starts again from them. Set during render, so no frame shows the
@@ -99,6 +110,11 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   const dirty = savedKey != null && filtersKey(draft) !== savedKey;
   const editable = current?.filtersEditable === true;
   const turnRunning = session.chat.isBusy || session.messagePending;
+  const latestExecutionId = session.chat.latestExecution?.id ?? null;
+  const refillPending =
+    refillAfter != null &&
+    refillAfter.chatId === chatId &&
+    refillAfter.executionId === latestExecutionId;
 
   // The open search, for an Apply that finishes after the user moved on.
   const chatIdRef = useRef(chatId);
@@ -112,12 +128,16 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     setApplying(true);
     setNote(null);
     const id = chatId;
+    // Taken before the save: the socket's nudge can bring the refill turn
+    // into the chat before the save answers.
+    const executionId = latestExecutionId;
     const outcome = await saveFilters(draft);
     setApplying(false);
     // Another search is open now. This `refetch` still reads the old one,
     // and would put its transcript, and a note about it, under the new one.
     if (chatIdRef.current !== id) return outcome.ok;
     if (outcome.ok) {
+      setRefillAfter(outcome.refill === 'started' ? { chatId: id, executionId } : null);
       // The chat's "Filters changed" line and the refill turn, without
       // waiting for the socket's nudge.
       refetch();
@@ -158,6 +178,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     turnRunning,
     applying,
     chatId,
+    latestExecutionId,
     saveFilters,
     draft,
     refetch,
@@ -182,6 +203,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     fromBrief,
     editable,
     turnRunning,
+    listWorking: applying || refillPending || turnRunning,
     applying,
     apply,
     discard,
