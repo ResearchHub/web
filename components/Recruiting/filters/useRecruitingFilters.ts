@@ -15,6 +15,8 @@ import { filtersKey, inDisplayOrder } from './filterState';
 export interface FilterNote {
   readonly tone: 'warning' | 'error' | 'info';
   readonly text: string;
+  /** About the refill the Apply did not start, so trying that again replaces it. */
+  readonly aboutRefill?: boolean;
 }
 
 export interface RecruitingFiltersController {
@@ -186,12 +188,16 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
       // waiting for the socket's nudge.
       void refetch();
       if (outcome.refill === 'skipped_budget') {
-        setNote({ tone: 'warning', text: budgetSpentNotice(budget?.resets_at ?? null).text });
+        setNote({
+          tone: 'warning',
+          text: budgetSpentNotice(budget?.resets_at ?? null).text,
+          aboutRefill: true,
+        });
         // The composer's own limit notice reads the budget.
         void refreshBudget(true);
       }
       if (outcome.refill === 'skipped_limit') {
-        setNote({ tone: 'warning', text: LIMIT_TEXT });
+        setNote({ tone: 'warning', text: LIMIT_TEXT, aboutRefill: true });
         return false;
       }
       return true;
@@ -241,6 +247,8 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     if (retrying) return false;
     setRetrying(true);
     setRetryResult(null);
+    // What the last Apply said about its refill gives way to this try's answer.
+    setNote((prev) => (prev?.aboutRefill ? null : prev));
     const id = chatId;
     const executionId = latestExecutionId;
     const outcome = await retryRefill();
@@ -254,11 +262,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
       if (outcome.refill === 'started') setRefillAfter({ chatId: id, executionId });
       void refetch();
       if (outcome.refill === 'skipped_limit') return say(LIMIT_TEXT);
-      if (outcome.refill !== 'skipped_budget') {
-        // What the last Apply said about its refill no longer holds.
-        setNote(null);
-        return true;
-      }
+      if (outcome.refill !== 'skipped_budget') return true;
     }
     switch (outcome.ok ? 'limit' : outcome.reason) {
       case 'limit':
@@ -299,10 +303,12 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   const listWorking = applying || refillPending || turnRunning;
   const refill = current?.refill;
   const refilling = refill?.status === 'running';
-  const retryNote =
-    retryResult?.chatId === chatId && retryResult.executionId === latestExecutionId
-      ? retryResult.text
-      : null;
+  const refillOwed = !refilling && (refill?.status === 'failed' || refill?.canRetry === true);
+  // It was said about that failure: a job since, or none to try again, ends it.
+  if (retryResult != null && (retryResult.chatId !== chatId || !refillOwed)) {
+    setRetryResult(null);
+  }
+  const retryNote = retryResult?.executionId === latestExecutionId ? retryResult.text : null;
 
   return {
     saved,
@@ -315,8 +321,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     listWorking,
     refilling,
     // The agent may be refilling it: whether it did shows once it is done.
-    refillFailed:
-      !listWorking && !refilling && (refill?.status === 'failed' || refill?.canRetry === true),
+    refillFailed: !listWorking && refillOwed,
     retrying,
     retryRefill: retry,
     retryNote,

@@ -323,14 +323,15 @@ export function useRecruitingList(
           current.chatId === id
             ? current.list?.people.find((person) => person.openalexId === openalexId)?.emailStatus
             : undefined;
-        if ((onScreen != null && onScreen !== 'searching') || loadingRef.current > 0) {
-          // A list read landed while the request was out, and may already hold
-          // the finished lookup: read again rather than put this answer, which
-          // is from before it, over that one. One still out may be from before
-          // the request, and would put the person back: the new read replaces it.
-          void load(id);
-          return { ok: true };
-        }
+        const readLanded = onScreen != null && onScreen !== 'searching';
+        // A list read landed while the request was out, and may already hold
+        // the finished lookup: read again rather than put this answer, which
+        // is from before it, over that one. One still out may be from before
+        // the request, and would put the person back: the new read replaces it.
+        if (readLanded || loadingRef.current > 0) void load(id);
+        // A read that knows of no lookup is from before this answer, which
+        // shows until the new read lands.
+        if (readLanded && onScreen !== 'none') return { ok: true };
         patchPerson(id, openalexId, (person) =>
           found.emailStatus === 'none'
             ? person
