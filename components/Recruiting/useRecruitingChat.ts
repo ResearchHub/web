@@ -1,9 +1,13 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { useAgentChatList, type UseAgentChatListResult } from '@/hooks/useAgentChat';
+import {
+  POLL_INTERVAL_MS,
+  useAgentChatList,
+  type UseAgentChatListResult,
+} from '@/hooks/useAgentChat';
 import { useChatSession, type ChatSession } from '@/hooks/useChatSession';
 import { useRecruitingList, type UseRecruitingListResult } from '@/hooks/useRecruitingList';
 import { chatErrorDetail, chatErrorStatus } from '@/services/notebookChat.service';
@@ -95,6 +99,27 @@ export function useRecruitingChat(chatId: number | null, enabled: boolean): Recr
   const peopleCount = listIsCurrent
     ? (list.list?.people.length ?? 0)
     : Math.max(list.list?.people.length ?? 0, listSummary?.count ?? 0);
+
+  // A refill job is no turn, so the chat does not poll for it. Without its own
+  // poll a dropped socket, or a job that died without saying so, would leave
+  // the list updating for good. Like the chat's poll, one request at a time;
+  // while a turn runs the chat's own poll does it.
+  const refilling = list.list?.refill.status === 'running';
+  const pollRefill = refilling && chat.access === 'ok' && !chat.isBusy;
+  const refetchChat = chat.refetch;
+  const refreshList = list.refresh;
+  useEffect(() => {
+    if (!pollRefill) return;
+    let inFlight = false;
+    const timer = setInterval(() => {
+      if (inFlight) return;
+      inFlight = true;
+      void Promise.all([refetchChat(), refreshList()]).finally(() => {
+        inFlight = false;
+      });
+    }, POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [pollRefill, refetchChat, refreshList]);
 
   // ---- choosing a search ----
   const openSearch = useCallback(

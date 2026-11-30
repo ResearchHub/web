@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useRecruitingExport, type UseRecruitingListResult } from '@/hooks/useRecruitingList';
 import type { RecruitingPerson } from '@/types/recruiting';
+import { cn } from '@/utils/styles';
 import { CandidatePanel } from './CandidatePanel';
 import { CandidateTable, CandidateTableSkeleton } from './CandidateTable';
 import { MORE_PEOPLE_TEXT } from './pass/limitCopy';
@@ -21,14 +22,26 @@ interface CandidateListPaneProps {
   readonly list: UseRecruitingListResult;
   /** The chat's own count, shown while the list itself loads. */
   readonly expectedCount: number;
-  /** An agent turn is running while the chat is out of sight. */
+  /** A refill job is running, or an agent turn while the chat is out of sight. */
   readonly updating?: boolean;
   /** The agent is working on the search, so an empty list may be about to fill. */
   readonly working?: boolean;
+  /** A job is refilling the list in the background, so an empty one may be about to fill. */
+  readonly refilling?: boolean;
+  /** The last refill failed or never ran, and may be tried again; null otherwise. */
+  readonly refillRetry?: RefillRetry | null;
   /** `list` is the newest copy there is; false while a newer one is on its way. */
   readonly current?: boolean;
   /** Shown between the heading and the table: the filters in force, when the rail is hidden. */
   readonly filterBar?: ReactNode;
+}
+
+interface RefillRetry {
+  /** Resolves true when there is nothing more to say about it. */
+  readonly onRetry: () => Promise<boolean>;
+  readonly retrying: boolean;
+  /** Why the last try did not start a refill. */
+  readonly note: string | null;
 }
 
 /**
@@ -42,6 +55,8 @@ export function CandidateListPane({
   expectedCount,
   updating = false,
   working = false,
+  refilling = false,
+  refillRetry = null,
   current = true,
   filterBar,
 }: CandidateListPaneProps) {
@@ -108,6 +123,17 @@ export function CandidateListPane({
     setFocusAfterRemoval({ index: Math.max(index, 0) });
   };
 
+  // A refill that started takes the line with Try again away: keyboard focus
+  // goes to the heading, which says the list is updating.
+  const onRetryRefill = async (retry: RefillRetry, button: HTMLElement) => {
+    if (!(await retry.onRetry())) return;
+    requestAnimationFrame(() => {
+      if (!button.isConnected && document.activeElement === document.body) {
+        headingRef.current?.focus();
+      }
+    });
+  };
+
   const onExport = async () => {
     const ok = await exportCsv();
     if (!ok) toast.error('Couldn’t export the list. Please try again.');
@@ -119,17 +145,19 @@ export function CandidateListPane({
     list.list == null && (list.status === 'loading' || list.status === 'unknown');
   const count = list.list != null ? people.length : expectedCount;
 
-  // An empty list is only final once no turn is running and no newer copy is
-  // on its way. A newer copy that failed to load is the error bar's to explain.
+  // An empty list is only final once no turn or refill is running and no newer
+  // copy is on its way. A newer copy that failed to load is the error bar's to explain.
   let emptyText: ReactNode = null;
-  if (working || (!current && list.status !== 'error')) {
+  if (working || refilling || (!current && list.status !== 'error')) {
     emptyText = (
       <>
         <Loader2
           className="mr-2 inline h-4 w-4 animate-spin align-text-bottom text-primary-600"
           aria-hidden="true"
         />
-        The agent is working on this search. People it lists will show here.
+        {refilling && !working
+          ? 'The list is being updated. People who fit will show here.'
+          : 'The agent is working on this search. People it lists will show here.'}
       </>
     );
   } else if (current) {
@@ -208,6 +236,25 @@ export function CandidateListPane({
             {list.list == null ? 'Couldn’t load the list.' : 'Couldn’t refresh the list.'}
           </span>
           <Button variant="outlined" size="sm" onClick={list.retry}>
+            Try again
+          </Button>
+        </div>
+      )}
+
+      {refillRetry && list.status !== 'error' && (
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">
+          <div role="alert">
+            <p>Couldn’t refill the list.</p>
+            {refillRetry.note && <p className="mt-0.5 text-xs">{refillRetry.note}</p>}
+          </div>
+          {/* Not `disabled` while it is sent: that would drop the keyboard's focus. */}
+          <Button
+            variant="outlined"
+            size="sm"
+            aria-disabled={refillRetry.retrying}
+            onClick={(event) => void onRetryRefill(refillRetry, event.currentTarget)}
+            className={cn('shrink-0', refillRetry.retrying && 'cursor-default opacity-50')}
+          >
             Try again
           </Button>
         </div>

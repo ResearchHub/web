@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import type { RecruitingPerson } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 import { countryName, isEmailAddress } from './personFormat';
+import { ReasonPlaceholder } from './ReasonPlaceholder';
 
 interface CandidateTableProps {
   /** Best fit first. */
@@ -149,9 +150,13 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
               <td className={cn(TD, 'text-gray-700')}>
                 {/* Reasons are one line of at most 300 characters: shown whole
                     but for the rare one that runs past six lines here. */}
-                <span className="line-clamp-6 break-words" title={person.reason || undefined}>
-                  {person.reason || '–'}
-                </span>
+                {person.reasonPending ? (
+                  <ReasonPlaceholder />
+                ) : (
+                  <span className="line-clamp-6 break-words" title={person.reason || undefined}>
+                    {person.reason || '–'}
+                  </span>
+                )}
               </td>
               <td className={TD}>
                 {person.keyPapers.length === 0 ? (
@@ -228,6 +233,7 @@ function CandidateRows({ people, selectedId = null, onSelect, onRemove }: Candid
             <div className="min-w-0 flex-1">
               <PersonName person={person} selected={selected} onSelect={onSelect} stretch />
               {place && <p className="mt-0.5 break-words text-xs text-gray-600">{place}</p>}
+              {person.reasonPending && <ReasonPlaceholder className="mt-2" />}
               {person.reason && (
                 <p className="mt-1.5 line-clamp-5 break-words text-gray-700">{person.reason}</p>
               )}
