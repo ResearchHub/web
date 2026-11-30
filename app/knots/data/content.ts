@@ -317,67 +317,52 @@ export const STUDIES: Study[] = [
 
 /* The letter ---------------------------------------------------------------- */
 
-/** What a letter of intent covers, in order. */
+/**
+ * What to write in a letter of intent: each part is one thing to do. The
+ * call asks for the same four; it lists the reading of the ideas first, and
+ * the page leads with the applicant's own study.
+ */
 export const LETTER_PARTS = [
   {
-    title: 'Your reading of the list',
-    text: 'Which studies are the easiest wins, and which should come first.',
-  },
-  {
-    title: 'What you would do',
+    title: 'Describe your study',
     text: 'What you would measure, in whom, and what it might show.',
   },
   {
-    title: 'Who would do it',
-    text: 'The people, and the instruments, participants or data to hand.',
+    title: 'Introduce your team',
+    text: 'Who would do it, and the instruments, participants or data you already have.',
   },
   {
-    title: 'Time and cost',
-    text: 'A rough timeline and total cost.',
-  },
-] as const;
-
-/** How letters are weighed. */
-export const WEIGHED = [
-  {
-    title: 'Usefulness now',
-    text: 'What the study would settle.',
+    title: 'Give a rough timeline and cost',
+    text: 'A ballpark is enough.',
   },
   {
-    title: 'Cost-effectiveness',
-    text: 'What it would settle for what it costs.',
-  },
-  {
-    title: 'Experience and capability',
-    text: 'People, instruments and participants in place.',
-  },
-] as const;
-
-/** What happens after a letter is posted. */
-export const NEXT_STEPS = [
-  { title: 'Every letter is read', text: 'As it arrives. Letters are public on ResearchHub.' },
-  { title: 'Questions follow', text: 'Promising letters are followed up.' },
-  {
-    title: 'Small studies can start',
-    text: 'One may be funded on its letter and a conversation.',
-  },
-  {
-    title: 'Full proposals are paid',
-    text: 'Where one is needed, the time to write it is paid, funded or not.',
+    title: 'Tell us where you would start',
+    text: 'Which of the eleven ideas are the easiest wins, and which should come first.',
   },
 ] as const;
 
 /**
- * The public log the funder hopes funded work will keep. The second and
- * third lines are the funder's own examples; the first and last restate what
- * the call hopes for (a plan registered before data are collected, and the
- * result reported with its data and code).
+ * From posting a letter to a funded study, in order, for the timeline under
+ * "How to apply". The steps are the call's; "first come, first served" and
+ * "as early as a few days" are ResearchHub's (team feedback, 2026-11-30).
  */
-export const LOG_LINES = [
-  'plan registered, before data are collected',
-  'first three participants recorded',
-  'switched from thermal imaging to laser speckle',
-  'result reported, with data and code',
+export const TIMELINE = [
+  {
+    title: 'You post your letter',
+    text: 'One page, public on ResearchHub.',
+  },
+  {
+    title: 'It is read and weighed',
+    text: 'First come, first served, on usefulness, cost, capability and openness.',
+  },
+  {
+    title: 'Questions, then a decision',
+    text: 'Promising letters get questions. A decision can come as early as a few days after you submit.',
+  },
+  {
+    title: 'A study is funded',
+    text: 'A small one may be funded on its letter and a conversation. Where a full proposal is needed, the time to write it is paid.',
+  },
 ] as const;
 
 /* Applying ------------------------------------------------------------------ */
@@ -389,18 +374,26 @@ export const LOG_LINES = [
  * assistant reads.
  */
 export const PROPOSAL_GUIDE: RfpGuide = {
-  summary: 'A letter of intent, one page or less. One study, or part of one, is enough.',
+  summary:
+    'A one-page brief with enough detail to get the funder excited. One study, or part of one, is enough.',
   include: LETTER_PARTS.map((p) => ({ title: p.title, text: p.text })),
   length: '1 page or less',
   documentName: 'letter of intent',
   starter: [
     'I’m writing a letter of intent for the Knots of Existence call.',
-    'My reading of the list: [which studies are the easiest wins, and which should come first]',
-    'What I would do: [what you would measure, in whom, and what it might show]',
-    'Who, when and cost: [the people, what is to hand, a rough timeline and total]',
+    'My study: [what you would measure, in whom, and what it might show]',
+    'My team: [who would do it, and the instruments, participants or data you already have]',
+    'Timeline and cost: [a rough timeline and total]',
+    'Where I would start: [which of the eleven ideas are the easiest wins, and which should come first]',
   ].join('\n\n'),
   pageHref: '/knots',
 };
+
+/**
+ * The words on the page's main button. Where a FAQ answer uses them, the
+ * page makes them do what the button does.
+ */
+export const WRITE_LETTER_LABEL = 'Write a letter of intent';
 
 /** The anchor of the page's "How to apply" section. */
 export const HOW_TO_APPLY_ID = 'how-to-apply';
@@ -413,47 +406,35 @@ export interface Faq {
 export const FAQ: Faq[] = [
   {
     q: 'How do I apply?',
-    a: 'Click Write a letter of intent and draft it with the AI assistant. One page or less: your reading of the list, what you would do, who would do it, and a rough timeline and cost. Letters are posted on ResearchHub under this call.',
+    a: 'Click Write a letter of intent and draft a one-page brief with the AI assistant. Letters are posted publicly on ResearchHub under this call.',
+  },
+  {
+    q: 'Who can apply?',
+    a: 'Researchers and clinicians at accredited universities, colleges and academically affiliated research hospitals. Student-led projects are welcome under qualified supervision.',
+  },
+  {
+    q: 'Is there a deadline?',
+    a: 'No. Letters are read as they arrive, first come, first served, and a decision can come as early as a few days after you submit.',
+  },
+  {
+    q: 'How large are awards, and is overhead allowed?',
+    a: 'No cost ceiling is set. Each award is a charitable gift to your institution, so it carries the institution’s gift fee and not an indirect cost rate. Major equipment purchases are unlikely to fit.',
+  },
+  {
+    q: 'How are letters weighed?',
+    a: 'On usefulness now, cost-effectiveness, and experience and capability. Working in the open counts too: a public plan, then the result, data and code.',
+  },
+  {
+    q: 'Can I propose my own study?',
+    a: 'Yes. The eleven ideas come from a non-expert working with AI and were assessed only quickly. Your own study is welcome, and so is one that counts against the perforator hypothesis.',
   },
   {
     q: 'Which knots does the call mean?',
-    a: 'Bumps, from very small to about the size of a penny, that seldom hurt unless pressed hard and that let go within seconds under a roller or a hand, with a release the person feels, often with a rush of relief. A study that marks or counts knots should say how it would know they are of this kind; a bump or a tender spot is not enough.',
-  },
-  {
-    q: 'Who may apply?',
-    a: 'Researchers and clinicians at accredited universities, colleges and academically affiliated research hospitals. A principal investigator there takes institutional responsibility for the work. Student-led projects are welcome under qualified supervision.',
-  },
-  {
-    q: 'How are awards made?',
-    a: 'Each award is a charitable gift to the recipient institution, so it carries the institution’s gift fee and not a sponsored-project indirect cost rate. Awards assume access to existing equipment, facilities and qualified supervision; major equipment purchases are unlikely to fit.',
-  },
-  {
-    q: 'Is there a deadline or a budget limit?',
-    a: 'No. Letters are read as they arrive, and no cost ceiling is set. If a smaller first step would still tell something, say what it is and what it would cost.',
-  },
-  {
-    q: 'Are letters public?',
-    a: 'Yes. Letters are posted on ResearchHub under this call, where others can read them and build on them.',
-  },
-  {
-    q: 'Can I propose a study that is not on the list?',
-    a: 'Yes. The eleven ideas come from a non-expert working with AI and were assessed only quickly, so some may not be worth doing. The study you think would actually decide the question matters more than any listed.',
-  },
-  {
-    q: 'Can a study count against the perforator hypothesis?',
-    a: 'Yes. Studies that count against the hypothesis are as welcome as studies that support it. A useful result may be positive, negative or inconclusive.',
-  },
-  {
-    q: 'Has the position paper been peer reviewed?',
-    a: 'No. It was written by AI under its author’s direction, has not been peer reviewed, and its author will not take it to a journal. It is CC BY 4.0: if you think the hypothesis is the best fit, take it up, test it, rework it and publish it. A letter can propose that write-up, and it can be funded.',
+    a: 'Small bumps that seldom hurt unless pressed hard and let go within seconds, with a release the person feels. A study should say how it would know its knots are of this kind.',
   },
   {
     q: 'What care should a study take?',
-    a: 'Any study with people needs ethics review, comfortable pressure and a plan for referral before work begins, and work with animals or human tissue needs the approvals its institution requires. No one should be taught a breath, or asked to press, breathe or work harder or longer than they usually do. Nothing here is a practice or a protocol.',
-  },
-  {
-    q: 'What is hoped for from funded work?',
-    a: 'That it registers its plan in public before data are collected, reports whatever the result, shares its data and code, and keeps a simple public log of updates. These weigh in selection.',
+    a: 'Ethics review, comfortable pressure and a plan for referral come before any work with people. No one is asked to press, breathe or work harder or longer than they usually do.',
   },
 ];
 

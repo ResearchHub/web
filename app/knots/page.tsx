@@ -46,9 +46,9 @@ export default async function KnotsPage({
       <Letter />
       <Faq />
       <AboutResearchHub />
-      <References rfpHref={rfp.rfpHref} />
+      <References />
       <ActionDock rfp={rfp} />
-      <KnotsFooter />
+      <KnotsFooter rfpHref={rfp.rfpHref} />
       {design && <HeroSwitcher current={hero} />}
     </>
   );

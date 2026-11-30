@@ -69,9 +69,10 @@ component exists. Rules:
   paper or repository. Whatever a reader would have followed a link for goes
   on the page itself, shortened, behind a disclosure when it is long (on
   `/knots` each study card opens what it would do, show and need). The only
-  way out is the link to the call's full text, which goes to the RFP's own
-  page on ResearchHub; on `/knots` it sits in the closing note, and the
-  hero's top-right link is "How to apply", which scrolls to that section.
+  way out is the link to the call in full, which goes to the RFP's own page
+  on ResearchHub; on `/knots` it is the words "request for proposals" in the
+  footer, and the hero's top-right link is "How to apply", which scrolls to
+  that section.
   References to other people's published work keep their links.
 - **Write so a general reader can follow.** Use a plain name ("A pinched
   blood vessel", not "perforators"). In a figure, name every part in plain
@@ -90,6 +91,8 @@ component exists. Rules:
   it out when the headline and the figure already say it, and keep it to one
   or two sentences when it stays. A card or list item: a title and one
   sentence. If a section needs more, it needs a figure instead.
+- **Say what to do.** The parts of an application are actions ("Describe
+  your study", "Introduce your team"), not topics ("What you would do").
 - **Call it what the call calls it.** If the call asks for a letter of
   intent, every button, heading and FAQ says so, and the guide carries
   `documentName: 'letter of intent'` so the workspace does too. The last
@@ -141,12 +144,13 @@ prefix no other page uses.
 A figure earns its place by carrying a claim the text would need a paragraph
 for. Before drawing, write the claim. `/knots`:
 
-| Section            | Claim the figure carries                             | Form                                                                                          |
-| ------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Hero               | Knots hold, then let go, and warmth follows          | A back as a thermal camera shows it; cold spots flood warm on their own and under the pointer |
-| Seven explanations | Each idea expects something different at a release   | One row to scroll sideways: a numeral, a flat icon, a plain name and two short lines each     |
-| The studies        | Eleven ideas, in the order they build on one another | One list, sides alternating: each idea's looping picture beside its detail, all on the page   |
-| How to apply       | One page, four parts                                 | A sheet that writes itself                                                                    |
+| Section            | Claim the figure carries                             | Form                                                                                            |
+| ------------------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Hero               | Knots hold, then let go, and warmth follows          | A back as a thermal camera shows it; cold spots flood warm on their own and under the pointer   |
+| Seven explanations | Each idea expects something different at a release   | One row to scroll sideways: a numeral, a flat icon, a plain name and two short lines each       |
+| The studies        | Eleven ideas, in the order they build on one another | One list, sides alternating: each idea's looping picture beside its detail, all on the page     |
+| How to apply       | One page, four parts                                 | A sheet that writes itself                                                                      |
+| Decisions          | What happens after a letter is posted, and when      | A timeline: a track that warms from the first step to the last, across the page on wide screens |
 
 A hero figure that responds to the visitor, and does what the subject does,
 is worth more than any amount of decoration.
@@ -178,9 +182,9 @@ Rules for every figure:
   by percentage of the drawing's own box, so they stay 9.5px or larger on a
   phone.
 - **Say what it is.** `role="img"` with a `<title>` or `aria-label` that
-  describes the picture. Say once, in the page's closing note, that the
-  figures are schematic and show no data; do not caption each figure with
-  it. Never draw invented data as if it were measured.
+  describes the picture. Do not caption each figure as schematic; `/knots`
+  carries no such note at all (a closing one was cut as unnecessary). Never
+  draw invented data as if it were measured.
 - **Heavy scripts load late.** `import()` the hero's art module in an effect
   (`HeroArt.tsx`); cap device pixel ratio at 2; catch failure and leave the
   plain ground.
@@ -322,9 +326,13 @@ what is still a placeholder, the preview URL, and the launch steps left.
 - [ ] `robots` removed from `layout.tsx`.
 - [ ] A link-preview image at `public/<slug>/og.jpg` (1200×630), passed as
       `image` to `buildOpenGraphMetadata`: a Playwright screenshot of the
-      hero at that size, with the buttons, dock and paragraph hidden.
+      hero at that size, with the box, dock and paragraph hidden. Keep
+      amounts and status out of it: they change, and the image does not.
 - [ ] The hero credits the funder with their logo and the amount, both from
-      the live RFP.
+      the live RFP. A change of amount is made on the RFP, not in the page.
+- [ ] Those who may edit the RFP can still reach "Edit": the RFP's own page
+      redirects to the landing page, so the hero carries its "More" menu
+      for them (`AdminMenu` on `/knots`).
 - [ ] `/rfp/<id>/<slug>` redirects to the page on a production build, and
       `?view=rfp` still opens the original.
 - [ ] The apply button reaches the workspace with the guide beside the chat.
