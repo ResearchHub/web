@@ -63,7 +63,7 @@ export function DafGrantInstructions({
               <div key={label} className="flex items-center justify-between gap-3 px-3 py-2">
                 <dt className="shrink-0 text-gray-500">{label}</dt>
                 <dd className="min-w-0 font-medium text-gray-900">
-                  <CopyableText value={value} />
+                  <CopyableText value={value} className="whitespace-normal" />
                 </dd>
               </div>
             ))}
