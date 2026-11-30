@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { RecruitingOnboarding } from '@/components/Recruiting/RecruitingOnboarding';
 import { RecruitingOnboardingSkeleton } from '@/components/Recruiting/RecruitingStates';
+import { PRODUCT_NAME } from '@/components/Recruiting/productName';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Set up ResearchHub Recruiting' },
+  title: { absolute: `Set up ${PRODUCT_NAME}` },
   robots: { index: false, follow: false, nocache: true },
 };
 

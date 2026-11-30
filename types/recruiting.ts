@@ -1,5 +1,5 @@
 /**
- * ResearchHub Recruiting: the ranked list of researchers one recruiting chat
+ * Scientist Finder: the ranked list of researchers one recruiting chat
  * builds (`/api/research_ai/recruiting/chats/<id>/list/`).
  *
  * The chat itself runs on the assistant's chat engine and keeps the raw
@@ -541,14 +541,14 @@ export function latestActivityListVersion(executions: readonly ChatExecution[]):
 // ---- access and onboarding ----
 //
 // `/api/research_ai/recruiting/access/` says whether the signed-in account can
-// use Recruiting now, must onboard first, or cannot use it yet; onboarding
+// use Scientist Finder now, must onboard first, or cannot use it yet; onboarding
 // (`.../onboarding/`) answers with the same shape.
 
 /** The `code` a refused recruiting request (403) carries. */
 export const RECRUITING_REFUSAL_CODES = {
   /** Signed in and allowed to onboard, but has not yet. */
   onboardingRequired: 'recruiting_onboarding_required',
-  /** This account cannot use Recruiting yet. */
+  /** This account cannot use Scientist Finder yet. */
   unavailable: 'recruiting_unavailable',
 } as const;
 

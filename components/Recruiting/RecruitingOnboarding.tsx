@@ -22,6 +22,7 @@ import {
   RecruitingNotAvailable,
   RecruitingOnboardingSkeleton,
 } from './RecruitingStates';
+import { PRODUCT_SHORT_NAME } from './productName';
 import { RecruitingPlainTopBar } from './RecruitingTopBar';
 import {
   RECRUITING_ONBOARDING_PATH,
@@ -33,7 +34,7 @@ import {
 /**
  * `/recruiting/onboarding`: one screen, asked once per account, before the
  * tool opens. An account that is already set up goes straight on to the tool
- * (or to `?next=`, a path in the tool); one that cannot use Recruiting sees
+ * (or to `?next=`, a path in the tool); one that cannot use Scientist Finder sees
  * the not-available page.
  */
 export function RecruitingOnboarding() {
@@ -142,7 +143,7 @@ function OnboardingForm({
       setFieldErrors(outcome.fieldErrors);
       focusFirstError(outcome.fieldErrors);
     } else if (outcome.reason === 'unavailable') {
-      // Refused outright: the page shows what an account that cannot use Recruiting sees.
+      // Refused outright: the page shows what an account that cannot use Scientist Finder sees.
       onAccess('unavailable', null);
     } else {
       setFormError(outcome.message ?? 'Couldn’t save your details. Please try again.');
@@ -154,7 +155,9 @@ function OnboardingForm({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Set up Recruiting</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-gray-900">
+        Set up {PRODUCT_SHORT_NAME}
+      </h1>
       <p className="mt-2 text-sm text-gray-600">
         Tell us who you recruit for. You only need to do this once.
       </p>

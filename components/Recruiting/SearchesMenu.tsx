@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Check, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, History, Pencil, Trash2 } from 'lucide-react';
 import { ChatTitleField } from '@/components/AIMode/chat/ChatTitleField';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
@@ -63,8 +63,10 @@ export function SearchesMenu({
             type="button"
             className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 data-[state=open]:bg-gray-100"
           >
-            Searches
-            <ChevronDown className="h-4 w-4 text-gray-500" aria-hidden="true" />
+            {/* On a phone the bar has room for the icon only. */}
+            <History className="h-4 w-4 text-gray-500 tablet:hidden" aria-hidden="true" />
+            <span className="sr-only tablet:not-sr-only">Searches</span>
+            <ChevronDown className="hidden h-4 w-4 text-gray-500 tablet:block" aria-hidden="true" />
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[340px] p-1.5" aria-label="Your searches">
