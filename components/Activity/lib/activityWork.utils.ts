@@ -21,6 +21,7 @@ import type {
   FeedEntry,
   FeedFundraiseContent,
   FeedGrantContent,
+  FeedPaperContent,
   FeedPostContent,
   Review,
 } from '@/types/feed';
@@ -623,8 +624,23 @@ function grantSummaryFromFeedGrant(content: FeedGrantContent): WorkGrantSummary 
 function getWorkFromContent(entry: FeedEntry): ActivityWork | null {
   const bounty = getActivityBounty(entry);
 
-  // Paper pages are retired, so a paper event has no work card to show.
-  if (entry.contentType === 'PAPER') return null;
+  // Only the journal's papers still have pages, so a paper gets a work card only
+  // when it has a bounty to review it.
+  if (entry.contentType === 'PAPER') {
+    const paper = entry.content as FeedPaperContent;
+    if (!bounty || !paper.title) return null;
+    return {
+      id: paper.id,
+      slug: paper.slug,
+      title: paper.title,
+      href: buildWorkUrl({ id: paper.id, slug: paper.slug, contentType: 'paper' }),
+      imageUrl: paper.previewImage,
+      documentType: 'paper',
+      unifiedDocumentId: toOptionalNumber(paper.unifiedDocumentId),
+      bounty,
+      authors: paper.authors,
+    };
+  }
 
   if (entry.contentType === 'GRANT') {
     const grantContent = entry.content as FeedGrantContent;
