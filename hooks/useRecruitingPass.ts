@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RecruitingAccessService } from '@/services/recruitingAccess.service';
 import { ApiError } from '@/services/types/api';
-import type { RecruitingPlan } from '@/types/recruiting';
+import { RECRUITING_ALREADY_SUBSCRIBED_CODE, type RecruitingPlan } from '@/types/recruiting';
 
 export interface UseRecruitingPlanResult {
   /** Null until `access/` has answered with one (or when it failed). */
@@ -57,13 +57,78 @@ export function useRecruitingPlan(): UseRecruitingPlanResult {
   return { plan, recheck };
 }
 
+// ---- Stripe's pages ----
+
+/** Only Stripe's own pages over HTTPS; anything else is treated as a failure. */
+function isStripePageUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** A field of the body of a refused request, when it is text. */
+function refusalField(error: unknown, field: 'code' | 'detail'): string | null {
+  if (!(error instanceof ApiError)) return null;
+  const value = (error.errors as Record<string, unknown> | undefined)?.[field];
+  return typeof value === 'string' && value ? value : null;
+}
+
+/** Sends the browser to a page of Stripe's that has to be asked for first: one attempt at a time. */
+function useStripePage(failedText: string) {
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const busyRef = useRef(false);
+
+  // Back from Stripe's page through the browser's cache: the page is as it
+  // was left, spinner and all, so let it be used again.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      busyRef.current = false;
+      setStarting(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
+  /** Resolves with why it failed (an `ApiError`, say), or null once the browser is leaving. */
+  const go = useCallback(
+    async (requestUrl: () => Promise<string>, beforeLeaving?: () => void): Promise<unknown> => {
+      if (busyRef.current) return null;
+      busyRef.current = true;
+      setStarting(true);
+      setError(null);
+      try {
+        const url = await requestUrl();
+        if (!isStripePageUrl(url)) throw new Error('No URL');
+        beforeLeaving?.();
+        // Stays "starting" while the browser leaves.
+        window.location.assign(url);
+        return null;
+      } catch (caught) {
+        busyRef.current = false;
+        setStarting(false);
+        setError(refusalField(caught, 'detail') ?? failedText);
+        return caught;
+      }
+    },
+    [failedText]
+  );
+
+  const clearError = useCallback(() => setError(null), []);
+
+  return { starting, error, go, clearError };
+}
+
 // ---- checkout ----
 
 const BEFORE_CHECKOUT_KEY = 'recruiting-pass-before-checkout';
 
 /**
  * Remembers, for the return from Stripe, when the pass ended before this
- * checkout: an extension shows as a new end date, not as a pass appearing.
+ * checkout: the new one shows as another end date.
  */
 function rememberBeforeCheckout(passExpiresAt: string | null) {
   try {
@@ -90,15 +155,6 @@ export function takeBeforeCheckout(): string | null | undefined {
   }
 }
 
-/** Only Stripe's own pages over HTTPS; anything else is treated as a failure. */
-function isCheckoutUrl(value: string): boolean {
-  try {
-    return new URL(value).protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
 export interface UsePassCheckoutResult {
   /** The checkout is being opened, or the browser is on its way there. */
   readonly starting: boolean;
@@ -112,49 +168,47 @@ export interface UsePassCheckoutResult {
   readonly clearError: () => void;
 }
 
-const CHECKOUT_FAILED = 'Couldn’t open the checkout. Please try again.';
-
-/** Starts buying (or extending) the pass: one attempt at a time. */
-export function usePassCheckout(): UsePassCheckoutResult {
-  const [starting, setStarting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const busyRef = useRef(false);
-
-  // Back from Stripe's page through the browser's cache: the page is as it
-  // was left, spinner and all, so let it be used again.
-  useEffect(() => {
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (!event.persisted) return;
-      busyRef.current = false;
-      setStarting(false);
-    };
-    window.addEventListener('pageshow', onPageShow);
-    return () => window.removeEventListener('pageshow', onPageShow);
-  }, []);
-
-  const start = useCallback(async (returnPath: string, passExpiresAt: string | null) => {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    setStarting(true);
-    setError(null);
-    try {
-      const url = await RecruitingAccessService.startPassCheckout(returnPath);
-      if (!isCheckoutUrl(url)) throw new Error('No checkout URL');
-      rememberBeforeCheckout(passExpiresAt);
-      // Stays "starting" while the browser leaves for the checkout.
-      window.location.assign(url);
-    } catch (caught) {
-      busyRef.current = false;
-      setStarting(false);
-      const detail =
-        caught instanceof ApiError
-          ? (caught.errors as Record<string, unknown> | undefined)?.detail
-          : null;
-      setError(typeof detail === 'string' && detail ? detail : CHECKOUT_FAILED);
-    }
-  }, []);
-
-  const clearError = useCallback(() => setError(null), []);
-
+/**
+ * Starts subscribing to the pass. `onAlreadySubscribed` runs when the server
+ * says the account is subscribed, which the plan on screen did not.
+ */
+export function usePassCheckout(onAlreadySubscribed: () => void): UsePassCheckoutResult {
+  const { starting, error, go, clearError } = useStripePage(
+    'Couldn’t open the checkout. Please try again.'
+  );
+  const start = useCallback(
+    async (returnPath: string, passExpiresAt: string | null) => {
+      const failure = await go(
+        () => RecruitingAccessService.startPassCheckout(returnPath),
+        () => rememberBeforeCheckout(passExpiresAt)
+      );
+      if (refusalField(failure, 'code') === RECRUITING_ALREADY_SUBSCRIBED_CODE) {
+        onAlreadySubscribed();
+      }
+    },
+    [go, onAlreadySubscribed]
+  );
   return { starting, error, start, clearError };
+}
+
+// ---- billing ----
+
+export interface UseBillingPortalResult {
+  readonly starting: boolean;
+  readonly error: string | null;
+  /** Sends the browser to Stripe's billing page, coming back to `returnPath`. */
+  readonly open: (returnPath: string) => Promise<void>;
+}
+
+export function useBillingPortal(): UseBillingPortalResult {
+  const { starting, error, go } = useStripePage(
+    'Couldn’t open your billing page. Please try again.'
+  );
+  const open = useCallback(
+    async (returnPath: string) => {
+      await go(() => RecruitingAccessService.openBillingPortal(returnPath));
+    },
+    [go]
+  );
+  return { starting, error, open };
 }

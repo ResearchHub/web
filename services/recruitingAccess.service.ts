@@ -4,15 +4,16 @@ import {
   type RecruitingAccessApi,
   type RecruitingCheckoutApi,
   type RecruitingOnboardingInput,
+  type RecruitingPortalApi,
   type TransformedRecruitingAccess,
 } from '@/types/recruiting';
 
 const BASE_PATH = '/api/research_ai/recruiting';
 
 /**
- * Whether the signed-in account may use Scientist Finder and on which
- * plan, the one-screen onboarding that opens it, and buying the pass. The chats themselves are in
- * `recruitingChat.service.ts`.
+ * Whether the signed-in account may use Scientist Finder and on which plan,
+ * the one-screen onboarding that opens it, and subscribing to the pass. The
+ * chats themselves are in `recruitingChat.service.ts`.
  */
 export class RecruitingAccessService {
   /** `ready`, `needs_onboarding` or `unavailable`, with the profile once onboarded. */
@@ -38,17 +39,32 @@ export class RecruitingAccessService {
   }
 
   /**
-   * Opens a Stripe checkout for the pass and returns the Stripe-hosted page to
+   * Opens a Stripe checkout for the subscription and returns the Stripe-hosted page to
    * send the browser to. Stripe sends the user back to `returnPath` (a
    * relative path under `/recruiting/`) with `?pass=success` or
    * `?pass=cancelled`; the pass itself is granted by a webhook, so it can
    * show in `getAccess()`'s plan a little after the return. Throws `ApiError`
-   * 502 (`recruiting_checkout_failed`) when the checkout could not be opened.
+   * 409 (`recruiting_already_subscribed`) for an account that is subscribed,
+   * or 502 (`recruiting_checkout_failed`) when it could not be opened.
    */
   static async startPassCheckout(returnPath: string): Promise<string> {
     const raw = await ApiClient.post<RecruitingCheckoutApi>(`${BASE_PATH}/pass/checkout/`, {
       return_path: returnPath,
     });
     return raw?.checkout_url ?? '';
+  }
+
+  /**
+   * Opens Stripe's billing page, where the subscription is managed and
+   * cancelled, and returns its URL. Works without access to the tool. Stripe
+   * sends the user back to `returnPath`. Throws `ApiError` 404
+   * (`recruiting_no_billing`) for an account with nothing to manage, or 502
+   * when it could not be opened.
+   */
+  static async openBillingPortal(returnPath: string): Promise<string> {
+    const raw = await ApiClient.post<RecruitingPortalApi>(`${BASE_PATH}/pass/portal/`, {
+      return_path: returnPath,
+    });
+    return raw?.portal_url ?? '';
   }
 }

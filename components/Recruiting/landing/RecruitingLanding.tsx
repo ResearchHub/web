@@ -4,11 +4,10 @@ import {
   RECRUITING_FREE_FOLLOWUPS,
   RECRUITING_FREE_SEARCHES,
   RECRUITING_FREE_VISIBLE_PEOPLE,
-  RECRUITING_PASS_DAYS,
   RECRUITING_PASS_PRICE_USD,
 } from '@/types/recruiting';
 import { countWord } from '../pass/limitCopy';
-import { formatPassPrice, passDaysLabel } from '../pass/passFormat';
+import { formatPassPrice } from '../pass/passFormat';
 import { PRODUCT_SHORT_NAME } from '../productName';
 import { ProductName } from '../RecruitingTopBar';
 import { ExampleSearch } from './ExampleSearch';
@@ -161,9 +160,9 @@ export function RecruitingLanding() {
             <PlanCard name="Free" price="US$0" lines={FREE_LINES} />
             <PlanCard
               name="Pass"
-              price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} for ${passDaysLabel(RECRUITING_PASS_DAYS)}`}
+              price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} a month`}
               lines={[
-                'Paid once. No subscription or annual contract.',
+                'Renews every month until you cancel. No annual contract.',
                 'The full list for every search, and as many searches as you like within a daily allowance.',
                 'Filters you can change, follow-ups, and email lookup for the people on your lists.',
               ]}

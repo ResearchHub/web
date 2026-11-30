@@ -43,7 +43,7 @@ interface RecruitingTopBarProps {
 /**
  * The tool's own slim bar, in place of ResearchHub's: the product name, the
  * user's searches, a new search, and at the right the plan (upgrade, or the
- * pass's end) and the account menu.
+ * subscription) and the account menu.
  */
 export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
   return (

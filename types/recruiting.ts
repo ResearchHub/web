@@ -641,13 +641,19 @@ export interface RecruitingPlanApi {
   extended: boolean;
   pass_expires_at: string | null;
   pass_price_usd: number;
-  pass_days: number;
+  subscription?: RecruitingSubscriptionApi | null;
   // Missing on a backend without the free limits.
   free_searches?: number | null;
   free_searches_left?: number | null;
   can_start_search?: boolean;
   free_visible_people?: number | null;
   free_followups?: number | null;
+}
+
+export interface RecruitingSubscriptionApi {
+  status: string;
+  cancel_at_period_end: boolean;
+  current_period_end: string | null;
 }
 
 export interface RecruitingAccessApi {
@@ -657,14 +663,16 @@ export interface RecruitingAccessApi {
 }
 
 /**
- * The pass: one payment for a number of days, not renewed. The public landing
- * page makes no API calls and shows these; everywhere else reads them from
- * `access/`'s `plan`. They must match the backend's `PASS_PRICE_USD` and
- * `PASS_DAYS` in `research_ai/services/recruiting_chat/pass_service.py`
- * (served as `plan.pass_price_usd` and `plan.pass_days`).
+ * The pass: a subscription, charged every month until it is cancelled. The
+ * public landing page makes no API calls and shows this price; everywhere else
+ * reads it from `access/`'s `plan`. It must match the backend's
+ * `PASS_PRICE_USD` in `research_ai/services/recruiting_chat/pass_service.py`
+ * (served as `plan.pass_price_usd`).
  */
 export const RECRUITING_PASS_PRICE_USD = 50;
-export const RECRUITING_PASS_DAYS = 30;
+
+/** The `code` a checkout refused because the account is subscribed (409) carries. */
+export const RECRUITING_ALREADY_SUBSCRIBED_CODE = 'recruiting_already_subscribed';
 
 /**
  * A free account's limits, for the public landing page (no API calls) and as
@@ -682,16 +690,33 @@ export const RECRUITING_PASS_REQUIRED_CODE = 'recruiting_pass_required';
 /** The `code` a lookup refused because too many are already running (429) carries. */
 export const RECRUITING_EMAIL_LOOKUP_BUSY_CODE = 'email_lookup_busy';
 
+/** The account's subscription, while Stripe may still charge for it. */
+export interface RecruitingSubscription {
+  /** Stripe's own word for it: `active`, `past_due`, `unpaid`, … */
+  status: string;
+  /** Cancelled: it ends with the period already paid for instead of renewing. */
+  cancelAtPeriodEnd: boolean;
+  currentPeriodEnd: string | null;
+}
+
+/** The latest charge did not go through, and the user's card needs attention. */
+export const paymentFailed = (subscription: RecruitingSubscription): boolean =>
+  subscription.status === 'past_due' || subscription.status === 'unpaid';
+
 export interface RecruitingPlan {
   /**
    * On the larger daily AI budget, with email lookup. True with a pass, and
    * also without one (staff, or granted by hand).
    */
   extended: boolean;
-  /** When the pass ends; null without one. */
+  /**
+   * When the time already paid for (or granted) ends; null without any. Null
+   * too while a renewal is being charged, when the account is still `extended`.
+   */
   passExpiresAt: string | null;
   passPriceUsd: number;
-  passDays: number;
+  /** Null without one, and for a pass granted by hand. */
+  subscription: RecruitingSubscription | null;
   /** Free searches an account gets for its lifetime. */
   freeSearches: number;
   /** Free searches left; null for an extended account (or an older backend). */
@@ -761,7 +786,13 @@ function transformRecruitingPlan(raw: RecruitingPlanApi): RecruitingPlan {
     extended: raw.extended === true,
     passExpiresAt: typeof raw.pass_expires_at === 'string' ? raw.pass_expires_at : null,
     passPriceUsd: positiveNumber(raw.pass_price_usd) ?? RECRUITING_PASS_PRICE_USD,
-    passDays: positiveNumber(raw.pass_days) ?? RECRUITING_PASS_DAYS,
+    subscription: raw.subscription
+      ? {
+          status: raw.subscription.status ?? '',
+          cancelAtPeriodEnd: raw.subscription.cancel_at_period_end === true,
+          currentPeriodEnd: raw.subscription.current_period_end ?? null,
+        }
+      : null,
     freeSearches: nonNegativeInt(raw.free_searches) ?? RECRUITING_FREE_SEARCHES,
     freeSearchesLeft: raw.extended === true ? null : nonNegativeInt(raw.free_searches_left),
     canStartSearch: raw.can_start_search !== false,
@@ -773,4 +804,9 @@ function transformRecruitingPlan(raw: RecruitingPlanApi): RecruitingPlan {
 /** What `pass/checkout/` answers: the Stripe-hosted page to send the browser to. */
 export interface RecruitingCheckoutApi {
   checkout_url: string;
+}
+
+/** What `pass/portal/` answers: Stripe's billing page for the account. */
+export interface RecruitingPortalApi {
+  portal_url: string;
 }
