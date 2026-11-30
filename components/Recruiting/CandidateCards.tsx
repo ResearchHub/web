@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import type { RecruitingPaper, RecruitingPerson } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 import { SECTOR_LABELS } from './filters/filterFormat';
-import { careerText, countryName, impactText, initials, isEmailAddress } from './personFormat';
+import { careerText, countryName, impactText, isEmailAddress } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
 /** What a card can do. Without them it is read-only, as the landing page's example shows it. */
@@ -82,7 +82,7 @@ function CandidateCard({
     >
       {actions && (
         // The label makes the target finger-sized around the box.
-        <label className="relative z-10 -m-2 flex h-fit cursor-pointer p-2 pt-[18px] tablet:pt-[22px]">
+        <label className="relative z-10 -m-2 flex h-fit cursor-pointer p-2 pt-2.5">
           <Checkbox
             checked={checked}
             onCheckedChange={(on) => actions.onCheck(person, on)}
@@ -90,12 +90,6 @@ function CandidateCard({
           />
         </label>
       )}
-      <span
-        aria-hidden="true"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-semibold text-gray-600 tablet:h-11 tablet:w-11 tablet:text-sm"
-      >
-        {initials(person.name)}
-      </span>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
@@ -376,8 +370,7 @@ export function CandidateCardsSkeleton({ cards = 6 }: { readonly cards?: number 
     <div className="divide-y divide-gray-200" aria-hidden="true">
       {Array.from({ length: cards }, (_, index) => (
         <div key={index} className="flex gap-3 px-4 py-4 tablet:px-5">
-          <Skeleton className="mt-2.5 h-4 w-4 shrink-0" />
-          <Skeleton className="h-9 w-9 shrink-0 rounded-full tablet:h-11 tablet:w-11" />
+          <Skeleton className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 flex-1 space-y-1.5">
             <Skeleton className="h-4 w-40" />
             <Skeleton className="h-3.5 w-56 max-w-full" />
