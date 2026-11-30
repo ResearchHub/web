@@ -4,24 +4,30 @@ import { mulberry, play, type HeroStart, type Scene } from './scene';
 /**
  * Hero option B, "Thermogram": a back as a thermal camera would show it, warm
  * through the middle and cooler at the edges, breathing slowly. Knots are
- * small cold spots where they are said to gather (the shoulders, beside the
- * spine, the hips). Each holds until it lets go on its own or under the
- * pointer, and then the spot floods warm and the warmth spreads. An
- * illustration, not a thermal image: the body is a few rounded shapes and
- * the temperatures are invented.
+ * cold spots where they are said to gather (the neck and shoulders, beside
+ * the spine, the hips): a dark core with a faint ring round it, so each
+ * reads as a mark against the warm skin. Each holds until it lets go on its
+ * own or under the pointer, and then the spot floods warm and the warmth
+ * spreads. An illustration, not a thermal image: the body is a few rounded
+ * shapes and the temperatures are invented.
  */
 
 /** Where knots sit on the back, in the body's own units, with each one's size. */
 const SPOTS: ReadonlyArray<readonly [number, number, number]> = [
-  [-0.105, 0.285, 0.026],
-  [0.125, 0.268, 0.03],
-  [-0.058, 0.17, 0.024],
-  [0.078, 0.112, 0.022],
-  [-0.172, 0.058, 0.026],
-  [0.05, -0.11, 0.024],
-  [-0.076, -0.25, 0.026],
-  [0.142, -0.4, 0.03],
-  [-0.15, -0.44, 0.028],
+  [-0.105, 0.285, 0.03],
+  [0.125, 0.268, 0.034],
+  [-0.058, 0.17, 0.028],
+  [0.078, 0.112, 0.026],
+  [-0.172, 0.058, 0.029],
+  [0.05, -0.11, 0.028],
+  [-0.076, -0.25, 0.03],
+  [0.142, -0.4, 0.033],
+  [-0.15, -0.44, 0.031],
+  // The neck, a shoulder blade, a flank and the low spine.
+  [-0.018, 0.352, 0.024],
+  [0.186, 0.15, 0.027],
+  [-0.108, -0.1, 0.027],
+  [0.02, -0.335, 0.028],
 ];
 const N = SPOTS.length;
 
@@ -121,14 +127,20 @@ const FRAG = /* glsl */ `
     T += 0.05 * (noise(b * 9.0 + 3.0) - 0.5) + 0.03 * (noise(b * 21.0 - 7.0) - 0.5);
     T += 0.012 * breath * smoothstep(0.15, 0.0, ax);
 
-    // Knots: a cold spot while it holds; a flood of warmth, spreading, once
-    // it lets go.
+    // Knots: a cold spot while it holds, deep at its core and cool for a
+    // little way round it; a flood of warmth, spreading, once it lets go.
+    // The mark is a thin ring round each held knot, drawn over the
+    // palette so a knot shows on cool skin as well as warm.
+    float mark = 0.0;
     for (int i = 0; i < ${N}; i++) {
       vec3 k = uKnot[i];
       float hold = clamp(uState[i].x, 0.0, 1.0);
       float r = length(b - k.xy);
-      float g = exp(-r * r / (k.z * k.z));
-      T = mix(T, 0.39, 0.9 * hold * g);
+      float size = k.z * (1.0 + 0.07 * sin(uTime * 1.3 + float(i) * 1.9));
+      float g = exp(-r * r / (size * size));
+      T -= 0.05 * hold * exp(-r * r / (size * size * 4.0));
+      T = mix(T, 0.24, 0.94 * hold * g);
+      mark += hold * exp(-pow((r - 1.5 * size) / (0.1 * size), 2.0));
       float age = uState[i].y;
       if (age >= 0.0) {
         float reach = 0.02 + 0.21 * (1.0 - exp(-age * 0.8));
@@ -156,6 +168,8 @@ const FRAG = /* glsl */ `
     float iso = 1.0 - smoothstep(fw * 0.7, fw * 1.7, min(f, 1.0 - f));
     col += iso * 0.075 * inside;
     #endif
+
+    col += vec3(0.66, 0.74, 1.0) * 0.11 * min(mark, 1.0) * inside;
 
     // The camera's reticle follows the pointer.
     float rr = length(dp);

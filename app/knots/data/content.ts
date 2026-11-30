@@ -341,15 +341,15 @@ export const LETTER_PARTS = [
 export const WEIGHED = [
   {
     title: 'Usefulness now',
-    text: 'What the study would settle, and how much of the rest depends on it.',
+    text: 'What the study would settle.',
   },
   {
     title: 'Cost-effectiveness',
-    text: 'What it would settle for what it would cost. A low price alone is not enough.',
+    text: 'What it would settle for what it costs.',
   },
   {
     title: 'Experience and capability',
-    text: 'Whether the people, instruments and access to participants are in place.',
+    text: 'People, instruments and participants in place.',
   },
 ] as const;
 

@@ -150,21 +150,6 @@
   color: var(--k-amber);
 }
 
-/* A fine film grain over the hero, so the dark never bands. */
-.knots .k-status-dot {
-  animation: k-radiate 2.4s ease-out infinite;
-}
-@keyframes k-radiate {
-  from {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(3);
-  }
-}
-
 /* The hero's arrival. */
 @media (prefers-reduced-motion: no-preference) {
   .knots .k-rise {
@@ -172,8 +157,12 @@
     animation-delay: calc(var(--i, 0) * 0.09s + 0.1s);
   }
   /* The headline's last word lets go: its letters ease apart, and back,
-     with a slow breath. */
+     with a slow breath. Its box always has the width of its widest moment
+     (the margin gives back what the letters have not yet taken; --k-letters
+     is the word's length), so the breath never re-wraps the headline. */
   .knots .k-breathe {
+    letter-spacing: -0.012em;
+    margin-right: calc(var(--k-letters, 8) * 0.047em);
     animation: k-breathe 7.5s ease-in-out 1.4s infinite;
   }
 }
@@ -191,9 +180,11 @@
   0%,
   100% {
     letter-spacing: -0.012em;
+    margin-right: calc(var(--k-letters, 8) * 0.047em);
   }
   50% {
     letter-spacing: 0.035em;
+    margin-right: 0;
   }
 }
 
@@ -231,10 +222,6 @@
   .knots .k-btn:active {
     transition: none;
     transform: none;
-  }
-  .knots .k-status-dot {
-    animation: none;
-    opacity: 0;
   }
 }
 

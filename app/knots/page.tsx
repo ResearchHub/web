@@ -9,7 +9,7 @@ import { Studies } from './components/Studies';
 import { parseHero } from './art/heroes';
 import { parseSeven } from './art/seven';
 import { PROPOSAL_GUIDE } from './data/content';
-import { rfpPostId, rfpView } from './data/rfp';
+import { FUND_PANEL, rfpPostId, rfpView } from './data/rfp';
 
 /**
  * The landing page for the Knots of Existence request for proposals: an open
@@ -46,7 +46,7 @@ export default async function KnotsPage({
       <Letter />
       <Faq />
       <AboutResearchHub />
-      <References />
+      <References rfpHref={rfp.rfpHref} />
       <ActionDock rfp={rfp} />
       <KnotsFooter />
       {design && <HeroSwitcher current={hero} />}
@@ -60,6 +60,7 @@ export default async function KnotsPage({
       title={live.work.title}
       imageUrl={live.work.image ?? null}
       guide={PROPOSAL_GUIDE}
+      fund={FUND_PANEL}
     >
       {page}
     </LiveRfpActions>

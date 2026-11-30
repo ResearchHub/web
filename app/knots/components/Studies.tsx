@@ -2,7 +2,7 @@ import { Eye, Wrench, type LucideIcon } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { STUDIES, type Study } from '../data/content';
 import { WriteLetterButton } from './Actions';
-import { Section, SectionHead } from './Parts';
+import { Lead, Section, SectionHead } from './Parts';
 import { StudyGraphic, StudyGraphicDefs } from './StudyGraphics';
 
 /** One labelled line under a study: what it might show, or what it needs. */
@@ -86,6 +86,10 @@ export function Studies() {
       <SectionHead id="studies-title">
         What a study could <em>look at.</em>
       </SectionHead>
+      <Lead>
+        We are looking for scientists to propose studies in a letter of intent. Here are eleven
+        ideas that interest us.
+      </Lead>
       <ol className="mt-12 space-y-16 tablet:mt-20 tablet:space-y-28">
         {STUDIES.map((study, i) => (
           <StudyRow key={study.n} study={study} flip={i % 2 === 1} />

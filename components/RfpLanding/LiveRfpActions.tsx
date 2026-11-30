@@ -3,6 +3,7 @@
 import { useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { BadgeCheck } from 'lucide-react';
 import { ContributeToFundraiseModal } from '@/components/modals/ContributeToFundraiseModal';
 import { WorkCoverCard } from '@/components/work/WorkCoverCard';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
@@ -54,11 +55,17 @@ export function PendingRfpActions({
   return <OrchActionsContext.Provider value={value}>{children}</OrchActionsContext.Provider>;
 }
 
-/** The contribute panel's own words on a page that takes contributions. */
+/**
+ * The contribute panel's own words on a page that takes contributions. Plain
+ * strings, so a server page can pass them.
+ */
 export interface FundPanelCopy {
   headerTitle: string;
-  successTitle: (amount: string) => string;
+  /** `{amount}` is replaced with what was given: "You put {amount} toward the research". */
+  successTitle: string;
   successText: string;
+  /** A line under the RFP's cover, for a pool whose contributions can be deducted. */
+  taxLine?: string;
 }
 
 /**
@@ -171,10 +178,18 @@ export function LiveRfpActions({
           proposalTitle={title}
           variant="panel"
           headerTitle={fund.headerTitle}
-          successTitle={fund.successTitle}
+          successTitle={(amount) => fund.successTitle.replace('{amount}', amount)}
           successMessage="Thank you. Your contribution is in."
           topContent={
-            <WorkCoverCard title={title} eyebrow="RFP" imageUrl={imageUrl ?? undefined} />
+            <div className="space-y-3">
+              <WorkCoverCard title={title} eyebrow="RFP" imageUrl={imageUrl ?? undefined} />
+              {fund.taxLine && (
+                <p className="flex items-center gap-1.5 text-[13px] leading-snug text-gray-600">
+                  <BadgeCheck aria-hidden className="h-4 w-4 shrink-0 text-primary-600" />
+                  {fund.taxLine}
+                </p>
+              )}
+            </div>
           }
           isAward={isAwardMechanism(grant.fundingMechanism)}
           successText={fund.successText}

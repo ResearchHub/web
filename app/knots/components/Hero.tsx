@@ -1,13 +1,12 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { BackButton } from '@/app/consciousness/components/BackButton';
-import { formatUsd } from '@/components/RfpLanding/liveRfp';
 import { cn } from '@/utils/styles';
 import { DEFAULT_HERO, HEROES, type HeroId, type HeroLayout } from '../art/heroes';
-import { callStatus, type RfpView } from '../data/rfp';
-import { StudiesLink, WriteLetterButton } from './Actions';
+import type { RfpView } from '../data/rfp';
+import { FundButton, HowToApplyLink, WriteLetterButton } from './Actions';
 import { HeroArt } from './HeroArt';
+import { HeroCard } from './HeroCard';
 
 /**
  * How each composition sets the hero from tablet up (`HeroLayout`). On phones
@@ -20,8 +19,6 @@ const LAYOUT: Record<
     /** Keeps the type readable over the figure. */
     scrim: string;
     block: string;
-    /** Rows of inline things: the status line and the buttons. */
-    row: string;
     title: string;
   }
 > = {
@@ -30,7 +27,6 @@ const LAYOUT: Record<
     scrim:
       'tablet:bg-[radial-gradient(ellipse_50%_44%_at_50%_45%,rgb(var(--k-night-rgb)/0.93)_0%,rgb(var(--k-night-rgb)/0.78)_50%,rgb(var(--k-night-rgb)/0)_100%),linear-gradient(0deg,var(--k-night)_0%,rgb(var(--k-night-rgb)/0.92)_16%,rgb(var(--k-night-rgb)/0)_36%)]',
     block: 'mx-auto max-w-[1240px] tablet:my-auto tablet:px-10 tablet:pb-16 tablet:pt-28',
-    row: '',
     title: 'text-[clamp(46px,7vw,108px)]',
   },
   split: {
@@ -40,7 +36,6 @@ const LAYOUT: Record<
       'tablet:bg-[linear-gradient(0deg,var(--k-night)_0%,rgb(var(--k-night-rgb)/0.72)_8%,rgb(var(--k-night-rgb)/0.3)_17%,rgb(var(--k-night-rgb)/0)_27%),linear-gradient(90deg,var(--k-night)_0%,rgb(var(--k-night-rgb)/0.9)_30%,rgb(var(--k-night-rgb)/0)_58%)]',
     block:
       'tablet:my-auto tablet:w-[min(780px,58%)] tablet:items-start tablet:px-10 tablet:pb-16 tablet:pt-28 tablet:text-left content-lg:px-16',
-    row: 'tablet:justify-start',
     title: 'text-[clamp(46px,6.1vw,96px)]',
   },
   band: {
@@ -48,60 +43,21 @@ const LAYOUT: Record<
     section: 'tablet:min-h-[max(100svh,880px)]',
     scrim: 'tablet:bg-none',
     block: 'mx-auto max-w-[1240px] tablet:mt-0 tablet:px-10 tablet:pb-[236px] tablet:pt-[104px]',
-    row: '',
     title: 'text-[clamp(46px,6.3vw,96px)]',
   },
 };
 
 /**
- * Who pays for the studies and how much they put up, from the live RFP: the
- * funder's logo, the amount and their name. Nothing without a loaded RFP.
- */
-function FunderCredit({ rfp, className }: { rfp: RfpView; className?: string }) {
-  if (!rfp.funder) return null;
-  return (
-    <div
-      className={cn('k-rise flex items-center gap-4 text-left', className)}
-      style={{ '--i': 3 } as React.CSSProperties}
-    >
-      {rfp.funder.logoUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- a small logo from the API's storage
-        <img
-          src={rfp.funder.logoUrl}
-          alt=""
-          width={68}
-          height={68}
-          className="h-[68px] w-[68px] shrink-0 rounded-full bg-[var(--k-night-3)] object-cover ring-1 ring-[rgb(var(--k-text-rgb)/0.28)]"
-        />
-      )}
-      <p className="text-[14.5px] leading-snug text-[var(--k-soft)]">
-        {rfp.amountUsd > 0 && (
-          <span className="k-serif block text-[38px] lining-nums leading-none tabular-nums text-[var(--k-text)] tablet:text-[44px]">
-            {formatUsd(rfp.amountUsd)}
-          </span>
-        )}
-        <span className={cn('block', rfp.amountUsd > 0 && 'mt-2')}>
-          Funded by <span className="font-semibold text-[var(--k-text)]">{rfp.funder.name}</span>
-        </span>
-      </p>
-    </div>
-  );
-}
-
-/**
- * The hero: the question, over a figure that does what the page is about.
- * Back and home sit at the top left and the full call at the top right.
- * Which figure, and so how the hero is composed, is `hero` (`art/heroes.ts`).
- * On phones the figure takes the top of the screen and the text follows
- * below it.
+ * The hero: the question, over a figure that does what the page is about,
+ * and a box with what has been raised, who funds the call and the page's
+ * two buttons. Back and home sit at the top left and "How to apply" at the
+ * top right. Which figure, and so how the hero is composed, is `hero`
+ * (`art/heroes.ts`). On phones the figure takes the top of the screen and
+ * the text follows below it.
  */
 export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId }) {
   const info = HEROES[hero];
   const layout = LAYOUT[info.layout];
-  const letters =
-    rfp.proposalCount > 0
-      ? ` · ${rfp.proposalCount} ${rfp.proposalCount === 1 ? 'letter' : 'letters'} so far`
-      : '';
   return (
     <section
       aria-labelledby="knots-title"
@@ -128,17 +84,10 @@ export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId
             <Logo size={30} variant="white" />
           </Link>
         </div>
-        {/* The call in full is the RFP's own page on ResearchHub, once it has one. */}
-        {rfp.rfpHref && (
-          <a
-            href={rfp.rfpHref}
-            className="inline-flex items-center gap-1 whitespace-nowrap text-[14.5px] font-medium text-[var(--k-text)] underline decoration-[color:var(--k-line-2)] underline-offset-4 hover:decoration-current"
-          >
-            <span className="tablet:hidden">Full call</span>
-            <span className="hidden tablet:inline">Read the full call</span>
-            <ArrowUpRight aria-hidden className="h-4 w-4" strokeWidth={2} />
-          </a>
-        )}
+        <HowToApplyLink
+          placement="hero"
+          className="whitespace-nowrap text-[14.5px] text-[var(--k-text)]"
+        />
       </header>
 
       <div
@@ -147,57 +96,38 @@ export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId
           layout.block
         )}
       >
-        <p
-          className={cn(
-            'k-rise k-mono flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[var(--k-soft)]',
-            layout.row
-          )}
-          style={{ '--i': 0 } as React.CSSProperties}
-        >
-          <span>Knots of Existence</span>
-          <span aria-hidden className="h-3 w-px bg-[var(--k-line-2)]" />
-          <span className="flex items-center gap-2 text-[var(--k-amber)]">
-            <span aria-hidden className="relative flex h-2 w-2">
-              <span className="k-status-dot absolute inset-0 rounded-full bg-[var(--k-amber)]" />
-              <span className="relative h-2 w-2 rounded-full bg-[var(--k-amber)]" />
-            </span>
-            {callStatus(rfp)}
-            {letters}
-          </span>
-        </p>
-
         <h1
           id="knots-title"
-          className={cn('k-rise k-serif mt-6 tablet:mt-7', layout.title, 'leading-[0.94]')}
-          style={{ '--i': 1 } as React.CSSProperties}
+          className={cn('k-rise k-serif text-balance', layout.title, 'leading-[0.94]')}
+          style={{ '--i': 0 } as React.CSSProperties}
         >
           What does a foam roller{' '}
           {info.layout === 'centre' && <br className="hidden tablet:block" />}
-          <em className="k-breathe inline-block">release?</em>
+          {/* `--k-letters` is the word's length: its box keeps the width of
+              its widest moment, so the breath never re-wraps the headline. */}
+          <em
+            className="k-breathe inline-block"
+            style={{ '--k-letters': 'release?'.length } as React.CSSProperties}
+          >
+            release?
+          </em>
         </h1>
 
         <p
           className="k-rise k-prose mt-6 max-w-[35em] text-[16px] tablet:mt-8 tablet:text-[18.5px]"
-          style={{ '--i': 2 } as React.CSSProperties}
+          style={{ '--i': 1 } as React.CSSProperties}
         >
           Some knots in the body can hold for years, then let go in seconds, with a release the
           person feels at once. As far as anyone knows, that moment has never been recorded. This
           call funds studies that could find out what such a knot is.
         </p>
 
-        <FunderCredit rfp={rfp} className="mt-7 tablet:mt-9" />
-
-        <div
-          data-knots-hero-cta
-          className={cn(
-            'k-rise mt-7 flex w-full flex-col items-center justify-center gap-3 mobile:w-auto mobile:flex-row tablet:mt-8',
-            layout.row
-          )}
-          style={{ '--i': 4 } as React.CSSProperties}
-        >
-          <WriteLetterButton size="lg" className="w-full mobile:w-auto" />
-          <StudiesLink size="lg" className="w-full mobile:w-auto" />
-        </div>
+        <HeroCard rfp={rfp}>
+          <div data-knots-hero-cta className="mt-5 flex flex-wrap gap-2 tablet:gap-3">
+            <WriteLetterButton size="lg" className="min-w-0 flex-1 basis-[220px] px-4" />
+            <FundButton size="lg" className="min-w-0 flex-1 basis-[180px] px-4" />
+          </div>
+        </HeroCard>
       </div>
     </section>
   );

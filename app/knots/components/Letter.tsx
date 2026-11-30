@@ -135,13 +135,13 @@ export function Letter() {
       <div className="mt-20 grid grid-cols-1 gap-x-16 gap-y-14 border-t border-[color:var(--k-line)] pt-12 content-md:grid-cols-12 tablet:mt-28 tablet:pt-16">
         <div className="content-md:col-span-5">
           <h3 className="k-mono text-[var(--k-mute)]">How letters are weighed</h3>
-          <ul className="mt-5 space-y-6">
+          <ul className="mt-5 space-y-5">
             {WEIGHED.map((w) => (
               <li key={w.title} className="k-reveal">
-                <p className="k-serif text-[26px] leading-[1.05] tablet:text-[30px]">{w.title}</p>
-                <p className="mt-1.5 max-w-[26em] text-[14.5px] leading-[1.5] text-[var(--k-soft)]">
-                  {w.text}
+                <p className="text-[16px] font-medium leading-snug text-[var(--k-text)]">
+                  {w.title}
                 </p>
+                <p className="mt-1 text-[14px] leading-[1.5] text-[var(--k-soft)]">{w.text}</p>
               </li>
             ))}
           </ul>

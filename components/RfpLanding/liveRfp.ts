@@ -1,5 +1,5 @@
 import { PostService } from '@/services/post.service';
-import { isGrantActive, type Grant } from '@/types/grant';
+import { getGrantBadgeAmount, isGrantActive, type Grant } from '@/types/grant';
 import type { Work } from '@/types/work';
 import landings from './landings.json';
 
@@ -105,6 +105,8 @@ export interface Funder {
   name: string;
   /** Null when the author has no picture. */
   logoUrl: string | null;
+  /** Their author profile on ResearchHub. */
+  profileHref: string | null;
 }
 
 /** What a landing page can show from the live RFP. A page adds its own terms. */
@@ -122,6 +124,8 @@ export interface LiveRfpView {
   funder: Funder | null;
   /** What the funder put up. */
   amountUsd: number;
+  /** The funder's amount and what others have added, as the site's own badges total it. */
+  totalUsd: number;
   /** What others have added to the RFP's pool. */
   raisedUsd: number;
   /** Already paid out to funded proposals. */
@@ -146,8 +150,15 @@ export function liveRfpView(work: Work | null): LiveRfpView {
     status,
     deadline: grant?.endDate ? grant.endDate.slice(0, 10) : null,
     proposalCount: grant?.applications?.length ?? 0,
-    funder: funderName ? { name: funderName, logoUrl: author?.profileImage || null } : null,
+    funder: funderName
+      ? {
+          name: funderName,
+          logoUrl: author?.profileImage || null,
+          profileHref: author?.id ? author.profileUrl : null,
+        }
+      : null,
     amountUsd: grant?.amount?.usd ?? 0,
+    totalUsd: grant ? getGrantBadgeAmount(grant).usd : 0,
     raisedUsd: pool?.amountRaised.usd ?? 0,
     distributedUsd: pool?.amountDistributed.usd ?? 0,
     backerCount: pool?.contributors.total ?? 0,

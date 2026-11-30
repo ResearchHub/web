@@ -1,3 +1,4 @@
+import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
 import {
   landingRfpPostId,
   liveRfpView,
@@ -21,10 +22,9 @@ export function rfpPostId(preview?: string | string[]): number | null {
 }
 
 /**
- * One funder pays for the studies, so there is no pool or goal to show: the
- * page asks for letters of intent, not contributions, and shows who funds
- * the call, how much they put up, whether it is open and how many letters it
- * has.
+ * The page asks first for letters of intent. The RFP also has a funding
+ * pool, so the hero shows what has been raised (the funder's amount and what
+ * others have added), who put it up, and a way to add to it.
  */
 export type RfpView = LiveRfpView;
 
@@ -41,3 +41,18 @@ export function rfpView(work: Work | null): RfpView {
 export function callStatus(rfp: RfpView): string {
   return rfp.status === 'OPEN' ? 'Open' : statusLabel(rfp);
 }
+
+/**
+ * The pool's tax wording, as on /consciousness (Kobe, 2026-11-30). It says
+ * "qualifying" because only money that reaches the nonprofit fund is
+ * deductible, not a ResearchHub balance.
+ */
+export const TAX_DEDUCTIBLE_LINE = 'Tax deductible on qualifying contributions';
+
+/** The contribute panel's words, opened by "Fund the research". */
+export const FUND_PANEL: FundPanelCopy = {
+  headerTitle: 'Fund the research',
+  successTitle: 'You put {amount} toward the research',
+  successText: 'Thank you for backing the studies under this call.',
+  taxLine: TAX_DEDUCTIBLE_LINE,
+};

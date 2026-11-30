@@ -31,7 +31,10 @@ the only one built on the shared kit. Add a row here when you add a page.
 4. **The mode.** _Raise_: the page collects money into the RFP's pool toward
    a goal (two buttons, fund first). _Call_: one funder pays, the page asks
    for proposals (one button). If the call's text does not ask for
-   contributions, it is a Call.
+   contributions, it is a Call. A Call whose RFP also has a funding pool
+   shows it: `/knots` has a box in the hero with what has been raised (the
+   funder's amount plus the pool, `totalUsd`), the funder's logo and a link
+   to their profile, the apply button first and a fund button second.
 5. **The RFP's post id on production**, if it exists yet. A submitted RFP
    that is not live has none; build with `null` and set it at launch.
 
@@ -66,8 +69,10 @@ component exists. Rules:
   paper or repository. Whatever a reader would have followed a link for goes
   on the page itself, shortened, behind a disclosure when it is long (on
   `/knots` each study card opens what it would do, show and need). The only
-  way out is "Read the full call", which goes to the RFP's own page on
-  ResearchHub. References to other people's published work keep their links.
+  way out is the link to the call's full text, which goes to the RFP's own
+  page on ResearchHub; on `/knots` it sits in the closing note, and the
+  hero's top-right link is "How to apply", which scrolls to that section.
+  References to other people's published work keep their links.
 - **Write so a general reader can follow.** Use a plain name ("A pinched
   blood vessel", not "perforators"). In a figure, name every part in plain
   words, and prefer a sentence about what would happen to a chart a reader
@@ -89,6 +94,9 @@ component exists. Rules:
   intent, every button, heading and FAQ says so, and the guide carries
   `documentName: 'letter of intent'` so the workspace does too. The last
   section before the questions is "How to apply".
+- **A tax line is a claim about one pool.** Show "Tax deductible on
+  qualifying contributions" only where ResearchHub has said that pool's
+  contributions qualify, and say so in the page's `data/rfp.ts`.
 - **Cut small print.** No subtitle under each item's title, no "known as" or
   provenance line under each card, no footnote under each figure, no strip
   of terms under the hero. A fact a reader needs goes in the section it
@@ -213,8 +221,10 @@ Shared plumbing, in `components/RfpLanding`. Do not copy it into the page:
   reads.
 - `LiveRfpActions.tsx`: `PendingRfpActions` (both actions only say "opens
   soon"; mount it in the shell), `LiveRfpActions` (the real flows, given the
-  grant, the guide and, on a Raise page, the contribute panel's copy as
-  `fund`), and `useRfpActions()` for the page's buttons.
+  grant, the guide and, on a page with a fund button, the contribute
+  panel's copy as `fund`: plain strings, since a server page passes them,
+  with `{amount}` in the success title and an optional tax line), and
+  `useRfpActions()` for the page's buttons.
 - `useOnScreen.ts`: for the dock.
 - `useSideScroll.ts`: for a row that scrolls sideways: which edges have more
   to see, and a step for arrow buttons. The page styles the row itself

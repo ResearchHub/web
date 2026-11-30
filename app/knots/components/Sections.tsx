@@ -169,7 +169,8 @@ export function AboutResearchHub() {
   );
 }
 
-export function References() {
+/** The works the page cites, and where to read the call in full (`rfpHref`, the RFP's own page). */
+export function References({ rfpHref }: { rfpHref: string | null }) {
   return (
     <Section
       labelledBy="references-title"
@@ -200,9 +201,19 @@ export function References() {
         ))}
       </ol>
       <p className="mt-8 max-w-[62em] text-[12.5px] leading-[1.6] text-[var(--k-mute)]">
-        This page shortens the call and the project’s own site, read on 24 November 2026. The call’s
-        full text governs. The figures on this page are schematic and show no data. If we have
-        something wrong, tell us and we will fix it.
+        This page shortens the call and the project’s own site, read on 24 November 2026.{' '}
+        {rfpHref ? (
+          <a
+            href={rfpHref}
+            className="underline decoration-[color:var(--k-line-2)] underline-offset-4 transition-colors hover:text-[var(--k-text)]"
+          >
+            The call’s full text
+          </a>
+        ) : (
+          'The call’s full text'
+        )}{' '}
+        governs. The figures on this page are schematic and show no data. If we have something
+        wrong, tell us and we will fix it.
       </p>
     </Section>
   );

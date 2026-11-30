@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
 import { useRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { cn } from '@/utils/styles';
@@ -15,7 +15,7 @@ const SIZES: Record<Size, string> = {
 };
 
 /**
- * The page's one action: start a letter of intent, drafted in the AI
+ * The page's main action: start a letter of intent, drafted in the AI
  * workspace with the call's guide beside it.
  */
 export function WriteLetterButton({
@@ -40,21 +40,26 @@ export function WriteLetterButton({
   );
 }
 
-/** Down to the study ideas. */
-export function StudiesLink({
+/** Adds to the RFP's funding pool: opens the contribute panel. */
+export function FundButton({
   size = 'md',
-  label = 'See the 11 study ideas',
+  label = 'Fund the research',
   className,
 }: {
   size?: Size;
   label?: string;
   className?: string;
 }) {
+  const { addToPool } = useRfpActions();
   return (
-    <a href="#studies" className={cn('k-btn k-btn-line', SIZES[size], className)}>
+    <button
+      type="button"
+      onClick={addToPool}
+      className={cn('k-btn k-btn-line', SIZES[size], className)}
+    >
+      <Plus aria-hidden className="h-4 w-4" strokeWidth={2.2} />
       {label}
-      <ArrowDown aria-hidden className="h-4 w-4" strokeWidth={2.2} />
-    </a>
+    </button>
   );
 }
 
