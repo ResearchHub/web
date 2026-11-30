@@ -1,10 +1,11 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
 import { useRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { cn } from '@/utils/styles';
-import { HOW_TO_APPLY_ID } from '../data/content';
+import { HOW_TO_APPLY_ID, WRITE_LETTER_LABEL } from '../data/content';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -20,7 +21,7 @@ const SIZES: Record<Size, string> = {
  */
 export function WriteLetterButton({
   size = 'md',
-  label = 'Write a letter of intent',
+  label = WRITE_LETTER_LABEL,
   className,
 }: {
   size?: Size;
@@ -36,6 +37,20 @@ export function WriteLetterButton({
     >
       {label}
       <ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2.4} />
+    </button>
+  );
+}
+
+/** The same action as words inside a sentence, such as a FAQ answer. */
+export function WriteLetterLink({ children }: { children: ReactNode }) {
+  const { submitProposal } = useRfpActions();
+  return (
+    <button
+      type="button"
+      onClick={submitProposal}
+      className="font-medium text-[var(--k-text)] underline decoration-[color:var(--k-warm)] underline-offset-4 transition-colors hover:text-[var(--k-amber)]"
+    >
+      {children}
     </button>
   );
 }

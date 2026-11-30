@@ -109,12 +109,23 @@ export interface Funder {
   profileHref: string | null;
 }
 
+/**
+ * What a page's admin menu needs to offer "Edit": the RFP's note, and whose
+ * RFP it is (its authors and its grant's contacts, by author profile).
+ */
+export interface RfpEditing {
+  noteId: number | null;
+  editorProfileIds: number[];
+}
+
 /** What a landing page can show from the live RFP. A page adds its own terms. */
 export interface LiveRfpView {
   /** Null when no RFP is configured or it failed to load. */
   grantId: number | null;
   /** The RFP's own page, kept reachable with `?view=rfp`. */
   rfpHref: string | null;
+  /** Null when no RFP is loaded. */
+  editing: RfpEditing | null;
   status: RfpStatus;
   /** The proposal deadline as an ISO date, or null for rolling review. */
   deadline: string | null;
@@ -144,9 +155,17 @@ export function liveRfpView(work: Work | null): LiveRfpView {
   if (grant && grant.status !== 'PENDING') status = isGrantActive(grant) ? 'OPEN' : 'CLOSED';
   const author = grant?.createdBy?.authorProfile;
   const funderName = grant?.organization?.trim() || author?.fullName || '';
+  const editorProfileIds = [
+    ...(work?.authors ?? []).map((a) => a.authorProfile?.id),
+    ...(grant?.contacts ?? []).map((c) => c.authorProfile?.id),
+  ].filter((id): id is number => typeof id === 'number');
   return {
     grantId: grant?.id != null ? Number(grant.id) : null,
     rfpHref: work && grant ? `/rfp/${work.id}/${work.slug}?view=rfp` : null,
+    editing:
+      work && grant
+        ? { noteId: work.noteId ?? null, editorProfileIds: [...new Set(editorProfileIds)] }
+        : null,
     status,
     deadline: grant?.endDate ? grant.endDate.slice(0, 10) : null,
     proposalCount: grant?.applications?.length ?? 0,

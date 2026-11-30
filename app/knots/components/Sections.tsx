@@ -2,7 +2,8 @@ import { ArrowRight, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
 import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
-import { FAQ, REFERENCES } from '../data/content';
+import { FAQ, REFERENCES, WRITE_LETTER_LABEL } from '../data/content';
+import { WriteLetterLink } from './Actions';
 import { DEFAULT_SEVEN, SEVEN, type SevenId } from '../art/seven';
 import { Explanations } from './Explanations';
 import { ExplanationsFilms } from './ExplanationsFilms';
@@ -77,6 +78,20 @@ export function Seven({
 
 /* FAQ, about, references ---------------------------------------------------- */
 
+/** A FAQ answer; where it names the page's main button, those words do what the button does. */
+function Answer({ text }: { text: string }) {
+  const at = text.indexOf(WRITE_LETTER_LABEL);
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <WriteLetterLink>{WRITE_LETTER_LABEL}</WriteLetterLink>
+      {text.slice(at + WRITE_LETTER_LABEL.length)}
+    </>
+  );
+}
+
+/** A few short questions, as on /consciousness: one line each, opened for a short answer. */
 export function Faq() {
   return (
     <Section labelledBy="faq-title" className="border-t border-[color:var(--k-line)] tablet:py-24">
@@ -85,7 +100,7 @@ export function Faq() {
           id="faq-title"
           className="k-serif text-[clamp(36px,4.4vw,60px)] leading-none content-md:col-span-4"
         >
-          Questions
+          FAQs
         </h2>
         <div className="content-md:col-span-8">
           {FAQ.map((f) => (
@@ -93,15 +108,15 @@ export function Faq() {
               key={f.q}
               className="group border-b border-[color:var(--k-line)] first:border-t"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-[family-name:var(--k-serif)] text-[23px] font-medium leading-snug transition-colors hover:text-[var(--k-amber)] tablet:text-[25px]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] leading-snug transition-colors hover:text-[var(--k-amber)]">
                 {f.q}
                 <Plus
                   aria-hidden
                   className="k-plus h-5 w-5 shrink-0 text-[var(--k-mute)] transition-transform"
                 />
               </summary>
-              <p className="max-w-[42em] pb-6 pr-10 text-[15.5px] leading-[1.65] text-[var(--k-soft)]">
-                {f.a}
+              <p className="max-w-[42em] pb-6 pr-10 text-[15px] leading-[1.65] text-[var(--k-soft)]">
+                <Answer text={f.a} />
               </p>
             </details>
           ))}
@@ -169,8 +184,7 @@ export function AboutResearchHub() {
   );
 }
 
-/** The works the page cites, and where to read the call in full (`rfpHref`, the RFP's own page). */
-export function References({ rfpHref }: { rfpHref: string | null }) {
+export function References() {
   return (
     <Section
       labelledBy="references-title"
@@ -200,29 +214,26 @@ export function References({ rfpHref }: { rfpHref: string | null }) {
           </li>
         ))}
       </ol>
-      <p className="mt-8 max-w-[62em] text-[12.5px] leading-[1.6] text-[var(--k-mute)]">
-        This page shortens the call and the project’s own site, read on 24 November 2026.{' '}
-        {rfpHref ? (
-          <a
-            href={rfpHref}
-            className="underline decoration-[color:var(--k-line-2)] underline-offset-4 transition-colors hover:text-[var(--k-text)]"
-          >
-            The call’s full text
-          </a>
-        ) : (
-          'The call’s full text'
-        )}{' '}
-        governs. The figures on this page are schematic and show no data. If we have something
-        wrong, tell us and we will fix it.
-      </p>
     </Section>
   );
 }
 
-export function KnotsFooter() {
+/** The page's last line. Its "request for proposals" is the way to the call in full (`rfpHref`, the RFP's own page). */
+export function KnotsFooter({ rfpHref }: { rfpHref: string | null }) {
   return (
     <footer className="border-t border-[color:var(--k-line)] px-5 py-8 text-[12.5px] text-[var(--k-mute)] tablet:px-10">
-      A request for proposals from Knots of Existence, hosted on ResearchHub.
+      A{' '}
+      {rfpHref ? (
+        <a
+          href={rfpHref}
+          className="underline decoration-[color:var(--k-line-2)] underline-offset-4 transition-colors hover:text-[var(--k-text)]"
+        >
+          request for proposals
+        </a>
+      ) : (
+        'request for proposals'
+      )}{' '}
+      from Knots of Existence, hosted on ResearchHub.
     </footer>
   );
 }
