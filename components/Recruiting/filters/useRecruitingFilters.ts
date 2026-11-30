@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { budgetSpentNotice } from '@/components/AgentChat/chatNotices';
+import { POLL_INTERVAL_MS } from '@/hooks/useAgentChat';
 import {
   EMPTY_RECRUITING_FILTERS,
   type RecruitingFilterKey,
@@ -119,7 +120,26 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   chatIdRef.current = chatId;
 
   const { saveFilters } = list;
-  const { refetch } = session.chat;
+  const { refetch, access } = session.chat;
+
+  // The chat polls only once it knows a turn is running, so a failed refetch
+  // after a save, with no socket, would leave the refill turn unseen for good.
+  // Ask again until it is in the chat. Like the chat's own poll, one request
+  // at a time: a newer one makes the response before it stale.
+  const awaitingRefill = refillPending && access === 'ok';
+  useEffect(() => {
+    if (!awaitingRefill) return;
+    let inFlight = false;
+    const timer = setInterval(() => {
+      if (inFlight) return;
+      inFlight = true;
+      void refetch().finally(() => {
+        inFlight = false;
+      });
+    }, POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [awaitingRefill, refetch]);
+
   const { budget, refreshBudget } = session.researchAI;
   const apply = useCallback(async (): Promise<boolean> => {
     if (!dirty || !editable || turnRunning || applying) return false;
