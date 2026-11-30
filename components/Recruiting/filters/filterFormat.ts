@@ -2,13 +2,13 @@
 
 import type {
   RecruitingExperienceRange,
+  RecruitingFilterOptions,
   RecruitingFilters,
   RecruitingInstitution,
   RecruitingPublishedWithin,
   RecruitingSector,
 } from '@/types/recruiting';
-import { countryName } from '../personFormat';
-import { regionMatching } from './countries';
+import { filterCountryName, regionMatching } from './countries';
 
 export const SECTOR_LABELS: Record<RecruitingSector, string> = {
   academia: 'Academia',
@@ -65,13 +65,30 @@ export function hasFilters(filters: RecruitingFilters): boolean {
   );
 }
 
-/** The filters in force as one line: "Germany and France · Industry · Published in the last 3 years". */
-export function filtersSummary(filters: RecruitingFilters): string {
+/**
+ * The countries as words: a region's label when they are exactly its
+ * countries, else their names. Without the options yet, names only.
+ */
+function countriesSummary(countries: string[], options: RecruitingFilterOptions | null): string {
+  const region = options == null ? null : regionMatching(countries, options.regions);
+  if (region) return region.label;
+  return listNames(
+    countries.map((code) => filterCountryName(code, options)),
+    3
+  );
+}
+
+/**
+ * The filters in force as one line: "Germany and France · Industry ·
+ * Published in the last 3 years". `options` are the filter options when
+ * loaded, for region labels and the endpoint's country names.
+ */
+export function filtersSummary(
+  filters: RecruitingFilters,
+  options: RecruitingFilterOptions | null
+): string {
   const parts: string[] = [];
-  if (filters.countries.length > 0) {
-    const region = regionMatching(filters.countries);
-    parts.push(region ? region.label : listNames(filters.countries.map(countryName), 3));
-  }
+  if (filters.countries.length > 0) parts.push(countriesSummary(filters.countries, options));
   if (filters.sectors.length > 0) {
     parts.push(
       listNames(

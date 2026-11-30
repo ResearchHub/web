@@ -6,12 +6,14 @@ import type { GenerationRequest } from '@/types/agentModels';
 import {
   RECRUITING_LIMIT_CODES,
   toRecruitingFiltersApi,
+  transformRecruitingFilterOptions,
   transformRecruitingFiltersSave,
   transformRecruitingInstitutionMatch,
   transformRecruitingList,
   transformRecruitingListSummary,
   transformRecruitingPerson,
   type RecruitingChatApi,
+  type RecruitingFilterOptionsApi,
   type RecruitingFilters,
   type RecruitingFiltersSaveApi,
   type RecruitingInstitutionMatch,
@@ -19,6 +21,7 @@ import {
   type RecruitingListApi,
   type RecruitingListSummaryApi,
   type RecruitingPersonApi,
+  type TransformedRecruitingFilterOptions,
   type TransformedRecruitingFiltersSave,
   type TransformedRecruitingList,
   type TransformedRecruitingListSummary,
@@ -27,6 +30,7 @@ import {
 
 const BASE_PATH = '/api/research_ai/recruiting/chats/';
 const INSTITUTIONS_PATH = '/api/research_ai/recruiting/institutions/';
+const FILTER_OPTIONS_PATH = '/api/research_ai/recruiting/filter-options/';
 
 type ChatId = string | number;
 
@@ -152,6 +156,12 @@ export class RecruitingChatService {
     return (raw.results ?? [])
       .filter((match) => typeof match?.id === 'string' && match.id !== '')
       .map(transformRecruitingInstitutionMatch);
+  }
+
+  /** The countries the location filter accepts, and the region shortcuts that fill it in. */
+  static async getFilterOptions(): Promise<TransformedRecruitingFilterOptions> {
+    const raw = await ApiClient.get<RecruitingFilterOptionsApi>(FILTER_OPTIONS_PATH);
+    return transformRecruitingFilterOptions(raw);
   }
 }
 

@@ -293,6 +293,40 @@ export type TransformedRecruitingList = Omit<RecruitingList, 'people'> & {
 export type TransformedRecruitingFiltersSave = RecruitingFiltersSave &
   BaseTransformed<RecruitingFiltersSaveApi>;
 
+// ---- filter options (`GET filter-options/`) ----
+//
+// The countries the location filter accepts and the region shortcuts that
+// fill it in, served by the backend so the two sides cannot drift.
+
+export interface RecruitingFilterOptionsApi {
+  countries?: { code?: unknown; name?: unknown }[] | null;
+  regions?: { id?: unknown; label?: unknown; countries?: unknown }[] | null;
+}
+
+export interface RecruitingCountry {
+  /** ISO 3166-1 alpha-2, upper case. */
+  code: string;
+  /** English name; empty when the server sent none. */
+  name: string;
+}
+
+export interface RecruitingRegion {
+  id: string;
+  label: string;
+  /** Country codes, upper case. */
+  countries: string[];
+}
+
+export interface RecruitingFilterOptions {
+  /** Every country the filter accepts, in the server's order (by name). */
+  countries: RecruitingCountry[];
+  /** The rail's region shortcuts, in display order. */
+  regions: RecruitingRegion[];
+}
+
+export type TransformedRecruitingFilterOptions = RecruitingFilterOptions &
+  BaseTransformed<RecruitingFilterOptionsApi>;
+
 // ---- transformers ----
 
 const nonNegativeInt = (value: unknown): number | null =>
@@ -437,6 +471,49 @@ export function transformRecruitingInstitutionMatch(
     type: typeof raw.type === 'string' ? raw.type : '',
   };
 }
+
+/** A country code as the filter stores it, or null for anything else. */
+function countryCode(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const code = value.trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) ? code : null;
+}
+
+function transformFilterCountries(raw: unknown): RecruitingCountry[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const countries: RecruitingCountry[] = [];
+  for (const entry of raw as { code?: unknown; name?: unknown }[]) {
+    const code = countryCode(entry?.code);
+    if (code == null || seen.has(code)) continue;
+    seen.add(code);
+    countries.push({ code, name: typeof entry.name === 'string' ? entry.name.trim() : '' });
+  }
+  return countries;
+}
+
+function transformFilterRegions(raw: unknown): RecruitingRegion[] {
+  if (!Array.isArray(raw)) return [];
+  const regions: RecruitingRegion[] = [];
+  for (const entry of raw as { id?: unknown; label?: unknown; countries?: unknown }[]) {
+    const id = typeof entry?.id === 'string' ? entry.id : '';
+    const label = typeof entry?.label === 'string' ? entry.label.trim() : '';
+    const codes = Array.isArray(entry?.countries) ? entry.countries.map(countryCode) : [];
+    const countries = Array.from(new Set(codes.filter((code): code is string => code != null)));
+    // A shortcut with no name or no countries would be a chip that does nothing.
+    if (id && label && countries.length > 0) regions.push({ id, label, countries });
+  }
+  return regions;
+}
+
+/** The filter options, read leniently: malformed entries are dropped, a missing list is empty. */
+export const transformRecruitingFilterOptions = createTransformer<
+  RecruitingFilterOptionsApi,
+  RecruitingFilterOptions
+>((raw) => ({
+  countries: transformFilterCountries(raw?.countries),
+  regions: transformFilterRegions(raw?.regions),
+}));
 
 export const transformRecruitingList = createTransformer<
   RecruitingListApi,

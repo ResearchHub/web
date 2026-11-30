@@ -2,6 +2,7 @@
 
 import type { RefObject } from 'react';
 import { Lock, SlidersHorizontal } from 'lucide-react';
+import { useRecruitingFilterOptions } from '@/hooks/useRecruitingFilterOptions';
 import type { RecruitingFilters } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 import { filtersSummary, hasFilters } from './filterFormat';
@@ -29,7 +30,10 @@ export function FilterSummaryBar({
   buttonRef,
 }: FilterSummaryBarProps) {
   const active = filters != null && hasFilters(filters);
-  const summary = active ? filtersSummary(filters) : 'No filters';
+  // Region labels and country names come from the filter options: asked for
+  // only when there are countries to name.
+  const { options } = useRecruitingFilterOptions((filters?.countries.length ?? 0) > 0);
+  const summary = active ? filtersSummary(filters, options) : 'No filters';
   return (
     <div
       className={cn(
