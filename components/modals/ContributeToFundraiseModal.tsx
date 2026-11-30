@@ -4,6 +4,7 @@ import { useState, useCallback, useRef, useEffect, useMemo, type ReactNode } fro
 import { toast } from 'react-hot-toast';
 import { FundraiseService } from '@/services/fundraise.service';
 import { FundingPoolService } from '@/services/funding-pool.service';
+import { DafGrantService } from '@/services/dafGrant.service';
 import { PaymentService, type PaymentIntentTarget } from '@/services/payment.service';
 import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analytics.service';
@@ -11,6 +12,7 @@ import { useUser } from '@/contexts/UserContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { Fundraise } from '@/types/funding';
 import { FundingPool } from '@/types/grant';
+import type { DafGrant, DafGrantDonor, DafSponsor } from '@/types/dafGrant';
 import { Work } from '@/types/work';
 import { ArrowLeft, Check, MoveRight, DollarSign, Coins } from 'lucide-react';
 import {
@@ -24,6 +26,7 @@ import {
   type StripePaymentContext,
 } from '@/components/Funding';
 import { getPoolDafHoldingUsd } from '@/components/Funding/lib/useAllocateFromFundingPool';
+import { DafGrantInstructions } from '@/components/Funding/DafGrantInstructions';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
@@ -111,7 +114,7 @@ export type ContributeToFundraiseModalProps = ContributeModalCommonProps &
       }
   );
 
-type ModalView = 'funding' | 'auth' | 'payment' | 'done';
+type ModalView = 'funding' | 'auth' | 'payment' | 'dafGrant' | 'done';
 
 const DEFAULT_AMOUNT_USD = 1000;
 
@@ -223,6 +226,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const [paid, setPaid] = useState({ usd: 0, fromPool: false });
   const [selectedQuickAmount, setSelectedQuickAmount] = useState<number | null>(startQuickAmount);
   const [isSliderControlled, setIsSliderControlled] = useState(false);
+  /** The grant the donor is recommending from another DAF, once started. */
+  const [dafGrant, setDafGrant] = useState<DafGrant | null>(null);
 
   // Each opening starts fresh. Resetting as it opens rather than as it closes
   // keeps the closing panel on the screen it showed (the done screen) while it
@@ -237,6 +242,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setError(null);
       setAmountError(undefined);
       setIsSliderControlled(false);
+      setDafGrant(null);
     }
   }
 
@@ -386,7 +392,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     [refreshUser, onContributeSuccess, isPanel, amountUsd, onClose]
   );
 
-  const handleConfirmPayment = async (paymentMethod: Exclude<PaymentMethodType, 'endaoment'>) => {
+  const handleConfirmPayment = async (
+    paymentMethod: Exclude<PaymentMethodType, 'endaoment' | 'daf_grant'>
+  ) => {
     try {
       const amountProblem = getAmountProblem(amountUsd);
       if (amountProblem) {
@@ -647,6 +655,35 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     ]
   );
 
+  const handleDafGrantStart = async (sponsor: DafSponsor) => {
+    try {
+      setIsContributing(true);
+      setError(null);
+      setDafGrant(
+        await DafGrantService.createDafGrant(paymentTarget, Math.round(amountUsd * 100), sponsor)
+      );
+      setCurrentView('dafGrant');
+    } catch (err) {
+      setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));
+    } finally {
+      setIsContributing(false);
+    }
+  };
+
+  const handleDafGrantConfirm = async (donor: DafGrantDonor) => {
+    try {
+      setIsContributing(true);
+      setError(null);
+      setDafGrant(await DafGrantService.confirmDafGrant(dafGrant!.id, donor));
+      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED);
+      finishSuccess(dafSuccessMessage);
+    } catch (err) {
+      setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));
+    } finally {
+      setIsContributing(false);
+    }
+  };
+
   // Handle Apple Pay / Google Pay success
   const handlePaymentRequestSuccess = useCallback(
     (paymentMethod?: 'apple_pay' | 'google_pay') => {
@@ -673,8 +710,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         return 'Sign in to continue';
       case 'payment':
         return 'Select Payment Method';
+      case 'dafGrant':
+        return 'Recommend your grant';
       case 'done':
-        return isPoolMode ? 'Added to the pool' : 'Thank you';
+        return isPoolMode && !dafGrant ? 'Added to the pool' : 'Thank you';
       default:
         return headerTitle ?? defaultTitle;
     }
@@ -732,6 +771,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       onConfirmPayment={handleConfirmPayment}
       onPaymentRequestSuccess={handlePaymentRequestSuccess}
       onEndaomentPaymentConfirm={handleEndaomentPaymentConfirm}
+      onDafGrantStart={handleDafGrantStart}
       onStripeReady={handleStripeReady}
       canPay={canPay}
       pinActionIn={pinActionIn}
@@ -745,6 +785,17 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const renderContent = () => {
     const paidDisplay = `$${formatDollars(paid.usd)}`;
 
+    if (currentView === 'dafGrant' && dafGrant) {
+      return (
+        <DafGrantInstructions
+          grant={dafGrant}
+          isConfirming={isContributing}
+          error={error}
+          onConfirm={handleDafGrantConfirm}
+        />
+      );
+    }
+
     if (isPanel && currentView === 'done') {
       return (
         <div className="flex flex-1 flex-col">
@@ -756,17 +807,28 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
             <p className="mt-3.5 text-[22px] font-extrabold tracking-tight text-gray-900">
               {paid.fromPool
                 ? `You allocated ${paidDisplay} from the pool`
-                : successTitle
-                  ? successTitle(paidDisplay)
-                  : isPoolMode
-                    ? `You added ${paidDisplay} to the pool`
-                    : isAward
-                      ? `You awarded ${paidDisplay}`
-                      : `You funded ${paidDisplay}`}
+                : dafGrant
+                  ? `Your ${paidDisplay} is on its way`
+                  : successTitle
+                    ? successTitle(paidDisplay)
+                    : isPoolMode
+                      ? `You added ${paidDisplay} to the pool`
+                      : isAward
+                        ? `You awarded ${paidDisplay}`
+                        : `You funded ${paidDisplay}`}
             </p>
             {/* The page's line is about the funder's own money, which an allocation isn't. */}
-            {successText && !paid.fromPool && (
-              <p className="mt-1.5 text-sm leading-5 text-gray-600">{successText}</p>
+            {dafGrant ? (
+              <p className="mt-1.5 text-sm leading-5 text-gray-600">
+                {isPoolMode
+                  ? `It's added to the ${poolName} once Endaoment receives it, usually in 1–3 weeks.`
+                  : "Only you can see it for now. It's added to this proposal's total once Endaoment receives it, usually in 1–3 weeks."}
+              </p>
+            ) : (
+              successText &&
+              !paid.fromPool && (
+                <p className="mt-1.5 text-sm leading-5 text-gray-600">{successText}</p>
+              )
             )}
           </div>
           <PinnedFooter container={footerContainer}>

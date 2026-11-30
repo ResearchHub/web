@@ -1,0 +1,56 @@
+import { createTransformer } from './transformer';
+import { ID } from './root';
+
+export type DafSponsor =
+  | 'FIDELITY_CHARITABLE'
+  | 'SCHWAB_DAFGIVING360'
+  | 'VANGUARD_CHARITABLE'
+  | 'NATIONAL_PHILANTHROPIC_TRUST'
+  | 'OTHER';
+
+export type DafGrantStatus = 'STARTED' | 'RECOMMENDED' | 'RECEIVED' | 'CANCELLED';
+
+/** A grant a donor recommends from a DAF held outside Endaoment (`/api/daf_grant/`). */
+export interface DafGrant {
+  id: number;
+  /** Set for a grant to a proposal; null for one to an RFP's funding pool. */
+  fundraiseId: ID | null;
+  amountCents: number;
+  feeCents: number;
+  sponsor: DafSponsor;
+  /** Goes in the grant purpose so staff can match the money to this gift. */
+  referenceCode: string;
+  /** The purpose line, naming our fund, that Endaoment needs to route the grant. */
+  grantPurpose: string;
+  status: DafGrantStatus;
+  createdDate: string;
+  /** Who sent the grant and the proposal or RFP it funds, served to moderators only. */
+  firstName?: string;
+  lastName?: string;
+  donorEmail?: string;
+  title?: string;
+}
+
+/** The name on the donor's DAF account and their address, given on confirm. */
+export interface DafGrantDonor {
+  firstName: string;
+  lastName: string;
+  addressLine1: string;
+  city: string;
+}
+
+export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
+  id: raw.id,
+  fundraiseId: raw.fundraise,
+  amountCents: raw.amount_cents,
+  feeCents: raw.fee_cents,
+  sponsor: raw.sponsor,
+  referenceCode: raw.reference_code,
+  grantPurpose: raw.grant_purpose,
+  status: raw.status,
+  createdDate: raw.created_date,
+  firstName: raw.first_name,
+  lastName: raw.last_name,
+  donorEmail: raw.donor_email,
+  title: raw.title,
+}));
