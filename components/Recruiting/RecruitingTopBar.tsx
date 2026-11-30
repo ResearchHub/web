@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, ChevronRight, LogOut, Plus } from 'lucide-react';
+import { ArrowUpRight, LogOut, Plus } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
@@ -60,12 +60,6 @@ export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
         onRename={(id, title) => void state.renameSearch(id, title)}
         onDelete={(id) => void state.deleteSearch(id)}
       />
-      {state.chatId != null && (
-        <span className="-ml-1 hidden shrink-0 items-center gap-1.5 text-sm text-gray-500 lg:flex">
-          <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
-          Scientist search
-        </span>
-      )}
 
       <div className="min-w-0 flex-1" />
       <Button
