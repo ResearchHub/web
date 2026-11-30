@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { budgetSpentNotice } from '@/components/AgentChat/chatNotices';
 import {
   EMPTY_RECRUITING_FILTERS,
@@ -100,6 +100,10 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   const editable = current?.filtersEditable === true;
   const turnRunning = session.chat.isBusy || session.messagePending;
 
+  // The open search, for an Apply that finishes after the user moved on.
+  const chatIdRef = useRef(chatId);
+  chatIdRef.current = chatId;
+
   const { saveFilters } = list;
   const { refetch } = session.chat;
   const { budget, refreshBudget } = session.researchAI;
@@ -107,8 +111,12 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     if (!dirty || !editable || turnRunning || applying) return false;
     setApplying(true);
     setNote(null);
+    const id = chatId;
     const outcome = await saveFilters(draft);
     setApplying(false);
+    // Another search is open now. This `refetch` still reads the old one,
+    // and would put its transcript, and a note about it, under the new one.
+    if (chatIdRef.current !== id) return outcome.ok;
     if (outcome.ok) {
       // The chat's "Filters changed" line and the refill turn, without
       // waiting for the socket's nudge.
@@ -149,6 +157,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
     editable,
     turnRunning,
     applying,
+    chatId,
     saveFilters,
     draft,
     refetch,
