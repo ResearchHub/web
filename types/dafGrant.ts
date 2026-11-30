@@ -29,6 +29,14 @@ export interface DafGrant {
   proposalTitle?: string;
 }
 
+/** The name on the donor's DAF account and their address, pledged at Endaoment on confirm. */
+export interface DafGrantDonor {
+  firstName: string;
+  lastName: string;
+  addressLine1: string;
+  city: string;
+}
+
 export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
   id: raw.id,
   fundraiseId: raw.fundraise,
