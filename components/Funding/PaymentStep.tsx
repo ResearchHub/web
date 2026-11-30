@@ -245,11 +245,8 @@ export function PaymentStep({
     isPoolDafInsufficientBalance ||
     isCreditCardIncomplete;
   const isDafGrantMethod = selectedMethod === 'daf_grant';
-  const confirmLabel = isFundingPoolMethod
-    ? 'Confirm & Allocate'
-    : isDafGrantMethod
-      ? 'Continue'
-      : 'Confirm & Pay';
+  let confirmLabel = isFundingPoolMethod ? 'Confirm & Allocate' : 'Confirm & Pay';
+  if (isDafGrantMethod) confirmLabel = 'Continue';
 
   const handleConfirm = useCallback(() => {
     // Endaoment uses a separate flow (handleEndaomentConfirm).

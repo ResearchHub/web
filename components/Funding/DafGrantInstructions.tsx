@@ -24,7 +24,7 @@ export function DafGrantInstructions({
   isConfirming,
   error,
   onConfirm,
-}: DafGrantInstructionsProps) {
+}: Readonly<DafGrantInstructionsProps>) {
   const sponsor = DAF_SPONSORS[grant.sponsor];
   const grantUsd = ((grant.amountCents + grant.feeCents) / 100).toLocaleString('en-US', {
     style: 'currency',

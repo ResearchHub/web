@@ -10,7 +10,7 @@ import { DAF_SPONSORS } from './lib/constants';
  * The signed-in donor's own DAF gifts that are still on their way, on the
  * navy funding card. Only the donor sees them until the money lands.
  */
-export function RecommendedDafGrants({ fundraiseId }: { fundraiseId: ID }) {
+export function RecommendedDafGrants({ fundraiseId }: Readonly<{ fundraiseId: ID }>) {
   const { dafGrants, cancelDafGrant } = useRecommendedDafGrants(fundraiseId);
 
   const removeDafGrant = (grant: DafGrant) =>

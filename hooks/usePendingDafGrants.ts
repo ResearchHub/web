@@ -11,7 +11,7 @@ export function usePendingDafGrants() {
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    DafGrantService.getPendingDafGrants()
+    void DafGrantService.getPendingDafGrants()
       .then(setDafGrants)
       .catch(setError)
       .finally(() => setIsLoading(false));
