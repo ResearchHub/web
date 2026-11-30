@@ -19,7 +19,7 @@ interface FilterSummaryBarProps {
 }
 
 /**
- * One line above the table while the rail is hidden: a Filters button that
+ * One line above the cards while the rail is hidden: a Filters button that
  * says whether any are set, then the filters in force in words.
  */
 export function FilterSummaryBar({

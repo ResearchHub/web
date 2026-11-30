@@ -126,10 +126,24 @@ function SearchBody({
   // Focus goes back to what opened the rail, the sheet or the chat when it closes.
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
   const chatStripRef = useRef<HTMLButtonElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const closeSheet = useCallback(() => {
     setSheetOpen(false);
     focusNextFrame(filtersButtonRef);
   }, []);
+
+  /** The filters' "Change in chat": the chat, with the cursor in its box. */
+  const changeInChat = () => {
+    if (isTablet) {
+      panels.setChatOpen(true);
+      focusNextFrame(composerRef);
+      return;
+    }
+    setMobileTab('chat');
+    setSheetOpen(false);
+    // Once the sheet has gone: until then it keeps focus to itself.
+    setTimeout(() => composerRef.current?.focus(), SHEET_CLOSE_MS);
+  };
 
   const loaded = chatId != null && chat.chat != null;
   const docked = useDocked(state, loaded, filters.turnRunning);
@@ -144,16 +158,17 @@ function SearchBody({
 
   const variant = chatPaneVariant(state, loaded, docked);
 
-  // While the chat is out of sight, the table says when the agent is at work.
+  // While the chat is out of sight, the list says when the agent is at work.
   // A refill job shows nowhere but here, so it is said either way.
   const chatHidden = isTablet ? !panels.chatOpen : mobileTab !== 'chat';
   const updating = filters.refilling || (filters.listWorking && chatHidden);
 
   return (
-    // The chat keeps its place in the tree as the table docks beside it, so
+    // The chat keeps its place in the tree as the list docks beside it, so
     // the composer is not torn down when the first people arrive; collapsing
-    // it only hides it, so its draft and scroll stay too.
-    <div className="flex min-h-0 flex-1 flex-col tablet:flex-row">
+    // it only hides it, so its draft and scroll stay too. A person's panel is
+    // placed against this box, to cover the cards and the chat.
+    <div className="relative flex min-h-0 flex-1 flex-col tablet:flex-row">
       {docked && (
         <Tabs
           className="shrink-0 border-b border-gray-200 px-4 tablet:hidden"
@@ -174,6 +189,7 @@ function SearchBody({
               panels.setRailOpen(false);
               focusNextFrame(filtersButtonRef);
             }}
+            onChangeInChat={changeInChat}
           />
         </aside>
       )}
@@ -187,7 +203,6 @@ function SearchBody({
         >
           <CandidateListPane
             chatId={chatId}
-            title={state.title}
             list={state.list}
             expectedCount={state.peopleCount}
             updating={updating}
@@ -229,18 +244,26 @@ function SearchBody({
           />
         )}
         <div className="flex min-h-0 flex-1 flex-col">
-          <RecruitingChatPane state={state} variant={variant} />
+          <RecruitingChatPane state={state} variant={variant} composerRef={composerRef} />
         </div>
       </section>
       {docked && !panels.chatOpen && (
         <ChatStrip ref={chatStripRef} news={chatNews} onOpen={() => panels.setChatOpen(true)} />
       )}
       {docked && (
-        <FiltersSheet open={sheetOpen && !isTablet} onClose={closeSheet} controller={filters} />
+        <FiltersSheet
+          open={sheetOpen && !isTablet}
+          onClose={closeSheet}
+          controller={filters}
+          onChangeInChat={changeInChat}
+        />
       )}
     </div>
   );
 }
+
+/** Longer than the filters sheet takes to close. */
+const SHEET_CLOSE_MS = 350;
 
 const TABLET_QUERY = '(min-width: 768px)';
 

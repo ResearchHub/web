@@ -39,6 +39,8 @@ export type ChatPaneVariant =
 interface RecruitingChatPaneProps {
   readonly state: RecruitingChatState;
   readonly variant: ChatPaneVariant;
+  /** The chat's box, for whoever sends the cursor there. */
+  readonly composerRef: RefObject<HTMLTextAreaElement | null>;
 }
 
 /**
@@ -46,10 +48,9 @@ interface RecruitingChatPaneProps {
  * works, and the composer (typed briefs, pasted links, uploaded files). The
  * assistant's own pieces, with no model picker: turns run on the default.
  */
-export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) {
+export function RecruitingChatPane({ state, variant, composerRef }: RecruitingChatPaneProps) {
   const { session, chatId } = state;
   const { chat, draft, setDraft, clearNotice } = session;
-  const composerRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = useRef<HTMLDivElement>(null);
   const onStart = variant === 'start';
 
@@ -71,7 +72,7 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
   // A new search is there to be typed into.
   useEffect(() => {
     if (onStart) composerRef.current?.focus();
-  }, [onStart, chatId]);
+  }, [onStart, chatId, composerRef]);
 
   /** Loads the box rather than sending: the user finishes the brief. */
   const loadDraft = useCallback(
@@ -83,7 +84,7 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
       textarea.focus();
       requestAnimationFrame(() => textarea.setSelectionRange(text.length, text.length));
     },
-    [clearNotice, setDraft]
+    [clearNotice, setDraft, composerRef]
   );
 
   const renderFailureActions = (execution: ChatExecution) => {

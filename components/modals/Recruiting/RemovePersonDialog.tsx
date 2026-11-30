@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/Button';
 import type { RecruitingPerson } from '@/types/recruiting';
 
 interface RemovePersonDialogProps {
-  /** The person to remove; null while closed. */
-  readonly person: RecruitingPerson | null;
+  /** The people to remove; null while closed. */
+  readonly people: readonly RecruitingPerson[] | null;
   readonly removing: boolean;
   readonly onCancel: () => void;
   readonly onConfirm: () => void;
@@ -15,22 +15,23 @@ interface RemovePersonDialogProps {
   readonly lockedList?: boolean;
 }
 
-/** Confirms a removal, which the server cannot undo. */
+/** Confirms removing one person or several, which the server cannot undo. */
 export function RemovePersonDialog({
-  person,
+  people,
   removing,
   onCancel,
   onConfirm,
   lockedList = false,
 }: RemovePersonDialogProps) {
-  // Who it is about outlives `person` while the dialog animates closed.
-  const shownRef = useRef<RecruitingPerson | null>(person);
-  if (person != null) shownRef.current = person;
+  // Who it is about outlives `people` while the dialog animates closed.
+  const shownRef = useRef<readonly RecruitingPerson[]>([]);
+  if (people != null) shownRef.current = people;
   const shown = shownRef.current;
+  const several = shown.length > 1;
 
   return (
     <BaseModal
-      isOpen={person != null}
+      isOpen={people != null}
       onClose={() => {
         if (!removing) onCancel();
       }}
@@ -48,12 +49,16 @@ export function RemovePersonDialog({
       }
     >
       <p className="text-sm text-gray-600">
-        <span className="font-medium text-gray-900">{shown?.name}</span> will be taken off this
-        search’s list, and the agent won’t add them back. This can’t be undone.
+        <span className="font-medium text-gray-900">
+          {several ? `${shown.length} people` : shown[0]?.name}
+        </span>{' '}
+        will be taken off this search’s list, and the agent won’t add them back. This can’t be
+        undone.
       </p>
       {lockedList && (
         <p className="mt-2 text-sm text-gray-600">
-          On a free search their place stays empty: no one else from the list moves up.
+          On a free search their {several ? 'places stay' : 'place stays'} empty: no one else from
+          the list moves up.
         </p>
       )}
     </BaseModal>

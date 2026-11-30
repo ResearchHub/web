@@ -40,12 +40,12 @@ const person = (
   hIndex: null,
   worksCount: null,
   citedByCount: null,
-  // No email column in the example: lookup is a pass feature, not shown here.
+  // No email in the example: lookup is a pass feature, not shown here.
   email: '',
   emailSourceUrl: '',
   emailStatus: 'none',
   reasonPending: false,
-  // Not shown in the table, so not made up here.
+  // Not made up here: a card leaves out what it does not have.
   sector: null,
   firstPaperYear: null,
   experienceYears: null,

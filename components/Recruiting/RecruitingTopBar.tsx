@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, LogOut, Plus } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, LogOut, Plus } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
@@ -42,33 +42,42 @@ interface RecruitingTopBarProps {
 
 /**
  * The tool's own slim bar, in place of ResearchHub's: the product name, the
- * user's searches, a new search, and at the right the plan (upgrade, or the
- * subscription) and the account menu.
+ * open search (its title opens the user's searches), and at the right a new
+ * search, the plan (upgrade, or the subscription) and the account menu.
  */
 export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-gray-200 bg-white px-3 tablet:gap-2 tablet:px-4">
-      <ProductName compact className="mr-1 tablet:mr-3" />
+      {/* A phone has room for the product name or the search's title, not both. */}
+      <ProductName compact className={cn(state.chatId != null && 'hidden tablet:inline')} />
+      <span className="hidden h-5 w-px shrink-0 bg-gray-200 tablet:block" aria-hidden="true" />
       <SearchesMenu
         searches={state.searchItems}
         access={state.searches.access}
         activeId={state.chatId}
+        activeTitle={state.title}
         onOpen={() => void state.searches.refresh()}
         onRename={(id, title) => void state.renameSearch(id, title)}
         onDelete={(id) => void state.deleteSearch(id)}
       />
+      {state.chatId != null && (
+        <span className="-ml-1 hidden shrink-0 items-center gap-1.5 text-sm text-gray-500 lg:flex">
+          <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
+          Scientist search
+        </span>
+      )}
+
+      <div className="min-w-0 flex-1" />
       <Button
         variant="outlined"
         size="sm"
         onClick={state.newSearch}
         aria-label="New search"
-        className="gap-1.5 px-2 tablet:px-3"
+        className="shrink-0 gap-1.5 px-2 tablet:px-3"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         <span className="hidden tablet:inline">New search</span>
       </Button>
-
-      <div className="flex-1" />
       <PassControl />
       <AccountMenu user={user} />
     </header>

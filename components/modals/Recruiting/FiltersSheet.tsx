@@ -10,6 +10,7 @@ interface FiltersSheetProps {
   readonly open: boolean;
   readonly onClose: () => void;
   readonly controller: RecruitingFiltersController;
+  readonly onChangeInChat: () => void;
 }
 
 /**
@@ -21,7 +22,7 @@ interface FiltersSheetProps {
  * the panel brings its own header (with the close button) and Apply. The
  * modal keeps focus inside and the page behind it inert.
  */
-export function FiltersSheet({ open, onClose, controller }: FiltersSheetProps) {
+export function FiltersSheet({ open, onClose, controller, onChangeInChat }: FiltersSheetProps) {
   // Focus lands on the sheet itself, not on its first control.
   const sheetRef = useRef<HTMLDivElement>(null);
   return (
@@ -45,6 +46,7 @@ export function FiltersSheet({ open, onClose, controller }: FiltersSheetProps) {
           variant="sheet"
           onClose={onClose}
           onApplied={onClose}
+          onChangeInChat={onChangeInChat}
         />
       </div>
     </BaseModal>

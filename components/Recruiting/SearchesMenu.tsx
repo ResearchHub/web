@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Check, ChevronDown, History, Pencil, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { ChatTitleField } from '@/components/AIMode/chat/ChatTitleField';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
@@ -22,6 +22,8 @@ interface SearchesMenuProps {
   readonly searches: AgentChatListItem[];
   readonly access: ChatListAccess;
   readonly activeId: number | null;
+  /** The open search's title, which the menu opens from; null on a new search. */
+  readonly activeTitle: string | null;
   /** Refresh the listing; called when the menu opens. */
   readonly onOpen: () => void;
   readonly onRename: (chatId: number, title: string) => void;
@@ -30,14 +32,15 @@ interface SearchesMenuProps {
 }
 
 /**
- * The user's searches, newest first, the open one marked, each with rename
- * (inline) and delete (behind a confirmation). A popover rather than a menu:
+ * The open search's title, which opens the user's searches: newest first, the
+ * open one marked, each with rename (inline) and delete (behind a confirmation). A popover rather than a menu:
  * each row holds a link and its own buttons.
  */
 export function SearchesMenu({
   searches,
   access,
   activeId,
+  activeTitle,
   onOpen,
   onRename,
   onDelete,
@@ -46,6 +49,7 @@ export function SearchesMenu({
   const [renamingId, setRenamingId] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<AgentChatListItem | null>(null);
 
+  const activeLabel = activeId == null ? 'Searches' : activeTitle?.trim() || UNTITLED;
   const titleOf = (item: AgentChatListItem) => item.title?.trim() || UNTITLED;
 
   return (
@@ -61,12 +65,12 @@ export function SearchesMenu({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 data-[state=open]:bg-gray-100"
+            aria-label={activeId == null ? undefined : `${activeLabel}. Your searches`}
+            title={activeId == null ? undefined : activeLabel}
+            className="inline-flex h-8 min-w-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 data-[state=open]:bg-gray-100 tablet:px-2.5"
           >
-            {/* On a phone the bar has room for the icon only. */}
-            <History className="h-4 w-4 text-gray-500 tablet:hidden" aria-hidden="true" />
-            <span className="sr-only tablet:not-sr-only">Searches</span>
-            <ChevronDown className="hidden h-4 w-4 text-gray-500 tablet:block" aria-hidden="true" />
+            <span className="min-w-0 truncate">{activeLabel}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
           </button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[340px] p-1.5" aria-label="Your searches">

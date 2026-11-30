@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
-import { ExternalLink, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
 import type { RecruitingPerson } from '@/types/recruiting';
+import { PageButton } from './CandidateListToolbar';
 import { experienceText, SECTOR_LABELS } from './filters/filterFormat';
 import { PersonEmail } from './PersonEmail';
 import { countryName, formatCount } from './personFormat';
@@ -12,6 +13,13 @@ import { ReasonPlaceholder } from './ReasonPlaceholder';
 
 interface CandidatePanelProps {
   readonly person: RecruitingPerson;
+  /** Changes each time the panel is opened, rather than stepped to the next person. */
+  readonly openings: number;
+  /** "3 of 25": where they are in the list as it is ordered now. */
+  readonly position: string;
+  /** Null at the ends of the list. */
+  readonly onPrevious: (() => void) | null;
+  readonly onNext: (() => void) | null;
   readonly onClose: () => void;
   readonly onRemove: (person: RecruitingPerson) => void;
   readonly onFindEmail: (openalexId: string) => Promise<FindEmailOutcome>;
@@ -20,16 +28,19 @@ interface CandidatePanelProps {
 }
 
 /**
- * One person, over the table: who they are (with their sector and years
- * since their first paper, when known), their numbers, why the agent
- * picked them, the papers the API has for them, their email (a lookup the
- * pass allows), and their profiles. Not a
- * route and not modal: the chat beside it stays usable. Focus moves to the
- * panel when it opens; Escape or the close button closes it, and the caller
- * hands focus back to the row.
+ * One person, over the cards and the chat (the whole screen on a phone): who
+ * they are, with the arrows to the people before and after them, their
+ * numbers, why the agent picked them, the papers the API has for them, their
+ * email (a lookup the pass allows), and their profiles. Not a route and not
+ * modal. Focus moves to the panel when it opens; Escape or the close button
+ * closes it, and the caller hands focus back to their card.
  */
 export function CandidatePanel({
   person,
+  openings,
+  position,
+  onPrevious,
+  onNext,
   onClose,
   onRemove,
   onFindEmail,
@@ -40,6 +51,11 @@ export function CandidatePanel({
 
   useEffect(() => {
     closeRef.current?.focus();
+  }, [openings]);
+
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
   }, [person.openalexId]);
 
   useEffect(() => {
@@ -70,7 +86,7 @@ export function CandidatePanel({
       role="dialog"
       aria-modal="false"
       aria-labelledby={titleId}
-      className="absolute inset-y-0 right-0 z-20 flex w-full flex-col border-l border-gray-200 bg-white shadow-xl workspace-fade-in tablet:w-[440px]"
+      className="fixed inset-0 z-40 flex flex-col bg-white workspace-fade-in tablet:absolute tablet:left-auto tablet:z-30 tablet:w-[640px] tablet:max-w-full tablet:border-l tablet:border-gray-200 tablet:shadow-xl"
     >
       <header className="flex items-start gap-3 border-b border-gray-200 px-5 py-4">
         <div className="min-w-0 flex-1">
@@ -83,19 +99,31 @@ export function CandidatePanel({
           {place && <p className="mt-0.5 text-sm text-gray-600">{place}</p>}
           {career && <p className="mt-0.5 text-xs text-gray-500">{career}</p>}
         </div>
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          title="Close (Esc)"
-          className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <div className="-mr-1.5 flex shrink-0 items-center">
+          <span className="mr-1 text-xs tabular-nums text-gray-500" aria-live="polite">
+            <span className="sr-only">{person.name}, </span>
+            {position}
+          </span>
+          <PageButton label="Previous person" onClick={onPrevious}>
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </PageButton>
+          <PageButton label="Next person" onClick={onNext}>
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </PageButton>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            title="Close (Esc)"
+            className="ml-1 flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5">
+      <div ref={bodyRef} className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5">
         <dl className="grid grid-cols-3 gap-2">
           <Metric label="h-index" value={formatCount(person.hIndex)} />
           <Metric label="Works" value={formatCount(person.worksCount)} />

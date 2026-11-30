@@ -1,19 +1,24 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
-import { Info, Loader2, Lock, PanelLeftClose, X } from 'lucide-react';
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { Info, Loader2, Lock, PanelLeftClose, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/form/Checkbox';
+import { useRecruitingFilterOptions } from '@/hooks/useRecruitingFilterOptions';
 import {
   EMPTY_RECRUITING_FILTERS,
   RECRUITING_EXPERIENCE_RANGES,
   RECRUITING_PUBLISHED_WITHIN,
   RECRUITING_SECTORS,
   type RecruitingFilterKey,
+  type RecruitingFilterOptions,
+  type RecruitingFilters,
   type RecruitingPublishedWithin,
 } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 import { PassOfferLink } from '../pass/PassOffer';
+import { filterCountryName, regionMatching } from './countries';
+import { FilterChip } from './FilterCombobox';
 import { CountryPicker, InstitutionPicker } from './FilterPickers';
 import {
   EXPERIENCE_HELP,
@@ -30,26 +35,37 @@ import type { FilterNote, RecruitingFiltersController } from './useRecruitingFil
 
 interface FilterPanelProps {
   readonly controller: RecruitingFiltersController;
-  /** `rail` beside the table; `sheet` full screen on a phone. */
+  /** `rail` beside the cards; `sheet` full screen on a phone. */
   readonly variant: 'rail' | 'sheet';
   /** Collapses the rail, or closes the sheet. */
   readonly onClose: () => void;
   /** After a successful Apply (the sheet closes then). */
   readonly onApplied?: () => void;
+  /** Opens the chat with the cursor in its box: the role itself is changed there. */
+  readonly onChangeInChat: () => void;
 }
 
 /**
- * The search's five filters, always all listed: "Clear all" at the top and
+ * The search as a column of rows: the role, which is changed in the chat,
+ * then the five filters, always all listed. "Clear all" is at the top and
  * "Apply" at the bottom. Edits stay local until Apply. Without the pass the
  * filters in force show, read-only, with the way to the pass.
  */
-export function FilterPanel({ controller, variant, onClose, onApplied }: FilterPanelProps) {
+export function FilterPanel({
+  controller,
+  variant,
+  onClose,
+  onApplied,
+  onChangeInChat,
+}: FilterPanelProps) {
   const { saved, draft, setDraft, dirty, fromBrief, editable, turnRunning, applying } = controller;
   const titleId = useId();
   const loaded = saved != null;
   const locked = loaded && !editable;
   const disabled = !loaded || locked || applying;
   const sheet = variant === 'sheet';
+  // Region labels and country names: asked for only when there are countries to name.
+  const { options } = useRecruitingFilterOptions(draft.countries.length > 0);
 
   /** "From your brief" while the value is still the one the agent set. */
   const briefKey = (key: RecruitingFilterKey) =>
@@ -78,111 +94,155 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
 
       {locked && <LockedNote briefFilters={hasFilters(draft)} />}
 
-      {/* `fieldset disabled` turns off every control inside at once. */}
-      <fieldset
-        disabled={disabled}
-        className="min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto"
-      >
-        <legend className="sr-only">Search filters</legend>
+      {/* `relative` keeps the screen reader labels inside what scrolls. */}
+      <div className="relative min-h-0 flex-1 divide-y divide-gray-200 overflow-y-auto">
+        <div className="px-4 py-3">
+          <h3 className="text-sm font-semibold text-gray-900">Role and skills</h3>
+          {/* Outside the fieldset: the chat is there for a search whose filters are locked. */}
+          <button type="button" onClick={onChangeInChat} className={PROMPT}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Change in chat
+          </button>
+        </div>
 
-        <FilterSection
-          title="Location"
-          help="Where they work now."
-          fromBrief={briefKey('countries')}
-          onClear={clearIf(draft.countries.length > 0, () =>
-            setDraft((d) => ({ ...d, countries: [] }))
-          )}
-        >
-          <CountryPicker draft={draft} setDraft={setDraft} disabled={disabled} />
-        </FilterSection>
+        {/* `fieldset disabled` turns off every control inside at once. */}
+        <fieldset disabled={disabled} className="min-w-0 divide-y divide-gray-200">
+          <legend className="sr-only">Search filters</legend>
 
-        <FilterSection
-          title="Sector"
-          help={SECTOR_HELP}
-          fromBrief={briefKey('sectors')}
-          onClear={clearIf(draft.sectors.length > 0, () =>
-            setDraft((d) => ({ ...d, sectors: [] }))
-          )}
-        >
-          <ChoiceList>
-            {RECRUITING_SECTORS.map((sector) => (
-              <CheckChoice
-                key={sector}
-                label={SECTOR_LABELS[sector]}
-                checked={draft.sectors.includes(sector)}
-                onChange={(on) =>
-                  setDraft((d) => ({ ...d, sectors: toggled(d.sectors, sector, on) }))
-                }
-              />
-            ))}
-          </ChoiceList>
-        </FilterSection>
+          <FilterRow
+            title="Locations"
+            prompt="Countries or regions"
+            help="Where they work now."
+            fromBrief={briefKey('countries')}
+            chips={countryChips(draft, setDraft, options)}
+            disabled={disabled}
+            onClear={() => setDraft((d) => ({ ...d, countries: [] }))}
+          >
+            <CountryPicker draft={draft} setDraft={setDraft} disabled={disabled} />
+          </FilterRow>
 
-        <FilterSection
-          title="Institutions"
-          help={INSTITUTIONS_HELP}
-          fromBrief={false}
-          onClear={clearIf(
-            draft.institutionsInclude.length > 0 || draft.institutionsExclude.length > 0,
-            () => setDraft((d) => ({ ...d, institutionsInclude: [], institutionsExclude: [] }))
-          )}
-        >
-          <div className="space-y-3">
-            <SubFilter label="Only at" fromBrief={briefKey('institutionsInclude')}>
-              <InstitutionPicker
-                draft={draft}
-                setDraft={setDraft}
-                disabled={disabled}
-                side="institutionsInclude"
-                label="Only at"
-              />
-            </SubFilter>
-            <SubFilter label="Not from" fromBrief={briefKey('institutionsExclude')}>
-              <InstitutionPicker
-                draft={draft}
-                setDraft={setDraft}
-                disabled={disabled}
-                side="institutionsExclude"
-                label="Not from"
-              />
-            </SubFilter>
-          </div>
-        </FilterSection>
+          <FilterRow
+            title="Institutions"
+            prompt="Only at, or not from"
+            help={INSTITUTIONS_HELP}
+            fromBrief={briefKey('institutionsInclude') || briefKey('institutionsExclude')}
+            chips={[
+              ...institutionChips(draft, setDraft, 'institutionsInclude', ''),
+              ...institutionChips(draft, setDraft, 'institutionsExclude', 'Not '),
+            ]}
+            disabled={disabled}
+            onClear={() =>
+              setDraft((d) => ({ ...d, institutionsInclude: [], institutionsExclude: [] }))
+            }
+          >
+            <div className="space-y-3">
+              <SubFilter label="Only at">
+                <InstitutionPicker
+                  draft={draft}
+                  setDraft={setDraft}
+                  disabled={disabled}
+                  side="institutionsInclude"
+                  label="Only at"
+                />
+              </SubFilter>
+              <SubFilter label="Not from">
+                <InstitutionPicker
+                  draft={draft}
+                  setDraft={setDraft}
+                  disabled={disabled}
+                  side="institutionsExclude"
+                  label="Not from"
+                />
+              </SubFilter>
+            </div>
+          </FilterRow>
 
-        <FilterSection
-          title="Last published"
-          help={PUBLISHED_HELP}
-          fromBrief={briefKey('publishedWithinYears')}
-          onClear={null}
-        >
-          <PublishedChoice
-            value={draft.publishedWithinYears}
-            onChange={(years) => setDraft((d) => ({ ...d, publishedWithinYears: years }))}
-          />
-        </FilterSection>
+          <FilterRow
+            title="Sector"
+            prompt="Academia, industry or other"
+            help={SECTOR_HELP}
+            fromBrief={briefKey('sectors')}
+            chips={RECRUITING_SECTORS.filter((sector) => draft.sectors.includes(sector)).map(
+              (sector) => ({
+                id: sector,
+                label: SECTOR_LABELS[sector],
+                onRemove: () =>
+                  setDraft((d) => ({ ...d, sectors: toggled(d.sectors, sector, false) })),
+              })
+            )}
+            disabled={disabled}
+            onClear={() => setDraft((d) => ({ ...d, sectors: [] }))}
+          >
+            <ChoiceList>
+              {RECRUITING_SECTORS.map((sector) => (
+                <CheckChoice
+                  key={sector}
+                  label={SECTOR_LABELS[sector]}
+                  checked={draft.sectors.includes(sector)}
+                  onChange={(on) =>
+                    setDraft((d) => ({ ...d, sectors: toggled(d.sectors, sector, on) }))
+                  }
+                />
+              ))}
+            </ChoiceList>
+          </FilterRow>
 
-        <FilterSection
-          title="Research experience"
-          help={EXPERIENCE_HELP}
-          fromBrief={briefKey('experience')}
-          onClear={clearIf(draft.experience.length > 0, () =>
-            setDraft((d) => ({ ...d, experience: [] }))
-          )}
-        >
-          <ChoiceList>
-            {RECRUITING_EXPERIENCE_RANGES.map((range) => (
-              <CheckChoice
-                key={range}
-                label={experienceLabel(range)}
-                checked={draft.experience.includes(range)}
-                onChange={(on) =>
-                  setDraft((d) => ({ ...d, experience: toggled(d.experience, range, on) }))
-                }
-              />
-            ))}
-          </ChoiceList>
-        </FilterSection>
-      </fieldset>
+          <FilterRow
+            title="Research experience"
+            prompt="Years since first paper"
+            help={EXPERIENCE_HELP}
+            fromBrief={briefKey('experience')}
+            chips={RECRUITING_EXPERIENCE_RANGES.filter((range) =>
+              draft.experience.includes(range)
+            ).map((range) => ({
+              id: range,
+              label: experienceLabel(range),
+              onRemove: () =>
+                setDraft((d) => ({ ...d, experience: toggled(d.experience, range, false) })),
+            }))}
+            disabled={disabled}
+            onClear={() => setDraft((d) => ({ ...d, experience: [] }))}
+          >
+            <ChoiceList>
+              {RECRUITING_EXPERIENCE_RANGES.map((range) => (
+                <CheckChoice
+                  key={range}
+                  label={experienceLabel(range)}
+                  checked={draft.experience.includes(range)}
+                  onChange={(on) =>
+                    setDraft((d) => ({ ...d, experience: toggled(d.experience, range, on) }))
+                  }
+                />
+              ))}
+            </ChoiceList>
+          </FilterRow>
+
+          <FilterRow
+            title="Last published"
+            prompt="How recently they published"
+            help={PUBLISHED_HELP}
+            fromBrief={briefKey('publishedWithinYears')}
+            chips={
+              draft.publishedWithinYears == null
+                ? []
+                : [
+                    {
+                      id: 'published',
+                      label: publishedLabel(draft.publishedWithinYears),
+                      onRemove: () => setDraft((d) => ({ ...d, publishedWithinYears: null })),
+                    },
+                  ]
+            }
+            disabled={disabled}
+            onClear={() => setDraft((d) => ({ ...d, publishedWithinYears: null }))}
+          >
+            <PublishedChoice
+              value={draft.publishedWithinYears}
+              onChange={(years) => setDraft((d) => ({ ...d, publishedWithinYears: years }))}
+            />
+          </FilterRow>
+        </fieldset>
+      </div>
 
       <PanelFooter
         controller={controller}
@@ -195,9 +255,51 @@ export function FilterPanel({ controller, variant, onClose, onApplied }: FilterP
   );
 }
 
-/** A section's "Clear", offered only while its filter is set. */
-function clearIf(set: boolean, clear: () => void): (() => void) | null {
-  return set ? clear : null;
+type SetDraft = RecruitingFiltersController['setDraft'];
+
+interface RowChip {
+  readonly id: string;
+  readonly label: string;
+  readonly onRemove: () => void;
+}
+
+/** One chip per country, or a single one for a whole region. */
+function countryChips(
+  draft: RecruitingFilters,
+  setDraft: SetDraft,
+  options: RecruitingFilterOptions | null
+): RowChip[] {
+  const { countries } = draft;
+  const region = options && regionMatching(countries, options.namedRegions);
+  if (region && countries.length > 1) {
+    return [
+      {
+        id: region.id,
+        label: region.label,
+        onRemove: () => setDraft((d) => ({ ...d, countries: [] })),
+      },
+    ];
+  }
+  return countries.map((code) => ({
+    id: code,
+    label: filterCountryName(code, options),
+    onRemove: () =>
+      setDraft((d) => ({ ...d, countries: d.countries.filter((item) => item !== code) })),
+  }));
+}
+
+function institutionChips(
+  draft: RecruitingFilters,
+  setDraft: SetDraft,
+  side: 'institutionsInclude' | 'institutionsExclude',
+  prefix: string
+): RowChip[] {
+  return draft[side].map((institution) => ({
+    id: `${side}-${institution.id}`,
+    label: `${prefix}${institution.name}`,
+    onRemove: () =>
+      setDraft((d) => ({ ...d, [side]: d[side].filter((item) => item.id !== institution.id) })),
+  }));
 }
 
 function PanelHeader({
@@ -327,58 +429,127 @@ function PanelFooter({
   );
 }
 
-function FilterSection({
+const PROMPT =
+  '-ml-1 mt-0.5 flex items-center gap-1 rounded px-1 py-0.5 text-left text-sm text-gray-500 transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:text-gray-400';
+
+const ROW_ACTION =
+  'shrink-0 rounded text-xs text-gray-500 hover:text-gray-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:hidden';
+
+/**
+ * One filter: its name, what is set as chips, and a prompt that opens its
+ * control in place. The open control shows what is set itself.
+ */
+function FilterRow({
   title,
+  prompt,
   help,
   fromBrief,
+  chips,
+  disabled,
   onClear,
   children,
 }: {
   readonly title: string;
-  readonly help?: string;
+  readonly prompt: string;
+  readonly help: string;
   readonly fromBrief: boolean;
-  /** Null when the filter is not set. */
-  readonly onClear: (() => void) | null;
+  readonly chips: readonly RowChip[];
+  readonly disabled: boolean;
+  readonly onClear: () => void;
   readonly children: ReactNode;
 }) {
+  const contentId = useId();
+  const [open, setOpen] = useState(false);
+  const rowRef = useRef<HTMLElement>(null);
+  const promptRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef<HTMLButtonElement>(null);
+
+  // The prompt goes when the control opens, and the control when it closes:
+  // focus moves to what took its place.
+  const show = (next: boolean) => {
+    setOpen(next);
+    requestAnimationFrame(() => {
+      if (!next) {
+        promptRef.current?.focus();
+        return;
+      }
+      const content = contentRef.current;
+      // Of the radios, the chosen one: it is the one a keyboard lands on.
+      const field =
+        content?.querySelector<HTMLElement>('input[type=radio]:checked') ??
+        content?.querySelector<HTMLElement>('input:not(:disabled)');
+      (field ?? doneRef.current)?.focus({ preventScroll: true });
+      rowRef.current?.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
   return (
-    <section className="px-4 py-3.5">
-      <div className="mb-1 flex items-center gap-2">
-        <h3 className="flex-1 text-xs font-semibold uppercase tracking-wide text-gray-600">
-          {title}
-        </h3>
+    <section ref={rowRef} className="px-4 py-3">
+      <div className="flex items-center gap-2">
+        <h3 className="flex-1 text-sm font-semibold text-gray-900">{title}</h3>
         {fromBrief && <FromBriefBadge />}
-        {onClear && (
+        {open && chips.length > 0 && (
+          <button type="button" onClick={onClear} className={ROW_ACTION}>
+            Clear<span className="sr-only"> {title}</span>
+          </button>
+        )}
+        {open && (
           <button
+            ref={doneRef}
             type="button"
-            onClick={onClear}
-            className="rounded text-xs text-gray-500 hover:text-gray-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            onClick={() => show(false)}
+            aria-expanded
+            aria-controls={contentId}
+            className={cn(ROW_ACTION, 'font-medium text-primary-700 hover:text-primary-700')}
           >
-            Clear
+            Done<span className="sr-only"> with {title}</span>
           </button>
         )}
       </div>
-      {help && <p className="mb-2.5 text-xs leading-snug text-gray-500">{help}</p>}
-      {children}
+      {open ? (
+        <div id={contentId} ref={contentRef} className="pt-1">
+          <p className="mb-2.5 text-xs leading-snug text-gray-500">{help}</p>
+          {children}
+        </div>
+      ) : (
+        <>
+          {chips.length > 0 && (
+            <ul
+              className="mt-1.5 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto"
+              aria-label={title}
+            >
+              {chips.map((chip) => (
+                <FilterChip
+                  key={chip.id}
+                  label={chip.label}
+                  disabled={disabled}
+                  onRemove={chip.onRemove}
+                />
+              ))}
+            </ul>
+          )}
+          <button
+            ref={promptRef}
+            type="button"
+            onClick={() => show(true)}
+            aria-expanded={false}
+            className={cn(PROMPT, chips.length > 0 && 'mt-1')}
+          >
+            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="sr-only">{title}: </span>
+            {prompt}
+          </button>
+        </>
+      )}
     </section>
   );
 }
 
-function SubFilter({
-  label,
-  fromBrief,
-  children,
-}: {
-  readonly label: string;
-  readonly fromBrief: boolean;
-  readonly children: ReactNode;
-}) {
+function SubFilter({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
     <div>
-      <div className="mb-1 flex items-center gap-2">
-        <p className="flex-1 text-xs font-medium text-gray-700">{label}</p>
-        {fromBrief && <FromBriefBadge />}
-      </div>
+      <p className="mb-1 text-xs font-medium text-gray-700">{label}</p>
       {children}
     </div>
   );

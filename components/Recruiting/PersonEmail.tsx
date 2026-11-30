@@ -3,14 +3,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Copy, ExternalLink, Loader2, Lock, Mail } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { budgetSpentNotice } from '@/components/AgentChat/chatNotices';
 import { Button } from '@/components/ui/Button';
 import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
-import { useResearchAI } from '@/hooks/useResearchAI';
 import type { RecruitingPerson } from '@/types/recruiting';
 import { PassOfferLink } from './pass/PassOffer';
-import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { isEmailAddress, safeWebUrl } from './personFormat';
+import { useEmailLookup } from './useEmailLookup';
 
 interface PersonEmailProps {
   readonly person: RecruitingPerson;
@@ -27,8 +25,7 @@ const LINK =
  * Mounted per person, so a message about one is not shown for the next.
  */
 export function PersonEmail({ person, onFindEmail }: PersonEmailProps) {
-  const { plan, openUpgrade, recheckPlan } = useRecruitingPass();
-  const researchAI = useResearchAI(false);
+  const { lookUp, locked } = useEmailLookup(onFindEmail);
   const [message, setMessage] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -39,35 +36,14 @@ export function PersonEmail({ person, onFindEmail }: PersonEmailProps) {
     return () => clearTimeout(timer);
   }, [copied]);
 
-  // Unknown plan: the button is offered, and the server's answer decides.
-  const locked = plan != null && !plan.extended;
   const status = person.emailStatus;
 
   const find = async () => {
     setMessage(null);
     setRequesting(true);
-    const outcome = await onFindEmail(person.openalexId);
+    const result = await lookUp(person.openalexId);
     setRequesting(false);
-    if (outcome.ok) return;
-    switch (outcome.reason) {
-      case 'pass_required':
-        // The plan on screen was out of date (a pass that just ended, say).
-        void recheckPlan();
-        openUpgrade();
-        return;
-      case 'limit':
-        setMessage(budgetSpentNotice(researchAI.budget?.resets_at ?? null).text);
-        void researchAI.refreshBudget(true);
-        return;
-      case 'busy':
-        setMessage('Several email lookups are already running. Try again when one finishes.');
-        return;
-      case 'not_found':
-        setMessage('They’re no longer on this list.');
-        return;
-      default:
-        setMessage('Couldn’t start the email lookup. Please try again.');
-    }
+    if (!result.ok) setMessage(result.message);
   };
 
   const copy = async () => {
