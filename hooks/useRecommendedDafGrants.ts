@@ -10,20 +10,22 @@ import type { ID } from '@/types/root';
 
 /**
  * The signed-in donor's grants to a fundraise that are on their way from
- * another DAF. Fetched again each time the fund panel closes, so a grant just
- * recommended there shows at once.
+ * another DAF, fetched only while `isShown`. Fetched again each time the fund
+ * panel closes, so a grant just recommended there shows at once.
  */
-export function useRecommendedDafGrants(fundraiseId: ID) {
+export function useRecommendedDafGrants(fundraiseId: ID, isShown: boolean) {
   const { user } = useUser();
   const { isFundPanelOpen } = useFundPanel();
   const [dafGrants, setDafGrants] = useState<DafGrant[]>([]);
 
   useEffect(() => {
-    if (!user || isFundPanelOpen || HIDDEN_PAYMENT_METHODS.includes('daf_grant')) return;
+    if (!isShown || !user || isFundPanelOpen || HIDDEN_PAYMENT_METHODS.includes('daf_grant')) {
+      return;
+    }
     DafGrantService.getRecommendedDafGrants(fundraiseId)
       .then(setDafGrants)
       .catch((error) => console.error('Failed to load DAF grants:', error));
-  }, [user?.id, isFundPanelOpen, fundraiseId]);
+  }, [isShown, user?.id, isFundPanelOpen, fundraiseId]);
 
   const cancelDafGrant = async (grant: DafGrant) => {
     await DafGrantService.cancelDafGrant(grant.id);

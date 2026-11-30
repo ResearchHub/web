@@ -79,10 +79,26 @@ export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = isProduction()
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
 
 /** DAF sponsors a donor can recommend a grant from, with where to sign in. */
-export const DAF_SPONSORS: Record<DafSponsor, { name: string; url: string | null }> = {
-  FIDELITY_CHARITABLE: { name: 'Fidelity Charitable', url: 'https://www.fidelitycharitable.org' },
-  SCHWAB_DAFGIVING360: { name: 'Schwab DAFgiving360', url: 'https://www.dafgiving360.org' },
-  VANGUARD_CHARITABLE: { name: 'Vanguard Charitable', url: 'https://www.vanguardcharitable.org' },
+/** Each sponsor's site, and its smallest grant in USD where it has one. */
+export const DAF_SPONSORS: Record<
+  DafSponsor,
+  { name: string; url: string | null; minimumGrantUsd?: number }
+> = {
+  FIDELITY_CHARITABLE: {
+    name: 'Fidelity Charitable',
+    url: 'https://www.fidelitycharitable.org',
+    minimumGrantUsd: 50,
+  },
+  SCHWAB_DAFGIVING360: {
+    name: 'Schwab DAFgiving360',
+    url: 'https://www.dafgiving360.org',
+    minimumGrantUsd: 50,
+  },
+  VANGUARD_CHARITABLE: {
+    name: 'Vanguard Charitable',
+    url: 'https://www.vanguardcharitable.org',
+    minimumGrantUsd: 500,
+  },
   NATIONAL_PHILANTHROPIC_TRUST: {
     name: 'National Philanthropic Trust',
     url: 'https://www.nptrust.org',

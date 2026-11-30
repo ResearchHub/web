@@ -21,6 +21,10 @@ export interface DafGrant {
   referenceCode: string;
   status: DafGrantStatus;
   createdDate: string;
+  /** Who sent the grant and which proposal it funds, served to moderators only. */
+  donorName?: string;
+  donorEmail?: string;
+  proposalTitle?: string;
 }
 
 export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
@@ -32,4 +36,7 @@ export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
   referenceCode: raw.reference_code,
   status: raw.status,
   createdDate: raw.created_date,
+  donorName: raw.donor_name,
+  donorEmail: raw.donor_email,
+  proposalTitle: raw.proposal_title,
 }));

@@ -237,14 +237,18 @@ export function PaymentStep({
   // Check if credit card is selected but not complete
   const isCreditCardIncomplete = selectedMethod === 'credit_card' && !isCreditCardComplete;
 
+  const isDafGrantMethod = selectedMethod === 'daf_grant';
+  const dafMinimumGrantUsd = DAF_SPONSORS[dafSponsor].minimumGrantUsd ?? 0;
+  const isBelowDafMinimum = isDafGrantMethod && totalDueUsd < dafMinimumGrantUsd;
+
   const isDisabled =
     !canPay ||
     isProcessing ||
     !selectedMethod ||
     isRscInsufficientBalance ||
     isPoolDafInsufficientBalance ||
-    isCreditCardIncomplete;
-  const isDafGrantMethod = selectedMethod === 'daf_grant';
+    isCreditCardIncomplete ||
+    isBelowDafMinimum;
   let confirmLabel = isFundingPoolMethod ? 'Confirm & Allocate' : 'Confirm & Pay';
   if (isDafGrantMethod) confirmLabel = 'Continue';
 
@@ -401,6 +405,11 @@ export function PaymentStep({
                 </option>
               ))}
             </select>
+            {isBelowDafMinimum && (
+              <p className="mt-1.5 text-xs text-amber-700">
+                {DAF_SPONSORS[dafSponsor].name} grants start at {formatUsd(dafMinimumGrantUsd)}.
+              </p>
+            )}
           </div>
         )}
 

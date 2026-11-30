@@ -39,9 +39,15 @@ export class DafGrantService {
     return response.results.map(transformDafGrant);
   }
 
-  /** Fetches every grant still waiting for its money (moderators only). */
-  static async getPendingDafGrants(): Promise<DafGrant[]> {
-    const response = await ApiClient.get<any>(`${this.BASE_PATH}/pending/`);
+  /**
+   * Fetches the grants donors say they sent, or any open grant with the given
+   * reference code (moderators only).
+   */
+  static async getPendingDafGrants(referenceCode: string): Promise<DafGrant[]> {
+    const filter = referenceCode
+      ? `reference_code=${encodeURIComponent(referenceCode)}`
+      : 'status=RECOMMENDED';
+    const response = await ApiClient.get<any>(`${this.BASE_PATH}/pending/?${filter}`);
     return response.results.map(transformDafGrant);
   }
 

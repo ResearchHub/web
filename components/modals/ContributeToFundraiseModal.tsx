@@ -677,9 +677,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setIsContributing(true);
       setError(null);
       setDafGrant(await DafGrantService.confirmDafGrant(dafGrant!.id));
-      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_SUCCESSFUL, {
-        payment_method: 'daf_grant',
-      });
+      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED);
       finishSuccess(dafSuccessMessage);
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));

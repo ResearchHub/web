@@ -4,18 +4,23 @@ import { useEffect, useState } from 'react';
 import { DafGrantService } from '@/services/dafGrant.service';
 import type { DafGrant } from '@/types/dafGrant';
 
-/** Every DAF grant still waiting for its money, for staff to match and receive. */
-export function usePendingDafGrants() {
+/**
+ * The DAF grants donors say they sent, or the open grant with `referenceCode`,
+ * for staff to match and receive.
+ */
+export function usePendingDafGrants(referenceCode: string) {
   const [dafGrants, setDafGrants] = useState<DafGrant[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    void DafGrantService.getPendingDafGrants()
+    setIsLoading(true);
+    setError(null);
+    void DafGrantService.getPendingDafGrants(referenceCode)
       .then(setDafGrants)
       .catch(setError)
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [referenceCode]);
 
   const receiveDafGrant = async (grant: DafGrant) => {
     await DafGrantService.receiveDafGrant(grant.id);
