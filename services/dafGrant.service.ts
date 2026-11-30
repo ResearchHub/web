@@ -1,18 +1,20 @@
 import { ApiClient } from './client';
 import { DafGrant, DafGrantDonor, DafSponsor, transformDafGrant } from '@/types/dafGrant';
 import { ID } from '@/types/root';
+import type { PaymentIntentTarget } from './payment.service';
 
 export class DafGrantService {
   private static readonly BASE_PATH = '/api/daf_grant';
 
-  /** Opens a grant for the donor to recommend at their DAF sponsor. */
+  /** Opens a grant to a proposal or RFP pool for the donor to recommend at their DAF sponsor. */
   static async createDafGrant(
-    fundraiseId: ID,
+    target: PaymentIntentTarget,
     amountCents: number,
     sponsor: DafSponsor
   ): Promise<DafGrant> {
     const response = await ApiClient.post<any>(`${this.BASE_PATH}/`, {
-      fundraise: fundraiseId,
+      fundraise: target.fundraiseId,
+      funding_pool: target.fundingPoolId,
       amount_cents: amountCents,
       sponsor,
     });

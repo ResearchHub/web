@@ -13,7 +13,8 @@ export type DafGrantStatus = 'STARTED' | 'RECOMMENDED' | 'RECEIVED' | 'CANCELLED
 /** A grant a donor recommends from a DAF held outside Endaoment (`/api/daf_grant/`). */
 export interface DafGrant {
   id: number;
-  fundraiseId: ID;
+  /** Set for a grant to a proposal; null for one to an RFP's funding pool. */
+  fundraiseId: ID | null;
   amountCents: number;
   feeCents: number;
   sponsor: DafSponsor;
@@ -23,10 +24,10 @@ export interface DafGrant {
   grantPurpose: string;
   status: DafGrantStatus;
   createdDate: string;
-  /** Who sent the grant and which proposal it funds, served to moderators only. */
+  /** Who sent the grant and the proposal or RFP it funds, served to moderators only. */
   donorName?: string;
   donorEmail?: string;
-  proposalTitle?: string;
+  title?: string;
 }
 
 /** The name on the donor's DAF account and their address, pledged at Endaoment on confirm. */
@@ -49,5 +50,5 @@ export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
   createdDate: raw.created_date,
   donorName: raw.donor_name,
   donorEmail: raw.donor_email,
-  proposalTitle: raw.proposal_title,
+  title: raw.title,
 }));

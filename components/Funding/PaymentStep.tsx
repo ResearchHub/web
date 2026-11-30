@@ -53,10 +53,8 @@ interface PaymentStepProps {
   paymentTarget: PaymentIntentTarget;
   /** Wallet payment method availability from Stripe (resolved at modal level) */
   walletAvailability: WalletAvailability;
-  /** Whether to list the Endaoment (DAF) option at all */
+  /** Whether to list the donor-advised fund options (Endaoment and other DAFs) at all */
   offerEndaoment?: boolean;
-  /** Whether to list the grant-from-another-DAF option at all */
-  offerDafGrant?: boolean;
   /** Whether the fundraise has a non-profit org (enables the Endaoment option) */
   hasNonprofit?: boolean;
   /** Whether the action is being processed */
@@ -107,7 +105,6 @@ export function PaymentStep({
   paymentTarget,
   walletAvailability,
   offerEndaoment = false,
-  offerDafGrant = false,
   hasNonprofit = false,
   isProcessing = false,
   error,
@@ -383,7 +380,6 @@ export function PaymentStep({
           hideButton
           walletAvailability={walletAvailability}
           offerEndaoment={offerEndaoment}
-          offerDafGrant={offerDafGrant}
           hasNonprofit={hasNonprofit}
           isAward={isAward}
         />

@@ -203,8 +203,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   // Listed once we know whether there is a nonprofit: enabled with one,
   // disabled with a reason without one.
   const offerEndaoment = allowDafPayment && (isPoolMode || !isNonprofitLoading);
-  // A grant from another DAF is recorded against a proposal, never a pool.
-  const offerDafGrant = offerEndaoment && !isPoolMode;
   const contributionSuccessMessage =
     successMessage ??
     (isPoolMode
@@ -662,7 +660,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setIsContributing(true);
       setError(null);
       setDafGrant(
-        await DafGrantService.createDafGrant(fundraise!.id, Math.round(amountUsd * 100), sponsor)
+        await DafGrantService.createDafGrant(paymentTarget, Math.round(amountUsd * 100), sponsor)
       );
       setCurrentView('dafGrant');
     } catch (err) {
@@ -715,7 +713,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       case 'dafGrant':
         return 'Recommend your grant';
       case 'done':
-        return isPoolMode ? 'Added to the pool' : 'Thank you';
+        return isPoolMode && !dafGrant ? 'Added to the pool' : 'Thank you';
       default:
         return headerTitle ?? defaultTitle;
     }
@@ -768,7 +766,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       error={error}
       walletAvailability={walletAvailability}
       offerEndaoment={offerEndaoment}
-      offerDafGrant={offerDafGrant}
       hasNonprofit={hasNonprofit}
       isAward={isAward}
       onConfirmPayment={handleConfirmPayment}
@@ -823,8 +820,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
             {/* The page's line is about the funder's own money, which an allocation isn't. */}
             {dafGrant ? (
               <p className="mt-1.5 text-sm leading-5 text-gray-600">
-                Only you can see it for now. It&apos;s added to this proposal&apos;s total once
-                Endaoment receives it, usually in 1–3 weeks.
+                {isPoolMode
+                  ? `It's added to the ${poolName} once Endaoment receives it, usually in 1–3 weeks.`
+                  : "Only you can see it for now. It's added to this proposal's total once Endaoment receives it, usually in 1–3 weeks."}
               </p>
             ) : (
               successText &&

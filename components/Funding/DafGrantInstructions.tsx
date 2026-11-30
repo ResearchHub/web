@@ -96,7 +96,7 @@ export function DafGrantInstructions({
           </dl>
           <p className="mt-2 text-xs text-gray-500">
             Endaoment is the 501(c)(3) that holds the ResearchHub Charitable Fund. Copy the grant
-            purpose exactly: it routes the grant to our fund and credits this proposal.
+            purpose exactly: it routes the grant to our fund and credits your gift.
           </p>
         </li>
         <li>
@@ -120,8 +120,8 @@ export function DafGrantInstructions({
           <p className="font-medium text-gray-900">3. Tell us it&apos;s on its way</p>
           <p className="mt-1">
             Endaoment needs the name your DAF account is under and your address to match your grant.
-            They&apos;ll email you when it lands, and it&apos;s added to the proposal&apos;s total
-            then, usually in 1–3 weeks.
+            They&apos;ll email you when it lands, and it&apos;s added to the total then, usually in
+            1–3 weeks.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Input

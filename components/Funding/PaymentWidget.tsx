@@ -71,10 +71,8 @@ interface PaymentWidgetProps {
   hideButton?: boolean;
   /** Wallet payment method availability from Stripe */
   walletAvailability: WalletAvailability;
-  /** Whether to list the Endaoment (DAF) option at all */
+  /** Whether to list the donor-advised fund options (Endaoment and other DAFs) at all */
   offerEndaoment?: boolean;
-  /** Whether to list the grant-from-another-DAF option at all */
-  offerDafGrant?: boolean;
   /**
    * Whether the fundraise has a non-profit org attached. Without one the
    * DAF options are listed but disabled.
@@ -125,7 +123,6 @@ export function PaymentWidget({
   hideButton = false,
   walletAvailability,
   offerEndaoment = false,
-  offerDafGrant = false,
   hasNonprofit = false,
   isAward = false,
 }: PaymentWidgetProps) {
@@ -290,11 +287,8 @@ export function PaymentWidget({
     if (option.id === 'funding_credits') {
       return fundingCreditsBalance > 0;
     }
-    if (option.id === 'endaoment') {
+    if (option.id === 'endaoment' || option.id === 'daf_grant') {
       return offerEndaoment;
-    }
-    if (option.id === 'daf_grant') {
-      return offerDafGrant;
     }
     if (option.id === 'apple_pay') {
       return !walletAvailability.checking && walletAvailability.applePay;

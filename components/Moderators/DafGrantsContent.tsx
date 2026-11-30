@@ -79,7 +79,7 @@ export function DafGrantsContent() {
             <tr>
               <th className="py-2 font-medium">Reference</th>
               <th className="py-2 font-medium">Donor</th>
-              <th className="py-2 font-medium">Proposal</th>
+              <th className="py-2 font-medium">Proposal or RFP</th>
               <th className="py-2 font-medium">Grant</th>
               <th className="py-2 font-medium">Sponsor</th>
               <th className="py-2 font-medium">Status</th>
@@ -95,7 +95,7 @@ export function DafGrantsContent() {
                   {grant.donorName}
                   <span className="block text-xs text-gray-500">{grant.donorEmail}</span>
                 </td>
-                <td className="py-2">{grant.proposalTitle}</td>
+                <td className="py-2">{grant.title}</td>
                 <td className="py-2">{formatCents(grant.amountCents + grant.feeCents)}</td>
                 <td className="py-2">{DAF_SPONSORS[grant.sponsor].name}</td>
                 <td className="py-2 capitalize">{grant.status.toLowerCase()}</td>
