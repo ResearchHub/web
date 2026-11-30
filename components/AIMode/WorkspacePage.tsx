@@ -91,6 +91,7 @@ function documentCardExecutionId(
  */
 function topBarTitle({
   startingIntent,
+  documentName,
   doc,
   arrived,
   listed,
@@ -98,6 +99,8 @@ function topBarTitle({
   isWide,
 }: {
   readonly startingIntent: FundingIntent | null;
+  /** What the picked RFP asks for, when that is not a proposal. */
+  readonly documentName: string | undefined;
   readonly doc: AIModeDocument;
   /** The document has loaded and shows in its panes. */
   readonly arrived: boolean;
@@ -106,7 +109,7 @@ function topBarTitle({
   readonly shownTitle: string | undefined;
   readonly isWide: boolean;
 }): string {
-  if (startingIntent) return newDraftTitle(startingIntent);
+  if (startingIntent) return newDraftTitle(startingIntent, documentName);
   const loadedNote = doc.details ?? doc.content;
   if (doc.missing || (doc.error != null && loadedNote == null)) return 'Untitled';
   if (loadedNote == null || !arrived) return titleWhileOpening(listed, shownTitle, isWide);
@@ -395,6 +398,7 @@ export function WorkspacePage() {
   const shownTitle = useShownTitle(noteId, doc.displayTitle, panes.revealed);
   const headerTitle = topBarTitle({
     startingIntent: target.kind === 'new' ? state.intent : null,
+    documentName: state.selectedGrant ? state.rfpGuide?.documentName : undefined,
     doc,
     arrived: panes.revealed,
     listed,
