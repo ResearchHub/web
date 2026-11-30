@@ -116,11 +116,7 @@ export function RecruitingLanding() {
           <MarkedPapers />
         </div>
 
-        <Section
-          id="example"
-          title="One brief in, one list out"
-          intro="An illustrative brief and list, laid out as the tool shows them."
-        >
+        <Section id="example" title="One brief in, one list out">
           <div className="mt-10">
             <ExampleSearch />
           </div>
