@@ -618,28 +618,33 @@ function grantSummaryFromFeedGrant(content: FeedGrantContent): WorkGrantSummary 
 }
 
 /**
+ * Only the journal's papers still have pages, so a paper gets a work card only
+ * when it has a bounty to review it.
+ */
+function getWorkFromPaper(paper: FeedPaperContent, bounty?: Bounty): ActivityWork | null {
+  if (!bounty || !paper.title) return null;
+  return {
+    id: paper.id,
+    slug: paper.slug,
+    title: paper.title,
+    href: buildWorkUrl({ id: paper.id, slug: paper.slug, contentType: 'paper' }),
+    imageUrl: paper.previewImage,
+    documentType: 'paper',
+    unifiedDocumentId: toOptionalNumber(paper.unifiedDocumentId),
+    bounty,
+    authors: paper.authors,
+  };
+}
+
+/**
  * Build work from a top-level document payload when `related_work` is
  * absent (PAPER / POST / GRANT / proposal / contribution events).
  */
 function getWorkFromContent(entry: FeedEntry): ActivityWork | null {
   const bounty = getActivityBounty(entry);
 
-  // Only the journal's papers still have pages, so a paper gets a work card only
-  // when it has a bounty to review it.
   if (entry.contentType === 'PAPER') {
-    const paper = entry.content as FeedPaperContent;
-    if (!bounty || !paper.title) return null;
-    return {
-      id: paper.id,
-      slug: paper.slug,
-      title: paper.title,
-      href: buildWorkUrl({ id: paper.id, slug: paper.slug, contentType: 'paper' }),
-      imageUrl: paper.previewImage,
-      documentType: 'paper',
-      unifiedDocumentId: toOptionalNumber(paper.unifiedDocumentId),
-      bounty,
-      authors: paper.authors,
-    };
+    return getWorkFromPaper(entry.content as FeedPaperContent, bounty);
   }
 
   if (entry.contentType === 'GRANT') {
