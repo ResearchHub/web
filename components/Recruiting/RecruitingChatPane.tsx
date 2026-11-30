@@ -265,7 +265,7 @@ function StartScreen({
                   type="button"
                   onClick={() => onExample(brief)}
                   disabled={examplesDisabled}
-                  className="h-full w-full rounded-lg border border-gray-200 px-3 py-2.5 text-left text-sm leading-snug text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-60"
+                  className="flex h-full w-full items-start rounded-lg border border-gray-200 px-3 py-2.5 text-left text-sm leading-snug text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-60"
                 >
                   {brief}
                 </button>
