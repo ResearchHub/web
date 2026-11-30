@@ -5,6 +5,7 @@ import { ExternalLink, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
 import type { RecruitingPerson } from '@/types/recruiting';
+import { experienceText, SECTOR_LABELS } from './filters/filterFormat';
 import { PersonEmail } from './PersonEmail';
 import { countryName, formatCount } from './personFormat';
 
@@ -18,7 +19,8 @@ interface CandidatePanelProps {
 }
 
 /**
- * One person, over the table: who they are, their numbers, why the agent
+ * One person, over the table: who they are (with their sector and years
+ * since their first paper, when known), their numbers, why the agent
  * picked them, the papers the API has for them, their email (a lookup the
  * pass allows), and their profiles. Not a
  * route and not modal: the chat beside it stays usable. Focus moves to the
@@ -54,6 +56,12 @@ export function CandidatePanel({
   }, [escapeSuspended, onClose]);
 
   const place = [person.institution, countryName(person.country)].filter(Boolean).join(' · ');
+  const career = [
+    person.sector ? SECTOR_LABELS[person.sector] : null,
+    experienceText(person.experienceYears, person.firstPaperYear),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const morePapers = person.matchedPapersCount - person.keyPapers.length;
 
   return (
@@ -72,6 +80,7 @@ export function CandidatePanel({
             {person.name}
           </h2>
           {place && <p className="mt-0.5 text-sm text-gray-600">{place}</p>}
+          {career && <p className="mt-0.5 text-xs text-gray-500">{career}</p>}
         </div>
         <button
           ref={closeRef}

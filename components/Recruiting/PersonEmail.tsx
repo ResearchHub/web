@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
 import { useResearchAI } from '@/hooks/useResearchAI';
 import type { RecruitingPerson } from '@/types/recruiting';
+import { PassOfferLink } from './pass/PassOffer';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
 import { isEmailAddress, safeWebUrl } from './personFormat';
 
@@ -80,14 +81,7 @@ export function PersonEmail({ person, onFindEmail }: PersonEmailProps) {
 
   const lockedNote = (
     <p className="mt-2 text-xs text-gray-500">
-      Email lookup comes with the pass.{' '}
-      <button
-        type="button"
-        onClick={openUpgrade}
-        className="rounded font-medium text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-      >
-        See the pass
-      </button>
+      Email lookup comes with the pass. <PassOfferLink />
     </p>
   );
 

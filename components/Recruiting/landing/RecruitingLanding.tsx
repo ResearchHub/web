@@ -1,12 +1,31 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { RECRUITING_PASS_DAYS, RECRUITING_PASS_PRICE_USD } from '@/types/recruiting';
-import { formatPassPrice, passDaysLabel } from '../pass/passFormat';
+import { cn } from '@/utils/styles';
+import {
+  RECRUITING_FREE_FOLLOWUPS,
+  RECRUITING_FREE_SEARCHES,
+  RECRUITING_FREE_VISIBLE_PEOPLE,
+  RECRUITING_PASS_PRICE_USD,
+} from '@/types/recruiting';
+import { countWord } from '../pass/limitCopy';
+import { formatPassPrice } from '../pass/passFormat';
+import { PRODUCT_SHORT_NAME } from '../productName';
 import { ProductName } from '../RecruitingTopBar';
+import { HEADING, Highlight, PaperGround } from './editorial';
 import { ExampleSearch } from './ExampleSearch';
 import { GetStartedButton, LandingHeaderAction } from './LandingActions';
+import { MarkedPapers } from './MarkedPapers';
 
 const CONTAINER = 'mx-auto w-full max-w-[1120px] px-4 tablet:px-6';
+
+const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+const FREE_TRIAL = `Free to try: ${countWord(RECRUITING_FREE_SEARCHES)} searches, with the top ${countWord(RECRUITING_FREE_VISIBLE_PEOPLE)} people for each.`;
+
+const FREE_LINES: readonly string[] = [
+  `${capitalised(countWord(RECRUITING_FREE_SEARCHES))} searches, with the top ${countWord(RECRUITING_FREE_VISIBLE_PEOPLE)} people on each list.`,
+  `Filters read from your brief, and up to ${countWord(RECRUITING_FREE_FOLLOWUPS)} follow-ups for each search.`,
+];
 
 /** What searching papers changes for a recruiter used to searching profiles. */
 const REASONS: ReadonlyArray<{ title: string; body: string }> = [
@@ -57,16 +76,17 @@ const POOR_FIT: readonly string[] = [
 ];
 
 /**
- * `/recruiting`: what ResearchHub Recruiting does, an example search, why it
+ * `/recruiting`: what Scientist Finder does, an example search, why it
  * starts from papers, how it works, where it does not fit, and the way in.
  * Public and bare, with its own header and footer. Claims here must match what
  * the recruiting agent and its tools can do.
  */
 export function RecruitingLanding() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-gray-900">
-      <header className="border-b border-gray-200 bg-white">
-        <div className={`${CONTAINER} flex h-12 items-center gap-3`}>
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-white text-gray-900">
+      {/* Over the hero, so its paper runs to the top of the page. */}
+      <header className="absolute inset-x-0 top-0 z-10">
+        <div className={`${CONTAINER} flex h-16 items-center gap-3`}>
           <ProductName />
           <div className="flex-1" />
           <LandingHeaderAction />
@@ -74,39 +94,49 @@ export function RecruitingLanding() {
       </header>
 
       <main className="flex-1">
-        <section className={`${CONTAINER} pb-14 pt-14 tablet:pb-20 tablet:pt-24`}>
-          <h1 className="max-w-[760px] text-3xl font-semibold tracking-tight text-gray-900 tablet:text-[44px] tablet:leading-[1.15]">
-            Find scientists by the methods they’ve published, not the keywords on a profile.
-          </h1>
-          <p className="mt-5 max-w-[640px] text-base leading-relaxed text-gray-600 tablet:text-lg">
-            Describe the role in plain words, down to the technique. ResearchHub Recruiting builds a
-            ranked list of researchers who fit it, each with the reason and the papers that show it.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <GetStartedButton />
-            <p className="text-sm text-gray-500">
-              Free to try, with a daily allowance. No job description needed.
+        <div className="relative isolate overflow-hidden pt-16">
+          <PaperGround />
+          <section className={`${CONTAINER} pb-14 pt-12 text-center tablet:pb-16 tablet:pt-20`}>
+            <h1
+              className={cn(
+                HEADING,
+                'mx-auto max-w-[880px] text-balance text-[2.5rem] leading-[1.06] tablet:text-[4rem]'
+              )}
+            >
+              Find scientists by the <Highlight>methods they’ve published</Highlight>.
+            </h1>
+            <p className="mx-auto mt-6 max-w-[620px] text-pretty text-[17px] leading-relaxed text-[#4a4339] tablet:text-lg">
+              Describe the role in plain words, down to the technique. {PRODUCT_SHORT_NAME} builds a
+              ranked list of researchers who fit it, each with the reason and the papers that show
+              it.
             </p>
-          </div>
-        </section>
+            <GetStartedButton className="mt-8 bg-primary-600 hover:bg-primary-700" />
+            <p className="mt-4 text-sm text-[#6b6358]">{FREE_TRIAL} No job description needed.</p>
+          </section>
+          <MarkedPapers />
+        </div>
 
         <Section
           id="example"
-          title="An example search"
+          title="One brief in, one list out"
           intro="An illustrative brief and list, laid out as the tool shows them."
-          tinted
         >
-          <div className="mt-8">
+          <div className="mt-10">
             <ExampleSearch />
           </div>
         </Section>
 
-        <Section id="why-papers" title="Why start from papers">
-          <dl className="mt-8 grid gap-8 tablet:grid-cols-2 tablet:gap-x-10">
+        <Section
+          id="why-papers"
+          title="Papers, not profile keywords"
+          intro="What someone has published says what they can do, and when they last did it."
+          aside
+        >
+          <dl className="divide-y divide-gray-200 border-y border-gray-200">
             {REASONS.map((reason) => (
-              <div key={reason.title}>
-                <dt className="text-base font-semibold text-gray-900">{reason.title}</dt>
-                <dd className="mt-2 max-w-[480px] text-sm leading-relaxed text-gray-600">
+              <div key={reason.title} className="py-6">
+                <dt className="text-lg font-semibold tracking-tight">{reason.title}</dt>
+                <dd className="mt-1.5 max-w-[560px] text-base leading-relaxed text-gray-600">
                   {reason.body}
                 </dd>
               </div>
@@ -114,49 +144,50 @@ export function RecruitingLanding() {
           </dl>
         </Section>
 
-        <Section id="how-it-works" title="How it works">
-          <ol className="mt-8 grid gap-8 tablet:grid-cols-3 tablet:gap-10">
+        <Section id="how-it-works" title="Start from your call notes" paper>
+          <ol className="mt-10 grid gap-10 tablet:mt-14 tablet:grid-cols-3">
             {STEPS.map((step, index) => (
-              <li key={step.title}>
+              <li key={step.title} className="border-t-2 border-gray-900 pt-4">
                 <span
                   aria-hidden="true"
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-300 text-sm font-semibold text-gray-700"
+                  className={cn(HEADING, 'block text-5xl leading-none text-primary-600')}
                 >
                   {index + 1}
                 </span>
-                <h3 className="mt-4 text-base font-semibold text-gray-900">
+                <h3 className="mt-5 text-lg font-semibold tracking-tight">
                   <span className="sr-only">Step {index + 1}: </span>
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">{step.body}</p>
+                <p className="mt-2 text-pretty leading-relaxed text-[#4a4339]">{step.body}</p>
               </li>
             ))}
           </ol>
         </Section>
 
-        <Section id="fit" title="Where it fits, and where it doesn’t" tinted>
-          <div className="mt-8 grid gap-8 tablet:grid-cols-2 tablet:gap-x-10">
+        <Section id="fit" title="Where it fits, and where it doesn’t">
+          <div className="mt-10 grid gap-10 tablet:grid-cols-2 tablet:gap-16">
             <FitList title="A good fit" items={GOOD_FIT} />
             <FitList title="Know before you start" items={POOR_FIT} />
           </div>
         </Section>
 
-        <Section id="pricing" title="Pricing">
-          <div className="mt-8 grid max-w-[800px] gap-4 tablet:grid-cols-2 tablet:gap-6">
-            <PlanCard name="Free" price="US$0" lines={['Try it with a daily allowance.']} />
+        <Section id="pricing" title="Pricing" paper>
+          <div className="mt-10 grid gap-5 tablet:grid-cols-2 tablet:gap-6">
+            <PlanCard name="Free" price="US$0" lines={FREE_LINES} />
             <PlanCard
               name="Pass"
-              price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} for ${passDaysLabel(RECRUITING_PASS_DAYS)}`}
+              price={`${formatPassPrice(RECRUITING_PASS_PRICE_USD)} a month`}
               lines={[
-                'Paid once. No subscription or annual contract.',
-                'A larger daily allowance, and email lookup for the people on your lists.',
+                'Renews every month until you cancel. No annual contract.',
+                'The full list for every search, and as many searches as you like within a daily allowance.',
+                'Filters you can change, follow-ups, and email lookup for the people on your lists.',
               ]}
             />
           </div>
         </Section>
       </main>
 
-      <footer className="border-t border-gray-200">
+      <footer className="bg-white">
         <div
           className={`${CONTAINER} flex flex-col gap-3 py-6 text-sm text-gray-500 tablet:flex-row tablet:items-center`}
         >
@@ -177,26 +208,46 @@ function Section({
   id,
   title,
   intro,
-  tinted = false,
+  paper = false,
+  aside = false,
   children,
 }: {
   readonly id: string;
   readonly title: string;
   readonly intro?: string;
-  readonly tinted?: boolean;
+  /** On the cream ground, like the hero. */
+  readonly paper?: boolean;
+  /** The heading in a column of its own beside the content, where there is room. */
+  readonly aside?: boolean;
   readonly children: ReactNode;
 }) {
   const headingId = `${id}-heading`;
   return (
-    <section
-      aria-labelledby={headingId}
-      className={`border-t border-gray-200 ${tinted ? 'bg-gray-50' : 'bg-white'}`}
-    >
-      <div className={`${CONTAINER} py-14 tablet:py-20`}>
-        <h2 id={headingId} className="text-2xl font-semibold tracking-tight text-gray-900">
-          {title}
-        </h2>
-        {intro && <p className="mt-2 max-w-[680px] text-base text-gray-600">{intro}</p>}
+    <section aria-labelledby={headingId} className="relative isolate">
+      {paper && <PaperGround />}
+      <div
+        className={cn(
+          CONTAINER,
+          'py-16 tablet:py-24',
+          aside && 'grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16'
+        )}
+      >
+        <div>
+          <h2
+            id={headingId}
+            className={cn(
+              HEADING,
+              'max-w-[720px] text-balance text-[2rem] leading-[1.1] tablet:text-[2.75rem]'
+            )}
+          >
+            {title}
+          </h2>
+          {intro && (
+            <p className="mt-4 max-w-[560px] text-pretty text-[17px] leading-relaxed text-gray-600">
+              {intro}
+            </p>
+          )}
+        </div>
         {children}
       </div>
     </section>
@@ -206,10 +257,12 @@ function Section({
 function FitList({ title, items }: { readonly title: string; readonly items: readonly string[] }) {
   return (
     <div>
-      <h3 className="text-base font-semibold text-gray-900">{title}</h3>
-      <ul className="mt-3 max-w-[480px] list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-600">
+      <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+      <ul className="mt-3 divide-y divide-gray-200 leading-relaxed text-gray-600">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item} className="py-3">
+            {item}
+          </li>
         ))}
       </ul>
     </div>
@@ -226,17 +279,15 @@ function PlanCard({
   readonly lines: readonly string[];
 }) {
   return (
-    <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-6">
-      <h3 className="text-base font-semibold text-gray-900">{name}</h3>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">{price}</p>
-      <div className="mt-3 flex-1 space-y-1.5 text-sm leading-relaxed text-gray-600">
+    <div className="flex flex-col rounded-md bg-white p-6 shadow-[0_18px_44px_-24px_rgb(84_62_20/0.45),0_1px_3px_rgb(84_62_20/0.12)] tablet:p-8">
+      <h3 className="text-base font-semibold">{name}</h3>
+      <p className={cn(HEADING, 'mt-2 text-[2rem] leading-tight')}>{price}</p>
+      <div className="mt-3 flex-1 space-y-1.5 leading-relaxed text-gray-600">
         {lines.map((line) => (
           <p key={line}>{line}</p>
         ))}
       </div>
-      <div className="mt-6">
-        <GetStartedButton />
-      </div>
+      <GetStartedButton className="mt-6 self-start bg-primary-600 hover:bg-primary-700" />
     </div>
   );
 }

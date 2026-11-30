@@ -15,6 +15,7 @@ import { UpgradeDialog } from '@/components/modals/Recruiting/UpgradeDialog';
 import { takeBeforeCheckout, useRecruitingPlan } from '@/hooks/useRecruitingPass';
 import { useResearchAI } from '@/hooks/useResearchAI';
 import type { RecruitingPlan } from '@/types/recruiting';
+import { PASS_OUTCOME_MANAGED, PASS_OUTCOME_PARAM } from './returnPath';
 
 /** What the page says after coming back from Stripe. */
 export type PassReturnNote =
@@ -59,6 +60,9 @@ export const useRecruitingPass = (): RecruitingPassValue => useContext(PassConte
  */
 const RECHECK_DELAYS_MS = [0, 2000, 3000, 4000, 5000, 6000] as const;
 
+/** The same after the billing page: what changed there also arrives by webhook. */
+const MANAGED_RECHECK_DELAYS_MS = [2000, 4000] as const;
+
 /** The pass shows: it has an end in the future that differs from the one before checkout. */
 function passArrived(plan: RecruitingPlan | null, before: string | null | undefined): boolean {
   const expiresAt = plan?.passExpiresAt;
@@ -70,7 +74,8 @@ function passArrived(plan: RecruitingPlan | null, before: string | null | undefi
 /**
  * Holds the plan (one `access/` request when the tool mounts), the single
  * upgrade dialog, and the return from Stripe's checkout (`?pass=success` or
- * `?pass=cancelled`, removed from the URL without a history entry).
+ * `?pass=cancelled`) or billing page (`?pass=managed`), removed from the URL
+ * without a history entry.
  */
 export function RecruitingPassProvider({ children }: { readonly children: ReactNode }) {
   const router = useRouter();
@@ -80,6 +85,7 @@ export function RecruitingPassProvider({ children }: { readonly children: ReactN
   const [returnNote, setReturnNote] = useState<PassReturnNote | null>(null);
   // Set when a payment came back: the pass's end before it (see takeBeforeCheckout).
   const [awaiting, setAwaiting] = useState<{ before: string | null | undefined } | null>(null);
+  const [managed, setManaged] = useState(false);
 
   // ---- coming back from Stripe ----
   const handledRef = useRef(false);
@@ -87,9 +93,11 @@ export function RecruitingPassProvider({ children }: { readonly children: ReactN
     if (handledRef.current) return;
     handledRef.current = true;
     const params = new URLSearchParams(window.location.search);
-    const outcome = params.get('pass');
-    if (outcome !== 'success' && outcome !== 'cancelled') return;
-    params.delete('pass');
+    const outcome = params.get(PASS_OUTCOME_PARAM);
+    if (outcome !== 'success' && outcome !== 'cancelled' && outcome !== PASS_OUTCOME_MANAGED) {
+      return;
+    }
+    params.delete(PASS_OUTCOME_PARAM);
     const query = params.toString();
     router.replace(
       `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
@@ -97,6 +105,10 @@ export function RecruitingPassProvider({ children }: { readonly children: ReactN
         scroll: false,
       }
     );
+    if (outcome === PASS_OUTCOME_MANAGED) {
+      setManaged(true);
+      return;
+    }
     const before = takeBeforeCheckout();
     if (outcome === 'cancelled') {
       setReturnNote({ kind: 'cancelled' });
@@ -139,9 +151,36 @@ export function RecruitingPassProvider({ children }: { readonly children: ReactN
     };
   }, [awaiting, recheck, refreshBudget]);
 
+  useEffect(() => {
+    if (!managed) return;
+    let cancelled = false;
+    let budgetRead = false;
+    const check = async () => {
+      const current = await recheck();
+      if (cancelled || budgetRead || !current?.extended) return;
+      // Paying there may have restored the larger allowance after the page read it.
+      budgetRead = true;
+      void refreshBudget(true);
+    };
+    let elapsed = 0;
+    const timers = MANAGED_RECHECK_DELAYS_MS.map((delay) => {
+      elapsed += delay;
+      return setTimeout(() => void check(), elapsed);
+    });
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [managed, recheck, refreshBudget]);
+
   const dismissReturnNote = useCallback(() => setReturnNote(null), []);
   const openUpgrade = useCallback(() => setDialogOpen(true), []);
   const closeUpgrade = useCallback(() => setDialogOpen(false), []);
+  const recheckOutdated = useCallback(() => {
+    void recheck().then((current) => {
+      if (current?.extended) void refreshBudget(true);
+    });
+  }, [recheck, refreshBudget]);
 
   const activating = returnNote?.kind === 'activating' || returnNote?.kind === 'slow';
 
@@ -166,6 +205,7 @@ export function RecruitingPassProvider({ children }: { readonly children: ReactN
         onClose={closeUpgrade}
         plan={plan}
         activating={activating}
+        onPlanOutdated={recheckOutdated}
       />
     </PassContext.Provider>
   );

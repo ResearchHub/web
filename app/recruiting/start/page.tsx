@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { RecruitingStart } from '@/components/Recruiting/RecruitingStart';
+import { PRODUCT_NAME } from '@/components/Recruiting/productName';
 
 export const metadata: Metadata = {
-  title: { absolute: 'ResearchHub Recruiting' },
+  title: { absolute: PRODUCT_NAME },
   robots: { index: false, follow: false, nocache: true },
 };
 

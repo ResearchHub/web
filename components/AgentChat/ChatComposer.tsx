@@ -26,6 +26,8 @@ export interface ComposerNotice {
   text: string;
   /** A control shown after the text, such as a host's own offer; none by default. */
   action?: ReactNode;
+  /** The server's code for the refusal behind it, for a host that words it its own way. */
+  code?: string;
 }
 
 interface ChatComposerProps {

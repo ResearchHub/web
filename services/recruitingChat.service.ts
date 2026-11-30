@@ -4,24 +4,38 @@ import { WS_ROUTES } from './websocket';
 import type { AgentChatListItem, CancelTurnResponse, SendMessageResponse } from '@/types/agentChat';
 import type { GenerationRequest } from '@/types/agentModels';
 import {
+  RECRUITING_LIMIT_CODES,
+  toRecruitingFiltersApi,
+  transformRecruitingFilterOptions,
+  transformRecruitingFiltersSave,
+  transformRecruitingInstitutionMatch,
   transformRecruitingList,
   transformRecruitingListSummary,
   transformRecruitingPerson,
   type RecruitingChatApi,
+  type RecruitingFilterOptionsApi,
+  type RecruitingFilters,
+  type RecruitingFiltersSaveApi,
+  type RecruitingInstitutionMatch,
+  type RecruitingInstitutionMatchApi,
   type RecruitingListApi,
   type RecruitingListSummaryApi,
   type RecruitingPersonApi,
+  type TransformedRecruitingFilterOptions,
+  type TransformedRecruitingFiltersSave,
   type TransformedRecruitingList,
   type TransformedRecruitingListSummary,
   type TransformedRecruitingPerson,
 } from '@/types/recruiting';
 
 const BASE_PATH = '/api/research_ai/recruiting/chats/';
+const INSTITUTIONS_PATH = '/api/research_ai/recruiting/institutions/';
+const FILTER_OPTIONS_PATH = '/api/research_ai/recruiting/filter-options/';
 
 type ChatId = string | number;
 
 /**
- * REST layer for ResearchHub Recruiting. A recruiting chat is one search: it
+ * REST layer for Scientist Finder. A recruiting chat is one search: it
  * has the assistant chat's routes and shapes (kept raw, see
  * `types/agentChat.ts`), plus one ranked list of researchers that can be
  * read, trimmed by hand, and exported as CSV.
@@ -113,6 +127,42 @@ export class RecruitingChatService {
   static async exportCsv(chatId: ChatId): Promise<Blob> {
     return ApiClient.getBlob(`${BASE_PATH}${chatId}/list/export/`);
   }
+
+  // ---- filters ----
+
+  /**
+   * Replaces the search's filters. The server drops everyone who fails them
+   * from the list at once, writes the change into the chat, and (budget
+   * allowing) starts one turn that refills the list. Throws `ApiError` 403
+   * (`pass_required`) for an account that may not change filters, 409
+   * (`turn_running`) while a turn runs, 400 for a value it does not accept.
+   */
+  static async saveFilters(
+    chatId: ChatId,
+    filters: RecruitingFilters
+  ): Promise<TransformedRecruitingFiltersSave> {
+    const raw = await ApiClient.put<RecruitingFiltersSaveApi>(
+      `${BASE_PATH}${chatId}/filters/`,
+      toRecruitingFiltersApi(filters)
+    );
+    return transformRecruitingFiltersSave(raw);
+  }
+
+  /** Institutions whose name matches `query` (at least 2 characters), for the pickers; at most 10. */
+  static async searchInstitutions(query: string): Promise<RecruitingInstitutionMatch[]> {
+    const raw = await ApiClient.get<{ results?: RecruitingInstitutionMatchApi[] }>(
+      `${INSTITUTIONS_PATH}?q=${encodeURIComponent(query)}`
+    );
+    return (raw.results ?? [])
+      .filter((match) => typeof match?.id === 'string' && match.id !== '')
+      .map(transformRecruitingInstitutionMatch);
+  }
+
+  /** The countries the location filter accepts, and the region shortcuts that fill it in. */
+  static async getFilterOptions(): Promise<TransformedRecruitingFilterOptions> {
+    const raw = await ApiClient.get<RecruitingFilterOptionsApi>(FILTER_OPTIONS_PATH);
+    return transformRecruitingFilterOptions(raw);
+  }
 }
 
 /**
@@ -130,4 +180,6 @@ export const recruitingChatTransport: ChatTransport = {
   cancelTurn: (chatId) => RecruitingChatService.cancelTurn(chatId),
   socketUrl: (chatId) => WS_ROUTES.RECRUITING_CHAT(chatId),
   deleteChat: (chatId) => RecruitingChatService.deleteChat(chatId),
+  // A free account's limits refuse the message, not the chat.
+  refusalCodes: new Set(Object.values(RECRUITING_LIMIT_CODES)),
 };
