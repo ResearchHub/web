@@ -283,6 +283,8 @@ export function ChatPane({
       notice={notice}
       // Files upload as they are picked, which needs an account.
       attachments={state.signedOut ? undefined : state.attachments}
+      // So does transcribing.
+      voiceSessionKey={state.signedOut ? undefined : state.sessionKey}
       dropTargetRef={paneRef}
       className={cn('border-t-0', onStart ? 'bg-white pt-0' : 'bg-gray-50')}
       boxClassName={onStart ? startComposerBoxClass(state.intent) : undefined}
