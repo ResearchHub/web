@@ -8,6 +8,7 @@ import type { RecruitingPerson } from '@/types/recruiting';
 import { experienceText, SECTOR_LABELS } from './filters/filterFormat';
 import { PersonEmail } from './PersonEmail';
 import { countryName, formatCount } from './personFormat';
+import { ReasonPlaceholder } from './ReasonPlaceholder';
 
 interface CandidatePanelProps {
   readonly person: RecruitingPerson;
@@ -102,9 +103,15 @@ export function CandidatePanel({
         </dl>
 
         <PanelSection title="Why they fit">
-          <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
-            {person.reason || 'No reason given.'}
-          </p>
+          <div aria-live="polite">
+            {person.reasonPending ? (
+              <ReasonPlaceholder className="pt-1" />
+            ) : (
+              <p className="whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                {person.reason || 'No reason given.'}
+              </p>
+            )}
+          </div>
         </PanelSection>
 
         <PanelSection title="Papers">
