@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chatErrorCode, chatErrorStatus } from '@/services/notebookChat.service';
 import { TranscriptionService } from '@/services/transcription.service';
-import { MAX_RECORDING_SECONDS } from '@/types/transcription';
+import { MAX_RECORDING_SECONDS, type Transcription } from '@/types/transcription';
 import { toSpeechWav } from '@/utils/speechWav';
 
 const POLL_INTERVAL_MS = 700;
@@ -81,18 +81,26 @@ function transcriptionNotice(error: unknown): string {
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** Asks again until `transcription` is done; null when the run is cancelled first. */
+async function settled(
+  run: Run,
+  transcription: Transcription,
+  deadline: number
+): Promise<Transcription | null> {
+  if (transcription.status !== 'pending') return transcription;
+  if (Date.now() > deadline) throw new Error('Transcription timed out');
+  await wait(POLL_INTERVAL_MS);
+  if (run.cancelled) return null;
+  return settled(run, await TranscriptionService.get(transcription.id), deadline);
+}
+
 /** The words in `recording`, or null when the run is cancelled first. */
 async function transcribe(run: Run, recording: Blob): Promise<string | null> {
   const wav = await toSpeechWav(recording, MAX_RECORDING_SECONDS);
   if (run.cancelled) return null;
-  let transcription = await TranscriptionService.create(wav);
-  const deadline = Date.now() + POLL_TIMEOUT_MS;
-  while (transcription.status === 'pending') {
-    if (Date.now() > deadline) throw new Error('Transcription timed out');
-    await wait(POLL_INTERVAL_MS);
-    if (run.cancelled) return null;
-    transcription = await TranscriptionService.get(transcription.id);
-  }
+  const created = await TranscriptionService.create(wav);
+  const transcription = await settled(run, created, Date.now() + POLL_TIMEOUT_MS);
+  if (transcription == null) return null;
   if (transcription.status === 'failed') throw new Error('Transcription failed');
   return transcription.text ?? '';
 }

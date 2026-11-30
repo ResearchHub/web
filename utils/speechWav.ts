@@ -33,7 +33,7 @@ function encodeWav(samples: Float32Array): Blob {
   const dataBytes = samples.length * BYTES_PER_SAMPLE;
   const view = new DataView(new ArrayBuffer(HEADER_BYTES + dataBytes));
   const writeTag = (offset: number, tag: string) => {
-    for (let i = 0; i < tag.length; i += 1) view.setUint8(offset + i, tag.charCodeAt(i));
+    new Uint8Array(view.buffer, offset).set(new TextEncoder().encode(tag));
   };
 
   writeTag(0, 'RIFF');

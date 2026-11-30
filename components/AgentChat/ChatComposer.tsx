@@ -167,13 +167,21 @@ export function ChatComposer({
     }
   };
 
-  const handleEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || !voiceActive) return;
-    event.preventDefault();
-    event.stopPropagation();
-    voice.cancel();
-    textareaRef.current?.focus();
-  };
+  // Escape anywhere in the composer drops the recording.
+  const cancelVoice = voice.cancel;
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper || !voiceActive) return;
+    const handleEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancelVoice();
+      textareaRef.current?.focus();
+    };
+    wrapper.addEventListener('keydown', handleEscape);
+    return () => wrapper.removeEventListener('keydown', handleEscape);
+  }, [voiceActive, cancelVoice, textareaRef]);
 
   const handleFilesPicked = (event: ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(event.target.files ?? []);
@@ -206,7 +214,6 @@ export function ChatComposer({
   return (
     <div
       ref={wrapperRef}
-      onKeyDown={handleEscape}
       className={cn('border-t border-gray-100 bg-white px-3 pb-3 pt-2', className)}
     >
       {notice && (

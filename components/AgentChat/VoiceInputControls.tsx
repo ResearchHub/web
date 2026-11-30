@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { Check, Loader2, Mic, X } from 'lucide-react';
 import type { VoiceInput } from '@/hooks/useVoiceInput';
 import { MAX_RECORDING_SECONDS } from '@/types/transcription';
@@ -22,8 +23,16 @@ const formatTime = (seconds: number) =>
 
 /** The composer's microphone; while recording, the timer with discard and done. */
 export function VoiceInputControls({ voice, disabled }: VoiceInputControlsProps) {
-  if (!voice.supported) return null;
   const { phase, seconds } = voice;
+  const recording = phase === 'recording';
+
+  // The microphone the done button replaces had focus.
+  const doneRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (recording) doneRef.current?.focus();
+  }, [recording]);
+
+  if (!voice.supported) return null;
 
   if (phase === 'idle' || phase === 'starting') {
     return (
@@ -40,7 +49,6 @@ export function VoiceInputControls({ voice, disabled }: VoiceInputControlsProps)
     );
   }
 
-  const recording = phase === 'recording';
   return (
     <div className="flex shrink-0 items-center gap-1">
       <output className="sr-only">
@@ -78,11 +86,10 @@ export function VoiceInputControls({ voice, disabled }: VoiceInputControlsProps)
       </button>
       {recording && (
         <button
+          ref={doneRef}
           type="button"
           onClick={voice.finish}
           title="Done: add to message"
-          // The microphone it replaces had focus.
-          autoFocus
           className={cn(BUTTON_CLASS, 'bg-gray-100 text-gray-900 hover:bg-gray-200')}
         >
           <Check className="h-4 w-4" aria-hidden="true" />
