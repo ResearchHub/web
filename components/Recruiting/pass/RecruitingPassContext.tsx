@@ -153,18 +153,34 @@ export function RecruitingPassProvider({ children }: { readonly children: ReactN
 
   useEffect(() => {
     if (!managed) return;
+    let cancelled = false;
+    let budgetRead = false;
+    const check = async () => {
+      const current = await recheck();
+      if (cancelled || budgetRead || !current?.extended) return;
+      // Paying there may have restored the larger allowance after the page read it.
+      budgetRead = true;
+      void refreshBudget(true);
+    };
     let elapsed = 0;
     const timers = MANAGED_RECHECK_DELAYS_MS.map((delay) => {
       elapsed += delay;
-      return setTimeout(() => void recheck(), elapsed);
+      return setTimeout(() => void check(), elapsed);
     });
-    return () => timers.forEach(clearTimeout);
-  }, [managed, recheck]);
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [managed, recheck, refreshBudget]);
 
   const dismissReturnNote = useCallback(() => setReturnNote(null), []);
   const openUpgrade = useCallback(() => setDialogOpen(true), []);
   const closeUpgrade = useCallback(() => setDialogOpen(false), []);
-  const recheckOutdated = useCallback(() => void recheck(), [recheck]);
+  const recheckOutdated = useCallback(() => {
+    void recheck().then((current) => {
+      if (current?.extended) void refreshBudget(true);
+    });
+  }, [recheck, refreshBudget]);
 
   const activating = returnNote?.kind === 'activating' || returnNote?.kind === 'slow';
 
