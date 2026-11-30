@@ -112,9 +112,7 @@ export function useRecruitingFilters(state: RecruitingChatState): RecruitingFilt
   const turnRunning = session.chat.isBusy || session.messagePending;
   const latestExecutionId = session.chat.latestExecution?.id ?? null;
   const refillPending =
-    refillAfter != null &&
-    refillAfter.chatId === chatId &&
-    refillAfter.executionId === latestExecutionId;
+    refillAfter?.chatId === chatId && refillAfter.executionId === latestExecutionId;
 
   // The open search, for an Apply that finishes after the user moved on.
   const chatIdRef = useRef(chatId);

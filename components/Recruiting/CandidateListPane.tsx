@@ -154,9 +154,7 @@ export function CandidateListPane({
     );
   } else if (list.list != null && !morePeople && emptyText != null) {
     tableBody = (
-      <p role="status" className="px-4 py-10 text-center text-sm text-gray-500">
-        {emptyText}
-      </p>
+      <output className="block px-4 py-10 text-center text-sm text-gray-500">{emptyText}</output>
     );
   }
 
