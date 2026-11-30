@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ExternalLink, Loader2, Lock, Mail, MailSearch, MoreHorizontal, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/form/Checkbox';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
@@ -33,7 +33,7 @@ interface CandidateCardsProps {
 const PAPERS_SHOWN = 2;
 
 const LINK =
-  'rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
+  'relative z-10 rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
 
 const ICON_BUTTON =
   'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
@@ -41,7 +41,7 @@ const ICON_BUTTON =
 /**
  * One card per person: a checkbox, who they are, then labelled rows, with
  * what can be done about them at the top right. A click anywhere on a card
- * opens the person's panel; the name is the keyboard way in. On a phone the
+ * opens the person's panel: the button that is the name covers it. On a phone the
  * labels stand above their values.
  */
 export function CandidateCards({ people, actions }: CandidateCardsProps) {
@@ -72,28 +72,17 @@ function CandidateCard({
   const career = careerText(person);
   const impact = impactText(person);
 
-  const onCardClick = (event: MouseEvent<HTMLLIElement>) => {
-    const target = event.target as Element;
-    // Not a click in the card's own menu, which sits elsewhere in the page;
-    // nor on a control, nor the end of selecting some text.
-    if (!event.currentTarget.contains(target)) return;
-    if (target.closest('a, button, input, label')) return;
-    if (window.getSelection()?.isCollapsed === false) return;
-    actions?.onOpen(person);
-  };
-
   return (
     <li
-      onClick={actions && onCardClick}
       className={cn(
-        'flex gap-3 bg-white px-4 py-4 text-sm transition-colors tablet:px-5',
+        'relative isolate flex gap-3 bg-white px-4 py-4 text-sm transition-colors tablet:px-5',
         actions && 'cursor-pointer',
         actions && (open || checked ? 'bg-primary-50/50' : 'hover:bg-gray-50')
       )}
     >
       {actions && (
         // The label makes the target finger-sized around the box.
-        <label className="-m-2 flex h-fit cursor-pointer p-2 pt-[18px] tablet:pt-[22px]">
+        <label className="relative z-10 -m-2 flex h-fit cursor-pointer p-2 pt-[18px] tablet:pt-[22px]">
           <Checkbox
             checked={checked}
             onCheckedChange={(on) => actions.onCheck(person, on)}
@@ -186,7 +175,11 @@ function PersonName({
       onClick={() => onOpen(person)}
       aria-haspopup="dialog"
       aria-expanded={open}
-      className={cn(LINK, 'text-left text-[15px] font-semibold')}
+      // Its hit area is the whole card; the card's own controls sit above it.
+      className={cn(
+        LINK,
+        "static text-left text-[15px] font-semibold after:absolute after:inset-0 after:content-['']"
+      )}
     >
       {person.name}
     </button>
@@ -201,7 +194,7 @@ function CardActions({
   readonly actions: CandidateCardActions;
 }) {
   return (
-    <div className="-mr-1.5 -mt-1 flex shrink-0 items-center gap-0.5">
+    <div className="relative z-10 -mr-1.5 -mt-1 flex shrink-0 items-center gap-0.5">
       <EmailAction
         person={person}
         locked={actions.emailLocked}

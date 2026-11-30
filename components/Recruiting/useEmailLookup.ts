@@ -1,9 +1,12 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
+import { toast } from 'react-hot-toast';
 import { budgetSpentNotice } from '@/components/AgentChat/chatNotices';
 import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
 import { useResearchAI } from '@/hooks/useResearchAI';
+import type { RecruitingPerson } from '@/types/recruiting';
+import { EMAIL_LOOKUP_MAX } from './CandidateListToolbar';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
 
 export type EmailLookupResult =
@@ -57,4 +60,34 @@ export function useEmailLookup(findEmail: (openalexId: string) => Promise<FindEm
 
   // Unknown plan: the lookup is offered, and the server's answer decides.
   return { lookUp, locked: plan != null && !plan.extended, openUpgrade };
+}
+
+/** Looking up emails from the cards: for one person, or for those ticked. */
+export function useFindEmails(
+  chatId: number,
+  findEmail: (openalexId: string) => Promise<FindEmailOutcome>
+) {
+  const { lookUp, locked, openUpgrade } = useEmailLookup(findEmail);
+  // The open search, for a lookup that finishes after the user moved on.
+  const chatIdRef = useRef(chatId);
+  chatIdRef.current = chatId;
+
+  /** One request per person, in turn, until one is refused for a reason the rest share. */
+  const findEmails = async (people: readonly RecruitingPerson[]) => {
+    if (locked) {
+      openUpgrade();
+      return;
+    }
+    const failures = new Set<string>();
+    for (const person of people.slice(0, EMAIL_LOOKUP_MAX)) {
+      const result = await lookUp(person.openalexId);
+      if (chatIdRef.current !== chatId) return;
+      if (result.ok) continue;
+      if (result.message) failures.add(result.message);
+      if (result.stop) break;
+    }
+    failures.forEach((message) => toast.error(message));
+  };
+
+  return { findEmails, locked };
 }

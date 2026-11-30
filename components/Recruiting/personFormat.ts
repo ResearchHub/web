@@ -39,19 +39,16 @@ export function initials(name: string): string {
   return `${Array.from(first)[0] ?? ''}${Array.from(last)[0] ?? ''}`.toUpperCase();
 }
 
+const counted = (value: number, one: string, many: string): string =>
+  `${value.toLocaleString('en-US')} ${value === 1 ? one : many}`;
+
 /** "Publishing since 2011 · 15 years", or the part of it that is known; null for neither. */
 export function careerText(person: RecruitingPerson): string | null {
   const { firstPaperYear, experienceYears } = person;
-  const years =
-    experienceYears == null
-      ? null
-      : `${experienceYears} ${experienceYears === 1 ? 'year' : 'years'}`;
+  const years = experienceYears == null ? null : counted(experienceYears, 'year', 'years');
   if (firstPaperYear == null) return years && `${years} since first paper`;
   return [`Publishing since ${firstPaperYear}`, years].filter(Boolean).join(' · ');
 }
-
-const counted = (value: number, one: string, many: string): string =>
-  `${value.toLocaleString('en-US')} ${value === 1 ? one : many}`;
 
 /** "h-index 34 · 120 works · 5,402 citations", leaving out what is not known; null for none. */
 export function impactText(person: RecruitingPerson): string | null {

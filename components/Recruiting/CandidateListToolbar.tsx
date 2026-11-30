@@ -106,10 +106,10 @@ export function CandidateListToolbar({
         </h1>
         {count == null && <Skeleton className="h-4 w-20" />}
         {updating && (
-          <span role="status" className="flex items-center gap-1 text-xs text-primary-700">
+          <output className="flex items-center gap-1 text-xs text-primary-700">
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
             <span>Updating list…</span>
-          </span>
+          </output>
         )}
       </div>
 
