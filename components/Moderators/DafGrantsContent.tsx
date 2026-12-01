@@ -160,14 +160,25 @@ export function DafGrantsContent() {
         {grantToReceive && (
           <div className="mb-5 space-y-2 text-sm text-gray-900">
             {[
-              <>
-                Grant purpose includes{' '}
-                <span className="font-mono">{grantToReceive.referenceCode}</span>
-              </>,
-              `Amount is ${formatAmount(grantToReceive.amountCents + grantToReceive.feeCents)} from ${DAF_SPONSORS[grantToReceive.sponsor].name}: ${formatAmount(grantToReceive.amountCents)} plus the ${formatAmount(grantToReceive.feeCents)} fee`,
-              `Donor is ${grantToReceive.firstName} ${grantToReceive.lastName}`,
-            ].map((check, index) => (
-              <p key={index} className="flex items-start gap-2">
+              {
+                key: 'purpose',
+                check: (
+                  <>
+                    Grant purpose includes{' '}
+                    <span className="font-mono">{grantToReceive.referenceCode}</span>
+                  </>
+                ),
+              },
+              {
+                key: 'amount',
+                check: `Amount is ${formatAmount(grantToReceive.amountCents + grantToReceive.feeCents)} from ${DAF_SPONSORS[grantToReceive.sponsor].name}: ${formatAmount(grantToReceive.amountCents)} plus the ${formatAmount(grantToReceive.feeCents)} fee`,
+              },
+              {
+                key: 'donor',
+                check: `Donor is ${grantToReceive.firstName} ${grantToReceive.lastName}`,
+              },
+            ].map(({ key, check }) => (
+              <p key={key} className="flex items-start gap-2">
                 <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
                 <span>{check}</span>
               </p>
