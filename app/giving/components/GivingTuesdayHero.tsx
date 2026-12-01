@@ -56,11 +56,11 @@ export function GivingTuesdayHero() {
             className="text-[52px] font-bold leading-[0.98] tracking-[-0.035em] text-[#0b1530] md:text-[80px]"
             style={DISPLAY_FONT}
           >
-            Give to science. <span className={cn('block pb-2', BLUE_TEXT)}>We’ll match it.</span>
+            Give to science. <span className={cn('block pb-2', BLUE_TEXT)}>We’ll add 25%.</span>
           </h1>
           <p className="mt-6 max-w-[520px] text-lg font-medium leading-relaxed text-[#1f2937]">
-            Your gift goes to the research you care about, and every dollar given before 2027 is
-            matched.
+            Your gift goes to the research you care about, and we add 25% to every gift made before
+            2027.
           </p>
           <GiftChecks className="mt-8" />
           <a href="#fields" className={cn(BLUE_BUTTON, 'mt-9')}>

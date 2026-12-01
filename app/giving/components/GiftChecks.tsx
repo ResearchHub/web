@@ -3,7 +3,7 @@ import { cn } from '@/utils/styles';
 
 /** What every gift gets. The hero and the gift popup show the same three. */
 export const GIFT_CHECKS = [
-  'Matched 1:1 before 2027',
+  '25% match before 2027',
   'Tax-deductible',
   'Goes to the research you choose',
 ] as const;
