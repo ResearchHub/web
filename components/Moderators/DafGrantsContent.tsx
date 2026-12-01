@@ -105,7 +105,7 @@ export function DafGrantsContent() {
                   {formatAmount(grant.amountCents)}
                 </p>
                 <p className="mt-1 text-sm text-gray-900">
-                  {grant.firstName} {grant.lastName}{' '}
+                  {grant.donorName}{' '}
                   <span className="text-xs text-gray-500">{grant.donorEmail}</span>
                 </p>
                 <a
@@ -175,7 +175,7 @@ export function DafGrantsContent() {
               },
               {
                 key: 'donor',
-                check: `Donor is ${grantToReceive.firstName} ${grantToReceive.lastName}`,
+                check: `Donor is ${grantToReceive.donorName}`,
               },
             ].map(({ key, check }) => (
               <p key={key} className="flex items-start gap-2">

@@ -25,8 +25,8 @@ export interface DafGrant {
   status: DafGrantStatus;
   createdDate: string;
   /** Who sent the grant and the proposal or RFP it funds, served to moderators only. */
-  firstName?: string;
-  lastName?: string;
+  /** The name given on confirm, or the donor's account name before they confirm. */
+  donorName?: string;
   donorEmail?: string;
   title?: string;
   postId: ID;
@@ -50,8 +50,7 @@ export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
   grantPurpose: raw.grant_purpose,
   status: raw.status,
   createdDate: raw.created_date,
-  firstName: raw.first_name,
-  lastName: raw.last_name,
+  donorName: raw.first_name ? `${raw.first_name} ${raw.last_name}` : raw.account_name,
   donorEmail: raw.donor_email,
   title: raw.title,
   postId: raw.post_id,
