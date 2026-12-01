@@ -12,7 +12,7 @@ import { useUser } from '@/contexts/UserContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { Fundraise } from '@/types/funding';
 import { FundingPool } from '@/types/grant';
-import type { DafGrant, DafGrantDonor, DafSponsor } from '@/types/dafGrant';
+import type { DafGrant, DafSponsor } from '@/types/dafGrant';
 import { Work } from '@/types/work';
 import { ArrowLeft, Check, MoveRight, DollarSign, Coins } from 'lucide-react';
 import {
@@ -670,11 +670,11 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     }
   };
 
-  const handleDafGrantConfirm = async (donor: DafGrantDonor) => {
+  const handleDafGrantConfirm = async () => {
     try {
       setIsContributing(true);
       setError(null);
-      setDafGrant(await DafGrantService.confirmDafGrant(dafGrant!.id, donor));
+      setDafGrant(await DafGrantService.confirmDafGrant(dafGrant!.id));
       logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED);
       finishSuccess(dafSuccessMessage);
     } catch (err) {

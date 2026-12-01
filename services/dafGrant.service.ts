@@ -1,5 +1,5 @@
 import { ApiClient } from './client';
-import { DafGrant, DafGrantDonor, DafSponsor, transformDafGrant } from '@/types/dafGrant';
+import { DafGrant, DafSponsor, transformDafGrant } from '@/types/dafGrant';
 import { ID } from '@/types/root';
 import type { PaymentIntentTarget } from './payment.service';
 
@@ -21,14 +21,9 @@ export class DafGrantService {
     return transformDafGrant(response);
   }
 
-  /** Marks that the donor recommended the grant, saving their name and address. */
-  static async confirmDafGrant(id: ID, donor: DafGrantDonor): Promise<DafGrant> {
-    const response = await ApiClient.post<any>(`${this.BASE_PATH}/${id}/confirm/`, {
-      first_name: donor.firstName,
-      last_name: donor.lastName,
-      address_line1: donor.addressLine1,
-      city: donor.city,
-    });
+  /** Marks that the donor recommended the grant at their sponsor. */
+  static async confirmDafGrant(id: ID): Promise<DafGrant> {
+    const response = await ApiClient.post<any>(`${this.BASE_PATH}/${id}/confirm/`);
     return transformDafGrant(response);
   }
 

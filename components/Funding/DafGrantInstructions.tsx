@@ -1,27 +1,23 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
 import { Copy, ExternalLink } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Alert } from '@/components/ui/Alert';
 import { Button, buttonVariants } from '@/components/ui/Button';
-import { Input } from '@/components/ui/form/Input';
-import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
-import type { DafGrant, DafGrantDonor } from '@/types/dafGrant';
+import type { DafGrant } from '@/types/dafGrant';
 import { DAF_GRANT_PAYEE, DAF_SPONSORS } from './lib/constants';
 
 interface DafGrantInstructionsProps {
   grant: DafGrant;
   isConfirming: boolean;
   error: string | null;
-  onConfirm: (donor: DafGrantDonor) => void;
+  onConfirm: () => void;
 }
 
 /**
  * How to recommend the grant at the donor's own DAF sponsor: the fields to
- * copy, the sponsor to open, then the name and address that match the grant
- * to the donor when it lands.
+ * copy, the sponsor to open, and the button that says it is on its way.
  */
 export function DafGrantInstructions({
   grant,
@@ -29,7 +25,6 @@ export function DafGrantInstructions({
   error,
   onConfirm,
 }: Readonly<DafGrantInstructionsProps>) {
-  const { user } = useUser();
   const sponsor = DAF_SPONSORS[grant.sponsor];
   const grantUsd = ((grant.amountCents + grant.feeCents) / 100).toLocaleString('en-US', {
     style: 'currency',
@@ -48,26 +43,8 @@ export function DafGrantInstructions({
       () => toast.error('Failed to copy')
     );
 
-  const [isDonorFilled, setIsDonorFilled] = useState(false);
-
-  const handleChange = (event: FormEvent<HTMLFormElement>) =>
-    setIsDonorFilled(
-      [...new FormData(event.currentTarget).values()].every((value) => (value as string).trim())
-    );
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const donor = new FormData(event.currentTarget);
-    onConfirm({
-      firstName: donor.get('firstName') as string,
-      lastName: donor.get('lastName') as string,
-      addressLine1: donor.get('addressLine1') as string,
-      city: donor.get('city') as string,
-    });
-  };
-
   return (
-    <form onChange={handleChange} onSubmit={handleSubmit} className="space-y-6">
+    <div className="space-y-6">
       <ol className="space-y-5 text-sm text-gray-600">
         <li>
           <p className="font-medium text-gray-900">1. Copy these into your grant</p>
@@ -119,51 +96,21 @@ export function DafGrantInstructions({
         <li>
           <p className="font-medium text-gray-900">3. Tell us it&apos;s on its way</p>
           <p className="mt-1">
-            Tell us the name your DAF account is under and your address so we can match your grant.
-            It&apos;s added to the total when it lands, usually in 1–3 weeks.
+            It&apos;s added to the total once Endaoment receives it, usually in 1–3 weeks.
           </p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <Input
-              name="firstName"
-              label="First name"
-              defaultValue={user?.firstName}
-              required
-              autoComplete="given-name"
-            />
-            <Input
-              name="lastName"
-              label="Last name"
-              defaultValue={user?.lastName}
-              required
-              autoComplete="family-name"
-            />
-            <Input
-              name="addressLine1"
-              label="Street address"
-              required
-              autoComplete="address-line1"
-              wrapperClassName="col-span-2"
-            />
-            <Input
-              name="city"
-              label="City"
-              required
-              autoComplete="address-level2"
-              wrapperClassName="col-span-2"
-            />
-          </div>
         </li>
       </ol>
 
       {error && <Alert variant="error">{error}</Alert>}
 
       <Button
-        type="submit"
-        disabled={isConfirming || !isDonorFilled}
+        type="button"
+        disabled={isConfirming}
         className="h-12 w-full text-base"
+        onClick={onConfirm}
       >
         {isConfirming ? 'Saving...' : 'I’ve recommended the grant'}
       </Button>
-    </form>
+    </div>
   );
 }
