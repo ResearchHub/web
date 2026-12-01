@@ -1,0 +1,481 @@
+/* The /__slug__ page. Everything is scoped under .__slug__.
+
+   STARTER VALUES: the greys below are scaffolding, not a design. Replace the
+   whole block with the page's identity (see the skill, "Choose the
+   identity"): its ground, its two faces, and what its one accent means.
+   Then say here, in two or three lines, what the look is and where the
+   accent is allowed to appear. */
+
+.__slug__ {
+  /* Marks the starter values as still in place. Delete it with them. */
+  --rfp-starter-identity: 1;
+  /* Ground: the page, and the raised surface pictures and boxes sit on. */
+  --__p__-ground: #e6e6e3;
+  --__p__-ground-rgb: 230 230 227;
+  --__p__-ground-2: #dcdcd8;
+  /* Text: headlines and controls, body, small notes. */
+  --__p__-text: #1c1c1c;
+  --__p__-text-rgb: 28 28 28;
+  --__p__-soft: #4a4a48;
+  --__p__-mute: #767672;
+  /* The accent, and what sits on it. A second ink for pictures only. */
+  --__p__-accent: #5d5d5a;
+  --__p__-accent-rgb: 93 93 90;
+  --__p__-on-accent: #ffffff;
+  --__p__-ink-2: #9a9a96;
+  /* Everything the format colours that is not one of the accent's three
+     places (the filled button, the headline's last word, "Open"): numerals,
+     the raise's track, link underlines and hovers, the timeline, the tax
+     line, the selection. It starts as the accent; give it a quieter colour
+     when the accent means something these should not claim. */
+  --__p__-mark: var(--__p__-accent);
+  --__p__-mark-rgb: var(--__p__-accent-rgb);
+  /* The sheet of paper in "How to apply", and what is written on it. */
+  --__p__-sheet: #f6f0e6;
+  --__p__-sheet-ink: #1d1711;
+  --__p__-line: rgb(var(--__p__-text-rgb) / 0.12);
+  --__p__-line-2: rgb(var(--__p__-text-rgb) / 0.26);
+  /* The display face (headlines, numerals) and the label face (References,
+     marks inside pictures). Body text and controls stay in Geist. */
+  --__p__-display: var(--font-__slug__-display), Georgia, serif;
+  --__p__-label: var(--font-__slug__-label), ui-monospace, Menlo, monospace;
+  background: var(--__p__-ground);
+  color: var(--__p__-text);
+  color-scheme: light;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.__slug__ ::selection {
+  background: rgb(var(--__p__-mark-rgb) / 0.3);
+}
+
+/* Headlines and numerals. */
+.__slug__ .__p__-display {
+  font-family: var(--__p__-display);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/* The one emphasised word of a headline takes the accent, in italic. Pick a
+   display face that has a true italic, or set `font-style: normal` here. */
+.__slug__ .__p__-display em {
+  font-style: italic;
+  color: var(--__p__-accent);
+}
+
+.__slug__ .__p__-prose {
+  color: var(--__p__-soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.__slug__ .__p__-label {
+  font-family: var(--__p__-label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* The two actions. */
+.__slug__ .__p__-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  user-select: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    filter 0.2s,
+    transform 0.15s;
+}
+.__slug__ .__p__-btn:focus-visible {
+  outline: 2px solid var(--__p__-text);
+  outline-offset: 3px;
+}
+.__slug__ .__p__-btn:active {
+  transform: translateY(1px);
+}
+.__slug__ .__p__-btn-main {
+  background: var(--__p__-accent);
+  color: var(--__p__-on-accent);
+}
+.__slug__ .__p__-btn-main:hover {
+  filter: brightness(1.08);
+}
+.__slug__ .__p__-btn-line {
+  border: 1px solid var(--__p__-line-2);
+  background: rgb(var(--__p__-ground-rgb) / 0.5);
+  color: var(--__p__-text);
+}
+.__slug__ .__p__-btn-line:hover {
+  border-color: rgb(var(--__p__-text-rgb) / 0.55);
+  background: rgb(var(--__p__-text-rgb) / 0.06);
+}
+
+.__slug__ .__p__-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--__p__-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--__p__-mark-rgb) / 0.7);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: color 0.2s;
+}
+.__slug__ .__p__-link:hover {
+  color: var(--__p__-mark);
+}
+
+/* The hero's arrival: headline, paragraph and box rise in turn (--i). */
+@media (prefers-reduced-motion: no-preference) {
+  .__slug__ .__p__-rise {
+    animation: __p__-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 0.09s + 0.1s);
+  }
+}
+@keyframes __p__-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Text rises into place as it scrolls in: CSS only, and only where
+   scroll-driven animation is supported and motion is welcome. Only a rise:
+   text is never dimmed on its way in, so nothing reads as greyed out just
+   above the fold. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .__slug__ .__p__-reveal {
+      animation: __p__-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+@keyframes __p__-reveal {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.__slug__ details[open] .__p__-plus {
+  transform: rotate(45deg);
+}
+.__slug__ summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .__slug__ .__p__-btn,
+  .__slug__ .__p__-btn:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* A row that scrolls sideways (SideScroller.tsx) --------------------------- */
+
+/* On phones it runs to both edges of the screen. Wider, it starts under the
+   headline and runs out to the window's right edge, where a cut-off item
+   shows there is more; its section is a size container so that edge can be
+   found (100cqw). Whichever edge has more to see fades. */
+.__slug__ section:has(.__p__-side) {
+  container-type: inline-size;
+}
+.__slug__ .__p__-side {
+  --__p__-side-l: 20px;
+  --__p__-side-r: 20px;
+  --__p__-side-fade: 28px;
+  margin-inline: calc(-1 * var(--__p__-side-l)) calc(-1 * var(--__p__-side-r));
+  padding-inline: var(--__p__-side-l) var(--__p__-side-r);
+  scroll-padding-inline: var(--__p__-side-l) var(--__p__-side-r);
+  scrollbar-width: none;
+}
+.__slug__ .__p__-side::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .__slug__ .__p__-side {
+    --__p__-side-l: 0px;
+    --__p__-side-r: calc(max(0px, (100cqw - 1200px) / 2) + 40px);
+    --__p__-side-fade: 64px;
+  }
+}
+@media (min-width: 1440px) {
+  .__slug__ .__p__-side {
+    --__p__-side-r: calc((100cqw - 1200px) / 2 + 48px);
+  }
+}
+.__slug__ .__p__-side[data-fade-right] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2 * var(--__p__-side-fade)), transparent);
+}
+.__slug__ .__p__-side[data-fade-left] {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--__p__-side-fade));
+}
+.__slug__ .__p__-side[data-fade-left][data-fade-right] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--__p__-side-fade),
+    #000 calc(100% - 2 * var(--__p__-side-fade)),
+    transparent
+  );
+}
+.__slug__ .__p__-side:focus-visible {
+  box-shadow: inset 0 0 0 2px rgb(var(--__p__-text-rgb) / 0.25);
+}
+
+/* A raise's track (Track.tsx) ---------------------------------------------- */
+
+/* Two parts: the first fills as money comes in, the second (what the money
+   then pays for) waits, hatched. The dot beside the first phase radiates
+   where motion is welcome. */
+.__slug__ .__p__-track-wait {
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(var(--__p__-text-rgb) / 0.14) 0 4px,
+    transparent 4px 8px
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .__slug__ .__p__-live-ring {
+    animation: __p__-live-ring 2.4s ease-out infinite;
+  }
+}
+@keyframes __p__-live-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* The small pictures (Pictures.tsx) ---------------------------------------- */
+
+/* Each is drawn complete, so the server, a reader without script and a
+   reader who asked for less motion all see a finished picture. Where motion
+   is welcome each runs one slow loop built from these parts. `--i` is a
+   part's turn in its picture's sequence; `--n` is the picture's place in a
+   row of icons, so the row plays from left to right; `--dx` and `--dy` are
+   how far a sliding part travels. Loops take five to eight seconds with a
+   rest in them, and animate opacity, transform and dash offset only, so
+   nothing around a picture ever moves. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Parts light one after another. */
+  .__slug__ .__p__-pic-blink {
+    animation: __p__-pic-blink 5.6s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 0.7s + var(--n, 0) * 0.45s);
+  }
+  /* A probe, a hand or a marker moves across, rests, and comes back. */
+  .__slug__ .__p__-pic-slide {
+    animation: __p__-pic-slide 7s ease-in-out infinite;
+    animation-delay: calc(var(--n, 0) * 0.45s);
+  }
+  /* A line draws itself, holds, and clears. Give the path pathLength={1}.
+     Butt ends while drawing: a round end shows as a dot before its line. */
+  .__slug__ .__p__-pic-draw {
+    stroke-linecap: butt;
+    stroke-dasharray: 1;
+    animation: __p__-pic-draw 6s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 0.5s + var(--n, 0) * 0.45s);
+  }
+  /* Something sways a little: a figure breathing, a liquid, a leaf. */
+  .__slug__ .__p__-pic-drift {
+    animation: __p__-pic-drift 8s ease-in-out infinite alternate;
+  }
+  /* Something swells and settles: a glow, a pulse, a heartbeat. */
+  .__slug__ .__p__-pic-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: __p__-pic-pulse 5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.4s + var(--n, 0) * 0.45s);
+  }
+}
+@keyframes __p__-pic-blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes __p__-pic-slide {
+  0%,
+  38% {
+    transform: none;
+  }
+  50%,
+  88% {
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes __p__-pic-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  38%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes __p__-pic-drift {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(6px);
+  }
+}
+@keyframes __p__-pic-pulse {
+  0%,
+  55%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* How to apply: the sheet (HowToApply.tsx) --------------------------------- */
+
+/* The sheet writes itself, part by part, once it scrolls in. The server
+   renders it finished; the Sequence box only arms it where script runs and
+   motion is welcome. --p is the part, --l the line within it. */
+.__slug__ .__p__-sheet-line {
+  transform-origin: left;
+}
+.__slug__ [data-seq='armed'] .__p__-sheet-line {
+  transform: scaleX(0);
+}
+.__slug__ [data-seq='armed'] .__p__-sheet-head {
+  opacity: 0;
+}
+.__slug__ [data-seq='run'] .__p__-sheet-head {
+  animation: __p__-fade 0.5s ease-out both;
+  animation-delay: calc(var(--p) * 0.85s);
+}
+.__slug__ [data-seq='run'] .__p__-sheet-line {
+  animation: __p__-write 0.5s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  animation-delay: calc(var(--p) * 0.85s + var(--l) * 0.13s + 0.15s);
+}
+@keyframes __p__-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes __p__-write {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* What happens next: the timeline (HowToApply.tsx) ------------------------- */
+
+/* A track from the first step to the last: down the page until 1024px,
+   across it from there. A small light runs it where motion is welcome. */
+.__slug__ .__p__-tl-track {
+  background: linear-gradient(180deg, var(--__p__-ink-2), var(--__p__-mark));
+}
+.__slug__ .__p__-tl-light {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--__p__-mark);
+  box-shadow: 0 0 12px 3px rgb(var(--__p__-mark-rgb) / 0.6);
+  opacity: 0;
+}
+@media (min-width: 1024px) {
+  .__slug__ .__p__-tl-track {
+    background: linear-gradient(90deg, var(--__p__-ink-2), var(--__p__-mark) 84%, transparent);
+  }
+  .__slug__ .__p__-tl-light {
+    left: 0;
+    top: -3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .__slug__ .__p__-tl-light {
+    animation: __p__-tl-down 7s linear infinite;
+  }
+  @media (min-width: 1024px) {
+    .__slug__ .__p__-tl-light {
+      animation-name: __p__-tl-across;
+    }
+  }
+}
+@keyframes __p__-tl-down {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  8%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+@keyframes __p__-tl-across {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}

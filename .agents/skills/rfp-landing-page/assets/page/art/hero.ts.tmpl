@@ -1,0 +1,100 @@
+import { mulberry, play, ramp, type HeroStart, type Scene } from './scene';
+
+/**
+ * STARTER FIGURE: rings spreading from a few points. It is here only to show
+ * how a scene is written and where the figure sits; replace all of it with
+ * the page's own figure, one that does what the call is about (see the
+ * skill, "The hero figure").
+ *
+ * What to keep: the figure stands to the right of the text on wide screens
+ * and across the top of the first screen on phones; it answers the pointer;
+ * it plays the same on every visit (seeded); something is already happening
+ * in its first three seconds, which is all most visitors and every
+ * screenshot see; and `stillAt` names the moment a single frame says the
+ * most, which is what a reader who asked for less motion sees.
+ */
+
+interface Ring {
+  x: number;
+  y: number;
+  /** Seconds between two rings from this point, and where in that it starts. */
+  every: number;
+  offset: number;
+}
+
+export const createHero: HeroStart = (canvas, options) => {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No 2D canvas');
+  const random = mulberry(7);
+  const rings: Ring[] = Array.from({ length: 9 }, () => ({
+    x: random(),
+    y: random(),
+    every: 5 + random() * 4,
+    offset: random() * 6,
+  }));
+
+  let width = 1;
+  let height = 1;
+  let screen = 1;
+  let dpr = 1;
+  let time = 0;
+  let pointer: { x: number; y: number } | null = null;
+
+  /**
+   * Where the figure sits: the right of a wide screen, and on a phone the
+   * top of the first screen (`screen`, not the canvas, which runs on below).
+   */
+  const place = (ring: Ring) => {
+    const phone = width < 768;
+    // Right of the text column and its scrim, at every width from tablet up.
+    const left = phone ? 0.08 * width : 0.58 * width;
+    const top = phone ? 0.07 * screen : 0.12 * height;
+    const w = phone ? 0.84 * width : 0.38 * width;
+    const h = phone ? 0.3 * screen : 0.76 * height;
+    return { x: left + ring.x * w, y: top + ring.y * h, reach: Math.min(w, h) * 0.32 };
+  };
+
+  const scene: Scene = {
+    stillAt: 4,
+    resize(w, h, ratio, visible) {
+      width = w;
+      height = h;
+      screen = visible;
+      dpr = ratio;
+    },
+    step(dt) {
+      time += dt;
+    },
+    pointer(x, y) {
+      pointer = { x, y };
+    },
+    pointerOut() {
+      pointer = null;
+    },
+    draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = options.ground;
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = options.accent;
+      ctx.fillStyle = options.accent;
+      for (const ring of rings) {
+        const { x, y, reach } = place(ring);
+        // A point under the pointer sends its rings out faster.
+        const near = pointer ? Math.hypot(pointer.x - x, pointer.y - y) < reach * 0.8 : false;
+        const phase = ((time * (near ? 2.2 : 1) + ring.offset) % ring.every) / ring.every;
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = (1 - ramp(phase, 0.2, 1)) * 0.6;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(x, y, 6 + phase * reach, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    },
+  };
+
+  return play(canvas, scene, options);
+};
