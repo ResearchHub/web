@@ -29,6 +29,7 @@ export interface DafGrant {
   lastName?: string;
   donorEmail?: string;
   title?: string;
+  postId?: ID;
 }
 
 /** The name on the donor's DAF account and their address, given on confirm. */
@@ -53,4 +54,5 @@ export const transformDafGrant = createTransformer<any, DafGrant>((raw) => ({
   lastName: raw.last_name,
   donorEmail: raw.donor_email,
   title: raw.title,
+  postId: raw.post_id,
 }));
