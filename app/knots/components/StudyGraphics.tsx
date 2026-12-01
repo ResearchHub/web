@@ -5,11 +5,10 @@ import type { CSSProperties, ReactNode } from 'react';
  * would look at, drawn in the page's own line (pale on night, warm where
  * something is found, let go or agreed on). They are pictures of the idea,
  * not of any result. Drawn complete; where motion is welcome each runs a
- * slow loop (knots.css, `k-sg-*`). The line styles are shared with the other
- * small pictures on the page.
+ * slow loop (knots.css, `k-sg-*`).
  */
 
-export const INK = {
+const INK = {
   fill: 'none',
   stroke: 'var(--k-text)',
   strokeOpacity: 0.62,
@@ -17,9 +16,9 @@ export const INK = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 } as const;
-export const FAINT = { ...INK, strokeOpacity: 0.24 } as const;
-export const WARM = { ...INK, stroke: 'var(--k-amber)', strokeOpacity: 1 } as const;
-export const COLD = { ...INK, stroke: 'var(--k-cold)', strokeOpacity: 1 } as const;
+const FAINT = { ...INK, strokeOpacity: 0.24 } as const;
+const WARM = { ...INK, stroke: 'var(--k-amber)', strokeOpacity: 1 } as const;
+const COLD = { ...INK, stroke: 'var(--k-cold)', strokeOpacity: 1 } as const;
 
 /** Its turn in a figure's sequence, and how far a sliding part travels. */
 const turn = (i: number) => ({ '--i': i }) as CSSProperties;

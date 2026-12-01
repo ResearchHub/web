@@ -2,7 +2,7 @@ import { fullScreenQuad, hexToRgb } from './gl';
 import { mulberry, play, type HeroStart, type Scene } from './scene';
 
 /**
- * Hero option B, "Thermogram": a back as a thermal camera would show it, warm
+ * The hero's figure: a back as a thermal camera would show it, warm
  * through the middle and cooler at the edges, breathing slowly. Knots are
  * cold spots where they are said to gather (the neck and shoulders, beside
  * the spine, the hips): a dark core with a faint ring round it, so each

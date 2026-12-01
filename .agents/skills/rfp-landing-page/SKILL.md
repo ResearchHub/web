@@ -159,14 +159,17 @@ is worth more than any amount of decoration.
 page, and a described idea is not enough to choose from. Build three to five
 candidates that differ in kind (on `/knots`: an abstract field, a body, the
 tool, the data, a figure of speech), not five variations of one, and show
-them side by side: `/knots/heroes` frames each live at desktop and phone
-size, `/knots/heroes/<id>` shows one alone, and `/knots?design=1&hero=<id>`
-puts one on the page with a switcher. The pieces to copy are
-`art/heroes.ts` (the registry: name, idea, trade-off, composition),
-`art/scene.ts` (`play` runs any scene: sizing, pointer, pausing,
-stills and held moments) and `components/ScaledFrame.tsx`. Say what each
-option costs as well as what it gets across. Once one is chosen, delete the
-others, the registry's choice and the review routes.
+them side by side: a `/<slug>/heroes` page that frames each live at desktop
+and phone size, `/<slug>/heroes/<id>` for one alone, and
+`/<slug>?design=1&hero=<id>` to put one on the page with a switcher.
+`/knots` did this and has since deleted it, as below; its review pieces are
+in git at `0eb8ba68` (`git show 0eb8ba68:app/knots/art/heroes.ts`): under
+`app/knots`, `art/heroes.ts` (the registry: name, idea, trade-off,
+composition), `heroes/` (the two routes), `components/HeroSwitcher.tsx` and
+`components/ScaledFrame.tsx`. `art/scene.ts` is still on the page (`play`
+runs any scene: sizing, pointer, pausing, stills and held moments). Say what
+each option costs as well as what it gets across. Once one is chosen, delete
+the others, the registry's choice and the review routes.
 
 Rules for every figure:
 

@@ -2,17 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/styles';
-import { loadHero, type HeroId } from '../art/heroes';
 
 /**
- * The hero's figure (`art/heroes.ts` says which), behind the text. Its
- * script loads after the page is interactive, and the canvas fades in once
+ * The hero's figure, the thermogram (`art/thermogram.ts`), behind the text.
+ * Its script loads after the page is interactive, and the canvas fades in once
  * the first frame is drawn. With reduced motion (or `?knots-motion=reduce`)
  * it draws one finished frame, and `?knots-hero-t=<seconds>` holds it at that
  * moment of its play; without WebGL or canvas (or with `?knots-gl=off`) the
  * hero keeps its plain night ground.
  */
-export function HeroArt({ hero }: { hero: HeroId }) {
+export function HeroArt() {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -28,10 +27,10 @@ export function HeroArt({ hero }: { hero: HeroId }) {
     const night = getComputedStyle(canvas).getPropertyValue('--k-night').trim();
     let handle: { dispose: () => void } | null = null;
     let cancelled = false;
-    loadHero(hero)
-      .then((start) => {
+    import('../art/thermogram')
+      .then(({ createThermogram }) => {
         if (cancelled) return;
-        handle = start(canvas, { night, still, at, onReady: () => setReady(true) });
+        handle = createThermogram(canvas, { night, still, at, onReady: () => setReady(true) });
       })
       .catch((error) => {
         console.warn('The knots hero figure failed to start; showing the plain ground.', error);
@@ -40,7 +39,7 @@ export function HeroArt({ hero }: { hero: HeroId }) {
       cancelled = true;
       handle?.dispose();
     };
-  }, [hero]);
+  }, []);
 
   return (
     <canvas

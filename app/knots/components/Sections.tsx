@@ -4,74 +4,22 @@ import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
 import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
 import { FAQ, REFERENCES, WRITE_LETTER_LABEL } from '../data/content';
 import { WriteLetterLink } from './Actions';
-import { DEFAULT_SEVEN, SEVEN, type SevenId } from '../art/seven';
-import { Explanations } from './Explanations';
-import { ExplanationsFilms } from './ExplanationsFilms';
-import { ExplanationsGuided } from './ExplanationsGuided';
-import { ExplanationsLikenesses, ExplanationsPlainList } from './ExplanationsPlain';
-import { ExplanationsRecorder } from './ExplanationsRecorder';
 import { ExplanationsRow } from './ExplanationsRow';
-import { Lead, Section, SectionHead } from './Parts';
-import { SevenSwitcher } from './SevenSwitcher';
+import { Section, SectionHead } from './Parts';
 
 /* Seven ideas -------------------------------------------------------------- */
 
-/** The figure for the seven accounts, as one of its candidates (`art/seven.ts`). */
-function SevenFigure({ variant }: { variant: SevenId }) {
-  switch (variant) {
-    case 'living':
-      return <Explanations living />;
-    case 'recorder':
-      return <ExplanationsRecorder />;
-    case 'films':
-      return <ExplanationsFilms />;
-    case 'list':
-      return <ExplanationsPlainList />;
-    case 'likenesses':
-      return <ExplanationsLikenesses />;
-    case 'guided':
-      return <ExplanationsGuided />;
-    case 'row':
-      return <ExplanationsRow />;
-    default:
-      return <Explanations />;
-  }
-}
-
 /**
- * What a knot might be: seven accounts, and the one moment that would tell
- * them apart. `variant` is which figure shows them; `review` adds the
- * switcher between the candidates.
+ * What a knot might be: seven accounts, written for a general reader, and
+ * what each expects at the moment a knot lets go.
  */
-export function Seven({
-  variant = DEFAULT_SEVEN,
-  review = false,
-}: {
-  variant?: SevenId;
-  review?: boolean;
-}) {
-  // The figures written for a general reader take a plainer headline too.
-  const plain = SEVEN[variant].plain;
+export function Seven() {
   return (
     <Section id="explanations" labelledBy="explanations-title">
-      {plain ? (
-        <SectionHead id="explanations-title">
-          Seven ideas about what a <em>knot is.</em>
-        </SectionHead>
-      ) : (
-        <>
-          <SectionHead id="explanations-title">
-            Seven explanations. Seven different <em>traces.</em>
-          </SectionHead>
-          <Lead>
-            No mechanism is established. Each account expects an instrument to see something
-            different at the moment a knot lets go, from a flood of flow to the skin to nothing in
-            the tissue at all. As far as is known, no one has recorded it.
-          </Lead>
-        </>
-      )}
-      {review && <SevenSwitcher current={variant} />}
-      <SevenFigure key={variant} variant={variant} />
+      <SectionHead id="explanations-title">
+        Seven ideas about what a <em>knot is.</em>
+      </SectionHead>
+      <ExplanationsRow />
     </Section>
   );
 }
