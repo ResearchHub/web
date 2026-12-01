@@ -3,5 +3,10 @@
     "slug": "knots",
     "envVar": "KNOTS_RFP_POST_ID",
     "productionPostId": 33889
+  },
+  {
+    "slug": "lostlight",
+    "envVar": "LOSTLIGHT_RFP_POST_ID",
+    "productionPostId": null
   }
 ]
