@@ -91,7 +91,10 @@ How to build it:
   second palette. If the figure needs one more colour, add it as a variable
   in the stylesheet and pass it the same way.
 - **Scrims.** The hero lays gradients in the ground colour over the canvas
-  so the text reads, which suits a figure that fades into the page. A figure
+  so the text reads: solid under the text column, gone by two thirds of the
+  width. Keep the figure right of 58% of the width from tablet up, and look
+  at 1024 wide, where the two are closest. This suits a figure that fades
+  into the page. A figure
   with an edge of its own (a sheet, a plate, a window) should be placed
   clear of the text and have the scrims removed.
 - **One trap.** A `Path2D` built with `addPath` from shapes wound in
@@ -99,7 +102,9 @@ How to build it:
 - **No words in it.** No labels, no readouts, no caption under it.
 
 The headline's emphasised word is set in the display face's italic, so pick
-a face that has one. It may move too (on `/knots`, "release?" eases its
+a face that has one
+(`node_modules/next/dist/compiled/@next/font/dist/google/font-data.json`
+lists every Google face with its styles). It may move too (on `/knots`, "release?" eases its
 letters apart and back). If it does, its box must keep the width of its
 widest moment so the headline never re-wraps: animate `letter-spacing` and
 give back the difference with a matching `margin-right`, and reserve the
@@ -146,7 +151,9 @@ hand as the rest.
 every picture on its own, with its name under it, in a few seconds and
 without the dev server; `--motion` adds three frames two seconds apart, so
 a loop can be seen. Run it after each picture you draw. `Pictures.tsx` must
-import nothing but React and `cn` for this to work.
+import nothing but React and `cn` for this to work. A picture component of
+your own that takes a prop is shown once per value with
+`--also OutcomePicture:id=build,fund,treat`.
 
 ## Drawing the real thing, in SVG by hand
 
@@ -189,8 +196,8 @@ Put the class on the accented part; set `--i` for its turn in a sequence.
 
 One or two per picture is enough. A picture where everything moves reads as
 noise; one where a single part moves reads as its point. Add a keyframe of
-your own when a subject needs it (a wheel turning, a lid opening), written
-the same way: inside `prefers-reduced-motion: no-preference`, five to eight
+your own when a subject needs it (a wheel turning, a lid opening, a light
+that crosses once and is gone), written the same way: inside `prefers-reduced-motion: no-preference`, five to eight
 seconds with a rest in it, moving only `transform`, `opacity` or
 `stroke-dashoffset`.
 

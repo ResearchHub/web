@@ -3,7 +3,9 @@ import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
 import { TAX_LINE } from './rfp';
 
 /**
- * The page's own words. Everything here is the funder's call, shortened.
+ * The page's own words. Everything here is the funder's call, shortened; or,
+ * where ResearchHub makes the case itself, the requester's material, each
+ * figure with its source.
  *
  * TODO: say what it was written from and when (the RFP post, the funder's
  * own material), and anything the page leaves out of the call on purpose,
@@ -23,9 +25,10 @@ export interface Headline {
 /* Names and labels ---------------------------------------------------------- */
 
 /**
- * The call's short name, as it reads in "the … call": the bar at the bottom
- * before the RFP loads, and the workspace's opening line. A name, not a
- * question ("Knots of Existence", "consciousness research").
+ * The call's short name: it stands alone in the bar at the bottom before
+ * the RFP loads, and reads in "the … call" in the workspace's opening line.
+ * A name, capitalised as one, not a question ("Knots of Existence",
+ * "Consciousness research").
  */
 export const CALL_NAME = 'TODO call name';
 
@@ -77,6 +80,12 @@ export const HERO: Headline & { lead: string } = {
 export interface Idea {
   /** Names its icon (`IdeaIcon`). */
   id: string;
+  /**
+   * On a page that argues from figures: the figure itself ("46%", "$28B"),
+   * shown large in place of the idea's number in the row, with its source
+   * cited in `says`.
+   */
+  figure?: string;
   /** A plain name, three to five words. */
   name: string;
   /** One or two short sentences. */

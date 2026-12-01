@@ -30,12 +30,13 @@ export function Hero({ rfp }: { rfp: RfpView }) {
       {/* Scrims so the type always reads over the figure. On phones, from
           just above where the text starts (measured in screen heights, as the
           text's own start is: the hero is taller than a phone's screen). On
-          wider screens, from the left under the text, and from below so the
-          figure fades into the page. A figure with an edge of its own, kept
-          clear of the text, does not need them. */}
+          wider screens, from the left under the whole text column (which is
+          58% of the width, so the scrim holds to 42% and is gone by 66%),
+          and from below so the figure fades into the page. A figure with an
+          edge of its own, kept clear of the text, does not need them. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--__p__-ground-rgb)/0.55)_0,rgb(var(--__p__-ground-rgb)/0)_9svh,rgb(var(--__p__-ground-rgb)/0)_26svh,rgb(var(--__p__-ground-rgb)/0.9)_37svh,var(--__p__-ground)_44svh)] tablet:bg-[linear-gradient(0deg,var(--__p__-ground)_0%,rgb(var(--__p__-ground-rgb)/0.72)_8%,rgb(var(--__p__-ground-rgb)/0.3)_17%,rgb(var(--__p__-ground-rgb)/0)_27%),linear-gradient(90deg,var(--__p__-ground)_0%,rgb(var(--__p__-ground-rgb)/0.9)_30%,rgb(var(--__p__-ground-rgb)/0)_58%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--__p__-ground-rgb)/0.55)_0,rgb(var(--__p__-ground-rgb)/0)_9svh,rgb(var(--__p__-ground-rgb)/0)_26svh,rgb(var(--__p__-ground-rgb)/0.9)_37svh,var(--__p__-ground)_44svh)] tablet:bg-[linear-gradient(0deg,var(--__p__-ground)_0%,rgb(var(--__p__-ground-rgb)/0.72)_8%,rgb(var(--__p__-ground-rgb)/0.3)_17%,rgb(var(--__p__-ground-rgb)/0)_27%),linear-gradient(90deg,var(--__p__-ground)_0%,rgb(var(--__p__-ground-rgb)/0.94)_42%,rgb(var(--__p__-ground-rgb)/0)_66%)]"
       />
 
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 pt-5 tablet:px-10 tablet:pt-6 content-lg:px-16">
@@ -64,7 +65,7 @@ export function Hero({ rfp }: { rfp: RfpView }) {
         </h1>
 
         <p
-          className="__p__-rise __p__-prose mt-6 max-w-[35em] text-[16px] tablet:mt-8 tablet:text-[18.5px]"
+          className="__p__-rise __p__-prose mt-6 max-w-[32em] text-[16px] tablet:mt-8 tablet:text-[18.5px]"
           style={{ '--i': 1 } as React.CSSProperties}
         >
           <Cited text={HERO.lead} />

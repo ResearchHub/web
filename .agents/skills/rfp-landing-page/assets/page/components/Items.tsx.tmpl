@@ -8,7 +8,7 @@ import { ItemPicture } from './Pictures';
 /** The icon of each item's first and second labelled line. */
 const LINE_ICONS: LucideIcon[] = [Eye, Wrench];
 
-/** One labelled line under an item: the first in the accent, the second in the second ink. */
+/** One labelled line under an item: the first's icon in the mark colour, the second's in the second ink. */
 function Line({ index, label, children }: { index: number; label: string; children: string }) {
   const Icon = LINE_ICONS[index] ?? Eye;
   return (
@@ -18,7 +18,7 @@ function Line({ index, label, children }: { index: number; label: string; childr
         strokeWidth={2}
         className={cn(
           'mt-[3px] h-4 w-4 shrink-0',
-          index === 0 ? 'text-[var(--__p__-accent)]' : 'text-[var(--__p__-ink-2)]'
+          index === 0 ? 'text-[var(--__p__-mark)]' : 'text-[var(--__p__-ink-2)]'
         )}
       />
       <span className="text-[var(--__p__-soft)]">

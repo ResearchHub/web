@@ -46,9 +46,10 @@ export const createHero: HeroStart = (canvas, options) => {
    */
   const place = (ring: Ring) => {
     const phone = width < 768;
-    const left = phone ? 0.08 * width : 0.52 * width;
+    // Right of the text column and its scrim, at every width from tablet up.
+    const left = phone ? 0.08 * width : 0.58 * width;
     const top = phone ? 0.07 * screen : 0.12 * height;
-    const w = phone ? 0.84 * width : 0.42 * width;
+    const w = phone ? 0.84 * width : 0.38 * width;
     const h = phone ? 0.3 * screen : 0.76 * height;
     return { x: left + ring.x * w, y: top + ring.y * h, reach: Math.min(w, h) * 0.32 };
   };

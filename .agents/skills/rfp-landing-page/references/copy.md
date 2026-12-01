@@ -36,7 +36,7 @@ is one line. A first draft that is longer will be sent back.
 | A part of "How to apply"         | a title of 3 to 6 words and one line of 15 or fewer                                                                  |
 | A step of the timeline           | a title of 5 words or fewer and 1 or 2 sentences, under 25 words                                                     |
 | A FAQ                            | a question of 8 words or fewer; an answer of 1 or 2 sentences                                                        |
-| The whole page, references aside | about 1,700 words with an eleven-item list; about 600 with none                                                      |
+| The whole page, references aside | about 1,700 words with an eleven-item list; about 600 with none; 450 to 750 for a raise with a short list            |
 
 If a section seems to need more than its size, it needs a picture instead,
 or part of it belongs in a FAQ.
@@ -197,7 +197,8 @@ pushes the box's buttons off the first screen.
 
 ## FAQs
 
-Eight, each a one-line question and an answer of one or two sentences.
+Up to eight, each a one-line question and an answer of one or two
+sentences.
 
 1. How do I apply? (The answer names the apply button, which the page makes
    clickable, and says where applications are posted.)
@@ -253,7 +254,9 @@ On a page that states figures, each one carries its source. Give the
 reference a `key` in `REFERENCES` and end the sentence with `[[key]]`; the
 page prints the reference's number there, linked to its entry. Check each
 figure against the source itself, not against the notes you were given:
-where the two differ, the source wins, and your report says so. Say in
+where the two differ, the source wins, and your report says so. If a
+publisher refuses the fetch, check the same article's record elsewhere
+(PubMed, Europe PMC) and say which you used. Say in
 `content.ts` when the sources were checked.
 
 Amounts follow from this. What has been raised, what the funder put up and

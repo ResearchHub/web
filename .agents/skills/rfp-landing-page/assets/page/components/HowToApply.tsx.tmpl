@@ -26,7 +26,7 @@ const SHEET_LINES = [
  * The application itself as one sheet of paper with its parts on it. Once it
  * scrolls in it writes itself, part by part (`__p__-sheet-*`); the server
  * renders it finished. The sheet is paper on any ground: its colours are its
- * own.
+ * own two variables in the stylesheet, `--__p__-sheet` and `--__p__-sheet-ink`.
  */
 function Sheet() {
   return (
@@ -34,13 +34,13 @@ function Sheet() {
       <div
         role="img"
         aria-label={`A ${DOCUMENT_NAME} in ${APPLY_PARTS.length} parts: ${APPLY_PARTS.map((part) => part.title.toLowerCase()).join(', ')}.`}
-        className="relative -rotate-[1.6deg] rounded-[5px] bg-[#f6f0e6] px-7 pb-9 pt-7 text-[#1d1711] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.55)] tablet:px-9 tablet:pb-11 tablet:pt-8"
+        className="relative -rotate-[1.6deg] rounded-[5px] bg-[var(--__p__-sheet)] px-7 pb-9 pt-7 text-[var(--__p__-sheet-ink)] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.55)] tablet:px-9 tablet:pb-11 tablet:pt-8"
       >
-        <div className="flex items-center justify-between border-b border-[#1d1711]/15 pb-3">
+        <div className="flex items-center justify-between border-b border-[color:color-mix(in_srgb,var(--__p__-sheet-ink)_15%,transparent)] pb-3">
           <span className="font-[family-name:var(--__p__-label)] text-[9.5px] uppercase tracking-[0.12em]">
             {DOCUMENT_NAME}
           </span>
-          <span className="rounded-full border border-[#1d1711]/40 px-2 py-0.5 font-[family-name:var(--__p__-label)] text-[9px] uppercase tracking-[0.1em]">
+          <span className="rounded-full border border-[color:color-mix(in_srgb,var(--__p__-sheet-ink)_40%,transparent)] px-2 py-0.5 font-[family-name:var(--__p__-label)] text-[9px] uppercase tracking-[0.1em]">
             {APPLY_LENGTH}
           </span>
         </div>
@@ -56,7 +56,7 @@ function Sheet() {
               {SHEET_LINES[p % SHEET_LINES.length].map((width, l) => (
                 <span
                   key={l}
-                  className="__p__-sheet-line block h-[3px] rounded-full bg-[#1d1711]/20"
+                  className="__p__-sheet-line block h-[3px] rounded-full bg-[color-mix(in_srgb,var(--__p__-sheet-ink)_20%,transparent)]"
                   style={{ width: `${width}%`, '--l': l } as React.CSSProperties}
                 />
               ))}

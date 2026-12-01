@@ -29,7 +29,7 @@ defaults. Break one only with a reason you can say in a sentence.
 Run all three and look at them on a desktop and a phone before designing a
 fourth. `/knots` is the one that went through the most review; where the
 three differ, follow it. `/consciousness` is the model for the plain
-sections (FAQs, About ResearchHub). Add a row here when you add a page.
+sections (FAQs, About ResearchHub). Add a row here when a page launches.
 
 Do not start from a copy of one of them. Start from the starter (step 2):
 it is the same structure with nothing of another page's subject left in it.
@@ -125,8 +125,9 @@ requester. Nothing is dropped silently.
 Two things this sorting gets wrong if you let it:
 
 - **It makes sections.** The page has one setup section, the list, and "How
-  to apply". A second setup section needs a reason you can put in your
-  report. On `/knots` a section defining what a knot is was built, and cut
+  to apply". A raise with a case to make has two setup sections: the case,
+  and what the money makes possible. Any other second section needs a reason
+  you can put in your report. On `/knots` a section defining what a knot is was built, and cut
   at review: it became one FAQ.
 - **It makes a list out of anything.** The list is for several of one kind
   of thing the funder wants done. When the call lists nothing of the kind,
@@ -154,8 +155,10 @@ sections in `page.tsx` to fit the call; do not rebuild the plumbing.
 ### 3. Write the words, in `data/content.ts`
 
 Read `references/copy.md` first. Every word that is the page's own lives in
-this one file and is written before any picture is drawn. The rules that
-matter most:
+this one file and is written before any picture is drawn. (If you change
+the shape of something here, such as a new field on an idea, change the
+component that reads it in the same step, or the page stops compiling.) The
+rules that matter most:
 
 - **Start short.** First drafts of the last page were cut by a quarter, then
   cut again. Ceilings: headline 8 words; hero paragraph 25 to 45; an idea in
@@ -216,10 +219,16 @@ Write it into the variables at the top of `<slug>.css` (delete the
 the top of the stylesheet what the look is and where the accent may appear.
 
 Three uses of the accent are the format's own and stay: the filled button,
-the headline's last word, and "Open". Numerals and small marks take a
-variable of their own, `--<prefix>-mark`, which starts as the accent: give
-it a quieter colour if a numeral in the accent would blur what the accent
-means on this page.
+the headline's last word, and "Open". In a picture the accent is on the part
+the item is about. Everything else the format colours (numerals, a raise's
+track, link underlines and hovers, the timeline, the tax line) takes a
+variable of its own, `--<prefix>-mark`, which starts as the accent: give it
+a quieter colour when the accent means something those should not claim.
+
+The rest of the look is not variables: corner radii, shadows and the box's
+glass are classes in `HeroCard.tsx`, `Items.tsx` and `Sections.tsx`. Change
+them there if the page is not rounded glass. The sheet of paper in "How to
+apply" has two variables of its own.
 
 ### 5. Build the hero figure, in `art/hero.ts`
 
@@ -233,7 +242,16 @@ played by the runner in `art/scene.ts`. `references/graphics.md` has the
 method and the rules.
 
 Something should already be happening in its first three seconds: that is
-all most visitors see, and what every screenshot is taken from.
+all most visitors see, and what every screenshot is taken from. While you
+build it, look at it every few minutes:
+
+```bash
+node .agents/skills/rfp-landing-page/scripts/inspect-page.mjs "http://localhost:<port>/<slug>" --hero --t 2,6,12 --out <scratch dir>
+```
+
+That photographs only the first screen, at 1440, 1024 and 390 wide, with the
+figure held at each of those seconds. The 1024 picture is where text and
+figure have the least room.
 
 Build one. In your report, name it and the two other ideas you considered in
 a line each, so the reviewer can ask for another without a round of mockups.

@@ -226,12 +226,12 @@ export function IdeaIcon({ id }: { id: string }) {
 /* The timeline ------------------------------------------------------------- */
 
 const LINE = { ...INK, strokeWidth: 1.6 } as const;
-const MARK = { ...LINE, stroke: 'var(--__p__-accent)', strokeOpacity: 1, strokeWidth: 2.2 } as const;
+const MARK = { ...LINE, stroke: 'var(--__p__-mark)', strokeOpacity: 1, strokeWidth: 2.2 } as const;
 
 /**
  * The picture for step `step` (0 to 3) of the timeline: an application sent,
- * weighed, asked about and decided, and work funded. The accent glows on
- * each in turn along the track. These four are a set that may stay where a
+ * weighed, asked about and decided, and work funded. The mark colour lights
+ * on each in turn along the track. These four are a set that may stay where a
  * step's words match its picture; redraw any step whose words say something
  * else, in the page's own hand.
  */
@@ -269,9 +269,9 @@ export function TimelineIcon({ step, className }: { step: number; className?: st
       <path
         {...lit}
         d="M21.5 37H42.5L48 46Q51 53 43 53H21Q13 53 16 46Z"
-        fill="var(--__p__-accent)"
+        fill="var(--__p__-mark)"
         fillOpacity={0.3}
-        stroke="var(--__p__-accent)"
+        stroke="var(--__p__-mark)"
         strokeWidth={1.6}
       />
       <path d="M25 10H39M28 10V25L16 46Q13 53 21 53H43Q51 53 48 46L36 25V10" {...LINE} />

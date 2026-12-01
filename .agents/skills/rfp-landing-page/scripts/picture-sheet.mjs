@@ -3,7 +3,7 @@
  * Shows a page's small pictures on their own, large enough to judge a
  * drawing by, without the dev server.
  *
- *   node .agents/skills/rfp-landing-page/scripts/picture-sheet.mjs <slug> [--out <dir>] [--motion]
+ *   node .agents/skills/rfp-landing-page/scripts/picture-sheet.mjs <slug> [--out <dir>] [--motion] [--also <Name>:<prop>=<a>,<b>,…]
  *
  * It renders `app/<slug>/components/Pictures.tsx` on the page's own
  * stylesheet: every idea's icon, every item's picture and every timeline
@@ -12,6 +12,10 @@
  * less motion sees). With `--motion` it also writes three frames about two
  * seconds apart, `<slug>-pictures-motion-1.png` to `-3.png`: put them side
  * by side to see what each loop does.
+ *
+ * A picture component of your own that takes a prop is shown once per value
+ * with `--also`: `--also OutcomePicture:id=build,fund,treat` renders it
+ * three times, with `id` set to each. Repeat `--also` for more components.
  *
  * It takes a few seconds, so run it after every picture you draw. Cover the
  * names: if a picture cannot be read without its name, redraw it.
@@ -30,7 +34,11 @@ import { transform } from 'sucrase';
 
 const args = process.argv.slice(2);
 const outAt = args.indexOf('--out');
-const slug = args.find((a, i) => !a.startsWith('--') && i !== outAt + 1);
+// Each `--also Name:prop=a,b` asks for one more component, once per value.
+const also = args.flatMap((a, i) => (a === '--also' && args[i + 1] ? [args[i + 1]] : []));
+const slug = args.find(
+  (a, i) => !a.startsWith('--') && i !== outAt + 1 && args[i - 1] !== '--also'
+);
 const motion = args.includes('--motion');
 const root = process.cwd();
 const fail = (message) => {
@@ -96,6 +104,21 @@ const known = new Set(['PictureDefs', 'IdeaIcon', 'ItemPicture', 'TimelineIcon']
 const extras = Object.entries(Pictures).filter(
   ([name, value]) => typeof value === 'function' && /^[A-Z]/.test(name) && !known.has(name)
 );
+const asked = also.flatMap((spec) => {
+  const [name, rest = ''] = spec.split(':');
+  const [prop, values = ''] = rest.split('=');
+  const component = Pictures[name];
+  if (typeof component !== 'function' || !prop) {
+    fail(`--also ${spec}: expected <Name>:<prop>=<a>,<b> with Name exported by Pictures.tsx.`);
+  }
+  return values.split(',').map((value) => ({
+    name,
+    label: `${name} ${prop}=${value}`,
+    component,
+    props: { [prop]: /^\d+$/.test(value) ? Number(value) : value },
+  }));
+});
+const askedNames = new Set(asked.map((a) => a.name));
 
 const body = [
   Pictures.IdeaIcon &&
@@ -118,8 +141,14 @@ const body = [
       )
     ),
   group(
-    'Also exported (rendered with no props)',
-    extras.map(([name, component]) => cell(300, render(component, {}), name))
+    'Asked for with --also',
+    asked.map((a) => cell(300, render(a.component, a.props), a.label))
+  ),
+  group(
+    'Also exported (rendered with no props; use --also for one that takes a prop)',
+    extras
+      .filter(([name]) => !askedNames.has(name))
+      .map(([name, component]) => cell(300, render(component, {}), name))
   ),
 ]
   .filter(Boolean)
@@ -127,6 +156,9 @@ const body = [
 
 const cssPath = path.join(pageDir, `${slug}.css`);
 const css = existsSync(cssPath) ? await readFile(cssPath, 'utf8') : '';
+// The plate a list picture sits on is the page's raised surface.
+const surface = css.match(/--([a-z]{2,3})-ground-2\s*:/)?.[1];
+const plate = surface ? `var(--${surface}-ground-2)` : 'rgb(127 127 127 / 0.08)';
 const html = `<!doctype html><meta charset="utf-8"><style>${css}
 body { margin: 0; }
 main { padding: 28px; min-height: 100vh; }
@@ -134,7 +166,7 @@ h2 { font: 600 13px system-ui; margin: 26px 0 12px; opacity: 0.6; }
 h2:first-of-type { margin-top: 0; }
 .cells { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
 figure { margin: 0; }
-.plate { border-radius: 18px; padding: 22px 26px; background: var(--plate, rgb(127 127 127 / 0.08)); outline: 1px solid rgb(127 127 127 / 0.2); }
+.plate { border-radius: 18px; padding: 22px 26px; background: ${plate}; outline: 1px solid rgb(127 127 127 / 0.2); }
 .plate svg { display: block; width: 100% !important; height: auto !important; }
 figcaption { font: 12px ui-monospace, monospace; margin-top: 6px; opacity: 0.6; }
 .err { font: 12px ui-monospace, monospace; color: #c00; }

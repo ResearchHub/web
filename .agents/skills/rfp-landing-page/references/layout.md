@@ -72,14 +72,19 @@ Other forms that have worked, when the material calls for them:
 
 - Two or three short statements beside one picture that carries the point
   (`/audit`, "Much of biomedical research does not hold up").
-- Three or four outcomes the money would buy, each a picture, a few words
-  and one line (a raise's reasons to give).
+- Three or four outcomes the money would buy, in a grid of four (two across
+  on a phone): each a picture on a plate (the list picture's 280 × 124 box),
+  a few words and one line. This is a raise's reasons to give.
+- Figures. On a page that argues from numbers, the row's large numeral is
+  the figure itself ("46%", "$28B": `figure` on an idea), with the plain
+  statement under it and its source cited.
 - A sideways timeline of the field's history (`/consciousness`). Only with
   sourced dates and faces you have the right to show.
 
-**One section is the rule.** A second is for material of a different kind
-that neither the first nor the list can carry, and you say why in your
-report. A third is rare. The commonest second section to be cut at review
+**One section is the rule.** A raise with a case to make has two: the case,
+and what the money makes possible. Any other second section is for material
+of a different kind that neither the first nor the list can carry, and you
+say why in your report. A third is rare. The commonest second section to be cut at review
 is one that defines the call's terms (what counts as a case, what the words
 mean): that is a FAQ. Every setup section is a headline and pictures; none
 is a block of text.
@@ -138,7 +143,9 @@ and "How to apply" in the hero and in the bar scrolls here.
 asked for and how long it is; the parts of an application as a numbered
 list of three to five actions, each a title and one line ("Describe your
 study: what you would measure, in whom, and what it might show"); the apply
-button; and beside it a graphic. The starter's graphic is the application
+button; and beside it a graphic. Keep every part the call asks for. Lead
+with the applicant's own work where the call's order buries it; otherwise
+keep the call's order. The starter's graphic is the application
 itself as a sheet of paper that writes itself part by part; replace it if
 the subject offers something better, and keep it a picture of the thing
 asked for.
@@ -164,8 +171,8 @@ sentence may say how long it takes when the call says so.
 **For:** the practical questions, and the home of every condition and term
 that was kept off the rest of the page.
 
-**In it:** the heading "FAQs" on the left and eight one-line questions on
-the right, each a `<details>` that opens to one or two sentences. Set as on
+**In it:** the heading "FAQs" on the left and up to eight one-line questions
+on the right, each a `<details>` that opens to one or two sentences. Set as on
 `/consciousness`: plain sans questions at 18px, a plus that turns. The first
 is "How do I apply?", and where its answer names the apply button those
 words do what the button does.
@@ -224,10 +231,12 @@ stick, no progress thread down the margin.
 `/consciousness` and `/audit` collect money toward a target by a date. Use
 this form only when the requester says the page is a raise and gives the
 goal and the date. Start it with `new-page.mjs <slug> --prefix <xx> --raise`,
-which fills `RAISE` and `TALK_TO_TEAM` in `data/rfp.ts`; the starter then
-builds everything below. The goal, the date and the second phase's name are
-campaign terms the RFP does not hold, so they are constants there, with who
-set them and when.
+which fills `RAISE` and `TALK_TO_TEAM` in `data/rfp.ts`. The goal, the date
+and the second phase's name are campaign terms the RFP does not hold, so
+they are constants there, with who set them and when (the starter's date,
+2099, is a placeholder).
+
+The starter then builds the first four of these; the last three are yours.
 
 - **The box** leads with what the pool has raised (`raisedUsd`), then
   "raised toward $Y by <date>"; a track in two parts, the first filling as

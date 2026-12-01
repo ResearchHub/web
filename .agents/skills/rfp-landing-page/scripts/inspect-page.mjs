@@ -4,6 +4,7 @@
  * desktop and a phone size, and a count of what is on it.
  *
  *   node .agents/skills/rfp-landing-page/scripts/inspect-page.mjs <url> [--out <dir>] [--name <name>] [--reduced-motion]
+ *   node .agents/skills/rfp-landing-page/scripts/inspect-page.mjs <url> --hero [--t 2,6,12] [--out <dir>]
  *
  * It writes, into <dir> (default: ./rfp-page-inspect):
  *   <name>-desktop-hero.png, <name>-phone-hero.png   the first screen
@@ -11,6 +12,10 @@
  *   <name>-report.json   sections, word counts, pictures, and what the skill's copy rules flag
  * and prints a summary. `--reduced-motion` takes the same pictures as a
  * visitor who asked for less motion sees them.
+ *
+ * `--hero` is the quick look while the hero's figure is being built: only
+ * the first screen, at 1440, 1024 and 390 wide, in a few seconds. With
+ * `--t` the figure is held at each of those seconds of its play.
  *
  * The dev server must be running. Nothing here signs in or writes. To judge
  * the small pictures themselves, use picture-sheet.mjs: these sheets show
@@ -136,7 +141,9 @@ function audit() {
   const todo = [];
   const todoWalker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   for (let node = todoWalker.nextNode(); node; node = todoWalker.nextNode()) {
-    if (/\bTODO\b/.test(node.textContent)) todo.push(node.textContent.trim().slice(0, 80));
+    if (/\bTODO\b|\b2099\b/.test(node.textContent)) {
+      todo.push(node.textContent.trim().slice(0, 80));
+    }
   }
 
   const hero = blocks[0];
@@ -181,7 +188,7 @@ function audit() {
     .reduce((n, s) => n + s.words, 0);
   const total = words(main.innerText);
   const amounts = `${main.innerText} ${answers}`.match(
-    /\$\s?\d[\d,.]*\s?(?:k|K|M|million|billion)?/g
+    /\$\s?\d[\d,]*(?:\.\d+)?\s?(?:k|K|M|B|bn|million|billion)?\b/g
   );
 
   return {
@@ -293,6 +300,50 @@ async function open(page) {
 
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();
+
+const HERO_SIZES = {
+  desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+  // The width where the text column and the figure have the least room.
+  tablet: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 },
+  phone: {
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  },
+};
+const holdParam = `${new URL(url).pathname.split('/').filter(Boolean)[0] ?? 'page'}-t`;
+
+/** The first screen at one size; with `t`, the hero's figure held at that second of its play. */
+async function heroShot(label, t) {
+  const context = await browser.newContext({
+    ...HERO_SIZES[label],
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  const page = await context.newPage();
+  const at = new URL(url);
+  if (t != null) at.searchParams.set(holdParam, String(t));
+  await page.goto(at.href, { waitUntil: 'load', timeout: 240_000 });
+  await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
+  await page.waitForTimeout(t != null ? 1800 : 3500);
+  const file = path.join(outDir, `${name}-${label}-hero${t != null ? `-t${t}` : ''}.png`);
+  await page.screenshot({ path: file });
+  await context.close();
+  return file;
+}
+
+if (args.includes('--hero')) {
+  const times = (flag('--t') ?? '').split(',').filter((t) => /^\d+(\.\d+)?$/.test(t));
+  const files = [];
+  for (const label of Object.keys(HERO_SIZES)) {
+    for (const t of times.length ? times : [null]) files.push(await heroShot(label, t));
+  }
+  await browser.close();
+  console.log(
+    `The first screen at three widths${times.length ? `, held at ${times.join(', ')} s` : ''}:\n${files.map((f) => `  ${f}`).join('\n')}`
+  );
+  process.exit(0);
+}
 const report = { url, reducedMotion: reduced, files: [] };
 const errors = [];
 
@@ -324,7 +375,7 @@ for (const [label, size] of Object.entries(SIZES)) {
       const button = [...(hero?.querySelectorAll('button') ?? [])].find(
         (b) => b.innerText.trim().length > 0
       );
-      return button ? button.getBoundingClientRect().top < innerHeight : false;
+      return button ? button.getBoundingClientRect().top < innerHeight + 140 : false;
     });
   }
 
@@ -353,6 +404,8 @@ for (const [label, size] of Object.entries(SIZES)) {
     const tile = path.join(outDir, `.${name}-${label}-tile-${String(i).padStart(2, '0')}.png`);
     await page.screenshot({ path: tile });
     tiles.push(tile);
+    // Back at the top after a trip to the foot of the page: the bar must be gone again.
+    if (i === 0) report[`${label}DockBackAtTop`] = await page.evaluate(dock);
     if (i === 2) report[`${label}Dock`] = await page.evaluate(dock);
     if (y >= max) break;
   }
@@ -369,6 +422,8 @@ for (const [label, size] of Object.entries(SIZES)) {
   }
   await context.close();
 }
+// The first screen once more at 1024 wide, where text and figure are closest.
+report.files.push(await heroShot('tablet', null));
 await browser.close();
 report.consoleErrors = [...new Set(errors)];
 
@@ -397,13 +452,16 @@ line(
   `${yes(report.desktopDock?.present)} desktop, ${yes(report.phoneDock?.present)} phone` +
     (report.phoneDockAtLoad?.present || report.desktopDockAtLoad?.present
       ? '; ALREADY SHOWING ON THE FIRST SCREEN, over the hero'
+      : '') +
+    (report.phoneDockBackAtTop?.present || report.desktopDockBackAtTop?.present
+      ? '; STILL SHOWING AFTER SCROLLING BACK TO THE TOP'
       : '')
 );
 line(
   'Phone, first screen',
   report.phoneFirstButtonOnFirstScreen
-    ? 'the hero’s first button starts on it'
-    : 'THE HERO’S BUTTONS ARE BELOW IT: shorten the paragraph or the headline'
+    ? 'the hero’s buttons are on it, or a short scroll under it'
+    : 'THE HERO’S BUTTONS ARE WELL BELOW IT: shorten the paragraph or the headline'
 );
 line(
   'Phone scrolls sideways',

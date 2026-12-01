@@ -12,7 +12,10 @@ import { Track } from './Track';
 /**
  * Whether the hero's buttons have scrolled away above the top of the screen.
  * Buttons that start below the first screen (a long hero on a phone) have
- * not been passed yet, so the bar does not cover the box they sit in.
+ * not been passed yet, so the bar does not cover the box they sit in. It is
+ * measured on scroll, once a frame: a jump straight from the foot of the
+ * page to its top crosses the buttons without ever showing them, which an
+ * observer of their visibility would miss.
  */
 function usePassed(selector: string): boolean {
   const [passed, setPassed] = useState(false);
@@ -23,12 +26,22 @@ function usePassed(selector: string): boolean {
       setPassed(true);
       return;
     }
-    const io = new IntersectionObserver(
-      ([entry]) => setPassed(!entry.isIntersecting && entry.boundingClientRect.bottom < 0),
-      { threshold: 0 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      setPassed(el.getBoundingClientRect().bottom < 0);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [selector]);
 
   return passed;

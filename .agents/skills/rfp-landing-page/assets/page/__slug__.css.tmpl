@@ -23,10 +23,16 @@
   --__p__-accent-rgb: 93 93 90;
   --__p__-on-accent: #ffffff;
   --__p__-ink-2: #9a9a96;
-  /* Numerals and small marks (the row's numbers, an item's number, the parts
-     of an application, reference numbers). The accent unless the accent
-     means something a numeral should not claim; then a quieter colour. */
+  /* Everything the format colours that is not one of the accent's three
+     places (the filled button, the headline's last word, "Open"): numerals,
+     the raise's track, link underlines and hovers, the timeline, the tax
+     line, the selection. It starts as the accent; give it a quieter colour
+     when the accent means something these should not claim. */
   --__p__-mark: var(--__p__-accent);
+  --__p__-mark-rgb: var(--__p__-accent-rgb);
+  /* The sheet of paper in "How to apply", and what is written on it. */
+  --__p__-sheet: #f6f0e6;
+  --__p__-sheet-ink: #1d1711;
   --__p__-line: rgb(var(--__p__-text-rgb) / 0.12);
   --__p__-line-2: rgb(var(--__p__-text-rgb) / 0.26);
   /* The display face (headlines, numerals) and the label face (References,
@@ -42,7 +48,7 @@
 }
 
 .__slug__ ::selection {
-  background: rgb(var(--__p__-accent-rgb) / 0.3);
+  background: rgb(var(--__p__-mark-rgb) / 0.3);
 }
 
 /* Headlines and numerals. */
@@ -123,13 +129,13 @@
   font-weight: 500;
   color: var(--__p__-text);
   text-decoration: underline;
-  text-decoration-color: rgb(var(--__p__-accent-rgb) / 0.7);
+  text-decoration-color: rgb(var(--__p__-mark-rgb) / 0.7);
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
   transition: color 0.2s;
 }
 .__slug__ .__p__-link:hover {
-  color: var(--__p__-accent);
+  color: var(--__p__-mark);
 }
 
 /* The hero's arrival: headline, paragraph and box rise in turn (--i). */
@@ -413,7 +419,7 @@
 /* A track from the first step to the last: down the page until 1024px,
    across it from there. A small light runs it where motion is welcome. */
 .__slug__ .__p__-tl-track {
-  background: linear-gradient(180deg, var(--__p__-ink-2), var(--__p__-accent));
+  background: linear-gradient(180deg, var(--__p__-ink-2), var(--__p__-mark));
 }
 .__slug__ .__p__-tl-light {
   position: absolute;
@@ -422,13 +428,13 @@
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background: var(--__p__-accent);
-  box-shadow: 0 0 12px 3px rgb(var(--__p__-accent-rgb) / 0.6);
+  background: var(--__p__-mark);
+  box-shadow: 0 0 12px 3px rgb(var(--__p__-mark-rgb) / 0.6);
   opacity: 0;
 }
 @media (min-width: 1024px) {
   .__slug__ .__p__-tl-track {
-    background: linear-gradient(90deg, var(--__p__-ink-2), var(--__p__-accent) 84%, transparent);
+    background: linear-gradient(90deg, var(--__p__-ink-2), var(--__p__-mark) 84%, transparent);
   }
   .__slug__ .__p__-tl-light {
     left: 0;
