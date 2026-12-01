@@ -9,6 +9,7 @@ import { ChatTranscriptSkeleton } from '@/components/skeletons/AIModeSkeleton';
 import { useJumpToLatest } from '@/hooks/useJumpToLatest';
 import type { ChatExecution } from '@/types/agentChat';
 import { cn } from '@/utils/styles';
+import { takeBrief } from './briefHandoff';
 import { followupsLeftText, freeSearchesLeftText, noSearchesLeftText } from './pass/limitCopy';
 import { PassOfferButton, PassOfferLink } from './pass/PassOffer';
 import { useRecruitingPass } from './pass/RecruitingPassContext';
@@ -72,6 +73,13 @@ export function RecruitingChatPane({ state, variant }: RecruitingChatPaneProps) 
   useEffect(() => {
     if (onStart) composerRef.current?.focus();
   }, [onStart, chatId]);
+
+  // A brief typed on the landing page, before signing in, opens in the box.
+  useEffect(() => {
+    if (!onStart) return;
+    const brief = takeBrief();
+    if (brief) setDraft(brief);
+  }, [onStart, setDraft]);
 
   /** Loads the box rather than sending: the user finishes the brief. */
   const loadDraft = useCallback(
