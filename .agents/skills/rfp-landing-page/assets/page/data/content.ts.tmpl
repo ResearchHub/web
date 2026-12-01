@@ -1,0 +1,294 @@
+import type { RfpGuide } from '@/components/AIMode/rfpGuide';
+import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
+import { TAX_LINE } from './rfp';
+
+/**
+ * The page's own words. Everything here is the funder's call, shortened; or,
+ * where ResearchHub makes the case itself, the requester's material, each
+ * figure with its source.
+ *
+ * TODO: say what it was written from and when (the RFP post, the funder's
+ * own material), and anything the page leaves out of the call on purpose,
+ * with who decided that.
+ *
+ * Nothing is added to the call, and its hedges are kept. Live facts (the
+ * amount, the funder, whether the call is open, the counts) are not here:
+ * they come from the RFP (`rfp.ts`).
+ */
+
+/** A headline: its words, and the last word or two, which take the accent. */
+export interface Headline {
+  text: string;
+  emphasis: string;
+}
+
+/* Names and labels ---------------------------------------------------------- */
+
+/**
+ * The call's short name: it stands alone in the bar at the bottom before
+ * the RFP loads, and reads in "the … call" in the workspace's opening line.
+ * A name, capitalised as one, not a question ("Knots of Existence",
+ * "Consciousness research").
+ */
+export const CALL_NAME = 'TODO call name';
+
+/**
+ * Who the call is from, as it reads after "A request for proposals from":
+ * the programme or the funder ("Knots of Existence", "the ResearchHub
+ * Foundation"). The footer uses it.
+ */
+export const CALL_FROM = 'TODO who the call is from';
+
+/**
+ * What applicants write, as the call names it ("proposal", "letter of
+ * intent"), and more than one of them ("proposals", "letters"). Every
+ * button, heading, count and answer uses these, and so does the workspace
+ * (`documentName` in the guide below).
+ */
+export const DOCUMENT_NAME = 'proposal';
+export const DOCUMENT_PLURAL = 'proposals';
+
+/** The words on the page's two buttons, and their short forms for a phone's bar. */
+export const APPLY_LABEL = 'Submit a proposal';
+export const APPLY_SHORT = 'Apply';
+export const FUND_LABEL = 'Fund the research';
+export const FUND_SHORT = 'Fund';
+
+/** What the apply button says before the RFP is live. */
+export const APPLY_SOON = 'Proposals open soon.';
+
+/** The anchor of the "How to apply" section. */
+export const HOW_TO_APPLY_ID = 'how-to-apply';
+
+/* Hero ---------------------------------------------------------------------- */
+
+/**
+ * Eight words or fewer, and one paragraph of two or three short sentences.
+ *
+ * On a page that states sourced figures, a sentence anywhere in this file
+ * can carry its source as `[[key]]`, the `key` of an entry in `REFERENCES`;
+ * the page turns it into that reference's number (`Cited` in Parts.tsx).
+ */
+export const HERO: Headline & { lead: string } = {
+  text: 'TODO the question in a few',
+  emphasis: 'words?',
+  lead: 'TODO: what is not known, in a sentence a stranger can follow. Then what this call funds.',
+};
+
+/* The row: a handful of ideas, side by side --------------------------------- */
+
+export interface Idea {
+  /** Names its icon (`IdeaIcon`). */
+  id: string;
+  /**
+   * On a page that argues from figures: the figure itself ("46%", "$28B"),
+   * shown large in place of the idea's number in the row, with its source
+   * cited in `says`.
+   */
+  figure?: string;
+  /** A plain name, three to five words. */
+  name: string;
+  /** One or two short sentences. */
+  says: string;
+  /** One labelled line under it, when every idea has the same kind of fact to give. */
+  line?: string;
+}
+
+export const IDEAS_HEAD: Headline = { text: 'TODO what the row is', emphasis: 'about.' };
+
+/** The label of each idea's extra line ("In practice"); null for none. */
+export const IDEA_LINE_LABEL: string | null = null;
+
+export const IDEAS: Idea[] = [
+  { id: 'example-lens', name: 'TODO a plain name', says: 'TODO: what it says, in a sentence.' },
+  { id: 'todo-2', name: 'TODO a plain name', says: 'TODO: what it says, in a sentence.' },
+  { id: 'todo-3', name: 'TODO a plain name', says: 'TODO: what it says, in a sentence.' },
+  { id: 'todo-4', name: 'TODO a plain name', says: 'TODO: what it says, in a sentence.' },
+];
+
+/* The list: what the call wants, one row and one picture each --------------- */
+
+export interface Item {
+  /** Its number in the list, which names its picture (`ItemPicture`). */
+  n: number;
+  /** What it asks, eight words or fewer. */
+  title: string;
+  /** Two or three sentences: about 40 words. */
+  text: string;
+  /** Up to two labelled lines, about 20 words each, the same two labels on every item. */
+  lines: { label: string; text: string }[];
+}
+
+export const ITEMS_HEAD: Headline = { text: 'TODO what the call is looking', emphasis: 'for.' };
+
+/** Optional: one or two short sentences. Leave null when the headline says it. */
+export const ITEMS_LEAD: string | null = null;
+
+export const ITEMS: Item[] = [
+  {
+    n: 1,
+    title: 'TODO what the first one asks',
+    text: 'TODO: what it would do, in two or three sentences.',
+    lines: [
+      { label: 'Might show', text: 'TODO: what it could tell us.' },
+      { label: 'Likely needs', text: 'TODO: who and what it takes.' },
+    ],
+  },
+  {
+    n: 2,
+    title: 'TODO what the second one asks',
+    text: 'TODO: what it would do, in two or three sentences.',
+    lines: [
+      { label: 'Might show', text: 'TODO: what it could tell us.' },
+      { label: 'Likely needs', text: 'TODO: who and what it takes.' },
+    ],
+  },
+  {
+    n: 3,
+    title: 'TODO what the third one asks',
+    text: 'TODO: what it would do, in two or three sentences.',
+    lines: [
+      { label: 'Might show', text: 'TODO: what it could tell us.' },
+      { label: 'Likely needs', text: 'TODO: who and what it takes.' },
+    ],
+  },
+];
+
+/** The invitation that closes the list, above the apply button. */
+export const ITEMS_CLOSE = {
+  title: 'Or suggest your own.',
+  text: 'TODO: one line on what else is welcome.',
+};
+
+/* How to apply -------------------------------------------------------------- */
+
+export const APPLY_HEAD: Headline = { text: 'How to', emphasis: 'apply.' };
+
+/** One or two short sentences on what is asked for and how long it is. */
+export const APPLY_LEAD = 'TODO: what to send, and how long it should be.';
+
+/** How long, for the mark on the sheet: "2 pages", "1 page or less". */
+export const APPLY_LENGTH = 'TODO length';
+
+/**
+ * The parts of an application, each one thing to do ("Describe your
+ * study"), not a topic ("What you would do"). Three to five.
+ */
+export const APPLY_PARTS = [
+  { title: 'Describe your study', text: 'TODO: what to say, in a line.' },
+  { title: 'Introduce your team', text: 'TODO: what to say, in a line.' },
+  { title: 'Give a timeline and cost', text: 'TODO: what to say, in a line.' },
+] as const;
+
+/* What happens next --------------------------------------------------------- */
+
+export const TIMELINE_HEAD: Headline = { text: 'What happens', emphasis: 'next.' };
+
+/**
+ * From applying to a funded study, in order: four steps, each with a small
+ * picture (`TimelineIcon`). No dates or durations as labels; a step's text
+ * may say how long it takes.
+ */
+export const TIMELINE = [
+  { title: 'You submit', text: 'TODO: where it goes and who can see it.' },
+  { title: 'It is read', text: 'TODO: by whom, and on what it is judged.' },
+  { title: 'A decision', text: 'TODO: what you hear back.' },
+  { title: 'Work is funded', text: 'TODO: how the money is paid.' },
+] as const;
+
+/* Applying, in the workspace ------------------------------------------------ */
+
+/**
+ * What an application should cover. The apply button hands it to the AI
+ * workspace, which shows it beside the chat and opens the composer with
+ * `starter`. Keep it in step with the RFP post's own text, which is what the
+ * assistant reads.
+ */
+/** One or two sentences on what the call is after, for the top of the guide. */
+export const GUIDE_SUMMARY = 'TODO: what the call is after, in a sentence or two.';
+
+/**
+ * What the call offers, where the page states it better than the grant's
+ * own amount does. A raise's grant holds a token amount, so say the award
+ * size or the goal here ("$50k–$250k awards"). Null shows the grant's amount.
+ */
+export const GUIDE_FUNDING_LABEL: string | null = null;
+
+export const PROPOSAL_GUIDE: RfpGuide = {
+  summary: GUIDE_SUMMARY,
+  include: APPLY_PARTS.map((p) => ({ title: p.title, text: p.text })),
+  length: 'about 2 pages',
+  documentName: DOCUMENT_NAME,
+  ...(GUIDE_FUNDING_LABEL ? { fundingLabel: GUIDE_FUNDING_LABEL } : {}),
+  starter: [
+    `I’m writing a ${DOCUMENT_NAME} for the ${CALL_NAME} call.`,
+    'My study: [what you would do, and what it might show]',
+    'My team: [who would do it, and what you already have]',
+    'Timeline and cost: [a rough timeline and total]',
+  ].join('\n\n'),
+  pageHref: '/__slug__',
+};
+
+/* Giving -------------------------------------------------------------------- */
+
+/** The contribute panel's words, opened by the fund button. */
+export const FUND_PANEL: FundPanelCopy = {
+  headerTitle: FUND_LABEL,
+  successTitle: 'You put {amount} toward the research',
+  successText: 'Thank you for backing the work under this call.',
+  ...(TAX_LINE ? { taxLine: TAX_LINE } : {}),
+};
+
+/**
+ * "Talk to us", shown before the FAQs when `TALK_TO_TEAM` in rfp.ts is set
+ * (a raise): one or two sentences on who should get in touch, and the
+ * button's words.
+ */
+export const TALK = {
+  title: 'Talk to us',
+  text: 'TODO: who should get in touch (a larger gift, a question about how the money is used).',
+  button: 'Book a call',
+};
+
+/* FAQs ---------------------------------------------------------------------- */
+
+export interface Faq {
+  q: string;
+  /**
+   * One or two sentences. Where an answer contains `APPLY_LABEL`, the page
+   * makes those words do what the button does.
+   */
+  a: string;
+}
+
+/**
+ * Eight, in this order unless the call makes one pointless: how, who, when,
+ * how much, how it is judged, then the two or three questions this call
+ * raises that the page has not answered.
+ */
+export const FAQ: Faq[] = [
+  {
+    q: 'How do I apply?',
+    a: `Click ${APPLY_LABEL} and draft it with the AI assistant. TODO: where it is posted.`,
+  },
+  { q: 'Who can apply?', a: 'TODO' },
+  { q: 'Is there a deadline?', a: 'TODO' },
+  { q: 'How large are awards, and is overhead allowed?', a: 'TODO' },
+  { q: 'How are decisions made?', a: 'TODO' },
+  { q: 'Can I propose my own idea?', a: 'TODO' },
+  { q: 'TODO a question this call raises', a: 'TODO' },
+  { q: 'TODO another question this call raises', a: 'TODO' },
+];
+
+/* References ---------------------------------------------------------------- */
+
+export interface Reference {
+  /** A short name to cite it by in the words above: `[[key]]`. */
+  key?: string;
+  label: string;
+  /** Other people's published work keeps its link. The funder's own site gets none. */
+  url?: string;
+}
+
+/** Only what the page's words rest on. Leave empty and the section is not shown. */
+export const REFERENCES: Reference[] = [];

@@ -1,0 +1,285 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { cn } from '@/utils/styles';
+
+/**
+ * The page's small pictures: one for each idea in the row (`IdeaIcon`), one
+ * for each item in the list (`ItemPicture`) and one for each step of the
+ * timeline (`TimelineIcon`). Every item gets its own; none is shared, and
+ * none is a stock icon.
+ *
+ * They are drawn in the page's own line: the text colour for what is there,
+ * the accent for the one part the item is about. Each is drawn complete;
+ * where motion is welcome that part runs one slow loop (`__p__-pic-*` in
+ * __slug__.css). They are pictures of the idea, not of any result, and they
+ * carry no words: the text beside each says what it is, so they are hidden
+ * from assistive technology.
+ *
+ * STARTER: the two worked pictures and the lens below show the technique.
+ * Replace them, and every `Todo`, with this page's own (see the skill,
+ * "One picture per item").
+ */
+
+export const INK = {
+  fill: 'none',
+  stroke: 'var(--__p__-text)',
+  strokeOpacity: 0.62,
+  strokeWidth: 1.4,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+export const FAINT = { ...INK, strokeOpacity: 0.24 } as const;
+export const ACCENT = { ...INK, stroke: 'var(--__p__-accent)', strokeOpacity: 1 } as const;
+export const SECOND = { ...INK, stroke: 'var(--__p__-ink-2)', strokeOpacity: 1 } as const;
+
+/** A part's turn in its picture's sequence, and how far a sliding part travels. */
+const turn = (i: number) => ({ '--i': i }) as CSSProperties;
+export const travel = (dx: number, dy = 0) =>
+  ({ '--dx': `${dx}px`, '--dy': `${dy}px` }) as CSSProperties;
+
+/** An item's picture: wide, to sit beside a few lines of text. */
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 280 124" className="block h-auto w-full" aria-hidden>
+      {children}
+    </svg>
+  );
+}
+
+/**
+ * The soft glow the pictures share. `page.tsx` mounts it once, above every
+ * section; each picture refers to it by id.
+ */
+export function PictureDefs() {
+  return (
+    <svg aria-hidden width={0} height={0} className="absolute">
+      <defs>
+        <radialGradient id="__p__-glow">
+          <stop offset="0" stopColor="var(--__p__-accent)" stopOpacity="0.55" />
+          <stop offset="1" stopColor="var(--__p__-accent)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+    </svg>
+  );
+}
+
+const Glow = ({ x, y, r }: { x: number; y: number; r: number }) => (
+  <circle cx={x} cy={y} r={r} fill="url(#__p__-glow)" />
+);
+
+/** A picture not drawn yet. The page is not done while any of these shows. */
+function Todo({ icon = false }: { icon?: boolean }) {
+  const [w, h] = icon ? [64, 64] : [280, 124];
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      data-starter-picture
+      aria-hidden
+      className={icon ? 'h-[76px] w-[76px] shrink-0' : 'block h-auto w-full'}
+    >
+      <rect x={4} y={4} width={w - 8} height={h - 8} rx={10} {...FAINT} strokeDasharray="4 6" />
+      <path d={`M4 4L${w - 4} ${h - 4}M${w - 4} 4L4 ${h - 4}`} {...FAINT} />
+    </svg>
+  );
+}
+
+/* Items -------------------------------------------------------------------- */
+
+/** A standing person, feet on y = 98. */
+const Person = ({ x }: { x: number }) => (
+  <g {...INK}>
+    <circle cx={x} cy={38} r={6} />
+    <path d={`M${x} 44V72M${x - 10} 54H${x + 10}M${x} 72L${x - 7} 98M${x} 72L${x + 7} 98`} />
+  </g>
+);
+
+/* Example 1. A reading is taken: a seated person, a sensor on the chest, and a
+   monitor whose trace draws itself. Shows a glow that pulses and a line that draws. */
+function ExampleReading() {
+  return (
+    <Frame>
+      <path d="M24 104H256" {...FAINT} />
+      <circle cx={62} cy={36} r={11} {...INK} />
+      <path d="M38 104Q38 60 62 60Q86 60 86 104" {...INK} />
+      <path d="M67 80C100 100 118 46 150 62" {...FAINT} strokeDasharray="2 5" />
+      <g className="__p__-pic-pulse">
+        <Glow x={62} y={80} r={15} />
+        <circle cx={62} cy={80} r={4} fill="var(--__p__-accent)" />
+      </g>
+      <rect x={150} y={24} width={98} height={64} rx={8} {...INK} />
+      <path d="M199 88V100M178 104H220" {...INK} />
+      <path d="M160 60H232" {...FAINT} />
+      <path
+        className="__p__-pic-draw"
+        pathLength={1}
+        d="M160 60H178L185 40L193 78L200 52L206 60H238"
+        {...ACCENT}
+        strokeWidth={1.8}
+      />
+    </Frame>
+  );
+}
+
+/* Example 2. Two groups are compared: three people on each side, marked in
+   turn, and a bar under each that draws to a different length. Shows parts
+   that light one after another. */
+function ExampleGroups() {
+  const left = [50, 78, 106];
+  const right = [174, 202, 230];
+  return (
+    <Frame>
+      <path d="M140 18V110" {...FAINT} strokeDasharray="2 6" />
+      {left.map((x, i) => (
+        <g key={x}>
+          <Person x={x} />
+          <g className="__p__-pic-blink" style={turn(i)}>
+            <Glow x={x} y={56} r={11} />
+            <circle cx={x} cy={56} r={3.2} fill="var(--__p__-accent)" />
+          </g>
+        </g>
+      ))}
+      {right.map((x, i) => (
+        <g key={x}>
+          <Person x={x} />
+          <circle
+            className="__p__-pic-blink"
+            style={turn(i + 3)}
+            cx={x}
+            cy={56}
+            r={3.2}
+            fill="var(--__p__-ink-2)"
+          />
+        </g>
+      ))}
+      <path
+        className="__p__-pic-draw"
+        pathLength={1}
+        d="M40 112H116"
+        {...ACCENT}
+        strokeWidth={3}
+      />
+      <path
+        className="__p__-pic-draw"
+        style={turn(2)}
+        pathLength={1}
+        d="M164 112H206"
+        {...SECOND}
+        strokeWidth={3}
+      />
+    </Frame>
+  );
+}
+
+/** The picture for item `n` of the list. */
+export function ItemPicture({ n }: { n: number }) {
+  switch (n) {
+    case 1:
+      return <ExampleReading />;
+    case 2:
+      return <ExampleGroups />;
+    default:
+      return <Todo />;
+  }
+}
+
+/* Ideas -------------------------------------------------------------------- */
+
+/* Example. Looking closer: a lens over a spot that swells and settles. Flat
+   shapes, two inks, the accent only on the spot. */
+function ExampleLens() {
+  return (
+    <>
+      <circle cx={27} cy={27} r={17} fill="var(--__p__-ink-2)" fillOpacity={0.22} />
+      <circle cx={27} cy={27} r={17} {...INK} strokeWidth={2.4} strokeOpacity={0.8} />
+      <path
+        d="M40 40L56 56"
+        stroke="var(--__p__-text)"
+        strokeOpacity={0.8}
+        strokeWidth={5}
+        strokeLinecap="round"
+      />
+      <circle className="__p__-pic-pulse" cx={27} cy={27} r={6} fill="var(--__p__-accent)" />
+    </>
+  );
+}
+
+/**
+ * The icon for one idea in the row, by the idea's id. It sits inside a row
+ * item whose `--n` is its place in the row, which the loops add to their
+ * delay, so the icons play from left to right.
+ */
+export function IdeaIcon({ id }: { id: string }) {
+  let picture: ReactNode;
+  switch (id) {
+    case 'example-lens':
+      picture = <ExampleLens />;
+      break;
+    default:
+      return <Todo icon />;
+  }
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden className="h-[76px] w-[76px] shrink-0">
+      {picture}
+    </svg>
+  );
+}
+
+/* The timeline ------------------------------------------------------------- */
+
+const LINE = { ...INK, strokeWidth: 1.6 } as const;
+const MARK = { ...LINE, stroke: 'var(--__p__-mark)', strokeOpacity: 1, strokeWidth: 2.2 } as const;
+
+/**
+ * The picture for step `step` (0 to 3) of the timeline: an application sent,
+ * weighed, asked about and decided, and work funded. The mark colour lights
+ * on each in turn along the track. These four are a set that may stay where a
+ * step's words match its picture; redraw any step whose words say something
+ * else, in the page's own hand.
+ */
+export function TimelineIcon({ step, className }: { step: number; className?: string }) {
+  const lit = { className: '__p__-pic-blink', style: turn(step) };
+  const pictures = [
+    // Sent: a sheet with its lines, and an arrow up and out.
+    <g key="sent">
+      <path d="M12 12H38Q41 12 41 15V49Q41 52 38 52H12Q9 52 9 49V15Q9 12 12 12Z" {...LINE} />
+      <path d="M16 22H34M16 29H34M16 36H27" {...LINE} strokeOpacity={0.34} />
+      <path {...lit} d="M53 40V14M46 21L53 14L60 21" {...MARK} />
+    </g>,
+    // Weighed: a balance, with the application in one pan.
+    <g key="weighed">
+      <path d="M32 13V51M22 52H42M12 19H52" {...LINE} />
+      <path d="M12 19L6 35M12 19L18 35M5 35Q12 44 19 35" {...LINE} />
+      <path d="M52 19L46 39M52 19L58 39M45 39Q52 48 59 39" {...LINE} />
+      <rect {...lit} x={47} y={30} width={10} height={8} rx={1.5} {...MARK} />
+    </g>,
+    // Decided: a question asked, and a tick.
+    <g key="decided">
+      <path
+        d="M12 10H42Q47 10 47 15V31Q47 36 42 36H25L15 45V36H12Q7 36 7 31V15Q7 10 12 10Z"
+        {...LINE}
+      />
+      <path d="M22 20Q22 16 27 16Q32 16 32 20Q32 23 27 25V27" {...LINE} />
+      <circle cx={27} cy={31} r={1.2} fill="var(--__p__-text)" fillOpacity={0.7} />
+      <g {...lit}>
+        <circle cx={48} cy={45} r={10} {...MARK} fill="var(--__p__-ground)" />
+        <path d="M43.5 45L47 48.5L53 41.5" {...MARK} />
+      </g>
+    </g>,
+    // Funded: a flask, filled.
+    <g key="funded">
+      <path
+        {...lit}
+        d="M21.5 37H42.5L48 46Q51 53 43 53H21Q13 53 16 46Z"
+        fill="var(--__p__-mark)"
+        fillOpacity={0.3}
+        stroke="var(--__p__-mark)"
+        strokeWidth={1.6}
+      />
+      <path d="M25 10H39M28 10V25L16 46Q13 53 21 53H43Q51 53 48 46L36 25V10" {...LINE} />
+    </g>,
+  ];
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden className={cn('block', className)}>
+      {pictures[step] ?? pictures[pictures.length - 1]}
+    </svg>
+  );
+}
