@@ -5,15 +5,13 @@ import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
 import { useHomeAnalytics } from './homeAnalytics';
-import { HomeAssurances } from './HomeAssurances';
 import { HOME_PROMPT_EXAMPLES } from './homeCopy';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import { useRotatingExample } from './useRotatingExample';
 
 /**
- * The visitor's prompt: a two-line box whose footer carries what a funder
- * wants to know before giving, and Draft it, which opens an RFP drafted from
- * the words.
+ * The visitor's prompt: a two-line box with Draft it under it, which opens an
+ * RFP drafted from the words.
  */
 export function HomePromptBox({ label }: { readonly label: string }) {
   const [value, setValue] = useState('');
@@ -64,8 +62,7 @@ export function HomePromptBox({ label }: { readonly label: string }) {
         autoComplete="off"
         className="block min-h-[58px] w-full resize-none border-0 bg-transparent px-4 pb-0.5 pt-3.5 text-base leading-[1.45] text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0 tablet:!px-5 tablet:!pt-4 tablet:!text-[17px]"
       />
-      <div className="flex items-center gap-3 py-2 pl-4 pr-2 tablet:!pl-5">
-        <HomeAssurances className="mr-auto min-w-0" />
+      <div className="flex justify-end p-2">
         <Button
           type="submit"
           disabled={sending}

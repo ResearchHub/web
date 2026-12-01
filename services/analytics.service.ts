@@ -50,7 +50,6 @@ export const LogEvent = {
   HOME_SECTION_VIEWED: 'home_section_viewed',
   HOME_CARD_OPENED: 'home_card_opened',
   HOME_CONTRIBUTE_CLICKED: 'home_contribute_clicked',
-  HOME_ASSURANCE_VIEWED: 'home_assurance_viewed',
   HOME_TAB_SWITCHED: 'home_tab_switched',
   HOME_SORT_CHANGED: 'home_sort_changed',
   HOME_ACTIVITY_OPENED: 'home_activity_opened',

@@ -11,20 +11,19 @@ export const HOME_PROMPT_EXAMPLES: readonly string[] = [
   'Better early detection for pancreatic cancer',
 ];
 
-/** Beside Draft it, each with a tooltip that says what it covers. */
-export const HOME_TAX_ASSURANCE = 'Tax-deductible';
-export const HOME_TAX_FOOTNOTE = 'Only for research connected to a nonprofit.';
-export const HOME_DAF_ASSURANCE = 'DAF eligible';
-export const HOME_DAF_FOOTNOTE = 'Give from your donor-advised fund:';
-/** In the order the DAF picker in PR #4545 lists them. */
-export const HOME_DAF_PROVIDERS: readonly string[] = [
-  'Fidelity Charitable',
-  'Schwab DAFgiving360',
-  'Vanguard Charitable',
-  'National Philanthropic Trust',
-  'Endaoment',
-];
-
 /** What the hero says under its question. */
 export const HOME_FUNDER_LINE =
   'Describe a question in a sentence. We’ll draft a request for proposals (RFP) for scientists to apply to.';
+
+/** The heading over the steps. */
+export const HOME_STEPS_TITLE = 'The ResearchHub Process';
+
+/** What happens on ResearchHub, in order. Nobody is named as the one with the idea or the money. */
+export const HOME_STEPS = [
+  { id: 'idea', title: 'Idea', text: 'Anyone can post a question for science.' },
+  { id: 'proposals', title: 'Proposals', text: 'Scientists propose how they’d answer it.' },
+  { id: 'review', title: 'Peer review', text: 'Experts and AI review each proposal in the open.' },
+  { id: 'funding', title: 'Funding', text: 'The strongest proposals get funded.' },
+] as const;
+
+export type HomeStepId = (typeof HOME_STEPS)[number]['id'];

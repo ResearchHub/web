@@ -11,7 +11,6 @@ export type HomeSection = 'open_funding';
 export type HomeCardKind = 'rfp' | 'proposal';
 /** The tabs over the cards: open RFPs, and proposals raising now. */
 export type HomeTab = 'rfps' | 'proposals';
-export type HomeAssurance = 'tax_deductible' | 'daf_eligible';
 
 /**
  * Every event the homepage sends, and what each one carries. Each also says
@@ -39,9 +38,6 @@ function homeEvents(signedIn: boolean) {
     /** Contribute on a card, before the panel asks for an amount. Same `id` and `position`. */
     contributeClicked: (kind: HomeCardKind, id: number, position: number) =>
       log(LogEvent.HOME_CONTRIBUTE_CLICKED, { kind, id, position }),
-    /** A tooltip beside Draft it opened; once per kind per visit. */
-    assuranceViewed: (assurance: HomeAssurance) =>
-      log(LogEvent.HOME_ASSURANCE_VIEWED, { assurance }),
     tabSwitched: (to: HomeTab) => log(LogEvent.HOME_TAB_SWITCHED, { to }),
     /** `tab`: which list was sorted, since both offer Newest. */
     sortChanged: (tab: HomeTab, sort: string) => log(LogEvent.HOME_SORT_CHANGED, { tab, sort }),

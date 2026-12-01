@@ -9,15 +9,18 @@ import { HomeActivityCard } from './HomeActivityCard';
 import { useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS } from './homeLayout';
 import { HomeVisitorHero } from './hero/HomeVisitorHero';
+import { HomeHowItWorks } from './howItWorks/HomeHowItWorks';
 import { MarketSection } from './MarketSection';
 import { useOpenFunding } from './useOpenFunding';
 
 /**
  * The landing page `/` serves a signed-out visitor, with no left sidebar: its
- * links are in the top bar. Two columns from 1024px up: the hero, the open
- * RFPs and proposals raising now (a tab each) on the left, recent
- * activity on the right, held in view as the cards scroll (under them on
- * smaller screens). Signing in here reloads `/`, which gives members the feed.
+ * links are in the top bar. Two columns from 1024px up: the hero and the open
+ * RFPs and proposals raising now (a tab each) on the left; the ResearchHub
+ * Process and recent activity on the right, held in view as the cards scroll.
+ * On smaller screens the right column comes after the cards, so the process
+ * shows under the hero instead. Signing in here reloads `/`, which gives
+ * members the feed.
  */
 export function HomePage() {
   const { user, isLoading: isUserLoading } = useUser();
@@ -42,6 +45,7 @@ export function HomePage() {
             <div className="mb-10 tablet:!mb-12">
               <HomeVisitorHero />
             </div>
+            <HomeHowItWorks layout="row" className="mb-10 tablet:!mb-12 lg:!hidden" />
             <MarketSection openFunding={openFunding} />
           </div>
           <aside
@@ -51,6 +55,7 @@ export function HomePage() {
             }}
             className="min-w-0 lg:!sticky lg:!top-5 lg:!max-h-[calc(100dvh-var(--top-bar-height)-40px)] lg:!overflow-y-auto"
           >
+            <HomeHowItWorks layout="stack" className="mb-9 hidden lg:!block" />
             <HomeActivityCard />
           </aside>
         </div>
