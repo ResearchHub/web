@@ -412,7 +412,7 @@ export function PaymentStep({
             <p className="text-sm font-medium text-gray-700">Where is your DAF?</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {FEATURED_DAF_SPONSORS.map((sponsor) => {
-                const { name, logo, isWordmark, minimumGrantUsd } = DAF_SPONSORS[sponsor];
+                const { name, logo, minimumGrantUsd } = DAF_SPONSORS[sponsor];
                 return (
                   <button
                     key={sponsor}
@@ -420,25 +420,25 @@ export function PaymentStep({
                     aria-pressed={sponsor === dafSponsor}
                     onClick={() => setDafSponsor(sponsor)}
                     className={cn(
-                      'flex flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left transition-colors',
+                      'flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition-colors',
                       sponsor === dafSponsor
                         ? 'border-primary-500 bg-primary-50 ring-1 ring-primary-500'
                         : 'border-gray-200 hover:border-gray-300'
                     )}
                   >
-                    <span className="flex h-7 max-w-full items-center gap-2">
-                      <img
-                        src={logo!}
-                        alt={isWordmark ? name : ''}
-                        className={isWordmark ? 'h-full max-w-full object-contain' : 'h-6 w-6'}
-                      />
-                      {!isWordmark && (
-                        <span className="text-sm font-medium leading-tight text-gray-900">
-                          {name}
-                        </span>
-                      )}
+                    <img
+                      src={logo!}
+                      alt=""
+                      className="h-8 w-8 shrink-0 rounded-md object-contain"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium leading-tight text-gray-900">
+                        {name}
+                      </span>
+                      <span className="block text-xs text-gray-500">
+                        ${minimumGrantUsd} minimum
+                      </span>
                     </span>
-                    <span className="text-xs text-gray-500">${minimumGrantUsd} minimum</span>
                   </button>
                 );
               })}
@@ -460,17 +460,15 @@ export function PaymentStep({
                     focus && 'bg-gray-100'
                   )}
                 >
-                  <span className="flex w-20 shrink-0">
-                    {DAF_SPONSORS[option.data!].logo ? (
-                      <img
-                        src={DAF_SPONSORS[option.data!].logo!}
-                        alt=""
-                        className="h-5 max-w-full object-contain"
-                      />
-                    ) : (
-                      <Landmark className="h-5 w-5 text-gray-400" />
-                    )}
-                  </span>
+                  {DAF_SPONSORS[option.data!].logo ? (
+                    <img
+                      src={DAF_SPONSORS[option.data!].logo!}
+                      alt=""
+                      className="h-6 w-6 shrink-0 rounded object-contain"
+                    />
+                  ) : (
+                    <Landmark className="h-6 w-6 shrink-0 p-0.5 text-gray-400" />
+                  )}
                   {option.label}
                 </li>
               )}

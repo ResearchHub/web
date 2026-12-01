@@ -79,44 +79,40 @@ export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = isProduction()
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
 
 /**
- * DAF sponsors a donor can recommend a grant from, largest first: the logo on
- * each sponsor's card (a wordmark already shows the name), where to sign in,
- * and its smallest grant in USD where it has one.
+ * DAF sponsors a donor can recommend a grant from, largest first: the square
+ * logo beside each sponsor's name, where to sign in, and its smallest grant in
+ * USD where it has one.
  */
 export const DAF_SPONSORS: Record<
   DafSponsor,
   {
     name: string;
     logo: string | null;
-    isWordmark?: boolean;
     url: string | null;
     minimumGrantUsd?: number;
   }
 > = {
   FIDELITY_CHARITABLE: {
     name: 'Fidelity Charitable',
-    logo: '/logos/daf/fidelity-charitable.svg',
-    isWordmark: true,
+    logo: '/logos/daf/fidelity-charitable.jpg',
     url: 'https://www.fidelitycharitable.org',
     minimumGrantUsd: 50,
   },
   NATIONAL_PHILANTHROPIC_TRUST: {
     name: 'National Philanthropic Trust',
     logo: '/logos/daf/national-philanthropic-trust.svg',
-    isWordmark: true,
     url: 'https://www.nptrust.org',
     minimumGrantUsd: 250,
   },
   SCHWAB_DAFGIVING360: {
     name: 'Schwab DAFgiving360',
-    logo: '/logos/daf/dafgiving360.ico',
+    logo: '/logos/daf/dafgiving360.png',
     url: 'https://www.dafgiving360.org',
     minimumGrantUsd: 50,
   },
   VANGUARD_CHARITABLE: {
     name: 'Vanguard Charitable',
     logo: '/logos/daf/vanguard-charitable.svg',
-    isWordmark: true,
     url: 'https://www.vanguardcharitable.org',
     minimumGrantUsd: 500,
   },
@@ -132,7 +128,7 @@ export const DAF_SPONSORS: Record<
   },
   MORGAN_STANLEY_GIFT: {
     name: 'Morgan Stanley GIFT',
-    logo: '/logos/daf/morgan-stanley.svg',
+    logo: '/logos/daf/morgan-stanley.png',
     url: 'https://www.morganstanley.com/what-we-do/wealth-management/gift',
     minimumGrantUsd: 250,
   },
@@ -144,25 +140,25 @@ export const DAF_SPONSORS: Record<
   },
   REN: {
     name: 'Ren',
-    logo: '/logos/daf/ren.svg',
+    logo: '/logos/daf/ren.webp',
     url: 'https://www.reninc.com',
     minimumGrantUsd: 250,
   },
   NATIONAL_CHRISTIAN_FOUNDATION: {
     name: 'National Christian Foundation',
-    logo: '/logos/daf/national-christian-foundation.svg',
+    logo: '/logos/daf/national-christian-foundation.webp',
     url: 'https://www.ncfgiving.com',
     minimumGrantUsd: 100,
   },
   BANK_OF_AMERICA: {
     name: 'Bank of America Charitable Gift Fund',
-    logo: '/logos/daf/bank-of-america.svg',
+    logo: '/logos/daf/bank-of-america.png',
     url: 'https://www.bankofamerica.com/philanthropic/',
     minimumGrantUsd: 250,
   },
   JEWISH_COMMUNAL_FUND: {
     name: 'Jewish Communal Fund',
-    logo: '/logos/daf/jewish-communal-fund.svg',
+    logo: '/logos/daf/jewish-communal-fund.png',
     url: 'https://jcfny.org',
   },
   RAYMOND_JAMES_CHARITABLE: {
