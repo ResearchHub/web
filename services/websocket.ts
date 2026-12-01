@@ -6,6 +6,8 @@ export const WS_ROUTES = {
   NOTE_VERSIONS: (noteId: string | number) => `${getWebSocketBaseUrl()}/notebook/notes/${noteId}/`,
   ASSISTANT_CHAT: (chatId: string | number) =>
     `${getWebSocketBaseUrl()}/assistant/chats/${chatId}/`,
+  RECRUITING_CHAT: (chatId: string | number) =>
+    `${getWebSocketBaseUrl()}/recruiting/chats/${chatId}/`,
 };
 
 function getWebSocketBaseUrl(): string {

@@ -14,6 +14,11 @@ export interface RfpGuide {
   /** How long a proposal should be, mid-sentence: "about 2 pages". */
   readonly length: string;
   /**
+   * What the applicant writes, for a call that asks for something other than
+   * a proposal: "letter of intent". Without it, the guide says "proposal".
+   */
+  readonly documentName?: string;
+  /**
    * What the RFP offers, when its page states it better than the grant's
    * amount does: "$100k goal". Without it, the grant's amount is shown.
    */

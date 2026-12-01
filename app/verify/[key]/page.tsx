@@ -9,6 +9,7 @@ import { AuthService } from '@/services/auth.service';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheckCircle, faExclamationCircle } from '@fortawesome/pro-light-svg-icons';
 import { Button } from '@/components/ui/Button';
+import { takeReturnPath } from '@/utils/authReturn';
 
 type VerificationStatus = 'FETCHING' | 'VERIFIED' | 'ERROR';
 
@@ -34,7 +35,8 @@ export default function VerifyEmailPage() {
             authToken: res.key,
             redirect: false,
           });
-          router.replace('/');
+          // A flow that sent this sign-up to sign in may have asked to get it back.
+          router.replace(takeReturnPath() ?? '/');
         } else {
           // Do not show an error.
           // Show a success message indicating the email is already verified.

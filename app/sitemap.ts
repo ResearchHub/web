@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { SITE_CONFIG } from '@/lib/metadata';
 import { rfpPostId } from '@/app/consciousness/data/rfp';
+import { liveLandings } from '@/components/RfpLanding/liveRfp';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,11 +64,12 @@ async function buildPostSitemap(
   const posts = await fetchAllPages<SitemapPost>(
     `/api/researchhubpost/sitemap/?document_type=${documentType}`
   );
-  // The consciousness RFP's own URL redirects to /consciousness, listed below.
-  const redirected = rfpPostId();
+  // An RFP with a landing page redirects to it (/consciousness, and the pages
+  // registered in `components/RfpLanding/landings.json`), listed below.
+  const redirected = new Set([rfpPostId(), ...liveLandings().map((landing) => landing.postId)]);
   return dedupe(
     posts
-      .filter((post) => post.id !== redirected)
+      .filter((post) => !redirected.has(post.id))
       .map((post) => ({
         url: SITE_URL + urlPrefix + post.id + (post.slug ? '/' + post.slug : ''),
         lastModified: post.updated_date,
@@ -102,7 +104,16 @@ export default async function sitemap({
   id: Promise<string>;
 }): Promise<MetadataRoute.Sitemap> {
   const sitemapId = Number(await id);
-  if (sitemapId === 0) return STATIC_ROUTES;
+  if (sitemapId === 0) {
+    return [
+      ...STATIC_ROUTES,
+      ...liveLandings().map(({ slug }) => ({
+        url: `${SITE_URL}/${slug}`,
+        changeFrequency: 'daily' as const,
+        priority: 0.8,
+      })),
+    ];
+  }
   if (sitemapId === 1) return buildPostSitemap('PREREGISTRATION', '/proposal/');
   if (sitemapId === 2) return buildPostSitemap('GRANT', '/rfp/');
 

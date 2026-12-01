@@ -1,0 +1,281 @@
+# The layout, section by section
+
+The page is mostly the same on every RFP. A reader who has seen one knows
+where things are on the next, and a reviewer can tell at a glance what is
+missing. For each section: what it is for, what goes in it, what stays out.
+The starter (`assets/page`, written to `app/<slug>` by `new-page.mjs`)
+already builds every one of these; the file named in each heading is where.
+
+Contents: the hero · the setup sections · the list · how to apply · what
+happens next · FAQs · About ResearchHub · references · footer · the bar at
+the bottom · a page that raises toward a goal · when to break the format.
+
+## The hero (`Hero.tsx`, `HeroCard.tsx`, `HeroArt.tsx`)
+
+**For:** in one screen, what is not known, that money is on the table, and
+the two things a visitor can do.
+
+**In it, and nothing else:**
+
+- Top left: the back arrow and the ResearchHub logo (home).
+- Top right: "How to apply", which scrolls to that section. Beside it a
+  "More" menu that only people who may edit the RFP can see (`AdminMenu`):
+  the RFP's own page redirects here, so this is their way to "Edit".
+- The headline: eight words or fewer, a question or a call to act, its last
+  word or two in the accent.
+- One paragraph, two or three short sentences: what is not known, then what
+  the call funds.
+- The box:
+  - the amount raised, large: the funder's amount plus what others have
+    added (`totalUsd`, which is `getGrantBadgeAmount`), then "raised";
+  - the funder's logo, and "Funded by" their name linked to their author
+    profile, with backer and application counts under it when there are any;
+  - two buttons: apply first (filled, the accent), fund second (outlined);
+  - as a footer, "Tax deductible on qualifying contributions", once that is
+    confirmed for this RFP's pool.
+- The figure: animated, and the centrepiece. From tablet up the text takes
+  the left 58% and the figure stands to the right behind it; on phones the
+  figure takes the top 40% of the screen and the text follows under it.
+  Scrims in the page's ground keep the text readable over it.
+
+**A phone's first screen** holds the figure, the headline, the paragraph and
+at least the start of the box's first button. When it does not, the words
+are too long: a headline that takes four lines on a phone (more than about
+six short words) or a paragraph over 35 words. Cut them. (On a raise, whose box is taller, the amount
+and the track are on the first screen and the buttons a short scroll under
+them.)
+
+**Stays out:** a line above the headline (the call's name, "Open", a
+category); a caption or credit on the figure; a hint about how to play with
+it; a strip of terms under the box (deadline, length, award size); a second
+link in the box; share, save or follow buttons. Each was on a page once and
+was removed. The terms a strip would carry are in "How to apply" and the
+FAQs.
+
+Every figure in the box is the live RFP's. Before the RFP is loaded the box
+says "Opening soon" and the buttons only say the call opens soon.
+
+## One to three setup sections (`Ideas.tsx` is the default)
+
+**For:** what a reader needs before the list makes sense: the competing
+explanations, the parts of the problem, why it is open. On a raise, whose
+first ask is money: what the money makes possible.
+
+**Default: the row.** A headline, then three to seven ideas side by side in
+one row that scrolls sideways where it does not fit (arrows on wide screens,
+swipe on phones, the row bleeding off the right edge so a cut-off item shows
+there is more). Four fit a desktop screen without scrolling, and what is
+off-screen is mostly not read: use more than four only when the call itself
+counts them (seven explanations). From a longer set of facts, pick the three
+or four that carry the case and leave the rest to the FAQs. Each idea is a large numeral, a small animated icon, a plain
+name, one or two sentences, and at most one labelled line that every idea
+shares ("When it lets go: …"). It is modelled on "Consciousness is an open
+problem" on `/consciousness`.
+
+Other forms that have worked, when the material calls for them:
+
+- Two or three short statements beside one picture that carries the point
+  (`/audit`, "Much of biomedical research does not hold up").
+- Three or four outcomes the money would buy, in a grid of four (two across
+  on a phone): each a picture on a plate (the list picture's 280 × 124 box),
+  a few words and one line. This is a raise's reasons to give.
+- Figures. On a page that argues from numbers, the row's large numeral is
+  the figure itself ("46%", "$28B": `figure` on an idea), with the plain
+  statement under it and its source cited.
+- A sideways timeline of the field's history (`/consciousness`). Only with
+  sourced dates and faces you have the right to show.
+
+**One section is the rule.** A raise with a case to make has two: the case,
+and what the money makes possible. Any other second section is for material
+of a different kind that neither the first nor the list can carry, and you
+say why in your report. A third is rare. The commonest second section to be cut at review
+is one that defines the call's terms (what counts as a case, what the words
+mean): that is a FAQ. Every setup section is a headline and pictures; none
+is a block of text.
+
+**Stays out:** a lead that repeats the headline; a footnote under the row
+("Each idea is summarised…"); a "known as" or "proposed by" line under each
+idea; the funder's stance on the ideas (a FAQ). The row's "Swipe to see them
+all" on phones stays: it belongs to the control.
+
+## The list (`Items.tsx`)
+
+**For:** what the funder would like to see done. This is the longest section
+and the one a scientist reads.
+
+**In it:** a headline; optionally one or two sentences; then one row per
+item, picture on one side and text on the other, sides alternating down the
+page (on phones the picture first, then the text). Each item has:
+
+- its own animated picture, in a rounded plate;
+- its number and a title of eight words or fewer;
+- up to two or three sentences;
+- up to two labelled lines with a small icon each, the same two labels on
+  every item (`/knots`: "Might show", "Likely needs"; `/consciousness`:
+  "Would support it", "Would count against it").
+
+**An item says as much as the call says about it, and no more.** Where the
+call gives each item a title and a line, the item is a title, a picture and
+a line, and the labelled lines are left out for the whole list. The sizes
+are ceilings.
+
+It ends, under a rule, with a centred invitation to propose something not
+listed: a short headline ("Or suggest a new study."), one line of text and
+the apply button. Nothing else follows it: no note, no second paragraph.
+
+**What the list is when the call lists nothing.** A list needs several of
+one kind of thing. If the call names studies, projects or questions, those
+are the list. If it names the stages of the work it funds, or the kinds of
+proposal it wants, those can be. If it asks one thing, there is no list:
+drop the section and let the setup section carry the page.
+
+**Stays out:** groups or sub-headings inside the list (one flat list, in the
+funder's order); a tag above an item's title ("Start now"); a kind or type
+line under it; a disclosure that hides an item's detail (it is all on the
+page); a link out to the funder's own write-up of the item; a lead that
+describes the list ("They are listed in the order they build on…").
+
+The list has as many items as the call has. If that is more than about a
+dozen, ask whether some should be left out; do not decide it yourself.
+
+## How to apply (`HowToApply.tsx`)
+
+**For:** exactly what to send. It is the last section before the questions,
+and "How to apply" in the hero and in the bar scrolls here.
+
+**In it:** the headline "How to apply."; one or two sentences on what is
+asked for and how long it is; the parts of an application as a numbered
+list of three to five actions, each a title and one line ("Describe your
+study: what you would measure, in whom, and what it might show"); the apply
+button; and beside it a graphic. Keep every part the call asks for. Lead
+with the applicant's own work where the call's order buries it; otherwise
+keep the call's order. The starter's graphic is the application
+itself as a sheet of paper that writes itself part by part; replace it if
+the subject offers something better, and keep it a picture of the thing
+asked for.
+
+**Stays out:** how applications are judged (a FAQ, kept short: a block of
+criteria here was called "too intense"); eligibility; a second column of
+terms.
+
+## What happens next (`HowToApply.tsx`, the timeline)
+
+**For:** the applicant's path from sending to funded work.
+
+**In it:** a smaller headline, then four steps on a track with a mark and a
+small animated picture for each: across the page on wide screens, down it on
+phones. Each step is a title of a few words and one or two short sentences.
+A light travels the track.
+
+**Stays out:** time labels over the steps ("Day 0", "Week 2"). A step's own
+sentence may say how long it takes when the call says so.
+
+## FAQs (`Sections.tsx`)
+
+**For:** the practical questions, and the home of every condition and term
+that was kept off the rest of the page.
+
+**In it:** the heading "FAQs" on the left and up to eight one-line questions
+on the right, each a `<details>` that opens to one or two sentences. Set as on
+`/consciousness`: plain sans questions at 18px, a plus that turns. The first
+is "How do I apply?", and where its answer names the apply button those
+words do what the button does.
+
+The starter lists the questions most calls answer (who can apply, the
+deadline, award size and overhead, how decisions are made, whether your own
+idea is welcome). **Keep one only if the call or the requester answers it.**
+An answer that says "the call does not say" is a question to delete. Fill
+the eight with what a reader of this call would ask: which cases it means,
+what care a study must take, what happens to results.
+
+**Stays out:** long answers; questions in a display face; more than about
+eight; safety or care conditions shortened until they no longer say what
+the call requires (a condition may take a third sentence; nothing else
+may).
+
+## About ResearchHub (`Sections.tsx`)
+
+The logo and heading on the left; on the right the one fixed paragraph,
+three totals from `TRACK_RECORD` (`app/giving/lib/trackRecord.ts`) with
+their "As of" date, and "Read more about ResearchHub". Same words on every
+page. No subtitle under the heading.
+
+## References (`Sections.tsx`)
+
+Small, two columns, numbered: only the published work the page's words rest
+on. Other people's work keeps its links. The funder's own paper is named and
+not linked. With nothing to list, the section does not render. A page that
+states figures (a share, a count, a sum) cites each one here and checks it
+against the source. Nothing follows the list: no closing note.
+
+## Footer (`Sections.tsx`)
+
+One line: "A request for proposals from <the call's name>, hosted on
+ResearchHub." The words "request for proposals" link to the RFP's own page
+(`?view=rfp`), which is the one way from the page to the call in full.
+
+## The bar at the bottom (`ActionDock.tsx`)
+
+It appears once the hero's buttons have scrolled away above the top of the
+screen, and stays to the end. Buttons that start below a phone's first
+screen have not been passed yet, so the bar never sits over the hero's box.
+
+- Wide screens, a floating pill: the backers' faces (up to four), or the
+  funder's logo while no one else has given; "$X raised · Open"; "How to
+  apply" (from 1024px); then both buttons, the filled one last.
+- Phones, a full-width bar: faces or logo and "$X raised" on the left,
+  "Open" on the right, and under them both buttons, the filled one first
+  and wider, the other with its short label ("Fund", "Apply").
+
+Nothing else pins, floats or follows the reader: no section labels that
+stick, no progress thread down the margin.
+
+## A page that raises toward a goal
+
+`/consciousness` and `/audit` collect money toward a target by a date. Use
+this form only when the requester says the page is a raise and gives the
+goal and the date. Start it with `new-page.mjs <slug> --prefix <xx> --raise`,
+which fills `RAISE` and `TALK_TO_TEAM` in `data/rfp.ts`. The goal, the date
+and the second phase's name are campaign terms the RFP does not hold, so
+they are constants there, with who set them and when (the starter's date,
+2099, is a placeholder).
+
+The starter then builds the first four of these; the last three are yours.
+
+- **The box** leads with what the pool has raised (`raisedUsd`), then
+  "raised toward $Y by <date>"; a track in two parts, the first filling as
+  money comes in and the second hatched, labelled "Phase 1 - Raising" and
+  "Phase 2 - <what the money pays for>"; the backers' faces with the backer
+  and application counts ("Be the first backer" before anyone has given);
+  the two buttons; the tax line if this pool has one.
+- **The fund button comes first and is the filled one**, in the hero and the
+  bar. Its label uses the call's noun where "research" is wrong ("Fund the
+  audits"). On a phone's bar the fund button keeps its full label and the
+  apply button takes its short one (`APPLY_SHORT`).
+- **The bar** shows "$X raised toward $Y" over the same track.
+- **"Talk to us"** sits before the FAQs: the heading, one or two sentences
+  on who should get in touch (a larger gift, a question about how the money
+  is used, credits in place of cash), and one button, "Book a call", to the
+  team's booking page.
+- **A setup section says what the money makes possible**: a raise asks first
+  for money, and a donor reads for reasons before a scientist reads the
+  list.
+- **The workspace guide** carries `GUIDE_FUNDING_LABEL` (the award size or
+  the goal), because a raise's grant holds a token amount.
+- If the two phases need more than their names, that is one FAQ ("Where does
+  my money go?"), not a section.
+
+`/consciousness` also lists the proposals received so far beside the pool,
+which makes a request of its own once the page loads. Anything like it
+needs the requester's agreement and a line in the report (`AGENTS.md`).
+
+## When to break the format
+
+When the call has no list (it asks one thing), drop the list and let a setup
+section carry the page. When it has no competing ideas, the setup section
+can be the problem in two or three statements. When the subject gives the
+"How to apply" graphic or a section a better form, use it. In each case say
+in the report what you changed and why, in a sentence. What does not change:
+the hero and its box, one headline per section, a picture for every item,
+the order (setup, list, how to apply, next, FAQs, about, references), the
+bar.
