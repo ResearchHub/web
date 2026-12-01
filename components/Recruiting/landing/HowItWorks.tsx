@@ -34,9 +34,7 @@ export function HowItWorks() {
       <ol className="grid w-full gap-10 rounded-[20px] border border-gray-200 bg-white p-6 shadow-[0_24px_60px_rgb(17_24_39/0.06)] tablet:p-7 tablet:pb-8 lg:grid-cols-3 lg:gap-7">
         {STEPS.map((step, i) => (
           <li key={step.title} className="relative">
-            <div aria-hidden="true" className="mx-auto max-w-[366px] lg:max-w-none">
-              {step.picture}
-            </div>
+            <div className="mx-auto max-w-[366px] lg:max-w-none">{step.picture}</div>
             {i > 0 && (
               <ArrowRight
                 aria-hidden="true"
@@ -81,7 +79,7 @@ function lineWidth(line: number, marked: boolean): number {
 
 function PapersPicture() {
   return (
-    <svg viewBox="0 0 366 290" className={PICTURE}>
+    <svg aria-hidden="true" viewBox="0 0 366 290" className={PICTURE}>
       {PAPERS.map(({ x, y, lean, marked }) => (
         <g key={x} transform={`rotate(${lean} ${x + 44} ${y + 58})`}>
           <rect
@@ -162,7 +160,7 @@ function PaperMark({ x, y }: { readonly x: number; readonly y: number }) {
 
 function PeoplePicture() {
   return (
-    <svg viewBox="367 0 366 290" className={PICTURE}>
+    <svg aria-hidden="true" viewBox="367 0 366 290" className={PICTURE}>
       {PEOPLE.map((person, i) => {
         const y = 44 + i * 72;
         return (
@@ -210,7 +208,7 @@ const FILTERS = [
 
 function ListPicture() {
   return (
-    <svg viewBox="734 0 366 290" className={PICTURE}>
+    <svg aria-hidden="true" viewBox="734 0 366 290" className={PICTURE}>
       {FILTERS.map(({ label, x, width }) => (
         <g key={label}>
           <rect
