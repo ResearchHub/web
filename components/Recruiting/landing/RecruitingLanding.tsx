@@ -26,12 +26,15 @@ import { BRIEF_SECTION_ID } from './landingIds';
 import { LandingHeaderActions, TrialLink } from './LandingActions';
 import { LIFE_SCIENCE_RESEARCHERS, PUBLISHED_WORKS, RESEARCHERS, SPECIFICS } from './landingData';
 import { LandingHero } from './LandingHero';
-import { HEADING, SECTION_HEADING } from './landingStyle';
+import { CHIP, HEADING, SECTION_HEADING } from './landingStyle';
 
 const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 const FREE_SEARCHES = capitalised(countWord(RECRUITING_FREE_SEARCHES));
 const TRIAL_NOTE = `${FREE_SEARCHES} searches free. No credit card.`;
+
+/** The pass's regular price, struck through beside what it costs at launch. */
+const REGULAR_PRICE_USD = 200;
 
 const NAV = [
   { href: '#how-it-works', label: 'How it works' },
@@ -145,6 +148,8 @@ export function RecruitingLanding() {
               <PlanCard name="Free trial" price="US$0" per="no credit card" lines={FREE_LINES} />
               <PlanCard
                 name="Pass"
+                tag="Launch price"
+                regularPrice={formatPassPrice(REGULAR_PRICE_USD)}
                 price={formatPassPrice(RECRUITING_PASS_PRICE_USD)}
                 per="a month"
                 lines={PASS_LINES}
@@ -291,12 +296,17 @@ function Section({
 
 function PlanCard({
   name,
+  tag,
+  regularPrice,
   price,
   per,
   lines,
   main = false,
 }: {
   readonly name: string;
+  readonly tag?: string;
+  /** Shown struck through, before the price. */
+  readonly regularPrice?: string;
   readonly price: string;
   readonly per: string;
   readonly lines: readonly string[];
@@ -310,8 +320,17 @@ function PlanCard({
         main ? 'border-2 border-gray-900' : 'border border-gray-200'
       )}
     >
-      <h3 className="text-base font-semibold">{name}</h3>
+      <div className="flex min-h-6 items-center justify-between gap-2">
+        <h3 className="text-base font-semibold">{name}</h3>
+        {tag && <span className={cn(CHIP, 'bg-gray-900 font-semibold text-white')}>{tag}</span>}
+      </div>
       <p className="flex flex-wrap items-baseline gap-2">
+        {regularPrice && (
+          <s className="text-xl text-gray-600">
+            <span className="sr-only">Regular price </span>
+            {regularPrice}
+          </s>
+        )}
         <span className={cn(HEADING, 'text-5xl leading-none tracking-[-1.4px]')}>{price}</span>
         <span className="text-sm text-gray-600">{per}</span>
       </p>
