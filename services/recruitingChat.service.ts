@@ -12,6 +12,7 @@ import {
   transformRecruitingList,
   transformRecruitingListSummary,
   transformRecruitingPerson,
+  transformRecruitingRefillStart,
   type RecruitingChatApi,
   type RecruitingFilterOptionsApi,
   type RecruitingFilters,
@@ -21,11 +22,13 @@ import {
   type RecruitingListApi,
   type RecruitingListSummaryApi,
   type RecruitingPersonApi,
+  type RecruitingRefillStartApi,
   type TransformedRecruitingFilterOptions,
   type TransformedRecruitingFiltersSave,
   type TransformedRecruitingList,
   type TransformedRecruitingListSummary,
   type TransformedRecruitingPerson,
+  type TransformedRecruitingRefillStart,
 } from '@/types/recruiting';
 
 const BASE_PATH = '/api/research_ai/recruiting/chats/';
@@ -133,7 +136,8 @@ export class RecruitingChatService {
   /**
    * Replaces the search's filters. The server drops everyone who fails them
    * from the list at once, writes the change into the chat, and (budget
-   * allowing) starts one turn that refills the list. Throws `ApiError` 403
+   * allowing) starts what refills the list: a background job, or for an older
+   * search one turn (`refill` says which, or why not). Throws `ApiError` 403
    * (`pass_required`) for an account that may not change filters, 409
    * (`turn_running`) while a turn runs, 400 for a value it does not accept.
    */
@@ -146,6 +150,17 @@ export class RecruitingChatService {
       toRecruitingFiltersApi(filters)
     );
     return transformRecruitingFiltersSave(raw);
+  }
+
+  /**
+   * Tries again to refill the list, after a refill that failed or never ran.
+   * Answers as `saveFilters` does (202). Throws `ApiError` 403
+   * (`recruiting_pass_required`) without the pass, 409 (`turn_running`) while
+   * a turn runs, 429 when today's AI budget is used up.
+   */
+  static async retryRefill(chatId: ChatId): Promise<TransformedRecruitingRefillStart> {
+    const raw = await ApiClient.post<RecruitingRefillStartApi>(`${BASE_PATH}${chatId}/refill/`);
+    return transformRecruitingRefillStart(raw);
   }
 
   /** Institutions whose name matches `query` (at least 2 characters), for the pickers; at most 10. */
