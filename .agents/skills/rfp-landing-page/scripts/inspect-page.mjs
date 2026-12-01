@@ -12,7 +12,9 @@
  * and prints a summary. `--reduced-motion` takes the same pictures as a
  * visitor who asked for less motion sees them.
  *
- * The dev server must be running. Nothing here signs in or writes.
+ * The dev server must be running. Nothing here signs in or writes. To judge
+ * the small pictures themselves, use picture-sheet.mjs: these sheets show
+ * the page, and a picture on them is too small to judge a drawing by.
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -74,6 +76,7 @@ function audit() {
     return !el.classList.contains('lucide') && width >= 40;
   };
   const moves = (el) => el.tagName === 'CANVAS' || [...moving].some((t) => el.contains(t));
+  const isReferences = (heading) => /^(references|sources)$/i.test(heading.trim());
 
   const blocks = [...main.querySelectorAll('section, footer')].filter(
     (el) => !el.parentElement.closest('section')
@@ -106,22 +109,34 @@ function audit() {
     };
   });
 
-  // The three small lines every page has: the box's tax line, the date under
-  // ResearchHub's totals, and the footer.
-  const EXPECTED_SMALL =
-    /^Tax deductible on qualifying contributions$|^As of |hosted on ResearchHub\.$/;
+  // The small lines every page may have: the box's tax line, a raise's two
+  // phases, and the date under ResearchHub's totals. The footer is skipped whole.
+  const EXPECTED_SMALL = /^Tax deductible on qualifying contributions$|^As of |^Phase \d - /;
   const small = [];
   const upper = [];
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node.textContent.replace(/\s+/g, ' ').trim();
     const parent = node.parentElement;
-    if (!text || !parent || !shown(parent) || parent.closest('svg, .sr-only')) continue;
+    if (!text || !parent || !shown(parent)) continue;
+    // Words inside a picture belong to the picture; the footer is the page's one small line.
+    if (parent.closest('svg, .sr-only, [role="img"], [aria-hidden="true"], footer')) continue;
     const cs = getComputedStyle(parent);
     const size = parseFloat(cs.fontSize);
-    if (size < 13 && words(text) >= 4 && !EXPECTED_SMALL.test(text))
+    if (size < 13 && words(text) >= 4 && !EXPECTED_SMALL.test(text)) {
       small.push({ px: size, text: text.slice(0, 140) });
-    if (cs.textTransform === 'uppercase') upper.push(text.slice(0, 80));
+    }
+    // An uppercase label is nearly always a label over something. Numerals
+    // and the References heading are not.
+    if (cs.textTransform === 'uppercase' && /[a-z]/i.test(text) && !parent.closest('h1, h2')) {
+      upper.push(text.slice(0, 80));
+    }
+  }
+
+  const todo = [];
+  const todoWalker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  for (let node = todoWalker.nextNode(); node; node = todoWalker.nextNode()) {
+    if (/\bTODO\b/.test(node.textContent)) todo.push(node.textContent.trim().slice(0, 80));
   }
 
   const hero = blocks[0];
@@ -142,13 +157,32 @@ function audit() {
         return false;
       }
     })
-    .map((a) => ({ text: a.innerText.trim().slice(0, 60), href: a.href }));
+    .map((a) => {
+      const head = a.closest('section')?.querySelector('h1, h2');
+      return {
+        text: a.innerText.trim().slice(0, 60),
+        href: a.href,
+        inReferences: head ? isReferences(head.innerText) : false,
+      };
+    });
 
-  const todo = [];
-  const todoWalker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-  for (let node = todoWalker.nextNode(); node; node = todoWalker.nextNode()) {
-    if (/\bTODO\b/.test(node.textContent)) todo.push(node.textContent.trim().slice(0, 80));
-  }
+  // FAQ answers are closed, so they are not in what a reader sees at first;
+  // count them apart, and look in them for typed amounts.
+  const answers = [...main.querySelectorAll('details')]
+    .map((d) =>
+      [...d.children]
+        .filter((c) => c.tagName !== 'SUMMARY')
+        .map((c) => c.textContent)
+        .join(' ')
+    )
+    .join(' ');
+  const references = sections
+    .filter((s) => isReferences(s.heading))
+    .reduce((n, s) => n + s.words, 0);
+  const total = words(main.innerText);
+  const amounts = `${main.innerText} ${answers}`.match(
+    /\$\s?\d[\d,.]*\s?(?:k|K|M|million|billion)?/g
+  );
 
   return {
     starter: {
@@ -156,6 +190,7 @@ function audit() {
       pictures: main.querySelectorAll('[data-starter-picture]').length,
       todoText: todo,
     },
+    rfpLoaded: hero ? !/Opening soon/.test(hero.innerText) : false,
     title: document.title,
     h1: h1 ? h1.innerText.replace(/\s+/g, ' ').trim() : null,
     h1Words: h1 ? words(h1.innerText) : 0,
@@ -165,17 +200,14 @@ function audit() {
           .map((b) => b.innerText.replace(/\s+/g, ' ').trim())
           .filter(Boolean)
       : [],
-    totalWords: words(main.innerText),
+    totalWords: total,
+    wordsWithoutReferences: total - references,
+    faqAnswerWords: words(answers),
     sections,
     faqCount: main.querySelectorAll('details').length,
-    amountsInText: [
-      ...new Set(
-        (main.innerText.match(/\$\s?\d[\d,.]*\s?(?:k|K|M|million|billion)?/g) ?? []).map((a) =>
-          a.trim()
-        )
-      ),
-    ],
-    linksOffSite: outside,
+    amountsInText: [...new Set((amounts ?? []).map((a) => a.trim()))],
+    linksOffSite: outside.filter((l) => !l.inReferences),
+    linksInReferences: outside.filter((l) => l.inReferences).length,
     smallText: small,
     uppercaseLabels: [...new Set(upper)],
   };
@@ -241,6 +273,24 @@ async function sheets(browser, tiles, size, label) {
   return out;
 }
 
+/** Opens the page, waiting out a first compile: a dev server can take minutes on a busy machine. */
+async function open(page) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await page.goto(url, { waitUntil: 'load', timeout: 240_000 });
+      return;
+    } catch (error) {
+      if (attempt === 3) {
+        console.error(
+          `The page did not load after three tries (${String(error).split('\n')[0]}). Is the dev server running, and still compiling?`
+        );
+        process.exit(1);
+      }
+      console.error(`Still waiting for ${url} (try ${attempt} of 3)…`);
+    }
+  }
+}
+
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();
 const report = { url, reducedMotion: reduced, files: [] };
@@ -258,12 +308,25 @@ for (const [label, size] of Object.entries(SIZES)) {
     (m) => m.type() === 'error' && errors.push(`${label}: ${m.text().slice(0, 300)}`)
   );
   page.on('pageerror', (e) => errors.push(`${label}: ${String(e).slice(0, 300)}`));
-  await page.goto(url, { waitUntil: 'load', timeout: 120_000 });
+  await open(page);
+  // The dev server's own badge sits over the bar's first button in every picture.
+  await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
   await page.waitForTimeout(3500);
 
   const heroFile = path.join(outDir, `${name}-${label}-hero.png`);
   await page.screenshot({ path: heroFile });
   report.files.push(heroFile);
+  report[`${label}DockAtLoad`] = await page.evaluate(dock);
+  if (label === 'phone') {
+    // The hero's first worded button (the back arrow and the menu have none).
+    report.phoneFirstButtonOnFirstScreen = await page.evaluate(() => {
+      const hero = document.querySelector('main section');
+      const button = [...(hero?.querySelectorAll('button') ?? [])].find(
+        (b) => b.innerText.trim().length > 0
+      );
+      return button ? button.getBoundingClientRect().top < innerHeight : false;
+    });
+  }
 
   // Once down the page first, so everything that plays when it scrolls in has
   // played and settled before any screen is pictured.
@@ -298,7 +361,12 @@ for (const [label, size] of Object.entries(SIZES)) {
   report[`${label}Screens`] = tiles.length;
 
   if (label === 'desktop') Object.assign(report, await page.evaluate(audit));
-  if (label === 'phone') report.phone = await page.evaluate(overflow);
+  if (label === 'phone') {
+    report.phone = await page.evaluate(overflow);
+    report.phoneRfpLoaded = await page.evaluate(
+      () => !/Opening soon/.test(document.querySelector('main section')?.innerText ?? '')
+    );
+  }
   await context.close();
 }
 await browser.close();
@@ -308,15 +376,34 @@ const reportFile = path.join(outDir, `${name}-report.json`);
 await writeFile(reportFile, JSON.stringify(report, null, 2));
 
 const line = (k, v) => console.log(`${k.padEnd(26)} ${v}`);
+const yes = (ok) => (ok ? 'yes' : 'NO');
 console.log(`\n${report.title}\n${url}\n`);
+line(
+  'Live RFP',
+  report.rfpLoaded && report.phoneRfpLoaded
+    ? 'loaded'
+    : 'NOT LOADED at one or both sizes: the box says "Opening soon". Without an RFP that is right; with one, the API did not answer, so run this again.'
+);
 line('Headline', `${report.h1} (${report.h1Words} words)`);
 line('Hero paragraph', `${report.heroLeadWords} words`);
-line('Words on the page', report.totalWords);
+line(
+  'Words on the page',
+  `${report.wordsWithoutReferences} without references (${report.totalWords} with), and ${report.faqAnswerWords} more in the closed FAQ answers`
+);
 line('Screens', `${report.desktopScreens} desktop, ${report.phoneScreens} phone`);
 line('FAQ entries', report.faqCount);
 line(
   'Bar pinned at the bottom',
-  `${report.desktopDock?.present ? 'yes' : 'NO'} desktop, ${report.phoneDock?.present ? 'yes' : 'NO'} phone`
+  `${yes(report.desktopDock?.present)} desktop, ${yes(report.phoneDock?.present)} phone` +
+    (report.phoneDockAtLoad?.present || report.desktopDockAtLoad?.present
+      ? '; ALREADY SHOWING ON THE FIRST SCREEN, over the hero'
+      : '')
+);
+line(
+  'Phone, first screen',
+  report.phoneFirstButtonOnFirstScreen
+    ? 'the hero’s first button starts on it'
+    : 'THE HERO’S BUTTONS ARE BELOW IT: shorten the paragraph or the headline'
 );
 line(
   'Phone scrolls sideways',
@@ -334,21 +421,29 @@ const left = [
   report.starter.todoText.length > 0 && `${report.starter.todoText.length} TODO texts`,
 ].filter(Boolean);
 if (left.length) console.log(`\nSTILL THE STARTER: ${left.join('; ')}`);
+
+// Each of these is a place to look, not a verdict: its title says what is fine.
 const flags = [
   [
-    'Text above a section headline',
+    'Text above a section headline (a headline is its section’s only title)',
     report.sections.flatMap((s) =>
       s.textBeforeHeadline.map((t) => `${s.heading.slice(0, 30)}: “${t.slice(0, 60)}”`)
     ),
   ],
   [
-    'Small print (under 13px, four words or more)',
+    'Small print: under 13px, four words or more, outside pictures and the footer',
     report.smallText.map((t) => `${t.px}px “${t.text}”`),
   ],
-  ['Uppercase labels', report.uppercaseLabels.map((t) => `“${t}”`)],
-  ['Links off the site', report.linksOffSite.map((l) => `${l.text || '(no text)'} → ${l.href}`)],
   [
-    'Dollar amounts on the page (each must come from the live RFP or TRACK_RECORD, none typed)',
+    'Uppercase labels outside pictures (usually a label over something)',
+    report.uppercaseLabels.map((t) => `“${t}”`),
+  ],
+  [
+    `Links off the site, outside References (${report.linksInReferences} more are references, which is fine). A booking link is fine; the funder’s own site is not`,
+    report.linksOffSite.map((l) => `${l.text || '(no text)'} → ${l.href}`),
+  ],
+  [
+    'Dollar amounts on the page. Fine: the live RFP’s, ResearchHub’s totals, a raise’s goal from rfp.ts, the call’s own award size, a sourced figure. Not fine: what has been raised or what the funder put up, typed in',
     report.amountsInText,
   ],
   ['Console errors', report.consoleErrors],

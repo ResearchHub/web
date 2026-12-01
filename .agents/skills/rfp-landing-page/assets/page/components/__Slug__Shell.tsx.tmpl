@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { PendingRfpActions } from '@/components/RfpLanding/LiveRfpActions';
+import { APPLY_SOON } from '../data/content';
 
 /**
  * A full-screen page of its own, without the app's sidebar or top bar, as
@@ -18,7 +19,9 @@ export function __Slug__Shell({
 }) {
   return (
     <main className={`__slug__ relative min-h-screen min-w-0 ${fontClassName}`}>
-      <PendingRfpActions toastId="__slug__-action">{children}</PendingRfpActions>
+      <PendingRfpActions toastId="__slug__-action" applySoon={APPLY_SOON}>
+        {children}
+      </PendingRfpActions>
     </main>
   );
 }

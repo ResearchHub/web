@@ -1,21 +1,57 @@
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, CalendarDays, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
 import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
-import { APPLY_LABEL, CALL_NAME, FAQ, REFERENCES } from '../data/content';
+import { APPLY_LABEL, CALL_FROM, FAQ, REFERENCES, TALK } from '../data/content';
+import { TALK_TO_TEAM } from '../data/rfp';
 import { ApplyLink } from './Actions';
-import { ON_DARK, Section } from './Parts';
+import { Cited, ON_DARK, Section } from './Parts';
 
 /** A FAQ answer; where it names the page's main button, those words do what the button does. */
 function Answer({ text }: { text: string }) {
   const at = text.indexOf(APPLY_LABEL);
-  if (at < 0) return <>{text}</>;
+  if (at < 0) return <Cited text={text} />;
   return (
     <>
-      {text.slice(0, at)}
+      <Cited text={text.slice(0, at)} />
       <ApplyLink>{APPLY_LABEL}</ApplyLink>
-      {text.slice(at + APPLY_LABEL.length)}
+      <Cited text={text.slice(at + APPLY_LABEL.length)} />
     </>
+  );
+}
+
+/**
+ * A way to reach the team, on a page that raises toward a goal: a heading,
+ * one or two sentences on who should get in touch, and a button to a
+ * booking page. Not shown when the page has no booking link.
+ */
+export function TalkToUs() {
+  if (!TALK_TO_TEAM) return null;
+  return (
+    <Section id="talk-to-us" labelledBy="talk-title" className="tablet:py-24">
+      <div className="grid grid-cols-1 gap-8 rounded-[24px] border border-[color:var(--__p__-line)] bg-[var(--__p__-ground-2)] p-7 content-md:grid-cols-12 content-md:items-center content-md:gap-12 tablet:p-12">
+        <div className="content-md:col-span-8">
+          <h2
+            id="talk-title"
+            className="__p__-display text-[clamp(30px,3.6vw,48px)] leading-[1.06]"
+          >
+            {TALK.title}
+          </h2>
+          <p className="__p__-prose mt-4 max-w-[33em]">{TALK.text}</p>
+        </div>
+        <div className="flex content-md:col-span-4 content-md:justify-end">
+          <a
+            href={TALK_TO_TEAM.bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="__p__-btn __p__-btn-line h-12 w-full px-6 text-[15px] content-md:w-auto"
+          >
+            <CalendarDays aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+            {TALK.button}
+          </a>
+        </div>
+      </div>
+    </Section>
   );
 }
 
@@ -122,7 +158,11 @@ export function AboutResearchHub() {
   );
 }
 
-/** What the page's words rest on, small, in two columns. Not shown when there is nothing to list. */
+/**
+ * What the page's words rest on, small, in two columns. A sentence cites an
+ * entry by its key (`Cited`), which links to it here. Not shown when there
+ * is nothing to list.
+ */
 export function References() {
   if (REFERENCES.length === 0) return null;
   return (
@@ -135,8 +175,12 @@ export function References() {
       </h2>
       <ol className="mt-6 grid grid-cols-1 gap-x-12 gap-y-2.5 text-[13px] leading-[1.55] text-[var(--__p__-mute)] content-md:grid-cols-2">
         {REFERENCES.map((r, i) => (
-          <li key={r.label} className="flex gap-3">
-            <span className="w-5 shrink-0 font-[family-name:var(--__p__-label)] tabular-nums text-[var(--__p__-accent)]">
+          <li
+            key={r.label}
+            id={`reference-${i + 1}`}
+            className="flex scroll-mt-24 gap-3 target:text-[var(--__p__-text)]"
+          >
+            <span className="w-5 shrink-0 font-[family-name:var(--__p__-label)] tabular-nums text-[var(--__p__-mark)]">
               {i + 1}
             </span>
             {r.url ? (
@@ -176,7 +220,7 @@ export function Footer({ rfpHref }: { rfpHref: string | null }) {
       ) : (
         'request for proposals'
       )}{' '}
-      from {CALL_NAME}, hosted on ResearchHub.
+      from {CALL_FROM}, hosted on ResearchHub.
     </footer>
   );
 }

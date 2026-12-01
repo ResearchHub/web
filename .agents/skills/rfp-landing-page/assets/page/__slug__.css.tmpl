@@ -23,6 +23,10 @@
   --__p__-accent-rgb: 93 93 90;
   --__p__-on-accent: #ffffff;
   --__p__-ink-2: #9a9a96;
+  /* Numerals and small marks (the row's numbers, an item's number, the parts
+     of an application, reference numbers). The accent unless the accent
+     means something a numeral should not claim; then a quieter colour. */
+  --__p__-mark: var(--__p__-accent);
   --__p__-line: rgb(var(--__p__-text-rgb) / 0.12);
   --__p__-line-2: rgb(var(--__p__-text-rgb) / 0.26);
   /* The display face (headlines, numerals) and the label face (References,
@@ -48,7 +52,8 @@
   letter-spacing: -0.012em;
   text-wrap: balance;
 }
-/* The one emphasised word of a headline takes the accent. */
+/* The one emphasised word of a headline takes the accent, in italic. Pick a
+   display face that has a true italic, or set `font-style: normal` here. */
 .__slug__ .__p__-display em {
   font-style: italic;
   color: var(--__p__-accent);
@@ -234,23 +239,54 @@
   box-shadow: inset 0 0 0 2px rgb(var(--__p__-text-rgb) / 0.25);
 }
 
+/* A raise's track (Track.tsx) ---------------------------------------------- */
+
+/* Two parts: the first fills as money comes in, the second (what the money
+   then pays for) waits, hatched. The dot beside the first phase radiates
+   where motion is welcome. */
+.__slug__ .__p__-track-wait {
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(var(--__p__-text-rgb) / 0.14) 0 4px,
+    transparent 4px 8px
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .__slug__ .__p__-live-ring {
+    animation: __p__-live-ring 2.4s ease-out infinite;
+  }
+}
+@keyframes __p__-live-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
 /* The small pictures (Pictures.tsx) ---------------------------------------- */
 
 /* Each is drawn complete, so the server, a reader without script and a
    reader who asked for less motion all see a finished picture. Where motion
    is welcome each runs one slow loop built from these parts. `--i` is a
-   part's turn in its picture's sequence; `--dx` and `--dy` are how far a
-   sliding part travels. Loops animate opacity, transform and dash offset
-   only, so nothing around a picture ever moves. */
+   part's turn in its picture's sequence; `--n` is the picture's place in a
+   row of icons, so the row plays from left to right; `--dx` and `--dy` are
+   how far a sliding part travels. Loops take five to eight seconds with a
+   rest in them, and animate opacity, transform and dash offset only, so
+   nothing around a picture ever moves. */
 @media (prefers-reduced-motion: no-preference) {
   /* Parts light one after another. */
   .__slug__ .__p__-pic-blink {
-    animation: __p__-pic-blink 4.8s ease-in-out infinite both;
-    animation-delay: calc(var(--i, 0) * 0.7s);
+    animation: __p__-pic-blink 5.6s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 0.7s + var(--n, 0) * 0.45s);
   }
   /* A probe, a hand or a marker moves across, rests, and comes back. */
   .__slug__ .__p__-pic-slide {
     animation: __p__-pic-slide 7s ease-in-out infinite;
+    animation-delay: calc(var(--n, 0) * 0.45s);
   }
   /* A line draws itself, holds, and clears. Give the path pathLength={1}.
      Butt ends while drawing: a round end shows as a dot before its line. */
@@ -258,7 +294,7 @@
     stroke-linecap: butt;
     stroke-dasharray: 1;
     animation: __p__-pic-draw 6s ease-in-out infinite both;
-    animation-delay: calc(var(--i, 0) * 0.5s);
+    animation-delay: calc(var(--i, 0) * 0.5s + var(--n, 0) * 0.45s);
   }
   /* Something sways a little: a figure breathing, a liquid, a leaf. */
   .__slug__ .__p__-pic-drift {
@@ -268,13 +304,8 @@
   .__slug__ .__p__-pic-pulse {
     transform-box: fill-box;
     transform-origin: center;
-    animation: __p__-pic-pulse 3.2s ease-in-out infinite;
-    animation-delay: calc(var(--i, 0) * 0.4s);
-  }
-  /* In a row of icons each starts a little after the one before, so the
-     row plays from left to right (set --i on the icon's wrapper). */
-  .__slug__ .__p__-icon * {
-    animation-delay: calc(var(--i, 0) * 0.45s);
+    animation: __p__-pic-pulse 5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.4s + var(--n, 0) * 0.45s);
   }
 }
 @keyframes __p__-pic-blink {
@@ -325,11 +356,12 @@
 }
 @keyframes __p__-pic-pulse {
   0%,
+  55%,
   100% {
     opacity: 0.55;
     transform: scale(0.92);
   }
-  50% {
+  28% {
     opacity: 1;
     transform: scale(1.1);
   }

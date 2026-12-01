@@ -59,29 +59,48 @@ How to build it:
   a colour ramp). three.js only if the figure is truly three-dimensional; it
   is heavy.
 - **The runner.** Write a `Scene` (`resize`, `step`, `draw`, optional
-  `pointer`, and `stillAt`) and hand it to `play`. The runner sizes the
-  canvas, caps the pixel ratio at 2, pauses the loop off screen and in a
-  hidden tab, clamps the frame step so a throttled tab never jumps, and
-  draws a single still where motion is not welcome.
+  `pointer` and `pointerOut`, and `stillAt`) and hand it to `play`. The
+  runner sizes the canvas, caps the pixel ratio at 2, pauses the loop off
+  screen and in a hidden tab, clamps the frame step so a throttled tab never
+  jumps, tells the scene when the pointer leaves or goes idle, and draws a
+  single still where motion is not welcome.
 - **Seed it.** Use `mulberry(seed)`, not `Math.random()`, so the figure is
   the same on every visit and in every screenshot.
 - **Place it.** From tablet up it stands in the right 42% of the screen,
-  behind the text's scrim; below 768px it fills the top 40% of the screen.
-  Compute both from the canvas size (the starter's `place` shows how). Check
-  that nothing important sits under the headline or the box.
+  behind the text's scrim; below 768px it fills the top 40% of the first
+  screen. On a phone the canvas is the whole hero, which is taller than the
+  screen, so `resize` also gives `screen`, the height the first screen
+  shows: place the phone figure in a share of that, not of the canvas (the
+  starter's `place` shows how). Check that nothing important sits under the
+  headline or the box.
+- **Open on something happening.** The first three seconds are all most
+  visitors see, and what every screenshot is taken from. Do not start with
+  an empty stage and a slow build: start part-way into the play.
 - **`stillAt`** is the second of its play at which one frame says the most:
   mid-release, not the empty start. That frame is what a reader who asked
-  for less motion sees, and what the share image is taken from.
+  for less motion sees, and what the share image is taken from. Find it by
+  holding the figure at a few moments (`?<slug>-t=2`, `=5`, `=9`) at both
+  sizes, and pick one that is good at both.
 - **It loads late and fails soft.** `HeroArt.tsx` imports the art module in
   an effect, fades the canvas in over the page's ground once a frame is
   drawn, and on any error leaves the plain ground. The hero must read with
   no figure at all (`?<slug>-art=off`).
-- **Colours come from the page.** Read the ground and accent from the CSS
-  variables (the starter passes them in); do not hard-code a second palette.
+- **Colours come from the page.** The runner hands the scene the page's
+  ground, raised surface, text colour, accent and second ink, read from the
+  CSS variables. Draw with those and with shades of them; do not hard-code a
+  second palette. If the figure needs one more colour, add it as a variable
+  in the stylesheet and pass it the same way.
+- **Scrims.** The hero lays gradients in the ground colour over the canvas
+  so the text reads, which suits a figure that fades into the page. A figure
+  with an edge of its own (a sheet, a plate, a window) should be placed
+  clear of the text and have the scrims removed.
+- **One trap.** A `Path2D` built with `addPath` from shapes wound in
+  opposite directions cancels where they overlap. Wind them the same way.
 - **No words in it.** No labels, no readouts, no caption under it.
 
-The headline's emphasised word may move too (on `/knots`, "release?" eases
-its letters apart and back). If it does, its box must keep the width of its
+The headline's emphasised word is set in the display face's italic, so pick
+a face that has one. It may move too (on `/knots`, "release?" eases its
+letters apart and back). If it does, its box must keep the width of its
 widest moment so the headline never re-wraps: animate `letter-spacing` and
 give back the difference with a matching `margin-right`, and reserve the
 width with `display: inline-block`.
@@ -118,6 +137,17 @@ only.
 them (ages under four figures). Labels, units and legends are not: if the
 picture needs a label, redraw it.
 
+**The timeline's four icons** in the starter (an application sent, a
+balance, a question and a tick, a flask) are a set that may stay where a
+step's words match its picture. Redraw any that does not match, in the same
+hand as the rest.
+
+**Look at them large, often.** `scripts/picture-sheet.mjs <slug>` renders
+every picture on its own, with its name under it, in a few seconds and
+without the dev server; `--motion` adds three frames two seconds apart, so
+a loop can be seen. Run it after each picture you draw. `Pictures.tsx` must
+import nothing but React and `cn` for this to work.
+
 ## Drawing the real thing, in SVG by hand
 
 For each item, ask what a photograph of it would show, write the nouns
@@ -152,7 +182,7 @@ Put the class on the accented part; set `--i` for its turn in a sequence.
 | Class           | What it does                                          | Use it for                                 |
 | --------------- | ----------------------------------------------------- | ------------------------------------------ |
 | `<p>-pic-blink` | Lights, holds, dims; staggered by `--i`               | Parts found one after another              |
-| `<p>-pic-pulse` | Swells and settles                                    | A glow, a heartbeat, the spot that matters |
+| `<p>-pic-pulse` | Swells, settles and rests                             | A glow, a heartbeat, the spot that matters |
 | `<p>-pic-draw`  | A line draws itself, holds, clears (`pathLength={1}`) | A trace, a reading, a path travelled       |
 | `<p>-pic-slide` | Moves by `--dx`, `--dy`, rests, returns               | A probe, a hand, a marker crossing         |
 | `<p>-pic-drift` | Sways a few pixels                                    | Breathing, liquid, something alive         |
@@ -160,12 +190,13 @@ Put the class on the accented part; set `--i` for its turn in a sequence.
 One or two per picture is enough. A picture where everything moves reads as
 noise; one where a single part moves reads as its point. Add a keyframe of
 your own when a subject needs it (a wheel turning, a lid opening), written
-the same way: inside `prefers-reduced-motion: no-preference`, moving only
-`transform`, `opacity` or `stroke-dashoffset`.
+the same way: inside `prefers-reduced-motion: no-preference`, five to eight
+seconds with a rest in it, moving only `transform`, `opacity` or
+`stroke-dashoffset`.
 
-In the row, each icon's loop starts a little after the one before it (the
-`<p>-icon` wrapper reads `--i` from its list item), so the row plays from
-left to right.
+In the row, each list item sets `--n`, its place in the row, and every loop
+adds it to its delay, so the icons play from left to right. `--i` stays
+free for a part's turn inside its own picture.
 
 Two one-shot sequences play when their section scrolls in, using `Sequence`
 from `app/consciousness/components/Motion`: the sheet in "How to apply"
@@ -179,13 +210,18 @@ assembles once. The server renders the finished state; the sequence only
   is longer. Nothing flashes, bounces or spins for attention.
 - **Stills.** Every loop sits inside `@media (prefers-reduced-motion:
 no-preference)`. With reduced motion the small pictures are their drawn
-  state and the hero draws its `stillAt` frame.
+  state and the hero draws its `stillAt` frame. To see the whole page that
+  way, run the inspector with `--reduced-motion`; the page's own
+  `?<slug>-motion=reduce` switch stills the hero only.
 - **Off screen, nothing runs.** The hero's loop stops when its canvas is off
   screen or the tab is hidden (the runner does this). Do not start a second
   `requestAnimationFrame` loop for a section figure without the same care.
 - **Text never moves because a picture did.** Animate `transform`,
   `opacity` and dash offsets only; never width, height, margin, font size or
   anything that changes layout. A picture's box is fixed by its `viewBox`.
+  (A small decoration that is absolutely positioned, like the light on the
+  timeline's track, may move by `top` and `left`: nothing depends on where
+  it is.)
 - **Text is never dimmed on its way in.** The scroll reveal is a short rise
   only (`<p>-reveal`): a faded line just above the fold reads as greyed-out
   text, and was reported as a bug.
@@ -218,11 +254,14 @@ image is made.
 
 ## Looking at your own work
 
+- Run `scripts/picture-sheet.mjs <slug> --motion` and open the stills and
+  the three frames. Cover each name: can you say what the picture is of?
+  Does one part, and only one, change between frames?
+- Look at the list's pictures as a set: do they share one hand, and can you
+  tell them apart at a glance?
 - Run `scripts/inspect-page.mjs` and open every sheet, at both sizes. It
   counts the pictures in each section and how many of them move, and how
   many are still the starter's placeholder.
-- Look at the list's pictures as a set: do they share one hand, and can you
-  tell them apart at a glance?
 - Hold the hero at three moments with `?<slug>-t=2`, `=6`, `=12` and look at
   each on a phone-sized screen: is the figure whole, and clear of the
   headline?

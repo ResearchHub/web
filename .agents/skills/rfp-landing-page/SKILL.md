@@ -63,6 +63,8 @@ A BAR pinned to the bottom once the hero's buttons scroll away:
 
 `references/layout.md` says, for each of these, what it is for, what goes in
 it and what must stay out. Read it before writing or building any section.
+A page that raises money toward a goal has a different box and button
+order; the same file says how, and the starter builds it (`--raise`).
 
 ## What you need before starting
 
@@ -74,7 +76,8 @@ it and what must stay out. Read it before writing or building any section.
    detail the page needs (on `/knots` every study's detail came from the
    funder's site, two links from the call).
 3. **A route slug**, one short word (`knots`), and a two- or three-letter
-   CSS prefix no other page uses.
+   CSS prefix no other page uses. Any letters will do: the prefix has
+   nothing to do with the look, so pick it now.
 4. **The RFP's post id on production**, if it is live. If not, build without
    one and set it at launch.
 5. **Three decisions that are the requester's, not yours.** Ask once, at the
@@ -86,9 +89,10 @@ it and what must stay out. Read it before writing or building any section.
    - _Is any part of the call to be left off the page?_ Default: nothing.
      Shortening is your job; dropping a question, an item or a condition the
      call states is not (see `references/copy.md`).
-   - _Is this a raise toward a goal?_ If ResearchHub is collecting toward an
-     amount by a date, you need both figures. Default: no; the page asks
-     first for applications, as `/knots` does.
+     - _Is this a raise toward a goal?_ If ResearchHub is collecting toward an
+       amount by a date, you need both figures, and you start the page with
+       `--raise`. Default: no; the page asks first for applications, as
+       `/knots` does.
 
 Do not ask anyone to choose the design. Choose, build it, and show it.
 
@@ -107,44 +111,63 @@ Then sort everything the call says into where it will live:
 | ---------------------------------------------------- | ---------------------------------- |
 | What is not known, and why it matters                | The hero's paragraph               |
 | The competing ideas, the background, the parts of it | The row (or another setup section) |
+| What the money would make possible (a raise)         | The setup section                  |
 | What the funder would like to see done               | The list, one row per thing        |
 | What an application must contain, and how long it is | How to apply                       |
 | What happens after applying                          | The timeline                       |
 | Who may apply, deadline, money, judging, conditions  | FAQs                               |
+| What the call's own terms mean, which cases it means | A FAQ                              |
 | Work by others that the call rests on                | References                         |
 
 Anything that fits nowhere is either a FAQ or something to raise with the
 requester. Nothing is dropped silently.
 
+Two things this sorting gets wrong if you let it:
+
+- **It makes sections.** The page has one setup section, the list, and "How
+  to apply". A second setup section needs a reason you can put in your
+  report. On `/knots` a section defining what a knot is was built, and cut
+  at review: it became one FAQ.
+- **It makes a list out of anything.** The list is for several of one kind
+  of thing the funder wants done. When the call lists nothing of the kind,
+  see "What the list is when the call lists nothing" in
+  `references/layout.md`.
+
 ### 2. Start the page
 
 ```bash
-node .agents/skills/rfp-landing-page/scripts/new-page.mjs <slug> --prefix <letters>
+node .agents/skills/rfp-landing-page/scripts/new-page.mjs <slug> --prefix <letters> [--raise]
 ```
 
 This writes `app/<slug>/` with the whole format above already working and
 wired to the live RFP, in a deliberately unfinished look (greys, system
 faces, pictures marked with a cross), and registers the page in
 `components/RfpLanding/landings.json`. **Restart the dev server afterwards:**
-the registry is read when the server starts.
+the registry is read when the server starts. With `--raise` the box, the
+buttons and the bar take the raise's form, and "Talk to us" is added.
 
 What is left is exactly the work that makes the page: its words, its look,
 its hero figure and its pictures. `grep -rn "TODO\|STARTER" app/<slug>`
-lists every place. Add or remove sections in `page.tsx` to fit the call; do
-not rebuild the plumbing.
+lists the places (two `TODO(launch)` lines stay until launch). Add or remove
+sections in `page.tsx` to fit the call; do not rebuild the plumbing.
 
 ### 3. Write the words, in `data/content.ts`
 
-Read `references/copy.md` first. Every word on the page lives in this one
-file and is written before any picture is drawn. The rules that matter most:
+Read `references/copy.md` first. Every word that is the page's own lives in
+this one file and is written before any picture is drawn. The rules that
+matter most:
 
 - **Start short.** First drafts of the last page were cut by a quarter, then
-  cut again. Budget: headline 8 words; hero paragraph 25 to 45; an idea in
+  cut again. Ceilings: headline 8 words; hero paragraph 25 to 45; an idea in
   the row about 30; an item in the list about 90 in all; a FAQ answer one or
   two sentences. A whole page with an eleven-item list is about 1,700 words.
+  These are ceilings, not targets: where the call gives an item a line, the
+  item is a line.
 - **A section's headline is its only title.** Nothing above it (no label, no
   number, no status), no subtitle under it or under any item. A lead under a
-  headline is optional and is one or two short sentences.
+  headline is optional, is one or two short sentences, and says what the
+  headline cannot; one that only describes the section ("They are listed in
+  the order…") is cut.
 - **No small print.** No captions or footnotes under figures, no "known as"
   or provenance lines, no disclaimers, no strip of terms under the hero, no
   closing note. A fact a reader needs goes in the section it belongs to or
@@ -160,8 +183,12 @@ file and is written before any picture is drawn. The rules that matter most:
   `APPLY_LABEL`), and so does the workspace (`documentName` in the guide).
 - **Keep the reader on the page.** No links to the funder's own site: what a
   reader would have followed a link for goes on the page, shortened.
-- **No amounts in the words.** What has been raised, who funds it and
+- **No live figures in the words.** What has been raised, who funds it and
   whether the call is open come from the live RFP, never from this file.
+  What the RFP does not hold may be typed: an award size the call states (a
+  FAQ), a raise's goal (`data/rfp.ts`), a sourced figure with its reference.
+- **A FAQ answers something.** Keep a standard question only if the call or
+  the requester answers it; "the call does not say" is a question to delete.
 
 ### 4. Choose the identity
 
@@ -174,7 +201,9 @@ It must differ from every row of the table above on all three of:
 
 - **Ground**: light or dark, and its hue.
 - **Type**: a display face and a label face that no other page uses, from
-  `next/font/google`. Body text and controls stay in Geist.
+  `next/font/google`. The display face needs a true italic: the headline's
+  last word and the row's numerals are set in it. Body text and controls
+  stay in Geist.
 - **What the accent means.** Decide what colour _says_ on this page and use
   it only for that. On `/knots` warmth means released, acted on or open, and
   appears nowhere else. An accent that means something makes every picture
@@ -186,6 +215,12 @@ Write it into the variables at the top of `<slug>.css` (delete the
 `layout.tsx`, and `ON_DARK` in `components/Parts.tsx`. Say in the comment at
 the top of the stylesheet what the look is and where the accent may appear.
 
+Three uses of the accent are the format's own and stay: the filled button,
+the headline's last word, and "Open". Numerals and small marks take a
+variable of their own, `--<prefix>-mark`, which starts as the accent: give
+it a quieter colour if a numeral in the accent would blur what the accent
+means on this page.
+
 ### 5. Build the hero figure, in `art/hero.ts`
 
 The figure is the centrepiece of the page and the thing a visitor remembers.
@@ -196,6 +231,9 @@ to an abstraction of it: the first `/knots` hero was a field of fibres and
 was called "a bit abstract"; the one that stayed is a back. Canvas or WebGL,
 played by the runner in `art/scene.ts`. `references/graphics.md` has the
 method and the rules.
+
+Something should already be happening in its first three seconds: that is
+all most visitors see, and what every screenshot is taken from.
 
 Build one. In your report, name it and the two other ideas you considered in
 a line each, so the reviewer can ask for another without a round of mockups.
@@ -209,6 +247,16 @@ slow loop on the part the item is about. Draw the real thing the item names
 pictures on `/knots` were sent back to be redrawn as scenes. No picture
 carries a caption, and no two items share one. Method, sizes and the loop
 classes are in `references/graphics.md`.
+
+After each picture, look at it large:
+
+```bash
+node .agents/skills/rfp-landing-page/scripts/picture-sheet.mjs <slug> --out <scratch dir> --motion
+```
+
+It renders every picture on its own with its name under it, in a few
+seconds and without the dev server. On the page's own sheets a picture is
+too small to judge.
 
 ### 7. Wire and register
 
@@ -226,12 +274,14 @@ Run the dev server (`./node_modules/.bin/next dev -p <free port>`), then:
 node .agents/skills/rfp-landing-page/scripts/inspect-page.mjs "http://localhost:<port>/<slug>?rfp=<post id>" --out <scratch dir>
 ```
 
-It photographs the page a screen at a time at 1440×900 and at 390×844,
-counts words and pictures per section, and lists what the copy rules flag:
-text above a headline, small print, uppercase labels, links off the site,
-amounts typed into the words, starter leftovers, a phone that scrolls
-sideways. **Open the pictures and look at every screen**; the counts only
-tell you where to look. Then, by hand:
+It photographs the page a screen at a time at 1440×900 and at 390×844 and
+says whether the live RFP loaded, whether the bar and a phone's first screen
+are right, and how many words and pictures each section has. It then lists
+places to look: text above a headline, small print, uppercase labels, links
+off the site, every dollar amount, starter leftovers, a phone that scrolls
+sideways. Each list says what is fine in it; a booking link, a reference and
+a raise's goal are. **Open the pictures and look at every screen**; the
+counts only tell you where to look. Then, by hand:
 
 - **With no RFP** (`/<slug>`): the box says "Opening soon" and both buttons
   only say so.
@@ -258,6 +308,11 @@ Things that will mislead you:
 - The first request after a change compiles; a blank screenshot a few
   seconds in is usually that.
 - Editing `next.config.js` or `landings.json` needs a server restart.
+- The production API refuses requests when asked too often, and the page
+  then says "Opening soon" as if it had no RFP. The inspector's first line
+  says "NOT LOADED"; wait and run it again.
+- `next dev` can rewrite `AGENTS.md` when it starts (a block between
+  `BEGIN` and `END` markers). Restore the file before you commit.
 - In a fresh git worktree, copy the repo's `.npmrc` in before `npm ci`, use
   npm 11, and start the server with `./node_modules/.bin/next dev`.
 
@@ -276,6 +331,7 @@ What is on the page, top to bottom:
 - The list: <n> items, each with its own picture: <one sentence>
 - How to apply and the timeline: <one sentence each>
 Left off the page from the call: <nothing | each thing, and who agreed>
+Where the page leaves the format: <nowhere | what, and why, in a sentence>
 Network requests: none added | <endpoint, where, why>
 Checked: lint, type-check, inspector flags (<none | which and why they stay>)
 Before launch: <the checklist items still open>
@@ -284,6 +340,8 @@ Before launch: <the checklist items still open>
 ## Launch checklist
 
 - [ ] The funder has read the page's words against their call.
+- [ ] On a page that states figures, each one has been checked against its
+      source, and `content.ts` says when.
 - [ ] The tax line is confirmed for this pool, or removed (`TAX_LINE` in
       `data/rfp.ts`).
 - [ ] The branch is on current `main`. How a post's grant is read has
@@ -308,5 +366,7 @@ Before launch: <the checklist items still open>
 The starter in `assets/page` is the format in code. When a review changes
 the format on a real page (a section gains or loses something, a rule is
 added), make the same change in the starter and in `references/`, so the
-next page starts from where the last one ended. `new-page.mjs` followed by
-`npm run type-check` shows whether the starter still fits the kit.
+next page starts from where the last one ended. `new-page.mjs` (once plain,
+once with `--raise`) followed by `npm run type-check` shows whether the
+starter still fits the kit; the inspector run on the untouched result should
+report nothing but "STILL THE STARTER".

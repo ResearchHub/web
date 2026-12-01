@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { IDEAS, IDEAS_HEAD, IDEA_LINE_LABEL } from '../data/content';
-import { Section, SectionHead } from './Parts';
+import { Cited, Section, SectionHead } from './Parts';
 import { IdeaIcon } from './Pictures';
 import { SideScroller } from './SideScroller';
 
@@ -11,7 +11,9 @@ const afterColon = (sentence: string) => sentence.charAt(0).toLowerCase() + sent
  * A handful of ideas side by side in one row, scrolled sideways where they
  * do not fit: each a numeral and a small animated icon, a plain name, one or
  * two sentences and, at most, one labelled line. The headline is the
- * section's only title; nothing sits under the row.
+ * section's only title; nothing sits under the row. On phones a short line
+ * says the row swipes: it belongs to the control, and is the only hint on
+ * the page.
  */
 export function Ideas() {
   return (
@@ -23,23 +25,23 @@ export function Ideas() {
             {IDEAS.map((idea, i) => (
               <li
                 key={idea.id}
-                style={{ '--i': i } as CSSProperties}
+                style={{ '--n': i } as CSSProperties}
                 className="w-[236px] shrink-0 snap-start tablet:w-[248px]"
               >
                 <div className="flex items-end justify-between gap-4">
-                  <span className="__p__-display block text-[56px] italic lining-nums leading-[0.8] text-[var(--__p__-accent)]">
+                  <span className="__p__-display block text-[56px] italic lining-nums leading-[0.8] text-[var(--__p__-mark)]">
                     {i + 1}
                   </span>
                   <IdeaIcon id={idea.id} />
                 </div>
                 <h3 className="__p__-display mt-5 text-[27px] leading-[1.06]">{idea.name}</h3>
                 <p className="mt-2.5 text-[15px] leading-[1.6] text-[var(--__p__-soft)]">
-                  {idea.says}
+                  <Cited text={idea.says} />
                 </p>
                 {IDEA_LINE_LABEL && idea.line && (
                   <p className="mt-3 text-[13.5px] leading-[1.55] text-[var(--__p__-mute)]">
                     <span className="text-[var(--__p__-text)]">{IDEA_LINE_LABEL}:</span>{' '}
-                    {afterColon(idea.line)}
+                    <Cited text={afterColon(idea.line)} />
                   </p>
                 )}
               </li>

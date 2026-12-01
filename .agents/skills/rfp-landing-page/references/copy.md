@@ -1,7 +1,8 @@
 # The words
 
-Every word on the page is in `app/<slug>/data/content.ts`, written before
-any picture is drawn. This file says how few there are, what is not written
+Every word that is the page's own is in `app/<slug>/data/content.ts`,
+written before any picture is drawn. (The few words every page shares, such
+as "raised", "Funded by" and the About paragraph, live in the components.) This file says how few there are, what is not written
 at all, and how to shorten a funder's call without changing what it says.
 
 Contents: who reads it · how much text · what is not written · shortening a
@@ -20,8 +21,9 @@ nothing by it.
 
 ## How much text
 
-These are the sizes the last page ended at after two rounds of cuts. Start
-there; a first draft that is longer will be sent back.
+These are the sizes the last page ended at after two rounds of cuts. They
+are ceilings, not targets: where the call gives an item one line, the item
+is one line. A first draft that is longer will be sent back.
 
 | Piece                            | Size                                                                                                                 |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -38,6 +40,17 @@ there; a first draft that is longer will be sent back.
 
 If a section seems to need more than its size, it needs a picture instead,
 or part of it belongs in a FAQ.
+
+`inspect-page.mjs` prints the page's words without references (the number
+to hold against the last row) and, apart, the words in the closed FAQ
+answers.
+
+**A lead earns its place by saying what the headline cannot**: who the
+section is for, or what to do with it ("We are looking for scientists to
+propose studies. Here are eleven ideas that interest us."). A lead that
+describes the list ("They are listed in the order they build on one
+another, not by importance") is the kind that is cut. Most sections have
+none.
 
 ## What is not written
 
@@ -62,8 +75,10 @@ A fact a reader needs still appears: in the section it belongs to, or in a
 FAQ, once. What goes is the small grey sentence that repeats, qualifies or
 attributes.
 
-The three small lines every page does carry are the tax line at the foot of
-the box, the "As of" date under ResearchHub's totals, and the footer.
+The small lines a page does carry are the tax line at the foot of the box,
+a raise's two phase names, the "As of" date under ResearchHub's totals, and
+the footer. One hint is allowed: "Swipe to see them all" over a row on a
+phone, which belongs to the control. A hint beside a figure is not.
 
 ## Shortening a call faithfully
 
@@ -88,6 +103,13 @@ The page shortens the funder's call. It does not improve on it.
   not be thinned until it no longer says what the call says.
 - **Counts match.** If a sentence says "eleven ideas", the list has eleven.
   Check every number word against the data after any change.
+- **A condition outranks a size.** Where "keep conditions whole" and a word
+  budget disagree, the condition wins: a FAQ answer may take a third
+  sentence, and a requirement on the application may be a part of its own
+  under "How to apply".
+- **Write symbols as they print.** 10⁻¹³ s, not 10^-13; ħ, not h-bar. Where
+  a symbol needs a subscript a plain string cannot carry (E_G), say it in
+  words.
 
 What a faithful cut looks like, from `/knots`. The call's own account of one
 study, and the page's:
@@ -124,17 +146,26 @@ requester with your reason and wait for a yes. On `/knots` the call's
 second question and its two studies were removed, on the requester's word,
 after the page had been built with them.
 
-When something is left out: say what and on whose word in the comment at the
-top of `content.ts`, and say in your report that the page and the RFP post
-now differ.
+When something is left out, other things hang on it: its references, the
+conditions and help lines that exist because of it, a count elsewhere on
+the page, a line in "How to apply". List each and say what you did with it.
+Say what was left out, and on whose word, in the comment at the top of
+`content.ts`, and say in your report that the page and the RFP post now
+differ.
 
 ## Names and labels
 
 - **Call it what the call calls it.** If the call asks for a letter of
   intent, the page never says "proposal": `DOCUMENT_NAME` is `'letter of
-intent'`, the button is "Write a letter of intent", the counts in the box
-  say "letters", and the guide carries `documentName` so the workspace says
-  it too.
+intent'`, `DOCUMENT_PLURAL` is `'letters'` (the counts in the box), the
+  button is "Write a letter of intent", `APPLY_SOON` is "Letters open soon."
+  (what the button says before the RFP is live), and the guide carries
+  `documentName` so the workspace says it too.
+- **The call has two names.** `CALL_NAME` is its short name, as it reads in
+  "the … call" (the bar before the RFP loads, the workspace's opening line).
+  `CALL_FROM` is who it is from, as it reads after "A request for proposals
+  from" in the footer: the programme or the funder. When the call's title is
+  a question, neither of them is the title.
 - **The apply button is a verb and the document**: "Submit a proposal",
   "Write a letter of intent". The fund button is "Fund the research" (or the
   call's own noun: "Fund the audit"); "Fund" on a phone's bar.
@@ -148,7 +179,9 @@ intent'`, the button is "Write a letter of intent", the counts in the box
 
 The headline is a question the call wants answered ("What does a foam roller
 release?") or the one thing the page asks ("Fund the audit of biomedical
-research."). It is not the call's title, and nothing sits above it.
+research."). It is not the call's name ("Knots of Existence"); when the
+call's title is itself the question, the question is the headline. Nothing
+sits above it.
 
 The paragraph is: what is not known, in one or two sentences a stranger can
 follow; then what the call funds, in one. For example:
@@ -159,11 +192,12 @@ follow; then what the call funds, in one. For example:
 > a knot is.
 
 No amount, no deadline, no funder's name: the box under it shows those, live.
+Keep it to about 35 words where you can: on a phone the paragraph is what
+pushes the box's buttons off the first screen.
 
 ## FAQs
 
-Eight, each a one-line question and an answer of one or two sentences. The
-first six are the same on most pages; the last two are this call's own.
+Eight, each a one-line question and an answer of one or two sentences.
 
 1. How do I apply? (The answer names the apply button, which the page makes
    clickable, and says where applications are posted.)
@@ -176,10 +210,19 @@ first six are the same on most pages; the last two are this call's own.
    which cases it means, what care a study must take, whether theory-only
    work counts.
 
-Answers state what the call states. Where the call sets no figure, say so
-("No cost ceiling is set"); do not fill the gap. A statement the team wants
-that the call does not make (how fast decisions come) is theirs to give you,
-and `content.ts` says whose it is.
+**Keep a question only if the call or the requester answers it.** The list
+above is where to start, not a form to fill. If the call sets no deadline
+and says so, "Is there a deadline?" stays ("No. Letters are read as they
+arrive."). If the call says nothing about overhead, that question goes, and
+one this call does raise takes its place. An answer that reports what the
+call does not say ("The call sets no rule on overhead") is a sign the
+question should not be there.
+
+Answers state what the call states. A statement the team wants that the
+call does not make (how fast decisions come) is theirs to give you, and
+`content.ts` says whose it is. A page that asks first for money also
+answers a donor: where the money goes, and what happens if the goal is not
+reached.
 
 ## Fixed text
 
@@ -203,10 +246,21 @@ Two kinds of page, and the rule differs.
 - **ResearchHub is making the case itself** (`/consciousness`, `/audit`,
   whose RFP posts are short and point back to the page). Here the argument
   and the facts come from the requester, and the page may state figures and
-  history that no call contains. Then every figure and dated claim has a
-  numbered source under References, checked against that source, and
-  `content.ts` says when it was checked. Still nothing is invented: a figure
-  without a source does not go on the page.
+  history that no call contains. Still nothing is invented: a figure without
+  a source does not go on the page.
+
+On a page that states figures, each one carries its source. Give the
+reference a `key` in `REFERENCES` and end the sentence with `[[key]]`; the
+page prints the reference's number there, linked to its entry. Check each
+figure against the source itself, not against the notes you were given:
+where the two differ, the source wins, and your report says so. Say in
+`content.ts` when the sources were checked.
+
+Amounts follow from this. What has been raised, what the funder put up and
+whether the call is open are never typed: they are the live RFP's. What may
+be typed is what the RFP does not hold: an award size the call states (a
+FAQ), a raise's goal and date (`RAISE` in `data/rfp.ts`), and a sourced
+figure in the argument.
 
 If you are given only a short call and no other material, build the
 sections the call supports and say in your report which ones are thin for
@@ -223,7 +277,11 @@ then:
 - Does every claim trace to a sentence in the call or the funder's
   material? Is every hedge still there?
 - Does the page name the document the way the call does, everywhere?
-- Is any amount, date of funding or funder's name typed into the words?
+- Is any amount raised, funder's amount or funder's name typed into the
+  words?
+- Does every FAQ answer say something the call or the requester said?
+- Does any lead only describe the section under it?
 
 After building, `scripts/inspect-page.mjs` reports the word count of each
-section and flags text above headlines, small print and typed amounts.
+section and lists text above headlines, small print, uppercase labels and
+every dollar amount on the page, for you to check against these rules.

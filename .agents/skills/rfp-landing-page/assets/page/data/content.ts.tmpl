@@ -1,7 +1,9 @@
 import type { RfpGuide } from '@/components/AIMode/rfpGuide';
+import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
+import { TAX_LINE } from './rfp';
 
 /**
- * The page's words. Everything here is the funder's call, shortened.
+ * The page's own words. Everything here is the funder's call, shortened.
  *
  * TODO: say what it was written from and when (the RFP post, the funder's
  * own material), and anything the page leaves out of the call on purpose,
@@ -20,26 +22,50 @@ export interface Headline {
 
 /* Names and labels ---------------------------------------------------------- */
 
-/** The call's name, for the bar at the bottom before the RFP loads, and the footer. */
+/**
+ * The call's short name, as it reads in "the … call": the bar at the bottom
+ * before the RFP loads, and the workspace's opening line. A name, not a
+ * question ("Knots of Existence", "consciousness research").
+ */
 export const CALL_NAME = 'TODO call name';
 
 /**
+ * Who the call is from, as it reads after "A request for proposals from":
+ * the programme or the funder ("Knots of Existence", "the ResearchHub
+ * Foundation"). The footer uses it.
+ */
+export const CALL_FROM = 'TODO who the call is from';
+
+/**
  * What applicants write, as the call names it ("proposal", "letter of
- * intent"). Every button, heading and answer uses it, and so does the
- * workspace (`documentName` in the guide below).
+ * intent"), and more than one of them ("proposals", "letters"). Every
+ * button, heading, count and answer uses these, and so does the workspace
+ * (`documentName` in the guide below).
  */
 export const DOCUMENT_NAME = 'proposal';
+export const DOCUMENT_PLURAL = 'proposals';
 
-/** The words on the page's two buttons. */
+/** The words on the page's two buttons, and their short forms for a phone's bar. */
 export const APPLY_LABEL = 'Submit a proposal';
+export const APPLY_SHORT = 'Apply';
 export const FUND_LABEL = 'Fund the research';
+export const FUND_SHORT = 'Fund';
+
+/** What the apply button says before the RFP is live. */
+export const APPLY_SOON = 'Proposals open soon.';
 
 /** The anchor of the "How to apply" section. */
 export const HOW_TO_APPLY_ID = 'how-to-apply';
 
 /* Hero ---------------------------------------------------------------------- */
 
-/** Eight words or fewer, and one paragraph of two or three short sentences. */
+/**
+ * Eight words or fewer, and one paragraph of two or three short sentences.
+ *
+ * On a page that states sourced figures, a sentence anywhere in this file
+ * can carry its source as `[[key]]`, the `key` of an entry in `REFERENCES`;
+ * the page turns it into that reference's number (`Cited` in Parts.tsx).
+ */
 export const HERO: Headline & { lead: string } = {
   text: 'TODO the question in a few',
   emphasis: 'words?',
@@ -169,11 +195,22 @@ export const TIMELINE = [
  * `starter`. Keep it in step with the RFP post's own text, which is what the
  * assistant reads.
  */
+/** One or two sentences on what the call is after, for the top of the guide. */
+export const GUIDE_SUMMARY = 'TODO: what the call is after, in a sentence or two.';
+
+/**
+ * What the call offers, where the page states it better than the grant's
+ * own amount does. A raise's grant holds a token amount, so say the award
+ * size or the goal here ("$50k–$250k awards"). Null shows the grant's amount.
+ */
+export const GUIDE_FUNDING_LABEL: string | null = null;
+
 export const PROPOSAL_GUIDE: RfpGuide = {
-  summary: APPLY_LEAD,
+  summary: GUIDE_SUMMARY,
   include: APPLY_PARTS.map((p) => ({ title: p.title, text: p.text })),
   length: 'about 2 pages',
   documentName: DOCUMENT_NAME,
+  ...(GUIDE_FUNDING_LABEL ? { fundingLabel: GUIDE_FUNDING_LABEL } : {}),
   starter: [
     `I’m writing a ${DOCUMENT_NAME} for the ${CALL_NAME} call.`,
     'My study: [what you would do, and what it might show]',
@@ -181,6 +218,27 @@ export const PROPOSAL_GUIDE: RfpGuide = {
     'Timeline and cost: [a rough timeline and total]',
   ].join('\n\n'),
   pageHref: '/__slug__',
+};
+
+/* Giving -------------------------------------------------------------------- */
+
+/** The contribute panel's words, opened by the fund button. */
+export const FUND_PANEL: FundPanelCopy = {
+  headerTitle: FUND_LABEL,
+  successTitle: 'You put {amount} toward the research',
+  successText: 'Thank you for backing the work under this call.',
+  ...(TAX_LINE ? { taxLine: TAX_LINE } : {}),
+};
+
+/**
+ * "Talk to us", shown before the FAQs when `TALK_TO_TEAM` in rfp.ts is set
+ * (a raise): one or two sentences on who should get in touch, and the
+ * button's words.
+ */
+export const TALK = {
+  title: 'Talk to us',
+  text: 'TODO: who should get in touch (a larger gift, a question about how the money is used).',
+  button: 'Book a call',
 };
 
 /* FAQs ---------------------------------------------------------------------- */
@@ -216,6 +274,8 @@ export const FAQ: Faq[] = [
 /* References ---------------------------------------------------------------- */
 
 export interface Reference {
+  /** A short name to cite it by in the words above: `[[key]]`. */
+  key?: string;
   label: string;
   /** Other people's published work keeps its link. The funder's own site gets none. */
   url?: string;

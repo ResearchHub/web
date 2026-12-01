@@ -15,15 +15,17 @@ requests · seeing a live RFP locally · the older pages.
 layout.tsx            fonts, metadata, robots, the shell
 page.tsx              loads the RFP on the server, assembles the sections, wraps them in LiveRfpActions
 <slug>.css            the identity and every animation, scoped under .<slug>
-data/rfp.ts           which post, the page's view of it, the tax line, the contribute panel's words
-data/content.ts       every word, and the workspace guide
+data/rfp.ts           which post, the page's view of it, the tax line, a raise's goal, the booking link
+data/content.ts       every word of the page's own, the contribute panel's words, the workspace guide
 art/scene.ts          the runner that plays the hero's figure
 art/hero.ts           the hero's figure
 components/
   <Slug>Shell.tsx     <main class="<slug>"> and the buttons' state before the RFP loads
   Hero.tsx            the hero's layout
   HeroArt.tsx         loads and starts the figure
-  HeroCard.tsx        the box: amount raised, funder, buttons, tax line
+    HeroCard.tsx        the box: amount raised, funder (or a raise's goal and track), buttons, tax line
+  Faces.tsx           the backers' faces, or the funder's logo
+  Track.tsx           a raise's two-part progress track
   Actions.tsx         the apply and fund buttons, the apply link, "How to apply"
   ActionDock.tsx      the bar pinned at the bottom
   AdminMenu.tsx       "More", for those who may edit the RFP
@@ -85,7 +87,12 @@ its words. A share image carries no amount for the same reason.
 
 A grant often carries a far-off end date even when the call has no deadline.
 `callStatus` in `data/rfp.ts` shows "Open" and hides it; for a call with a
-real deadline, use `statusLabel(rfp)`.
+real deadline, use `statusLabel(rfp)`. FAQ answers are plain strings; one
+that must quote the live deadline takes `rfp` as a prop in `Faq` and formats
+the date there.
+
+`data/rfp.ts` imports nothing from `data/content.ts`, so the words may quote
+a term from it (a raise's date in a FAQ answer) without a cycle.
 
 ## The two actions
 
@@ -93,7 +100,9 @@ Buttons call `useRfpActions()`; the provider above them decides what
 happens.
 
 - **Before an RFP is loaded** (`PendingRfpActions`, in the shell): each
-  button shows a toast that the call opens soon.
+  button shows a toast that the call opens soon. The apply button's words
+  are `APPLY_SOON` in `content.ts`, so they name the document as the call
+  does ("Letters open soon.").
 - **Apply** (`submitProposal`): logs `rfp_submit_proposal_clicked`, hands the
   RFP and the page's guide to the AI workspace (`handOffRfp`) and opens it.
   A pending or closed RFP says so in a toast instead.
@@ -120,12 +129,16 @@ to the landing page.
 `components/AIMode/rfpGuide.ts`) is what an applicant sees beside the chat
 after pressing the apply button:
 
-- `summary`: one or two sentences on what the call is after;
+- `summary`: one or two sentences on what the call is after
+  (`GUIDE_SUMMARY`);
 - `include`: the parts of an application, the same ones "How to apply"
   lists (the starter builds it from `APPLY_PARTS`);
 - `length`: mid-sentence, "about 2 pages" or "1 page or less";
 - `documentName`: what the call calls the document, when it is not
   "proposal". The workspace then says "New letter of intent" and so on;
+- `fundingLabel`: what the call offers, where the grant's own amount would
+  mislead (`GUIDE_FUNDING_LABEL`). A raise's grant holds a token amount, so
+  set it to the award size or the goal ("$50k–$250k awards");
 - `starter`: what the composer opens with, with `[brackets]` for the
   applicant to fill;
 - `pageHref`: `/<slug>`.
@@ -176,7 +189,8 @@ fires, and why the data could not come from the existing response.
 
 Three states to look at:
 
-1. **No RFP**: `/<slug>` with no env variable. The box says "Opening soon".
+1. **No RFP**: `/<slug>` with no env variable, or `/<slug>?rfp=0` where one
+   is set. The box says "Opening soon".
 2. **An RFP from the API your dev server points at**: `/<slug>?rfp=<post id>`,
    or `<SLUG>_RFP_POST_ID=<post id>` in the server's environment.
 3. **The production RFP**, through a local read-only bridge: a small Node
@@ -188,6 +202,11 @@ Three states to look at:
    production only ever sees a signed-out reader. Keep the proxy in
    `.claude/` (gitignored, not committed); if another worktree has
    `.claude/api-proxy-prod-readonly.mjs`, copy it and change its two ports.
+
+The production API refuses requests when it is asked too often. The page
+then renders "Opening soon" as if there were no RFP, with nothing in the
+console. The inspector's first line says whether the live RFP loaded; if it
+says not, wait and run it again.
 
 Signed-in behaviour (the "More" menu, a real contribution, the workspace
 hand-off) cannot be exercised through the read-only bridge. Check that the

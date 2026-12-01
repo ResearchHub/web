@@ -6,6 +6,7 @@ import { useRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { cn } from '@/utils/styles';
 import { APPLY_LABEL, FUND_LABEL, HOW_TO_APPLY_ID } from '../data/content';
+import { RAISE } from '../data/rfp';
 
 type Size = 'sm' | 'md' | 'lg';
 
@@ -16,8 +17,17 @@ const SIZES: Record<Size, string> = {
 };
 
 /**
- * The page's main action: start an application, drafted in the AI workspace
- * with the call's guide beside it.
+ * Which of the two buttons is the filled one: apply, unless the page raises
+ * toward a goal, where giving comes first.
+ */
+const MAIN = '__p__-btn __p__-btn-main';
+const LINE = '__p__-btn __p__-btn-line';
+const APPLY_STYLE = RAISE ? LINE : MAIN;
+const FUND_STYLE = RAISE ? MAIN : LINE;
+
+/**
+ * Start an application, drafted in the AI workspace with the call's guide
+ * beside it.
  */
 export function ApplyButton({
   size = 'md',
@@ -33,7 +43,7 @@ export function ApplyButton({
     <button
       type="button"
       onClick={submitProposal}
-      className={cn('__p__-btn __p__-btn-main', SIZES[size], className)}
+      className={cn(APPLY_STYLE, SIZES[size], className)}
     >
       {label}
       <ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2.4} />
@@ -70,7 +80,7 @@ export function FundButton({
     <button
       type="button"
       onClick={addToPool}
-      className={cn('__p__-btn __p__-btn-line', SIZES[size], className)}
+      className={cn(FUND_STYLE, SIZES[size], className)}
     >
       <Plus aria-hidden className="h-4 w-4" strokeWidth={2.2} />
       {label}

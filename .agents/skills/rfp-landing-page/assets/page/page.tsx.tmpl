@@ -5,9 +5,10 @@ import { Hero } from './components/Hero';
 import { HowToApply } from './components/HowToApply';
 import { Ideas } from './components/Ideas';
 import { Items } from './components/Items';
-import { AboutResearchHub, Faq, Footer, References } from './components/Sections';
-import { PROPOSAL_GUIDE } from './data/content';
-import { FUND_PANEL, rfpPostId, rfpView } from './data/rfp';
+import { PictureDefs } from './components/Pictures';
+import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './components/Sections';
+import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
+import { rfpPostId, rfpView } from './data/rfp';
 
 /**
  * TODO: say in three or four lines which call this page is for, what it asks
@@ -28,10 +29,12 @@ export default async function __Slug__Page({
   const rfp = rfpView(live?.work ?? null);
   const page = (
     <>
+      <PictureDefs />
       <Hero rfp={rfp} />
       <Ideas />
       <Items />
       <HowToApply />
+      <TalkToUs />
       <Faq />
       <AboutResearchHub />
       <References />

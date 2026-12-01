@@ -8,9 +8,17 @@
  */
 
 export interface HeroOptions {
-  /** The page's ground and accent, read from its CSS, so the figure sits in the page. */
+  /**
+   * The page's colours, read from its CSS, so the figure sits in the page:
+   * the ground and the raised surface, the text colour, the accent and the
+   * second ink. A figure draws with these and with shades of them, not with
+   * a palette of its own.
+   */
   ground: string;
+  ground2: string;
+  text: string;
   accent: string;
+  ink2: string;
   /** Draw one finished frame and stop (reduced motion). */
   still?: boolean;
   /** Review: hold the figure this many seconds into its play. */
@@ -26,12 +34,19 @@ export interface HeroHandle {
 export type HeroStart = (canvas: HTMLCanvasElement, options: HeroOptions) => HeroHandle;
 
 export interface Scene {
-  /** The canvas's size in CSS pixels and its pixel ratio. */
-  resize(width: number, height: number, dpr: number): void;
+  /**
+   * The canvas's size in CSS pixels and its pixel ratio. `screen` is how
+   * much of its height the first screen shows: on a phone the hero is taller
+   * than the screen, so "the top 40% of the screen" is a share of `screen`,
+   * not of `height`.
+   */
+  resize(width: number, height: number, dpr: number, screen: number): void;
   step(dt: number): void;
   draw(): void;
   /** The pointer, in CSS pixels from the canvas's top left. */
   pointer?(x: number, y: number): void;
+  /** The pointer has left the figure, or has not moved for a few seconds. */
+  pointerOut?(): void;
   dispose?(): void;
   /** How many seconds into its own play a still frame says the most. */
   stillAt: number;
@@ -75,7 +90,7 @@ export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptio
       canvas.width = w;
       canvas.height = h;
     }
-    scene.resize(width, height, dpr);
+    scene.resize(width, height, dpr, Math.min(height, window.innerHeight));
   };
 
   let ready = false;
@@ -102,12 +117,22 @@ export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptio
     markReady();
   };
 
+  let idle: ReturnType<typeof setTimeout> | undefined;
+  const pointerOut = () => {
+    clearTimeout(idle);
+    scene.pointerOut?.();
+  };
   const onPointer = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+      pointerOut();
+      return;
+    }
     scene.pointer?.(x, y);
+    clearTimeout(idle);
+    idle = setTimeout(pointerOut, 3000);
   };
 
   size();
@@ -139,6 +164,7 @@ export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptio
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('pointerdown', onPointer);
+      clearTimeout(idle);
       scene.dispose?.();
     },
   };

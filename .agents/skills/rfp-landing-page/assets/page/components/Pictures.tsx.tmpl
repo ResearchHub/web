@@ -46,8 +46,8 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 /**
- * The soft glow the pictures share. Mount it once on the page (the list
- * does); each picture refers to it by id.
+ * The soft glow the pictures share. `page.tsx` mounts it once, above every
+ * section; each picture refers to it by id.
  */
 export function PictureDefs() {
   return (
@@ -204,8 +204,8 @@ function ExampleLens() {
 
 /**
  * The icon for one idea in the row, by the idea's id. It sits inside a row
- * item whose `--i` is its place in the row, so the icons play from left to
- * right.
+ * item whose `--n` is its place in the row, which the loops add to their
+ * delay, so the icons play from left to right.
  */
 export function IdeaIcon({ id }: { id: string }) {
   let picture: ReactNode;
@@ -217,7 +217,7 @@ export function IdeaIcon({ id }: { id: string }) {
       return <Todo icon />;
   }
   return (
-    <svg viewBox="0 0 64 64" aria-hidden className="__p__-icon h-[76px] w-[76px] shrink-0">
+    <svg viewBox="0 0 64 64" aria-hidden className="h-[76px] w-[76px] shrink-0">
       {picture}
     </svg>
   );
@@ -231,8 +231,9 @@ const MARK = { ...LINE, stroke: 'var(--__p__-accent)', strokeOpacity: 1, strokeW
 /**
  * The picture for step `step` (0 to 3) of the timeline: an application sent,
  * weighed, asked about and decided, and work funded. The accent glows on
- * each in turn along the track. Redraw any step whose words say something
- * else.
+ * each in turn along the track. These four are a set that may stay where a
+ * step's words match its picture; redraw any step whose words say something
+ * else, in the page's own hand.
  */
 export function TimelineIcon({ step, className }: { step: number; className?: string }) {
   const lit = { className: '__p__-pic-blink', style: turn(step) };
