@@ -11,7 +11,7 @@ import { SECTOR_LABELS } from './filters/filterFormat';
 import { careerText, countryName, impactText, isEmailAddress } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
-/** What a card can do. Without them it is read-only, as the landing page's example shows it. */
+/** What a card can do. */
 export interface CandidateCardActions {
   /** The person whose panel is open. */
   readonly openId: string | null;
@@ -26,7 +26,7 @@ export interface CandidateCardActions {
 
 interface CandidateCardsProps {
   readonly people: readonly RecruitingPerson[];
-  readonly actions?: CandidateCardActions;
+  readonly actions: CandidateCardActions;
 }
 
 /** Papers a card shows before "Show all". */
@@ -59,10 +59,10 @@ function CandidateCard({
   actions,
 }: {
   readonly person: RecruitingPerson;
-  readonly actions?: CandidateCardActions;
+  readonly actions: CandidateCardActions;
 }) {
-  const open = actions?.openId === person.openalexId;
-  const checked = actions?.checkedIds.has(person.openalexId) ?? false;
+  const open = actions.openId === person.openalexId;
+  const checked = actions.checkedIds.has(person.openalexId);
   const location = [
     countryName(person.country),
     person.sector ? SECTOR_LABELS[person.sector] : null,
@@ -75,27 +75,24 @@ function CandidateCard({
   return (
     <li
       className={cn(
-        'relative isolate flex gap-3 bg-white px-4 py-4 text-sm transition-colors tablet:px-5',
-        actions && 'cursor-pointer',
-        actions && (open || checked ? 'bg-primary-50/50' : 'hover:bg-gray-50')
+        'relative isolate flex cursor-pointer gap-3 bg-white px-4 py-4 text-sm transition-colors tablet:px-5',
+        open || checked ? 'bg-primary-50/50' : 'hover:bg-gray-50'
       )}
     >
-      {actions && (
-        // The label makes the target finger-sized around the box.
-        <label className="relative z-10 -m-2 flex h-fit cursor-pointer p-2 pt-2.5">
-          <Checkbox
-            checked={checked}
-            onCheckedChange={(on) => actions.onCheck(person, on)}
-            aria-label={`Select ${person.name}`}
-          />
-        </label>
-      )}
+      {/* The label makes the target finger-sized around the box. */}
+      <label className="relative z-10 -m-2 flex h-fit cursor-pointer p-2 pt-2.5">
+        <Checkbox
+          checked={checked}
+          onCheckedChange={(on) => actions.onCheck(person, on)}
+          aria-label={`Select ${person.name}`}
+        />
+      </label>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <p className="break-words">
-              <PersonName person={person} open={open} onOpen={actions?.onOpen} />
+              <PersonName person={person} open={open} onOpen={actions.onOpen} />
               {person.rank != null && (
                 <span className="ml-1.5 text-xs tabular-nums text-gray-500">
                   <span aria-hidden="true">#{person.rank}</span>
@@ -108,7 +105,7 @@ function CandidateCard({
             )}
             {location && <p className="mt-0.5 text-xs text-gray-500">{location}</p>}
           </div>
-          {actions && <CardActions person={person} actions={actions} />}
+          <CardActions person={person} actions={actions} />
         </div>
 
         <dl className="mt-3 space-y-2">
@@ -124,7 +121,7 @@ function CandidateCard({
           )}
           {person.keyPapers.length > 0 && (
             <CardRow label="Papers">
-              <CardPapers person={person} expandable={actions != null} />
+              <CardPapers person={person} />
             </CardRow>
           )}
           {career && <CardRow label="Experience">{career}</CardRow>}
@@ -151,7 +148,7 @@ function CardRow({ label, children }: { readonly label: string; readonly childre
   );
 }
 
-/** The person's name: the button that opens their panel, or plain text when read-only. */
+/** The person's name: the button that opens their panel. */
 function PersonName({
   person,
   open,
@@ -159,9 +156,8 @@ function PersonName({
 }: {
   readonly person: RecruitingPerson;
   readonly open: boolean;
-  readonly onOpen?: (person: RecruitingPerson) => void;
+  readonly onOpen: (person: RecruitingPerson) => void;
 }) {
-  if (onOpen == null) return <span className="font-semibold text-gray-900">{person.name}</span>;
   return (
     <button
       type="button"
@@ -299,15 +295,9 @@ function ProfilesMenu({ person }: { readonly person: RecruitingPerson }) {
 }
 
 /** The first papers, the rest on request, and how many more matched than the page was sent. */
-function CardPapers({
-  person,
-  expandable,
-}: {
-  readonly person: RecruitingPerson;
-  readonly expandable: boolean;
-}) {
+function CardPapers({ person }: { readonly person: RecruitingPerson }) {
   const [all, setAll] = useState(false);
-  const papers = expandable && !all ? person.keyPapers.slice(0, PAPERS_SHOWN) : person.keyPapers;
+  const papers = all ? person.keyPapers : person.keyPapers.slice(0, PAPERS_SHOWN);
   const hidden = person.keyPapers.length - papers.length;
   const unsent = person.matchedPapersCount - person.keyPapers.length;
   return (
