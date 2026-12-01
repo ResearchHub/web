@@ -29,7 +29,7 @@ export interface DafGrant {
   lastName?: string;
   donorEmail?: string;
   title?: string;
-  postId?: ID;
+  postId: ID;
 }
 
 /** The name on the donor's DAF account and their address, given on confirm. */
