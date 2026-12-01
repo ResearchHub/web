@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useId } from 'react';
-import { CreditCard, Plus, Minus, Check, Coins } from 'lucide-react';
+import { CreditCard, Plus, Minus, Check, Coins, Landmark } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faApplePay, faGooglePay, faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { ResearchCoinIcon } from '@/components/ui/icons/ResearchCoinIcon';
@@ -71,11 +71,11 @@ interface PaymentWidgetProps {
   hideButton?: boolean;
   /** Wallet payment method availability from Stripe */
   walletAvailability: WalletAvailability;
-  /** Whether to list the Endaoment (DAF) option at all */
+  /** Whether to list the donor-advised fund options (Endaoment and other DAFs) at all */
   offerEndaoment?: boolean;
   /**
    * Whether the fundraise has a non-profit org attached. Without one the
-   * Endaoment option is listed but disabled.
+   * DAF options are listed but disabled.
    */
   hasNonprofit?: boolean;
   /**
@@ -84,6 +84,9 @@ interface PaymentWidgetProps {
    */
   isAward?: boolean;
 }
+
+const NO_NONPROFIT_REASON =
+  "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.";
 
 /** Subtitle for the Endaoment (DAF) option, by availability and connection state. */
 function getEndaomentDescription(
@@ -224,9 +227,7 @@ export function PaymentWidget({
       id: 'endaoment',
       title: 'Donor-Advised Fund (DAF)',
       description: getEndaomentDescription(hasNonprofit, connected, selectedEndaomentFund),
-      disabledReason: hasNonprofit
-        ? undefined
-        : "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.",
+      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
       icon: (
         <Image
           src="/logos/endaoment_color.svg"
@@ -236,6 +237,15 @@ export function PaymentWidget({
           className="object-contain"
         />
       ),
+    },
+    {
+      id: 'daf_grant',
+      title: 'Another donor-advised fund',
+      description: hasNonprofit
+        ? 'Fidelity, Schwab, Vanguard and more'
+        : 'Not available for this proposal',
+      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
+      icon: <Landmark className="h-[18px] w-[18px] text-gray-600" />,
     },
     {
       id: 'credit_card',
@@ -277,7 +287,7 @@ export function PaymentWidget({
     if (option.id === 'funding_credits') {
       return fundingCreditsBalance > 0;
     }
-    if (option.id === 'endaoment') {
+    if (option.id === 'endaoment' || option.id === 'daf_grant') {
       return offerEndaoment;
     }
     if (option.id === 'apple_pay') {
