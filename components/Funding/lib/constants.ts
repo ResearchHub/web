@@ -102,7 +102,7 @@ export const DAF_SPONSORS: Record<
     minimumGrantUsd: 50,
   },
   SCHWAB_DAFGIVING360: {
-    name: 'Schwab Giving 360',
+    name: 'Schwab DAFgiving360',
     initials: 'S',
     badgeClassName: 'bg-sky-600',
     hint: 'Paste 4 fields',
