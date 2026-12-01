@@ -161,15 +161,6 @@ export function DafGrantsContent() {
           <div className="mb-5 space-y-2 text-sm text-gray-900">
             {[
               {
-                key: 'purpose',
-                check: (
-                  <>
-                    Grant purpose includes{' '}
-                    <span className="font-mono">{grantToReceive.referenceCode}</span>
-                  </>
-                ),
-              },
-              {
                 key: 'amount',
                 check: `Amount is ${formatAmount(grantToReceive.amountCents + grantToReceive.feeCents)} from ${DAF_SPONSORS[grantToReceive.sponsor].name}: ${formatAmount(grantToReceive.amountCents)} plus the ${formatAmount(grantToReceive.feeCents)} fee`,
               },

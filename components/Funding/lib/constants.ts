@@ -79,59 +79,123 @@ export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = isProduction()
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
 
 /**
- * DAF sponsors a donor can recommend a grant from: the badge and hint on each
- * sponsor's card, where to sign in, and its smallest grant in USD where it has one.
+ * DAF sponsors a donor can recommend a grant from, largest first: the logo on
+ * each sponsor's card (a wordmark already shows the name), where to sign in,
+ * and its smallest grant in USD where it has one.
  */
 export const DAF_SPONSORS: Record<
   DafSponsor,
   {
     name: string;
-    initials: string;
-    badgeClassName: string;
-    hint: string;
+    logo: string | null;
+    isWordmark?: boolean;
     url: string | null;
     minimumGrantUsd?: number;
   }
 > = {
   FIDELITY_CHARITABLE: {
     name: 'Fidelity Charitable',
-    initials: 'FC',
-    badgeClassName: 'bg-green-700',
-    hint: 'Paste 4 fields',
+    logo: '/logos/daf/fidelity-charitable.svg',
+    isWordmark: true,
     url: 'https://www.fidelitycharitable.org',
     minimumGrantUsd: 50,
   },
+  NATIONAL_PHILANTHROPIC_TRUST: {
+    name: 'National Philanthropic Trust',
+    logo: '/logos/daf/national-philanthropic-trust.svg',
+    isWordmark: true,
+    url: 'https://www.nptrust.org',
+    minimumGrantUsd: 250,
+  },
   SCHWAB_DAFGIVING360: {
     name: 'Schwab DAFgiving360',
-    initials: 'S',
-    badgeClassName: 'bg-sky-600',
-    hint: 'Paste 4 fields',
+    logo: '/logos/daf/dafgiving360.ico',
     url: 'https://www.dafgiving360.org',
     minimumGrantUsd: 50,
   },
   VANGUARD_CHARITABLE: {
     name: 'Vanguard Charitable',
-    initials: 'V',
-    badgeClassName: 'bg-red-800',
-    hint: '$500 minimum',
+    logo: '/logos/daf/vanguard-charitable.svg',
+    isWordmark: true,
     url: 'https://www.vanguardcharitable.org',
     minimumGrantUsd: 500,
   },
-  NATIONAL_PHILANTHROPIC_TRUST: {
-    name: 'National Philanthropic Trust',
-    initials: 'NPT',
-    badgeClassName: 'bg-violet-700',
-    hint: 'Paste 4 fields',
-    url: 'https://www.nptrust.org',
+  GOLDMAN_SACHS: {
+    name: 'Goldman Sachs Philanthropy Fund',
+    logo: '/logos/daf/goldman-sachs.svg',
+    url: 'https://pwm.gs.com/nam/en-us/what-we-do/philanthropic-strategy',
+  },
+  SILICON_VALLEY_CF: {
+    name: 'Silicon Valley Community Foundation',
+    logo: '/logos/daf/silicon-valley-community-foundation.png',
+    url: 'https://www.svcf.org',
+  },
+  MORGAN_STANLEY_GIFT: {
+    name: 'Morgan Stanley GIFT',
+    logo: '/logos/daf/morgan-stanley.svg',
+    url: 'https://www.morganstanley.com/what-we-do/wealth-management/gift',
+    minimumGrantUsd: 250,
+  },
+  AMERICAN_ENDOWMENT_FOUNDATION: {
+    name: 'American Endowment Foundation',
+    logo: '/logos/daf/american-endowment-foundation.png',
+    url: 'https://www.aefonline.org',
+    minimumGrantUsd: 250,
+  },
+  REN: {
+    name: 'Ren',
+    logo: '/logos/daf/ren.svg',
+    url: 'https://www.reninc.com',
+    minimumGrantUsd: 250,
+  },
+  NATIONAL_CHRISTIAN_FOUNDATION: {
+    name: 'National Christian Foundation',
+    logo: '/logos/daf/national-christian-foundation.svg',
+    url: 'https://www.ncfgiving.com',
+    minimumGrantUsd: 100,
+  },
+  BANK_OF_AMERICA: {
+    name: 'Bank of America Charitable Gift Fund',
+    logo: '/logos/daf/bank-of-america.svg',
+    url: 'https://www.bankofamerica.com/philanthropic/',
+    minimumGrantUsd: 250,
+  },
+  JEWISH_COMMUNAL_FUND: {
+    name: 'Jewish Communal Fund',
+    logo: '/logos/daf/jewish-communal-fund.svg',
+    url: 'https://jcfny.org',
+  },
+  RAYMOND_JAMES_CHARITABLE: {
+    name: 'Raymond James Charitable',
+    logo: '/logos/daf/raymond-james-charitable.png',
+    url: 'https://www.raymondjamescharitable.org',
+    minimumGrantUsd: 100,
+  },
+  US_CHARITABLE_GIFT_TRUST: {
+    name: 'U.S. Charitable Gift Trust',
+    logo: null,
+    url: 'https://www.uscharitablegifttrust.org',
+  },
+  DAFFY: {
+    name: 'Daffy',
+    logo: '/logos/daf/daffy.svg',
+    url: 'https://www.daffy.org',
+    minimumGrantUsd: 18,
   },
   OTHER: {
     name: 'Another provider',
-    initials: '+',
-    badgeClassName: 'bg-gray-500',
-    hint: 'Community foundation, bank…',
+    logo: null,
     url: null,
   },
 };
+
+/** The largest sponsors, shown as cards; the rest are found by search. */
+export const FEATURED_DAF_SPONSORS: DafSponsor[] = [
+  'FIDELITY_CHARITABLE',
+  'NATIONAL_PHILANTHROPIC_TRUST',
+  'SCHWAB_DAFGIVING360',
+  'VANGUARD_CHARITABLE',
+];
 
 export const AWARD_PAYMENT_METHODS: readonly PaymentMethodType[] = [
   'rsc',

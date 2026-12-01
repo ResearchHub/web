@@ -30,7 +30,10 @@ export const LogEvent = {
   FUNDRAISE_CONTRIBUTION_PAYMENT_METHOD_SELECTED: 'fundraise_contribution_payment_method_selected',
   FUNDRAISE_CONTRIBUTION_PAYMENT_SUCCESSFUL: 'fundraise_contribution_payment_successful',
   FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR: 'fundraise_contribution_payment_error',
-  // A grant recommended at another DAF: on its way, not yet paid.
+  // Grants from another DAF, after `payment_method_selected` with `daf_grant`:
+  // the donor picks their sponsor and gets the grant details, then says they
+  // recommended it. The money is on its way, not yet paid. Both carry `sponsor`.
+  FUNDRAISE_CONTRIBUTION_DAF_GRANT_STARTED: 'fundraise_contribution_daf_grant_started',
   FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED: 'fundraise_contribution_daf_grant_recommended',
   // RFP application funnel: a landing page's buttons, the workspace start
   // screen it leads to, the first message, the draft, and the submission.

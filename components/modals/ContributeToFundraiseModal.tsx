@@ -662,6 +662,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setDafGrant(
         await DafGrantService.createDafGrant(paymentTarget, Math.round(amountUsd * 100), sponsor)
       );
+      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_STARTED, { sponsor });
       setCurrentView('dafGrant');
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));
@@ -675,7 +676,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setIsContributing(true);
       setError(null);
       setDafGrant(await DafGrantService.confirmDafGrant(dafGrant!.id));
-      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED);
+      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED, {
+        sponsor: dafGrant!.sponsor,
+      });
       finishSuccess(dafSuccessMessage);
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));

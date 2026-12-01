@@ -1,9 +1,10 @@
 'use client';
 
-import { Copy, ExternalLink } from 'lucide-react';
+import { Copy, ExternalLink, Info } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Alert } from '@/components/ui/Alert';
 import { Button, buttonVariants } from '@/components/ui/Button';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
 import type { DafGrant } from '@/types/dafGrant';
 import { DAF_GRANT_PAYEE, DAF_SPONSORS } from './lib/constants';
@@ -47,7 +48,15 @@ export function DafGrantInstructions({
     <div className="space-y-6">
       <ol className="space-y-5 text-sm text-gray-600">
         <li>
-          <p className="font-medium text-gray-900">1. Copy these into your grant</p>
+          <div className="flex items-center gap-1.5">
+            <p className="font-medium text-gray-900">1. Copy these into your grant</p>
+            <Tooltip
+              content="Endaoment is the 501(c)(3) that holds the ResearchHub Charitable Fund. Copy the grant purpose exactly: it routes the grant to our fund and credits your gift."
+              width="w-64"
+            >
+              <Info className="h-4 w-4 cursor-help text-gray-500" />
+            </Tooltip>
+          </div>
           <dl className="mt-2 space-y-2">
             {fields.map(({ label, value }) => (
               <div
@@ -71,10 +80,6 @@ export function DafGrantInstructions({
               </div>
             ))}
           </dl>
-          <p className="mt-2 text-xs text-gray-500">
-            Endaoment is the 501(c)(3) that holds the ResearchHub Charitable Fund. Copy the grant
-            purpose exactly: it routes the grant to our fund and credits your gift.
-          </p>
         </li>
         <li>
           <p className="font-medium text-gray-900">2. Recommend the grant at {sponsor.name}</p>
