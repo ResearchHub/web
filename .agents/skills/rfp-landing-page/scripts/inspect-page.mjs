@@ -377,6 +377,13 @@ for (const [label, size] of Object.entries(SIZES)) {
       );
       return button ? button.getBoundingClientRect().top < innerHeight + 140 : false;
     });
+    report.phoneHeadlineLines = await page.evaluate(() => {
+      const h1 = document.querySelector('main h1');
+      if (!h1) return 0;
+      return Math.round(
+        h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)
+      );
+    });
   }
 
   // Once down the page first, so everything that plays when it scrolls in has
@@ -462,6 +469,10 @@ line(
   report.phoneFirstButtonOnFirstScreen
     ? 'the hero’s buttons are on it, or a short scroll under it'
     : 'THE HERO’S BUTTONS ARE WELL BELOW IT: shorten the paragraph or the headline'
+);
+line(
+  'Phone, headline',
+  `${report.phoneHeadlineLines} lines${report.phoneHeadlineLines > 3 ? ': MORE THAN THREE, so it pushes the box down' : ''}`
 );
 line(
   'Phone scrolls sideways',

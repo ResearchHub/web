@@ -39,8 +39,9 @@ the two things a visitor can do.
   Scrims in the page's ground keep the text readable over it.
 
 **A phone's first screen** holds the figure, the headline, the paragraph and
-at least the start of the box's first button. When it does not, the
-paragraph is too long: cut it. (On a raise, whose box is taller, the amount
+at least the start of the box's first button. When it does not, the words
+are too long: a headline that takes four lines on a phone (more than about
+six short words) or a paragraph over 35 words. Cut them. (On a raise, whose box is taller, the amount
 and the track are on the first screen and the buttons a short scroll under
 them.)
 
@@ -63,7 +64,10 @@ first ask is money: what the money makes possible.
 **Default: the row.** A headline, then three to seven ideas side by side in
 one row that scrolls sideways where it does not fit (arrows on wide screens,
 swipe on phones, the row bleeding off the right edge so a cut-off item shows
-there is more). Each idea is a large numeral, a small animated icon, a plain
+there is more). Four fit a desktop screen without scrolling, and what is
+off-screen is mostly not read: use more than four only when the call itself
+counts them (seven explanations). From a longer set of facts, pick the three
+or four that carry the case and leave the rest to the FAQs. Each idea is a large numeral, a small animated icon, a plain
 name, one or two sentences, and at most one labelled line that every idea
 shares ("When it lets go: …"). It is modelled on "Consciousness is an open
 problem" on `/consciousness`.

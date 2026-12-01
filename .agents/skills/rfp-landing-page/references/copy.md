@@ -27,7 +27,7 @@ is one line. A first draft that is longer will be sent back.
 
 | Piece                            | Size                                                                                                                 |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Hero headline                    | 8 words or fewer (the three pages: 6, 6 and 7)                                                                       |
+| Hero headline                    | 8 words or fewer (the three pages: 6, 6 and 7), and three lines or fewer on a phone                                  |
 | Hero paragraph                   | 2 or 3 sentences, 25 to 45 words                                                                                     |
 | Section headline                 | 8 words or fewer                                                                                                     |
 | Lead under a headline            | optional; 1 or 2 short sentences, under 30 words                                                                     |
