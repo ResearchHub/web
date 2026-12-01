@@ -40,9 +40,9 @@ export default async function LostlightHeroesPage({
         Hero <em>options</em>
       </h1>
       <p className="ll-prose mt-5 max-w-[42em]">
-        The figure on the page now and twenty-three new ones, each running live at desktop and phone
-        size. Move over them: each answers the pointer. Everything under the hero stays the same
-        whichever is chosen.
+        Four ways to show the two plates side by side, each running live at desktop and phone size.
+        Move over them: each answers the pointer. Everything under the hero stays the same whichever
+        is chosen.
       </p>
 
       <ol className="mt-14 space-y-20">
