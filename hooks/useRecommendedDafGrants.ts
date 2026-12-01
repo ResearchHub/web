@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useFundPanel } from '@/components/Funding/FundPanelContext';
-import { HIDDEN_PAYMENT_METHODS } from '@/components/Funding/lib/constants';
 import { useUser } from '@/contexts/UserContext';
 import { DafGrantService } from '@/services/dafGrant.service';
 import type { DafGrant } from '@/types/dafGrant';
@@ -19,7 +18,7 @@ export function useRecommendedDafGrants(fundraiseId: ID, isShown: boolean) {
   const [dafGrants, setDafGrants] = useState<DafGrant[]>([]);
 
   useEffect(() => {
-    if (!isShown || !user || isFundPanelOpen || HIDDEN_PAYMENT_METHODS.includes('daf_grant')) {
+    if (!isShown || !user || isFundPanelOpen) {
       return;
     }
     DafGrantService.getRecommendedDafGrants(fundraiseId)

@@ -1,5 +1,4 @@
 import type { DafSponsor } from '@/types/dafGrant';
-import { isProduction } from '@/utils/featureFlags';
 
 /**
  * Platform fee percentage for RSC payments.
@@ -69,11 +68,8 @@ export type PaymentMethodType =
 /**
  * Payment methods that are temporarily hidden from the UI.
  * These can be re-enabled when the integration is complete.
- * Grants from other DAFs stay off production until they are tested end to end.
  */
-export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = isProduction()
-  ? ['paypal', 'daf_grant']
-  : ['paypal'];
+export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = ['paypal'];
 
 /** The 501(c)(3) a donor's DAF sponsor pays; it holds the ResearchHub Charitable Fund. */
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
