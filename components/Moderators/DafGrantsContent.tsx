@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Landmark, Search } from 'lucide-react';
+import { CircleCheck, Landmark, Search } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/form/Checkbox';
 import { Input } from '@/components/ui/form/Input';
 import { ConfirmationModal } from '@/components/ui/form/ConfirmationModal';
 import { DAF_SPONSORS } from '@/components/Funding/lib/constants';
@@ -31,6 +32,12 @@ export function DafGrantsContent() {
   const { dafGrants, isLoading, error, receiveDafGrant } = usePendingDafGrants(referenceCode);
   const [grantToReceive, setGrantToReceive] = useState<DafGrant | null>(null);
   const [isReceiving, setIsReceiving] = useState(false);
+  const [hasCheckedMatch, setHasCheckedMatch] = useState(false);
+
+  const openReceive = (grant: DafGrant) => {
+    setHasCheckedMatch(false);
+    setGrantToReceive(grant);
+  };
 
   const handleConfirmReceive = async () => {
     setIsReceiving(true);
@@ -95,7 +102,7 @@ export function DafGrantsContent() {
               <div className="min-w-0">
                 <p className="text-sm font-medium text-gray-900">
                   <span className="font-mono">{grant.referenceCode}</span> ·{' '}
-                  {formatAmount(grant.amountCents + grant.feeCents)}
+                  {formatAmount(grant.amountCents)}
                 </p>
                 <p className="mt-1 text-sm text-gray-900">
                   {grant.firstName} {grant.lastName}{' '}
@@ -128,7 +135,7 @@ export function DafGrantsContent() {
                 >
                   {grant.status.toLowerCase()}
                 </span>
-                <Button variant="outlined" size="sm" onClick={() => setGrantToReceive(grant)}>
+                <Button variant="outlined" size="sm" onClick={() => openReceive(grant)}>
                   Mark received
                 </Button>
               </div>
@@ -143,12 +150,38 @@ export function DafGrantsContent() {
         title="Mark grant received"
         description={
           grantToReceive &&
-          `${grantToReceive.referenceCode}: ${formatAmount(grantToReceive.amountCents)} is added to the total and the authors are notified.`
+          `Check the grant at Endaoment matches before confirming. ${formatAmount(grantToReceive.amountCents)} is added to the total and the authors are notified.`
         }
         confirmLabel="Mark received"
+        confirmDisabled={!hasCheckedMatch}
         isConfirming={isReceiving}
         onConfirm={handleConfirmReceive}
-      />
+      >
+        {grantToReceive && (
+          <div className="mb-5 space-y-2 text-sm text-gray-900">
+            {[
+              <>
+                Grant purpose includes{' '}
+                <span className="font-mono">{grantToReceive.referenceCode}</span>
+              </>,
+              `Amount is ${formatAmount(grantToReceive.amountCents + grantToReceive.feeCents)} from ${DAF_SPONSORS[grantToReceive.sponsor].name}: ${formatAmount(grantToReceive.amountCents)} plus the ${formatAmount(grantToReceive.feeCents)} fee`,
+              `Donor is ${grantToReceive.firstName} ${grantToReceive.lastName}`,
+            ].map((check, index) => (
+              <p key={index} className="flex items-start gap-2">
+                <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
+                <span>{check}</span>
+              </p>
+            ))}
+            <Checkbox
+              id="daf-grant-match"
+              label="These match the grant at Endaoment"
+              checked={hasCheckedMatch}
+              onCheckedChange={setHasCheckedMatch}
+              className="pt-2"
+            />
+          </div>
+        )}
+      </ConfirmationModal>
     </div>
   );
 }
