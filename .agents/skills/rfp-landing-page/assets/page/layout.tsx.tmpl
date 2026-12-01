@@ -1,0 +1,47 @@
+import { Metadata } from 'next';
+import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { __Slug__Shell } from './components/__Slug__Shell';
+import './__slug__.css';
+
+// TODO(identity): the page's two faces, from next/font/google, used by no
+// other RFP landing page (the skill's table lists the ones taken): a display
+// face for headlines and numerals, and a label face. Body text and controls
+// stay in Geist. For example:
+//
+//   import { Cormorant, DM_Mono } from 'next/font/google';
+//   const display = Cormorant({
+//     subsets: ['latin'],
+//     style: ['normal', 'italic'],
+//     variable: '--font-__slug__-display',
+//     display: 'swap',
+//   });
+//   const label = DM_Mono({
+//     subsets: ['latin'],
+//     weight: ['400', '500'],
+//     variable: '--font-__slug__-label',
+//     display: 'swap',
+//   });
+//   const FONTS = `${display.variable} ${label.variable}`;
+const FONTS = '';
+
+export const metadata: Metadata = {
+  ...buildOpenGraphMetadata({
+    // TODO(copy): the hero's headline, and the hero's paragraph in one or two sentences.
+    title: 'TODO: the headline',
+    description: 'TODO: what the call is after, and what it asks of the reader.',
+    url: '/__slug__',
+    // At launch: the page's own hero at 1200×630, with no amount in it.
+    // image: '/__slug__/og.jpg',
+  }),
+  title: {
+    // TODO(copy): the call's name.
+    default: 'TODO: the call’s name: request for proposals',
+    template: `%s | ${SITE_CONFIG.name}`,
+  },
+  // TODO(launch): remove once the RFP is live and its `productionPostId` is set.
+  robots: { index: false, follow: false },
+};
+
+export default function __Slug__Layout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <__Slug__Shell fontClassName={FONTS}>{children}</__Slug__Shell>;
+}

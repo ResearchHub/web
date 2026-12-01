@@ -1,14 +1,15 @@
 import { Sequence } from '@/app/consciousness/components/Motion';
-import { HOW_TO_APPLY_ID, LETTER_PARTS, LOG_LINES, NEXT_STEPS, WEIGHED } from '../data/content';
+import { HOW_TO_APPLY_ID, LETTER_PARTS, TIMELINE } from '../data/content';
 import { WriteLetterButton } from './Actions';
 import { Lead, Section, SectionHead } from './Parts';
+import { TimelineIcon } from './TimelineIcons';
 
 /** How many lines each part of the sheet is drawn with, and how far the last runs. */
 const SHEET_LINES = [
-  [100, 94, 58],
   [100, 97, 100, 42],
   [100, 71],
   [96, 36],
+  [100, 94, 58],
 ];
 
 /**
@@ -25,7 +26,7 @@ function Sheet() {
       />
       <div
         role="img"
-        aria-label="A one-page letter in four parts: your reading of the list, what you would do, who would do it, and time and cost."
+        aria-label={`A one-page letter in four parts: ${LETTER_PARTS.map((part) => part.title.toLowerCase()).join(', ')}.`}
         className="relative -rotate-[1.6deg] rounded-[5px] bg-[#f6f0e6] px-7 pb-9 pt-7 text-[#1d1711] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9)] tablet:px-9 tablet:pb-11 tablet:pt-8"
       >
         <div className="flex items-center justify-between border-b border-[#1d1711]/15 pb-3">
@@ -60,41 +61,55 @@ function Sheet() {
   );
 }
 
-/** The public log the funder hopes funded work will keep, line by line. */
-function PublicLog() {
+/** Each step's colour, cool at the start of the track and warm by its end. */
+const STEP_HEAT = ['var(--k-cold)', 'var(--k-violet)', 'var(--k-rose)', 'var(--k-amber)'];
+
+/**
+ * From a posted letter to a funded study, as a track with a mark for each
+ * step: across the page on wide screens, with each step's picture over its
+ * mark, and down the page otherwise, with the picture beside it. A small
+ * light runs the track where motion is welcome (knots.css, `k-tl-*`).
+ */
+function Timeline() {
   return (
-    <div className="rounded-[14px] border border-[color:var(--k-line)] bg-[var(--k-night-2)] p-5 tablet:p-6">
-      <p className="k-mono flex items-center justify-between text-[var(--k-mute)]">
-        <span>Public log · an example</span>
-        <span aria-hidden className="flex gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--k-cold)]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--k-rose)]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--k-amber)]" />
-        </span>
-      </p>
-      <ul className="mt-4 space-y-2.5 font-[family-name:var(--k-mono)] text-[12.5px] leading-snug text-[var(--k-soft)] tablet:text-[13.5px]">
-        {LOG_LINES.map((line, i) => (
-          <li
-            key={line}
-            className="k-log-line flex gap-3"
-            style={{ '--i': i } as React.CSSProperties}
-          >
-            <span aria-hidden className="text-[var(--k-amber)]">
-              ›
-            </span>
-            {line}
+    <div className="relative mt-10 tablet:mt-14">
+      <div
+        aria-hidden
+        className="k-tl-track absolute bottom-2 left-[6px] top-6 w-px lg:bottom-auto lg:left-0 lg:right-0 lg:top-[94px] lg:h-px lg:w-auto"
+      >
+        <span className="k-tl-light" />
+      </div>
+      <ol className="relative grid grid-cols-1 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
+        {TIMELINE.map((step, i) => (
+          <li key={step.title} className="k-reveal relative pl-10 lg:pl-0 lg:pt-[124px]">
+            <TimelineIcon
+              step={i}
+              color={STEP_HEAT[i]}
+              className="h-[60px] w-[60px] lg:absolute lg:left-0 lg:top-0 lg:h-[72px] lg:w-[72px]"
+            />
+            <span
+              aria-hidden
+              className="absolute left-0 top-[23px] h-[13px] w-[13px] rounded-full ring-4 ring-[var(--k-night)] lg:top-[88px]"
+              style={{ background: STEP_HEAT[i] }}
+            />
+            <h4 className="k-serif mt-3 text-[25px] leading-[1.08] tablet:text-[27px] lg:mt-0">
+              {step.title}
+            </h4>
+            <p className="mt-2 max-w-[26em] text-[14.5px] leading-[1.5] text-[var(--k-soft)]">
+              {step.text}
+            </p>
           </li>
         ))}
-      </ul>
-      <span aria-hidden className="k-caret mt-2.5 block h-3.5 w-[7px] bg-[var(--k-amber)]" />
+      </ol>
     </div>
   );
 }
 
 /**
- * How to apply: a letter of intent, a page or less. The sheet and its four
- * parts, how letters are weighed, what happens after one is posted, and what
- * is hoped for from funded work. The dock's "How to apply" scrolls here.
+ * How to apply: a letter of intent, a page or less. The sheet and the four
+ * things to write, then "Decisions and timeline": what happens after a
+ * letter is posted, as a timeline. "How to apply" in the hero and the dock
+ * scrolls here.
  */
 export function Letter() {
   return (
@@ -104,7 +119,10 @@ export function Letter() {
           <SectionHead id="apply-title">
             How to <em>apply.</em>
           </SectionHead>
-          <Lead>One page is enough. Write a letter of intent on one study, or on part of one.</Lead>
+          <Lead>
+            A letter of intent is a one-page brief, with enough detail to get the funder excited.
+            One study, or part of one, is plenty.
+          </Lead>
           <ol className="mt-9 border-t border-[color:var(--k-line-2)]">
             {LETTER_PARTS.map((part, i) => (
               <li
@@ -132,48 +150,10 @@ export function Letter() {
         </div>
       </div>
 
-      <div className="mt-20 grid grid-cols-1 gap-x-16 gap-y-14 border-t border-[color:var(--k-line)] pt-12 content-md:grid-cols-12 tablet:mt-28 tablet:pt-16">
-        <div className="content-md:col-span-5">
-          <h3 className="k-mono text-[var(--k-mute)]">How letters are weighed</h3>
-          <ul className="mt-5 space-y-5">
-            {WEIGHED.map((w) => (
-              <li key={w.title} className="k-reveal">
-                <p className="text-[16px] font-medium leading-snug text-[var(--k-text)]">
-                  {w.title}
-                </p>
-                <p className="mt-1 text-[14px] leading-[1.5] text-[var(--k-soft)]">{w.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="content-md:col-span-7">
-          <h3 className="k-mono text-[var(--k-mute)]">What happens next</h3>
-          <ol className="mt-5 grid grid-cols-1 gap-x-6 gap-y-7 mobile:grid-cols-2">
-            {NEXT_STEPS.map((step, i) => (
-              <li key={step.title} className="k-reveal relative pl-12">
-                <span
-                  aria-hidden
-                  className="k-serif absolute left-0 top-0 flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--k-warm)] text-[19px] leading-none text-[var(--k-amber)]"
-                >
-                  {i + 1}
-                </span>
-                <p className="text-[16px] font-medium leading-snug text-[var(--k-text)]">
-                  {step.title}
-                </p>
-                <p className="mt-1 text-[14px] leading-[1.5] text-[var(--k-soft)]">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="k-reveal mt-10 grid grid-cols-1 gap-6 tablet:grid-cols-2 tablet:items-center">
-            <p className="text-[14.5px] leading-[1.6] text-[var(--k-soft)]">
-              It is hoped that funded work will register its plan in public before data are
-              collected, report whatever the result, share its data and code, and keep a simple
-              public log. Frequent one-liners are ideal. These weigh in selection.
-            </p>
-            <PublicLog />
-          </div>
-        </div>
-      </div>
+      <h3 className="k-reveal k-serif mt-20 border-t border-[color:var(--k-line)] pt-12 text-[clamp(30px,3.4vw,48px)] leading-none tablet:mt-28 tablet:pt-16">
+        Decisions and <em>timeline.</em>
+      </h3>
+      <Timeline />
     </Section>
   );
 }

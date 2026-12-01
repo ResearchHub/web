@@ -42,6 +42,10 @@ export default {
         semibold: '600',
       },
       keyframes: {
+        // Scroll a list shown twice over by half its height (the Scientist Finder landing page).
+        'recruiting-endless-list': {
+          to: { transform: 'translateY(-50%)' },
+        },
         'pulse-dot': {
           '0%, 100%': { opacity: '0.3', transform: 'scale(1)' },
           '50%': { opacity: '0.6', transform: 'scale(1.3)' },

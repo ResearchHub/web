@@ -5,6 +5,7 @@ import { cn } from '@/utils/styles';
 import { DEFAULT_HERO, HEROES, type HeroId, type HeroLayout } from '../art/heroes';
 import type { RfpView } from '../data/rfp';
 import { FundButton, HowToApplyLink, WriteLetterButton } from './Actions';
+import { AdminMenu } from './AdminMenu';
 import { HeroArt } from './HeroArt';
 import { HeroCard } from './HeroCard';
 
@@ -51,7 +52,7 @@ const LAYOUT: Record<
  * The hero: the question, over a figure that does what the page is about,
  * and a box with what has been raised, who funds the call and the page's
  * two buttons. Back and home sit at the top left and "How to apply" at the
- * top right. Which figure, and so how the hero is composed, is `hero`
+ * top right, with the RFP's "More" menu beside it for those who may edit it. Which figure, and so how the hero is composed, is `hero`
  * (`art/heroes.ts`). On phones the figure takes the top of the screen and
  * the text follows below it.
  */
@@ -84,10 +85,13 @@ export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId
             <Logo size={30} variant="white" />
           </Link>
         </div>
-        <HowToApplyLink
-          placement="hero"
-          className="whitespace-nowrap text-[14.5px] text-[var(--k-text)]"
-        />
+        <div className="flex items-center gap-1.5">
+          <HowToApplyLink
+            placement="hero"
+            className="whitespace-nowrap text-[14.5px] text-[var(--k-text)]"
+          />
+          <AdminMenu editing={rfp.editing} rfpHref={rfp.rfpHref} />
+        </div>
       </header>
 
       <div

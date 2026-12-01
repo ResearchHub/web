@@ -87,8 +87,14 @@ const FRAG = /* glsl */ `
     d = smin(d, ellipse(p, vec2(0.0, -0.20), vec2(0.172, 0.20)), 0.08);
     d = smin(d, ellipse(p, vec2(0.0, -0.50), vec2(0.225, 0.19)), 0.09);
     d = smin(d, capsule(p, vec2(0.0, 0.265), vec2(0.245, 0.215 + lift), 0.062), 0.07);
-    d = smin(d, capsule(p, vec2(0.0, 0.30), vec2(0.0, 0.47), 0.052), 0.07);
-    d = smin(d, ellipse(p, vec2(0.0, 0.575), vec2(0.088, 0.108)), 0.035);
+    // A short, sturdy neck: about a third of the head's height shows.
+    d = smin(d, capsule(p, vec2(0.0, 0.30), vec2(0.0, 0.42), 0.058), 0.07);
+    // The head, a little under half as wide as the shoulders: the skull, the
+    // jaw under it narrowing to the neck, and the ears.
+    float head = ellipse(p, vec2(0.0, 0.565), vec2(0.106, 0.112));
+    head = smin(head, ellipse(p, vec2(0.0, 0.468), vec2(0.086, 0.072)), 0.035);
+    head = smin(head, ellipse(p, vec2(0.107, 0.515), vec2(0.011, 0.026)), 0.012);
+    d = smin(d, head, 0.014);
     float arm = capsule(p, vec2(0.268, 0.205 + lift), vec2(0.318, -0.17), 0.058);
     arm = smin(arm, capsule(p, vec2(0.318, -0.17), vec2(0.345, -0.62), 0.047), 0.04);
     return smin(d, arm, 0.035);
@@ -123,7 +129,8 @@ const FRAG = /* glsl */ `
     T += 0.06 * exp(-(pow((ax - 0.212) / 0.04, 2.0) + pow((b.y - 0.08) / 0.07, 2.0)));
     T += 0.05 * exp(-(pow(b.x / 0.12, 2.0) + pow((b.y + 0.36) / 0.10, 2.0)));
     T -= 0.11 * smoothstep(0.235, 0.29, ax) * smoothstep(0.12, -0.12, b.y);
-    T -= 0.24 * smoothstep(0.49, 0.60, b.y);
+    // Hair is cool, but not so cool that the skull is lost against the night.
+    T -= 0.15 * smoothstep(0.46, 0.58, b.y);
     T += 0.05 * (noise(b * 9.0 + 3.0) - 0.5) + 0.03 * (noise(b * 21.0 - 7.0) - 0.5);
     T += 0.012 * breath * smoothstep(0.15, 0.0, ax);
 
@@ -256,7 +263,7 @@ export const createThermogram: HeroStart = (canvas, options) => {
         // Head and shoulders across the top, above the text.
         body.scale = Math.min((0.86 * w) / 0.66, 520) / h;
         body.x = 0;
-        body.y = 0.5 - 64 / h - 0.683 * body.scale;
+        body.y = 0.5 - 64 / h - 0.677 * body.scale;
       } else {
         // The whole back, to the right of the text: as large as the height
         // allows, but never more than about two fifths of the width.

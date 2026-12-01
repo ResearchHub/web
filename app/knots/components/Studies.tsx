@@ -98,7 +98,7 @@ export function Studies() {
 
       <div className="mx-auto mt-16 max-w-[40em] border-t border-[color:var(--k-line)] pt-14 text-center tablet:mt-28 tablet:pt-20">
         <h3 className="k-reveal k-serif text-[clamp(27px,2.7vw,38px)] leading-[1.08]">
-          Or one not listed.
+          Or suggest a new study.
         </h3>
         <p className="k-reveal mx-auto mt-3 max-w-[30em] text-[16px] leading-[1.6] text-[var(--k-soft)]">
           Anything that might help tell what a knot is.

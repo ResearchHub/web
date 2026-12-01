@@ -562,18 +562,35 @@ function Animals() {
   return (
     <Frame>
       <path d="M30 110H250" {...FAINT} />
+      {/* The far legs, fainter, then the horse in profile: head low, facing left. */}
       <path
-        d="M72 24L56 46Q53 51 58 52L70 47Q80 50 84 58Q88 70 98 76Q138 84 176 78M77 23Q94 28 104 44Q138 50 172 44Q188 46 190 62Q190 72 182 76M72 24l2 -9l5 8M102 77L100 92L102 108M112 79L114 108M182 76L190 91L186 108M174 79L180 93L176 108M189 52Q206 60 202 92"
+        d="M122 73L127 90L124 102L126 109M174 73L184 89L180 102L182 109"
+        {...INK}
+        strokeOpacity={0.3}
+      />
+      <path
+        d="M104 58C100 52 96 46 91 42C86 47 79 51 71 53L63 56C57 57 54 53 57 48L74 24C75 19 76 14 78 9L84 18C99 21 112 29 122 39C137 44 154 44 170 40C183 37 193 42 194 53C194 61 191 67 185 71C168 76 134 76 116 72C109 69 105 64 104 58Z"
         {...INK}
       />
+      <path d="M114 72L111 90L113 102L110 109M186 71L195 88L190 102L192 109" {...INK} />
+      {/* Hooves, the mane along the crest, the tail, an eye and a nostril. */}
+      <path d="M106 110H114M122 110H130M178 110H186M188 110H196" {...INK} strokeWidth={2.2} />
+      <path
+        d="M87 21C99 25 110 32 119 40M90 27C98 30 105 35 111 41"
+        {...INK}
+        strokeOpacity={0.34}
+      />
+      <path d="M193 46C204 50 209 66 205 90M194 50C201 56 203 70 200 86" {...INK} />
+      <circle cx={72} cy={32} r={1.5} fill="var(--k-text)" fillOpacity={0.7} />
+      <circle cx={60.5} cy={51.5} r={1} fill="var(--k-text)" fillOpacity={0.5} />
       {[
-        [122, 49],
-        [146, 51],
-        [166, 48],
+        [132, 50],
+        [152, 51],
+        [171, 48],
       ].map(([x, y], i) => (
         <g key={x} className="k-sg-blink" style={turn(i)}>
-          <Glow x={x} y={y} r={15} />
-          <circle cx={x} cy={y} r={6} {...WARM} />
+          <Glow x={x} y={y} r={13} />
+          <circle cx={x} cy={y} r={5} {...WARM} />
         </g>
       ))}
     </Frame>
