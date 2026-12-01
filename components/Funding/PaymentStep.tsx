@@ -105,11 +105,14 @@ const toSponsorOption = (sponsor: DafSponsor): SelectOption<DafSponsor> => ({
 });
 
 /** The sponsors that aren't cards whose name matches, then always "Another provider". */
-const searchOtherDafSponsors = async (query: string) =>
-  OTHER_DAF_SPONSORS.filter(
-    (sponsor) =>
-      sponsor === 'OTHER' || DAF_SPONSORS[sponsor].name.toLowerCase().includes(query.toLowerCase())
-  ).map(toSponsorOption);
+const searchOtherDafSponsors = (query: string) =>
+  Promise.resolve(
+    OTHER_DAF_SPONSORS.filter(
+      (sponsor) =>
+        sponsor === 'OTHER' ||
+        DAF_SPONSORS[sponsor].name.toLowerCase().includes(query.toLowerCase())
+    ).map(toSponsorOption)
+  );
 
 /**
  * Payment step component combining payment method selection with receipt-style line items.
