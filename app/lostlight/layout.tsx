@@ -28,15 +28,12 @@ export const metadata: Metadata = {
     description:
       'In 1950 a glass plate caught nine points of light seen on no other picture of that sky. Project Lost Light rewards teams who search other old plates to find out what they were.',
     url: '/lostlight',
-    // At launch: the page's own hero at 1200×630, with no amount in it.
-    // image: '/lostlight/og.jpg',
+    image: '/lostlight/og.jpg',
   }),
   title: {
     default: 'Project Lost Light: request for proposals',
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  // TODO(launch): remove once the RFP is live and its `productionPostId` is set.
-  robots: { index: false, follow: false },
 };
 
 export default function LostlightLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -47,11 +47,6 @@ export interface Scene {
   pointer?(x: number, y: number): void;
   /** The pointer has left the figure, or has not moved for a few seconds. */
   pointerOut?(): void;
-  /**
-   * A press on the figure itself (mouse or touch), in CSS pixels from the
-   * canvas's top left. Presses on the page's links and buttons never reach it.
-   */
-  tap?(x: number, y: number): void;
   dispose?(): void;
   /** How many seconds into its own play a still frame says the most. */
   stillAt: number;
@@ -140,17 +135,6 @@ export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptio
     idle = setTimeout(pointerOut, 3000);
   };
 
-  const onTap = (event: PointerEvent) => {
-    if (!scene.tap) return;
-    const target = event.target as Element | null;
-    if (target?.closest?.('a, button, input, select, textarea, [role="button"]')) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
-    scene.tap(x, y);
-  };
-
   size();
   const resizeObserver = new ResizeObserver(() => {
     size();
@@ -170,7 +154,6 @@ export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptio
   } else {
     window.addEventListener('pointermove', onPointer, { passive: true });
     window.addEventListener('pointerdown', onPointer, { passive: true });
-    window.addEventListener('pointerdown', onTap, { passive: true });
     frame = requestAnimationFrame(loop);
   }
 
@@ -181,7 +164,6 @@ export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptio
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('pointerdown', onPointer);
-      window.removeEventListener('pointerdown', onTap);
       clearTimeout(idle);
       scene.dispose?.();
     },

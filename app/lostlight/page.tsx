@@ -1,10 +1,8 @@
 import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
-import { parseHero } from './art/heroes';
 import { ActionDock } from './components/ActionDock';
 import { Archive } from './components/Archive';
 import { Hero } from './components/Hero';
-import { HeroSwitcher } from './components/HeroSwitcher';
 import { HowToApply } from './components/HowToApply';
 import { Ideas } from './components/Ideas';
 import { Items } from './components/Items';
@@ -34,14 +32,10 @@ export default async function LostlightPage({
   const params = await searchParams;
   const live = await loadLiveRfp(rfpPostId(params.rfp));
   const rfp = rfpView(live?.work ?? null);
-  // The other candidate figures are for design review: `?hero=` only applies
-  // with `?design=1`, which also shows the switcher.
-  const design = params.design === '1';
-  const hero = parseHero(design ? params.hero : undefined);
   const page = (
     <>
       <PictureDefs />
-      <Hero rfp={rfp} hero={hero} />
+      <Hero rfp={rfp} />
       <Ideas />
       <Archive />
       <Items />
@@ -52,7 +46,6 @@ export default async function LostlightPage({
       <References />
       <ActionDock rfp={rfp} />
       <Footer rfpHref={rfp.rfpHref} />
-      {design && <HeroSwitcher current={hero} />}
     </>
   );
   if (!live) return page;

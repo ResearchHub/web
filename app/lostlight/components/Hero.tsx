@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 import { BackButton } from '@/app/consciousness/components/BackButton';
-import { DEFAULT_HERO, type HeroId } from '../art/heroes';
 import { HERO } from '../data/content';
 import { RAISE, type RfpView } from '../data/rfp';
 import { ApplyButton, FundButton, HowToApplyLink } from './Actions';
@@ -21,13 +20,13 @@ import { Cited, HeadlineText } from './Parts';
  * that raises toward a goal. Nothing else goes here: no line above the
  * headline, no caption on the figure, no strip of terms under the box.
  */
-export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId }) {
+export function Hero({ rfp }: { rfp: RfpView }) {
   return (
     <section
       aria-labelledby="lostlight-title"
       className="ll-night relative isolate flex min-h-[100svh] flex-col overflow-hidden"
     >
-      <HeroArt key={hero} hero={hero} />
+      <HeroArt />
       {/* Scrims so the type reads over the sky. On phones, from where the
           text starts (in screen heights: the hero is taller than a phone's
           screen). From tablet up, under the text column (58% of the width,

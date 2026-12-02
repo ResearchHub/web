@@ -1,7 +1,7 @@
 import { clamp01, mulberry, play, ramp, type HeroStart, type Scene } from './scene';
 
 /**
- * Hero option U, "Plate room": an observatory's plate room at night. On a
+ * The hero, "Plate room": an observatory's plate room at night. On a
  * wooden desk stands a tilted light box, its glow the room's main light, and
  * on it two glass plates of the same patch of sky lie side by side: 1950 and
  * 1952, negatives, dark specks of stars on pale grey-green emulsion, dated
