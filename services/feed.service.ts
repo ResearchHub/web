@@ -30,6 +30,7 @@ export class FeedService {
     userId?: string;
     viewAsUserId?: number;
     includePrivate?: boolean;
+    fundingMechanism?: string;
   }): Promise<{ entries: FeedEntry[]; hasMore: boolean; count: number }> {
     const queryParams = new URLSearchParams();
     if (params?.page) queryParams.append('page', params.page.toString());
@@ -56,6 +57,9 @@ export class FeedService {
     }
     if (params?.includePrivate) {
       queryParams.append('include_private', 'true');
+    }
+    if (params?.fundingMechanism) {
+      queryParams.append('funding_mechanism', params.fundingMechanism);
     }
 
     // Determine which endpoint to use

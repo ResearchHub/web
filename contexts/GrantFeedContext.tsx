@@ -24,6 +24,9 @@ interface GrantFeedContextValue {
   loadMore: () => Promise<void>;
   sortBy: GrantSortOption;
   setSortBy: (value: GrantSortOption) => void;
+  /** Standard or prize RFPs only; unset lists both. */
+  fundingMechanism?: string;
+  setFundingMechanism: (value?: string) => void;
   activate: () => void;
   restoredScrollPosition: number | null;
   lastClickedEntryId: string | null;
@@ -66,6 +69,9 @@ export function GrantFeedProvider({ children }: { children: ReactNode }) {
   const [page, setPage] = useState(initialPage);
   const pageRef = useRef(initialPage);
   const [sortBy, setSortBy] = useState<GrantSortOption>(initialSortBy);
+  const [fundingMechanism, setFundingMechanism] = useState(
+    restoredState?.filters?.fundingMechanism
+  );
 
   const [activated, setActivated] = useState(hasRestoredEntries);
   const activate = useCallback(() => setActivated(true), []);
@@ -83,6 +89,7 @@ export function GrantFeedProvider({ children }: { children: ReactNode }) {
         endpoint: 'grant_feed',
         contentType: 'GRANT',
         ordering: sortBy,
+        fundingMechanism,
       });
       setEntries(result.entries);
       setHasMore(result.hasMore);
@@ -91,7 +98,7 @@ export function GrantFeedProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, [sortBy]);
+  }, [sortBy, fundingMechanism]);
 
   useEffect(() => {
     if (!activated) return;
@@ -114,6 +121,7 @@ export function GrantFeedProvider({ children }: { children: ReactNode }) {
         endpoint: 'grant_feed',
         contentType: 'GRANT',
         ordering: sortBy,
+        fundingMechanism,
       });
       setEntries((prev) => [...prev, ...result.entries]);
       setHasMore(result.hasMore);
@@ -124,7 +132,7 @@ export function GrantFeedProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoadingMore(false);
     }
-  }, [isLoading, isLoadingMore, hasMore, sortBy]);
+  }, [isLoading, isLoadingMore, hasMore, sortBy, fundingMechanism]);
 
   const value = useMemo<GrantFeedContextValue>(
     () => ({
@@ -136,6 +144,8 @@ export function GrantFeedProvider({ children }: { children: ReactNode }) {
       loadMore,
       sortBy,
       setSortBy,
+      fundingMechanism,
+      setFundingMechanism,
       activate,
       restoredScrollPosition,
       lastClickedEntryId,
@@ -150,6 +160,7 @@ export function GrantFeedProvider({ children }: { children: ReactNode }) {
       page,
       loadMore,
       sortBy,
+      fundingMechanism,
       activate,
       restoredScrollPosition,
       lastClickedEntryId,

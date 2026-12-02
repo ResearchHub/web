@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Trophy } from 'lucide-react';
 import { FeedContent } from '@/components/Feed/FeedContent';
 import { GrantSortAndFilters } from '@/components/Funding/GrantSortAndFilters';
-import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { Tabs } from '@/components/ui/Tabs';
 import { isFoundationUser } from '@/components/Bounty/lib/bountyUtil';
 import { FOUNDATION_ORGANIZATION_NAME, FOUNDATION_RFP_MIN_USD } from '@/config/constants';
@@ -34,21 +33,15 @@ function isUnderfundedFoundationRfp(entry: FeedEntry): boolean {
   return isFoundation && getGrantBadgeAmount(grant).usd < FOUNDATION_RFP_MIN_USD;
 }
 
-/** The RFP list's filter, kept in the URL so it survives going to an RFP and back. */
-const FUNDING_TYPE_PARAM = 'type';
+const ALL_FUNDING_TYPES = 'all';
+/** The RFP list's filter: every RFP, or one funding mechanism, which the API filters by. */
 const FUNDING_TYPE_TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'standard', label: 'Standard' },
-  { id: 'prize', label: 'Prizes', icon: Trophy },
+  { id: ALL_FUNDING_TYPES, label: 'All' },
+  { id: 'FUNDING', label: 'Standard' },
+  { id: 'AWARD', label: 'Prizes', icon: Trophy },
 ];
 
-function isPrizeRfp(entry: FeedEntry): boolean {
-  return isAwardMechanism((entry.content as FeedGrantContent).grant?.fundingMechanism);
-}
-
 export function FundGrantsPageContent() {
-  const router = useRouter();
-  const pathname = usePathname();
   const {
     entries,
     isLoading,
@@ -58,6 +51,8 @@ export function FundGrantsPageContent() {
     loadMore,
     sortBy,
     setSortBy,
+    fundingMechanism,
+    setFundingMechanism,
     activate,
     restoredScrollPosition,
     lastClickedEntryId,
@@ -68,7 +63,10 @@ export function FundGrantsPageContent() {
     activate();
   }, [activate]);
 
-  const persistedFilters = useMemo(() => ({ sortBy }), [sortBy]);
+  const persistedFilters = useMemo(
+    () => ({ sortBy, ...(fundingMechanism && { fundingMechanism }) }),
+    [sortBy, fundingMechanism]
+  );
   const { user } = useUser();
   const searchParams = useSearchParams();
   // Admins can reveal everything from the shield menu on the RFPs tab.
@@ -78,26 +76,10 @@ export function FundGrantsPageContent() {
     () => (showAllRfps ? entries : entries.filter((entry) => !isUnderfundedFoundationRfp(entry))),
     [entries, showAllRfps]
   );
-  const fundingType = searchParams.get(FUNDING_TYPE_PARAM) ?? 'all';
-  const shownEntries =
-    fundingType === 'all'
-      ? visibleEntries
-      : visibleEntries.filter((entry) => isPrizeRfp(entry) === (fundingType === 'prize'));
-
-  const showFundingType = (type: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (type === 'all') {
-      params.delete(FUNDING_TYPE_PARAM);
-    } else {
-      params.set(FUNDING_TYPE_PARAM, type);
-    }
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  };
 
   return (
     <FeedContent
-      entries={shownEntries}
+      entries={visibleEntries}
       isLoading={isLoading}
       isLoadingMore={isLoadingMore}
       hasMore={hasMore}
@@ -106,8 +88,8 @@ export function FundGrantsPageContent() {
         <Tabs
           variant="pill"
           tabs={FUNDING_TYPE_TABS}
-          activeTab={fundingType}
-          onTabChange={showFundingType}
+          activeTab={fundingMechanism ?? ALL_FUNDING_TYPES}
+          onTabChange={(id) => setFundingMechanism(id === ALL_FUNDING_TYPES ? undefined : id)}
           rightContent={<GrantSortAndFilters sortBy={sortBy} onSortChange={setSortBy} />}
         />
       }
