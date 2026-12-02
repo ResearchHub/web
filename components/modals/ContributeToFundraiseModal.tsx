@@ -874,6 +874,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         <WireInstructions
           amountUsd={amountUsd}
           paymentTarget={paymentTarget}
+          onReveal={() => logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_WIRE_DETAILS_REVEALED)}
           onSent={handleWireSent}
           onBookCall={() => logCallBooking('wire')}
         />

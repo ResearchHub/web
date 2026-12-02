@@ -110,6 +110,27 @@ export function CopyFields({ fields }: Readonly<{ fields: CopyField[] }>) {
 }
 
 /** A call with our chief of staff, offered as a person rather than a link. */
+export function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
+  return (
+    <a
+      href={CONCIERGE.bookingUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onBook}
+      className="mt-3 flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2.5 transition-colors hover:border-primary-200 hover:bg-primary-50/40"
+    >
+      <Avatar src={CONCIERGE.avatarUrl} alt={CONCIERGE.name} size={36} />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-gray-900">
+          Book a 15-minute call with {CONCIERGE.name}
+        </span>
+        <span className="block text-xs text-gray-500">Our {CONCIERGE.title.toLowerCase()}</span>
+      </span>
+      <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+    </a>
+  );
+}
+
 export function TalkToUsStep({
   number,
   reason,
@@ -118,22 +139,7 @@ export function TalkToUsStep({
   return (
     <GiftStep number={number} title="Talk to us, if you'd like">
       <p className="mt-0.5">{reason}</p>
-      <a
-        href={CONCIERGE.bookingUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={onBook}
-        className="mt-3 flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2.5 transition-colors hover:border-primary-200 hover:bg-primary-50/40"
-      >
-        <Avatar src={CONCIERGE.avatarUrl} alt={CONCIERGE.name} size={36} />
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium text-gray-900">
-            Book a 15-minute call with {CONCIERGE.name}
-          </span>
-          <span className="block text-xs text-gray-500">Our {CONCIERGE.title.toLowerCase()}</span>
-        </span>
-        <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
-      </a>
+      <CallCard onBook={onBook} />
     </GiftStep>
   );
 }
