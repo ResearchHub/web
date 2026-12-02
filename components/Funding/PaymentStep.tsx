@@ -347,6 +347,99 @@ export function PaymentStep({
     </>
   );
 
+  // What the donor pays, read with the button that pays it rather than under the methods.
+  const lineItems = (
+    <div>
+      {/* Funding contribution (amount going to fundraise) */}
+      <div className="py-0.5 flex items-center justify-between">
+        <span className="text-sm text-gray-600">
+          {isFundingPoolMethod
+            ? 'Allocation from pool'
+            : isAward
+              ? 'Prize'
+              : 'Funding contribution'}
+        </span>
+        <span className="text-sm text-gray-900">{formatUsd(amountInUsd)}</span>
+      </div>
+
+      {/* Platform fee with tooltip — omitted for funding-pool allocate (0%). */}
+      {!isFundingPoolMethod && (
+        <div className="py-0.5 flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm text-gray-600">Platform fee ({currentFeePercentage}%)</span>
+            <Tooltip
+              content={
+                <div className="text-left space-y-3 py-1">
+                  {/* Header with logo */}
+                  <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+                    <Logo noText size={32} />
+                    <span className="text-base font-medium text-gray-800">Platform Fee</span>
+                  </div>
+
+                  {/* Fee breakdown */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">ResearchHub Inc</span>
+                      <span className="font-medium text-gray-800">{currentFeePercentage - 2}%</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-600">ResearchHub Foundation</span>
+                      <span className="font-medium text-gray-800">2%</span>
+                    </div>
+                  </div>
+
+                  {/* Footer note */}
+                  <p className="text-xs text-gray-600 pt-1 border-t border-gray-100">
+                    Supports open science infrastructure
+                  </p>
+                </div>
+              }
+              width="w-64"
+            >
+              <Info className="h-4 w-4 text-gray-500 cursor-help" />
+            </Tooltip>
+            {(selectedMethod === 'rsc' || selectedMethod === 'funding_credits') && (
+              <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">
+                Lowest fee
+              </span>
+            )}
+          </div>
+          <span className="text-sm text-gray-600">{formatUsd(platformFeeUsd)}</span>
+        </div>
+      )}
+
+      {/* Payment processing fee - only for non-RSC methods */}
+      {hasProcessingFee && (
+        <div className="py-0.5 flex items-center justify-between">
+          <span className="text-sm text-gray-600">
+            Payment processing ({PAYMENT_PROCESSING_FEE.percentage}% + $0.30)
+          </span>
+          <span className="text-sm text-gray-600">{formatUsd(processingFeeUsd)}</span>
+        </div>
+      )}
+
+      {/* Total due with divider */}
+      <div className="pt-2 mt-1.5 flex items-start justify-between border-t border-gray-200">
+        <span className="text-base font-semibold text-gray-900">
+          {isDafGrantMethod ? 'Grant to recommend' : 'Total Due'}
+        </span>
+        <div className="flex flex-col items-end">
+          <span className="text-lg font-bold text-gray-900">{formatUsd(totalDueUsd)}</span>
+          {(selectedMethod === 'rsc' ||
+            selectedMethod === 'funding_credits' ||
+            selectedMethod === 'funding_pool') && (
+            <span className="text-xs text-gray-500">
+              {(amountInRsc * (1 + currentFeePercentage / 100)).toLocaleString(undefined, {
+                maximumFractionDigits: 0,
+              })}{' '}
+              RSC
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   const actionButton = (
     <>
       {!canPay ? (
@@ -421,110 +514,6 @@ export function PaymentStep({
           </p>
         )}
 
-        {/* Receipt-style line items */}
-        {selectedMethod && (
-          <div className="space-y-4">
-            {/* Line items */}
-            <div className="space-y-1">
-              {/* Funding contribution (amount going to fundraise) */}
-              <div className="py-1.5 flex items-center justify-between">
-                <span className="text-sm text-gray-600">
-                  {isFundingPoolMethod
-                    ? 'Allocation from pool'
-                    : isAward
-                      ? 'Prize'
-                      : 'Funding contribution'}
-                </span>
-                <span className="text-sm text-gray-900">{formatUsd(amountInUsd)}</span>
-              </div>
-
-              {/* Platform fee with tooltip — omitted for funding-pool allocate (0%). */}
-              {!isFundingPoolMethod && (
-                <div className="py-1.5 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm text-gray-600">
-                      Platform fee ({currentFeePercentage}%)
-                    </span>
-                    <Tooltip
-                      content={
-                        <div className="text-left space-y-3 py-1">
-                          {/* Header with logo */}
-                          <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-                            <Logo noText size={32} />
-                            <span className="text-base font-medium text-gray-800">
-                              Platform Fee
-                            </span>
-                          </div>
-
-                          {/* Fee breakdown */}
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-gray-600">ResearchHub Inc</span>
-                              <span className="font-medium text-gray-800">
-                                {currentFeePercentage - 2}%
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-gray-600">ResearchHub Foundation</span>
-                              <span className="font-medium text-gray-800">2%</span>
-                            </div>
-                          </div>
-
-                          {/* Footer note */}
-                          <p className="text-xs text-gray-600 pt-1 border-t border-gray-100">
-                            Supports open science infrastructure
-                          </p>
-                        </div>
-                      }
-                      width="w-64"
-                    >
-                      <Info className="h-4 w-4 text-gray-500 cursor-help" />
-                    </Tooltip>
-                    {(selectedMethod === 'rsc' || selectedMethod === 'funding_credits') && (
-                      <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">
-                        Lowest fee
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-sm text-gray-600">{formatUsd(platformFeeUsd)}</span>
-                </div>
-              )}
-
-              {/* Payment processing fee - only for non-RSC methods */}
-              {hasProcessingFee && (
-                <div className="py-1.5 flex items-center justify-between">
-                  <span className="text-sm text-gray-600">
-                    Payment processing ({PAYMENT_PROCESSING_FEE.percentage}% + $0.30)
-                  </span>
-                  <span className="text-sm text-gray-600">{formatUsd(processingFeeUsd)}</span>
-                </div>
-              )}
-
-              {/* Total due with divider */}
-              <div className="pt-3 mt-2 flex items-start justify-between border-t border-gray-200">
-                <span className="text-base font-semibold text-gray-900">
-                  {isDafGrantMethod ? 'Grant to recommend' : 'Total Due'}
-                </span>
-                <div className="flex flex-col items-end">
-                  <span className="text-lg font-bold text-gray-900">{formatUsd(totalDueUsd)}</span>
-                  {(selectedMethod === 'rsc' ||
-                    selectedMethod === 'funding_credits' ||
-                    selectedMethod === 'funding_pool') && (
-                    <span className="text-xs text-gray-500">
-                      {(amountInRsc * (1 + currentFeePercentage / 100)).toLocaleString(undefined, {
-                        maximumFractionDigits: 0,
-                      })}{' '}
-                      RSC
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {!pinActionIn && alerts}
-          </div>
-        )}
-
         {/* Prompt to select payment method */}
         {!selectedMethod && (
           <p className="text-sm text-gray-500 text-center">
@@ -537,11 +526,16 @@ export function PaymentStep({
       {selectedMethod &&
         (pinActionIn ? (
           <PinnedFooter container={pinActionIn} className="space-y-3">
+            {lineItems}
             {alerts}
             {actionButton}
           </PinnedFooter>
         ) : (
-          <div className="pt-6">{actionButton}</div>
+          <div className="space-y-4 pt-6">
+            {lineItems}
+            {alerts}
+            {actionButton}
+          </div>
         ))}
     </div>
   );

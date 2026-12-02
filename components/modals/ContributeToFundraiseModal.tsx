@@ -39,7 +39,7 @@ import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { PinnedFooter, type PinnedFooterContainer } from '@/components/ui/PinnedFooter';
-import { FULL_DRAWER_HEIGHT, SwipeableDrawer } from '@/components/ui/SwipeableDrawer';
+import { SwipeableDrawer } from '@/components/ui/SwipeableDrawer';
 import { SidePanel } from '@/components/ui/SidePanel';
 import { cn } from '@/utils/styles';
 import { useIsMobile } from '@/hooks/useIsMobile';
@@ -97,8 +97,8 @@ interface ContributeModalCommonProps {
    */
   variant?: 'modal' | 'panel';
   /**
-   * Panel only: shown at the top of the panel and its done screen, in place of
-   * the title line under the heading (e.g. the RFP's cover card).
+   * Panel only, not on phones: shown at the top of the panel and its done screen,
+   * in place of the title line under the heading (e.g. the RFP's cover card).
    */
   topContent?: ReactNode;
   /** Panel only: the line under "You added $X to the pool" once it lands. */
@@ -174,7 +174,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     successMessage,
     maxAmountUsd,
     variant = 'modal',
-    topContent,
+    topContent: topContentProp,
     successText,
     successTitle,
     isAward: isAwardProp = false,
@@ -195,6 +195,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const walletAvailability = useWalletAvailability();
   const { exchangeRate } = useExchangeRate();
   const isMobile = useIsMobile();
+  // The drawer leaves little room above the amount, so a phone gets the title line instead.
+  const topContent = isMobile ? undefined : topContentProp;
 
   const linkedPoolHasDaf = !isPoolMode && getPoolDafHoldingUsd(work?.linkedGrant?.fundingPool) > 0;
   // Skipping the id entirely when DAF is off avoids the hook's nonprofit-link
@@ -1094,7 +1096,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         <SwipeableDrawer
           isOpen={isOpen}
           onClose={handleClose}
-          height={FULL_DRAWER_HEIGHT}
+          // Shorter than full height, so the page behind still shows above it.
+          height="calc(100dvh - 4rem)"
           showCloseButton={true}
           header={
             <div className="flex items-center gap-2 pb-3 border-b border-gray-200">

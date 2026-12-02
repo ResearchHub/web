@@ -28,7 +28,8 @@ export const PAYMENT_METHOD_LOOKS = {
     icon: (size: number) => (
       <FontAwesomeIcon
         icon={faApplePay}
-        style={{ width: size + 2, height: size + 2 }}
+        // Scaled rather than sized up, so the name beside it stays where it is.
+        style={{ width: size + 2, height: size + 2, transform: 'scale(1.1)' }}
         className="text-gray-800"
       />
     ),
