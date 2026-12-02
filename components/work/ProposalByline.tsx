@@ -70,7 +70,7 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
           isAwaitingAward(metadata.fundraising) && (
             <span className={cn(BYLINE_CHIP_CLASS, 'bg-navy font-semibold text-white')}>
               <Trophy className="h-3 w-3" aria-hidden="true" />
-              Competing for the
+              <span>Competing for the</span>
               <span className="font-mono">
                 {formatCurrency({
                   amount: work.linkedGrant.fundingAmount,
@@ -79,7 +79,7 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
                   skipConversion: true,
                 })}
               </span>
-              prize
+              <span>prize</span>
             </span>
           )}
         {reviewScore !== undefined && (

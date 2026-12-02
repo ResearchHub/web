@@ -134,14 +134,14 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
 
   const isClosed = fundraise ? getEffectiveStatus(fundraise) === 'CLOSED' : false;
 
-  const coverBadge = isClosed ? (
-    <CoverBadge>Fundraise closed</CoverBadge>
-  ) : isAward && isAwaitingAward(fundraise) ? (
-    <CoverBadge>
-      <Trophy className="mr-1 h-3 w-3" aria-hidden="true" />
-      Competing for prize
-    </CoverBadge>
-  ) : undefined;
+  const closedBadge = isClosed ? <CoverBadge>Fundraise closed</CoverBadge> : undefined;
+  const competingBadge =
+    isAward && isAwaitingAward(fundraise) ? (
+      <CoverBadge>
+        <Trophy className="mr-1 h-3 w-3" aria-hidden="true" />
+        Competing for prize
+      </CoverBadge>
+    ) : undefined;
 
   return (
     <>
@@ -154,7 +154,7 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
           imageUrl: displayedWork.image,
           eyebrow: proposer,
           eyebrowFace: lead && { name: lead.fullName, image: lead.profileImage },
-          badges: coverBadge,
+          badges: closedBadge ?? competingBadge,
         }}
         hideSidebarButton
       />
