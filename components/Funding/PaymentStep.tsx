@@ -71,6 +71,8 @@ interface PaymentStepProps {
   ) => void | Promise<void>;
   /** Called when the donor continues to recommend a grant from another DAF */
   onDafGrantStart?: (sponsor: DafSponsor) => void;
+  /** A DAF to start with picked, when the donor comes back from its next step */
+  initialDafProvider?: DafProvider | null;
   /** Called when Apple Pay/Google Pay payment succeeds */
   onPaymentRequestSuccess?: (paymentMethod?: 'apple_pay' | 'google_pay') => void;
   /** Called when Endaoment payment is confirmed */
@@ -116,6 +118,7 @@ export function PaymentStep({
   onPaymentRequestSuccess,
   onEndaomentPaymentConfirm,
   onDafGrantStart,
+  initialDafProvider = null,
   onStripeReady,
   canPay = true,
   isAward = false,
@@ -151,14 +154,14 @@ export function PaymentStep({
   ]);
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType | null>(
-    defaultPaymentMethod
+    initialDafProvider ? dafProviderPaymentMethod(initialDafProvider) : defaultPaymentMethod
   );
 
   // Until the user picks a method (or starts on a card), the default follows
   // what it waits on: the wallet check and the balances. Not the amount:
   // switching methods as someone types would reload the card form or the
   // wallet button under them.
-  const [hasPickedMethod, setHasPickedMethod] = useState(false);
+  const [hasPickedMethod, setHasPickedMethod] = useState(initialDafProvider !== null);
   useEffect(() => {
     if (!hasPickedMethod && defaultPaymentMethod !== null) {
       setSelectedMethod(defaultPaymentMethod);
@@ -176,7 +179,7 @@ export function PaymentStep({
 
   const [isCreditCardComplete, setIsCreditCardComplete] = useState(false);
   const [selectedEndaomentFund, setSelectedEndaomentFund] = useState<EndaomentFund | null>(null);
-  const [dafProvider, setDafProvider] = useState<DafProvider | null>(null);
+  const [dafProvider, setDafProvider] = useState<DafProvider | null>(initialDafProvider);
   const dafSponsor: DafSponsor | null =
     dafProvider && dafProvider !== 'ENDAOMENT' ? dafProvider : null;
 
@@ -420,19 +423,10 @@ export function PaymentStep({
           isAward={isAward}
         />
 
-        {isDafGrantMethod && (
-          <div>
-            <p className="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
-              Next you&apos;ll get the fields to paste into {DAF_SPONSORS[dafSponsor].name}. The
-              grant goes to Endaoment for the ResearchHub Charitable Fund, so there&apos;s no
-              processing fee.
-            </p>
-            {isBelowDafMinimum && (
-              <p className="mt-1.5 text-xs text-amber-700">
-                {DAF_SPONSORS[dafSponsor].name} grants start at {formatUsd(dafMinimumGrantUsd)}.
-              </p>
-            )}
-          </div>
+        {isBelowDafMinimum && dafSponsor && (
+          <p className="text-xs text-amber-700">
+            {DAF_SPONSORS[dafSponsor].name} grants start at {formatUsd(dafMinimumGrantUsd)}.
+          </p>
         )}
 
         {/* Receipt-style line items */}

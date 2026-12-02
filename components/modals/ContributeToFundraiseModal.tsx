@@ -229,6 +229,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const [isSliderControlled, setIsSliderControlled] = useState(false);
   /** The grant the donor is recommending from another DAF, once started. */
   const [dafGrant, setDafGrant] = useState<DafGrant | null>(null);
+  /** The sponsor to show picked again after backing out of a grant's instructions. */
+  const [returnToDafSponsor, setReturnToDafSponsor] = useState<DafSponsor | null>(null);
 
   // Each opening starts fresh. Resetting as it opens rather than as it closes
   // keeps the closing panel on the screen it showed (the done screen) while it
@@ -244,6 +246,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setAmountError(undefined);
       setIsSliderControlled(false);
       setDafGrant(null);
+      setReturnToDafSponsor(null);
     }
   }
 
@@ -672,6 +675,19 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     }
   };
 
+  const handleDafGrantBack = () => {
+    if (dafGrant) {
+      // The donor hasn't sent it; withdrawn so a second Continue doesn't leave two grants open.
+      DafGrantService.cancelDafGrant(dafGrant.id).catch((err) =>
+        console.error('Failed to withdraw DAF grant:', err)
+      );
+      setReturnToDafSponsor(dafGrant.sponsor);
+    }
+    setDafGrant(null);
+    setError(null);
+    setCurrentView(isPanel ? 'funding' : 'payment');
+  };
+
   const handleDafGrantConfirm = async () => {
     try {
       setIsContributing(true);
@@ -776,6 +792,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       onPaymentRequestSuccess={handlePaymentRequestSuccess}
       onEndaomentPaymentConfirm={handleEndaomentPaymentConfirm}
       onDafGrantStart={handleDafGrantStart}
+      initialDafProvider={returnToDafSponsor}
       onStripeReady={handleStripeReady}
       canPay={canPay}
       pinActionIn={pinActionIn}
@@ -947,17 +964,24 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     }
   };
 
-  // Back to the amount, from the payment methods or sign-in.
-  const headerAction =
-    currentView === 'payment' || currentView === 'auth' ? (
-      <button
-        type="button"
-        className="p-1 -ml-1 text-gray-400 hover:text-gray-600 transition-colors"
-        onClick={() => setCurrentView('funding')}
-      >
-        <ArrowLeft className="h-5 w-5" />
-      </button>
-    ) : undefined;
+  // Back to the amount, from the payment methods or sign-in; back to the
+  // payment methods from a grant's instructions.
+  const goBack =
+    currentView === 'payment' || currentView === 'auth'
+      ? () => setCurrentView('funding')
+      : currentView === 'dafGrant'
+        ? handleDafGrantBack
+        : null;
+  const headerAction = goBack ? (
+    <button
+      type="button"
+      aria-label="Back"
+      className="p-1 -ml-1 text-gray-400 hover:text-gray-600 transition-colors"
+      onClick={goBack}
+    >
+      <ArrowLeft className="h-5 w-5" />
+    </button>
+  ) : undefined;
 
   // Custom title element with optional subtitle
   const subtitle = getSubtitle();

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useId } from 'react';
 import { CreditCard, Plus, Minus, Check, Coins, HandHeart } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faApplePay, faGooglePay, faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { ResearchCoinIcon } from '@/components/ui/icons/ResearchCoinIcon';
@@ -31,6 +32,29 @@ import { EndaomentFundSelector } from '@/components/Endaoment/EndaomentFundSelec
 import { useDisconnectEndaoment } from '@/components/Endaoment/lib/hooks/useDisconnectEndaoment';
 import { EndaomentFund } from '@/services/endaoment.service';
 import { formatUsdValue } from '@/utils/number';
+
+/**
+ * Opens and closes its children by animating their height, so what sits below them glides
+ * instead of jumping. Spacing belongs inside the children: margins outside would still jump.
+ */
+function Reveal({ show, children }: Readonly<{ show: boolean; children: React.ReactNode }>) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <AnimatePresence initial={false}>
+      {show && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.4, 0, 0.2, 1] }}
+          style={{ overflow: 'hidden' }}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 interface PaymentOption {
   id: PaymentMethodType;
@@ -222,7 +246,7 @@ export function PaymentWidget({
       // Paying a prize comes out of the RFP's prize pool.
       title: isAward ? 'Prize pool' : showPoolDaf ? 'Funding pool (RSC)' : 'Funding pool',
       description: renderRscBalance(fundingPoolHoldingRsc),
-      icon: <Coins className="h-[18px] w-[18px] text-primary-600" />,
+      icon: <Coins className="h-[22px] w-[22px] text-primary-600" />,
       badge: 'No fee',
     },
     {
@@ -232,20 +256,20 @@ export function PaymentWidget({
       disabledReason: allocateFromPool?.proposalHasNonprofit
         ? undefined
         : 'Only for nonprofit proposals',
-      icon: <Coins className="h-[18px] w-[18px] text-primary-600" />,
+      icon: <Coins className="h-[22px] w-[22px] text-primary-600" />,
       badge: 'No fee',
     },
     {
       id: 'funding_credits',
       title: 'Funding Credits',
       description: renderRscBalance(fundingCreditsBalance),
-      icon: <ResearchCoinIcon size={18} variant="green" outlined />,
+      icon: <ResearchCoinIcon size={22} variant="green" outlined />,
     },
     {
       id: 'rsc',
       title: 'ResearchCoin',
       description: renderRscBalance(rscBalance),
-      icon: <ResearchCoinIcon size={18} />,
+      icon: <ResearchCoinIcon size={22} />,
     },
     {
       id: 'daf',
@@ -254,15 +278,15 @@ export function PaymentWidget({
       disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
       icon:
         hasNonprofit && dafProvider ? (
-          <DafProviderLogo provider={dafProvider} className="h-[18px] w-[18px] rounded-sm" />
+          <DafProviderLogo provider={dafProvider} className="h-[22px] w-[22px] rounded-sm" />
         ) : (
-          <HandHeart className="h-[18px] w-[18px] text-gray-600" />
+          <HandHeart className="h-[22px] w-[22px] text-gray-600" />
         ),
     },
     {
       id: 'credit_card',
       title: 'Credit Card',
-      icon: <CreditCard className="h-[18px] w-[18px] text-gray-600" />,
+      icon: <CreditCard className="h-[22px] w-[22px] text-gray-600" />,
     },
     {
       id: 'apple_pay',
@@ -277,7 +301,7 @@ export function PaymentWidget({
     {
       id: 'paypal',
       title: 'PayPal',
-      icon: <FontAwesomeIcon icon={faPaypal} className="h-[18px] w-[18px] text-[#003087]" />,
+      icon: <FontAwesomeIcon icon={faPaypal} className="h-[22px] w-[22px] text-[#003087]" />,
     },
   ];
 
@@ -379,152 +403,193 @@ export function PaymentWidget({
 
   return (
     <div className="space-y-4">
-      {/* Payment Method Selector - unified dropdown container */}
-      <div
-        className={cn(
-          'rounded-xl border overflow-hidden transition-all duration-200',
-          isExpanded ? 'border-primary-500' : 'border-gray-200'
-        )}
-      >
-        {/* Header - click to expand/collapse */}
-        <button
-          type="button"
-          onClick={toggleExpanded}
+      <div>
+        {/* Payment Method Selector - unified dropdown container */}
+        <div
           className={cn(
-            'w-full py-3 px-4 transition-all duration-200',
-            'flex items-center justify-between',
-            'hover:bg-gray-50',
-            'focus:outline-none',
-            !isExpanded && 'focus:ring-2 focus:ring-primary-500 focus:ring-inset',
-            isExpanded ? 'bg-primary-50/30' : 'bg-white'
+            // `isolate` makes WebKit clip the rows' backgrounds to the rounded corners.
+            'isolate rounded-xl border overflow-hidden transition-colors duration-200',
+            isExpanded ? 'border-primary-500' : 'border-gray-200'
           )}
         >
-          <div className="flex items-center gap-2.5">
-            {selectedOption ? (
-              <>
-                <div className="flex-shrink-0 w-5 flex items-center justify-center">
-                  {selectedOption.icon}
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="font-medium text-gray-900">{selectedOption.title}</span>
-                  {selectedOption.description && (
-                    <span className="text-xs text-gray-500">{selectedOption.description}</span>
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex-shrink-0 w-5 flex items-center justify-center">
-                  <CreditCard className="h-[18px] w-[18px] text-gray-400" />
-                </div>
-                <span className="font-medium text-gray-700">Select payment option</span>
-              </>
+          {/* Header - click to expand/collapse */}
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            className={cn(
+              'w-full py-3 px-4 transition-colors duration-200',
+              'flex items-center justify-between',
+              'hover:bg-gray-50',
+              // 11px is the box's 12px corner inside its 1px border, so the focus ring follows it.
+              'rounded-t-[11px] focus:outline-none',
+              !isExpanded &&
+                'rounded-b-[11px] focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset',
+              isExpanded ? 'bg-primary-50/30' : 'bg-white'
             )}
-          </div>
-          <div className="flex-shrink-0">
-            {isExpanded ? (
-              <Minus className="h-5 w-5 text-gray-400" />
-            ) : (
-              <Plus className="h-5 w-5 text-gray-400" />
-            )}
-          </div>
-        </button>
+          >
+            <div className="flex items-center gap-2.5">
+              {selectedOption ? (
+                <>
+                  <div className="flex-shrink-0 w-6 flex items-center justify-center">
+                    {selectedOption.icon}
+                  </div>
+                  <div className="flex flex-col text-left">
+                    <span className="font-medium text-gray-900">{selectedOption.title}</span>
+                    {selectedOption.description && (
+                      <span className="text-xs text-gray-500">{selectedOption.description}</span>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex-shrink-0 w-6 flex items-center justify-center">
+                    <CreditCard className="h-[22px] w-[22px] text-gray-400" />
+                  </div>
+                  <span className="font-medium text-gray-700">Select payment option</span>
+                </>
+              )}
+            </div>
+            <div className="flex-shrink-0">
+              {isExpanded ? (
+                <Minus className="h-5 w-5 text-gray-400" />
+              ) : (
+                <Plus className="h-5 w-5 text-gray-400" />
+              )}
+            </div>
+          </button>
 
-        {/* Expanded payment options - compact single-line layout */}
-        {isExpanded && (
-          <div className="border-t border-gray-200 animate-in slide-in-from-top-2 duration-200">
-            {visiblePaymentOptions.map((option, index) => {
-              const isDisabled = !!option.disabledReason;
-              const disabledReasonId = `${disabledReasonIdPrefix}-${option.id}-reason`;
-              const row = (
-                <button
-                  key={option.id}
-                  type="button"
-                  // aria-disabled rather than disabled: a disabled button gets
-                  // no pointer events, so its tooltip would never open.
-                  aria-disabled={isDisabled || undefined}
-                  // The tooltip is visual only, so the reason is also given
-                  // to screen readers as the button's description.
-                  aria-describedby={isDisabled ? disabledReasonId : undefined}
-                  onClick={() => {
-                    if (!isDisabled) selectMethod(option.id);
-                  }}
-                  className={cn(
-                    'w-full py-2.5 px-3 transition-all duration-200',
-                    'flex items-center gap-2.5',
-                    'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-inset',
-                    index !== visiblePaymentOptions.length - 1 && 'border-b border-gray-200',
-                    isDisabled ? 'cursor-not-allowed' : 'hover:bg-primary-50',
-                    !isDisabled && selectedOptionId === option.id ? 'bg-primary-50' : 'bg-white'
-                  )}
-                >
-                  {/* Icon - no circular container */}
-                  <div
+          {/* Expanded payment options - compact single-line layout */}
+          <Reveal show={isExpanded}>
+            <div className="border-t border-gray-200">
+              {visiblePaymentOptions.map((option, index) => {
+                const isDisabled = !!option.disabledReason;
+                const disabledReasonId = `${disabledReasonIdPrefix}-${option.id}-reason`;
+                const row = (
+                  <button
+                    key={option.id}
+                    type="button"
+                    // aria-disabled rather than disabled: a disabled button gets
+                    // no pointer events, so its tooltip would never open.
+                    aria-disabled={isDisabled || undefined}
+                    // The tooltip is visual only, so the reason is also given
+                    // to screen readers as the button's description.
+                    aria-describedby={isDisabled ? disabledReasonId : undefined}
+                    onClick={() => {
+                      if (!isDisabled) selectMethod(option.id);
+                    }}
                     className={cn(
-                      'flex-shrink-0 w-5 flex items-center justify-center',
-                      isDisabled && 'opacity-50 grayscale'
+                      'w-full py-2.5 px-3 transition-all duration-200',
+                      'flex items-center gap-2.5',
+                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset',
+                      index === visiblePaymentOptions.length - 1
+                        ? 'rounded-b-[11px]'
+                        : 'border-b border-gray-200',
+                      isDisabled ? 'cursor-not-allowed' : 'hover:bg-primary-50',
+                      !isDisabled && selectedOptionId === option.id ? 'bg-primary-50' : 'bg-white'
                     )}
                   >
-                    {option.icon}
-                  </div>
+                    {/* Icon - no circular container */}
+                    <div
+                      className={cn(
+                        'flex-shrink-0 w-6 flex items-center justify-center',
+                        isDisabled && 'opacity-50 grayscale'
+                      )}
+                    >
+                      {option.icon}
+                    </div>
 
-                  {/* Title and optional description */}
-                  <div className="flex-1 flex flex-col text-left min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={cn(
-                          'font-medium text-sm',
-                          isDisabled ? 'text-gray-400' : 'text-gray-900'
+                    {/* Title and optional description */}
+                    <div className="flex-1 flex flex-col text-left min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            'font-medium text-sm',
+                            isDisabled ? 'text-gray-400' : 'text-gray-900'
+                          )}
+                        >
+                          {option.title}
+                        </span>
+                        {option.badge && (
+                          <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700 whitespace-nowrap">
+                            {option.badge}
+                          </span>
                         )}
-                      >
-                        {option.title}
-                      </span>
-                      {option.badge && (
-                        <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700 whitespace-nowrap">
-                          {option.badge}
+                      </div>
+                      {option.description && (
+                        <span
+                          className={cn('text-xs', isDisabled ? 'text-gray-400' : 'text-gray-500')}
+                        >
+                          {option.description}
                         </span>
                       )}
                     </div>
-                    {option.description && (
-                      <span
-                        className={cn('text-xs', isDisabled ? 'text-gray-400' : 'text-gray-500')}
-                      >
-                        {option.description}
+
+                    {isDisabled && (
+                      <span id={disabledReasonId} hidden>
+                        {option.disabledReason}
                       </span>
                     )}
-                  </div>
 
-                  {isDisabled && (
-                    <span id={disabledReasonId} hidden>
-                      {option.disabledReason}
-                    </span>
-                  )}
+                    {/* Checkmark for selected option */}
+                    {!isDisabled && selectedOptionId === option.id && (
+                      <div className="flex-shrink-0">
+                        <Check className="h-4 w-4 text-primary-600" />
+                      </div>
+                    )}
+                  </button>
+                );
 
-                  {/* Checkmark for selected option */}
-                  {!isDisabled && selectedOptionId === option.id && (
-                    <div className="flex-shrink-0">
-                      <Check className="h-4 w-4 text-primary-600" />
-                    </div>
-                  )}
-                </button>
-              );
+                return isDisabled ? (
+                  <Tooltip
+                    key={option.id}
+                    content={option.disabledReason}
+                    position="top"
+                    width="w-72"
+                    wrapperClassName="flex w-full h-auto"
+                  >
+                    {row}
+                  </Tooltip>
+                ) : (
+                  row
+                );
+              })}
+            </div>
+          </Reveal>
+        </div>
 
-              return isDisabled ? (
-                <Tooltip
-                  key={option.id}
-                  content={option.disabledReason}
-                  position="top"
-                  width="w-72"
-                  wrapperClassName="flex w-full h-auto"
-                >
-                  {row}
-                </Tooltip>
-              ) : (
-                row
-              );
-            })}
+        <Reveal show={selectedOptionId === 'daf' && !isExpanded && !!onDafProviderChange}>
+          <div className="pt-4">
+            <DafProviderPicker
+              providers={VISIBLE_DAF_PROVIDERS}
+              selected={dafProvider}
+              onSelect={(provider) => onDafProviderChange?.(provider)}
+            />
           </div>
-        )}
+        </Reveal>
+
+        {/* Endaoment Fund Selector - appears below widget when Endaoment is selected and connected */}
+        <Reveal show={selectedMethod === 'endaoment' && !isExpanded && connected}>
+          <div className="pt-4">
+            <EndaomentFundSelector
+              funds={funds}
+              selectedFundId={selectedDafAccountId}
+              onSelectFund={setSelectedDafAccountId}
+              requiredAmountUsd={amountInUsd}
+            />
+            <div className="mt-2 text-center text-sm text-gray-500">
+              <span>Connected to Endaoment</span>
+              <span className="mx-1">&middot;</span>
+              <button
+                type="button"
+                onClick={disconnect}
+                disabled={isDisconnecting}
+                className="text-gray-400 hover:text-gray-600 hover:underline disabled:opacity-50"
+              >
+                {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
+              </button>
+            </div>
+          </div>
+        </Reveal>
       </div>
 
       {/* Credit Card Form - appears below widget when CC is selected */}
@@ -537,40 +602,6 @@ export function PaymentWidget({
             onCardComplete={handleCreditCardComplete}
             onStripeReady={onStripeReady}
           />
-        </div>
-      )}
-
-      {selectedOptionId === 'daf' && !isExpanded && onDafProviderChange && (
-        <div className="animate-in slide-in-from-top-2 duration-200">
-          <DafProviderPicker
-            providers={VISIBLE_DAF_PROVIDERS}
-            selected={dafProvider}
-            onSelect={onDafProviderChange}
-          />
-        </div>
-      )}
-
-      {/* Endaoment Fund Selector - appears below widget when Endaoment is selected and connected */}
-      {selectedMethod === 'endaoment' && !isExpanded && connected && (
-        <div className="animate-in slide-in-from-top-2 duration-200">
-          <EndaomentFundSelector
-            funds={funds}
-            selectedFundId={selectedDafAccountId}
-            onSelectFund={setSelectedDafAccountId}
-            requiredAmountUsd={amountInUsd}
-          />
-          <div className="mt-2 text-center text-sm text-gray-500">
-            <span>Connected to Endaoment</span>
-            <span className="mx-1">&middot;</span>
-            <button
-              type="button"
-              onClick={disconnect}
-              disabled={isDisconnecting}
-              className="text-gray-400 hover:text-gray-600 hover:underline disabled:opacity-50"
-            >
-              {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
-            </button>
-          </div>
         </div>
       )}
 

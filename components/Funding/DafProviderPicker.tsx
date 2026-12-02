@@ -43,7 +43,7 @@ export function DafProviderPicker({
         role="radiogroup"
         aria-labelledby={labelId}
         // About six rows show; the cut-off row tells the list scrolls.
-        className="mt-2 max-h-[22rem] overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-200"
+        className="isolate mt-2 max-h-[25rem] overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-200"
       >
         {providers.map((provider) => {
           const isSelected = provider === selected;
@@ -56,15 +56,17 @@ export function DafProviderPicker({
               onClick={() => onSelect(provider)}
               className={cn(
                 'flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors',
-                'focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500',
+                // 11px is the list's 12px corner inside its 1px border.
+                'first:rounded-t-[11px] last:rounded-b-[11px]',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500',
                 isSelected ? 'bg-primary-50' : 'bg-white hover:bg-primary-50'
               )}
             >
-              <DafProviderLogo provider={provider} className="h-8 w-8" />
+              <DafProviderLogo provider={provider} className="h-10 w-10" />
               <span className="min-w-0 flex-1 text-sm font-medium text-gray-900">
                 {dafProviderName(provider)}
               </span>
-              {isSelected && <Check className="h-4 w-4 shrink-0 text-primary-600" />}
+              {isSelected && <Check className="h-5 w-5 shrink-0 text-primary-600" />}
             </button>
           );
         })}
