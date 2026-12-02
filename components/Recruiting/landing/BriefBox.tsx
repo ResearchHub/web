@@ -10,7 +10,7 @@ import { EXAMPLE_BRIEFS } from './landingData';
 
 /**
  * A brief typed before signing in. It is kept for the tool, whose new-search
- * box opens with it, after sign-in and onboarding where they are needed.
+ * box opens with it, after sign-in where it is needed.
  * Nothing is searched from here.
  */
 export function BriefBox({ note }: { readonly note: string }) {

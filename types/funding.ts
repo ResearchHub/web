@@ -116,8 +116,9 @@ export function transformApplicationFundraise(raw: any): ApplicationFundraise {
   const goalRate = computeGoalRate(raw.status, goalUsd, raisedRsc);
 
   const topContributors = (raw.contributors?.top ?? []).map((c: any) => {
-    const firstName = c.first_name ?? c.author_profile?.first_name ?? '';
-    const lastName = c.last_name ?? c.author_profile?.last_name ?? '';
+    // The author profile holds the name the contributor chose to show.
+    const firstName = c.author_profile?.first_name ?? c.first_name ?? '';
+    const lastName = c.author_profile?.last_name ?? c.last_name ?? '';
 
     return {
       id: c.id,

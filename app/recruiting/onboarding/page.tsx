@@ -1,20 +1,18 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { RecruitingOnboarding } from '@/components/Recruiting/RecruitingOnboarding';
-import { RecruitingOnboardingSkeleton } from '@/components/Recruiting/RecruitingStates';
-import { PRODUCT_NAME } from '@/components/Recruiting/productName';
+import { redirect } from 'next/navigation';
+import {
+  RECRUITING_START_PATH,
+  safeRecruitingNext,
+} from '@/components/Recruiting/recruitingRoutes';
 
-export const metadata: Metadata = {
-  title: { absolute: `Set up ${PRODUCT_NAME}` },
-  robots: { index: false, follow: false, nocache: true },
-};
-
-/** Signed in only (see `proxy.ts`): the one-screen onboarding before the tool opens. */
-export default function RecruitingOnboardingPage() {
-  return (
-    // The screen reads `?next=`, which needs a Suspense boundary to prerender.
-    <Suspense fallback={<RecruitingOnboardingSkeleton />}>
-      <RecruitingOnboarding />
-    </Suspense>
-  );
+/**
+ * The onboarding screen is gone. Links to it and sign-in returns saved before
+ * it went go on to where they were headed, or to the start page.
+ */
+export default async function RecruitingOnboardingPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+  redirect(safeRecruitingNext(typeof next === 'string' ? next : null) ?? RECRUITING_START_PATH);
 }

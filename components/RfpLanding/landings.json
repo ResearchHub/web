@@ -5,6 +5,11 @@
     "productionPostId": 33889
   },
   {
+    "slug": "lostlight",
+    "envVar": "LOSTLIGHT_RFP_POST_ID",
+    "productionPostId": 32931
+  },
+  {
     "slug": "epothilone",
     "envVar": "EPOTHILONE_RFP_POST_ID",
     "productionPostId": null
