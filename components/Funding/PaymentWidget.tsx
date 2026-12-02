@@ -18,13 +18,8 @@ import {
   type PaymentMethodType,
   type WalletAvailability,
 } from './lib';
-import {
-  DAF_PROVIDERS,
-  dafProviderPaymentMethod,
-  isDafPaymentMethod,
-  type DafProvider,
-} from './lib/constants';
-import { DafProviderLogo, DafProviderPicker, dafProviderName } from './DafProviderPicker';
+import { isDafPaymentMethod, type DafProvider } from './lib/constants';
+import { DafProviderLogo, VISIBLE_DAF_PROVIDERS, dafProviderName } from './DafProviderPicker';
 import { CreditCardForm, type StripePaymentContext } from './CreditCardForm';
 import { useEndaoment } from '@/contexts/EndaomentContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
@@ -105,8 +100,8 @@ interface PaymentWidgetProps {
   offerEndaoment?: boolean;
   /** The DAF picked under the donor-advised fund option, which the caller keeps */
   dafProvider?: DafProvider | null;
-  /** Called when the donor picks their DAF */
-  onDafProviderChange?: (provider: DafProvider) => void;
+  /** Opens the screen where the donor picks another DAF */
+  onChangeDafProvider?: () => void;
   /**
    * Whether the fundraise has a non-profit org attached. Without one the
    * DAF options are listed but disabled.
@@ -121,11 +116,6 @@ interface PaymentWidgetProps {
 
 const NO_NONPROFIT_REASON =
   "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.";
-
-/** The DAFs the picker lists, without those whose payment method is hidden. */
-const VISIBLE_DAF_PROVIDERS = DAF_PROVIDERS.filter(
-  (provider) => !HIDDEN_PAYMENT_METHODS.includes(dafProviderPaymentMethod(provider))
-);
 
 /** Endaoment's second line, by connection state. */
 function getEndaomentDescription(connected: boolean, fund: EndaomentFund | null): string {
@@ -158,7 +148,7 @@ export function PaymentWidget({
   walletAvailability,
   offerEndaoment = false,
   dafProvider = null,
-  onDafProviderChange,
+  onChangeDafProvider,
   hasNonprofit = false,
   isAward = false,
 }: PaymentWidgetProps) {
@@ -339,6 +329,8 @@ export function PaymentWidget({
 
   // Get the selected payment option details
   const selectedOption = paymentOptions.find((opt) => opt.id === selectedOptionId);
+  const canChangeDaf =
+    selectedOptionId === 'daf' && !!dafProvider && !isExpanded && !!onChangeDafProvider;
 
   // Check if RSC is selected and balance is insufficient
   const isRscInsufficientBalance = selectedMethod === 'rsc' && insufficientBalance;
@@ -413,50 +405,62 @@ export function PaymentWidget({
           )}
         >
           {/* Header - click to expand/collapse */}
-          <button
-            type="button"
-            onClick={toggleExpanded}
-            className={cn(
-              'w-full py-3 px-4 transition-colors duration-200',
-              'flex items-center justify-between',
-              'hover:bg-gray-50',
-              // 11px is the box's 12px corner inside its 1px border, so the focus ring follows it.
-              'rounded-t-[11px] focus:outline-none',
-              !isExpanded &&
-                'rounded-b-[11px] focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset',
-              isExpanded ? 'bg-primary-50/30' : 'bg-white'
+          <div className="relative">
+            <button
+              type="button"
+              onClick={toggleExpanded}
+              className={cn(
+                'w-full py-3 px-4 transition-colors duration-200',
+                'flex items-center justify-between',
+                'hover:bg-gray-50',
+                // 11px is the box's 12px corner inside its 1px border, so the focus ring follows it.
+                'rounded-t-[11px] focus:outline-none',
+                !isExpanded &&
+                  'rounded-b-[11px] focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset',
+                isExpanded ? 'bg-primary-50/30' : 'bg-white'
+              )}
+            >
+              <div className={cn('flex min-w-0 items-center gap-2.5', canChangeDaf && 'mr-16')}>
+                {selectedOption ? (
+                  <>
+                    <div className="flex-shrink-0 w-6 flex items-center justify-center">
+                      {selectedOption.icon}
+                    </div>
+                    <div className="flex flex-col text-left">
+                      <span className="font-medium text-gray-900">{selectedOption.title}</span>
+                      {selectedOption.description && (
+                        <span className="text-xs text-gray-500">{selectedOption.description}</span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex-shrink-0 w-6 flex items-center justify-center">
+                      <CreditCard className="h-[22px] w-[22px] text-gray-400" />
+                    </div>
+                    <span className="font-medium text-gray-700">Select payment option</span>
+                  </>
+                )}
+              </div>
+              <div className="flex-shrink-0">
+                {isExpanded ? (
+                  <Minus className="h-5 w-5 text-gray-400" />
+                ) : (
+                  <Plus className="h-5 w-5 text-gray-400" />
+                )}
+              </div>
+            </button>
+            {/* Beside the header, not inside it: a button can't hold another. */}
+            {canChangeDaf && (
+              <button
+                type="button"
+                onClick={onChangeDafProvider}
+                className="absolute right-12 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-sm font-medium text-primary-600 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                Change
+              </button>
             )}
-          >
-            <div className="flex items-center gap-2.5">
-              {selectedOption ? (
-                <>
-                  <div className="flex-shrink-0 w-6 flex items-center justify-center">
-                    {selectedOption.icon}
-                  </div>
-                  <div className="flex flex-col text-left">
-                    <span className="font-medium text-gray-900">{selectedOption.title}</span>
-                    {selectedOption.description && (
-                      <span className="text-xs text-gray-500">{selectedOption.description}</span>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex-shrink-0 w-6 flex items-center justify-center">
-                    <CreditCard className="h-[22px] w-[22px] text-gray-400" />
-                  </div>
-                  <span className="font-medium text-gray-700">Select payment option</span>
-                </>
-              )}
-            </div>
-            <div className="flex-shrink-0">
-              {isExpanded ? (
-                <Minus className="h-5 w-5 text-gray-400" />
-              ) : (
-                <Plus className="h-5 w-5 text-gray-400" />
-              )}
-            </div>
-          </button>
+          </div>
 
           {/* Expanded payment options - compact single-line layout */}
           <Reveal show={isExpanded}>
@@ -556,16 +560,6 @@ export function PaymentWidget({
             </div>
           </Reveal>
         </div>
-
-        <Reveal show={selectedOptionId === 'daf' && !isExpanded && !!onDafProviderChange}>
-          <div className="pt-4">
-            <DafProviderPicker
-              providers={VISIBLE_DAF_PROVIDERS}
-              selected={dafProvider}
-              onSelect={(provider) => onDafProviderChange?.(provider)}
-            />
-          </div>
-        </Reveal>
 
         {/* Endaoment Fund Selector - appears below widget when Endaoment is selected and connected */}
         <Reveal show={selectedMethod === 'endaoment' && !isExpanded && connected}>

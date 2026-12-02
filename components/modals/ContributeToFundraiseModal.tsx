@@ -26,7 +26,12 @@ import {
   type StripePaymentContext,
 } from '@/components/Funding';
 import { getPoolDafHoldingUsd } from '@/components/Funding/lib/useAllocateFromFundingPool';
-import type { DafPaymentMethod } from '@/components/Funding/lib/constants';
+import {
+  dafProviderPaymentMethod,
+  type DafPaymentMethod,
+  type DafProvider,
+} from '@/components/Funding/lib/constants';
+import { DafProviderPicker } from '@/components/Funding/DafProviderPicker';
 import { DafGrantInstructions } from '@/components/Funding/DafGrantInstructions';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
@@ -115,7 +120,7 @@ export type ContributeToFundraiseModalProps = ContributeModalCommonProps &
       }
   );
 
-type ModalView = 'funding' | 'auth' | 'payment' | 'dafGrant' | 'done';
+type ModalView = 'funding' | 'auth' | 'payment' | 'dafProvider' | 'dafGrant' | 'done';
 
 const DEFAULT_AMOUNT_USD = 1000;
 
@@ -174,6 +179,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   } = props;
 
   const isPanel = variant === 'panel';
+  // The screen with the payment methods: the panel shows them under the amount.
+  const paymentView: ModalView = isPanel ? 'funding' : 'payment';
 
   const isPoolMode = props.mode === 'fundingPool';
   const fundraise = !isPoolMode ? props.fundraise : undefined;
@@ -229,8 +236,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const [isSliderControlled, setIsSliderControlled] = useState(false);
   /** The grant the donor is recommending from another DAF, once started. */
   const [dafGrant, setDafGrant] = useState<DafGrant | null>(null);
-  /** The sponsor to show picked again after backing out of a grant's instructions. */
-  const [returnToDafSponsor, setReturnToDafSponsor] = useState<DafSponsor | null>(null);
+  /** The DAF picked on the "Choose your DAF" screen. Kept here, as the payment step it
+   * belongs to is gone while that screen and a grant's instructions show. */
+  const [dafProvider, setDafProvider] = useState<DafProvider | null>(null);
 
   // Each opening starts fresh. Resetting as it opens rather than as it closes
   // keeps the closing panel on the screen it showed (the done screen) while it
@@ -246,7 +254,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setAmountError(undefined);
       setIsSliderControlled(false);
       setDafGrant(null);
-      setReturnToDafSponsor(null);
+      setDafProvider(null);
     }
   }
 
@@ -371,8 +379,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_STEP);
     refreshUser?.();
     // The panel goes back to its one screen, now with the payment methods.
-    setCurrentView(isPanel ? 'funding' : 'payment');
-  }, [logFunnelStep, refreshUser, isPanel]);
+    setCurrentView(paymentView);
+  }, [logFunnelStep, refreshUser, paymentView]);
 
   // A payment in flight finishes on the panel that started it.
   const handleClose = () => {
@@ -681,11 +689,19 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       DafGrantService.cancelDafGrant(dafGrant.id).catch((err) =>
         console.error('Failed to withdraw DAF grant:', err)
       );
-      setReturnToDafSponsor(dafGrant.sponsor);
     }
     setDafGrant(null);
     setError(null);
-    setCurrentView(isPanel ? 'funding' : 'payment');
+    setCurrentView(paymentView);
+  };
+
+  const handleDafProviderSelect = (provider: DafProvider) => {
+    setDafProvider(provider);
+    logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_PROVIDER_SELECTED, {
+      daf_provider: provider,
+      payment_method: dafProviderPaymentMethod(provider),
+    });
+    setCurrentView(paymentView);
   };
 
   const handleDafGrantConfirm = async () => {
@@ -730,6 +746,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         return 'Sign in to continue';
       case 'payment':
         return 'Select Payment Method';
+      case 'dafProvider':
+        return 'Choose your DAF';
       case 'dafGrant':
         return 'Recommend your grant';
       case 'done':
@@ -792,7 +810,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       onPaymentRequestSuccess={handlePaymentRequestSuccess}
       onEndaomentPaymentConfirm={handleEndaomentPaymentConfirm}
       onDafGrantStart={handleDafGrantStart}
-      initialDafProvider={returnToDafSponsor}
+      dafProvider={dafProvider}
+      onChooseDafProvider={() => setCurrentView('dafProvider')}
       onStripeReady={handleStripeReady}
       canPay={canPay}
       pinActionIn={pinActionIn}
@@ -803,8 +822,19 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const footerContainer: PinnedFooterContainer = isMobile ? 'drawer' : 'panel';
 
   // Render content based on current view
+  // A new screen starts at its top. The drawer or panel it scrolls in keeps the last screen's
+  // scroll, which would open the DAF list with its search scrolled out of sight.
+  const contentTopRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    contentTopRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [currentView]);
+
   const renderContent = () => {
     const paidDisplay = `$${formatDollars(paid.usd)}`;
+
+    if (currentView === 'dafProvider') {
+      return <DafProviderPicker selected={dafProvider} onSelect={handleDafProviderSelect} />;
+    }
 
     if (currentView === 'dafGrant' && dafGrant) {
       return (
@@ -965,13 +995,15 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   };
 
   // Back to the amount, from the payment methods or sign-in; back to the
-  // payment methods from a grant's instructions.
+  // payment methods from the DAF list or a grant's instructions.
   const goBack =
     currentView === 'payment' || currentView === 'auth'
       ? () => setCurrentView('funding')
-      : currentView === 'dafGrant'
-        ? handleDafGrantBack
-        : null;
+      : currentView === 'dafProvider'
+        ? () => setCurrentView(paymentView)
+        : currentView === 'dafGrant'
+          ? handleDafGrantBack
+          : null;
   const headerAction = goBack ? (
     <button
       type="button"
@@ -998,6 +1030,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     </span>
   );
 
+  const contentTop = <div ref={contentTopRef} aria-hidden="true" />;
+
   return (
     <>
       {isMobile ? (
@@ -1014,7 +1048,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
           }
         >
           <div className="flex flex-col h-full">
-            <div className="flex-1 flex flex-col">{renderContent()}</div>
+            <div className="flex-1 flex flex-col">
+              {contentTop}
+              {renderContent()}
+            </div>
           </div>
         </SwipeableDrawer>
       ) : isPanel ? (
@@ -1029,6 +1066,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
             </span>
           }
         >
+          {contentTop}
           <div className="flex min-h-full flex-col p-6">{renderContent()}</div>
         </SidePanel>
       ) : (
@@ -1040,6 +1078,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
           headerAction={headerAction}
           className="md:min-w-[400px]"
         >
+          {contentTop}
           {renderContent()}
         </BaseModal>
       )}

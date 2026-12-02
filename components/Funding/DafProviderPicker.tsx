@@ -1,9 +1,16 @@
 'use client';
 
-import { useId } from 'react';
-import { Check, Landmark } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Landmark, Search } from 'lucide-react';
+import { Input } from '@/components/ui/form/Input';
 import { cn } from '@/utils/styles';
-import { DAF_SPONSORS, type DafProvider } from './lib/constants';
+import {
+  DAF_PROVIDERS,
+  DAF_SPONSORS,
+  HIDDEN_PAYMENT_METHODS,
+  dafProviderPaymentMethod,
+  type DafProvider,
+} from './lib/constants';
 
 const ENDAOMENT = { name: 'Endaoment', logo: '/logos/endaoment_color.svg' } as const;
 
@@ -21,29 +28,44 @@ export function DafProviderLogo({
   return <img src={logo} alt="" className={cn('shrink-0 rounded-md object-contain', className)} />;
 }
 
+/** The DAFs a donor can pick, in the order they're listed: Endaoment, then the sponsors. */
+export const VISIBLE_DAF_PROVIDERS = DAF_PROVIDERS.filter(
+  (provider) => !HIDDEN_PAYMENT_METHODS.includes(dafProviderPaymentMethod(provider))
+);
+
 interface DafProviderPickerProps {
-  providers: DafProvider[];
   selected: DafProvider | null;
   onSelect: (provider: DafProvider) => void;
 }
 
-/** Every DAF the donor can give from, one row each, in `providers` order. */
-export function DafProviderPicker({
-  providers,
-  selected,
-  onSelect,
-}: Readonly<DafProviderPickerProps>) {
-  const labelId = useId();
+/**
+ * The "Choose your DAF" screen: every DAF the donor can give from, one row each, with a search
+ * above. It fills its screen, so the list scrolls with the page rather than inside a box.
+ */
+export function DafProviderPicker({ selected, onSelect }: Readonly<DafProviderPickerProps>) {
+  const [query, setQuery] = useState('');
+  const needle = query.trim().toLowerCase();
+  // "Another provider" stays in every search: it's the way through for a DAF we don't list.
+  const providers = VISIBLE_DAF_PROVIDERS.filter(
+    (provider) =>
+      !needle || provider === 'OTHER' || dafProviderName(provider).toLowerCase().includes(needle)
+  );
+
   return (
-    <div>
-      <p id={labelId} className="text-sm font-medium text-gray-700">
-        Where is your DAF?
-      </p>
+    <div className="space-y-3">
+      <Input
+        type="search"
+        aria-label="Search DAFs"
+        placeholder="Search DAFs"
+        autoComplete="off"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        icon={<Search className="h-4 w-4 text-gray-400" aria-hidden="true" />}
+      />
       <div
         role="radiogroup"
-        aria-labelledby={labelId}
-        // About six rows show; the cut-off row tells the list scrolls.
-        className="isolate mt-2 max-h-[25rem] overflow-y-auto rounded-xl border border-gray-200 divide-y divide-gray-200"
+        aria-label="Your DAF"
+        className="isolate overflow-hidden rounded-xl border border-gray-200 divide-y divide-gray-200"
       >
         {providers.map((provider) => {
           const isSelected = provider === selected;

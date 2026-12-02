@@ -71,8 +71,10 @@ interface PaymentStepProps {
   ) => void | Promise<void>;
   /** Called when the donor continues to recommend a grant from another DAF */
   onDafGrantStart?: (sponsor: DafSponsor) => void;
-  /** A DAF to start with picked, when the donor comes back from its next step */
-  initialDafProvider?: DafProvider | null;
+  /** The DAF the donor picked on the "Choose your DAF" screen, which the caller keeps */
+  dafProvider?: DafProvider | null;
+  /** Opens the "Choose your DAF" screen */
+  onChooseDafProvider?: () => void;
   /** Called when Apple Pay/Google Pay payment succeeds */
   onPaymentRequestSuccess?: (paymentMethod?: 'apple_pay' | 'google_pay') => void;
   /** Called when Endaoment payment is confirmed */
@@ -118,7 +120,8 @@ export function PaymentStep({
   onPaymentRequestSuccess,
   onEndaomentPaymentConfirm,
   onDafGrantStart,
-  initialDafProvider = null,
+  dafProvider = null,
+  onChooseDafProvider,
   onStripeReady,
   canPay = true,
   isAward = false,
@@ -154,14 +157,14 @@ export function PaymentStep({
   ]);
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType | null>(
-    initialDafProvider ? dafProviderPaymentMethod(initialDafProvider) : defaultPaymentMethod
+    dafProvider ? dafProviderPaymentMethod(dafProvider) : defaultPaymentMethod
   );
 
   // Until the user picks a method (or starts on a card), the default follows
   // what it waits on: the wallet check and the balances. Not the amount:
   // switching methods as someone types would reload the card form or the
   // wallet button under them.
-  const [hasPickedMethod, setHasPickedMethod] = useState(initialDafProvider !== null);
+  const [hasPickedMethod, setHasPickedMethod] = useState(dafProvider !== null);
   useEffect(() => {
     if (!hasPickedMethod && defaultPaymentMethod !== null) {
       setSelectedMethod(defaultPaymentMethod);
@@ -179,7 +182,6 @@ export function PaymentStep({
 
   const [isCreditCardComplete, setIsCreditCardComplete] = useState(false);
   const [selectedEndaomentFund, setSelectedEndaomentFund] = useState<EndaomentFund | null>(null);
-  const [dafProvider, setDafProvider] = useState<DafProvider | null>(initialDafProvider);
   const dafSponsor: DafSponsor | null =
     dafProvider && dafProvider !== 'ENDAOMENT' ? dafProvider : null;
 
@@ -246,8 +248,6 @@ export function PaymentStep({
   const isDafGrantMethod = selectedMethod === 'daf_grant' && dafSponsor !== null;
   const dafMinimumGrantUsd = (dafSponsor && DAF_SPONSORS[dafSponsor].minimumGrantUsd) ?? 0;
   const isBelowDafMinimum = isDafGrantMethod && totalDueUsd < dafMinimumGrantUsd;
-  // The donor-advised fund option is picked but not yet which DAF.
-  const isDafUnpicked = selectedMethod === 'daf';
 
   const isDisabled =
     !canPay ||
@@ -256,10 +256,9 @@ export function PaymentStep({
     isRscInsufficientBalance ||
     isPoolDafInsufficientBalance ||
     isCreditCardIncomplete ||
-    isBelowDafMinimum ||
-    isDafUnpicked;
+    isBelowDafMinimum;
   let confirmLabel = isFundingPoolMethod ? 'Confirm & Allocate' : 'Confirm & Pay';
-  if (isDafGrantMethod || isDafUnpicked) confirmLabel = 'Continue';
+  if (isDafGrantMethod) confirmLabel = 'Continue';
 
   const handleConfirm = useCallback(() => {
     // Endaoment uses a separate flow (handleEndaomentConfirm).
@@ -294,10 +293,15 @@ export function PaymentStep({
   const handlePaymentMethodChange = useCallback(
     (method: PaymentMethodType | null) => {
       // Back on the donor-advised fund option, the DAF picked before stays picked.
-      setSelectedMethod(
-        method === 'daf' && dafProvider ? dafProviderPaymentMethod(dafProvider) : method
-      );
-      setHasPickedMethod(method !== null);
+      // With none picked yet, the option opens the screen to pick one.
+      if (method === 'daf' && !dafProvider) {
+        onChooseDafProvider?.();
+      } else {
+        setSelectedMethod(
+          method === 'daf' && dafProvider ? dafProviderPaymentMethod(dafProvider) : method
+        );
+        setHasPickedMethod(method !== null);
+      }
       // Reset credit card completeness when changing methods
       if (method !== 'credit_card') {
         setIsCreditCardComplete(false);
@@ -311,23 +315,7 @@ export function PaymentStep({
         });
       }
     },
-    [analyticsTarget, amountInUsd, dafProvider]
-  );
-
-  const handleDafProviderChange = useCallback(
-    (provider: DafProvider) => {
-      const method = dafProviderPaymentMethod(provider);
-      setDafProvider(provider);
-      setSelectedMethod(method);
-      setHasPickedMethod(true);
-      AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_PROVIDER_SELECTED, {
-        ...analyticsTarget,
-        daf_provider: provider,
-        payment_method: method,
-        amount_usd: amountInUsd,
-      });
-    },
-    [analyticsTarget, amountInUsd]
+    [analyticsTarget, amountInUsd, dafProvider, onChooseDafProvider]
   );
 
   // Dummy handlers for PaymentWidget (we handle the action in this component)
@@ -418,7 +406,7 @@ export function PaymentStep({
           walletAvailability={walletAvailability}
           offerEndaoment={offerEndaoment}
           dafProvider={dafProvider}
-          onDafProviderChange={handleDafProviderChange}
+          onChangeDafProvider={onChooseDafProvider}
           hasNonprofit={hasNonprofit}
           isAward={isAward}
         />
