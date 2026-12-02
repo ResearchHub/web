@@ -34,6 +34,7 @@ import {
 import { DafProviderPicker } from '@/components/Funding/DafProviderPicker';
 import { DafGrantInstructions } from '@/components/Funding/DafGrantInstructions';
 import { WireInstructions } from '@/components/Funding/WireInstructions';
+import { AcceptedPaymentMethods } from '@/components/Funding/PaymentMethods';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
@@ -811,6 +812,15 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     </fieldset>
   );
 
+  // Signed out, the payment methods can't show yet; this says which there will be.
+  const acceptedPaymentMethods = !user && (
+    <AcceptedPaymentMethods
+      isAward={isAward}
+      offerDaf={offerEndaoment && hasNonprofit}
+      walletAvailability={walletAvailability}
+    />
+  );
+
   const paymentStep = (pinActionIn?: PinnedFooterContainer) => (
     <PaymentStep
       amountInRsc={amountInRsc}
@@ -943,6 +953,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         <div className="flex flex-1 flex-col gap-6">
           {topContent}
           {amountFields}
+          {acceptedPaymentMethods}
           {user ? (
             paymentStep(footerContainer)
           ) : (
@@ -981,7 +992,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
             {/* Content area */}
             <div className="space-y-10 flex-1">
               {/* Amount Input + Quick Amount Selector grouped together */}
-              {amountFields}
+              <div className="space-y-6">
+                {amountFields}
+                {acceptedPaymentMethods}
+              </div>
 
               {/* What a pool contribution does, under the amount. */}
               {isPoolMode && (

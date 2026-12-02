@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Eye, Landmark } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PaymentIntentTarget } from '@/services/payment.service';
-import { CallCard, CopyFields, GiftSummary, type CopyField } from './GiftSteps';
+import { CopyFields, GiftSummary, TalkToUsAlternative, type CopyField } from './GiftSteps';
 import { PAYMENT_FEES, WIRE_TRANSFER, wireMemo } from './lib/constants';
 
 const formatUsd = (usd: number) =>
@@ -98,19 +98,10 @@ export function WireInstructions({
         )}
       </section>
 
-      <div className="flex items-center gap-3 text-xs font-medium text-gray-400">
-        <span className="h-px flex-1 bg-gray-200" aria-hidden="true" />
-        OR
-        <span className="h-px flex-1 bg-gray-200" aria-hidden="true" />
-      </div>
-
-      <section>
-        <p className="font-medium text-gray-900">Talk to us</p>
-        <p className="mt-0.5">
-          Wiring from outside the US, or giving a larger gift? We&apos;ll help you set it up.
-        </p>
-        <CallCard onBook={onBookCall} />
-      </section>
+      <TalkToUsAlternative
+        reason="Wiring from outside the US, or giving a larger gift? We'll help you set it up."
+        onBook={onBookCall}
+      />
     </div>
   );
 }

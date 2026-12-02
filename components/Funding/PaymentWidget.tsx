@@ -1,10 +1,8 @@
 'use client';
 
 import { useState, useEffect, useId } from 'react';
-import { CreditCard, Plus, Minus, Check, Coins, HandHeart, Landmark } from 'lucide-react';
+import { CreditCard, Plus, Minus, Check, Coins } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faApplePay, faGooglePay, faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { ResearchCoinIcon } from '@/components/ui/icons/ResearchCoinIcon';
 import { Button } from '@/components/ui/Button';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -12,14 +10,13 @@ import { cn } from '@/utils/styles';
 import {
   usePaymentMethod,
   usePaymentCalculations,
-  AWARD_PAYMENT_METHODS,
-  HIDDEN_PAYMENT_METHODS,
   type AllocateFromFundingPoolOption,
   type PaymentMethodType,
   type WalletAvailability,
 } from './lib';
 import { isDafPaymentMethod, type DafProvider } from './lib/constants';
-import { DafProviderLogo, VISIBLE_DAF_PROVIDERS, dafProviderName } from './DafProviderPicker';
+import { DafProviderLogo, dafProviderName } from './DafProviderPicker';
+import { PAYMENT_METHOD_LOOKS, isPaymentMethodOffered } from './PaymentMethods';
 import { CreditCardForm, type StripePaymentContext } from './CreditCardForm';
 import { useEndaoment } from '@/contexts/EndaomentContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
@@ -50,6 +47,9 @@ function Reveal({ show, children }: Readonly<{ show: boolean; children: React.Re
     </AnimatePresence>
   );
 }
+
+/** Icons in the list, in px. */
+const ICON_SIZE = 22;
 
 interface PaymentOption {
   id: PaymentMethodType;
@@ -259,82 +259,46 @@ export function PaymentWidget({
     },
     {
       id: 'rsc',
-      title: 'ResearchCoin',
+      title: PAYMENT_METHOD_LOOKS.rsc.title,
       description: renderRscBalance(rscBalance),
-      icon: <ResearchCoinIcon size={22} />,
+      icon: PAYMENT_METHOD_LOOKS.rsc.icon(ICON_SIZE),
     },
     {
       id: 'daf',
-      title: 'Donor-advised fund',
+      title: PAYMENT_METHOD_LOOKS.daf.title,
       description: getDafDescription(),
       disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
       icon:
         hasNonprofit && dafProvider ? (
           <DafProviderLogo provider={dafProvider} className="h-[22px] w-[22px] rounded-sm" />
         ) : (
-          <HandHeart className="h-[22px] w-[22px] text-gray-600" />
+          PAYMENT_METHOD_LOOKS.daf.icon(ICON_SIZE)
         ),
     },
     {
       id: 'wire',
-      title: 'Wire transfer',
+      title: PAYMENT_METHOD_LOOKS.wire.title,
       description: 'From your bank account',
       disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_WIRE_REASON,
-      icon: <Landmark className="h-[22px] w-[22px] text-gray-600" />,
+      icon: PAYMENT_METHOD_LOOKS.wire.icon(ICON_SIZE),
     },
-    {
-      id: 'credit_card',
-      title: 'Credit Card',
-      icon: <CreditCard className="h-[22px] w-[22px] text-gray-600" />,
-    },
-    {
-      id: 'apple_pay',
-      title: 'Apple Pay',
-      icon: <FontAwesomeIcon icon={faApplePay} className="h-6 w-6 text-gray-800" />,
-    },
-    {
-      id: 'google_pay',
-      title: 'Google Pay',
-      icon: <FontAwesomeIcon icon={faGooglePay} className="h-6 w-6 text-gray-600" />,
-    },
-    {
-      id: 'paypal',
-      title: 'PayPal',
-      icon: <FontAwesomeIcon icon={faPaypal} className="h-[22px] w-[22px] text-[#003087]" />,
-    },
+    ...(['credit_card', 'apple_pay', 'google_pay', 'paypal'] as const).map((id) => ({
+      id,
+      title: PAYMENT_METHOD_LOOKS[id].title,
+      icon: PAYMENT_METHOD_LOOKS[id].icon(ICON_SIZE),
+    })),
   ];
 
-  // Filter payment methods based on actual device capabilities from Stripe.
-  // - Hide Funding pool unless the user can allocate from the linked RFP pool
-  // - Hide the donor-advised fund option unless the caller offers it
-  //   (disabled, not hidden, when the fundraise has no associated non-profit)
-  // - Hide Apple Pay if not available on this device
-  // - Hide Google Pay if not available OR if Apple Pay is available
-  //   (Stripe's PaymentRequestButtonElement renders Apple Pay preferentially
-  //   on Apple devices, so showing Google Pay would be misleading)
-  // - While still checking, hide both wallet options to avoid showing
-  //   options that may not be available
+  // Hide what isn't offered here (see isPaymentMethodOffered), then the funding pools and funding
+  // credits unless there's a balance to pay from.
   const visiblePaymentOptions = paymentOptions.filter((option) => {
-    if (HIDDEN_PAYMENT_METHODS.includes(option.id)) return false;
-    if (isAward && !AWARD_PAYMENT_METHODS.includes(option.id)) return false;
+    if (
+      !isPaymentMethodOffered(option.id, { isAward, offerDaf: offerEndaoment, walletAvailability })
+    )
+      return false;
     if (option.id === 'funding_pool') return showPoolRsc;
     if (option.id === 'funding_pool_daf') return showPoolDaf;
-    if (option.id === 'funding_credits') {
-      return fundingCreditsBalance > 0;
-    }
-    if (option.id === 'daf') {
-      return offerEndaoment && VISIBLE_DAF_PROVIDERS.length > 0;
-    }
-    // A wire goes to the same fund as a DAF gift, so it's offered where they are.
-    if (option.id === 'wire') return offerEndaoment;
-    if (option.id === 'apple_pay') {
-      return !walletAvailability.checking && walletAvailability.applePay;
-    }
-    if (option.id === 'google_pay') {
-      return (
-        !walletAvailability.checking && walletAvailability.googlePay && !walletAvailability.applePay
-      );
-    }
+    if (option.id === 'funding_credits') return fundingCreditsBalance > 0;
     return true;
   });
 

@@ -10,7 +10,7 @@ import { cn } from '@/utils/styles';
 
 /**
  * The parts of a screen that walks a donor through sending a gift from elsewhere, a DAF grant
- * or a wire: a summary, numbered steps, fields to copy, and a call with our team.
+ * or a wire: a summary, numbered steps, fields to copy, and a call with our team as the other way.
  */
 
 /** How long a copy button shows its check. */
@@ -110,7 +110,7 @@ export function CopyFields({ fields }: Readonly<{ fields: CopyField[] }>) {
 }
 
 /** A call with our chief of staff, offered as a person rather than a link. */
-export function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
+function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
   return (
     <a
       href={CONCIERGE.bookingUrl}
@@ -131,15 +131,23 @@ export function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
   );
 }
 
-export function TalkToUsStep({
-  number,
+/** A call with us, offered under "OR" as the other way to give than the steps above it. */
+export function TalkToUsAlternative({
   reason,
   onBook,
-}: Readonly<{ number: number; reason: string; onBook?: () => void }>) {
+}: Readonly<{ reason: string; onBook?: () => void }>) {
   return (
-    <GiftStep number={number} title="Talk to us, if you'd like">
-      <p className="mt-0.5">{reason}</p>
-      <CallCard onBook={onBook} />
-    </GiftStep>
+    <>
+      <div className="flex items-center gap-3 text-xs font-medium text-gray-400">
+        <span className="h-px flex-1 bg-gray-200" aria-hidden="true" />
+        OR
+        <span className="h-px flex-1 bg-gray-200" aria-hidden="true" />
+      </div>
+      <section className="text-sm text-gray-600">
+        <p className="font-medium text-gray-900">Talk to us</p>
+        <p className="mt-0.5">{reason}</p>
+        <CallCard onBook={onBook} />
+      </section>
+    </>
   );
 }

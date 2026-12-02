@@ -7,7 +7,13 @@ import { Button, buttonVariants } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
 import type { DafGrant } from '@/types/dafGrant';
 import { DafProviderLogo } from './DafProviderPicker';
-import { CopyFields, GiftStep, GiftSummary, TalkToUsStep, type CopyField } from './GiftSteps';
+import {
+  CopyFields,
+  GiftStep,
+  GiftSummary,
+  TalkToUsAlternative,
+  type CopyField,
+} from './GiftSteps';
 import { DAF_GRANT_PAYEE, DAF_SPONSORS } from './lib/constants';
 
 interface DafGrantInstructionsProps {
@@ -21,7 +27,8 @@ interface DafGrantInstructionsProps {
 
 /**
  * How to recommend the grant at the donor's own DAF sponsor, in the order they'll do it: open
- * the sponsor, fill in its grant form from the fields here, then say it's on its way.
+ * the sponsor, fill in its grant form from the fields here, then say it's on its way. Or talk
+ * to us instead.
  */
 export function DafGrantInstructions({
   grant,
@@ -93,31 +100,29 @@ export function DafGrantInstructions({
         <GiftStep number={2} title="Fill in the grant">
           <CopyFields fields={fields} />
         </GiftStep>
-
-        <TalkToUsStep
-          number={3}
-          reason="Questions about your grant, or giving more? We're glad to walk you through it."
-          onBook={onBookCall}
-        />
-
-        <GiftStep number={4} title="Tell us it's on its way">
-          <p className="mt-0.5">
-            It&apos;s added to the total once it reaches our fund, usually in 1–3 weeks.
-          </p>
-        </GiftStep>
       </ol>
 
       {error && <Alert variant="error">{error}</Alert>}
 
-      <Button
-        type="button"
-        variant={hasOpenedSponsor ? 'default' : 'outlined'}
-        disabled={isConfirming}
-        className="h-12 w-full text-base"
-        onClick={onConfirm}
-      >
-        {isConfirming ? 'Saving...' : 'I’ve recommended the grant'}
-      </Button>
+      <div className="space-y-2">
+        <Button
+          type="button"
+          variant={hasOpenedSponsor ? 'default' : 'outlined'}
+          disabled={isConfirming}
+          className="h-12 w-full text-base"
+          onClick={onConfirm}
+        >
+          {isConfirming ? 'Saving...' : 'I’ve recommended the grant'}
+        </Button>
+        <p className="text-center text-xs text-gray-500">
+          We add it to the total once it reaches our fund, usually in 1–3 weeks.
+        </p>
+      </div>
+
+      <TalkToUsAlternative
+        reason="Questions about your grant, or giving more? We're glad to walk you through it."
+        onBook={onBookCall}
+      />
     </div>
   );
 }
