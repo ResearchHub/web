@@ -74,6 +74,8 @@ interface ContributeModalCommonProps {
    * prize pool; the payment options stay the pool's.
    */
   isAward?: boolean;
+  /** Award only: the RFP's prize, which the amount opens on. */
+  prizeAmountUsd?: number;
   /** Replaces the default contribution success toast. */
   successMessage?: string;
   /**
@@ -170,6 +172,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     successText,
     successTitle,
     isAward: isAwardProp = false,
+    prizeAmountUsd,
   } = props;
 
   const isPanel = variant === 'panel';
@@ -210,13 +213,16 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       : 'Your contribution has been successfully added to the fundraise.');
   const dafSuccessMessage =
     successMessage ?? 'Your gift is on its way from your donor-advised fund.';
+  // An award opens on the full prize, which the funder lowers to split it.
+  const fullPrizeUsd = isAward ? prizeAmountUsd : undefined;
+  const defaultAmountUsd = fullPrizeUsd || DEFAULT_AMOUNT_USD;
   // Opens on the usual amount, or on what's left when a cap is lower, so the
   // first amount shown can be paid.
   const startAmountUsd =
-    maxAmountUsd != null && maxAmountUsd < DEFAULT_AMOUNT_USD
+    maxAmountUsd != null && maxAmountUsd < defaultAmountUsd
       ? Math.floor(maxAmountUsd)
-      : DEFAULT_AMOUNT_USD;
-  const startQuickAmount = startAmountUsd === DEFAULT_AMOUNT_USD ? DEFAULT_AMOUNT_USD : null;
+      : defaultAmountUsd;
+  const startQuickAmount = startAmountUsd === defaultAmountUsd ? defaultAmountUsd : null;
   const [amountUsd, setAmountUsd] = useState(startAmountUsd);
   const [isContributing, setIsContributing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -583,7 +589,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const remainingGoalUsd = Math.max(0, goalAmountUsd - currentAmountUsd);
   // An award escrow has no goal, so the amount is not capped at what is left.
   const hasGoal = !isPoolMode && goalAmountUsd > 0;
-  const quickAmountCeilingUsd = hasGoal ? remainingGoalUsd : 10000;
+  const quickAmountCeilingUsd = hasGoal ? remainingGoalUsd : fullPrizeUsd || 10000;
 
   const handleEndaomentPaymentConfirm = useCallback(
     async (originFundId: string) => {
@@ -743,6 +749,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         onChange={handleAmountChange}
         icon={<DollarSign className="h-5 w-5 text-gray-500" />}
         error={amountError}
+        helperText={
+          fullPrizeUsd ? 'Lower the amount to split the prize between winners.' : undefined
+        }
         // The $ in the field already says the currency.
         label={isPanel ? 'Amount' : 'Amount in USD'}
         className="text-lg"
@@ -751,7 +760,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         selectedAmount={selectedQuickAmount}
         onAmountSelect={handleQuickAmountSelect}
         remainingGoalUsd={quickAmountCeilingUsd}
-        showRemaining={hasGoal}
+        showRemaining={hasGoal || !!fullPrizeUsd}
+        remainingLabel={fullPrizeUsd ? 'Full prize' : undefined}
       />
     </fieldset>
   );

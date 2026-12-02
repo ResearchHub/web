@@ -16,7 +16,7 @@ import {
   isAwardFeedEntry,
   type WorkCardStat,
 } from '@/components/Activity/lib/activityWork.utils';
-import { FeedItemFundingBadges } from '@/components/Feed/FeedItemFundingBadges';
+import { FeedItemFundingBadges, overlayBadge } from '@/components/Feed/FeedItemFundingBadges';
 import { AllocateFundingPoolModal } from '@/components/modals/AllocateFundingPoolModal';
 import { ContributeToFundraiseModal } from '@/components/modals/ContributeToFundraiseModal';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +25,7 @@ import { canManageGrantPool } from '@/components/Funding/lib/canManageGrantPool'
 import {
   awardActionLabel,
   canAwardProposal,
+  isAwaitingAward,
   isAwardMechanism,
 } from '@/components/Funding/lib/fundingMechanism';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
@@ -34,6 +35,7 @@ import { useNavigation } from '@/contexts/NavigationContext';
 import { useUser } from '@/contexts/UserContext';
 import { findGrantApplicationIdForPost, type FundingPool } from '@/types/grant';
 import { formatCurrency } from '@/utils/currency';
+import { cn } from '@/utils/styles';
 import type { FeedEntry } from '@/types/feed';
 import type { Fundraise } from '@/types/funding';
 
@@ -161,6 +163,13 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
     <article data-entry-id={entryId} data-testid="proposal-card">
       <WorkPreviewCard work={work} brand={presentation.brand} onNavigate={handleNavigate}>
         <WorkPreviewCard.Overlay position="top-left">
+          {/* Until it is awarded; then the Awarded badge and amount say so. */}
+          {isAward && isAwaitingAward(fundraise) && (
+            <span className={cn(overlayBadge, 'inline-flex items-center gap-1')}>
+              <Trophy size={11} aria-hidden="true" />
+              Competing for prize
+            </span>
+          )}
           <FeedItemFundingBadges
             href={work.href}
             isNonprofit={isNonprofit}
@@ -221,6 +230,7 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
           fundraise={fundraise}
           proposalTitle={work.title}
           isAward
+          prizeAmountUsd={grantAllocate?.grantAmount?.usd}
           variant="panel"
           successText="The prize has been awarded to this proposal."
           onContributeSuccess={() => {

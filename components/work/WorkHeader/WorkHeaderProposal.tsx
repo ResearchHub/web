@@ -1,14 +1,14 @@
 'use client';
 
 import { type ReactNode, useRef, useState } from 'react';
-import { Globe2, Link2 } from 'lucide-react';
+import { Globe2, Link2, Trophy } from 'lucide-react';
 import { Work } from '@/types/work';
 import { WorkMetadata } from '@/services/metadata.service';
 import { BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { ConfirmationModal } from '@/components/ui/form/ConfirmationModal';
 import { ContributeToFundraiseModal } from '@/components/modals/ContributeToFundraiseModal';
 import { useFundPanel } from '@/components/Funding/FundPanelContext';
-import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
+import { isAwaitingAward, isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { CoverBadge } from '@/components/work/WorkCover';
 import { WorkCoverCard } from '@/components/work/WorkCoverCard';
 import { ShareLinkModal } from '@/components/modals/ShareLinkModal';
@@ -135,6 +135,13 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
   const isClosed = fundraise ? getEffectiveStatus(fundraise) === 'CLOSED' : false;
 
   const closedBadge = isClosed ? <CoverBadge>Fundraise closed</CoverBadge> : undefined;
+  const competingBadge =
+    isAward && isAwaitingAward(fundraise) ? (
+      <CoverBadge>
+        <Trophy className="mr-1 h-3 w-3" aria-hidden="true" />
+        Competing for prize
+      </CoverBadge>
+    ) : undefined;
 
   return (
     <>
@@ -147,7 +154,7 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
           imageUrl: displayedWork.image,
           eyebrow: proposer,
           eyebrowFace: lead && { name: lead.fullName, image: lead.profileImage },
-          badges: closedBadge,
+          badges: closedBadge ?? competingBadge,
         }}
         hideSidebarButton
       />
@@ -161,6 +168,7 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
           proposalTitle={displayedWork.title}
           work={displayedWork}
           isAward={isAward}
+          prizeAmountUsd={displayedWork.linkedGrant?.fundingAmount}
           variant="panel"
           topContent={
             <WorkCoverCard
