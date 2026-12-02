@@ -100,7 +100,9 @@ function audit() {
         const text = node.textContent.trim();
         const parent = node.parentElement;
         if (!text || !parent || !shown(parent)) continue;
-        if (parent.closest('header, nav, .sr-only, [aria-hidden="true"]')) continue;
+        // The hero's "Backed by" line is the one thing the format puts above a headline.
+        if (parent.closest('header, nav, .sr-only, [aria-hidden="true"], [data-rfp-backed-by]'))
+          continue;
         beforeHead.push(text);
       }
     }
@@ -494,7 +496,7 @@ if (left.length) console.log(`\nSTILL THE STARTER: ${left.join('; ')}`);
 // Each of these is a place to look, not a verdict: its title says what is fine.
 const flags = [
   [
-    'Text above a section headline (a headline is its section’s only title)',
+    'Text above a section headline (a headline is its section’s only title; the hero’s “Backed by” line is fine and not listed)',
     report.sections.flatMap((s) =>
       s.textBeforeHeadline.map((t) => `${s.heading.slice(0, 30)}: “${t.slice(0, 60)}”`)
     ),

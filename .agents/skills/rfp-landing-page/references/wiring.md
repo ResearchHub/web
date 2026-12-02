@@ -19,11 +19,17 @@ data/rfp.ts           which post, the page's view of it, the tax line, a raise's
 data/content.ts       every word of the page's own, the contribute panel's words, the workspace guide
 art/scene.ts          the runner that plays the hero's figure
 art/hero.ts           the hero's figure
+art/heroes.ts         which figures the hero may show: the page's own, and any offered for review
+heroes/page.tsx       review: every hero option side by side (/<slug>/heroes)
+heroes/[hero]/page.tsx  review: one option alone
 components/
   <Slug>Shell.tsx     <main class="<slug>"> and the buttons' state before the RFP loads
   Hero.tsx            the hero's layout
-  HeroArt.tsx         loads and starts the figure
-    HeroCard.tsx        the box: amount raised, funder (or a raise's goal and track), buttons, tax line
+  BackedBy.tsx        the funder, above the headline
+  HeroArt.tsx         loads and starts the figure, and sets any label it asks for
+  HeroSwitcher.tsx    review: the options, on the page with ?hero=<id>
+  ScaledFrame.tsx     review: a page shown small, for the options' sheet
+  HeroCard.tsx        the box: amount raised, backers (or a raise's goal and track), buttons, tax line
   Faces.tsx           the backers' faces, or the funder's logo
   Track.tsx           a raise's two-part progress track
   Actions.tsx         the apply and fund buttons, the apply link, "How to apply"
@@ -74,8 +80,9 @@ on the page with no change to the code.
 | Field                                     | What it is                                                              | Shown in                    |
 | ----------------------------------------- | ----------------------------------------------------------------------- | --------------------------- |
 | `totalUsd`                                | The funder's amount plus what others have added (`getGrantBadgeAmount`) | The box, the bar            |
-| `funder.name`, `.logoUrl`, `.profileHref` | The grant's organization, its author's picture and profile              | The box, the bar            |
-| `backers`, `backerCount`                  | Who has added to the pool                                               | The bar's faces, the box    |
+| `funder.name`, `.logoUrl`, `.profileHref` | The grant's organization, its author's picture and profile              | Above the headline, the bar |
+| `backers`, `backerCount`                  | Who has added to the pool                                               | The box's faces, the bar    |
+| `amountUsd`                               | What the funder itself put up                                           | Whether "Backed by" shows   |
 | `proposalCount`                           | Applications received                                                   | The box                     |
 | `status`, `deadline`                      | `OPEN`, `PENDING` or `CLOSED`; the end date                             | The box, the bar            |
 | `rfpHref`                                 | The RFP's own page, with `?view=rfp`                                    | The footer, the "More" menu |

@@ -1,32 +1,35 @@
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 import { BackButton } from '@/app/consciousness/components/BackButton';
+import { DEFAULT_HERO, type HeroId } from '../art/heroes';
 import { HERO } from '../data/content';
 import { RAISE, type RfpView } from '../data/rfp';
 import { ApplyButton, FundButton, HowToApplyLink } from './Actions';
 import { AdminMenu } from './AdminMenu';
+import { BackedBy } from './BackedBy';
 import { HeroArt } from './HeroArt';
 import { HeroCard } from './HeroCard';
 import { Cited, HeadlineText, ON_DARK } from './Parts';
 
 /**
  * The hero: the headline, one paragraph, and a box with what has been
- * raised, who funds the call and the page's two buttons, over a figure that
+ * raised, who has backed it and the page's two buttons, over a figure that
  * does what the call is about. Back and home sit at the top left and "How to
  * apply" at the top right, with the RFP's "More" menu beside it for those
  * who may edit it. From tablet up the text is on the left and the figure on
  * the right; on phones the figure takes the top of the screen and the text
  * follows below it. The filled button comes first: apply, or fund on a page
- * that raises toward a goal. Nothing else goes here: no line above the
- * headline, no caption on the figure, no strip of terms under the box.
+ * that raises toward a goal. A funder that put up money of its own is named
+ * above the headline (`BackedBy`). Nothing else goes here: no caption on
+ * the figure, no strip of terms under the box.
  */
-export function Hero({ rfp }: { rfp: RfpView }) {
+export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId }) {
   return (
     <section
       aria-labelledby="__slug__-title"
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden"
     >
-      <HeroArt />
+      <HeroArt key={hero} hero={hero} />
       {/* Scrims so the type always reads over the figure. On phones, from
           just above where the text starts (measured in screen heights, as the
           text's own start is: the hero is taller than a phone's screen). On
@@ -56,6 +59,7 @@ export function Hero({ rfp }: { rfp: RfpView }) {
       </header>
 
       <div className="relative z-10 mt-auto flex w-full flex-col items-center px-5 pb-10 pt-[max(41svh,300px)] text-center tablet:my-auto tablet:w-[min(780px,58%)] tablet:items-start tablet:px-10 tablet:pb-16 tablet:pt-28 tablet:text-left content-lg:px-16">
+        <BackedBy rfp={rfp} />
         <h1
           id="__slug__-title"
           className="__p__-rise __p__-display text-balance text-[clamp(46px,6.1vw,96px)] leading-[0.94]"

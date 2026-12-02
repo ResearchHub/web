@@ -10,7 +10,7 @@ Contents: the hero · the setup sections · the list · how to apply · what
 happens next · FAQs · About ResearchHub · references · footer · the bar at
 the bottom · a page that raises toward a goal · when to break the format.
 
-## The hero (`Hero.tsx`, `HeroCard.tsx`, `HeroArt.tsx`)
+## The hero (`Hero.tsx`, `BackedBy.tsx`, `HeroCard.tsx`, `HeroArt.tsx`)
 
 **For:** in one screen, what is not known, that money is on the table, and
 the two things a visitor can do.
@@ -21,6 +21,10 @@ the two things a visitor can do.
 - Top right: "How to apply", which scrolls to that section. Beside it a
   "More" menu that only people who may edit the RFP can see (`AdminMenu`):
   the RFP's own page redirects here, so this is their way to "Edit".
+- Above the headline, when the RFP's funder put up money of its own: its
+  picture and "Backed by" its name, linked to its author profile
+  (`BackedBy.tsx`). The main funder gets this place to itself; a call
+  without one has nothing there.
 - The headline: eight words or fewer, a question or a call to act, its last
   word or two in the accent.
 - One paragraph, two or three short sentences: what is not known, then what
@@ -28,8 +32,8 @@ the two things a visitor can do.
 - The box:
   - the amount raised, large: the funder's amount plus what others have
     added (`totalUsd`, which is `getGrantBadgeAmount`), then "raised";
-  - the funder's logo, and "Funded by" their name linked to their author
-    profile, with backer and application counts under it when there are any;
+  - the backers' faces (up to six), with the backer and application counts
+    beside them, when there are any;
   - two buttons: apply first (filled, the accent), fund second (outlined);
   - as a footer, "Tax deductible on qualifying contributions", once that is
     confirmed for this RFP's pool.
@@ -45,12 +49,13 @@ six short words) or a paragraph over 35 words. Cut them. (On a raise, whose box 
 and the track are on the first screen and the buttons a short scroll under
 them.)
 
-**Stays out:** a line above the headline (the call's name, "Open", a
-category); a caption or credit on the figure; a hint about how to play with
-it; a strip of terms under the box (deadline, length, award size); a second
-link in the box; share, save or follow buttons. Each was on a page once and
-was removed. The terms a strip would carry are in "How to apply" and the
-FAQs.
+**Stays out:** anything else above the headline (the call's name, "Open", a
+category); a caption or credit on the figure (a one- or two-word name on
+one of its parts is the exception: see "No words in it" in `graphics.md`); a
+hint about how to play with it; a strip of terms under the box (deadline,
+length, award size); a second link in the box; share, save or follow
+buttons. Each was on a page once and was removed. The terms a strip would
+carry are in "How to apply" and the FAQs.
 
 Every figure in the box is the live RFP's. Before the RFP is loaded the box
 says "Opening soon" and the buttons only say the call opens soon.
@@ -71,6 +76,14 @@ or four that carry the case and leave the rest to the FAQs. Each idea is a large
 name, one or two sentences, and at most one labelled line that every idea
 shares ("When it lets go: …"). It is modelled on "Consciousness is an open
 problem" on `/consciousness`.
+
+When the ideas are steps of one argument, they must read as a chain: each
+title is a plain statement that its own text proves, and each step follows
+from the one before. On the page about trials of off-patent drugs a row was
+sent back because a title ("Public money has done it") did not say what its
+text went on to describe, and another ("So good leads wait") did not follow
+from the step before it. Read the four titles alone, in order: they should
+make the case.
 
 Other forms that have worked, when the material calls for them:
 
