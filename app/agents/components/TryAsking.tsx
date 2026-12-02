@@ -15,16 +15,24 @@ interface PromptGroup {
   prompts: string[];
 }
 
-// One group per MCP tool: list_open_rfps, get_funding_overview and list_funding_activity.
+// The first two groups lead to the actions we want most: a funder creating an RFP and a
+// scientist submitting a proposal. The other two cover the signed-in MCP tools,
+// get_funding_overview and list_funding_activity.
 const PROMPT_GROUPS: PromptGroup[] = [
   {
-    title: 'Open RFPs',
+    title: 'For funders',
     icon: <FontAwesomeIcon icon={FUNDING_KIND_ICON.rfp} className="h-5 w-5" />,
     signIn: false,
     prompts: [
-      'Show me the newest open funding on ResearchHub, then tell me what else I can ask you.',
-      'Find open ResearchHub RFPs from the ResearchHub Foundation.',
-      'Which open ResearchHub RFPs offer $100,000 or more? Include links.',
+      'Based on what you know about me, ask me some questions, and come up with a science RFP that I might want to fund on ResearchHub.',
+    ],
+  },
+  {
+    title: 'For scientists',
+    icon: <FontAwesomeIcon icon={FUNDING_KIND_ICON.proposal} className="h-5 w-5" />,
+    signIn: false,
+    prompts: [
+      'Based on my research, look for open ResearchHub RFPs that match the kind of science I do and help me submit a proposal for one. If none match, help me draft a new RFP that I could apply to.',
     ],
   },
   {
@@ -73,7 +81,7 @@ function PromptButton({ prompt }: { readonly prompt: string }) {
 export function TryAsking() {
   return (
     <DashboardSection title="Try asking">
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-2">
         {PROMPT_GROUPS.map((group) => (
           <div key={group.title} className="rounded-xl border border-gray-200 bg-white p-2">
             <div className="flex items-center gap-3 px-3 py-2">

@@ -9,11 +9,10 @@ import { rememberReturnPath } from '@/utils/authReturn';
 import { cn } from '@/utils/styles';
 import { PRODUCT_SHORT_NAME } from '../productName';
 import { RECRUITING_START_PATH, signInHref } from '../recruitingRoutes';
-import { BRIEF_SECTION_ID } from './landingIds';
 
 /**
  * Where the landing page leads. Signed in: straight to the start page, which
- * sends the user on to the tool or to onboarding. Signed out: sign in (or sign
+ * sends the user on to the tool. Signed out: sign in (or sign
  * up) first, coming back to the start page. Signing in comes back through
  * `callbackUrl`; a new email account comes back after its verification link,
  * so the start page is also remembered for the verify page.
@@ -33,8 +32,8 @@ export function useStartLink() {
 }
 
 /**
- * The page's call to action: down to the brief box, or, signed in, to the
- * tool itself.
+ * The page's call to action: signed out, sign in (or sign up) to start the
+ * trial; signed in, the tool itself.
  */
 export function TrialLink({
   outlined = false,
@@ -45,21 +44,16 @@ export function TrialLink({
   readonly icon?: ReactNode;
   readonly className?: string;
 }) {
-  const { status, href } = useStartLink();
-  const classes = cn(buttonVariants({ variant: outlined ? 'outlined' : 'default' }), className);
-  if (status === 'authenticated') {
-    return (
-      <Link href={href} className={classes}>
-        Open {PRODUCT_SHORT_NAME}
-        {icon}
-      </Link>
-    );
-  }
+  const { status, href, onClick } = useStartLink();
   return (
-    <a href={`#${BRIEF_SECTION_ID}`} className={classes}>
-      Start free trial
+    <Link
+      href={href}
+      onClick={onClick}
+      className={cn(buttonVariants({ variant: outlined ? 'outlined' : 'default' }), className)}
+    >
+      {status === 'authenticated' ? `Open ${PRODUCT_SHORT_NAME}` : 'Start free trial'}
       {icon}
-    </a>
+    </Link>
   );
 }
 

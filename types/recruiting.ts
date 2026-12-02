@@ -46,6 +46,8 @@ export interface RecruitingPersonApi {
   email?: string;
   email_source_url?: string;
   email_status?: string;
+  linkedin_url?: string;
+  linkedin_source_url?: string;
   sector?: string | null;
   first_paper_year?: number | null;
   experience_years?: number | null;
@@ -169,6 +171,10 @@ export interface RecruitingPerson {
   /** The public page the address was found on; empty without one. */
   emailSourceUrl: string;
   emailStatus: RecruitingEmailStatus;
+  /** Their LinkedIn profile, set by an email lookup that found one; empty otherwise. */
+  linkedinUrl: string;
+  /** The page that linked to `linkedinUrl`; empty when a web search result named them. */
+  linkedinSourceUrl: string;
   /** Where their current position is; null when unknown. */
   sector: RecruitingSector | null;
   /** Year of their first paper (stray early papers ignored); null when unknown. */
@@ -425,6 +431,8 @@ export const transformRecruitingPerson = createTransformer<RecruitingPersonApi, 
     matchedPapersCount: nonNegativeInt(raw.matched_papers_count) ?? 0,
     email: raw.email ?? '',
     emailSourceUrl: raw.email_source_url ?? '',
+    linkedinUrl: raw.linkedin_url ?? '',
+    linkedinSourceUrl: raw.linkedin_source_url ?? '',
     // A status this client does not know is treated as never asked.
     emailStatus:
       typeof raw.email_status === 'string' && EMAIL_STATUSES.has(raw.email_status)
@@ -703,27 +711,12 @@ export function latestActivityListVersion(executions: readonly ChatExecution[]):
   return newest;
 }
 
-// ---- access and onboarding ----
+// ---- access ----
 //
 // `/api/research_ai/recruiting/access/` says whether the signed-in account can
-// use Scientist Finder now, must onboard first, or cannot use it yet; onboarding
-// (`.../onboarding/`) answers with the same shape.
+// use Scientist Finder, and on which plan.
 
-/** The `code` a refused recruiting request (403) carries. */
-export const RECRUITING_REFUSAL_CODES = {
-  /** Signed in and allowed to onboard, but has not yet. */
-  onboardingRequired: 'recruiting_onboarding_required',
-  /** This account cannot use Scientist Finder yet. */
-  unavailable: 'recruiting_unavailable',
-} as const;
-
-export type RecruitingAccessStatus = 'ready' | 'needs_onboarding' | 'unavailable';
-
-export interface RecruitingProfileApi {
-  company: string;
-  hiring_focus: string;
-  onboarded_date: string;
-}
+export type RecruitingAccessStatus = 'ready' | 'unavailable';
 
 export interface RecruitingPlanApi {
   extended: boolean;
@@ -746,7 +739,6 @@ export interface RecruitingSubscriptionApi {
 
 export interface RecruitingAccessApi {
   status: string;
-  profile: RecruitingProfileApi | null;
   plan?: RecruitingPlanApi | null;
 }
 
@@ -817,35 +809,16 @@ export interface RecruitingPlan {
   freeFollowups: number;
 }
 
-export interface RecruitingProfile {
-  company: string;
-  hiringFocus: string;
-  onboardedDate: string | null;
-}
-
 export interface RecruitingAccess {
   status: RecruitingAccessStatus;
-  /** Set once the account has onboarded. */
-  profile: RecruitingProfile | null;
   /** Null when the response has none. */
   plan: RecruitingPlan | null;
 }
 
 export type TransformedRecruitingAccess = RecruitingAccess & BaseTransformed<RecruitingAccessApi>;
 
-/** What the onboarding screen sends. */
-export interface RecruitingOnboardingInput {
-  company: string;
-  hiringFocus: string;
-  acceptTerms: boolean;
-}
-
-/** The longest values the server accepts. */
-export const RECRUITING_ONBOARDING_LIMITS = { company: 200, hiringFocus: 500 } as const;
-
 const ACCESS_STATUSES: ReadonlySet<string> = new Set<RecruitingAccessStatus>([
   'ready',
-  'needs_onboarding',
   'unavailable',
 ]);
 
@@ -855,13 +828,6 @@ export const transformRecruitingAccess = createTransformer<RecruitingAccessApi, 
     status: ACCESS_STATUSES.has(raw?.status)
       ? (raw.status as RecruitingAccessStatus)
       : 'unavailable',
-    profile: raw?.profile
-      ? {
-          company: raw.profile.company ?? '',
-          hiringFocus: raw.profile.hiring_focus ?? '',
-          onboardedDate: raw.profile.onboarded_date ?? null,
-        }
-      : null,
     plan: raw?.plan ? transformRecruitingPlan(raw.plan) : null,
   })
 );

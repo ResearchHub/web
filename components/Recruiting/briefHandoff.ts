@@ -1,7 +1,7 @@
 /**
  * The brief typed on the landing page, kept until the tool's new-search box
- * takes it. Signing up can pass through an email link in another tab and then
- * onboarding, so it waits in this browser's localStorage, for a day at most.
+ * takes it. Signing up can pass through an email link in another tab, so it
+ * waits in this browser's localStorage, for a day at most.
  */
 
 const STORAGE_KEY = 'rh.recruiting.brief';

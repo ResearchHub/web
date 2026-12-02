@@ -81,7 +81,7 @@ export function PersonEmail({ person, onFindEmail }: PersonEmailProps) {
 
   const lockedNote = (
     <p className="mt-2 text-xs text-gray-500">
-      Email lookup comes with the pass. <PassOfferLink />
+      Email and LinkedIn lookup comes with the pass. <PassOfferLink />
     </p>
   );
 
@@ -160,7 +160,7 @@ export function PersonEmail({ person, onFindEmail }: PersonEmailProps) {
       <>
         <Button variant="outlined" size="sm" disabled className="gap-1.5">
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          Find email
+          Find email and LinkedIn
         </Button>
         {lockedNote}
       </>
@@ -169,7 +169,7 @@ export function PersonEmail({ person, onFindEmail }: PersonEmailProps) {
     body = (
       <Button variant="outlined" size="sm" onClick={() => void find()} className="gap-1.5">
         <Mail className="h-4 w-4" aria-hidden="true" />
-        Find email
+        Find email and LinkedIn
       </Button>
     );
   }

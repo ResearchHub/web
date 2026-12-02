@@ -75,20 +75,6 @@ export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
   );
 }
 
-/**
- * The same bar for the pages around the tool (onboarding): the product name
- * and the account menu, without the searches or a new search.
- */
-export function RecruitingPlainTopBar({ user }: { readonly user: User }) {
-  return (
-    <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-gray-200 bg-white px-3 tablet:gap-2 tablet:px-4">
-      <ProductName className="mr-1 tablet:mr-3" />
-      <div className="flex-1" />
-      <AccountMenu user={user} />
-    </header>
-  );
-}
-
 function AccountMenu({ user }: { readonly user: User }) {
   const name = user.authorProfile?.fullName ?? user.fullName;
   return (
