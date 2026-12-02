@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import type { RecruitingPerson } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
-import { countryName, isEmailAddress } from './personFormat';
+import { countryName, isEmailAddress, safeWebUrl } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
 interface CandidateTableProps {
@@ -312,12 +312,14 @@ function ProfileLinks({
   readonly person: RecruitingPerson;
   readonly readOnly: boolean;
 }) {
+  const linkedinUrl = safeWebUrl(person.linkedinUrl);
   if (readOnly) {
     // What the tool links to, as labels: a read-only list's people have no profiles to open.
     return (
       <>
         <span className="text-gray-500">OpenAlex</span>
         {person.orcid && <span className="text-gray-500">ORCID</span>}
+        {person.linkedinUrl && <span className="text-gray-500">LinkedIn</span>}
       </>
     );
   }
@@ -329,6 +331,11 @@ function ProfileLinks({
       {person.orcidUrl && (
         <ExternalLink href={person.orcidUrl} label={`${person.name} on ORCID`}>
           ORCID
+        </ExternalLink>
+      )}
+      {linkedinUrl && (
+        <ExternalLink href={linkedinUrl} label={`${person.name} on LinkedIn`}>
+          LinkedIn
         </ExternalLink>
       )}
     </>

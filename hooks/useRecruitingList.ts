@@ -340,6 +340,8 @@ export function useRecruitingList(
                 email: found.email,
                 emailSourceUrl: found.emailSourceUrl,
                 emailStatus: found.emailStatus,
+                linkedinUrl: found.linkedinUrl,
+                linkedinSourceUrl: found.linkedinSourceUrl,
               }
         );
         return { ok: true };
