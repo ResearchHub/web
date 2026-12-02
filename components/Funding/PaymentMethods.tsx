@@ -1,6 +1,7 @@
 'use client';
 
-import { CreditCard, HandHeart, Landmark } from 'lucide-react';
+import { useId, useState } from 'react';
+import { Check, CreditCard, HandHeart, Landmark } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faApplePay, faGooglePay, faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { ResearchCoinIcon } from '@/components/ui/icons/ResearchCoinIcon';
@@ -121,49 +122,74 @@ const ACCEPTED_ORDER = [
 /** Sponsors whose logos stand for the donor-advised funds: a few, large enough to know. */
 const DAF_LOGOS = VISIBLE_DAF_PROVIDERS.slice(0, 3);
 
+type AcceptedMethod = (typeof ACCEPTED_ORDER)[number];
+
 /**
- * The ways to pay, shown before the payment methods can be: to someone signed out, on the
- * amount screen. Not a picker; the methods are picked once signed in.
+ * The ways to pay, shown to someone signed out on the amount screen, where the payment methods
+ * can't show yet. Picking one only marks it: the way on is signing in.
  */
 export function AcceptedPaymentMethods(context: Readonly<PaymentMethodContext>) {
+  const labelId = useId();
   const methods = ACCEPTED_ORDER.filter((id) => isPaymentMethodOffered(id, context));
+  // The first shown until one is picked, so the wallet appearing later doesn't move the pick.
+  const [picked, setPicked] = useState<AcceptedMethod | null>(null);
+  const selected = picked && methods.includes(picked) ? picked : methods[0];
   return (
     <div>
-      <p className="text-sm font-medium text-gray-700">Ways to pay</p>
-      <ul className="mt-2 grid grid-cols-2 gap-2">
-        {methods.map((id, index) => (
-          <li
-            key={id}
-            className={cn(
-              'rounded-xl border border-gray-200 p-3',
-              // An odd last card spans the row rather than leaving a hole beside it.
-              index === methods.length - 1 && methods.length % 2 === 1 && 'col-span-2'
-            )}
-          >
-            <div className="flex h-6 items-center justify-between" aria-hidden="true">
-              {PAYMENT_METHOD_LOOKS[id].icon(20)}
-              {id === 'daf' && (
-                <span className="flex">
-                  {DAF_LOGOS.map((provider, i) => (
-                    <DafProviderLogo
-                      key={provider}
-                      provider={provider}
-                      className={cn(
-                        'h-6 w-6 border border-gray-100 bg-white ring-2 ring-white',
-                        i > 0 && '-ml-1'
-                      )}
-                    />
-                  ))}
+      <p id={labelId} className="text-sm font-medium text-gray-700">
+        Ways to pay
+      </p>
+      <div role="radiogroup" aria-labelledby={labelId} className="mt-2 grid grid-cols-2 gap-2">
+        {methods.map((id, index) => {
+          const isSelected = id === selected;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              onClick={() => setPicked(id)}
+              className={cn(
+                'relative rounded-xl border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+                isSelected
+                  ? 'border-primary-500 bg-primary-50/50 ring-1 ring-primary-500'
+                  : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50',
+                // An odd last card spans the row rather than leaving a hole beside it.
+                index === methods.length - 1 && methods.length % 2 === 1 && 'col-span-2'
+              )}
+            >
+              {isSelected && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-white">
+                  <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
                 </span>
               )}
-            </div>
-            <p className="mt-2 text-sm font-medium text-gray-900">
-              {PAYMENT_METHOD_LOOKS[id].title}
-            </p>
-            <p className="text-xs text-gray-500">{PAYMENT_METHOD_LOOKS[id].description}</p>
-          </li>
-        ))}
-      </ul>
+              <span className="flex h-6 items-center justify-between" aria-hidden="true">
+                {PAYMENT_METHOD_LOOKS[id].icon(20)}
+                {id === 'daf' && (
+                  <span className="flex">
+                    {DAF_LOGOS.map((provider, i) => (
+                      <DafProviderLogo
+                        key={provider}
+                        provider={provider}
+                        className={cn(
+                          'h-6 w-6 border border-gray-100 bg-white ring-2 ring-white',
+                          i > 0 && '-ml-1'
+                        )}
+                      />
+                    ))}
+                  </span>
+                )}
+              </span>
+              <span className="mt-2 block text-sm font-medium text-gray-900">
+                {PAYMENT_METHOD_LOOKS[id].title}
+              </span>
+              <span className="block text-xs text-gray-500">
+                {PAYMENT_METHOD_LOOKS[id].description}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
