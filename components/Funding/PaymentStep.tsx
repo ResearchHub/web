@@ -32,8 +32,8 @@ import {
   METHODS_WITH_PROCESSING_FEE,
   dafProviderPaymentMethod,
   isDafPaymentMethod,
-  type DafPaymentMethod,
   type DafProvider,
+  type PayNowMethod,
 } from './lib/constants';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import type { PaymentIntentTarget } from '@/services/payment.service';
@@ -65,10 +65,12 @@ interface PaymentStepProps {
   isProcessing?: boolean;
   /** Error message to display */
   error?: string | null;
-  /** Called when payment is confirmed (excludes the DAF methods, which have separate flows) */
-  onConfirmPayment: (
-    paymentMethod: Exclude<PaymentMethodType, DafPaymentMethod>
-  ) => void | Promise<void>;
+  /** Called when payment is confirmed (not for the DAF methods or a wire, which have screens of their own) */
+  onConfirmPayment: (paymentMethod: PayNowMethod) => void | Promise<void>;
+  /** Called when the donor continues to wire the given total (gift and fee, in USD) */
+  onWireStart?: (totalUsd: number) => void;
+  /** A method to start on, when the donor comes back from its own screen */
+  initialMethod?: 'wire' | null;
   /** Called when the donor continues to recommend a grant from another DAF */
   onDafGrantStart?: (sponsor: DafSponsor) => void;
   /** The DAF the donor picked on the "Choose your DAF" screen, which the caller keeps */
@@ -120,6 +122,8 @@ export function PaymentStep({
   onPaymentRequestSuccess,
   onEndaomentPaymentConfirm,
   onDafGrantStart,
+  onWireStart,
+  initialMethod = null,
   dafProvider = null,
   onChooseDafProvider,
   onStripeReady,
@@ -157,14 +161,16 @@ export function PaymentStep({
   ]);
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType | null>(
-    dafProvider ? dafProviderPaymentMethod(dafProvider) : defaultPaymentMethod
+    initialMethod ?? (dafProvider ? dafProviderPaymentMethod(dafProvider) : defaultPaymentMethod)
   );
 
   // Until the user picks a method (or starts on a card), the default follows
   // what it waits on: the wallet check and the balances. Not the amount:
   // switching methods as someone types would reload the card form or the
   // wallet button under them.
-  const [hasPickedMethod, setHasPickedMethod] = useState(dafProvider !== null);
+  const [hasPickedMethod, setHasPickedMethod] = useState(
+    initialMethod !== null || dafProvider !== null
+  );
   useEffect(() => {
     if (!hasPickedMethod && defaultPaymentMethod !== null) {
       setSelectedMethod(defaultPaymentMethod);
@@ -258,16 +264,18 @@ export function PaymentStep({
     isCreditCardIncomplete ||
     isBelowDafMinimum;
   let confirmLabel = isFundingPoolMethod ? 'Confirm & Allocate' : 'Confirm & Pay';
-  if (isDafGrantMethod) confirmLabel = 'Continue';
+  if (isDafGrantMethod || selectedMethod === 'wire') confirmLabel = 'Continue';
 
   const handleConfirm = useCallback(() => {
     // Endaoment uses a separate flow (handleEndaomentConfirm).
     if (selectedMethod === 'daf_grant' && dafSponsor) {
       onDafGrantStart?.(dafSponsor);
+    } else if (selectedMethod === 'wire') {
+      onWireStart?.(totalDueUsd);
     } else if (selectedMethod && !isDafPaymentMethod(selectedMethod)) {
       onConfirmPayment(selectedMethod);
     }
-  }, [selectedMethod, onConfirmPayment, onDafGrantStart, dafSponsor]);
+  }, [selectedMethod, onConfirmPayment, onDafGrantStart, onWireStart, dafSponsor, totalDueUsd]);
 
   const handleEndaomentConfirm = useCallback(() => {
     if (selectedEndaomentFund && onEndaomentPaymentConfirm) {
@@ -499,7 +507,11 @@ export function PaymentStep({
               {/* Total due with divider */}
               <div className="pt-3 mt-2 flex items-start justify-between border-t border-gray-200">
                 <span className="text-base font-semibold text-gray-900">
-                  {isDafGrantMethod ? 'Grant to recommend' : 'Total Due'}
+                  {isDafGrantMethod
+                    ? 'Grant to recommend'
+                    : selectedMethod === 'wire'
+                      ? 'Amount to wire'
+                      : 'Total Due'}
                 </span>
                 <div className="flex flex-col items-end">
                   <span className="text-lg font-bold text-gray-900">{formatUsd(totalDueUsd)}</span>

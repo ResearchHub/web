@@ -28,11 +28,12 @@ import {
 import { getPoolDafHoldingUsd } from '@/components/Funding/lib/useAllocateFromFundingPool';
 import {
   dafProviderPaymentMethod,
-  type DafPaymentMethod,
   type DafProvider,
+  type PayNowMethod,
 } from '@/components/Funding/lib/constants';
 import { DafProviderPicker } from '@/components/Funding/DafProviderPicker';
 import { DafGrantInstructions } from '@/components/Funding/DafGrantInstructions';
+import { WireInstructions } from '@/components/Funding/WireInstructions';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
@@ -120,7 +121,7 @@ export type ContributeToFundraiseModalProps = ContributeModalCommonProps &
       }
   );
 
-type ModalView = 'funding' | 'auth' | 'payment' | 'dafProvider' | 'dafGrant' | 'done';
+type ModalView = 'funding' | 'auth' | 'payment' | 'dafProvider' | 'dafGrant' | 'wire' | 'done';
 
 const DEFAULT_AMOUNT_USD = 1000;
 
@@ -218,6 +219,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       : 'Your contribution has been successfully added to the fundraise.');
   const dafSuccessMessage =
     successMessage ?? 'Your gift is on its way from your donor-advised fund.';
+  const wireSuccessMessage =
+    successMessage ?? "Thanks. We'll add your gift once the wire reaches our fund.";
   // Opens on the usual amount, or on what's left when a cap is lower, so the
   // first amount shown can be paid.
   const startAmountUsd =
@@ -239,6 +242,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   /** The DAF picked on the "Choose your DAF" screen. Kept here, as the payment step it
    * belongs to is gone while that screen and a grant's instructions show. */
   const [dafProvider, setDafProvider] = useState<DafProvider | null>(null);
+  /** What to wire (gift and fee, in USD) once the donor continues with a wire, and whether they
+   * said it's sent. A wire has no record: staff credit it by hand. */
+  const [wire, setWire] = useState<{ totalUsd: number; isSent: boolean } | null>(null);
 
   // Each opening starts fresh. Resetting as it opens rather than as it closes
   // keeps the closing panel on the screen it showed (the done screen) while it
@@ -255,6 +261,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setIsSliderControlled(false);
       setDafGrant(null);
       setDafProvider(null);
+      setWire(null);
     }
   }
 
@@ -404,9 +411,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     [refreshUser, onContributeSuccess, isPanel, amountUsd, onClose]
   );
 
-  const handleConfirmPayment = async (
-    paymentMethod: Exclude<PaymentMethodType, DafPaymentMethod>
-  ) => {
+  const handleConfirmPayment = async (paymentMethod: PayNowMethod) => {
     try {
       const amountProblem = getAmountProblem(amountUsd);
       if (amountProblem) {
@@ -675,6 +680,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         await DafGrantService.createDafGrant(paymentTarget, Math.round(amountUsd * 100), sponsor)
       );
       logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_STARTED, { sponsor });
+      setWire(null);
       setCurrentView('dafGrant');
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));
@@ -697,12 +703,28 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
 
   const handleDafProviderSelect = (provider: DafProvider) => {
     setDafProvider(provider);
+    setWire(null);
     logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_PROVIDER_SELECTED, {
       daf_provider: provider,
       payment_method: dafProviderPaymentMethod(provider),
     });
     setCurrentView(paymentView);
   };
+
+  const handleWireStart = (totalUsd: number) => {
+    setWire({ totalUsd, isSent: false });
+    logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_WIRE_STARTED);
+    setCurrentView('wire');
+  };
+
+  const handleWireSent = () => {
+    setWire((current) => current && { ...current, isSent: true });
+    logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_WIRE_SENT);
+    finishSuccess(wireSuccessMessage);
+  };
+
+  const logCallBooking = (from: 'daf_grant' | 'wire') =>
+    logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_CALL_BOOKING_OPENED, { from });
 
   const handleDafGrantConfirm = async () => {
     try {
@@ -750,6 +772,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         return 'Choose your DAF';
       case 'dafGrant':
         return 'Recommend your grant';
+      case 'wire':
+        return 'Send a wire';
       case 'done':
         return isPoolMode && !dafGrant ? 'Added to the pool' : 'Thank you';
       default:
@@ -810,6 +834,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       onPaymentRequestSuccess={handlePaymentRequestSuccess}
       onEndaomentPaymentConfirm={handleEndaomentPaymentConfirm}
       onDafGrantStart={handleDafGrantStart}
+      onWireStart={handleWireStart}
+      initialMethod={wire ? 'wire' : null}
       dafProvider={dafProvider}
       onChooseDafProvider={() => setCurrentView('dafProvider')}
       onStripeReady={handleStripeReady}
@@ -843,6 +869,18 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
           isConfirming={isContributing}
           error={error}
           onConfirm={handleDafGrantConfirm}
+          onBookCall={() => logCallBooking('daf_grant')}
+        />
+      );
+    }
+
+    if (currentView === 'wire' && wire) {
+      return (
+        <WireInstructions
+          totalUsd={wire.totalUsd}
+          paymentTarget={paymentTarget}
+          onSent={handleWireSent}
+          onBookCall={() => logCallBooking('wire')}
         />
       );
     }
@@ -860,20 +898,28 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
                 ? `You allocated ${paidDisplay} from the pool`
                 : dafGrant
                   ? `Your ${paidDisplay} is on its way`
-                  : successTitle
-                    ? successTitle(paidDisplay)
-                    : isPoolMode
-                      ? `You added ${paidDisplay} to the pool`
-                      : isAward
-                        ? `You awarded ${paidDisplay}`
-                        : `You funded ${paidDisplay}`}
+                  : wire?.isSent
+                    ? `Your ${paidDisplay} wire is on its way`
+                    : successTitle
+                      ? successTitle(paidDisplay)
+                      : isPoolMode
+                        ? `You added ${paidDisplay} to the pool`
+                        : isAward
+                          ? `You awarded ${paidDisplay}`
+                          : `You funded ${paidDisplay}`}
             </p>
             {/* The page's line is about the funder's own money, which an allocation isn't. */}
             {dafGrant ? (
               <p className="mt-1.5 text-sm leading-5 text-gray-600">
                 {isPoolMode
-                  ? `It's added to the ${poolName} once Endaoment receives it, usually in 1–3 weeks.`
-                  : "Only you can see it for now. It's added to this proposal's total once Endaoment receives it, usually in 1–3 weeks."}
+                  ? `It's added to the ${poolName} once it reaches our fund, usually in 1–3 weeks.`
+                  : "Only you can see it for now. It's added to this proposal's total once it reaches our fund, usually in 1–3 weeks."}
+              </p>
+            ) : wire?.isSent ? (
+              <p className="mt-1.5 text-sm leading-5 text-gray-600">
+                {isPoolMode
+                  ? `We add it to the ${poolName} once it reaches our fund.`
+                  : "We add it to this proposal's total once it reaches our fund."}
               </p>
             ) : (
               successText &&
@@ -999,7 +1045,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const goBack =
     currentView === 'payment' || currentView === 'auth'
       ? () => setCurrentView('funding')
-      : currentView === 'dafProvider'
+      : currentView === 'dafProvider' || currentView === 'wire'
         ? () => setCurrentView(paymentView)
         : currentView === 'dafGrant'
           ? handleDafGrantBack

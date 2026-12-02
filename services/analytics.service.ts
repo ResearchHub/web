@@ -41,6 +41,12 @@ export const LogEvent = {
   // paid. Both carry `sponsor`.
   FUNDRAISE_CONTRIBUTION_DAF_GRANT_STARTED: 'fundraise_contribution_daf_grant_started',
   FUNDRAISE_CONTRIBUTION_DAF_GRANT_RECOMMENDED: 'fundraise_contribution_daf_grant_recommended',
+  // A wire, sent from the donor's bank with no record of its own: the donor opens the wire
+  // details, then says it's sent. Staff credit it by hand once it reaches the fund.
+  FUNDRAISE_CONTRIBUTION_WIRE_STARTED: 'fundraise_contribution_wire_started',
+  FUNDRAISE_CONTRIBUTION_WIRE_SENT: 'fundraise_contribution_wire_sent',
+  // The call offered on the DAF grant and wire screens; `from` says which.
+  FUNDRAISE_CONTRIBUTION_CALL_BOOKING_OPENED: 'fundraise_contribution_call_booking_opened',
   // RFP application funnel: a landing page's buttons, the workspace start
   // screen it leads to, the first message, the draft, and the submission.
   // Every event carries `grant_id`; landing-page ones also carry `page`.

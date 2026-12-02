@@ -1,4 +1,5 @@
 import type { DafSponsor } from '@/types/dafGrant';
+import type { PaymentIntentTarget } from '@/services/payment.service';
 
 /**
  * Platform fee percentage for RSC payments.
@@ -49,6 +50,7 @@ export const PAYMENT_FEES = {
   daf: PLATFORM_FEE_PERCENTAGE_CARD,
   endaoment: PLATFORM_FEE_PERCENTAGE_CARD,
   daf_grant: PLATFORM_FEE_PERCENTAGE_CARD,
+  wire: PLATFORM_FEE_PERCENTAGE_CARD,
 } as const;
 
 /**
@@ -63,6 +65,7 @@ export type PaymentMethodType =
   | 'daf'
   | 'endaoment'
   | 'daf_grant'
+  | 'wire'
   | 'apple_pay'
   | 'google_pay'
   | 'paypal';
@@ -87,6 +90,12 @@ export const isDafPaymentMethod = (
 ): method is DafPaymentMethod =>
   !!method && (DAF_PAYMENT_METHODS as readonly PaymentMethodType[]).includes(method);
 
+/**
+ * The methods paid on the spot. The DAF methods and a wire have screens of their own instead:
+ * the donor sends the money from elsewhere.
+ */
+export type PayNowMethod = Exclude<PaymentMethodType, DafPaymentMethod | 'wire'>;
+
 /** A DAF the donor can pick under the donor-advised fund option. */
 export type DafProvider = 'ENDAOMENT' | DafSponsor;
 
@@ -95,6 +104,33 @@ export const dafProviderPaymentMethod = (provider: DafProvider): DafPaymentMetho
 
 /** The 501(c)(3) a donor's DAF sponsor pays; it holds the ResearchHub Charitable Fund. */
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
+
+/**
+ * Where a donor wires a gift: Endaoment's domestic account, which credits our fund when the
+ * memo names it. As Endaoment's public API serves them, at
+ * https://api.endaoment.org/v1/donation-pledges/wire/details/domestic.
+ */
+export const WIRE_TRANSFER = {
+  beneficiary: {
+    name: 'Endaoment',
+    accountNumber: '202384704442',
+    typeOfAccount: 'Checking',
+    address: '40 Bernal Heights Boulevard, San Francisco, CA 94110, USA',
+  },
+  receivingBank: {
+    abaRoutingNumber: '091311229',
+    name: 'Choice Financial Group',
+    address: '4501 23rd Avenue S Fargo, ND 58104, USA',
+  },
+} as const;
+
+/** The wire's memo: it routes the money to our fund, and tells staff what it funds. */
+export const wireMemo = (target: PaymentIntentTarget): string =>
+  `For further credit to ResearchHub Charitable Fund, ${
+    target.fundingPoolId == null
+      ? `fundraise ${target.fundraiseId}`
+      : `funding pool ${target.fundingPoolId}`
+  }`;
 
 /**
  * DAF sponsors a donor can recommend a grant from, largest first: the square

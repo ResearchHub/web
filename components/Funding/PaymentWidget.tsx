@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useId } from 'react';
-import { CreditCard, Plus, Minus, Check, Coins, HandHeart } from 'lucide-react';
+import { CreditCard, Plus, Minus, Check, Coins, HandHeart, Landmark } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faApplePay, faGooglePay, faPaypal } from '@fortawesome/free-brands-svg-icons';
@@ -116,6 +116,8 @@ interface PaymentWidgetProps {
 
 const NO_NONPROFIT_REASON =
   "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.";
+const NO_NONPROFIT_WIRE_REASON =
+  "This proposal isn't linked to a nonprofit, so it can't accept donations by wire.";
 
 /** Endaoment's second line, by connection state. */
 function getEndaomentDescription(connected: boolean, fund: EndaomentFund | null): string {
@@ -274,6 +276,13 @@ export function PaymentWidget({
         ),
     },
     {
+      id: 'wire',
+      title: 'Wire transfer',
+      description: 'From your bank account',
+      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_WIRE_REASON,
+      icon: <Landmark className="h-[22px] w-[22px] text-gray-600" />,
+    },
+    {
       id: 'credit_card',
       title: 'Credit Card',
       icon: <CreditCard className="h-[22px] w-[22px] text-gray-600" />,
@@ -316,6 +325,8 @@ export function PaymentWidget({
     if (option.id === 'daf') {
       return offerEndaoment && VISIBLE_DAF_PROVIDERS.length > 0;
     }
+    // A wire goes to the same fund as a DAF gift, so it's offered where they are.
+    if (option.id === 'wire') return offerEndaoment;
     if (option.id === 'apple_pay') {
       return !walletAvailability.checking && walletAvailability.applePay;
     }
