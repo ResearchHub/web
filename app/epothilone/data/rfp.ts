@@ -50,10 +50,11 @@ export function callStatus(rfp: RfpView): string {
  * money that reaches the nonprofit fund is deductible, not a ResearchHub
  * balance. Set it to null for a pool that does not qualify.
  *
- * TODO(launch): confirmed for this pool by <who>, <date>; or "none: this
- * pool makes no tax claim", decided by <who>, <date>.
+ * None at launch (2026-12-02): nobody has confirmed that this pool's
+ * contributions qualify, so the page makes no tax claim. Restore the line
+ * once ResearchHub confirms it.
  */
-export const TAX_LINE: string | null = 'Tax deductible on qualifying contributions';
+export const TAX_LINE: string | null = null;
 
 /**
  * For a page that raises money toward a goal: the target and the date

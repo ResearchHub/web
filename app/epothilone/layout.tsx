@@ -27,15 +27,12 @@ export const metadata: Metadata = {
     description:
       'Rodents given epothilone B took longer to go under isoflurane in two studies from one laboratory. This call funds small, independent studies that could strengthen or challenge that finding.',
     url: '/epothilone',
-    // At launch: the page's own hero at 1200×630, with no amount in it.
-    // image: '/epothilone/og.jpg',
+    image: '/epothilone/og.jpg',
   }),
   title: {
     default: 'Epothilone B and anesthetic sensitivity: request for proposals',
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  // TODO(launch): remove once the RFP is live and its `productionPostId` is set.
-  robots: { index: false, follow: false },
 };
 
 export default function EpothiloneLayout({ children }: Readonly<{ children: React.ReactNode }>) {
