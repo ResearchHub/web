@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-/** Signed in only (see `proxy.ts`): sends the user on to the tool or to onboarding. */
+/** Signed in only (see `proxy.ts`): sends the user on to the tool. */
 export default function RecruitingStartPage() {
   return <RecruitingStart />;
 }

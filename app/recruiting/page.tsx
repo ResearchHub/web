@@ -5,8 +5,8 @@ import { buildOpenGraphMetadata } from '@/lib/metadata';
 
 /**
  * LAUNCH SWITCH: whether search engines may index the landing page. Kept off
- * until Scientist Finder launches; set to true then. (The tool, start and
- * onboarding pages stay noindex regardless.)
+ * until Scientist Finder launches; set to true then. (The tool and start
+ * pages stay noindex regardless.)
  */
 const RECRUITING_LANDING_INDEXABLE = false;
 

@@ -12,7 +12,7 @@ import { RECRUITING_START_PATH, signInHref } from '../recruitingRoutes';
 
 /**
  * Where the landing page leads. Signed in: straight to the start page, which
- * sends the user on to the tool or to onboarding. Signed out: sign in (or sign
+ * sends the user on to the tool. Signed out: sign in (or sign
  * up) first, coming back to the start page. Signing in comes back through
  * `callbackUrl`; a new email account comes back after its verification link,
  * so the start page is also remembered for the verify page.
