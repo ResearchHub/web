@@ -208,7 +208,7 @@ export function PaymentWidget({
   const endaomentDescription = getEndaomentDescription(connected, selectedEndaomentFund);
   const getDafDescription = () => {
     if (!hasNonprofit) return 'Not available for this proposal';
-    if (!dafProvider) return 'Endaoment, Fidelity, Schwab and more';
+    if (!dafProvider) return PAYMENT_METHOD_LOOKS.daf.description;
     if (dafProvider === 'ENDAOMENT' && connected) return `Endaoment · ${endaomentDescription}`;
     return dafProviderName(dafProvider);
   };
@@ -278,7 +278,7 @@ export function PaymentWidget({
     {
       id: 'wire',
       title: PAYMENT_METHOD_LOOKS.wire.title,
-      description: 'From your bank account',
+      description: PAYMENT_METHOD_LOOKS.wire.description,
       disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_WIRE_REASON,
       icon: PAYMENT_METHOD_LOOKS.wire.icon(ICON_SIZE),
     },

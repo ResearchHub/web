@@ -10,17 +10,20 @@ import {
   type PaymentMethodType,
   type WalletAvailability,
 } from './lib';
-import { VISIBLE_DAF_PROVIDERS } from './DafProviderPicker';
+import { cn } from '@/utils/styles';
+import { DafProviderLogo, VISIBLE_DAF_PROVIDERS } from './DafProviderPicker';
 
-/** The ways to pay that need no balance: their name and icon, at a given icon size. */
+/** The ways to pay that need no balance: their name, what they are, and icon at a given size. */
 export const PAYMENT_METHOD_LOOKS = {
   credit_card: {
     title: 'Credit Card',
+    description: 'Debit or credit',
     icon: (size: number) => <CreditCard size={size} className="text-gray-600" />,
   },
   // The wallet marks are wide and short, so they're drawn a little larger to read at the same size.
   apple_pay: {
     title: 'Apple Pay',
+    description: 'On this device',
     icon: (size: number) => (
       <FontAwesomeIcon
         icon={faApplePay}
@@ -31,6 +34,7 @@ export const PAYMENT_METHOD_LOOKS = {
   },
   google_pay: {
     title: 'Google Pay',
+    description: 'On this device',
     icon: (size: number) => (
       <FontAwesomeIcon
         icon={faGooglePay}
@@ -41,6 +45,7 @@ export const PAYMENT_METHOD_LOOKS = {
   },
   paypal: {
     title: 'PayPal',
+    description: 'Your PayPal account',
     icon: (size: number) => (
       <FontAwesomeIcon
         icon={faPaypal}
@@ -51,18 +56,24 @@ export const PAYMENT_METHOD_LOOKS = {
   },
   daf: {
     title: 'Donor-advised fund',
+    description: 'Endaoment, Fidelity, Schwab and more',
     icon: (size: number) => <HandHeart size={size} className="text-gray-600" />,
   },
   wire: {
     title: 'Wire transfer',
+    description: 'From your bank account',
     icon: (size: number) => <Landmark size={size} className="text-gray-600" />,
   },
   rsc: {
     title: 'ResearchCoin',
+    description: 'From your RSC balance',
     icon: (size: number) => <ResearchCoinIcon size={size} />,
   },
 } satisfies Partial<
-  Record<PaymentMethodType, { title: string; icon: (size: number) => React.ReactNode }>
+  Record<
+    PaymentMethodType,
+    { title: string; description: string; icon: (size: number) => React.ReactNode }
+  >
 >;
 
 export interface PaymentMethodContext {
@@ -107,6 +118,9 @@ const ACCEPTED_ORDER = [
   'rsc',
 ] as const satisfies readonly (keyof typeof PAYMENT_METHOD_LOOKS)[];
 
+/** Sponsors whose logos stand for the donor-advised funds: a few, large enough to know. */
+const DAF_LOGOS = VISIBLE_DAF_PROVIDERS.slice(0, 3);
+
 /**
  * The ways to pay, shown before the payment methods can be: to someone signed out, on the
  * amount screen. Not a picker; the methods are picked once signed in.
@@ -116,16 +130,37 @@ export function AcceptedPaymentMethods(context: Readonly<PaymentMethodContext>) 
   return (
     <div>
       <p className="text-sm font-medium text-gray-700">Ways to pay</p>
-      <ul className="mt-2 flex flex-wrap gap-2">
-        {methods.map((id) => (
+      <ul className="mt-2 grid grid-cols-2 gap-2">
+        {methods.map((id, index) => (
           <li
             key={id}
-            className="flex items-center gap-1.5 rounded-full border border-gray-200 px-2.5 py-1 text-xs text-gray-700"
+            className={cn(
+              'rounded-xl border border-gray-200 p-3',
+              // An odd last card spans the row rather than leaving a hole beside it.
+              index === methods.length - 1 && methods.length % 2 === 1 && 'col-span-2'
+            )}
           >
-            <span className="flex shrink-0 items-center" aria-hidden="true">
-              {PAYMENT_METHOD_LOOKS[id].icon(14)}
-            </span>
-            {PAYMENT_METHOD_LOOKS[id].title}
+            <div className="flex h-6 items-center justify-between" aria-hidden="true">
+              {PAYMENT_METHOD_LOOKS[id].icon(20)}
+              {id === 'daf' && (
+                <span className="flex">
+                  {DAF_LOGOS.map((provider, i) => (
+                    <DafProviderLogo
+                      key={provider}
+                      provider={provider}
+                      className={cn(
+                        'h-6 w-6 border border-gray-100 bg-white ring-2 ring-white',
+                        i > 0 && '-ml-1'
+                      )}
+                    />
+                  ))}
+                </span>
+              )}
+            </div>
+            <p className="mt-2 text-sm font-medium text-gray-900">
+              {PAYMENT_METHOD_LOOKS[id].title}
+            </p>
+            <p className="text-xs text-gray-500">{PAYMENT_METHOD_LOOKS[id].description}</p>
           </li>
         ))}
       </ul>
