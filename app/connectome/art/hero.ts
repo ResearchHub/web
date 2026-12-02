@@ -9,7 +9,7 @@ import {
   type V,
 } from './brain';
 import { play, type HeroStart, type Scene } from './scene';
-import { makeToy, toyWhiskers, type ToyId } from './toy';
+import { makeToy, toyWhiskers } from './toy';
 
 /**
  * The hero's figure: a shrew's brain, in the shrew. The animal's head and
@@ -35,9 +35,9 @@ import { makeToy, toyWhiskers, type ToyId } from './toy';
  * profile, lifting or dropping its nose to the pointer; and its face,
  * looking at the pointer.
  *
- * Three more views are of a small soft figure of the animal with a glass
- * head (`toy.ts`), drawn in place of the glass animal, with the same brain
- * inside its head: sitting up, curled asleep, and peeking over a ledge.
+ * One more view (`map`) leaves the glass animal and the brain's shell out:
+ * the wires alone float as a map made of light, turning slowly, and a small
+ * soft figure of the animal, whole (`toy.ts`), sits beside it looking up.
  *
  * It is drawn with WebGL2: the animal's skin and the brain's shell as
  * meshes, the whiskers as soft lines, then one buffer of wire segments,
@@ -79,7 +79,6 @@ uniform vec3 uNew;
 uniform vec3 uDim;
 uniform highp sampler2D uTouch;
 uniform vec3 uTop;
-uniform float uLow;
 out float vSide;
 out float vEdge;
 out float vGlow;
@@ -153,9 +152,7 @@ void main() {
     // The traced wire itself.
     width = (0.42 + fresh * 0.12 + tip * 0.7) * uThick * mix(0.8, 1.25, depth) * on;
     alpha = on * trail;
-    // What lies deep is dim: nearly dark on the page's dark ground, only a
-    // shade down inside the small figure's pale glass head, where a dark wire would show.
-    rgb = colour * mix(uLow, 1.0, high);
+    rgb = colour * mix(0.14, 1.0, high);
   }
   float soft = 0.6 * uRatio * step(0.003, alpha);
   vec2 p = mix(sa, sb, t) + across * aCorner.y * (width + soft) + along * (t * 2.0 - 1.0) * width * 0.5;
@@ -490,13 +487,16 @@ interface View {
   /** Which way, in the brain's own space, faces the reader: what lies deep on that axis is dim. */
   top: V;
   stillAt: number;
-  /** The small soft figure with a glass head (`toy.ts`), in place of the glass animal. */
-  toy?: ToyId;
+  /**
+   * The brain as a map: its wires alone, with no shell and no glass animal
+   * round it, and the small soft figure (`toy.ts`) sitting beside it.
+   */
+  map?: boolean;
 }
 
-export type ViewId = 'above' | 'whole' | 'profile' | 'face' | ToyId;
+export type ViewId = 'above' | 'whole' | 'profile' | 'face' | 'map';
 
-const GLASS: Record<Exclude<ViewId, ToyId>, View> = {
+const GLASS: Record<Exclude<ViewId, 'map'>, View> = {
   // The head and shoulders from above and a little from the front. The page's own.
   above: {
     form: HEAD,
@@ -622,21 +622,24 @@ const GLASS: Record<Exclude<ViewId, ToyId>, View> = {
   },
 };
 
-/** A view of the small soft figure: it places and turns itself, so only the brain's own settings count. */
-const soft = (toy: ToyId, stillAt: number): View => ({
-  ...GLASS.above,
-  lean: 0,
-  cells: [0.8, 0.5],
-  stillAt,
-  toy,
-});
-
 const VIEWS: Record<ViewId, View> = {
   ...GLASS,
-  sitting: soft('sitting', 6),
-  asleep: soft('asleep', 6),
-  peeking: soft('peeking', 6),
+  // The map: seen from above and in front, its nose to the left, turning slowly from side to side.
+  map: {
+    ...GLASS.above,
+    side: 0.2,
+    dip: 0.55,
+    rock: 0.2,
+    sway: 0.32,
+    lean: 0.05,
+    look: 0,
+    cells: [1, 0.6],
+    map: true,
+  },
 };
+
+/** The slant of the map's long axis: its nose to the left and a little down. */
+const MAP_SLANT = 0.2;
 
 /** The hero's figure, seen from `id`. */
 export function heroFrom(id: ViewId): HeroStart {
@@ -694,8 +697,8 @@ function start(
   gl.bindBuffer(gl.ARRAY_BUFFER, square);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
 
-  const toy = view.toy
-    ? makeToy(gl, view.toy, { ground: options.ground, text: options.text, accent: options.accent })
+  const toy = view.map
+    ? makeToy(gl, { ground: options.ground, text: options.text, accent: options.accent })
     : null;
 
   let brain: Brain | null = null;
@@ -776,7 +779,7 @@ function start(
 
     // The small soft figure draws itself; only its whiskers are the hero's soft lines.
     if (toy) {
-      const whiskers = new Float32Array(toyWhiskers(brain.pivot));
+      const whiskers = new Float32Array(toyWhiskers());
       toyHairs = whiskers.length / HAIR_FLOATS;
       hairBuffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, hairBuffer);
@@ -954,7 +957,7 @@ function start(
         };
     if (toy) {
       const seat = toy.place(room);
-      placed = { x: seat.x, y: seat.y, size: seat.scale * SPAN, nose: 0 };
+      placed = { x: seat.x, y: seat.y, size: seat.scale * SPAN, nose: MAP_SLANT };
       return;
     }
     if (!animal) return;
@@ -1028,18 +1031,17 @@ function start(
    * follows the pointer.
    */
   const turn = (still = false) =>
-    toy
-      ? toy.turn()
-      : lie(
-          placed.nose + aim,
-          SIDE + ROCK * Math.sin(time * 0.1 + 0.4) + lean,
-          DIP + 0.05 * Math.sin(time * 0.077 + 1.2) + nod,
-          (still ? 0 : look) + view.sway * Math.sin(time * 0.13 + 2.1)
-        );
+    lie(
+      placed.nose + aim,
+      SIDE + ROCK * Math.sin(time * 0.1 + 0.4) + lean,
+      DIP + 0.05 * Math.sin(time * 0.077 + 1.2) + nod,
+      (still ? 0 : look) + view.sway * Math.sin(time * 0.13 + 2.1)
+    );
 
-  /** Traces the cells whose bodies lie near the pointer, the nearest first. */
-  const traceNear = (x: number, y: number) => {
-    if (!brain) return;
+  /** Traces the cells whose bodies lie near the pointer, the nearest first; says whether any lit. */
+  const traceNear = (x: number, y: number): boolean => {
+    if (!brain) return false;
+    let lit = false;
     const at = placed;
     const m = turn();
     const scale = at.size / SPAN;
@@ -1058,7 +1060,9 @@ function start(
       if (d > reach || time - touch[i] < 14) continue;
       touch[i] = time + (d / reach) * 0.5;
       touchDirty = true;
+      lit = true;
     }
+    return lit;
   };
 
   const scene: Scene = {
@@ -1078,15 +1082,17 @@ function start(
       look += (lookTo - look) * Math.min(1, dt * 1.4);
       nod += (nodTo - nod) * Math.min(1, dt * 1.4);
       aim += (aimTo - aim) * Math.min(1, dt * 1.4);
+      const lit = pointer ? traceNear(pointer.x, pointer.y) : false;
       if (toy) {
-        // The figure answers the pointer itself: where it is from the brain's middle, in units.
+        // The figure answers the pointer itself: where it is from the map's
+        // middle, in units, and whether a cell has just lit under it.
         const unit = placed.size / SPAN;
         toy.step(
           dt,
-          pointer ? { x: (pointer.x - placed.x) / unit, y: (pointer.y - placed.y) / unit } : null
+          pointer ? { x: (pointer.x - placed.x) / unit, y: (pointer.y - placed.y) / unit } : null,
+          lit
         );
       }
-      if (pointer) traceNear(pointer.x, pointer.y);
     },
     pointer(x, y) {
       pointer = { x, y };
@@ -1166,27 +1172,14 @@ function start(
         touchDirty = false;
       }
 
-      if (toy) {
-        // The figure, over the ground: what is solid writes how deep it is,
-        // so the brain behind its painted face is hidden by it.
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        gl.enable(gl.DEPTH_TEST);
-        gl.depthFunc(gl.ALWAYS);
-        gl.depthMask(true);
-        gl.clearDepth(1);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
-        toy.draw({ x: at.x * dpr, y: at.y * dpr, scale: (at.size / SPAN) * dpr }, w, h);
-        gl.depthFunc(gl.LEQUAL);
-        gl.depthMask(false);
-      }
+      // The small soft figure and its cone of light, under the map.
+      if (toy) toy.draw({ x: at.x * dpr, y: at.y * dpr, scale: (at.size / SPAN) * dpr }, w, h);
 
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       const turnGl = [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
       const b = view.neck ? turn(true) : m;
       const bodyGl = [b[0], b[3], b[6], b[1], b[4], b[7], b[2], b[5], b[8]];
-      const top = view.top;
 
       // The animal: its skin and whiskers, around and behind the brain.
       if (animal) {
@@ -1214,12 +1207,14 @@ function start(
       }
 
       if (toy && toyHairs > 0) {
-        // The figure's whiskers: behind its snout, in front of the page.
+        // The figure's whiskers, turned with its head.
+        const t = toy.whiskerTurn();
+        const headGl = [t[0], t[3], t[6], t[1], t[4], t[7], t[2], t[5], t[8]];
         gl.useProgram(hair);
-        gl.uniformMatrix3fv(uniform(hair, 'uTurn'), false, turnGl);
-        gl.uniformMatrix3fv(uniform(hair, 'uBody'), false, turnGl);
+        gl.uniformMatrix3fv(uniform(hair, 'uTurn'), false, headGl);
+        gl.uniformMatrix3fv(uniform(hair, 'uBody'), false, headGl);
         gl.uniform1f(uniform(hair, 'uNeck'), 0);
-        gl.uniform3fv(uniform(hair, 'uPivot'), brain.pivot);
+        gl.uniform3fv(uniform(hair, 'uPivot'), toy.whiskerPivot());
         gl.uniform2f(uniform(hair, 'uCentre'), at.x * dpr, at.y * dpr);
         gl.uniform1f(uniform(hair, 'uScale'), (at.size / SPAN) * dpr);
         gl.uniform2f(uniform(hair, 'uCanvas'), w, h);
@@ -1229,7 +1224,7 @@ function start(
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, toyHairs);
       }
 
-      // The shell: the whole outline, before and behind everything traced.
+      // The shell: the whole outline, before and behind everything traced. (A map has none.)
       gl.useProgram(skin);
       gl.uniformMatrix3fv(uniform(skin, 'uTurn'), false, turnGl);
       gl.uniform3fv(uniform(skin, 'uPivot'), brain.pivot);
@@ -1237,10 +1232,10 @@ function start(
       gl.uniform1f(uniform(skin, 'uScale'), (at.size / SPAN) * dpr);
       gl.uniform2f(uniform(skin, 'uCanvas'), w, h);
       gl.uniform3fv(uniform(skin, 'uShell'), shellColour);
-      gl.uniform3fv(uniform(skin, 'uTop'), top);
+      gl.uniform3fv(uniform(skin, 'uTop'), view.top);
       gl.uniform1f(uniform(skin, 'uStrength'), 1);
       gl.bindVertexArray(shellArray);
-      gl.drawArrays(gl.TRIANGLES, 0, brain.shellCorners);
+      if (!view.map) gl.drawArrays(gl.TRIANGLES, 0, brain.shellCorners);
 
       const shared = (p: WebGLProgram) => {
         gl.uniformMatrix3fv(uniform(p, 'uTurn'), false, turnGl);
@@ -1259,8 +1254,7 @@ function start(
         gl.uniform3fv(uniform(p, 'uNew'), accent);
         gl.uniform3fv(uniform(p, 'uDim'), dim);
         gl.uniform1i(uniform(p, 'uTouch'), 0);
-        gl.uniform1f(uniform(p, 'uLow'), toy ? 0.8 : 0.14);
-        gl.uniform3fv(uniform(p, 'uTop'), top);
+        gl.uniform3fv(uniform(p, 'uTop'), view.top);
       };
 
       gl.useProgram(lines);
@@ -1277,17 +1271,11 @@ function start(
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
-      if (toy) {
-        // The figure's own depths stay: its face still hides what is behind it.
-        gl.depthMask(true);
-      } else {
-        gl.clearDepth(1);
-        gl.clear(gl.DEPTH_BUFFER_BIT);
-      }
+      gl.clearDepth(1);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(uniform(lines, 'uPass'), 1);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, wires);
-      if (toy) gl.depthMask(false);
-      else gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.DEPTH_TEST);
 
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
       gl.useProgram(bodies);
@@ -1299,12 +1287,8 @@ function start(
       gl.useProgram(skin);
       gl.uniform1f(uniform(skin, 'uStrength'), 0.5);
       gl.bindVertexArray(shellArray);
-      gl.drawArrays(gl.TRIANGLES, 0, brain.shellCorners);
+      if (!view.map) gl.drawArrays(gl.TRIANGLES, 0, brain.shellCorners);
       gl.bindVertexArray(null);
-      if (toy) {
-        gl.disable(gl.DEPTH_TEST);
-        gl.depthMask(true);
-      }
     },
     dispose() {
       toy?.dispose();

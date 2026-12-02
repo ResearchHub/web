@@ -2,13 +2,11 @@ import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
 import { ActionDock } from './components/ActionDock';
 import { Hero } from './components/Hero';
-import { HeroSwitcher } from './components/HeroSwitcher';
 import { HowToApply } from './components/HowToApply';
 import { Ideas } from './components/Ideas';
 import { Items } from './components/Items';
 import { PictureDefs } from './components/Pictures';
 import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './components/Sections';
-import { parseHero } from './art/heroes';
 import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
 
@@ -31,17 +29,12 @@ export default async function EpothilonePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  // Design review: `?hero=<id>` puts one of the hero's candidate figures on
-  // the page and shows the switcher between them (`/epothilone/heroes` has
-  // them side by side). Production always shows the page's own.
-  const review = process.env.VERCEL_ENV !== 'production' && params.hero !== undefined;
-  const hero = parseHero(review ? params.hero : undefined);
   const live = await loadLiveRfp(rfpPostId(params.rfp));
   const rfp = rfpView(live?.work ?? null);
   const page = (
     <>
       <PictureDefs />
-      <Hero rfp={rfp} hero={hero} />
+      <Hero rfp={rfp} />
       <Ideas />
       <Items />
       <HowToApply />
@@ -51,7 +44,6 @@ export default async function EpothilonePage({
       <References />
       <ActionDock rfp={rfp} />
       <Footer rfpHref={rfp.rfpHref} />
-      {review && <HeroSwitcher current={hero} />}
     </>
   );
   if (!live) return page;

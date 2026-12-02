@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/styles';
-import { loadHero, type HeroId } from '../art/heroes';
 
 /**
- * The hero's figure (`art/heroes.ts` says which), behind the text. Its script loads after
- * the page is interactive, and the canvas fades in once the first frame is
+ * The hero's figure (`art/hero.ts`), behind the text: a canvas, and over it
+ * a layer the figure fills with the ages beside its steps and moves itself
+ * (they are the page's own type, not drawn in the canvas). Its script loads
+ * after the page is interactive, and both fade in once the first frame is
  * drawn. With reduced motion (or `?longevity-motion=reduce`) it draws one
  * finished frame, and `?longevity-t=<seconds>` holds it at that moment of its
  * play; if it cannot start (or with `?longevity-art=off`) the hero keeps its
  * plain ground and still reads.
  */
-export function HeroArt({ hero }: { hero: HeroId }) {
+export function HeroArt() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const labels = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -29,8 +31,8 @@ export function HeroArt({ hero }: { hero: HeroId }) {
     const colour = (name: string) => css.getPropertyValue(`--lv-${name}`).trim();
     let handle: { dispose: () => void } | null = null;
     let cancelled = false;
-    loadHero(hero)
-      .then((createHero) => {
+    import('../art/hero')
+      .then(({ createHero }) => {
         if (cancelled) return;
         handle = createHero(canvas, {
           ground: colour('ground'),
@@ -41,6 +43,7 @@ export function HeroArt({ hero }: { hero: HeroId }) {
           still,
           at,
           onReady: () => setReady(true),
+          labels: labels.current,
         });
       })
       .catch((error) => {
@@ -50,16 +53,26 @@ export function HeroArt({ hero }: { hero: HeroId }) {
       cancelled = true;
       handle?.dispose();
     };
-  }, [hero]);
+  }, []);
 
   return (
-    <canvas
-      ref={ref}
-      aria-hidden
-      className={cn(
-        'absolute inset-0 h-full w-full transition-opacity duration-[1400ms]',
-        ready ? 'opacity-100' : 'opacity-0'
-      )}
-    />
+    <>
+      <canvas
+        ref={ref}
+        aria-hidden
+        className={cn(
+          'absolute inset-0 h-full w-full transition-opacity duration-[1400ms]',
+          ready ? 'opacity-100' : 'opacity-0'
+        )}
+      />
+      <div
+        ref={labels}
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute inset-0 select-none overflow-hidden transition-opacity duration-[1400ms]',
+          ready ? 'opacity-100' : 'opacity-0'
+        )}
+      />
+    </>
   );
 }

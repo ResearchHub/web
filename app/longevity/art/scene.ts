@@ -24,6 +24,12 @@ export interface HeroOptions {
   /** Review: hold the figure this many seconds into its play. */
   at?: number | null;
   onReady?: () => void;
+  /**
+   * An element laid over the canvas, the same size: a figure that names its
+   * parts puts its labels in it and moves them itself, frame by frame, so
+   * they are the page's own type and need no rendering of their own.
+   */
+  labels?: HTMLElement | null;
 }
 
 export interface HeroHandle {

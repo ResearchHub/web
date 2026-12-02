@@ -7,15 +7,7 @@ import type { HeroStart } from './scene';
  * others and this choice can go. All four are one scene (`art/hero.ts`),
  * the same animal and brain seen from four places.
  */
-export const HERO_IDS = [
-  'above',
-  'whole',
-  'profile',
-  'face',
-  'sitting',
-  'asleep',
-  'peeking',
-] as const;
+export const HERO_IDS = ['above', 'whole', 'profile', 'face', 'map'] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
 export interface HeroInfo {
@@ -53,24 +45,12 @@ export const HEROES: Record<HeroId, HeroInfo> = {
     idea: 'The animal facing you, its nose and whiskers nearest, its brain behind its eyes and between its ears.',
     pointer: 'The cursor traces the cells near it, and the animal looks at it.',
   },
-  sitting: {
-    letter: 'E',
-    name: 'Sitting up',
-    idea: 'A small round shrew sitting up, paws on its belly, with a glass head like a snow globe and its brain alight inside.',
-    pointer: 'The cursor traces the cells near it, and the shrew turns its head to look at it.',
-  },
-  asleep: {
-    letter: 'F',
-    name: 'Asleep',
-    idea: 'The same small shrew curled up asleep, its brain still alight in its glass head, as if dreaming.',
+  map: {
+    letter: 'H',
+    name: 'Its own map',
+    idea: 'A small soft shrew, whole and curious, sits looking up at the map of its own brain: the wires alone, drawn in light, floating beside it.',
     pointer:
-      'The cursor traces the cells near it; come close and an ear flicks and one eye half opens.',
-  },
-  peeking: {
-    letter: 'G',
-    name: 'Peeking',
-    idea: 'Only its glass head and two pink paws show over a ledge, nose first.',
-    pointer: 'The cursor traces the cells near it, and the shrew follows it with its nose.',
+      'The cursor traces cells in the map; the shrew looks at the cursor, sniffs, and flicks an ear when a cell lights.',
   },
 };
 

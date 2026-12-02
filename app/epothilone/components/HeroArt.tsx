@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/styles';
-import { loadHero, type HeroId } from '../art/heroes';
 import type { HeroLabel } from '../art/scene';
 
 /** What the page calls each part a figure names. */
@@ -12,14 +11,14 @@ const LABELS: Record<HeroLabel['id'], string> = {
 };
 
 /**
- * The hero's figure (`art/heroes.ts` says which), behind the text. Its script loads after
+ * The hero's figure (`art/hero.ts`), behind the text. Its script loads after
  * the page is interactive, and the canvas fades in once the first frame is
  * drawn. With reduced motion (or `?epothilone-motion=reduce`) it draws one
  * finished frame, and `?epothilone-t=<seconds>` holds it at that moment of its
  * play; if it cannot start (or with `?epothilone-art=off`) the hero keeps its
  * plain ground and still reads.
  */
-export function HeroArt({ hero }: { hero: HeroId }) {
+export function HeroArt() {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [labels, setLabels] = useState<HeroLabel[]>([]);
@@ -37,8 +36,8 @@ export function HeroArt({ hero }: { hero: HeroId }) {
     const colour = (name: string) => css.getPropertyValue(`--eb-${name}`).trim();
     let handle: { dispose: () => void } | null = null;
     let cancelled = false;
-    loadHero(hero)
-      .then((createHero) => {
+    import('../art/hero')
+      .then(({ createHero }) => {
         if (cancelled) return;
         handle = createHero(canvas, {
           ground: colour('ground'),
@@ -59,7 +58,7 @@ export function HeroArt({ hero }: { hero: HeroId }) {
       cancelled = true;
       handle?.dispose();
     };
-  }, [hero]);
+  }, []);
 
   return (
     <>

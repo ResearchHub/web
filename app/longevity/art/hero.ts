@@ -1,995 +1,1406 @@
-import { mulberry, play, ramp, type HeroStart, type Scene } from './scene';
+import { clamp01, play, ramp, type HeroStart, type Scene } from './scene';
 
 /**
- * The hero's figure: an engineer's blueprint of a human. A body stands in
- * its circle and square, as in Leonardo's drawing, with a second pose of the
- * arms and legs ghosted behind it, its joints marked as pivots and a cell
- * and a strand of DNA drawn out as details. A hand of light sweeps the
- * circle like the hand of a clock. Whatever it passes turns warm (renewed),
- * then cools back to white as the hand moves on, until it comes round
- * again. The pointer renews what is near it.
+ * The hero's figure: more steps. A person climbs a stair of years: a flight
+ * of pale slabs that rises across the space, one slab a year of life, each
+ * with its age set beside it. The flight ends at a heavier slab with a post
+ * beside it, marked 122: the longest life on record, where the stair used to
+ * stop. Past it, new slabs arrive one after another in the page's
+ * coral-gold (123, 124, ...), each settling into place just ahead of the
+ * climber, who steps up onto them. The view starts close on the old stair
+ * and eases back as each gold slab sets out, to take in the longer one; then
+ * the scene dims and it begins again from two steps below the post.
  *
- * The drawing is made once per size, in head units (the body is eight heads
- * tall), onto layers the size of the figure; each frame only lays the warm
- * copy over the white one through a wedge behind the hand. Everything is a
- * function of the time, so any moment can be drawn as a still.
+ * The pointer lays the steps: held over the stair ahead of the climber, the
+ * next gold slab flies from the cursor to its place at once, and the climber
+ * goes faster toward it.
+ *
+ * It is one fragment shader over the whole canvas. The stair is a signed
+ * distance repeated along its run. The climber is a signed distance posed
+ * each frame from here (hips, knees, ankles, feet, elbows, wrists and hands
+ * are worked out for a calm climb and sent as points): a figurine of a
+ * person, seen from behind and the side, in a pale top, blue trousers and
+ * dark shoes, softly lit, whose shadow falls on the slabs. In a wide, low
+ * space (a phone) the same slabs lie almost level, as a path.
+ *
+ * The ages are not drawn in the shader: they are the page's own type, in
+ * spans the scene places over the canvas each frame (`options.labels`), so
+ * they stay sharp at every size and move with their slabs.
  */
 
-type Pt = readonly [number, number];
-type Tf = (p: Pt) => Pt;
+type Vec3 = [number, number, number];
 
-const TAU = Math.PI * 2;
-const DEG = Math.PI / 180;
+/** The slabs: half as wide as the stair, how thick, the gap between two. */
+const HALF_W = 0.5;
+const THICK = 0.085;
+const THICK_TOP = 0.2;
+const GAP = 0.016;
+/** How many gold slabs arrive in a round, and the step the figure stops on. */
+const GOLD = 4;
+const LAST = GOLD - 1;
+/** The step the figure starts on (its leading foot), below the post at 0. */
+const FIRST = -2;
+/** Seconds a step takes, the wait at the old top, and the hold at the end. */
+const STEP_TIME = 1.05;
+const TOP_WAIT = 0.9;
+const HOLD = 1.7;
+const FADE_OUT = 0.55;
+const FADE_IN = 0.7;
+/** How long a slab takes to settle, and where it comes from (from its place). */
+const ARRIVE = 0.95;
+const FROM: Vec3 = [0, 0.62, 0.3];
 
-/** The drawing's extent in head units: x from the centre line, y from the top of the head. */
-const BOX = { l: -5.45, r: 5.45, t: -2.25, b: 8.95 };
-/** The circle: centred on the navel, touching the soles. */
-const NAVEL: Pt = [0, 3.1];
-const RADIUS = 4.9;
+/** The figure, in its own units: the waist at the origin, +z the way it walks. */
+const HIP_X = 0.136;
+const HIP_Y = -0.48;
+const THIGH = 0.551;
+const SHIN = 0.53;
+/** The ankle above the sole, the feet apart, and where a foot sits on its slab. */
+const ANKLE = 0.1;
+const FOOT_X = 0.105;
+const FOOT_Z = -0.07;
+/** The hips above the lower foot's slab when the leg under them is straight. */
+const HIP_H = 1.128;
+const CROWN = 1.22;
+/** The age the old top stands for, the longest life on record; each step is a year. */
+const RECORD = 122;
+/** The lowest step that is ever drawn, for the ages' spans. */
+const DEEPEST = -4;
+/** Room left under a slab's near end for its age, in the scene's units. */
+const AGE_ROOM = 0.2;
+/** The camera stands this far off. */
+const DISTANCE = 15;
+/** The most canvas pixels one of the scene's units may take. */
+const MAX_SCALE = 250;
 
-/**
- * The hand. On a wide screen it turns like a clock's, once in `TURN`
- * seconds, starting past the head and the heart, so the first frame
- * already has them warm. On a phone only the bust shows, so
- * it swings like a metronome's across the top of the circle and back, once
- * in `SWING` seconds. What it crosses stays warm for `HOLD` seconds and has
- * cooled by `COOL`.
- */
-const START = -36 * DEG;
-const TURN = 18;
-const SPEED = TAU / TURN;
-const SWING = 11;
-const SWING_MID = -90 * DEG;
-const SWING_REACH = 100 * DEG;
-const SWING_START = Math.acos(-(START - SWING_MID) / SWING_REACH);
-const HOLD = 3.2;
-const COOL = 8.4;
+const VERTEX = `
+attribute vec2 aPos;
+void main() {
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}
+`;
 
-/** Where the hand points, which way it is moving, and how long ago it crossed any direction. */
-interface Sweep {
-  angle: number;
-  dir: 1 | -1;
-  /** Seconds since the hand last crossed the direction `phi`; Infinity if it never does. */
-  since: (phi: number) => number;
+const f = (x: number) => x.toFixed(6);
+
+const FRAGMENT = `
+precision highp float;
+
+uniform vec2 uCenter;
+uniform float uScale;
+uniform float uDist;
+uniform float uAA;
+uniform vec3 uCam, uRight, uUp, uFwd, uLight;
+uniform vec3 uGround, uInk, uGold, uSky;
+// The stair: a step's rise and run, and how much of the whole scene shows.
+uniform vec3 uStair;
+// The lowest step that is drawn, and where along the stair the pale slabs
+// begin to show.
+uniform vec2 uLow;
+// The gold slabs: how many have settled, whether one is arriving, its size,
+// and the flash as one lands.
+uniform vec4 uNew;
+uniform vec3 uNewAt;
+// The gold run, end to end, and how strongly it lights what is near.
+uniform vec3 uRunA, uRunB;
+uniform float uLit;
+// The climber: their origin and three axes, and their joints in their own
+// frame (knee, ankle, heel, toe for each leg; elbow, wrist, hand for each arm).
+uniform vec3 uO, uBx, uBy, uBz;
+uniform vec3 uJ[14];
+// Gold light on the climber: how much, and the height it comes from.
+uniform vec2 uWarm;
+// The patch of the canvas the scene can reach, in pixels: the rest is the
+// page's ground and is not worked out.
+uniform vec4 uPatch;
+
+const float HALF_W = ${f(HALF_W)};
+const float THICK = ${f(THICK)};
+const float THICK_TOP = ${f(THICK_TOP)};
+const float GAP = ${f(GAP)};
+const float POST_X = ${f(HALF_W - 0.075)};
+const float POST_H = 0.6;
+
+float hash(vec3 p) {
+  p = fract(p * 0.3183099 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 
-const wrap = (a: number) => ((a % TAU) + TAU) % TAU;
+float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.0) / k;
+  return min(a, b) - h * h * k * 0.25;
+}
 
-function sweepAt(time: number, swings: boolean): Sweep {
-  if (!swings) {
-    const angle = START + time * SPEED;
-    return { angle, dir: 1, since: (phi) => wrap(angle - phi) / SPEED };
+// A limb: a rod between two points, as thick as ra at one and rb at the other.
+float limb(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+  vec3 pa = p - a;
+  vec3 ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - mix(ra, rb, h);
+}
+
+// A rounded solid as long as r each way.
+float ellipsoid(vec3 p, vec3 r) {
+  float k0 = length(p / r);
+  float k1 = length(p / (r * r));
+  return k0 * (k0 - 1.0) / max(k1, 1e-5);
+}
+
+float box(vec3 p, vec3 b, float r) {
+  vec3 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+}
+
+// ---- The climber, in their own frame -----------------------------------
+
+const vec3 HEAD = vec3(0.0, 0.966, 0.014);
+const vec3 HEAD_R = vec3(0.172, 0.205, 0.19);
+// Where the top ends, and how far it stands off the body.
+const float HEM = -0.31;
+const float CLOTH = 0.016;
+
+// The skin that shows about the head: the head with its jaw, ears and nose,
+// and the neck. There is no more of a face than that.
+float sdFace(vec3 p) {
+  float head = smin(ellipsoid(p - HEAD, HEAD_R),
+    ellipsoid(p - vec3(0.0, 0.859, 0.056), vec3(0.118, 0.12, 0.126)), 0.07);
+  float neck = limb(p, vec3(0.0, 0.56, -0.006), vec3(0.0, 0.82, 0.004), 0.068, 0.062);
+  float d = smin(head, neck, 0.045);
+  // Far off, the ears and the nose are not worked out: they stand no
+  // further out than this.
+  if (d > 0.1) return d - 0.05;
+  vec3 e = vec3(abs(p.x), p.y, p.z);
+  d = smin(d, ellipsoid(e - vec3(0.169, 0.944, 0.004), vec3(0.021, 0.047, 0.032)), 0.014);
+  return smin(d, ellipsoid(p - vec3(0.0, 0.926, 0.198), vec3(0.023, 0.036, 0.031)), 0.032);
+}
+
+// Hair: a cap over the crown, the sides and the back of the head, proud of
+// the scalp, its edge high at the brow and low at the nape.
+float sdHair(vec3 p) {
+  vec3 q = p - HEAD;
+  float cap = ellipsoid(q - vec3(0.0, 0.02, -0.022), HEAD_R * vec3(1.085, 1.08, 1.1));
+  float edge = 0.022 + (q.z < 0.0 ? 0.92 : 0.5) * q.z;
+  return max(cap, 0.75 * (edge - q.y));
+}
+
+float sdHead(vec3 p) {
+  return min(sdFace(p), sdHair(p));
+}
+
+// The body under the clothes: chest, waist and hips, and the shoulders.
+float sdTorso(vec3 p) {
+  float chest = ellipsoid(p - vec3(0.0, 0.37, 0.0), vec3(0.27, 0.245, 0.17));
+  float belly = ellipsoid(p - vec3(0.0, 0.04, 0.005), vec3(0.236, 0.25, 0.156));
+  float hips = ellipsoid(p - vec3(0.0, -0.36, 0.0), vec3(0.27, 0.2, 0.172));
+  float yoke = ellipsoid(p - vec3(0.0, 0.515, 0.0), vec3(0.33, 0.105, 0.132));
+  float d = smin(chest, belly, 0.12);
+  d = smin(d, hips, 0.14);
+  return smin(d, yoke, 0.08);
+}
+
+// The top: a little off the body, down to its hem. t is sdTorso at p.
+float sdTop(vec3 p, float t) {
+  return max(t - CLOTH, HEM - p.y);
+}
+
+float sdTrousers(vec3 p) {
+  vec3 a = vec3(${f(HIP_X)}, ${f(HIP_Y)}, 0.0);
+  vec3 b = vec3(${f(-HIP_X)}, ${f(HIP_Y)}, 0.0);
+  // A knee is a soft bend, not a crease.
+  return min(
+    smin(limb(p, a, uJ[0], 0.138, 0.106), limb(p, uJ[0], uJ[1], 0.106, 0.082), 0.03),
+    smin(limb(p, b, uJ[4], 0.138, 0.106), limb(p, uJ[4], uJ[5], 0.106, 0.082), 0.03));
+}
+
+float sdShoes(vec3 p) {
+  return min(limb(p, uJ[2], uJ[3], 0.062, 0.05), limb(p, uJ[6], uJ[7], 0.062, 0.05));
+}
+
+float sdSleeves(vec3 p) {
+  return min(
+    smin(limb(p, vec3(0.328, 0.5, 0.0), uJ[8], 0.094, 0.074), limb(p, uJ[8], uJ[9], 0.074, 0.06), 0.03),
+    smin(limb(p, vec3(-0.328, 0.5, 0.0), uJ[11], 0.094, 0.074), limb(p, uJ[11], uJ[12], 0.074, 0.06), 0.03));
+}
+
+float sdHands(vec3 p) {
+  return min(limb(p, uJ[9], uJ[10], 0.05, 0.046), limb(p, uJ[12], uJ[13], 0.05, 0.046));
+}
+
+float sdLegs(vec3 p) {
+  return smin(sdTrousers(p), sdShoes(p), 0.03);
+}
+
+float sdArms(vec3 p) {
+  return min(sdSleeves(p), sdHands(p));
+}
+
+// The arm runs into the shoulder, and swings clear of the hips.
+float armBlend(float y) {
+  return 0.02 + 0.05 * smoothstep(0.24, 0.42, y);
+}
+
+// The whole climber. A part that is far off is not worked out: a lower bound
+// stands in for it.
+float sdFigure(vec3 p) {
+  float d;
+  if (p.y > -0.74) {
+    float t = sdTorso(p);
+    d = min(t, sdTop(p, t));
+    if (p.y > 0.38) d = smin(d, sdHead(p), 0.06);
+    else d = min(d, 0.49 - p.y);
+  } else {
+    d = -0.56 - p.y;
   }
-  const theta = wrap(SWING_START + (time / SWING) * TAU);
-  return {
-    angle: SWING_MID - SWING_REACH * Math.cos(theta),
-    dir: Math.sin(theta) >= 0 ? 1 : -1,
-    since: (phi) => {
-      const off = wrap(phi - SWING_MID + Math.PI) - Math.PI;
-      const x = off / SWING_REACH;
-      if (Math.abs(x) > 1) return Infinity;
-      const rightward = Math.acos(-x);
-      const age = (Math.min(wrap(theta - rightward), wrap(theta + rightward)) / TAU) * SWING;
-      // Toward the ends of the swing the wake thins out, so it has no hard edge there.
-      return age + COOL * ramp(Math.abs(x), 0.8, 1);
-    },
-  };
+  if (p.y < -0.18) d = smin(d, sdLegs(p), 0.07);
+  else d = min(d, p.y + 0.35);
+  if (abs(p.x) > 0.17 && p.y < 0.66 && p.y > -0.76) d = smin(d, sdArms(p), armBlend(p.y));
+  else d = min(d, max(0.23 - abs(p.x), max(p.y - 0.6, -0.64 - p.y)));
+  return d;
 }
 
-/** How warm something is that the hand crossed `age` seconds ago. */
-const heat = (age: number) => (Number.isFinite(age) ? 1 - ramp(age, HOLD, COOL) : 0);
-
-/* Geometry ------------------------------------------------------------------ */
-
-const flip: Tf = ([x, y]) => [-x, y];
-
-/** Turn about `c` by `a` (negative lifts an arm, or swings a right leg out), then shift. */
-function turn(c: Pt, a: number, shift: Pt = [0, 0]): Tf {
-  const s = Math.sin(a);
-  const k = Math.cos(a);
-  return ([x, y]) => [
-    c[0] + (x - c[0]) * k - (y - c[1]) * s + shift[0],
-    c[1] + (x - c[0]) * s + (y - c[1]) * k + shift[1],
-  ];
+// The same with every part worked out, so the distance is smooth: for the
+// shadow, where a lower bound would show as a shadow of its own.
+float sdWhole(vec3 p) {
+  float t = sdTorso(p);
+  float d = smin(min(t, sdTop(p, t)), sdHead(p), 0.06);
+  d = smin(d, sdLegs(p), 0.07);
+  return smin(d, sdArms(p), armBlend(p.y));
 }
 
-/** A closed, smooth curve through `pts`. */
-function blob(pts: readonly Pt[], tf?: Tf): Path2D {
-  const p = tf ? pts.map(tf) : pts;
-  const n = p.length;
-  const path = new Path2D();
-  path.moveTo(p[0][0], p[0][1]);
-  for (let i = 0; i < n; i++) {
-    const p0 = p[(i + n - 1) % n];
-    const p1 = p[i];
-    const p2 = p[(i + 1) % n];
-    const p3 = p[(i + 2) % n];
-    path.bezierCurveTo(
-      p1[0] + (p2[0] - p0[0]) / 6,
-      p1[1] + (p2[1] - p0[1]) / 6,
-      p2[0] - (p3[0] - p1[0]) / 6,
-      p2[1] - (p3[1] - p1[1]) / 6,
-      p2[0],
-      p2[1]
-    );
+// The climber plainly, for the shadow they cast: the head as one round, no
+// ears, nose or hairline, which a soft shadow cannot show.
+float sdCast(vec3 p) {
+  float d = sdTorso(p) - CLOTH;
+  d = smin(d, limb(p, vec3(0.0, 0.56, -0.006), vec3(0.0, 0.82, 0.004), 0.068, 0.062), 0.05);
+  d = min(d, ellipsoid(p - HEAD - vec3(0.0, 0.012, -0.012), HEAD_R * 1.07));
+  d = smin(d, sdTrousers(p), 0.07);
+  return min(d, min(sdShoes(p), sdArms(p)));
+}
+
+// What a point on the climber is: 0 skin, 1 hair, 2 the top, 3 trousers, 4 shoes.
+float partAt(vec3 p) {
+  float best = sdFace(p);
+  float part = 0.0;
+  float d = sdHair(p);
+  if (d < best) {
+    best = d;
+    part = 1.0;
   }
-  path.closePath();
-  return path;
+  d = sdHands(p);
+  if (d < best) {
+    best = d;
+    part = 0.0;
+  }
+  float t = sdTorso(p);
+  d = min(sdSleeves(p), sdTop(p, t));
+  if (d < best) {
+    best = d;
+    part = 2.0;
+  }
+  d = min(sdTrousers(p), t);
+  if (d < best) {
+    best = d;
+    part = 3.0;
+  }
+  if (sdShoes(p) < best) part = 4.0;
+  return part;
 }
 
-/**
- * The outline of one segment of a limb from `a` to `b`: half-widths along
- * it on one side (`wa`) and the other (`wb`), with rounded ends.
- */
-function limb(a: Pt, b: Pt, wa: readonly number[], wb: readonly number[] = wa): Pt[] {
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  const len = Math.hypot(dx, dy);
-  const ux = dx / len;
-  const uy = dy / len;
-  const nx = -uy;
-  const ny = ux;
-  const n = wa.length;
-  const pts: Pt[] = [];
-  for (let i = 0; i < n; i++) {
-    const t = (i / (n - 1)) * len;
-    pts.push([a[0] + ux * t + nx * wa[i], a[1] + uy * t + ny * wa[i]]);
-  }
-  const end = ((wa[n - 1] + wb[n - 1]) / 2) * 0.9;
-  pts.push([b[0] + ux * end, b[1] + uy * end]);
-  for (let i = n - 1; i >= 0; i--) {
-    const t = (i / (n - 1)) * len;
-    pts.push([a[0] + ux * t - nx * wb[i], a[1] + uy * t - ny * wb[i]]);
-  }
-  const start = ((wa[0] + wb[0]) / 2) * 0.9;
-  pts.push([a[0] - ux * start, a[1] - uy * start]);
-  return pts;
+vec3 nFigure(vec3 p) {
+  const vec2 e = vec2(0.0015, -0.0015);
+  return normalize(
+    e.xyy * sdFigure(p + e.xyy) + e.yyx * sdFigure(p + e.yyx) +
+    e.yxy * sdFigure(p + e.yxy) + e.xxx * sdFigure(p + e.xxx));
 }
 
-/* The body, right side (the viewer's right); the left is its mirror --------- */
+vec3 toFigure(vec3 v) {
+  return vec3(dot(v, uBx), dot(v, uBy), dot(v, uBz));
+}
 
-const SHOULDER: Pt = [0.9, 1.56];
-const ELBOW: Pt = [2.3, 1.56];
-const WRIST: Pt = [3.38, 1.56];
-const HIP: Pt = [0.4, 3.98];
-const KNEE: Pt = [0.37, 5.85];
-const ANKLE: Pt = [0.33, 7.6];
+// Where a ray in the climber's frame is inside the cylinder that holds them.
+vec2 boundFigure(vec3 ro, vec3 rd) {
+  float a = dot(rd.xz, rd.xz);
+  float b = dot(ro.xz, rd.xz);
+  float c = dot(ro.xz, ro.xz) - 0.74 * 0.74;
+  float h = b * b - a * c;
+  if (h < 0.0 || a < 1e-6) return vec2(1.0, -1.0);
+  h = sqrt(h);
+  float inv = 1.0 / (abs(rd.y) < 1e-5 ? 1e-5 : rd.y);
+  float y0 = (-1.95 - ro.y) * inv;
+  float y1 = (1.27 - ro.y) * inv;
+  return vec2(max(max((-b - h) / a, min(y0, y1)), 0.0), min((-b + h) / a, max(y0, y1)));
+}
 
-const HEAD: Pt[] = [
-  [0, 0],
-  [0.2, 0.025],
-  [0.335, 0.16],
-  [0.385, 0.4],
-  [0.37, 0.62],
-  [0.31, 0.8],
-  [0.2, 0.94],
-  [0.08, 1.0],
-  [0, 1.01],
-  [-0.08, 1.0],
-  [-0.2, 0.94],
-  [-0.31, 0.8],
-  [-0.37, 0.62],
-  [-0.385, 0.4],
-  [-0.335, 0.16],
-  [-0.2, 0.025],
-];
+// ---- The stair ------------------------------------------------------------
 
-const NECK = limb([0, 0.82], [0, 1.36], [0.2, 0.2, 0.23]);
+// Step k: its top is k rises up and its middle k runs along. Step 0 is the
+// old top: heavier, a little longer and wider.
+float sdStep(vec3 p, float k) {
+  float top = k == 0.0 ? 1.0 : 0.0;
+  float thick = mix(THICK, THICK_TOP, top);
+  vec3 c = vec3(0.0, k * uStair.x - 0.5 * thick, k * uStair.y);
+  vec3 b = vec3(HALF_W + 0.05 * top, 0.5 * thick, 0.5 * uStair.y - GAP + 0.012 * top);
+  return box(p - c, b, 0.013);
+}
 
-const TORSO_SIDE: Pt[] = [
-  [0.19, 1.08],
-  [0.24, 1.24],
-  [0.46, 1.345],
-  [0.76, 1.4],
-  [0.98, 1.52],
-  [1.0, 1.74],
-  [0.88, 1.94],
-  [0.8, 2.18],
-  [0.75, 2.5],
-  [0.67, 2.86],
-  [0.62, 3.15],
-  [0.655, 3.48],
-  [0.735, 3.82],
-  [0.76, 4.12],
-  [0.56, 4.38],
-  [0.22, 4.34],
-];
-const TORSO: Pt[] = [...TORSO_SIDE, [0, 4.24], ...TORSO_SIDE.map(flip).reverse(), [0, 1.04]];
+// The post beside the old top, on the far side, with a ball on it.
+float sdPost(vec3 p) {
+  vec3 q = p - vec3(POST_X, 0.0, 0.0);
+  float rod = max(length(q.xz) - 0.02, abs(q.y - 0.5 * POST_H) - 0.5 * POST_H);
+  return min(rod, length(q - vec3(0.0, POST_H + 0.045, 0.0)) - 0.058);
+}
 
-const finger = (y: number, len: number, angle: number, half = 0.034): Pt[] => {
-  const from: Pt = [3.66, 1.56 + y];
-  const to: Pt = [from[0] + Math.cos(angle) * len, from[1] + Math.sin(angle) * len];
-  return limb(from, to, [half, half, half * 0.94]);
+// The stair, the post and the slab that is arriving: (distance, which).
+// Which: the step's number; 50 the post; 100 the arriving slab.
+vec2 sdScene(vec3 p) {
+  float k0 = floor(p.z / uStair.y + 0.5);
+  // A slab that is not one of the three nearest is at least this far off.
+  vec2 res = vec2(0.4, -99.0);
+  for (int i = -1; i <= 1; i++) {
+    float k = k0 + float(i);
+    if (k > uNew.x || k < uLow.x) continue;
+    float d = sdStep(p, k);
+    if (d < res.x) res = vec2(d, k);
+  }
+  float post = sdPost(p);
+  if (post < res.x) res = vec2(post, 50.0);
+  if (uNew.y > 0.5) {
+    float d = box(p - uNewAt,
+      vec3(HALF_W, 0.5 * THICK, 0.5 * uStair.y - GAP) * uNew.z, 0.013 * uNew.z);
+    if (d < res.x) res = vec2(d, 100.0);
+  }
+  return res;
+}
+
+vec3 nScene(vec3 p) {
+  const vec2 e = vec2(0.0012, -0.0012);
+  return normalize(
+    e.xyy * sdScene(p + e.xyy).x + e.yyx * sdScene(p + e.yyx).x +
+    e.yxy * sdScene(p + e.yxy).x + e.xxx * sdScene(p + e.xxx).x);
+}
+
+// Where o + d t lies between lo and hi.
+vec2 slab(float o, float d, float lo, float hi) {
+  float inv = 1.0 / (abs(d) < 1e-6 ? 1e-6 : d);
+  float a = (lo - o) * inv;
+  float b = (hi - o) * inv;
+  return vec2(min(a, b), max(a, b));
+}
+
+vec2 ball(vec3 ro, vec3 rd, vec3 c, float r) {
+  vec3 oc = ro - c;
+  float b = dot(oc, rd);
+  float h = b * b - dot(oc, oc) + r * r;
+  if (h < 0.0) return vec2(1.0, -1.0);
+  h = sqrt(h);
+  return vec2(-b - h, -b + h);
+}
+
+// Where a ray may meet the stair: the slanted slab the flight fills, the
+// post, and the arriving slab.
+vec2 boundScene(vec3 ro, vec3 rd) {
+  float slope = uStair.x / uStair.y;
+  vec2 a = slab(ro.x, rd.x, -HALF_W - 0.08, HALF_W + 0.08);
+  vec2 b = slab(ro.z, rd.z, (uLow.x - 0.5) * uStair.y, (uNew.x + 0.55) * uStair.y);
+  vec2 c = slab(ro.y - slope * ro.z, rd.y - slope * rd.z,
+    -0.5 * uStair.x - THICK_TOP - 0.03, 0.5 * uStair.x + 0.03);
+  vec2 res = vec2(max(max(a.x, b.x), max(c.x, 0.0)), min(min(a.y, b.y), c.y));
+  if (res.x > res.y) res = vec2(1e9, -1e9);
+  vec2 p = ball(ro, rd, vec3(POST_X, 0.36, 0.0), 0.42);
+  if (p.x < p.y) res = vec2(min(res.x, max(p.x, 0.0)), max(res.y, p.y));
+  if (uNew.y > 0.5) {
+    vec2 n = ball(ro, rd, uNewAt, 0.62);
+    if (n.x < n.y) res = vec2(min(res.x, max(n.x, 0.0)), max(res.y, n.y));
+  }
+  return res;
+}
+
+// ---- Light ------------------------------------------------------------------
+
+// A direction as the camera has it: right, up, toward the viewer.
+vec3 toView(vec3 d) {
+  return vec3(dot(d, uRight), dot(d, uUp), -dot(d, uFwd));
+}
+
+// What the slabs' glaze mirrors: a dim blue room, lighter overhead,
+// with a tall soft window to the left and a thin strip of light to the right.
+vec3 room(vec3 d) {
+  vec3 col = uGround * mix(0.12, 0.6, smoothstep(-0.7, 0.9, d.y));
+  vec3 w = normalize(vec3(-0.66, 0.34, 0.67));
+  vec3 wx = normalize(cross(vec3(0.0, 1.0, 0.0), w));
+  vec3 wy = cross(w, wx);
+  float facing = dot(d, w);
+  vec2 uv = vec2(dot(d, wx), dot(d, wy)) / max(facing, 0.001);
+  float window = step(0.0, facing)
+    * (1.0 - smoothstep(0.13, 0.2, abs(uv.x)))
+    * (1.0 - smoothstep(0.5, 0.62, abs(uv.y)));
+  col += mix(uSky, vec3(1.0), 0.85) * window * 15.0;
+  vec3 s = normalize(vec3(0.78, 0.2, -0.3));
+  vec3 sx = normalize(cross(vec3(0.0, 1.0, 0.0), s));
+  vec3 sy = cross(s, sx);
+  float sf = dot(d, s);
+  vec2 sv = vec2(dot(d, sx), dot(d, sy)) / max(sf, 0.001);
+  float strip = step(0.0, sf)
+    * (1.0 - smoothstep(0.03, 0.07, abs(sv.x)))
+    * (1.0 - smoothstep(0.6, 0.95, abs(sv.y)));
+  col += mix(uSky, vec3(1.0), 0.6) * strip * 7.0;
+  return col;
+}
+
+// How much of the light reaches a point of the stair past the other slabs.
+float shadowScene(vec3 p) {
+  float res = 1.0;
+  float t = 0.03;
+  for (int i = 0; i < 14; i++) {
+    float d = sdScene(p + uLight * t).x;
+    if (d < 0.001) return 0.0;
+    res = min(res, 9.0 * d / t);
+    t += clamp(d, 0.03, 0.22);
+    if (t > 1.7) break;
+  }
+  res = clamp(res, 0.0, 1.0);
+  return res * res * (3.0 - 2.0 * res);
+}
+
+// And past the climber.
+float shadowFigure(vec3 p) {
+  vec3 o = toFigure(p - uO);
+  vec3 l = toFigure(uLight);
+  vec2 tb = boundFigure(o, l);
+  if (tb.x > tb.y) return 1.0;
+  float res = 1.0;
+  float t = max(tb.x, 0.02);
+  float before = 1e9;
+  for (int i = 0; i < 30; i++) {
+    float d = sdCast(o + l * t);
+    if (d < 0.001) return 0.0;
+    // Where the ray came closest between this step and the last, so the
+    // shadow's edge has no rings in it.
+    float y = d * d / (2.0 * before);
+    float e = sqrt(max(d * d - y * y, 0.0));
+    res = min(res, 7.0 * e / max(t - y, 0.001));
+    before = d;
+    t += clamp(d, 0.02, 0.3);
+    if (res < 0.01 || t > tb.y) break;
+  }
+  res = clamp(res, 0.0, 1.0);
+  return res * res * (3.0 - 2.0 * res);
+}
+
+// How near a point is to the gold run.
+float goldNear(vec3 p) {
+  vec3 pa = p - uRunA;
+  vec3 ba = uRunB - uRunA;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0);
+  vec3 d = pa - ba * h;
+  return dot(d, d);
+}
+
+// The squared distance from a ray to a point.
+float rayTo(vec3 ro, vec3 rd, vec3 c) {
+  vec3 oc = c - ro;
+  vec3 d = oc - rd * dot(oc, rd);
+  return dot(d, d);
+}
+
+// How much of a pale slab shows, where it is along the stair: the flight
+// comes up out of the page's blue.
+float shown(vec3 p) {
+  return smoothstep(uLow.y, uLow.y + 1.9 * uStair.y, p.z);
+}
+
+// The stair's colour where a ray meets it.
+vec3 shadeScene(vec3 p, vec3 rd, float which) {
+  vec3 n = nScene(p);
+  float dif = max(dot(n, uLight), 0.0);
+  float sky = 0.5 + 0.5 * n.y;
+  float lit = dif > 0.0 ? shadowScene(p + n * 0.004) * shadowFigure(p + n * 0.004) : 0.0;
+  float facing = max(dot(n, -rd), 0.0);
+  vec3 mirror = min(room(toView(reflect(rd, n))) * (0.02 + 0.34 * pow(1.0 - facing, 5.0)), vec3(0.45));
+  vec3 h = normalize(uLight - rd);
+  float spec = pow(max(dot(n, h), 0.0), 60.0) * lit;
+  float gold = uLit * exp(-goldNear(p) / 0.22);
+
+  if (which > 0.5 && which != 50.0) {
+    // A gold slab is lit from within: the light and the shadows on it are soft.
+    float fresh = which > 99.0 ? 1.0 : uNew.w * step(uNew.x - 0.5, which);
+    vec3 col = uGold * (0.7 + 0.18 * sky + 0.3 * dif * (0.45 + 0.55 * lit));
+    col = mix(col, vec3(1.0, 0.95, 0.84), 0.16 * sky * sky + 0.5 * fresh);
+    col = mix(col, col * mix(uGround, vec3(1.0), 0.55), 0.3 * (1.0 - sky));
+    return col + mirror * 0.5 + 0.2 * spec;
+  }
+
+  // A pale slab, the old top and its post: glazed white stone.
+  float top = which == 0.0 || which == 50.0 ? 1.0 : 0.0;
+  vec3 base = mix(mix(uInk, uSky, 0.2), uInk, top);
+  vec3 col = base * (0.3 + 0.27 * sky + (0.45 + 0.08 * top) * dif * lit);
+  // The sides, the undersides and the shadows take the blue of the room.
+  col = mix(col, uGround * 1.5, 0.42 * (1.0 - sky) + 0.16 * sky * (1.0 - lit));
+  // Gold light from the new slabs falls on what is near them.
+  col += uGold * gold * (0.2 + 0.25 * sky);
+  col += mirror + 0.24 * spec;
+  return mix(uGround, col, which == 50.0 ? 1.0 : shown(p));
+}
+
+// The colour a slab's outline takes where a ray only grazes it.
+vec3 edgeColour(vec3 p, float which) {
+  if (which > 0.5 && which != 50.0) return uGold * 0.95;
+  vec3 col = mix(uInk, uSky, 0.2) * 0.72;
+  return mix(uGround, col, which == 50.0 ? 1.0 : shown(p));
+}
+
+// The climber's colour at a point on them (in their own frame): a matte
+// figurine under one soft light, with the room's blue in its shadows, a
+// pale edge toward the light, and the gold's glow from below once they
+// stand on it.
+vec3 shadeFigure(vec3 q, vec3 rd, float worldY) {
+  vec3 nl = nFigure(q);
+  vec3 n = uBx * nl.x + uBy * nl.y + uBz * nl.z;
+  float part = partAt(q);
+  vec3 base = vec3(0.86, 0.63, 0.49);
+  if (part > 0.5) base = vec3(0.27, 0.17, 0.12);
+  if (part > 1.5) base = vec3(0.9, 0.87, 0.81);
+  if (part > 2.5) {
+    // Trousers in the page's own blues, a little greyed.
+    vec3 denim = mix(uSky, uGround, 0.5);
+    base = mix(denim, vec3(dot(denim, vec3(0.3, 0.5, 0.2))), 0.18) * 0.9;
+  }
+  if (part > 3.5) base = vec3(0.1, 0.12, 0.2);
+
+  float sky = 0.5 + 0.5 * n.y;
+  float wrap = clamp(dot(n, uLight) * 0.58 + 0.42, 0.0, 1.0);
+  // Folds and the places parts meet are a little darker.
+  float open = clamp(sdWhole(q + nl * 0.08) / 0.08, 0.0, 1.0);
+  float ao = 0.55 + 0.45 * open;
+  // The shadows take the room's blue; skin keeps more of its own warmth.
+  vec3 ambient = mix(mix(uGround * 1.9, vec3(0.62), part < 0.5 ? 0.55 : 0.2),
+    mix(uSky, vec3(1.0), 0.7), sky);
+  vec3 col = base * (0.58 * ambient + vec3(1.0, 0.98, 0.94) * 0.72 * wrap * wrap) * ao;
+
+  float ndv = clamp(dot(n, -rd), 0.0, 1.0);
+  float rim = pow(1.0 - ndv, 3.0);
+  col += mix(uSky, vec3(1.0), 0.55) * 0.16 * rim * (0.35 + 0.65 * sky) * ao;
+  vec3 h = normalize(uLight - rd);
+  col += (part > 3.5 ? 0.16 : 0.05) * pow(max(dot(n, h), 0.0), 26.0);
+
+  float warm = uWarm.x * exp(-(worldY - uWarm.y) * (worldY - uWarm.y) / 0.8);
+  col += mix(base, vec3(1.0), 0.3) * uGold * warm * (0.16 + 0.42 * (0.5 - 0.5 * n.y));
+  return col;
+}
+
+vec3 render(vec2 frag) {
+  vec2 s = (frag - uCenter) / uScale;
+  vec3 rd = normalize(uFwd * uDist + uRight * s.x + uUp * s.y);
+  vec3 ro = uCam;
+  float pixel = 1.0 / (uScale * uDist);
+  vec3 col = uGround;
+
+  // The stair.
+  float tStair = 1e9;
+  vec2 tb = boundScene(ro, rd);
+  if (tb.x < tb.y) {
+    float t = tb.x;
+    float hit = -99.0;
+    // The nearest a ray has come to a slab it then passed: its outline is
+    // laid over whatever the ray goes on to meet.
+    float now = -99.0;
+    float nowMiss = 1e3;
+    float nowAt = t;
+    float miss = 1e3;
+    float missWhich = -99.0;
+    float missAt = t;
+    for (int i = 0; i < 80; i++) {
+      vec2 d = sdScene(ro + rd * t);
+      if (d.y != now) {
+        if (nowMiss < miss) {
+          miss = nowMiss;
+          missWhich = now;
+          missAt = nowAt;
+        }
+        now = d.y;
+        nowMiss = 1e3;
+      }
+      float cover = d.x / (pixel * t);
+      if (cover < nowMiss) {
+        nowMiss = cover;
+        nowAt = t;
+      }
+      if (d.x < 0.0006) {
+        hit = d.y;
+        break;
+      }
+      t += d.x;
+      if (t > tb.y) break;
+    }
+    if (hit > -98.0) {
+      tStair = t;
+      col = shadeScene(ro + rd * t, rd, hit);
+    } else if (nowMiss < miss) {
+      miss = nowMiss;
+      missWhich = now;
+      missAt = nowAt;
+    }
+    if (miss < 1.0 && missWhich > -98.0) {
+      col = mix(col, edgeColour(ro + rd * missAt, missWhich), 1.0 - miss);
+    }
+  }
+
+  // The gold slabs glow in the air about them.
+  if (uLit > 0.001) {
+    float glow = min(min(rayTo(ro, rd, uRunA), rayTo(ro, rd, uRunB)),
+      rayTo(ro, rd, 0.5 * (uRunA + uRunB)));
+    col += uGold * uLit * (0.085 * exp(-glow / 0.5) + 0.05 * exp(-glow / 1.5));
+  }
+  if (uNew.y > 0.5) {
+    col += uGold * 0.16 * exp(-rayTo(ro, rd, uNewAt) / (0.1 + 0.2 * uNew.z));
+  }
+
+  // The climber, in their own frame.
+  vec3 o = toFigure(ro - uO);
+  vec3 d = toFigure(rd);
+  vec2 fb = boundFigure(o, d);
+  if (fb.x < fb.y && fb.x < tStair) {
+    float t = fb.x;
+    float far = min(fb.y, tStair);
+    float hit = 0.0;
+    float miss = 1e3;
+    float missAt = t;
+    for (int i = 0; i < 90; i++) {
+      float g = sdFigure(o + d * t);
+      float cover = g / (pixel * t);
+      if (cover < miss) {
+        miss = cover;
+        missAt = t;
+      }
+      if (g < 0.0007) {
+        hit = 1.0;
+        break;
+      }
+      t += max(g, 0.001);
+      if (t > far) break;
+    }
+    if (hit > 0.5) {
+      col = shadeFigure(o + d * t, rd, ro.y + rd.y * t);
+    } else if (miss < 1.0) {
+      // A near miss softens the outline.
+      col = mix(col, shadeFigure(o + d * missAt, rd, ro.y + rd.y * missAt), 1.0 - miss);
+    }
+  }
+  return mix(uGround, col, uStair.z);
+}
+
+void main() {
+  vec2 at = gl_FragCoord.xy;
+  vec3 col = uGround;
+  if (at.x > uPatch.x && at.y > uPatch.y && at.x < uPatch.z && at.y < uPatch.w) {
+    col = render(at);
+    if (uAA > 1.5) {
+      col = 0.5 * (col + render(at + vec2(0.5, 0.37)));
+    }
+  }
+  col += (hash(vec3(gl_FragCoord.xy, 7.0)) - 0.5) / 255.0;
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+`;
+
+const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = (v: Vec3): Vec3 => {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
 };
-
-/** An arm held straight out, palm forward, thumb up. */
-const ARM: Pt[][] = [
-  limb(
-    SHOULDER,
-    ELBOW,
-    [0.3, 0.275, 0.245, 0.21, 0.18, 0.165],
-    [0.235, 0.235, 0.215, 0.19, 0.17, 0.155]
-  ),
-  limb(
-    ELBOW,
-    WRIST,
-    [0.165, 0.19, 0.175, 0.145, 0.12, 0.105],
-    [0.155, 0.182, 0.165, 0.138, 0.114, 0.1]
-  ),
-  [
-    [3.33, 1.455],
-    [3.5, 1.42],
-    [3.68, 1.425],
-    [3.74, 1.56],
-    [3.68, 1.695],
-    [3.5, 1.705],
-    [3.33, 1.665],
-  ],
-  finger(-0.105, 0.26, -5 * DEG),
-  finger(-0.035, 0.33, -1.5 * DEG),
-  finger(0.035, 0.31, 2 * DEG),
-  finger(0.105, 0.235, 6 * DEG, 0.031),
-  limb([3.42, 1.47], [3.6, 1.265], [0.044, 0.044, 0.04]),
+const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
 ];
 
-/** A leg standing straight, the foot seen from the front. */
-const LEG: Pt[][] = [
-  limb(HIP, KNEE, [0.37, 0.345, 0.305, 0.262, 0.218, 0.19], [0.36, 0.372, 0.345, 0.3, 0.25, 0.212]),
-  limb(
-    KNEE,
-    ANKLE,
-    [0.188, 0.212, 0.2, 0.16, 0.12, 0.096],
-    [0.212, 0.242, 0.236, 0.19, 0.136, 0.102]
-  ),
-  [
-    [0.235, 7.54],
-    [0.21, 7.8],
-    [0.215, 7.95],
-    [0.3, 8.0],
-    [0.5, 8.0],
-    [0.6, 7.975],
-    [0.615, 7.88],
-    [0.51, 7.72],
-    [0.43, 7.54],
-  ],
-];
-
-/** The second pose: arms raised to the height of the head, legs apart. */
-const RAISE = turn(SHOULDER, -33 * DEG, [0.05, -0.13]);
-const SPREAD = turn(HIP, -24 * DEG);
-
-const both = (shapes: Pt[][], tf?: Tf): Path2D[] => [
-  ...shapes.map((s) => blob(s, tf)),
-  ...shapes.map((s) => blob(s, tf ? (p) => flip(tf(p)) : flip)),
-];
-
-/** Each joint, marked as a pivot, and what else can be renewed: where its glow sits. */
-interface Part {
-  x: number;
-  y: number;
-  /** How far its glow reaches, in head units. */
-  r: number;
+/** A CSS colour (`#rgb`, `#rrggbb` or `rgb(...)`) as three numbers from 0 to 1. */
+function rgb(value: string, fallback: Vec3): Vec3 {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].replace(/./g, (c) => c + c) : hex[1];
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as Vec3;
+  }
+  const parts = /rgba?\(([^)]+)\)/.exec(value)?.[1].split(/[\s,/]+/);
+  if (parts && parts.length >= 3) {
+    return [Number(parts[0]) / 255, Number(parts[1]) / 255, Number(parts[2]) / 255];
+  }
+  return fallback;
 }
 
-const JOINTS: Pt[] = [SHOULDER, ELBOW, WRIST, HIP, KNEE, ANKLE].flatMap((j) => [j, flip(j)]);
-const HEART: Pt = [0.14, 2.0];
-const CELL: Pt = [2.78, 5.22];
-const HELIX: Pt = [-2.78, 5.22];
-const DETAIL_R = 0.86;
-
-const PARTS: Part[] = [
-  { x: 0, y: 0.34, r: 0.62 },
-  { x: HEART[0], y: HEART[1], r: 0.5 },
-  { x: 0.31, y: 2.95, r: 0.3 },
-  { x: -0.31, y: 2.95, r: 0.3 },
-  { x: CELL[0], y: CELL[1], r: 1.0 },
-  { x: HELIX[0], y: HELIX[1], r: 1.0 },
-  ...JOINTS.map(([x, y]) => ({ x, y, r: 0.34 })),
-];
-
-/* Colour -------------------------------------------------------------------- */
-
-function channels(hex: string): [number, number, number] {
-  const h = hex.replace('#', '');
-  const full = h.length === 3 ? [...h].map((c) => c + c).join('') : h.padEnd(6, '0');
-  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) || 0) as [number, number, number];
+function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
+  const shader = gl.createShader(type);
+  if (!shader) throw new Error('No shader');
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(shader) ?? 'The shader did not compile');
+  }
+  return shader;
 }
 
-/* The scene ----------------------------------------------------------------- */
+/** Moves `value` toward `target`, most of the way in `seconds`. */
+const ease = (value: number, target: number, seconds: number, dt: number) =>
+  value + (target - value) * (1 - Math.exp(-dt / seconds));
+
+/** The climber as they stand or stride: their frame, and their joints in that frame. */
+interface Pose {
+  o: Vec3;
+  bx: Vec3;
+  by: Vec3;
+  bz: Vec3;
+  joints: Float32Array;
+}
+
+/** A knee, given a hip and where the ankle should be; the ankle comes nearer if it is out of reach. */
+function bend(hip: Vec3, ankle: Vec3): { knee: Vec3; ankle: Vec3 } {
+  let to = sub(ankle, hip);
+  let length = Math.hypot(to[0], to[1], to[2]);
+  const reach = THIGH + SHIN - 0.006;
+  let at = ankle;
+  if (length > reach) {
+    at = add(hip, mul(to, reach / length));
+    to = sub(at, hip);
+    length = reach;
+  }
+  const along = mul(to, 1 / length);
+  const a = (THIGH * THIGH - SHIN * SHIN + length * length) / (2 * length);
+  const h = Math.sqrt(Math.max(THIGH * THIGH - a * a, 0));
+  // The knee bends the way the figure walks.
+  const forward: Vec3 = [0, 0.1, 1];
+  const out = norm(sub(forward, mul(along, dot(forward, along))));
+  return { knee: add(add(hip, mul(along, a)), mul(out, h)), ankle: at };
+}
+
+/**
+ * The climber `s` steps up the stair: at a whole number their feet are on
+ * steps `s - 1` and `s`; between, the lower foot swings two steps up past the
+ * other. `stride` is how fully the arms swing (0 standing, 1 walking).
+ */
+function pose(s: number, rise: number, run: number, stride: number, out: Pose): Pose {
+  const m = Math.floor(s + 1e-6);
+  const t = clamp01(s - m);
+  // The foot on the +x side swings on even steps.
+  const swing = ((m % 2) + 2) % 2 === 0 ? 1 : -1;
+
+  // The hips: carried forward evenly, lifted as the upper leg straightens.
+  const lean = 0.035 + 0.27 * rise;
+  const roll = -swing * 0.03 * Math.sin(Math.PI * t) * stride;
+  const hipY = rise * (m - 1 + ramp(t, 0.1, 0.92)) + HIP_H - 0.014 * Math.sin(Math.PI * t) * stride;
+  const hipZ = (m - 0.5 + t) * run + FOOT_Z + 0.03;
+  const cl = Math.cos(lean);
+  const sl = Math.sin(lean);
+  const cr = Math.cos(roll);
+  const sr = Math.sin(roll);
+  const bx: Vec3 = [cr, sr * cl, sr * sl];
+  const by: Vec3 = [-sr, cr * cl, cr * sl];
+  const bz: Vec3 = [0, -sl, cl];
+  const o: Vec3 = sub([0, hipY, hipZ], mul(by, HIP_Y));
+
+  // The feet: one stays on step m, the other swings from m - 1 to m + 1,
+  // rising before it travels so it clears each slab's edge.
+  const planted: Vec3 = [-swing * FOOT_X, m * rise + ANKLE, m * run + FOOT_Z];
+  const lift = (0.07 + 0.12 * rise) * Math.sin(Math.PI * Math.min(1, t / 0.94));
+  const moving: Vec3 = [
+    swing * FOOT_X,
+    (m - 1 + 2 * ramp(t, 0.04, 0.62)) * rise + ANKLE + lift,
+    (m - 1 + 2 * ramp(t, 0.16, 0.9)) * run + FOOT_Z,
+  ];
+  const pitch = 0.6 * Math.sin(Math.PI * Math.min(1, t / 0.8)) * (1 - t);
+
+  const local = (p: Vec3): Vec3 => {
+    const v = sub(p, o);
+    return [dot(v, bx), dot(v, by), dot(v, bz)];
+  };
+  const put = (index: number, p: Vec3) => out.joints.set(p, index * 3);
+  const leg = (side: number, ankle: Vec3, tip: number, index: number) => {
+    const hip = add(o, add(mul(bx, side * HIP_X), mul(by, HIP_Y)));
+    const reached = bend(hip, ankle);
+    const c = Math.cos(tip);
+    const sn = Math.sin(tip);
+    // The foot turns about the ankle: toe down as it leaves the slab.
+    const turn = (y: number, z: number): Vec3 => [
+      reached.ankle[0],
+      reached.ankle[1] + y * c - z * sn,
+      reached.ankle[2] + y * sn + z * c,
+    ];
+    put(index, local(reached.knee));
+    put(index + 1, local(reached.ankle));
+    put(index + 2, local(turn(-0.038, -0.045)));
+    put(index + 3, local(turn(-0.05, 0.215)));
+  };
+  leg(1, swing > 0 ? moving : planted, swing > 0 ? pitch : 0, 0);
+  leg(-1, swing > 0 ? planted : moving, swing > 0 ? 0 : pitch, 4);
+
+  // The arms swing against the legs, the elbow bending as an arm comes forward.
+  const arm = (side: number, index: number) => {
+    const a = 0.03 + side * swing * 0.36 * stride * Math.cos(Math.PI * t);
+    const b = a + 0.16 + 0.55 * Math.max(0, a);
+    const elbow: Vec3 = [side * 0.4, 0.5 - 0.485 * Math.cos(a), 0.485 * Math.sin(a)];
+    const wrist: Vec3 = [
+      side * 0.386,
+      elbow[1] - 0.444 * Math.cos(b),
+      elbow[2] + 0.444 * Math.sin(b),
+    ];
+    const hand: Vec3 = [
+      side * 0.378,
+      wrist[1] - 0.155 * Math.cos(b + 0.12),
+      wrist[2] + 0.155 * Math.sin(b + 0.12),
+    ];
+    put(index, elbow);
+    put(index + 1, wrist);
+    put(index + 2, hand);
+  };
+  arm(1, 8);
+  arm(-1, 11);
+
+  out.o = o;
+  out.bx = bx;
+  out.by = by;
+  out.bz = bz;
+  return out;
+}
 
 export const createHero: HeroStart = (canvas, options) => {
-  const found = canvas.getContext('2d');
-  if (!found) throw new Error('No 2D canvas');
-  const ctx: CanvasRenderingContext2D = found;
+  const gl = canvas.getContext('webgl', {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'high-performance',
+  });
+  if (!gl) throw new Error('No WebGL');
 
-  const white = channels(options.text || '#ffffff');
-  const warmth = channels(options.accent || '#ffad66');
-  const ink = (a: number) => `rgb(${white[0]} ${white[1]} ${white[2]} / ${a})`;
-  const fire = (a: number) => `rgb(${warmth[0]} ${warmth[1]} ${warmth[2]} / ${a})`;
+  const program = gl.createProgram();
+  if (!program) throw new Error('No program');
+  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
+  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error(gl.getProgramInfoLog(program) ?? 'The program did not link');
+  }
+  gl.useProgram(program);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(program, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  const at = (name: string) => gl.getUniformLocation(program, name);
+  const U = {
+    center: at('uCenter'),
+    scale: at('uScale'),
+    dist: at('uDist'),
+    aa: at('uAA'),
+    cam: at('uCam'),
+    right: at('uRight'),
+    up: at('uUp'),
+    fwd: at('uFwd'),
+    light: at('uLight'),
+    stair: at('uStair'),
+    low: at('uLow'),
+    fresh: at('uNew'),
+    freshAt: at('uNewAt'),
+    runA: at('uRunA'),
+    runB: at('uRunB'),
+    lit: at('uLit'),
+    o: at('uO'),
+    bx: at('uBx'),
+    by: at('uBy'),
+    bz: at('uBz'),
+    joints: at('uJ'),
+    warm: at('uWarm'),
+    patch: at('uPatch'),
+  };
 
-  const mainPaths = [blob(TORSO), blob(HEAD), blob(NECK), ...both(ARM), ...both(LEG)];
-  const ghostPaths = [...both(ARM, RAISE), ...both(LEG, SPREAD)];
+  // The page's colours: the cyanotype ground, the white line, the lighter
+  // blue line, and the coral-gold that means renewed.
+  gl.uniform3fv(at('uGround'), rgb(options.ground, [0.075, 0.243, 0.557]));
+  gl.uniform3fv(at('uInk'), rgb(options.text, [0.953, 0.969, 1]));
+  gl.uniform3fv(at('uGold'), rgb(options.accent, [1, 0.678, 0.4]));
+  gl.uniform3fv(at('uSky'), rgb(options.ink2, [0.486, 0.737, 0.969]));
 
   let width = 1;
   let height = 1;
-  let screen = 1;
   let dpr = 1;
-  let time = 0;
-  /** One head unit in CSS pixels, the centre line, and the top of the head. */
-  let unit = 1;
-  let cx = 0;
-  let top = 0;
-
-  /** The white drawing, its warm copy, and a scratch layer to cut the warm copy with. */
-  let base: HTMLCanvasElement | null = null;
-  let warm: HTMLCanvasElement | null = null;
-  let scratch: HTMLCanvasElement | null = null;
-  let built = '';
-
+  /** The view now: canvas pixels to one of the scene's units, and where the view's middle falls. */
+  let scale = 100;
+  let centre = { x: 0, y: 0 };
+  /**
+   * The views the play moves through: `views[g]` takes in the stair as far
+   * as gold slab `g` and the climber on their way to it. The first is close
+   * on the old stair; the last is the widest, of the stair as it ends.
+   */
+  let views = [{ scale: 100, x: 0, y: 0 }];
+  /** The stair: a step's rise and run, and the lowest pale step that is drawn. */
+  let rise = 0.27;
+  let run = 0.42;
+  let lowest = -3;
   let pointer: { x: number; y: number } | null = null;
-  const near = { x: 0, y: 0, reach: 0 };
 
-  const sheet = (w: number, h: number) => {
-    const c = document.createElement('canvas');
-    c.width = w;
-    c.height = h;
-    return c;
-  };
-  const pen = (c: HTMLCanvasElement) => {
-    const g = c.getContext('2d');
-    if (!g) throw new Error('No 2D canvas');
-    return g;
-  };
+  // The view: from the stair's near side, a little above and a little behind.
+  let cam: Vec3 = [-DISTANCE, 0, 0];
+  let fwd: Vec3 = [1, 0, 0];
+  let right: Vec3 = [0, 0, 1];
+  let up: Vec3 = [0, 1, 0];
+  let light: Vec3 = [0, 1, 0];
 
-  /** Draws every layer for the current size. */
-  function build() {
-    const scale = unit * dpr;
-    const w = Math.ceil((BOX.r - BOX.l) * scale);
-    const h = Math.ceil((BOX.b - BOX.t) * scale);
-    /** Draw in head units from here on. */
-    const inUnits = (g: CanvasRenderingContext2D) => {
-      g.setTransform(scale, 0, 0, scale, -BOX.l * scale, -BOX.t * scale);
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-    };
-    const inPixels = (g: CanvasRenderingContext2D) => g.setTransform(1, 0, 0, 1, 0, 0);
-    /** A line width or a dash given in CSS pixels. */
-    const px = (n: number) => n / unit;
+  // The play.
+  /** How far up the figure is, and the same eased, for drawing. */
+  let s = FIRST;
+  let drawn = FIRST;
+  let stride = 1;
+  /** Gold slabs in place, and the one on its way. */
+  let settled = 0;
+  let arriving: { k: number; u: number; from: Vec3; seconds: number } | null = null;
+  let flash = 0;
+  let lit = 0;
+  let warm = 0;
+  let waited = 0;
+  let held = 0;
+  let fade = 1;
+  let fading: 'out' | 'in' | null = null;
+  /** The view the play is easing back to: the gold slab it reaches as far as. */
+  let reach = 1;
 
-    // The body as one solid shape: to tint it, and to rub out what is behind it.
-    const solid = sheet(w, h);
-    const sg = pen(solid);
-    inUnits(sg);
-    sg.fillStyle = '#fff';
-    for (const path of mainPaths) sg.fill(path);
-
-    // An outline of several overlapping shapes: stroke them all, then rub
-    // out their insides, and only the outer edge is left.
-    const outline = (paths: Path2D[], weight: number, clear?: Path2D[]) => {
-      const c = sheet(w, h);
-      const g = pen(c);
-      inUnits(g);
-      g.strokeStyle = '#fff';
-      g.lineWidth = px(weight * 2);
-      for (const path of paths) g.stroke(path);
-      g.globalCompositeOperation = 'destination-out';
-      g.fillStyle = '#000';
-      for (const path of paths) g.fill(path);
-      if (clear) {
-        g.lineWidth = px(3);
-        for (const path of clear) {
-          g.fill(path);
-          g.stroke(path);
-        }
-      }
-      return c;
-    };
-    const body = outline(mainPaths, 1.5);
-    const ghost = outline(ghostPaths, 1.05, mainPaths);
-
-    const lines = sheet(w, h);
-    const g = pen(lines);
-    inUnits(g);
-    const line = (alpha: number, weight: number, dash?: number[]) => {
-      g.strokeStyle = ink(alpha);
-      g.lineWidth = px(weight);
-      g.setLineDash(dash ? dash.map(px) : []);
-    };
-    const seg = (x1: number, y1: number, x2: number, y2: number) => {
-      g.beginPath();
-      g.moveTo(x1, y1);
-      g.lineTo(x2, y2);
-      g.stroke();
-    };
-    const ring = (x: number, y: number, r: number) => {
-      g.beginPath();
-      g.arc(x, y, r, 0, TAU);
-      g.stroke();
-    };
-    const AXIS = [16, 5, 2, 5];
-    const DOTS = [1.5, 6];
-
-    // Construction: the circle with its dial, the square, the axes.
-    line(0.66, 1.15);
-    ring(NAVEL[0], NAVEL[1], RADIUS);
-    line(0.22, 0.8);
-    ring(NAVEL[0], NAVEL[1], RADIUS + 0.14);
-    for (let k = 0; k < 72; k++) {
-      const a = k * 5 * DEG;
-      const long = k % 6 === 0;
-      line(long ? 0.5 : 0.3, long ? 1 : 0.8);
-      const r1 = RADIUS + 0.14;
-      const r2 = RADIUS + (long ? 0.36 : 0.24);
-      seg(
-        NAVEL[0] + Math.cos(a) * r1,
-        NAVEL[1] + Math.sin(a) * r1,
-        NAVEL[0] + Math.cos(a) * r2,
-        NAVEL[1] + Math.sin(a) * r2
-      );
+  // The ages beside the steps: one span a step, in the page's label face,
+  // placed over the canvas each frame. Pale for the years lived, the page's
+  // text colour for the record, the accent for the years past it.
+  const layer = options.labels ?? null;
+  const tags: { k: number; el: HTMLSpanElement; at: string; shows: string }[] = [];
+  if (layer) {
+    for (let k = DEEPEST; k <= GOLD; k += 1) {
+      const el = document.createElement('span');
+      el.textContent = String(RECORD + k);
+      Object.assign(el.style, {
+        position: 'absolute',
+        left: '0',
+        top: '0',
+        fontFamily: 'var(--lv-label)',
+        fontVariantNumeric: 'tabular-nums',
+        fontWeight: k >= 0 ? '700' : '400',
+        lineHeight: '1',
+        whiteSpace: 'nowrap',
+        color: k > 0 ? 'var(--lv-accent)' : k === 0 ? 'var(--lv-text)' : 'var(--lv-soft)',
+        opacity: '0',
+        willChange: 'transform, opacity',
+      });
+      layer.appendChild(el);
+      tags.push({ k, el, at: '', shows: '0' });
     }
-    line(0.66, 1.15);
-    g.strokeRect(-4, 0, 8, 8);
-    line(0.16, 0.8, DOTS);
-    seg(-4, 0, 4, 8);
-    seg(4, 0, -4, 8);
-    for (const y of [1, 2, 4, 6]) seg(-4, y, 4, y);
-    line(0.34, 0.8, AXIS);
-    seg(0, BOX.t + 0.2, 0, BOX.b - 0.2);
-    seg(-RADIUS - 0.5, NAVEL[1], RADIUS + 0.5, NAVEL[1]);
-
-    // Corner marks, and two dimension lines with their arrows.
-    line(0.5, 1);
-    for (const sx of [-1, 1]) {
-      for (const sy of [-1, 1]) {
-        const x = sx * 4.2;
-        const y = 4 + sy * 4.2;
-        g.beginPath();
-        g.moveTo(x - sx * 0.34, y);
-        g.lineTo(x, y);
-        g.lineTo(x, y - sy * 0.34);
-        g.stroke();
-      }
-    }
-    const arrow = (x: number, y: number, dx: number, dy: number) => {
-      const s = 0.16;
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(x - dx * s - dy * s * 0.36, y - dy * s + dx * s * 0.36);
-      g.lineTo(x - dx * s + dy * s * 0.36, y - dy * s - dx * s * 0.36);
-      g.closePath();
-      g.fill();
-    };
-    g.fillStyle = ink(0.6);
-    line(0.42, 0.8);
-    seg(4.62, 0, 4.62, 8);
-    seg(4.36, 0, 4.76, 0);
-    seg(4.36, 8, 4.76, 8);
-    arrow(4.62, 0, 0, -1);
-    arrow(4.62, 8, 0, 1);
-    seg(-4, 8.5, 4, 8.5);
-    seg(-4, 8.3, -4, 8.66);
-    seg(4, 8.3, 4, 8.66);
-    arrow(-4, 8.5, -1, 0);
-    arrow(4, 8.5, 1, 0);
-    line(0.34, 0.8);
-    for (let i = -3; i <= 3; i++) seg(i, 8.5, i, 8.5 - (i === 0 ? 0.17 : 0.09));
-
-    // The two details: a ring on the thigh, a leader, and a larger ring to draw in.
-    for (const [x, y] of [CELL, HELIX]) {
-      const side = Math.sign(x);
-      const from: Pt = [side * 0.6, 4.72];
-      const d = Math.hypot(x - from[0], y - from[1]);
-      const ux = (x - from[0]) / d;
-      const uy = (y - from[1]) / d;
-      line(0.5, 0.9);
-      seg(from[0] + ux * 0.095, from[1] + uy * 0.095, x - ux * DETAIL_R, y - uy * DETAIL_R);
-      line(0.72, 1.15);
-      ring(x, y, DETAIL_R);
-      line(0.24, 0.8);
-      ring(x, y, DETAIL_R + 0.09);
-    }
-
-    // The body stands in front of all of that.
-    g.setLineDash([]);
-    g.globalCompositeOperation = 'destination-out';
-    g.fillStyle = '#000';
-    for (const path of mainPaths) g.fill(path);
-    g.globalCompositeOperation = 'source-over';
-    inPixels(g);
-    g.globalAlpha = 0.46;
-    g.drawImage(ghost, 0, 0);
-    g.globalAlpha = 1;
-    g.drawImage(body, 0, 0);
-    inUnits(g);
-
-    // Inside the body: its axis, the ears, a few landmarks.
-    line(0.26, 0.8, AXIS);
-    seg(0, 1.08, 0, 4.2);
-    line(0.5, 1);
-    for (const s of [-1, 1]) {
-      g.beginPath();
-      g.moveTo(s * 0.385, 0.45);
-      g.quadraticCurveTo(s * 0.45, 0.47, s * 0.42, 0.6);
-      g.quadraticCurveTo(s * 0.4, 0.66, s * 0.37, 0.64);
-      g.stroke();
-    }
-    line(0.36, 0.9);
-    for (const s of [-1, 1]) {
-      // Collar bone, the line under the chest, the crease of the hip.
-      g.beginPath();
-      g.moveTo(s * 0.07, 1.46);
-      g.quadraticCurveTo(s * 0.42, 1.52, s * 0.8, 1.43);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(s * 0.08, 2.2);
-      g.quadraticCurveTo(s * 0.46, 2.34, s * 0.78, 2.06);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(s * 0.66, 3.7);
-      g.quadraticCurveTo(s * 0.42, 4.06, s * 0.08, 4.2);
-      g.stroke();
-    }
-    ring(0, NAVEL[1], 0.04);
-
-    // What can be renewed. The brain: two halves and their folds.
-    line(0.62, 1);
-    const random = mulberry(11);
-    for (const s of [-1, 1]) {
-      const half: Pt[] = [
-        [0.02, 0.09],
-        [0.15, 0.065],
-        [0.265, 0.16],
-        [0.31, 0.31],
-        [0.27, 0.44],
-        [0.15, 0.47],
-        [0.02, 0.44],
-      ];
-      g.stroke(blob(half, s < 0 ? flip : undefined));
-      for (let i = 0; i < 3; i++) {
-        const y = 0.17 + i * 0.095;
-        const x = s * (0.07 + random() * 0.03);
-        g.beginPath();
-        g.moveTo(x, y);
-        g.bezierCurveTo(
-          x + s * 0.05,
-          y - 0.05,
-          x + s * 0.09,
-          y + 0.05,
-          x + s * (0.15 + random() * 0.03),
-          y + (random() - 0.5) * 0.03
-        );
-        g.stroke();
-      }
-    }
-    // The lungs, behind; the heart, with the two great vessels.
-    line(0.3, 0.9);
-    const lung: Pt[] = [
-      [0.27, 1.74],
-      [0.44, 1.72],
-      [0.6, 1.92],
-      [0.655, 2.22],
-      [0.6, 2.5],
-      [0.42, 2.5],
-      [0.36, 2.3],
-      [0.37, 2.02],
-    ];
-    g.stroke(blob(lung));
-    g.stroke(blob(lung, flip));
-    line(0.72, 1.1);
-    g.beginPath();
-    g.moveTo(0.14, 1.87);
-    g.bezierCurveTo(0.09, 1.79, -0.03, 1.83, 0.0, 1.97);
-    g.bezierCurveTo(0.03, 2.08, 0.13, 2.13, 0.2, 2.21);
-    g.bezierCurveTo(0.25, 2.13, 0.33, 2.06, 0.32, 1.94);
-    g.bezierCurveTo(0.31, 1.82, 0.19, 1.8, 0.14, 1.87);
-    g.closePath();
-    g.stroke();
-    g.beginPath();
-    g.moveTo(0.1, 1.84);
-    g.bezierCurveTo(0.09, 1.74, 0.21, 1.72, 0.23, 1.81);
-    g.moveTo(0.17, 1.83);
-    g.bezierCurveTo(0.19, 1.77, 0.27, 1.77, 0.29, 1.83);
-    g.stroke();
-    // The kidneys.
-    line(0.6, 1);
-    const kidney: Pt[] = [
-      [0.265, 2.82],
-      [0.36, 2.83],
-      [0.405, 2.95],
-      [0.365, 3.07],
-      [0.275, 3.08],
-      [0.295, 2.95],
-    ];
-    g.stroke(blob(kidney));
-    g.stroke(blob(kidney, flip));
-    // Each joint, as an engineer marks a pivot.
-    for (const [x, y] of JOINTS) {
-      line(0.8, 1);
-      ring(x, y, 0.075);
-      line(0.5, 0.8);
-      seg(x - 0.15, y, x + 0.15, y);
-      seg(x, y - 0.15, x, y + 0.15);
-    }
-    line(0.6, 1);
-    ring(0.6, 4.72, 0.085);
-    ring(-0.6, 4.72, 0.085);
-
-    // Detail one: a cell, with its nucleus and what else it holds.
-    g.save();
-    g.beginPath();
-    g.arc(CELL[0], CELL[1], DETAIL_R - 0.05, 0, TAU);
-    g.clip();
-    const wall: Pt[] = Array.from({ length: 10 }, (_, i) => {
-      const a = (i / 10) * TAU;
-      const r = 0.6 + (random() - 0.5) * 0.09;
-      return [CELL[0] + Math.cos(a) * r, CELL[1] + Math.sin(a) * r * 0.94] as Pt;
-    });
-    line(0.7, 1.1);
-    g.stroke(blob(wall));
-    ring(CELL[0] - 0.09, CELL[1] + 0.03, 0.21);
-    g.fillStyle = ink(0.62);
-    g.beginPath();
-    g.arc(CELL[0] - 0.13, CELL[1] + 0.0, 0.055, 0, TAU);
-    g.fill();
-    line(0.5, 0.9);
-    for (const [mx, my, ma] of [
-      [0.28, -0.26, 28],
-      [0.3, 0.24, -34],
-      [-0.26, -0.33, -18],
-    ]) {
-      const a = ma * DEG;
-      const from: Pt = [CELL[0] + mx - Math.cos(a) * 0.1, CELL[1] + my - Math.sin(a) * 0.1];
-      const to: Pt = [CELL[0] + mx + Math.cos(a) * 0.1, CELL[1] + my + Math.sin(a) * 0.1];
-      g.stroke(blob(limb(from, to, [0.055, 0.06, 0.055])));
-      seg(from[0], from[1], to[0], to[1]);
-    }
-    g.beginPath();
-    g.arc(CELL[0] - 0.09, CELL[1] + 0.03, 0.3, 0.2, 1.7);
-    g.stroke();
-    g.beginPath();
-    g.arc(CELL[0] - 0.09, CELL[1] + 0.03, 0.37, 0.45, 1.5);
-    g.stroke();
-    for (let i = 0; i < 7; i++) {
-      const a = random() * TAU;
-      const r = 0.34 + random() * 0.18;
-      g.beginPath();
-      g.arc(CELL[0] + Math.cos(a) * r, CELL[1] + Math.sin(a) * r * 0.94, 0.018, 0, TAU);
-      g.fill();
-    }
-    g.restore();
-
-    // Detail two: a strand of DNA, with the marks a clock is read from.
-    g.save();
-    g.beginPath();
-    g.arc(HELIX[0], HELIX[1], DETAIL_R - 0.05, 0, TAU);
-    g.clip();
-    const lean = -38 * DEG;
-    const along: Pt = [Math.cos(lean), Math.sin(lean)];
-    const across: Pt = [-along[1], along[0]];
-    const strand = (sign: number, s: number): Pt => {
-      const d = (s - 0.5) * 1.9;
-      const off = Math.sin(s * TAU * 2.4) * 0.2 * sign;
-      return [HELIX[0] + along[0] * d + across[0] * off, HELIX[1] + along[1] * d + across[1] * off];
-    };
-    line(0.4, 0.85);
-    for (let i = 0; i <= 30; i++) {
-      const s = i / 30;
-      if (Math.abs(Math.sin(s * TAU * 2.4)) < 0.3) continue;
-      const a = strand(1, s);
-      const b = strand(-1, s);
-      seg(a[0], a[1], b[0], b[1]);
-    }
-    for (const sign of [1, -1]) {
-      line(0.78, 1.15);
-      g.beginPath();
-      for (let i = 0; i <= 80; i++) {
-        const p = strand(sign, i / 80);
-        if (i === 0) g.moveTo(p[0], p[1]);
-        else g.lineTo(p[0], p[1]);
-      }
-      g.stroke();
-    }
-    line(0.7, 0.9);
-    g.fillStyle = ink(0.7);
-    for (const s of [0.24, 0.45, 0.555, 0.76]) {
-      const sign = Math.sin(s * TAU * 2.4) > 0 ? 1 : -1;
-      const p = strand(sign, s);
-      const tip: Pt = [p[0] + across[0] * 0.13 * sign, p[1] + across[1] * 0.13 * sign];
-      seg(p[0], p[1], tip[0], tip[1]);
-      g.beginPath();
-      g.arc(tip[0], tip[1], 0.032, 0, TAU);
-      g.fill();
-    }
-    g.restore();
-
-    // The white drawing: squared paper that fades toward its edges, the
-    // body a shade lighter than the print, then the lines.
-    base = sheet(w, h);
-    const b = pen(base);
-    inUnits(b);
-    const fade = b.createRadialGradient(NAVEL[0], NAVEL[1], RADIUS * 0.3, NAVEL[0], NAVEL[1], 5.8);
-    fade.addColorStop(0, ink(0.085));
-    fade.addColorStop(1, ink(0));
-    b.strokeStyle = fade;
-    b.lineWidth = px(0.8);
-    b.beginPath();
-    for (let x = Math.ceil(BOX.l * 2) / 2; x <= BOX.r; x += 0.5) {
-      b.moveTo(x, BOX.t);
-      b.lineTo(x, BOX.b);
-    }
-    for (let y = Math.ceil(BOX.t * 2) / 2; y <= BOX.b; y += 0.5) {
-      b.moveTo(BOX.l, y);
-      b.lineTo(BOX.r, y);
-    }
-    b.stroke();
-    inPixels(b);
-    b.globalAlpha = 0.075;
-    b.drawImage(solid, 0, 0);
-    b.globalAlpha = 1;
-    b.drawImage(lines, 0, 0);
-
-    // The warm copy: the same lines in the accent, with a soft halo, over
-    // a body tinted warm.
-    const tint = (source: HTMLCanvasElement) => {
-      const c = sheet(w, h);
-      const t = pen(c);
-      t.drawImage(source, 0, 0);
-      t.globalCompositeOperation = 'source-in';
-      t.fillStyle = fire(1);
-      t.fillRect(0, 0, w, h);
-      return c;
-    };
-    const warmLines = tint(lines);
-    warm = sheet(w, h);
-    const wg = pen(warm);
-    wg.globalAlpha = 0.2;
-    wg.drawImage(tint(solid), 0, 0);
-    wg.globalAlpha = 1;
-    wg.shadowColor = fire(0.85);
-    wg.shadowBlur = 9 * dpr;
-    wg.drawImage(warmLines, 0, 0);
-    wg.shadowBlur = 0;
-    wg.shadowColor = 'transparent';
-    wg.drawImage(warmLines, 0, 0);
-
-    scratch = sheet(w, h);
   }
 
-  /**
-   * The hand's wake as a gradient round the circle's centre: full just
-   * behind the hand, cooling with the time since it passed.
-   */
-  function wake(
-    g: CanvasRenderingContext2D,
-    sweep: Sweep,
-    x: number,
-    y: number,
-    colour: (a: number) => string,
-    peak: number
-  ): CanvasGradient | null {
-    if (typeof g.createConicGradient !== 'function') return null;
-    const gradient = g.createConicGradient(0, x, y);
-    const stops: [number, number][] = [];
-    const samples = 72;
-    for (let i = 0; i < samples; i++) {
-      stops.push([i / samples, heat(sweep.since((i / samples) * TAU))]);
+  const figure: Pose = {
+    o: [0, 0, 0],
+    bx: [1, 0, 0],
+    by: [0, 1, 0],
+    bz: [0, 0, 1],
+    joints: new Float32Array(14 * 3),
+  };
+
+  /** A point of the scene on the canvas, with the view's scale 1 and its centre at 0. */
+  function project(p: Vec3): [number, number] {
+    const v = sub(p, cam);
+    const z = dot(v, fwd);
+    return [(dot(v, right) * DISTANCE) / z, (dot(v, up) * DISTANCE) / z];
+  }
+
+  /** The same in CSS pixels of the canvas. */
+  function onCanvas(p: Vec3): { x: number; y: number } {
+    const [x, y] = project(p);
+    return { x: centre.x + x * scale, y: centre.y - y * scale };
+  }
+
+  /** The middle of step k's top. */
+  const slot = (k: number): Vec3 => [0, k * rise, k * run];
+
+  /** Sets the stair and the view so the whole play fits the space the layout leaves it. */
+  function layout(visible: number) {
+    let left: number;
+    let rightEdge: number;
+    let top: number;
+    let bottom: number;
+    if (width < 768) {
+      // A phone: whole, in the top of the first screen, above the text.
+      top = Math.max(64, 0.078 * visible);
+      bottom = 0.335 * visible;
+      left = 0.03 * width;
+      rightEdge = 0.97 * width;
+    } else {
+      // Right of the text column and clear of the right edge. A narrow
+      // screen's text column comes further across.
+      const wide = clamp01((width - 1024) / 416);
+      left = width * (0.62 - 0.06 * wide);
+      rightEdge = width * 0.985;
+      top = 0.08 * visible;
+      bottom = 0.955 * visible;
     }
-    // The hand's own edge is sharp: warm just behind it, and just ahead
-    // whatever is left from its last pass.
-    const at = wrap(sweep.angle) / TAU;
-    const edge = 0.0006;
-    stops.push([wrap((at - sweep.dir * edge) * TAU) / TAU, 1]);
-    stops.push([
-      wrap((at + sweep.dir * edge) * TAU) / TAU,
-      heat(sweep.since(sweep.angle + sweep.dir * 0.03)),
-    ]);
-    stops.sort((p, q) => p[0] - q[0]);
-    for (const [position, warmthThere] of stops) {
-      gradient.addColorStop(position, colour(peak * warmthThere));
+    const w = rightEdge - left;
+    const h = bottom - top;
+    // A wide, low space takes the slabs almost level, as a path; a tall one
+    // takes a stair, steeper the narrower it is.
+    const aspect = w / h;
+    let azimuth: number;
+    let elevation: number;
+    if (aspect > 1.15) {
+      rise = 0.05;
+      run = 0.5;
+      lowest = -4;
+      azimuth = -0.3;
+      elevation = 0.2;
+    } else {
+      // A narrow space takes a steeper stair, seen more from behind.
+      const narrow = clamp01((0.62 - aspect) / 0.3);
+      rise = 0.27 + 0.03 * narrow;
+      run = 0.42 - 0.09 * narrow;
+      lowest = -3;
+      azimuth = -0.32 - 0.2 * narrow;
+      elevation = 0.3;
     }
-    gradient.addColorStop(1, colour(peak * stops[0][1]));
-    return gradient;
+    const ce = Math.cos(elevation);
+    const away: Vec3 = [-Math.cos(azimuth) * ce, Math.sin(elevation), Math.sin(azimuth) * ce];
+    const target: Vec3 = [0, rise + 1.1, run];
+    cam = add(target, mul(away, DISTANCE));
+    fwd = mul(away, -1);
+    right = norm(cross(fwd, [0, 1, 0]));
+    up = cross(right, fwd);
+    // The light: from above, the viewer's left, and a little toward the viewer.
+    light = norm(add(add(mul(right, -0.3), [0, 0.93, 0]), mul([away[0], 0, away[2]], 0.32)));
+
+    // Fits the slabs up to gold slab `last` and the figure from step `from`
+    // to step `to` into the space.
+    const fit = (last: number, from: number, to: number) => {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      const take = (p: Vec3) => {
+        const [x, y] = project(p);
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      };
+      // The slabs that show; the lowest comes up out of the blue.
+      for (const k of [lowest + 0.15, last]) {
+        for (const x of [-HALF_W, HALF_W]) {
+          for (const z of [-0.5, 0.5]) {
+            take([x, k * rise, (k + z) * run]);
+            take([x, k * rise - THICK, (k + z) * run]);
+          }
+        }
+      }
+      // The ages, under the near end of the lowest slab and of the old top.
+      for (const [k, thick] of [
+        [lowest, THICK],
+        [0, THICK_TOP],
+      ]) {
+        take([-HALF_W - 0.05, k * rise - thick - AGE_ROOM, (k - 0.2) * run]);
+        take([-HALF_W - 0.05, k * rise - thick - AGE_ROOM, (k + 0.2) * run]);
+      }
+      // The figure at each end: its crown and its sides.
+      for (const at of [from, to]) {
+        const hipY = at * rise + HIP_H;
+        const z = (at - 0.5) * run;
+        for (const x of [-0.46, 0.46]) {
+          take([x, hipY - HIP_Y + CROWN + 0.03, z + 0.2]);
+          take([x, hipY, z - 0.3]);
+          take([x, hipY, z + 0.45]);
+        }
+      }
+      const k = Math.min(w / (maxX - minX), h / (maxY - minY), MAX_SCALE);
+      return {
+        scale: k,
+        x: (left + rightEdge) / 2 - ((minX + maxX) / 2) * k,
+        y: (top + bottom) / 2 + ((minY + maxY) / 2) * k,
+      };
+    };
+    // One view for each gold slab: wide enough for the slab while it is
+    // still on its way, and for the climber as far as they can then go.
+    views = [];
+    for (let g = 1; g <= GOLD; g += 1) {
+      views[g] = fit(g < GOLD ? g + 0.3 : g, FIRST, Math.min(g - 0.4, LAST));
+    }
+    views[0] = views[1];
+    const now = views[reach];
+    scale = now.scale;
+    centre = { x: now.x, y: now.y };
+    // The ages keep one size through the play, set by the widest view.
+    if (layer) {
+      layer.style.fontSize = `${Math.min(15, Math.max(11, 0.088 * views[GOLD].scale)).toFixed(1)}px`;
+    }
+  }
+
+  /** The gold step the pointer is on or nearest, if it is near one that is yet to come or just laid. */
+  function pointed(): number {
+    if (!pointer) return 0;
+    let best = 0;
+    let bestD = (1.15 * run * scale) ** 2;
+    for (let k = 1; k <= GOLD; k += 1) {
+      const p = onCanvas(slot(k));
+      const d = (p.x - pointer.x) ** 2 + (p.y - pointer.y) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = k;
+      }
+    }
+    return best;
+  }
+
+  /** Where the pointer is in the stair's middle plane, from step k's place: a slab flies in from there. */
+  function fromPointer(k: number): Vec3 {
+    if (!pointer) return FROM;
+    const sx = (pointer.x - centre.x) / scale;
+    const sy = (centre.y - pointer.y) / scale;
+    const rd = norm(add(add(mul(fwd, DISTANCE), mul(right, sx)), mul(up, sy)));
+    if (Math.abs(rd[0]) < 1e-4) return FROM;
+    const t = -cam[0] / rd[0];
+    const at = add(cam, mul(rd, t));
+    const off = sub(at, slot(k));
+    off[1] += 0.25;
+    const far = Math.hypot(off[0], off[1], off[2]);
+    return far > 1.5 ? mul(off, 1.5 / far) : off;
+  }
+
+  function restart() {
+    s = FIRST;
+    drawn = FIRST;
+    settled = 0;
+    arriving = null;
+    waited = 0;
+    held = 0;
+    flash = 0;
+    reach = 1;
+    scale = views[1].scale;
+    centre = { x: views[1].x, y: views[1].y };
   }
 
   const scene: Scene = {
-    stillAt: 1.6,
+    // On the first gold slabs, mid-stride, with the third on its way.
+    stillAt: 5.7,
     resize(w, h, ratio, visible) {
       width = w;
       height = h;
-      screen = visible;
       dpr = ratio;
-      if (width < 768) {
-        // A phone: the bust fills the top of the first screen, arms from
-        // edge to edge, and the legs run on under the text.
-        unit = (0.92 * width) / 8;
-        cx = width / 2;
-        top = 0.1 * screen;
-      } else {
-        // Wider: the whole figure, right of the text column and clear of
-        // it. The column is 58% of the width, 780px at most, less its
-        // padding; the dial's ticks stand a little outside the circle.
-        const edge = Math.max(20, 0.02 * width);
-        const column = Math.min(780, 0.58 * width) - (width >= 1440 ? 64 : 40);
-        const room = width - edge - column - 18;
-        const across = Math.min(room / (1 + 0.36 / RADIUS), 0.8 * height, 0.47 * width);
-        unit = across / (2 * RADIUS);
-        cx = width - edge - 0.36 * unit - across / 2;
-        top = 0.5 * height - 3.45 * unit;
-      }
-      // Start the drawing on a whole device pixel, so its layers stay sharp.
-      cx = Math.round((cx + BOX.l * unit) * dpr) / dpr - BOX.l * unit;
-      top = Math.round((top + BOX.t * unit) * dpr) / dpr - BOX.t * unit;
-      const key = `${unit.toFixed(3)}:${dpr}`;
-      if (key !== built) {
-        built = key;
-        build();
-      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      layout(visible);
     },
     step(dt) {
-      time += dt;
-      if (pointer) {
-        const ease = near.reach < 0.02 ? 1 : Math.min(1, dt * 10);
-        near.x += (pointer.x - near.x) * ease;
-        near.y += (pointer.y - near.y) * ease;
+      const ahead = fading === 'out' ? 0 : pointed();
+      const before = s;
+
+      if (fading !== 'out') {
+        // The next gold slab: the first after a wait at the old top, the
+        // rest each as the figure takes the one before; at once where the
+        // pointer asks for it.
+        if (!arriving && settled < GOLD) {
+          const k = settled + 1;
+          let start: boolean;
+          if (k === 1) {
+            if (s >= -0.001) waited += dt;
+            start = waited > TOP_WAIT || (ahead >= 1 && s > -1.2);
+          } else {
+            start = s >= k - 1.9 || (ahead >= k && s >= k - 2.9);
+          }
+          if (start) {
+            arriving = {
+              k,
+              u: 0,
+              from: ahead >= k ? fromPointer(k) : FROM,
+              seconds: ahead >= k ? 0.6 : ARRIVE,
+            };
+          }
+        }
+        if (arriving) {
+          arriving.u += dt / arriving.seconds;
+          if (arriving.u >= 1) {
+            settled = arriving.k;
+            arriving = null;
+            flash = 1;
+          }
+        }
+
+        // The figure climbs as far as there are slabs to stand on, faster
+        // toward the pointer.
+        const limit = Math.min(settled, LAST);
+        if (s < limit) s = Math.min(limit, s + ((ahead > 0 ? 1.45 : 1) * dt) / STEP_TIME);
+
+        // At the top of what a round lays, it stands a while; then the
+        // scene dims and it begins again.
+        if (s >= LAST - 1e-4 && settled >= GOLD) {
+          held += dt;
+          if (held > HOLD && fading === null) fading = 'out';
+        }
       }
-      near.reach += ((pointer ? 1 : 0) - near.reach) * Math.min(1, dt * 4);
+      if (fading === 'out') {
+        fade -= dt / FADE_OUT;
+        if (fade <= 0) {
+          fade = 0;
+          restart();
+          fading = 'in';
+        }
+      } else if (fading === 'in') {
+        fade += dt / FADE_IN;
+        if (fade >= 1) {
+          fade = 1;
+          fading = null;
+        }
+      }
+
+      drawn = ease(drawn, s, 0.085, dt);
+      stride = ease(stride, s > before || s < limitOf() ? 1 : 0.25, 0.3, dt);
+      flash = Math.max(0, flash - dt / 0.7);
+      lit = ease(lit, settled > 0 || arriving ? 1 : 0, 0.5, dt);
+      warm = ease(warm, clamp01(drawn), 0.4, dt);
+      // The view eases back as each gold slab sets out, to take in the
+      // longer stair before the slab lands.
+      reach = Math.max(1, arriving ? arriving.k : settled);
+      const aim = views[reach];
+      scale = ease(scale, aim.scale, 0.75, dt);
+      centre = { x: ease(centre.x, aim.x, 0.75, dt), y: ease(centre.y, aim.y, 0.75, dt) };
     },
     pointer(x, y) {
-      const left = cx + BOX.l * unit;
-      const upper = top + BOX.t * unit;
-      const inside = x > left && x < cx + BOX.r * unit && y > upper && y < top + BOX.b * unit;
-      pointer = inside ? { x, y } : null;
+      pointer = { x, y };
     },
     pointerOut() {
       pointer = null;
     },
     draw() {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = options.ground;
-      ctx.fillRect(0, 0, width, height);
-      if (!base || !warm || !scratch) return;
+      gl.uniform3fv(U.cam, cam);
+      gl.uniform3fv(U.right, right);
+      gl.uniform3fv(U.up, up);
+      gl.uniform3fv(U.fwd, fwd);
+      gl.uniform3fv(U.light, light);
+      gl.uniform1f(U.dist, DISTANCE);
+      gl.uniform2f(U.center, centre.x * dpr, (height - centre.y) * dpr);
+      gl.uniform1f(U.scale, scale * dpr);
+      gl.uniform1f(U.aa, dpr < 1.5 ? 2 : 1);
 
-      const left = cx + BOX.l * unit;
-      const upper = top + BOX.t * unit;
-      const w = base.width / dpr;
-      const h = base.height / dpr;
-      const ny = top + NAVEL[1] * unit;
-      const reach = RADIUS * unit;
-      const sweep = sweepAt(time, width < 768);
-      const hand = sweep.angle;
-      const at = (x: number, y: number): [number, number] => [cx + x * unit, top + y * unit];
+      gl.uniform3f(U.stair, rise, run, fade);
+      gl.uniform2f(U.low, lowest, (lowest - 0.9) * run);
 
-      // The print is a little lighter where the drawing is.
-      const halo = ctx.createRadialGradient(cx, ny, 0, cx, ny, reach * 1.5);
-      halo.addColorStop(0, ink(0.1));
-      halo.addColorStop(0.6, ink(0.035));
-      halo.addColorStop(1, ink(0));
-      ctx.fillStyle = halo;
-      ctx.fillRect(cx - reach * 1.5, ny - reach * 1.5, reach * 3, reach * 3);
-
-      // The hand's wake, as light on the paper inside the circle.
-      const glow = wake(ctx, sweep, cx, ny, fire, 0.075);
-      if (glow) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, ny, reach, 0, TAU);
-        ctx.clip();
-        ctx.fillStyle = glow;
-        ctx.fillRect(cx - reach, ny - reach, reach * 2, reach * 2);
-        ctx.restore();
+      // The arriving slab comes down and in from where it started, growing
+      // as it comes, and settles with a small give.
+      let size = 0;
+      let place: Vec3 = [0, 0, 0];
+      if (arriving) {
+        const u = clamp01(arriving.u);
+        const e = 1 - (1 - u) ** 3;
+        const give = 0.03 * Math.sin(Math.PI * clamp01((u - 0.82) / 0.18));
+        size = 0.3 + 0.7 * ramp(u, 0, 0.7);
+        const k = arriving.k;
+        place = add([0, k * rise - THICK / 2 - give, k * run], mul(arriving.from, 1 - e));
       }
+      gl.uniform4f(U.fresh, settled, arriving ? 1 : 0, size, flash);
+      gl.uniform3fv(U.freshAt, place);
 
-      ctx.drawImage(base, left, upper, w, h);
+      // The gold run: from the first gold slab to the last in place, or to
+      // the one arriving.
+      const from: Vec3 = [0, rise - 0.04, run];
+      const to: Vec3 = arriving
+        ? place
+        : [0, Math.max(settled, 1) * rise - 0.04, Math.max(settled, 1) * run];
+      gl.uniform3fv(U.runA, from);
+      gl.uniform3fv(U.runB, to);
+      gl.uniform1f(U.lit, lit * (1 + 0.35 * flash));
 
-      // The warm copy, cut to the wake, and to a round patch under the pointer.
-      const s = scratch.getContext('2d');
-      if (s) {
-        const cut = (mask: CanvasGradient) => {
-          s.setTransform(1, 0, 0, 1, 0, 0);
-          s.globalCompositeOperation = 'source-over';
-          s.clearRect(0, 0, scratch!.width, scratch!.height);
-          s.drawImage(warm!, 0, 0);
-          s.globalCompositeOperation = 'destination-in';
-          s.fillStyle = mask;
-          s.fillRect(0, 0, scratch!.width, scratch!.height);
-          ctx.drawImage(scratch!, left, upper, w, h);
-        };
-        const mask = wake(
-          s,
-          sweep,
-          -BOX.l * unit * dpr,
-          (NAVEL[1] - BOX.t) * unit * dpr,
-          (a) => `rgb(0 0 0 / ${a})`,
-          1
-        );
-        if (mask) cut(mask);
-        if (near.reach > 0.01) {
-          const mx = (near.x - left) * dpr;
-          const my = (near.y - upper) * dpr;
-          const patch = s.createRadialGradient(mx, my, 0, mx, my, 1.7 * unit * dpr);
-          patch.addColorStop(0, `rgb(0 0 0 / ${near.reach})`);
-          patch.addColorStop(0.55, `rgb(0 0 0 / ${near.reach * 0.85})`);
-          patch.addColorStop(1, 'rgb(0 0 0 / 0)');
-          cut(patch);
+      pose(drawn, rise, run, stride, figure);
+      gl.uniform3fv(U.o, figure.o);
+      gl.uniform3fv(U.bx, figure.bx);
+      gl.uniform3fv(U.by, figure.by);
+      gl.uniform3fv(U.bz, figure.bz);
+      gl.uniform3fv(U.joints, figure.joints);
+      gl.uniform2f(U.warm, warm, figure.o[1] + HIP_Y - HIP_H);
+
+      // Only the patch the scene can reach is worked out: the stair, the
+      // figure, the slab on its way, and the gold's glow about them.
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      const take = (p: Vec3) => {
+        const q = onCanvas(p);
+        minX = Math.min(minX, q.x);
+        maxX = Math.max(maxX, q.x);
+        minY = Math.min(minY, q.y);
+        maxY = Math.max(maxY, q.y);
+      };
+      for (const x of [-HALF_W - 0.1, HALF_W + 0.1]) {
+        take([x, (lowest - 0.5) * rise - THICK_TOP, (lowest - 0.5) * run]);
+        take([x, (GOLD + 0.5) * rise + 0.75, (GOLD + 0.5) * run]);
+        take([x, 0.75, 0]);
+        for (const z of [-0.75, 0.75]) {
+          take([x * 1.3, figure.o[1] - 1.95, figure.o[2] + z]);
+          take([x * 1.3, figure.o[1] + 1.2, figure.o[2] + z]);
+        }
+        if (arriving) {
+          for (const y of [-0.65, 0.65]) take([x, place[1] + y, place[2] + y]);
         }
       }
-
-      // Each part glows as it is renewed, and sends out one ring as the hand crosses it.
-      ctx.globalCompositeOperation = 'lighter';
-      for (const part of PARTS) {
-        const [x, y] = at(part.x, part.y);
-        const age = sweep.since(Math.atan2(part.y - NAVEL[1], part.x - NAVEL[0]));
-        const close =
-          near.reach * (1 - ramp(Math.hypot(near.x - x, near.y - y), 0.5 * unit, 1.7 * unit));
-        const lit = Math.max(heat(age), close);
-        if (lit > 0.01) {
-          const r = part.r * unit * 1.5;
-          const bloom = ctx.createRadialGradient(x, y, 0, x, y, r);
-          bloom.addColorStop(0, fire(0.42 * lit));
-          bloom.addColorStop(0.45, fire(0.14 * lit));
-          bloom.addColorStop(1, fire(0));
-          ctx.fillStyle = bloom;
-          ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        }
-        if (age < 1.7) {
-          const k = age / 1.7;
-          ctx.strokeStyle = fire(0.75 * (1 - k) * (1 - k));
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(x, y, part.r * unit * (0.45 + 1.5 * k), 0, TAU);
-          ctx.stroke();
-        }
-      }
-
-      // The heart beats all the while: white when it is cold, warm when renewed.
-      {
-        const [x, y] = at(HEART[0] + 0.02, HEART[1]);
-        const beat = (time % 1.2) / 1.2;
-        const hot = heat(sweep.since(Math.atan2(HEART[1] - NAVEL[1], HEART[0] - NAVEL[0])));
-        for (const delay of [0, 0.16]) {
-          const k = beat - delay;
-          if (k < 0 || k > 0.7) continue;
-          const f = k / 0.7;
-          ctx.strokeStyle = hot > 0.4 ? fire(0.5 * (1 - f)) : ink(0.3 * (1 - f));
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(x, y, unit * (0.2 + 0.42 * f), 0, TAU);
-          ctx.stroke();
-        }
-      }
-
-      // The hand itself: a line of light from the navel to the rim, and its bright end.
-      const hx = cx + Math.cos(hand) * reach;
-      const hy = ny + Math.sin(hand) * reach;
-      const beam = ctx.createLinearGradient(cx, ny, hx, hy);
-      beam.addColorStop(0, fire(0));
-      beam.addColorStop(0.18, fire(0.3));
-      beam.addColorStop(1, fire(1));
-      ctx.strokeStyle = beam;
-      ctx.lineWidth = 1.6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cx, ny);
-      ctx.lineTo(
-        cx + Math.cos(hand) * (reach + 0.36 * unit),
-        ny + Math.sin(hand) * (reach + 0.36 * unit)
+      const spread = (lit > 0.004 ? 1.9 : 0.05) * scale;
+      gl.uniform4f(
+        U.patch,
+        (minX - spread) * dpr,
+        (height - maxY - spread) * dpr,
+        (maxX + spread) * dpr,
+        (height - minY + spread) * dpr
       );
-      ctx.stroke();
-      const tip = ctx.createRadialGradient(hx, hy, 0, hx, hy, 0.6 * unit);
-      tip.addColorStop(0, fire(0.9));
-      tip.addColorStop(0.25, fire(0.35));
-      tip.addColorStop(1, fire(0));
-      ctx.fillStyle = tip;
-      ctx.fillRect(hx - unit, hy - unit, unit * 2, unit * 2);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = ink(0.95);
-      ctx.beginPath();
-      ctx.arc(hx, hy, 2.6, 0, TAU);
-      ctx.fill();
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // Each age sits just under the near end of its slab, and goes where
+      // the slab goes: up out of the blue with the pale ones, in from the
+      // cursor with a gold one.
+      for (const tag of tags) {
+        const k = tag.k;
+        let shows = 0;
+        let under: Vec3 = [0, 0, 0];
+        if (k <= 0) {
+          if (k >= lowest) {
+            const z = clamp01((k * run - (lowest - 0.9) * run) / (1.9 * run));
+            shows = z * z * (3 - 2 * z);
+          }
+          under = [
+            -HALF_W - (k === 0 ? 0.05 : 0),
+            k * rise - (k === 0 ? THICK_TOP : THICK),
+            k * run,
+          ];
+        } else if (k <= settled) {
+          shows = 1;
+          under = [-HALF_W, k * rise - THICK, k * run];
+        } else if (arriving && arriving.k === k) {
+          shows = ramp(arriving.u, 0.4, 0.9);
+          under = [place[0] - HALF_W * size, place[1] - (THICK / 2) * size, place[2]];
+        }
+        shows *= fade;
+        const next = shows.toFixed(2);
+        if (next !== tag.shows) {
+          tag.shows = next;
+          tag.el.style.opacity = next;
+        }
+        if (shows > 0) {
+          const q = onCanvas(under);
+          const at = `translate3d(${q.x.toFixed(1)}px, ${(q.y + 5).toFixed(1)}px, 0) translateX(-50%)`;
+          if (at !== tag.at) {
+            tag.at = at;
+            tag.el.style.transform = at;
+          }
+        }
+      }
+    },
+    dispose() {
+      for (const tag of tags) tag.el.remove();
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
     },
   };
+
+  /** The highest step the figure may take now. */
+  function limitOf(): number {
+    return Math.min(settled, LAST);
+  }
 
   return play(canvas, scene, options);
 };

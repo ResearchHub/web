@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 import { BackButton } from '@/app/consciousness/components/BackButton';
-import { DEFAULT_HERO, type HeroId } from '../art/heroes';
 import { HERO } from '../data/content';
 import { RAISE, type RfpView } from '../data/rfp';
 import { ApplyButton, FundButton, HowToApplyLink } from './Actions';
@@ -24,13 +23,13 @@ import { Cited, HeadlineText, ON_DARK } from './Parts';
  * the figure (it names the dosed mouse's jar itself: `HeroArt`), no strip of
  * terms under the box.
  */
-export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId }) {
+export function Hero({ rfp }: { rfp: RfpView }) {
   return (
     <section
       aria-labelledby="epothilone-title"
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden"
     >
-      <HeroArt key={hero} hero={hero} />
+      <HeroArt />
       {/* No scrims: the figure is one object with an edge of its own, placed
           clear of the text at every width (see `figureBox` in art/place.ts). */}
 
