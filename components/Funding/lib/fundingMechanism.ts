@@ -34,6 +34,11 @@ export function getAwardPhase(
   return fundraise?.status === 'COMPLETED' ? 'awarded' : 'set-aside';
 }
 
+/** A prize proposal still competing: its fundraise takes money and none has been awarded. */
+export function isAwaitingAward(fundraise?: Fundraise | null): boolean {
+  return !!fundraise && isFundraiseActive(fundraise) && getAwardPhase(fundraise) === 'none';
+}
+
 /** Award prize the first time. Award more once this proposal already has money. */
 export function awardActionLabel(
   fundraise?: { status?: string; amountRaised?: { usd?: number; rsc?: number } } | null

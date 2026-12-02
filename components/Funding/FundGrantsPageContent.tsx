@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Trophy } from 'lucide-react';
 import { FeedContent } from '@/components/Feed/FeedContent';
 import { GrantSortAndFilters } from '@/components/Funding/GrantSortAndFilters';
+import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
+import { Tabs } from '@/components/ui/Tabs';
 import { isFoundationUser } from '@/components/Bounty/lib/bountyUtil';
 import { FOUNDATION_ORGANIZATION_NAME, FOUNDATION_RFP_MIN_USD } from '@/config/constants';
 import {
@@ -31,7 +34,21 @@ function isUnderfundedFoundationRfp(entry: FeedEntry): boolean {
   return isFoundation && getGrantBadgeAmount(grant).usd < FOUNDATION_RFP_MIN_USD;
 }
 
+/** The RFP list's filter, kept in the URL so it survives going to an RFP and back. */
+const FUNDING_TYPE_PARAM = 'type';
+const FUNDING_TYPE_TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'standard', label: 'Standard' },
+  { id: 'prize', label: 'Prizes', icon: Trophy },
+];
+
+function isPrizeRfp(entry: FeedEntry): boolean {
+  return isAwardMechanism((entry.content as FeedGrantContent).grant?.fundingMechanism);
+}
+
 export function FundGrantsPageContent() {
+  const router = useRouter();
+  const pathname = usePathname();
   const {
     entries,
     isLoading,
@@ -61,15 +78,39 @@ export function FundGrantsPageContent() {
     () => (showAllRfps ? entries : entries.filter((entry) => !isUnderfundedFoundationRfp(entry))),
     [entries, showAllRfps]
   );
+  const fundingType = searchParams.get(FUNDING_TYPE_PARAM) ?? 'all';
+  const shownEntries =
+    fundingType === 'all'
+      ? visibleEntries
+      : visibleEntries.filter((entry) => isPrizeRfp(entry) === (fundingType === 'prize'));
+
+  const showFundingType = (type: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (type === 'all') {
+      params.delete(FUNDING_TYPE_PARAM);
+    } else {
+      params.set(FUNDING_TYPE_PARAM, type);
+    }
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   return (
     <FeedContent
-      entries={visibleEntries}
+      entries={shownEntries}
       isLoading={isLoading}
       isLoadingMore={isLoadingMore}
       hasMore={hasMore}
       loadMore={loadMore}
-      filters={<GrantSortAndFilters sortBy={sortBy} onSortChange={setSortBy} />}
+      filters={
+        <Tabs
+          variant="pill"
+          tabs={FUNDING_TYPE_TABS}
+          activeTab={fundingType}
+          onTabChange={showFundingType}
+          rightContent={<GrantSortAndFilters sortBy={sortBy} onSortChange={setSortBy} />}
+        />
+      }
       skeletonVariant="grant"
       showGrantHeaders={false}
       showPostHeaders={false}

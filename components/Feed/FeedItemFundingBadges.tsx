@@ -19,7 +19,7 @@ interface FeedItemFundingBadgesProps {
   variant?: 'default' | 'overlay';
 }
 
-const overlayBadge =
+export const overlayBadge =
   'bg-white/95 text-gray-900 text-[11px] border border-gray-200/80 font-semibold px-2 py-0.5 rounded-md shadow-sm';
 
 export const FeedItemFundingBadges: FC<FeedItemFundingBadgesProps> = ({

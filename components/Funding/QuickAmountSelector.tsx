@@ -22,6 +22,8 @@ interface QuickAmountSelectorProps {
   remainingGoalUsd: number;
   /** Hide the Remaining button (e.g. unbounded RFP pool contributions) */
   showRemaining?: boolean;
+  /** What the Remaining button says, e.g. "Full prize" when awarding. */
+  remainingLabel?: string;
   /** Optional class name */
   className?: string;
 }
@@ -35,6 +37,7 @@ export const QuickAmountSelector: FC<QuickAmountSelectorProps> = ({
   onAmountSelect,
   remainingGoalUsd,
   showRemaining = true,
+  remainingLabel = 'Remaining',
   className,
 }) => {
   const handleAmountClick = useCallback(
@@ -92,7 +95,7 @@ export const QuickAmountSelector: FC<QuickAmountSelectorProps> = ({
           onClick={handleFundRemaining}
           className={chipClass(isRemainingSelected)}
         >
-          Remaining
+          {remainingLabel}
         </button>
       )}
     </div>

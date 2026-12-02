@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { Lock, Star } from 'lucide-react';
+import { Lock, Star, Trophy } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { AuthorList } from '@/components/ui/AuthorList';
+import { isAwaitingAward, isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { useShowProposalTab } from '@/components/work/lib/workTabs';
 import { useWorkTab } from '@/components/work/WorkHeader/WorkTabContext';
 import {
@@ -16,6 +17,7 @@ import { getWorkReviewScore } from '@/components/work/lib/reviewScore';
 import { toAuthorListAuthors } from '@/components/work/lib/workAuthors';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
+import { formatCurrency } from '@/utils/currency';
 import { formatTimestamp } from '@/utils/date';
 import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
@@ -63,6 +65,23 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
       )}
 
       <div className="mt-3 flex flex-wrap gap-1.5">
+        {work.linkedGrant &&
+          isAwardMechanism(work.linkedGrant.fundingMechanism) &&
+          isAwaitingAward(metadata.fundraising) && (
+            <span className={cn(BYLINE_CHIP_CLASS, 'bg-navy font-semibold text-white')}>
+              <Trophy className="h-3 w-3" aria-hidden="true" />
+              Competing for the
+              <span className="font-mono">
+                {formatCurrency({
+                  amount: work.linkedGrant.fundingAmount,
+                  showUSD: true,
+                  exchangeRate: 1,
+                  skipConversion: true,
+                })}
+              </span>
+              prize
+            </span>
+          )}
         {reviewScore !== undefined && (
           <button
             type="button"
