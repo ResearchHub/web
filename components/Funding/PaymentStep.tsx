@@ -67,10 +67,8 @@ interface PaymentStepProps {
   error?: string | null;
   /** Called when payment is confirmed (not for the DAF methods or a wire, which have screens of their own) */
   onConfirmPayment: (paymentMethod: PayNowMethod) => void | Promise<void>;
-  /** Called when the donor continues to wire the given total (gift and fee, in USD) */
-  onWireStart?: (totalUsd: number) => void;
-  /** A method to start on, when the donor comes back from its own screen */
-  initialMethod?: 'wire' | null;
+  /** Called when the donor picks a wire, which has a screen of its own */
+  onWireStart?: () => void;
   /** Called when the donor continues to recommend a grant from another DAF */
   onDafGrantStart?: (sponsor: DafSponsor) => void;
   /** The DAF the donor picked on the "Choose your DAF" screen, which the caller keeps */
@@ -123,7 +121,6 @@ export function PaymentStep({
   onEndaomentPaymentConfirm,
   onDafGrantStart,
   onWireStart,
-  initialMethod = null,
   dafProvider = null,
   onChooseDafProvider,
   onStripeReady,
@@ -161,16 +158,14 @@ export function PaymentStep({
   ]);
 
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType | null>(
-    initialMethod ?? (dafProvider ? dafProviderPaymentMethod(dafProvider) : defaultPaymentMethod)
+    dafProvider ? dafProviderPaymentMethod(dafProvider) : defaultPaymentMethod
   );
 
   // Until the user picks a method (or starts on a card), the default follows
   // what it waits on: the wallet check and the balances. Not the amount:
   // switching methods as someone types would reload the card form or the
   // wallet button under them.
-  const [hasPickedMethod, setHasPickedMethod] = useState(
-    initialMethod !== null || dafProvider !== null
-  );
+  const [hasPickedMethod, setHasPickedMethod] = useState(dafProvider !== null);
   useEffect(() => {
     if (!hasPickedMethod && defaultPaymentMethod !== null) {
       setSelectedMethod(defaultPaymentMethod);
@@ -264,18 +259,16 @@ export function PaymentStep({
     isCreditCardIncomplete ||
     isBelowDafMinimum;
   let confirmLabel = isFundingPoolMethod ? 'Confirm & Allocate' : 'Confirm & Pay';
-  if (isDafGrantMethod || selectedMethod === 'wire') confirmLabel = 'Continue';
+  if (isDafGrantMethod) confirmLabel = 'Continue';
 
   const handleConfirm = useCallback(() => {
     // Endaoment uses a separate flow (handleEndaomentConfirm).
     if (selectedMethod === 'daf_grant' && dafSponsor) {
       onDafGrantStart?.(dafSponsor);
-    } else if (selectedMethod === 'wire') {
-      onWireStart?.(totalDueUsd);
-    } else if (selectedMethod && !isDafPaymentMethod(selectedMethod)) {
+    } else if (selectedMethod && !isDafPaymentMethod(selectedMethod) && selectedMethod !== 'wire') {
       onConfirmPayment(selectedMethod);
     }
-  }, [selectedMethod, onConfirmPayment, onDafGrantStart, onWireStart, dafSponsor, totalDueUsd]);
+  }, [selectedMethod, onConfirmPayment, onDafGrantStart, dafSponsor]);
 
   const handleEndaomentConfirm = useCallback(() => {
     if (selectedEndaomentFund && onEndaomentPaymentConfirm) {
@@ -301,9 +294,12 @@ export function PaymentStep({
   const handlePaymentMethodChange = useCallback(
     (method: PaymentMethodType | null) => {
       // Back on the donor-advised fund option, the DAF picked before stays picked.
-      // With none picked yet, the option opens the screen to pick one.
+      // With none picked yet, the option opens the screen to pick one. A wire has nothing to
+      // pick, so it always opens its own screen, and Back finds the method picked before.
       if (method === 'daf' && !dafProvider) {
         onChooseDafProvider?.();
+      } else if (method === 'wire') {
+        onWireStart?.();
       } else {
         setSelectedMethod(
           method === 'daf' && dafProvider ? dafProviderPaymentMethod(dafProvider) : method
@@ -323,7 +319,7 @@ export function PaymentStep({
         });
       }
     },
-    [analyticsTarget, amountInUsd, dafProvider, onChooseDafProvider]
+    [analyticsTarget, amountInUsd, dafProvider, onChooseDafProvider, onWireStart]
   );
 
   // Dummy handlers for PaymentWidget (we handle the action in this component)
@@ -507,11 +503,7 @@ export function PaymentStep({
               {/* Total due with divider */}
               <div className="pt-3 mt-2 flex items-start justify-between border-t border-gray-200">
                 <span className="text-base font-semibold text-gray-900">
-                  {isDafGrantMethod
-                    ? 'Grant to recommend'
-                    : selectedMethod === 'wire'
-                      ? 'Amount to wire'
-                      : 'Total Due'}
+                  {isDafGrantMethod ? 'Grant to recommend' : 'Total Due'}
                 </span>
                 <div className="flex flex-col items-end">
                   <span className="text-lg font-bold text-gray-900">{formatUsd(totalDueUsd)}</span>

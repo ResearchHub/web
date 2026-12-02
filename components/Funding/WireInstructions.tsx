@@ -4,11 +4,14 @@ import { Landmark } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PaymentIntentTarget } from '@/services/payment.service';
 import { CopyFields, GiftStep, GiftSummary, TalkToUsStep, type CopyField } from './GiftSteps';
-import { WIRE_TRANSFER, wireMemo } from './lib/constants';
+import { PAYMENT_FEES, WIRE_TRANSFER, wireMemo } from './lib/constants';
+
+const formatUsd = (usd: number) =>
+  usd.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 
 interface WireInstructionsProps {
-  /** What to wire: the gift and its fee, in USD */
-  totalUsd: number;
+  /** The gift in USD, before the platform fee */
+  amountUsd: number;
   paymentTarget: PaymentIntentTarget;
   /** Called when the donor says the wire is sent */
   onSent: () => void;
@@ -21,13 +24,14 @@ interface WireInstructionsProps {
  * hand once the wire reaches our fund, finding what it funds from the memo.
  */
 export function WireInstructions({
-  totalUsd,
+  amountUsd,
   paymentTarget,
   onSent,
   onBookCall,
 }: Readonly<WireInstructionsProps>) {
   const { beneficiary, receivingBank } = WIRE_TRANSFER;
-  const amountUsd = totalUsd.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  const feeUsd = amountUsd * (PAYMENT_FEES.wire / 100);
+  const totalUsd = amountUsd + feeUsd;
 
   // In the order bank wire forms ask: the bank, the account, who it's for, then amount and memo.
   const fields: CopyField[] = [
@@ -44,7 +48,7 @@ export function WireInstructions({
     { label: 'Bank address', value: receivingBank.address },
     {
       label: 'Amount',
-      value: amountUsd,
+      value: formatUsd(totalUsd),
       // Amount fields take a plain number; "$" and "," can be refused.
       copyValue: totalUsd.toFixed(2),
       hint: 'Exactly this, so we can match it to your gift.',
@@ -64,9 +68,10 @@ export function WireInstructions({
             <Landmark className="h-6 w-6 text-gray-600" aria-hidden="true" />
           </span>
         }
-        title={`${amountUsd} by wire`}
+        title={`${formatUsd(totalUsd)} by wire`}
       >
-        It goes to ResearchHub&apos;s 501(c)(3) fund. Your bank may charge a fee to send it.
+        {formatUsd(amountUsd)} and a {PAYMENT_FEES.wire}% platform fee of {formatUsd(feeUsd)}, to
+        ResearchHub&apos;s 501(c)(3) fund. Your bank may charge a fee to send it.
       </GiftSummary>
 
       <ol className="space-y-6 text-sm text-gray-600">

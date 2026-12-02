@@ -242,9 +242,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   /** The DAF picked on the "Choose your DAF" screen. Kept here, as the payment step it
    * belongs to is gone while that screen and a grant's instructions show. */
   const [dafProvider, setDafProvider] = useState<DafProvider | null>(null);
-  /** What to wire (gift and fee, in USD) once the donor continues with a wire, and whether they
-   * said it's sent. A wire has no record: staff credit it by hand. */
-  const [wire, setWire] = useState<{ totalUsd: number; isSent: boolean } | null>(null);
+  /** Whether the donor said their wire is sent. A wire has no record: staff credit it by hand. */
+  const [isWireSent, setIsWireSent] = useState(false);
 
   // Each opening starts fresh. Resetting as it opens rather than as it closes
   // keeps the closing panel on the screen it showed (the done screen) while it
@@ -261,7 +260,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setIsSliderControlled(false);
       setDafGrant(null);
       setDafProvider(null);
-      setWire(null);
+      setIsWireSent(false);
     }
   }
 
@@ -680,7 +679,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         await DafGrantService.createDafGrant(paymentTarget, Math.round(amountUsd * 100), sponsor)
       );
       logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_GRANT_STARTED, { sponsor });
-      setWire(null);
       setCurrentView('dafGrant');
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));
@@ -703,7 +701,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
 
   const handleDafProviderSelect = (provider: DafProvider) => {
     setDafProvider(provider);
-    setWire(null);
     logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_DAF_PROVIDER_SELECTED, {
       daf_provider: provider,
       payment_method: dafProviderPaymentMethod(provider),
@@ -711,14 +708,13 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     setCurrentView(paymentView);
   };
 
-  const handleWireStart = (totalUsd: number) => {
-    setWire({ totalUsd, isSent: false });
+  const handleWireStart = () => {
     logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_WIRE_STARTED);
     setCurrentView('wire');
   };
 
   const handleWireSent = () => {
-    setWire((current) => current && { ...current, isSent: true });
+    setIsWireSent(true);
     logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_WIRE_SENT);
     finishSuccess(wireSuccessMessage);
   };
@@ -835,7 +831,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       onEndaomentPaymentConfirm={handleEndaomentPaymentConfirm}
       onDafGrantStart={handleDafGrantStart}
       onWireStart={handleWireStart}
-      initialMethod={wire ? 'wire' : null}
       dafProvider={dafProvider}
       onChooseDafProvider={() => setCurrentView('dafProvider')}
       onStripeReady={handleStripeReady}
@@ -874,10 +869,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       );
     }
 
-    if (currentView === 'wire' && wire) {
+    if (currentView === 'wire') {
       return (
         <WireInstructions
-          totalUsd={wire.totalUsd}
+          amountUsd={amountUsd}
           paymentTarget={paymentTarget}
           onSent={handleWireSent}
           onBookCall={() => logCallBooking('wire')}
@@ -898,7 +893,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
                 ? `You allocated ${paidDisplay} from the pool`
                 : dafGrant
                   ? `Your ${paidDisplay} is on its way`
-                  : wire?.isSent
+                  : isWireSent
                     ? `Your ${paidDisplay} wire is on its way`
                     : successTitle
                       ? successTitle(paidDisplay)
@@ -915,7 +910,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
                   ? `It's added to the ${poolName} once it reaches our fund, usually in 1–3 weeks.`
                   : "Only you can see it for now. It's added to this proposal's total once it reaches our fund, usually in 1–3 weeks."}
               </p>
-            ) : wire?.isSent ? (
+            ) : isWireSent ? (
               <p className="mt-1.5 text-sm leading-5 text-gray-600">
                 {isPoolMode
                   ? `We add it to the ${poolName} once it reaches our fund.`
