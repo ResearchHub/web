@@ -1,8 +1,10 @@
 'use client';
 
-import { Landmark } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, Landmark } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PaymentIntentTarget } from '@/services/payment.service';
+import { cn } from '@/utils/styles';
 import { CopyFields, GiftStep, GiftSummary, TalkToUsStep, type CopyField } from './GiftSteps';
 import { PAYMENT_FEES, WIRE_TRANSFER, wireMemo } from './lib/constants';
 
@@ -32,32 +34,27 @@ export function WireInstructions({
   const { beneficiary, receivingBank } = WIRE_TRANSFER;
   const feeUsd = amountUsd * (PAYMENT_FEES.wire / 100);
   const totalUsd = amountUsd + feeUsd;
+  const [showsMoreFields, setShowsMoreFields] = useState(false);
 
-  // In the order bank wire forms ask: the bank, the account, who it's for, then amount and memo.
+  // What every domestic wire form asks for, in its order.
   const fields: CopyField[] = [
     { label: 'Routing number (ABA)', value: receivingBank.abaRoutingNumber },
     { label: 'Account number', value: beneficiary.accountNumber },
-    { label: 'Account type', value: beneficiary.typeOfAccount },
-    {
-      label: 'Beneficiary',
-      value: beneficiary.name,
-      hint: 'The nonprofit that holds our fund.',
-    },
-    { label: 'Beneficiary address', value: beneficiary.address },
-    { label: 'Bank', value: receivingBank.name },
-    { label: 'Bank address', value: receivingBank.address },
-    {
-      label: 'Amount',
-      value: formatUsd(totalUsd),
-      // Amount fields take a plain number; "$" and "," can be refused.
-      copyValue: totalUsd.toFixed(2),
-      hint: 'Exactly this, so we can match it to your gift.',
-    },
+    { label: 'Beneficiary', value: beneficiary.name, hint: 'The nonprofit that holds our fund.' },
+    // Amount fields take a plain number; "$" and "," can be refused.
+    { label: 'Amount', value: formatUsd(totalUsd), copyValue: totalUsd.toFixed(2) },
     {
       label: 'Memo',
       value: wireMemo(paymentTarget),
-      hint: 'Paste it exactly. It sends the wire to our fund, for this research.',
+      hint: 'Paste it exactly, so the wire reaches our fund.',
     },
+  ];
+  // Most banks fill in the bank from the routing number; some ask for the rest.
+  const moreFields: CopyField[] = [
+    { label: 'Account type', value: beneficiary.typeOfAccount },
+    { label: 'Beneficiary address', value: beneficiary.address },
+    { label: 'Bank', value: receivingBank.name },
+    { label: 'Bank address', value: receivingBank.address },
   ];
 
   return (
@@ -70,14 +67,26 @@ export function WireInstructions({
         }
         title={`${formatUsd(totalUsd)} by wire`}
       >
-        {formatUsd(amountUsd)} and a {PAYMENT_FEES.wire}% platform fee of {formatUsd(feeUsd)}, to
-        ResearchHub&apos;s 501(c)(3) fund. Your bank may charge a fee to send it.
+        To ResearchHub&apos;s 501(c)(3) fund, with a {formatUsd(feeUsd)} platform fee (
+        {PAYMENT_FEES.wire}%).
       </GiftSummary>
 
       <ol className="space-y-6 text-sm text-gray-600">
         <GiftStep number={1} title="Send a domestic wire from your bank">
-          <p className="mt-0.5">In your bank&apos;s app, online banking or at a branch.</p>
           <CopyFields fields={fields} />
+          <button
+            type="button"
+            aria-expanded={showsMoreFields}
+            className="mt-2 flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-gray-900"
+            onClick={() => setShowsMoreFields((shows) => !shows)}
+          >
+            If your bank asks for more
+            <ChevronDown
+              className={cn('h-4 w-4 transition-transform', showsMoreFields && 'rotate-180')}
+              aria-hidden="true"
+            />
+          </button>
+          {showsMoreFields && <CopyFields fields={moreFields} />}
         </GiftStep>
 
         <TalkToUsStep
@@ -85,15 +94,16 @@ export function WireInstructions({
           reason="Wiring from outside the US, or giving a larger gift? We'll help you set it up."
           onBook={onBookCall}
         />
-
-        <GiftStep number={3} title="Tell us it's sent">
-          <p className="mt-0.5">We add it to the total once it reaches our fund.</p>
-        </GiftStep>
       </ol>
 
-      <Button type="button" className="h-12 w-full text-base" onClick={onSent}>
-        I’ve sent the wire
-      </Button>
+      <div className="space-y-2">
+        <Button type="button" className="h-12 w-full text-base" onClick={onSent}>
+          I’ve sent the wire
+        </Button>
+        <p className="text-center text-xs text-gray-500">
+          We add it to the total once it reaches our fund.
+        </p>
+      </div>
     </div>
   );
 }
