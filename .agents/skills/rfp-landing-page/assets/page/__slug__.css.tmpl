@@ -275,21 +275,22 @@
 
 /* The small pictures (Pictures.tsx) ---------------------------------------- */
 
-/* Each is drawn complete, so the server, a reader without script and a
-   reader who asked for less motion all see a finished picture. Where motion
-   is welcome each runs one slow loop built from these parts. `--i` is a
-   part's turn in its picture's sequence; `--n` is the picture's place in a
-   row of icons, so the row plays from left to right; `--dx` and `--dy` are
-   how far a sliding part travels. Loops take five to eight seconds with a
-   rest in them, and animate opacity, transform and dash offset only, so
-   nothing around a picture ever moves. */
+/* Each is drawn complete, in the state that tells its idea, so the server,
+   a reader without script and a reader who asked for less motion all see a
+   finished picture. Where motion is welcome each acts its idea out with one
+   slow loop built from these parts. `--i` is a part's turn in its picture's
+   sequence; `--n` is the picture's place in the row or along the timeline,
+   so those play from left to right; `--dx` and `--dy` are how far a sliding
+   part travels. Loops take five to eight seconds with a rest in them, and
+   animate opacity, transform and dash offset only, so nothing around a
+   picture ever moves. */
 @media (prefers-reduced-motion: no-preference) {
   /* Parts light one after another. */
   .__slug__ .__p__-pic-blink {
     animation: __p__-pic-blink 5.6s ease-in-out infinite both;
     animation-delay: calc(var(--i, 0) * 0.7s + var(--n, 0) * 0.45s);
   }
-  /* A probe, a hand or a marker moves across, rests, and comes back. */
+  /* A probe or a marker moves across, rests, and comes back. */
   .__slug__ .__p__-pic-slide {
     animation: __p__-pic-slide 7s ease-in-out infinite;
     animation-delay: calc(var(--n, 0) * 0.45s);
@@ -312,6 +313,52 @@
     transform-origin: center;
     animation: __p__-pic-pulse 5s ease-in-out infinite;
     animation-delay: calc(var(--i, 0) * 0.4s + var(--n, 0) * 0.45s);
+  }
+
+  /* A picture acts its idea out. It is drawn as it ends up (the bone mended,
+     the flower standing). A part with `__p__-pic-act` starts where it was
+     before (`--from`, a transform; set `transform-origin` on it in the
+     drawing's own units) and comes to where it is drawn. `__p__-pic-before`
+     parts show only before the change (they are drawn with opacity 0) and
+     `__p__-pic-after` parts only after it. The three keep the same time. */
+  .__slug__ .__p__-pic-act {
+    transform-box: view-box;
+    animation: __p__-pic-act 7s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
+  }
+  .__slug__ .__p__-pic-before {
+    animation: __p__-pic-before 7s ease-in-out infinite both;
+  }
+  .__slug__ .__p__-pic-after {
+    animation: __p__-pic-after 7s ease-in-out infinite both;
+  }
+  /* A part grows out from its left end, holds, and draws back. */
+  .__slug__ .__p__-pic-grow {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: __p__-pic-grow 7s cubic-bezier(0.4, 0, 0.2, 1) infinite both;
+  }
+  /* Parts stand up from their foot one after another (`--i`). Set
+     transform-origin on each to its foot, in the drawing's own units. */
+  .__slug__ .__p__-pic-pop {
+    transform-box: view-box;
+    animation: __p__-pic-pop 7s cubic-bezier(0.3, 0, 0.2, 1) infinite both;
+    animation-delay: calc(var(--i, 0) * 0.24s);
+  }
+  /* Something shakes by `--amp` each way, then holds still. Set
+     transform-origin to the point it rocks about. */
+  .__slug__ .__p__-pic-tremble {
+    transform-box: view-box;
+    animation: __p__-pic-tremble 7s ease-in-out infinite;
+  }
+  /* In the row and along the timeline the same parts wait their turn, so
+     the pictures play as one chain from left to right (`--n` is a
+     picture's place; its svg carries `__p__-seq`). */
+  .__slug__ .__p__-seq .__p__-pic-act,
+  .__slug__ .__p__-seq .__p__-pic-before,
+  .__slug__ .__p__-seq .__p__-pic-after,
+  .__slug__ .__p__-seq .__p__-pic-tremble {
+    animation-delay: calc(var(--n, 0) * 0.7s);
+    animation-fill-mode: both;
   }
 }
 @keyframes __p__-pic-blink {
@@ -370,6 +417,131 @@
   28% {
     opacity: 1;
     transform: scale(1.1);
+  }
+}
+@keyframes __p__-pic-act {
+  0%,
+  20% {
+    transform: var(--from);
+  }
+  36%,
+  88% {
+    transform: none;
+  }
+  100% {
+    transform: var(--from);
+  }
+}
+@keyframes __p__-pic-before {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  32%,
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes __p__-pic-after {
+  0%,
+  24% {
+    opacity: 0;
+  }
+  38%,
+  88% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes __p__-pic-grow {
+  0%,
+  12% {
+    transform: scaleX(0);
+  }
+  52%,
+  90% {
+    transform: none;
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes __p__-pic-pop {
+  0%,
+  8% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  16% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+  21%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+@keyframes __p__-pic-tremble {
+  0% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -1));
+  }
+  3% {
+    transform: rotate(var(--amp, 2.6deg));
+  }
+  6% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -1));
+  }
+  9% {
+    transform: rotate(var(--amp, 2.6deg));
+  }
+  12% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -1));
+  }
+  15% {
+    transform: rotate(var(--amp, 2.6deg));
+  }
+  18% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -1));
+  }
+  21% {
+    transform: rotate(var(--amp, 2.6deg));
+  }
+  24% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -1));
+  }
+  27% {
+    transform: rotate(var(--amp, 2.6deg));
+  }
+  30% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -0.45));
+  }
+  33% {
+    transform: rotate(calc(var(--amp, 2.6deg) * 0.2));
+  }
+  36%,
+  91% {
+    transform: none;
+  }
+  94% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -1));
+  }
+  97% {
+    transform: rotate(var(--amp, 2.6deg));
+  }
+  100% {
+    transform: rotate(calc(var(--amp, 2.6deg) * -1));
   }
 }
 

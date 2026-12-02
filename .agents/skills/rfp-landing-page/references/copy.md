@@ -2,7 +2,7 @@
 
 Every word that is the page's own is in `app/<slug>/data/content.ts`,
 written before any picture is drawn. (The few words every page shares, such
-as "raised", "Funded by" and the About paragraph, live in the components.) This file says how few there are, what is not written
+as "raised", "Backed by" and the About paragraph, live in the components.) This file says how few there are, what is not written
 at all, and how to shorten a funder's call without changing what it says.
 
 Contents: who reads it · how much text · what is not written · shortening a
@@ -181,7 +181,16 @@ The headline is a question the call wants answered ("What does a foam roller
 release?") or the one thing the page asks ("Fund the audit of biomedical
 research."). It is not the call's name ("Knots of Existence"); when the
 call's title is itself the question, the question is the headline. Nothing
-sits above it.
+of the page's own sits above it: the one line there, "Backed by" and the
+funder, comes from the live RFP.
+
+Where the page makes ResearchHub's own case and there is no funder's
+question to quote, state what the call is for. "Who tests a drug nobody
+owns?" was sent back as "related but ... not punchy enough"; the requester's
+own sentence, "We want to test drugs whose patents have expired", became the
+headline: "Test the drugs whose patents have expired." Ask the requester to
+say the aim in a sentence, and use that sentence. A clever or oblique
+question loses to it.
 
 The paragraph is: what is not known, in one or two sentences a stranger can
 follow; then what the call funds, in one. For example:
@@ -191,9 +200,10 @@ follow; then what the call funds, in one. For example:
 > never been recorded. This call funds studies that could find out what such
 > a knot is.
 
-No amount, no deadline, no funder's name: the box under it shows those, live.
-Keep it to about 35 words where you can: on a phone the paragraph is what
-pushes the box's buttons off the first screen.
+No amount, no deadline, no funder's name: the box under it and the line
+above the headline show those, live. Keep it to about 35 words where you
+can: on a phone the paragraph is what pushes the box's buttons off the first
+screen.
 
 ## FAQs
 
