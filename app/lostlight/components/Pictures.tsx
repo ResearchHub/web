@@ -2,11 +2,11 @@ import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/utils/styles';
 
 /**
- * The page's small pictures: one for each idea in the row (`IdeaIcon`), one
- * for each item in the list (`ItemPicture`), one for each step of the
- * timeline (`TimelineIcon`), and the archive drawer beside "A sky we can
- * never photograph again" (`ArchivePicture`). None is shared, and none is a
- * stock icon.
+ * The page's small pictures: one for each item in the list (`ItemPicture`),
+ * one for each step of the timeline (`TimelineIcon`), and the archive beside
+ * "A sky we can never photograph again" (`ArchivePicture`). The row's
+ * figures, which the reader can work, are in IdeaFigures.tsx and draw with
+ * the same kit. None is a stock icon.
  *
  * They are drawn in the page's own line: the emulsion's blue-black for what
  * is there, and amber only for a flash, a point of light on one plate and
@@ -75,7 +75,7 @@ function seeded(seed: number) {
 }
 
 /** A field of stars, as dark points in a box: a plate's negative. */
-function Stars({
+export function Stars({
   seed,
   x,
   y,
@@ -102,10 +102,10 @@ function Stars({
         return (
           <circle
             key={i}
-            cx={x + random() * w}
-            cy={y + random() * h}
-            r={(0.55 + big * 1.5) * scale}
-            fillOpacity={0.28 + big * 0.5}
+            cx={Math.round((x + random() * w) * 100) / 100}
+            cy={Math.round((y + random() * h) * 100) / 100}
+            r={Math.round((0.55 + big * 1.5) * scale * 100) / 100}
+            fillOpacity={Math.round((0.28 + big * 0.5) * 100) / 100}
           />
         );
       })}
@@ -114,7 +114,7 @@ function Stars({
 }
 
 /** A flash: an amber point with its glow. */
-const Flash = ({
+export const Flash = ({
   x,
   y,
   r = 2.6,
@@ -782,207 +782,174 @@ export function ItemPicture({ n }: { n: number }) {
   }
 }
 
-/* Ideas -------------------------------------------------------------------- */
-
-/* Fewer in Earth's shadow: the Earth, the shadow it casts away from the sun,
-   and flashes along an orbit everywhere but in the shadow. */
-function EarthShadow() {
-  const lit: [number, number][] = [
-    [30, 17.5],
-    [11, 23],
-    [11, 41],
-    [30, 46.5],
-  ];
-  return (
-    <>
-      <path d="M22 21L62 25V39L22 43Z" fill="var(--ll-text)" fillOpacity={0.16} />
-      <ellipse cx={31} cy={32} rx={26} ry={14.5} {...FAINT} strokeDasharray="2 3" />
-      <circle cx={22} cy={32} r={11} fill="var(--ll-ink-2)" fillOpacity={0.45} />
-      <circle cx={22} cy={32} r={11} {...INK} strokeOpacity={0.8} />
-      <circle cx={57} cy={32} r={3} {...INK} strokeOpacity={0.35} strokeDasharray="1.5 2" />
-      {lit.map(([x, y], i) => (
-        <circle
-          key={i}
-          className="ll-pic-blink"
-          style={turn(i)}
-          cx={x}
-          cy={y}
-          r={2.6}
-          fill="var(--ll-accent)"
-        />
-      ))}
-    </>
-  );
-}
-
-/* More on certain dates: a calendar page with a few days lit. */
-function Calendar() {
-  const days = Array.from({ length: 15 }, (_, i) => [
-    15 + (i % 5) * 8.5,
-    31 + Math.floor(i / 5) * 8.5,
-  ]);
-  const marked = [3, 7, 11];
-  return (
-    <>
-      <rect x={8} y={14} width={48} height={42} rx={4} fill="var(--ll-ink-2)" fillOpacity={0.22} />
-      <rect x={8} y={14} width={48} height={42} rx={4} {...INK} strokeOpacity={0.8} />
-      <path d="M8 23H56" {...INK} strokeOpacity={0.8} />
-      <path
-        d="M20 9V18M44 9V18"
-        stroke="var(--ll-text)"
-        strokeOpacity={0.8}
-        strokeWidth={2.4}
-        strokeLinecap="round"
-      />
-      {days.map(([x, y], i) =>
-        marked.includes(i) ? null : (
-          <circle key={i} cx={x} cy={y} r={1.5} fill="var(--ll-text)" fillOpacity={0.4} />
-        )
-      )}
-      {marked.map((d, i) => (
-        <circle
-          key={d}
-          className="ll-pic-blink"
-          style={turn(i)}
-          cx={days[d][0]}
-          cy={days[d][1]}
-          r={3.2}
-          fill="var(--ll-accent)"
-        />
-      ))}
-    </>
-  );
-}
-
-/* Fewer during magnetic storms: the Earth in its magnetic field, the solar
-   wind pressing on it, and one faint flash. */
-function MagneticStorm() {
-  return (
-    <>
-      <path
-        d="M2 12Q6 9 10 12T18 12M2 20Q6 17 10 20T18 20M2 28Q6 25 10 28T18 28"
-        {...INK}
-        strokeOpacity={0.5}
-      />
-      <path d="M36 31C14 12 14 70 36 49M36 31C58 12 58 70 36 49" {...INK} strokeOpacity={0.55} />
-      <path d="M36 31C24 22 24 58 36 49M36 31C48 22 48 58 36 49" {...INK} strokeOpacity={0.35} />
-      <circle cx={36} cy={40} r={9} fill="var(--ll-ink-2)" fillOpacity={0.45} />
-      <circle cx={36} cy={40} r={9} {...INK} strokeOpacity={0.8} />
-      <circle
-        className="ll-pic-pulse"
-        cx={54}
-        cy={12}
-        r={2.6}
-        fill="var(--ll-accent)"
-        fillOpacity={0.55}
-      />
-    </>
-  );
-}
-
-/* Or flaws in the plates: a cracked, dusty plate, and a loupe over a point
-   that may be a star's kind of light or a flaw. */
-function PlateFlaw() {
-  return (
-    <>
-      <rect x={4} y={8} width={40} height={40} rx={3} fill="var(--ll-ink-2)" fillOpacity={0.2} />
-      <rect x={4} y={8} width={40} height={40} rx={3} {...INK} strokeOpacity={0.8} />
-      <path d="M8 42L16 34L19 37L27 27" {...INK} strokeOpacity={0.7} />
-      <circle cx={14} cy={16} r={1} fill="var(--ll-text)" fillOpacity={0.55} />
-      <circle cx={22} cy={20} r={0.8} fill="var(--ll-text)" fillOpacity={0.55} />
-      <circle cx={10} cy={26} r={1.2} fill="var(--ll-text)" fillOpacity={0.55} />
-      <circle cx={40} cy={36} r={14} fill="var(--ll-ground)" fillOpacity={0.85} />
-      <circle
-        cx={40}
-        cy={36}
-        r={14}
-        stroke="var(--ll-text)"
-        strokeOpacity={0.8}
-        strokeWidth={2.4}
-        fill="none"
-      />
-      <path
-        d="M50 46L59 55"
-        stroke="var(--ll-text)"
-        strokeOpacity={0.8}
-        strokeWidth={5}
-        strokeLinecap="round"
-      />
-      <circle className="ll-pic-pulse" cx={40} cy={36} r={3.4} fill="var(--ll-accent)" />
-    </>
-  );
-}
-
-/**
- * The icon for one idea in the row, by the idea's id. It sits inside a row
- * item whose `--n` is its place in the row, which the loops add to their
- * delay, so the icons play from left to right.
- */
-export function IdeaIcon({ id }: { id: string }) {
-  let picture: ReactNode;
-  switch (id) {
-    case 'shadow':
-      picture = <EarthShadow />;
-      break;
-    case 'dates':
-      picture = <Calendar />;
-      break;
-    case 'storms':
-      picture = <MagneticStorm />;
-      break;
-    default:
-      picture = <PlateFlaw />;
-  }
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden className="h-[76px] w-[76px] shrink-0">
-      {picture}
-    </svg>
-  );
-}
-
 /* The archive ------------------------------------------------------------- */
 
 /**
- * Beside "A sky we can never photograph again": a drawer of plates in their
- * envelopes, one faded and one cracked, and one plate lifted out to the
- * light, where a flash shows on its glass.
+ * Beside "A sky we can never photograph again": an archive drawer pulled
+ * out, full of plates in paper envelopes, one faded and spotted with mould,
+ * one cracked through its glass, and one gap. The plate from the gap is
+ * lifted up in front of the window: its 1950 sky clean but for one flash,
+ * while the sky through the window tonight is crossed by satellite trails.
  */
 export function ArchivePicture() {
-  const sleeves = Array.from({ length: 13 }, (_, i) => 52 + i * 20);
+  const lift = 7;
+  const sleeves = Array.from({ length: 17 }, (_, i) => ({
+    x: 24 + i * 15.6,
+    top: 128 + ((i * 37) % 7) * 1.8,
+  }));
+  const gap = sleeves[lift];
+  const trails = ['M200 32L340 70', 'M204 104L340 80', 'M246 12L294 112'];
+  const base = 206;
   return (
     <svg viewBox="0 0 360 260" aria-hidden className="block h-auto w-full">
-      <path d="M16 236H344" {...FAINT} />
-      {/* The light the lifted plate is held to. */}
-      <circle cx={176} cy={74} r={78} fill="var(--ll-ground)" fillOpacity={0.9} />
+      {/* The window, and tonight's sky through it, crossed by satellites. */}
+      <rect x={186} y={2} width={166} height={120} rx={4} fill={PAPER} />
+      <rect x={186} y={2} width={166} height={120} rx={4} {...INK} strokeOpacity={0.4} />
+      <Night seed={2024} x={194} y={10} w={150} h={104} n={50} rx={1} scale={0.8} />
+      {trails.map((d, i) => (
+        <path
+          key={d}
+          d={d}
+          className="ll-pic-draw"
+          style={turn(i)}
+          pathLength={1}
+          stroke={PALE}
+          strokeOpacity={0.85}
+          strokeWidth={1.3}
+          fill="none"
+        />
+      ))}
+      <path d="M269 10V114M194 62H344" stroke={PAPER} strokeWidth={5} />
+
+      <Shadow x={160} y={252} rx={150} />
+      {/* The drawer's inside, seen from above. */}
+      <path
+        d={`M10 ${base}L26 ${base - 22}H290L306 ${base}Z`}
+        fill="var(--ll-text)"
+        fillOpacity={0.16}
+      />
       {/* The plates standing in their envelopes. */}
-      {sleeves.map((x, i) => {
-        if (i === 6) return null;
+      {sleeves.map(({ x, top }, i) => {
+        const height = base - top;
+        if (i === lift) {
+          return (
+            <rect
+              key={x}
+              x={x}
+              y={top + 12}
+              width={13}
+              height={height - 12}
+              rx={1.5}
+              {...FAINT}
+              strokeDasharray="2 3"
+            />
+          );
+        }
         const faded = i === 3;
-        const cracked = i === 10;
+        const cracked = i === 1;
         return (
           <g key={x}>
-            <path
-              d={`M${x} 172V136Q${x} 132 ${x + 4} 132H${x + 12}Q${x + 16} 132 ${x + 16} 136V172`}
-              {...(faded ? FAINT : INK)}
-              strokeDasharray={faded ? '3 3' : undefined}
-            />
             {cracked && (
-              <path d={`M${x + 4} 140L${x + 9} 150L${x + 6} 156L${x + 12} 166`} {...INK} />
+              <>
+                <rect x={x + 1} y={top - 14} width={11} height={18} rx={0.5} fill={NIGHT} />
+                <path
+                  d={`M${x + 2} ${top - 12}L${x + 6} ${top - 6}L${x + 4} ${top - 2}L${x + 10} ${top + 2}`}
+                  stroke={PALE}
+                  strokeWidth={1}
+                  fill="none"
+                />
+              </>
             )}
+            <rect
+              x={x}
+              y={top}
+              width={13}
+              height={height}
+              rx={1.5}
+              fill={PAPER}
+              fillOpacity={faded ? 0.55 : 1}
+            />
+            <rect
+              x={x}
+              y={top}
+              width={13}
+              height={height}
+              rx={1.5}
+              {...INK}
+              strokeOpacity={faded ? 0.25 : 0.45}
+              strokeWidth={1}
+            />
+            <rect
+              x={x + 2.5}
+              y={top + 5}
+              width={8}
+              height={4}
+              rx={0.5}
+              fill="var(--ll-ink-2)"
+              fillOpacity={faded ? 0.25 : 0.5}
+            />
+            {faded &&
+              [
+                [4, 18, 2],
+                [9, 24, 1.3],
+                [5, 33, 2.4],
+                [9, 41, 1.5],
+                [4, 50, 1.1],
+              ].map(([dx, dy, r]) => (
+                <circle
+                  key={`${dx}-${dy}`}
+                  cx={x + dx}
+                  cy={top + dy}
+                  r={r}
+                  fill="var(--ll-ink-2)"
+                  fillOpacity={0.6}
+                />
+              ))}
           </g>
         );
       })}
-      {/* The drawer. */}
-      <path d="M36 172H324V226Q324 232 318 232H42Q36 232 36 226Z" {...INK} />
-      <path d="M36 172L52 156M324 172L308 156" {...FAINT} />
-      <path d="M160 200H200" {...INK} strokeWidth={3} />
-      {/* The plate lifted out of its place in the row. */}
+      {/* The drawer's front, with its label holder and pull. */}
+      <rect x={10} y={base - 6} width={296} height={50} rx={3} fill="var(--ll-ink-2)" />
+      <rect x={10} y={base - 6} width={296} height={8} rx={2} fill={PALE} fillOpacity={0.35} />
+      <rect x={10} y={base - 6} width={296} height={50} rx={3} {...INK} strokeOpacity={0.6} />
+      <rect x={136} y={base + 8} width={44} height={15} rx={1.5} fill={PAPER} />
+      <rect x={136} y={base + 8} width={44} height={15} rx={1.5} {...INK} strokeOpacity={0.6} />
+      <path d={`M142 ${base + 15.5}H174`} {...INK} strokeOpacity={0.45} strokeWidth={1} />
+      <path
+        d={`M144 ${base + 31}Q158 ${base + 39} 172 ${base + 31}`}
+        stroke="var(--ll-text)"
+        strokeOpacity={0.7}
+        strokeWidth={3}
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* The plate from the gap, lifted up to the window: its 1950 sky clean
+          but for one flash. */}
+      <path
+        d={`M${gap.x + 6.5} ${gap.top + 10}C${gap.x + 6} 122 112 128 118 124`}
+        {...ACCENT}
+        strokeOpacity={0.7}
+        strokeDasharray="2 3"
+      />
       <g className="ll-pic-drift">
-        <path d="M172 150V122" {...FAINT} strokeDasharray="2 4" />
-        <rect x={132} y={30} width={88} height={88} rx={3} {...INK} />
-        <rect x={137} y={35} width={78} height={78} rx={1} {...FAINT} />
-        <Stars seed={1950} x={140} y={38} w={72} h={72} n={34} />
-        <Flash x={192} y={60} r={2.6} className="ll-pic-blink" style={turn(1)} />
+        <g transform="rotate(-6 120 62)">
+          <rect x={52} y={6} width={136} height={112} rx={3} fill={PAPER} />
+          <rect x={52} y={6} width={136} height={112} rx={3} {...INK} strokeOpacity={0.5} />
+          <Night seed={1950} x={61} y={15} w={118} h={84} n={48} rx={1} scale={0.8} />
+          <Flash x={146} y={44} r={3} className="ll-pic-blink" style={turn(1)} />
+          <circle cx={146} cy={44} r={10} {...ACCENT} strokeWidth={1.3} />
+          <rect
+            x={61}
+            y={104}
+            width={40}
+            height={7}
+            rx={1}
+            fill="var(--ll-mark)"
+            fillOpacity={0.8}
+          />
+          <path d="M108 107.5H176" {...INK} strokeOpacity={0.3} strokeWidth={1} />
+        </g>
       </g>
     </svg>
   );

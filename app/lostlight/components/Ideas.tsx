@@ -1,7 +1,6 @@
-import type { CSSProperties } from 'react';
 import { IDEAS, IDEAS_HEAD, IDEAS_LEAD, IDEA_LINE_LABEL } from '../data/content';
 import { Cited, Lead, Section, SectionHead } from './Parts';
-import { IdeaIcon } from './Pictures';
+import { IdeaFigure } from './IdeaFigures';
 import { SideScroller } from './SideScroller';
 
 /** A sentence set after a label and a colon: "The door opens." reads "the door opens." */
@@ -9,8 +8,9 @@ const afterColon = (sentence: string) => sentence.charAt(0).toLowerCase() + sent
 
 /**
  * A handful of ideas side by side in one row, scrolled sideways where they
- * do not fit: each a numeral and a small animated icon, a plain name, one or
- * two sentences and, at most, one labelled line. The headline is the
+ * do not fit: each a small figure the reader can work (IdeaFigures.tsx), a
+ * numeral and a plain name, one or two sentences and, at most, one labelled
+ * line. The headline is the
  * section's only title; nothing sits under the row. On phones a short line
  * says the row swipes: it belongs to the control, and is the only hint on
  * the page.
@@ -29,20 +29,16 @@ export function Ideas() {
           label={`${IDEAS_HEAD.text} ${IDEAS_HEAD.emphasis}`}
           hint="Swipe to see them all"
         >
-          <ol className="flex w-max gap-x-9 tablet:gap-x-10">
+          <ol className="flex w-max gap-x-7 tablet:gap-x-8">
             {IDEAS.map((idea, i) => (
-              <li
-                key={idea.id}
-                style={{ '--n': i } as CSSProperties}
-                className="w-[236px] shrink-0 snap-start tablet:w-[248px]"
-              >
-                <div className="flex items-end justify-between gap-4">
-                  <span className="ll-display block text-[56px] italic lining-nums leading-[0.8] text-[var(--ll-mark)]">
+              <li key={idea.id} className="w-[248px] shrink-0 snap-start">
+                <IdeaFigure id={idea.id} />
+                <div className="mt-5 flex items-baseline gap-3">
+                  <span className="ll-display text-[34px] italic lining-nums leading-none text-[var(--ll-mark)]">
                     {idea.figure ?? i + 1}
                   </span>
-                  <IdeaIcon id={idea.id} />
+                  <h3 className="ll-display text-[25px] leading-[1.08]">{idea.name}</h3>
                 </div>
-                <h3 className="ll-display mt-5 text-[27px] leading-[1.06]">{idea.name}</h3>
                 <p className="mt-2.5 text-[15px] leading-[1.6] text-[var(--ll-soft)]">
                   <Cited text={idea.says} />
                 </p>
