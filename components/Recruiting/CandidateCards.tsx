@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import type { RecruitingPaper, RecruitingPerson } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 import { SECTOR_LABELS } from './filters/filterFormat';
-import { careerText, countryName, impactText, isEmailAddress } from './personFormat';
+import { careerText, countryName, impactText, isEmailAddress, safeWebUrl } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
 /** What a card can do. */
@@ -239,8 +239,12 @@ function EmailAction({
       type="button"
       // Not `disabled` while it looks: that would drop the keyboard's focus.
       aria-disabled={searching}
-      aria-label={searching ? `Looking for ${person.name}’s email` : `Find ${person.name}’s email`}
-      title={locked ? 'Email lookup comes with the pass' : 'Find email'}
+      aria-label={
+        searching
+          ? `Looking for ${person.name}’s email`
+          : `Find ${person.name}’s email and LinkedIn`
+      }
+      title={locked ? 'Email and LinkedIn lookup comes with the pass' : 'Find email and LinkedIn'}
       onClick={() => {
         if (!searching) onFind();
       }}
@@ -261,6 +265,7 @@ function ProfilesMenu({ person }: { readonly person: RecruitingPerson }) {
   const profiles = [
     { label: 'OpenAlex profile', url: person.openalexUrl },
     { label: 'ORCID profile', url: person.orcidUrl },
+    { label: 'LinkedIn profile', url: safeWebUrl(person.linkedinUrl) },
   ].filter((profile) => profile.url);
   if (profiles.length === 0) return null;
   return (

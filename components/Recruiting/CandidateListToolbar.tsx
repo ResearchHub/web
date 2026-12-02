@@ -222,7 +222,10 @@ function SelectionActions({ selection }: { readonly selection: SelectionControls
         size="sm"
         onClick={selection.onFindEmails}
         disabled={block != null}
-        title={block ?? (selection.emailLocked ? 'Email lookup comes with the pass' : undefined)}
+        title={
+          block ??
+          (selection.emailLocked ? 'Email and LinkedIn lookup comes with the pass' : undefined)
+        }
         className="shrink-0 gap-1.5 px-2 disabled:pointer-events-auto disabled:cursor-not-allowed tablet:px-3"
       >
         <EmailIcon className="h-4 w-4" aria-hidden="true" />
