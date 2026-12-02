@@ -28,7 +28,7 @@ ResearchHub believes scientific research should be:
 Direct funding pathways for scientific research. Funded proposals have a clear path from idea to execution.
 
 - **Funding Opportunities:** Open opportunities from the Foundation and community funders, with defined scope, funding amount in USD, and deadlines. Spans biomedical sciences, computational biology, physics, economics, and more.
-- **Proposals:** Researchers submit their own proposals for original work. Each undergoes open peer review evaluating methodology, significance, and feasibility. Funded projects can be supported with RSC, donor-advised funds (DAF), or credit card contributions.
+- **Proposals:** Researchers submit their own proposals for original work. Each undergoes open peer review evaluating methodology, significance, and feasibility. Funded projects can be supported with RSC, credit card, or a donor-advised fund (DAF) at any US provider, including Fidelity Charitable, Schwab DAFgiving360, Vanguard Charitable, and National Philanthropic Trust. DAF grants go to Endaoment (EIN 84-4661797, a 501(c)(3)) for the ResearchHub Charitable Fund and can fund proposals or RFPs.
 - **Nonprofit attachment:** US-based researchers can attach their university nonprofit for tax-deductible contributions and fast fund delivery (typically 2–3 weeks).
 
 More: https://researchhub.com/fund

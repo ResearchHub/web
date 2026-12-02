@@ -18,16 +18,32 @@ whether a page is close on the first pass: **very few words**, and **an
 animated picture for every item**. Both are built into the steps below as
 defaults. Break one only with a reason you can say in a sentence.
 
+On the four pages after that, the notes were about the hero. (Those four
+are in review and not yet on `main`, so this skill names them by subject: a
+drug that delays anesthesia, trials of off-patent drugs, mapping a shrew's
+brain, and how long a human could live.) One made of many small things
+swimming about was sent back as gross: it reads as bugs. The ones he liked
+are a single lit object, in a setting that says what it is, that answers
+the cursor. Step 5 has those rules.
+
+Three more things came out of those pages. He settles a hero by choosing
+between several built ones, so the starter carries a picker
+(`references/hero-options.md`). He sent back a figure he liked because its
+metaphor said the wrong thing. And he sent the small pictures back twice
+until each was one bold idea, acted out and animated; the starter now draws
+in that hand.
+
 ## The pages that exist
 
-| Route            | Look                                                                                                                  | Hero figure                                                      | Where it leaves the format                                                                                                                                     |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/knots`         | A thermal camera at night: near-black, a cool-to-warm ramp where warm means released. Cormorant, DM Mono. Prefix `k`. | WebGL: a thermal image of a back whose cold knots flood warm     | Nowhere. It is the format.                                                                                                                                     |
-| `/consciousness` | A risograph poster: warm paper, ResearchHub blue, pink. Bricolage Grotesque (and Fraunces). Prefix `o`.               | Canvas: a microtubule, with moments of experience rising from it | It raises money toward a goal (see "A page that raises toward a goal" in `references/layout.md`). It still has captions under its figures: older, do not copy. |
-| `/audit`         | A marked-up proof: cream paper, red pencil, blue check. Newsreader, IBM Plex Mono. Prefix `a`.                        | three.js: stacks of papers, some flagged red                     | Also a raise. It still has a numbered label over each section and footnoted small print: older, do not copy.                                                   |
+| Route            | Look                                                                                                                                                            | Hero figure                                                                                                      | Where it leaves the format                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/knots`         | A thermal camera at night: near-black, a cool-to-warm ramp where warm means released. Cormorant, DM Mono. Prefix `k`.                                           | WebGL: a thermal image of a back whose cold knots flood warm                                                     | Nowhere. It is the format.                                                                                                                                     |
+| `/consciousness` | A risograph poster: warm paper, ResearchHub blue, pink. Bricolage Grotesque (and Fraunces). Prefix `o`.                                                         | Canvas: a microtubule, with moments of experience rising from it                                                 | It raises money toward a goal (see "A page that raises toward a goal" in `references/layout.md`). It still has captions under its figures: older, do not copy. |
+| `/audit`         | A marked-up proof: cream paper, red pencil, blue check. Newsreader, IBM Plex Mono. Prefix `a`.                                                                  | three.js: stacks of papers, some flagged red                                                                     | Also a raise. It still has a numbered label over each section and footnoted small print: older, do not copy.                                                   |
+| `/lostlight`     | A glass plate on a light box: pale grey-green ground, blue-black ink, amber for a flash, under a dark night hero. Instrument Serif, Courier Prime. Prefix `ll`. | Canvas: the 1950 and 1952 plates side by side on a light box in an observatory's plate room, nine flashes ringed | Its row's figures are worked by the reader with a slider (`IdeaFigures.tsx`).                                                                                  |
 
-Run all three and look at them on a desktop and a phone before designing a
-fourth. `/knots` is the one that went through the most review; where the
+Run all three and look at them on a desktop and a phone before designing
+another. `/knots` is the one that went through the most review; where the
 three differ, follow it. `/consciousness` is the model for the plain
 sections (FAQs, About ResearchHub). Add a row here when a page launches.
 
@@ -38,14 +54,16 @@ it is the same structure with nothing of another page's subject left in it.
 
 ```
 HERO, one screen                 ← logo                     How to apply ↓  (⋯)
-  Headline, eight words or fewer                    ┌───────────────────┐
-  One paragraph, two or three sentences             │    THE FIGURE     │
-  ┌──────────────────────────────────┐              │  animated; it     │
+  (logo) Backed by <funder>                         ┌───────────────────┐
+  Headline, eight words or fewer                    │    THE FIGURE     │
+  One paragraph, two or three sentences             │  one lit thing in │
+  ┌──────────────────────────────────┐              │  its setting; it  │
   │ $150,000 raised                  │              │  does what the    │
-  │ (logo) Funded by <funder>        │              │  subject does     │
-  │ [ Apply → ]  [ + Fund ]          │              └───────────────────┘
-  │ ✓ Tax deductible on qualifying…  │         (phones: figure on top, text below)
-  └──────────────────────────────────┘
+  │ (faces) 5 backers · 2 proposals  │              │  subject does and │
+  │ [ Apply → ]  [ + Fund ]          │              │  answers the      │
+  │ ✓ Tax deductible on qualifying…  │              │  cursor           │
+  └──────────────────────────────────┘              └───────────────────┘
+                                               (phones: figure on top, text below)
 ONE TO THREE SECTIONS that set up the question, each a headline and pictures
   default: a row of ideas scrolled sideways: numeral, icon, name, a sentence or two
 THE LIST: what the call is looking for
@@ -143,7 +161,9 @@ node .agents/skills/rfp-landing-page/scripts/new-page.mjs <slug> --prefix <lette
 This writes `app/<slug>/` with the whole format above already working and
 wired to the live RFP, in a deliberately unfinished look (greys, system
 faces, pictures marked with a cross), and registers the page in
-`components/RfpLanding/landings.json`. **Restart the dev server afterwards:**
+`components/RfpLanding/landings.json`. It also carries the hero picker for
+review (`art/heroes.ts`, `/<slug>/heroes`, `?hero=<id>`), with the page's own
+figure as its only option. **Restart the dev server afterwards:**
 the registry is read when the server starts. With `--raise` the box, the
 buttons and the bar take the raise's form, and "Talk to us" is added.
 
@@ -166,11 +186,16 @@ rules that matter most:
   two sentences. A whole page with an eleven-item list is about 1,700 words.
   These are ceilings, not targets: where the call gives an item a line, the
   item is a line.
+- **The headline is what the call is for, plainly.** "Test the drugs whose
+  patents have expired." replaced "Who tests a drug nobody owns?", which was
+  "related but ... not punchy enough". If the requester can say the aim in
+  one sentence, that sentence is the headline.
 - **A section's headline is its only title.** Nothing above it (no label, no
-  number, no status), no subtitle under it or under any item. A lead under a
-  headline is optional, is one or two short sentences, and says what the
-  headline cannot; one that only describes the section ("They are listed in
-  the order…") is cut.
+  number, no status; the hero's "Backed by" line, which the live RFP fills,
+  is the one exception), no subtitle under it or under any item. A lead
+  under a headline is optional, is one or two short sentences, and says what
+  the headline cannot; one that only describes the section ("They are listed
+  in the order…") is cut.
 - **No small print.** No captions or footnotes under figures, no "known as"
   or provenance lines, no disclaimers, no strip of terms under the hero, no
   closing note. A fact a reader needs goes in the section it belongs to or
@@ -241,6 +266,31 @@ was called "a bit abstract"; the one that stayed is a back. Canvas or WebGL,
 played by the runner in `art/scene.ts`. `references/graphics.md` has the
 method and the rules.
 
+Five rules came out of review and are not optional:
+
+- **Nothing that makes the skin crawl.** No swarm of small things that
+  swim, crawl, wriggle or scatter: many little things moving about read as
+  bugs, whatever they are. No clusters of holes or bumps either. Draw one
+  large thing (or a few) that moves as a whole.
+- **It answers the cursor, and the answer means something.** The visitor
+  does what the subject does: puts a mouse under, picks the pill, traces
+  the cell. A cursor that moves over the figure and changes nothing is a
+  miss.
+- **It is plainly what it is.** Give the object its setting (pills sit on a
+  lab bench) and show whose it is (a brain sits in the animal's head).
+- **It says the right thing.** Say in a sentence what the object literally
+  shows, and check it against the page's claim. A glass human whose body was
+  an hourglass was liked and still sent back: an hourglass "shows time
+  remaining and not time extended".
+- **Hovering explains itself.** Each part answers the cursor in its own way,
+  at once, where the cursor is. On the page about a drug that delays
+  anesthesia two mice sit under glass jars: hover the plain mouse's jar and
+  it sleeps in two seconds; hover the dosed one's and it holds out. If you
+  have to say what the hover did, it has not worked.
+
+Where the subject has an animal or a person in it, a small soft character is
+welcome: those two round porcelain mice are the hero called "perfect".
+
 Something should already be happening in its first three seconds: that is
 all most visitors see, and what every screenshot is taken from. While you
 build it, look at it every few minutes:
@@ -253,18 +303,30 @@ That photographs only the first screen, at 1440, 1024 and 390 wide, with the
 figure held at each of those seconds. The 1024 picture is where text and
 figure have the least room.
 
-Build one. In your report, name it and the two other ideas you considered in
-a line each, so the reviewer can ask for another without a round of mockups.
+Build one first. In your report, name it and the two other ideas you
+considered in a line each. When the hero comes back from review (or he asks
+for variations of one he likes), do not swap it for another: build his
+suggestion and two or three more ideas as options beside it in the picker,
+so he chooses by looking. `references/hero-options.md` says how.
 
 ### 6. Draw a picture for every item, in `components/Pictures.tsx`
 
 Every idea in the row, every item in the list and every step of the timeline
-gets its own small animated picture: inline SVG, drawn complete, with one
-slow loop on the part the item is about. Draw the real thing the item names
-(people, an animal, a hand, a microscope, a vessel); several abstract
-pictures on `/knots` were sent back to be redrawn as scenes. No picture
-carries a caption, and no two items share one. Method, sizes and the loop
-classes are in `references/graphics.md`.
+gets its own small animated picture: inline SVG in one bold hand (a dark
+outline, flat fills, a little shade), drawn complete in the state that tells
+the idea, with a loop that acts it out from how things were before. One idea
+per picture, large in its frame and exaggerated where that helps: a bone
+that breaks in the middle and comes together, a mouse beside an absurdly
+large heap of sugar cubes. Thin line drawings that set two things side by
+side to be decoded were sent back twice.
+
+Draw the real thing the item names (an animal, an instrument, a vessel; a
+person as a face or a head and shoulders, not hands, which were sent back).
+A picture shows what its own title says: a step about a patent running out
+has a patent and a clock in it. The row's steps carry the same few props so
+they read as one story, and where the hero has characters the pictures reuse
+them. No picture carries a caption, and no two items share one. Method,
+sizes and the loop classes are in `references/graphics.md`.
 
 After each picture, look at it large:
 
@@ -304,8 +366,9 @@ counts only tell you where to look. Then, by hand:
 - **With no RFP** (`/<slug>`): the box says "Opening soon" and both buttons
   only say so.
 - **With the live RFP** (`?rfp=<post id>`, see `references/wiring.md` for
-  reading production safely): the amount, the funder's logo and linked name,
-  the status, and the bar at the bottom. The apply button opens the
+  reading production safely): "Backed by" with the funder's picture and
+  linked name above the headline, the amount, the backers' faces, the
+  status, and the bar at the bottom. The apply button opens the
   workspace with the guide beside the chat; the fund button opens the
   contribute panel.
 - **Stills**: run the inspector again with `--reduced-motion`. Every picture
@@ -314,6 +377,19 @@ counts only tell you where to look. Then, by hand:
   `?<slug>-art=off`: the text still reads.
 - **Each picture against its title.** Cover the title: can you tell what the
   picture is of? If not, redraw it more literally.
+- **Nothing gross.** Watch the hero move for ten seconds, then move the
+  cursor over it. If anything in it swarms, crawls or wriggles, or looks
+  like a cluster of holes, change the figure. If the cursor does nothing
+  you can see, add what it does.
+- **What the hero says.** Say aloud what the object literally shows. If it
+  is the neighbouring idea (time running out, on a page about extending it),
+  it is the wrong object.
+- **Hover each part of the hero**, and tap each on a phone: is it plain what
+  you did and what happened, within two seconds?
+- **Full size.** Open each hero screenshot at full size, not only a sheet of
+  thumbnails: a glass head that looked fine small read as an open skull
+  large, and a dial's extra hours were too thin to see.
+- **The small pictures**: one idea each, bold, moving, and no hands.
 - **A phone**: the figure sits above the headline, nothing overlaps, the row
   swipes, the bar's two buttons fit.
 - `npm run lint` and `npm run type-check`.
@@ -345,6 +421,7 @@ Needs your decision: <tax line unconfirmed, post id, anything you assumed>
 Look: <ground, the two faces, what the accent means>, in one line
 What is on the page, top to bottom:
 - Hero figure: <what it is and what it does>. Considered instead: <a>, <b>.
+  Options to choose from: <none | their letters and names, at /<slug>/heroes>
 - <Section>: <one sentence>
 - The list: <n> items, each with its own picture: <one sentence>
 - How to apply and the timeline: <one sentence each>
@@ -377,6 +454,9 @@ Before launch: <the checklist items still open>
 - [ ] The apply button reaches the workspace with the guide beside the chat,
       and the guide names the document as the call does.
 - [ ] The amount, the funder and the status on the page match the RFP.
+- [ ] One hero is chosen: it is `DEFAULT_HERO`, and the other options,
+      `heroes/`, `HeroSwitcher`, `ScaledFrame` and the `?hero=` switch in
+      `page.tsx` are deleted.
 - [ ] A row for the page is added to the table at the top of this file.
 
 ## Keeping this skill true

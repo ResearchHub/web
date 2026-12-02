@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   ...buildOpenGraphMetadata({
     title: 'Give',
     description:
-      'Give to science. Your gift goes directly to researchers around the world, funding the open, reproducible work that moves humanity forward.',
+      'Give to science, including from any donor-advised fund such as Fidelity, Schwab, or Vanguard. Your gift goes directly to researchers around the world, funding the open, reproducible work that moves humanity forward.',
     url: '/give',
   }),
   title: {

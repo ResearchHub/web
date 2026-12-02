@@ -7,6 +7,7 @@ import { stripHtml } from '@/utils/stringUtils';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { WorkHeaderProposal, WorkTabProvider } from '@/components/work/WorkHeader/index';
 import { FundPanelProvider } from '@/components/Funding/FundPanelContext';
+import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants';
 import { ProposalSidebar } from '@/components/work/ProposalSidebar';
 import { ProposalByline } from '@/components/work/ProposalByline';
 import { ProposalTabs } from '@/components/work/ProposalTabs';
@@ -126,6 +127,9 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
           }
         >
           <ProposalByline work={work} metadata={metadata} />
+          {metadata.fundraising && (
+            <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />
+          )}
           <Suspense>{children}</Suspense>
           {metadata.fundraising && (
             <ProposalActionBar

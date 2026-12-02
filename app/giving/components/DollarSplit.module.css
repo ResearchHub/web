@@ -1,12 +1,13 @@
 /*
- * One dollar in the middle splits into two: your gift slides left, our match slides right,
- * and they stay apart. It plays once: it waits on the single bill until the stage scrolls
- * into view (DollarSplit sets data-playing), then ends on the two bills.
- * Below them a flask of research is half full with one bill and fills up with two.
- * With reduced motion the two bills just sit apart and the flask is full.
+ * One dollar in the middle splits into two: your gift slides left, our quarter match slides
+ * right, and they stay apart. It plays once: it waits on the single bill until the stage scrolls
+ * into view (DollarSplit sets data-playing), then ends on the bill and the quarter.
+ * Below them a flask of research is four fifths full with the bill and fills up with the quarter.
+ * With reduced motion the bill and the quarter just sit apart and the flask is full.
  */
 .stage {
-  --split: 188px;
+  --gift-x: -92px;
+  --match-x: 200px;
   position: relative;
   height: 312px;
   max-width: 860px;
@@ -105,11 +106,22 @@
   animation-name: match;
 }
 
-.bill {
+.bill,
+.coin {
   display: block;
+  filter: drop-shadow(0 16px 22px rgba(30, 45, 25, 0.3));
+}
+
+.bill {
   width: 340px;
   height: 145px;
-  filter: drop-shadow(0 16px 22px rgba(30, 45, 25, 0.3));
+}
+
+/* Centered on the bill's height, so the two tags line up. */
+.coin {
+  width: 125px;
+  height: 125px;
+  margin: 10px 0;
 }
 
 .tag {
@@ -130,7 +142,7 @@
   animation-name: one;
 }
 
-/* 0-30% one bill, 30-70% the split, then the two bills stay apart. */
+/* 0-30% one bill, 30-70% the split, then the bill and the quarter stay apart. */
 @keyframes gift {
   0%,
   16% {
@@ -144,7 +156,7 @@
   }
   70%,
   100% {
-    transform: translateX(calc(var(--split) * -1)) rotate(-2deg);
+    transform: translateX(var(--gift-x)) rotate(-2deg);
   }
 }
 
@@ -155,7 +167,7 @@
   }
   70%,
   100% {
-    transform: translateX(var(--split)) rotate(2deg);
+    transform: translateX(var(--match-x)) rotate(2deg);
   }
 }
 
@@ -181,11 +193,11 @@
   }
 }
 
-/* Half full with your dollar, full once the match lands. */
+/* Four fifths full with your dollar, full once the match lands. */
 @keyframes liquid {
   0%,
   30% {
-    transform: scaleY(0.42);
+    transform: scaleY(0.7);
   }
   75%,
   100% {
@@ -230,7 +242,8 @@
 
 @media (max-width: 900px) {
   .stage {
-    --split: 116px;
+    --gift-x: -61px;
+    --match-x: 130px;
     height: 244px;
   }
   .side {
@@ -241,6 +254,11 @@
     width: 220px;
     height: 94px;
   }
+  .coin {
+    width: 82px;
+    height: 82px;
+    margin: 6px 0;
+  }
   .one {
     top: 136px;
   }
@@ -249,10 +267,11 @@
   }
 }
 
-/* Phones: small enough that both bills stay on screen once they split. */
+/* Phones: small enough that the bill and the quarter stay on screen once they split. */
 @media (max-width: 480px) {
   .stage {
-    --split: 86px;
+    --gift-x: -44px;
+    --match-x: 94px;
     height: 206px;
   }
   .side {
@@ -262,6 +281,11 @@
   .bill {
     width: 160px;
     height: 68px;
+  }
+  .coin {
+    width: 60px;
+    height: 60px;
+    margin: 4px 0;
   }
   .one {
     top: 110px;
@@ -288,10 +312,10 @@
     animation: none;
   }
   .gift {
-    transform: translateX(calc(var(--split) * -1)) rotate(-2deg);
+    transform: translateX(var(--gift-x)) rotate(-2deg);
   }
   .match {
-    transform: translateX(var(--split)) rotate(2deg);
+    transform: translateX(var(--match-x)) rotate(2deg);
   }
   .one,
   .bubbles {

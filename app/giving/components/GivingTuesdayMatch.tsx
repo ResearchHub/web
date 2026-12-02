@@ -17,10 +17,10 @@ export function GivingTuesdayMatch() {
           className="text-[40px] font-bold leading-[1.05] tracking-[-0.03em] text-[#0b1530] md:text-[60px]"
           style={DISPLAY_FONT}
         >
-          Your gift, <span className={BLUE_TEXT}>doubled.</span>
+          Your gift, <span className={BLUE_TEXT}>plus 25%.</span>
         </h2>
         <p className="mx-auto mt-5 max-w-[560px] text-lg text-[#1f2937]">
-          Every dollar you give before 2027 is matched, and the match goes to the same research you
+          We add 25% to every gift made before 2027, and the match goes to the same research you
           choose.
         </p>
 

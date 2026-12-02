@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
 import { formatDate, formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
 import { DOCUMENT_NAME, DOCUMENT_PLURAL } from '../data/content';
@@ -19,7 +18,11 @@ function counts(rfp: RfpView): string {
     .join(' · ');
 }
 
-/** The box's top for a call one funder pays for: the amount, and who put it up. */
+/**
+ * The box's top for a call one funder pays for: what has been raised, then
+ * the backers' faces with the counts. The funder itself is named above the
+ * headline (`BackedBy`).
+ */
 function Funded({ rfp }: { rfp: RfpView }) {
   const tally = counts(rfp);
   return (
@@ -32,36 +35,10 @@ function Funded({ rfp }: { rfp: RfpView }) {
           raised{rfp.status !== 'OPEN' && ` · ${statusLabel(rfp)}`}
         </span>
       </p>
-      {rfp.funder && (
-        <div className="mt-4 flex items-center gap-3 text-[14.5px] leading-snug text-[var(--__p__-soft)]">
-          {rfp.funder.logoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- a small logo from the API's storage
-            <img
-              src={rfp.funder.logoUrl}
-              alt=""
-              width={44}
-              height={44}
-              className="h-11 w-11 shrink-0 rounded-full bg-[var(--__p__-ground-2)] object-cover ring-1 ring-[rgb(var(--__p__-text-rgb)/0.28)]"
-            />
-          )}
-          <p>
-            Funded by{' '}
-            {rfp.funder.profileHref ? (
-              <Link
-                href={rfp.funder.profileHref}
-                className="font-semibold text-[var(--__p__-text)] underline decoration-[color:var(--__p__-line-2)] underline-offset-4 transition-colors hover:decoration-current"
-              >
-                {rfp.funder.name}
-              </Link>
-            ) : (
-              <span className="font-semibold text-[var(--__p__-text)]">{rfp.funder.name}</span>
-            )}
-            {tally && (
-              <span className="block tabular-nums text-[13.5px] text-[var(--__p__-mute)]">
-                {tally}
-              </span>
-            )}
-          </p>
+      {(rfp.backers.length > 0 || tally) && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] tabular-nums text-[var(--__p__-soft)]">
+          {rfp.backers.length > 0 && <Faces rfp={rfp} size={30} max={6} />}
+          {tally && <span>{tally}</span>}
         </div>
       )}
     </>
@@ -94,8 +71,8 @@ function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
 }
 
 /**
- * The box under the hero's paragraph: what has been raised and who is behind
- * it (`Funded`, or `Raising` on a page that raises toward a goal), the
+ * The box under the hero's paragraph: what has been raised and who has
+ * backed it (`Funded`, or `Raising` on a page that raises toward a goal), the
  * hero's two buttons (`children`) and the tax line as a footer. Every figure
  * is the live RFP's. Before the RFP is loaded it only says the call opens
  * soon.

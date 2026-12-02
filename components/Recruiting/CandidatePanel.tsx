@@ -8,7 +8,7 @@ import type { RecruitingPerson } from '@/types/recruiting';
 import { PageButton } from './CandidateListToolbar';
 import { experienceText, SECTOR_LABELS } from './filters/filterFormat';
 import { PersonEmail } from './PersonEmail';
-import { countryName, formatCount } from './personFormat';
+import { countryName, formatCount, safeWebUrl } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
 interface CandidatePanelProps {
@@ -80,6 +80,8 @@ export function CandidatePanel({
     .filter(Boolean)
     .join(' · ');
   const morePapers = person.matchedPapersCount - person.keyPapers.length;
+  const linkedinUrl = safeWebUrl(person.linkedinUrl);
+  const linkedinSource = safeWebUrl(person.linkedinSourceUrl);
 
   return (
     <section
@@ -181,7 +183,7 @@ export function CandidatePanel({
           )}
         </PanelSection>
 
-        <PanelSection title="Email">
+        <PanelSection title="Email and LinkedIn">
           <PersonEmail key={person.openalexId} person={person} onFindEmail={onFindEmail} />
         </PanelSection>
 
@@ -193,6 +195,28 @@ export function CandidatePanel({
             {person.orcidUrl && (
               <li>
                 <ProfileLink href={person.orcidUrl}>ORCID {person.orcid}</ProfileLink>
+              </li>
+            )}
+            {linkedinUrl && (
+              <li>
+                <ProfileLink href={linkedinUrl}>LinkedIn</ProfileLink>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  {linkedinSource ? (
+                    <>
+                      Linked from{' '}
+                      <a
+                        href={linkedinSource}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                      >
+                        their page
+                      </a>
+                    </>
+                  ) : (
+                    'Likely match, from a web search result naming them'
+                  )}
+                </p>
               </li>
             )}
           </ul>

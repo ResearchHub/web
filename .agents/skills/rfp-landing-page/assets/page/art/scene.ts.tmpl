@@ -24,6 +24,19 @@ export interface HeroOptions {
   /** Review: hold the figure this many seconds into its play. */
   at?: number | null;
   onReady?: () => void;
+  /**
+   * Where the figure's named parts are, whenever its layout changes, so the
+   * page can label them in its own type over the canvas. Most figures name
+   * none.
+   */
+  onLabels?: (labels: HeroLabel[]) => void;
+}
+
+/** A part of the figure to label: which, and where the label's top centre goes, in CSS pixels of the canvas. */
+export interface HeroLabel {
+  id: string;
+  x: number;
+  y: number;
 }
 
 export interface HeroHandle {
