@@ -4,9 +4,9 @@ import { safeRelativePath } from '@/utils/authReturn';
  * Where Scientist Finder lives:
  *
  * - `/recruiting` — the public landing page.
- * - `/recruiting/start` — signed in: sends the user on to the tool or to
- *   onboarding, whichever their account is ready for.
- * - `/recruiting/onboarding` — the one-screen onboarding.
+ * - `/recruiting/start` — signed in: sends the user on to the tool, or says
+ *   their account cannot use it.
+ * - `/recruiting/onboarding` — a redirect left where the onboarding screen was.
  * - `/recruiting/search` — a new search (the centred chat box).
  * - `/recruiting/search/<id>` — one search, its chat and its list.
  */
@@ -57,15 +57,9 @@ export function parseSearchPath(pathname: string | null): SearchRoute {
 export const signInHref = (returnTo: string): string =>
   `/auth/signin?callbackUrl=${encodeURIComponent(returnTo)}`;
 
-/** Onboarding, coming back to `next` (a path in the tool) once it is done. */
-export const onboardingHref = (next?: string | null): string =>
-  next
-    ? `${RECRUITING_ONBOARDING_PATH}?next=${encodeURIComponent(next)}`
-    : RECRUITING_ONBOARDING_PATH;
-
 /**
- * Where onboarding may send the user on to: a relative path under
- * `/recruiting/` other than onboarding itself, else null.
+ * Where the old onboarding path may send the user on to: a relative path
+ * under `/recruiting/` other than that path itself, else null.
  */
 export function safeRecruitingNext(next: string | null | undefined): string | null {
   const path = safeRelativePath(next);

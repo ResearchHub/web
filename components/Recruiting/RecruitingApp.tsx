@@ -8,7 +8,6 @@ import { FiltersSheet } from '@/components/modals/Recruiting/FiltersSheet';
 import { Tabs } from '@/components/ui/Tabs';
 import { useUser } from '@/contexts/UserContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { RECRUITING_REFUSAL_CODES } from '@/types/recruiting';
 import type { User } from '@/types/user';
 import { cn } from '@/utils/styles';
 import { CandidateListPane } from './CandidateListPane';
@@ -25,12 +24,7 @@ import {
   SearchNotFound,
 } from './RecruitingStates';
 import { RecruitingTopBar } from './RecruitingTopBar';
-import {
-  onboardingHref,
-  parseSearchPath,
-  RECRUITING_SEARCH_PATH,
-  signInHref,
-} from './recruitingRoutes';
+import { parseSearchPath, signInHref } from './recruitingRoutes';
 import { usePanelLayout } from './usePanelLayout';
 import { useRecruitingChat, type RecruitingChatState } from './useRecruitingChat';
 
@@ -70,20 +64,9 @@ function RecruitingTool({
   const { searches } = state;
   const { chat } = state.session;
 
-  // Every page asks for the listing, and a refused one says why: an account
-  // that may use Scientist Finder but has not onboarded goes to onboarding, and
-  // comes back here once it is done.
-  const router = useRouter();
-  const needsOnboarding =
-    searches.access === 'hidden' &&
-    searches.accessCode === RECRUITING_REFUSAL_CODES.onboardingRequired;
-  useEffect(() => {
-    if (needsOnboarding) router.replace(onboardingHref(pathname ?? RECRUITING_SEARCH_PATH));
-  }, [needsOnboarding, router, pathname]);
-
   // Until the listing has answered, it is not known whether this account may
   // use the tool at all: the open chat (if any) loads meanwhile.
-  if (searches.scopeKey == null || needsOnboarding) return <RecruitingShellSkeleton />;
+  if (searches.scopeKey == null) return <RecruitingShellSkeleton />;
   // Any other 403, from the listing or from the open chat.
   if (searches.access === 'hidden' || chat.access === 'unauthorized') {
     return <RecruitingNotAvailable />;

@@ -55,7 +55,6 @@ export const config = {
   matcher: [
     '/workspace',
     '/recruiting/start',
-    '/recruiting/onboarding',
     '/recruiting/search/:path*',
     '/referral',
     '/lists',

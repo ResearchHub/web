@@ -10,17 +10,12 @@ import {
   RecruitingNotAvailable,
   RecruitingShellSkeleton,
 } from './RecruitingStates';
-import {
-  RECRUITING_ONBOARDING_PATH,
-  RECRUITING_SEARCH_PATH,
-  RECRUITING_START_PATH,
-  signInHref,
-} from './recruitingRoutes';
+import { RECRUITING_SEARCH_PATH, RECRUITING_START_PATH, signInHref } from './recruitingRoutes';
 
 /**
  * `/recruiting/start`, where "Get started" and every sign-in or sign-up from
- * the landing page lead: asks whether the account is ready and sends it on to
- * the tool or to onboarding. Shows the tool's skeleton while it decides.
+ * the landing page lead: asks whether the account may use the tool and sends
+ * it on. Shows the tool's skeleton while it decides.
  */
 export function RecruitingStart() {
   const router = useRouter();
@@ -41,7 +36,6 @@ export function RecruitingStart() {
 
   useEffect(() => {
     if (access.status === 'ready') router.replace(RECRUITING_SEARCH_PATH);
-    else if (access.status === 'needs_onboarding') router.replace(RECRUITING_ONBOARDING_PATH);
   }, [access.status, router]);
 
   if (access.status === 'unavailable') return <RecruitingNotAvailable />;
