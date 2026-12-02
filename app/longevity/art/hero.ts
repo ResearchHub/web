@@ -1,4 +1,4 @@
-import { clamp01, play, ramp, type HeroStart, type Scene } from './scene';
+import { clamp01, play, ramp, softwareRendered, type HeroStart, type Scene } from './scene';
 
 /**
  * The hero's figure: more steps. A person climbs a stair of years: a flight
@@ -15,13 +15,22 @@ import { clamp01, play, ramp, type HeroStart, type Scene } from './scene';
  * next gold slab flies from the cursor to its place at once, and the climber
  * goes faster toward it.
  *
- * It is one fragment shader over the whole canvas. The stair is a signed
- * distance repeated along its run. The climber is a signed distance posed
- * each frame from here (hips, knees, ankles, feet, elbows, wrists and hands
- * are worked out for a calm climb and sent as points): a figurine of a
- * person, seen from behind and the side, in a pale top, blue trousers and
- * dark shoes, softly lit, whose shadow falls on the slabs. In a wide, low
- * space (a phone) the same slabs lie almost level, as a path.
+ * It is one fragment shader, run only over the patch of the canvas the
+ * scene can reach; the rest is cleared to the page's ground. Work the shader
+ * does more than once (the two legs, the two arms, the samples that give a
+ * surface its slope, a pixel's second take) is written as loops, not as
+ * copies: where the graphics are drawn by the processor the shader is built
+ * before the first frame, and one several times the size takes over a
+ * minute to build and holds the page up while it does. There the figure is
+ * drawn once and not played (see `play` in scene.ts).
+ *
+ * The stair is a signed distance repeated along its run. The climber is a
+ * signed distance posed each frame from here (hips, knees, ankles, feet,
+ * elbows, wrists and hands are worked out for a calm climb and sent as
+ * points): a figurine of a person, seen from behind and the side, in a pale
+ * top, blue trousers and dark shoes, softly lit, whose shadow falls on the
+ * slabs. In a wide, low space (a phone) the same slabs lie almost level, as
+ * a path.
  *
  * The ages are not drawn in the shader: they are the page's own type, in
  * spans the scene places over the canvas each frame (`options.labels`), so
@@ -68,6 +77,13 @@ const RECORD = 122;
 const DEEPEST = -4;
 /** Room left under a slab's near end for its age, in the scene's units. */
 const AGE_ROOM = 0.2;
+/**
+ * How far about the gold slabs their glow can be seen, and about a slab on
+ * its way, in the scene's units: past this it is under half a level of
+ * colour, and is not worked out.
+ */
+const GLOW = 2.45;
+const GLOW_NEW = 1.3;
 /** The camera stands this far off. */
 const DISTANCE = 15;
 /** The most canvas pixels one of the scene's units may take. */
@@ -109,9 +125,6 @@ uniform vec3 uO, uBx, uBy, uBz;
 uniform vec3 uJ[14];
 // Gold light on the climber: how much, and the height it comes from.
 uniform vec2 uWarm;
-// The patch of the canvas the scene can reach, in pixels: the rest is the
-// page's ground and is not worked out.
-uniform vec4 uPatch;
 
 const float HALF_W = ${f(HALF_W)};
 const float THICK = ${f(THICK)};
@@ -159,32 +172,14 @@ const vec3 HEAD_R = vec3(0.172, 0.205, 0.19);
 const float HEM = -0.31;
 const float CLOTH = 0.016;
 
-// The skin that shows about the head: the head with its jaw, ears and nose,
-// and the neck. There is no more of a face than that.
-float sdFace(vec3 p) {
-  float head = smin(ellipsoid(p - HEAD, HEAD_R),
-    ellipsoid(p - vec3(0.0, 0.859, 0.056), vec3(0.118, 0.12, 0.126)), 0.07);
-  float neck = limb(p, vec3(0.0, 0.56, -0.006), vec3(0.0, 0.82, 0.004), 0.068, 0.062);
-  float d = smin(head, neck, 0.045);
-  // Far off, the ears and the nose are not worked out: they stand no
-  // further out than this.
-  if (d > 0.1) return d - 0.05;
-  vec3 e = vec3(abs(p.x), p.y, p.z);
-  d = smin(d, ellipsoid(e - vec3(0.169, 0.944, 0.004), vec3(0.021, 0.047, 0.032)), 0.014);
-  return smin(d, ellipsoid(p - vec3(0.0, 0.926, 0.198), vec3(0.023, 0.036, 0.031)), 0.032);
-}
+const vec3 NECK_A = vec3(0.0, 0.56, -0.006);
+const vec3 NECK_B = vec3(0.0, 0.82, 0.004);
 
-// Hair: a cap over the crown, the sides and the back of the head, proud of
-// the scalp, its edge high at the brow and low at the nape.
-float sdHair(vec3 p) {
-  vec3 q = p - HEAD;
-  float cap = ellipsoid(q - vec3(0.0, 0.02, -0.022), HEAD_R * vec3(1.085, 1.08, 1.1));
-  float edge = 0.022 + (q.z < 0.0 ? 0.92 : 0.5) * q.z;
-  return max(cap, 0.75 * (edge - q.y));
-}
-
-float sdHead(vec3 p) {
-  return min(sdFace(p), sdHair(p));
+// The four corners of a tetrahedron: a surface's slope is found from its
+// distance at these four places about a point.
+vec3 corner(int i) {
+  float k = float(i);
+  return 2.0 * vec3(mod(floor(0.5 * k + 1.5), 2.0), mod(floor(0.5 * k), 2.0), mod(k, 2.0)) - 1.0;
 }
 
 // The body under the clothes: chest, waist and hips, and the shoulders.
@@ -198,119 +193,121 @@ float sdTorso(vec3 p) {
   return smin(d, yoke, 0.08);
 }
 
-// The top: a little off the body, down to its hem. t is sdTorso at p.
-float sdTop(vec3 p, float t) {
-  return max(t - CLOTH, HEM - p.y);
+// The legs, one and then the other: (trousers, shoes).
+vec2 sdLegs(vec3 p) {
+  vec2 res = vec2(1e3);
+  for (int s = 0; s < 2; s++) {
+    vec3 hip = vec3(s == 0 ? ${f(HIP_X)} : ${f(-HIP_X)}, ${f(HIP_Y)}, 0.0);
+    // A knee is a soft bend, not a crease.
+    res.x = min(res.x, smin(
+      limb(p, hip, uJ[4 * s], 0.138, 0.106),
+      limb(p, uJ[4 * s], uJ[4 * s + 1], 0.106, 0.082), 0.03));
+    res.y = min(res.y, limb(p, uJ[4 * s + 2], uJ[4 * s + 3], 0.062, 0.05));
+  }
+  return res;
 }
 
-float sdTrousers(vec3 p) {
-  vec3 a = vec3(${f(HIP_X)}, ${f(HIP_Y)}, 0.0);
-  vec3 b = vec3(${f(-HIP_X)}, ${f(HIP_Y)}, 0.0);
-  // A knee is a soft bend, not a crease.
-  return min(
-    smin(limb(p, a, uJ[0], 0.138, 0.106), limb(p, uJ[0], uJ[1], 0.106, 0.082), 0.03),
-    smin(limb(p, b, uJ[4], 0.138, 0.106), limb(p, uJ[4], uJ[5], 0.106, 0.082), 0.03));
+// The arms: (sleeves, hands).
+vec2 sdArms(vec3 p) {
+  vec2 res = vec2(1e3);
+  for (int s = 0; s < 2; s++) {
+    vec3 shoulder = vec3(s == 0 ? 0.328 : -0.328, 0.5, 0.0);
+    res.x = min(res.x, smin(
+      limb(p, shoulder, uJ[3 * s + 8], 0.094, 0.074),
+      limb(p, uJ[3 * s + 8], uJ[3 * s + 9], 0.074, 0.06), 0.03));
+    res.y = min(res.y, limb(p, uJ[3 * s + 9], uJ[3 * s + 10], 0.05, 0.046));
+  }
+  return res;
 }
 
-float sdShoes(vec3 p) {
-  return min(limb(p, uJ[2], uJ[3], 0.062, 0.05), limb(p, uJ[6], uJ[7], 0.062, 0.05));
-}
-
-float sdSleeves(vec3 p) {
-  return min(
-    smin(limb(p, vec3(0.328, 0.5, 0.0), uJ[8], 0.094, 0.074), limb(p, uJ[8], uJ[9], 0.074, 0.06), 0.03),
-    smin(limb(p, vec3(-0.328, 0.5, 0.0), uJ[11], 0.094, 0.074), limb(p, uJ[11], uJ[12], 0.074, 0.06), 0.03));
-}
-
-float sdHands(vec3 p) {
-  return min(limb(p, uJ[9], uJ[10], 0.05, 0.046), limb(p, uJ[12], uJ[13], 0.05, 0.046));
-}
-
-float sdLegs(vec3 p) {
-  return smin(sdTrousers(p), sdShoes(p), 0.03);
-}
-
-float sdArms(vec3 p) {
-  return min(sdSleeves(p), sdHands(p));
-}
-
-// The arm runs into the shoulder, and swings clear of the hips.
-float armBlend(float y) {
-  return 0.02 + 0.05 * smoothstep(0.24, 0.42, y);
-}
-
-// The whole climber. A part that is far off is not worked out: a lower bound
-// stands in for it.
-float sdFigure(vec3 p) {
+// The climber: (how far off, which part is nearest). The parts: 0 skin,
+// 1 hair, 2 the top, 3 trousers, 4 shoes. Looking for them along a ray, a
+// part that is far off is not worked out: a lower bound stands in for it.
+// With whole set every part is, so the distance is smooth.
+vec2 sdFigure(vec3 p, bool whole) {
   float d;
-  if (p.y > -0.74) {
+  float best = 1e3;
+  float part = 2.0;
+  if (whole || p.y > -0.74) {
     float t = sdTorso(p);
-    d = min(t, sdTop(p, t));
-    if (p.y > 0.38) d = smin(d, sdHead(p), 0.06);
-    else d = min(d, 0.49 - p.y);
+    // The top stands a little off the body, down to its hem; under the hem
+    // the body is in trousers.
+    float top = max(t - CLOTH, HEM - p.y);
+    d = min(t, top);
+    best = d;
+    part = top < t ? 2.0 : 3.0;
   } else {
     d = -0.56 - p.y;
   }
-  if (p.y < -0.18) d = smin(d, sdLegs(p), 0.07);
-  else d = min(d, p.y + 0.35);
-  if (abs(p.x) > 0.17 && p.y < 0.66 && p.y > -0.76) d = smin(d, sdArms(p), armBlend(p.y));
-  else d = min(d, max(0.23 - abs(p.x), max(p.y - 0.6, -0.64 - p.y)));
-  return d;
-}
-
-// The same with every part worked out, so the distance is smooth: for the
-// shadow, where a lower bound would show as a shadow of its own.
-float sdWhole(vec3 p) {
-  float t = sdTorso(p);
-  float d = smin(min(t, sdTop(p, t)), sdHead(p), 0.06);
-  d = smin(d, sdLegs(p), 0.07);
-  return smin(d, sdArms(p), armBlend(p.y));
+  if (whole || p.y > 0.38) {
+    // The skin that shows about the head: the head with its jaw, and the
+    // neck. There is no more of a face than ears and a nose, and far off
+    // they are not worked out: they stand no further out than this.
+    float face = smin(
+      smin(ellipsoid(p - HEAD, HEAD_R),
+        ellipsoid(p - vec3(0.0, 0.859, 0.056), vec3(0.118, 0.12, 0.126)), 0.07),
+      limb(p, NECK_A, NECK_B, 0.068, 0.062), 0.045);
+    if (face > 0.1) {
+      face -= 0.05;
+    } else {
+      vec3 e = vec3(abs(p.x), p.y, p.z);
+      face = smin(face, ellipsoid(e - vec3(0.169, 0.944, 0.004), vec3(0.021, 0.047, 0.032)), 0.014);
+      face = smin(face, ellipsoid(p - vec3(0.0, 0.926, 0.198), vec3(0.023, 0.036, 0.031)), 0.032);
+    }
+    // Hair: a cap over the crown, the sides and the back of the head, proud
+    // of the scalp, its edge high at the brow and low at the nape.
+    vec3 q = p - HEAD;
+    float hair = max(
+      ellipsoid(q - vec3(0.0, 0.02, -0.022), HEAD_R * vec3(1.085, 1.08, 1.1)),
+      0.75 * (0.022 + (q.z < 0.0 ? 0.92 : 0.5) * q.z - q.y));
+    float head = min(face, hair);
+    d = smin(d, head, 0.06);
+    if (head < best) {
+      best = head;
+      part = hair < face ? 1.0 : 0.0;
+    }
+  } else {
+    d = min(d, 0.49 - p.y);
+  }
+  if (whole || p.y < -0.18) {
+    vec2 legs = sdLegs(p);
+    d = smin(d, smin(legs.x, legs.y, 0.03), 0.07);
+    if (legs.x < best) {
+      best = legs.x;
+      part = 3.0;
+    }
+    if (legs.y < best) {
+      best = legs.y;
+      part = 4.0;
+    }
+  } else {
+    d = min(d, p.y + 0.35);
+  }
+  if (whole || (abs(p.x) > 0.17 && p.y < 0.66 && p.y > -0.76)) {
+    vec2 arms = sdArms(p);
+    // The arm runs into the shoulder, and swings clear of the hips.
+    d = smin(d, min(arms.x, arms.y), 0.02 + 0.05 * smoothstep(0.24, 0.42, p.y));
+    if (arms.x < best) {
+      best = arms.x;
+      part = 2.0;
+    }
+    if (arms.y < best) part = 0.0;
+  } else {
+    d = min(d, max(0.23 - abs(p.x), max(p.y - 0.6, -0.64 - p.y)));
+  }
+  return vec2(d, part);
 }
 
 // The climber plainly, for the shadow they cast: the head as one round, no
 // ears, nose or hairline, which a soft shadow cannot show.
 float sdCast(vec3 p) {
   float d = sdTorso(p) - CLOTH;
-  d = smin(d, limb(p, vec3(0.0, 0.56, -0.006), vec3(0.0, 0.82, 0.004), 0.068, 0.062), 0.05);
+  d = smin(d, limb(p, NECK_A, NECK_B, 0.068, 0.062), 0.05);
   d = min(d, ellipsoid(p - HEAD - vec3(0.0, 0.012, -0.012), HEAD_R * 1.07));
-  d = smin(d, sdTrousers(p), 0.07);
-  return min(d, min(sdShoes(p), sdArms(p)));
-}
-
-// What a point on the climber is: 0 skin, 1 hair, 2 the top, 3 trousers, 4 shoes.
-float partAt(vec3 p) {
-  float best = sdFace(p);
-  float part = 0.0;
-  float d = sdHair(p);
-  if (d < best) {
-    best = d;
-    part = 1.0;
-  }
-  d = sdHands(p);
-  if (d < best) {
-    best = d;
-    part = 0.0;
-  }
-  float t = sdTorso(p);
-  d = min(sdSleeves(p), sdTop(p, t));
-  if (d < best) {
-    best = d;
-    part = 2.0;
-  }
-  d = min(sdTrousers(p), t);
-  if (d < best) {
-    best = d;
-    part = 3.0;
-  }
-  if (sdShoes(p) < best) part = 4.0;
-  return part;
-}
-
-vec3 nFigure(vec3 p) {
-  const vec2 e = vec2(0.0015, -0.0015);
-  return normalize(
-    e.xyy * sdFigure(p + e.xyy) + e.yyx * sdFigure(p + e.yyx) +
-    e.yxy * sdFigure(p + e.yxy) + e.xxx * sdFigure(p + e.xxx));
+  vec2 legs = sdLegs(p);
+  vec2 arms = sdArms(p);
+  d = smin(d, legs.x, 0.07);
+  return min(d, min(legs.y, min(arms.x, arms.y)));
 }
 
 vec3 toFigure(vec3 v) {
@@ -373,10 +370,12 @@ vec2 sdScene(vec3 p) {
 }
 
 vec3 nScene(vec3 p) {
-  const vec2 e = vec2(0.0012, -0.0012);
-  return normalize(
-    e.xyy * sdScene(p + e.xyy).x + e.yyx * sdScene(p + e.yyx).x +
-    e.yxy * sdScene(p + e.yxy).x + e.xxx * sdScene(p + e.xxx).x);
+  vec3 n = vec3(0.0);
+  for (int i = 0; i < 4; i++) {
+    vec3 e = corner(i);
+    n += e * sdScene(p + 0.0012 * e).x;
+  }
+  return normalize(n);
 }
 
 // Where o + d t lies between lo and hi.
@@ -553,10 +552,21 @@ vec3 edgeColour(vec3 p, float which) {
 // figurine under one soft light, with the room's blue in its shadows, a
 // pale edge toward the light, and the gold's glow from below once they
 // stand on it.
-vec3 shadeFigure(vec3 q, vec3 rd, float worldY) {
-  vec3 nl = nFigure(q);
+vec3 shadeFigure(vec3 q, float part, vec3 rd, float worldY) {
+  // The slope of the surface, from four places about the point; and then a
+  // fifth, a little way out along it, for how open the point is.
+  vec3 nl = vec3(0.0);
+  float open = 1.0;
+  for (int i = 0; i < 5; i++) {
+    vec3 e = corner(i);
+    if (i < 4) {
+      nl += e * sdFigure(q + 0.0015 * e, false).x;
+    } else {
+      nl = normalize(nl);
+      open = clamp(sdFigure(q + nl * 0.08, true).x / 0.08, 0.0, 1.0);
+    }
+  }
   vec3 n = uBx * nl.x + uBy * nl.y + uBz * nl.z;
-  float part = partAt(q);
   vec3 base = vec3(0.86, 0.63, 0.49);
   if (part > 0.5) base = vec3(0.27, 0.17, 0.12);
   if (part > 1.5) base = vec3(0.9, 0.87, 0.81);
@@ -570,7 +580,6 @@ vec3 shadeFigure(vec3 q, vec3 rd, float worldY) {
   float sky = 0.5 + 0.5 * n.y;
   float wrap = clamp(dot(n, uLight) * 0.58 + 0.42, 0.0, 1.0);
   // Folds and the places parts meet are a little darker.
-  float open = clamp(sdWhole(q + nl * 0.08) / 0.08, 0.0, 1.0);
   float ao = 0.55 + 0.45 * open;
   // The shadows take the room's blue; skin keeps more of its own warmth.
   vec3 ambient = mix(mix(uGround * 1.9, vec3(0.62), part < 0.5 ? 0.55 : 0.2),
@@ -662,42 +671,44 @@ vec3 render(vec2 frag) {
   if (fb.x < fb.y && fb.x < tStair) {
     float t = fb.x;
     float far = min(fb.y, tStair);
-    float hit = 0.0;
+    // Where the ray meets them, or else where it came nearest: a near miss
+    // softens the outline.
     float miss = 1e3;
-    float missAt = t;
+    float at = t;
+    float part = 0.0;
     for (int i = 0; i < 90; i++) {
-      float g = sdFigure(o + d * t);
-      float cover = g / (pixel * t);
+      vec2 g = sdFigure(o + d * t, false);
+      float cover = g.x / (pixel * t);
       if (cover < miss) {
         miss = cover;
-        missAt = t;
+        at = t;
+        part = g.y;
       }
-      if (g < 0.0007) {
-        hit = 1.0;
+      if (g.x < 0.0007) {
+        miss = 0.0;
         break;
       }
-      t += max(g, 0.001);
+      t += max(g.x, 0.001);
       if (t > far) break;
     }
-    if (hit > 0.5) {
-      col = shadeFigure(o + d * t, rd, ro.y + rd.y * t);
-    } else if (miss < 1.0) {
-      // A near miss softens the outline.
-      col = mix(col, shadeFigure(o + d * missAt, rd, ro.y + rd.y * missAt), 1.0 - miss);
+    if (miss < 1.0) {
+      col = mix(col, shadeFigure(o + d * at, part, rd, ro.y + rd.y * at), 1.0 - miss);
     }
   }
   return mix(uGround, col, uStair.z);
 }
 
 void main() {
-  vec2 at = gl_FragCoord.xy;
-  vec3 col = uGround;
-  if (at.x > uPatch.x && at.y > uPatch.y && at.x < uPatch.z && at.y < uPatch.w) {
-    col = render(at);
-    if (uAA > 1.5) {
-      col = 0.5 * (col + render(at + vec2(0.5, 0.37)));
+  // Where a pixel is a whole canvas pixel wide, it is taken twice.
+  vec3 col = vec3(0.0);
+  for (int i = 0; i < 2; i++) {
+    col += render(gl_FragCoord.xy + float(i) * vec2(0.5, 0.37));
+    if (uAA < 1.5) {
+      col *= 2.0;
+      break;
     }
   }
+  col *= 0.5;
   col += (hash(vec3(gl_FragCoord.xy, 7.0)) - 0.5) / 255.0;
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -913,12 +924,14 @@ export const createHero: HeroStart = (canvas, options) => {
     bz: at('uBz'),
     joints: at('uJ'),
     warm: at('uWarm'),
-    patch: at('uPatch'),
   };
 
   // The page's colours: the cyanotype ground, the white line, the lighter
   // blue line, and the coral-gold that means renewed.
-  gl.uniform3fv(at('uGround'), rgb(options.ground, [0.075, 0.243, 0.557]));
+  const ground = rgb(options.ground, [0.075, 0.243, 0.557]);
+  gl.uniform3fv(at('uGround'), ground);
+  // All of the canvas the figure cannot reach is only cleared to the ground.
+  gl.clearColor(ground[0], ground[1], ground[2], 1);
   gl.uniform3fv(at('uInk'), rgb(options.text, [0.953, 0.969, 1]));
   gl.uniform3fv(at('uGold'), rgb(options.accent, [1, 0.678, 0.4]));
   gl.uniform3fv(at('uSky'), rgb(options.ink2, [0.486, 0.737, 0.969]));
@@ -1165,6 +1178,7 @@ export const createHero: HeroStart = (canvas, options) => {
     return far > 1.5 ? mul(off, 1.5 / far) : off;
   }
 
+  /** Back to the foot of the stair, for another round. */
   function restart() {
     s = FIRST;
     drawn = FIRST;
@@ -1174,13 +1188,24 @@ export const createHero: HeroStart = (canvas, options) => {
     held = 0;
     flash = 0;
     reach = 1;
-    scale = views[1].scale;
-    centre = { x: views[1].x, y: views[1].y };
+    const view = views[1] ?? views[0];
+    scale = view.scale;
+    centre = { x: view.x, y: view.y };
   }
 
   const scene: Scene = {
     // On the first gold slabs, mid-stride, with the third on its way.
     stillAt: 5.7,
+    software: softwareRendered(gl),
+    reset() {
+      restart();
+      stride = 1;
+      lit = 0;
+      warm = 0;
+      fade = 1;
+      fading = null;
+      pointer = null;
+    },
     resize(w, h, ratio, visible) {
       width = w;
       height = h;
@@ -1315,18 +1340,21 @@ export const createHero: HeroStart = (canvas, options) => {
       gl.uniform3fv(U.joints, figure.joints);
       gl.uniform2f(U.warm, warm, figure.o[1] + HIP_Y - HIP_H);
 
-      // Only the patch the scene can reach is worked out: the stair, the
-      // figure, the slab on its way, and the gold's glow about them.
+      // Only the patch of the canvas the scene can reach is worked out; the
+      // rest is the page's ground, and is only cleared. The patch holds the
+      // stair, the climber and the slab on its way, and as far about the
+      // gold slabs as their glow reaches.
       let minX = Infinity;
       let maxX = -Infinity;
       let minY = Infinity;
       let maxY = -Infinity;
-      const take = (p: Vec3) => {
+      const take = (p: Vec3, about = 0) => {
         const q = onCanvas(p);
-        minX = Math.min(minX, q.x);
-        maxX = Math.max(maxX, q.x);
-        minY = Math.min(minY, q.y);
-        maxY = Math.max(maxY, q.y);
+        const r = about * scale;
+        minX = Math.min(minX, q.x - r);
+        maxX = Math.max(maxX, q.x + r);
+        minY = Math.min(minY, q.y - r);
+        maxY = Math.max(maxY, q.y + r);
       };
       for (const x of [-HALF_W - 0.1, HALF_W + 0.1]) {
         take([x, (lowest - 0.5) * rise - THICK_TOP, (lowest - 0.5) * run]);
@@ -1340,15 +1368,23 @@ export const createHero: HeroStart = (canvas, options) => {
           for (const y of [-0.65, 0.65]) take([x, place[1] + y, place[2] + y]);
         }
       }
-      const spread = (lit > 0.004 ? 1.9 : 0.05) * scale;
-      gl.uniform4f(
-        U.patch,
-        (minX - spread) * dpr,
-        (height - maxY - spread) * dpr,
-        (maxX + spread) * dpr,
-        (height - minY + spread) * dpr
-      );
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (lit > 0.004) {
+        take(from, GLOW);
+        take(to, GLOW);
+      }
+      if (arriving) take(place, GLOW_NEW);
+      const edge = 0.05 * scale;
+      const x0 = Math.max(0, Math.floor((minX - edge) * dpr));
+      const y0 = Math.max(0, Math.floor((height - maxY - edge) * dpr));
+      const x1 = Math.min(canvas.width, Math.ceil((maxX + edge) * dpr));
+      const y1 = Math.min(canvas.height, Math.ceil((height - minY + edge) * dpr));
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (x1 > x0 && y1 > y0) {
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(x0, y0, x1 - x0, y1 - y0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
 
       // Each age sits just under the near end of its slab, and goes where
       // the slab goes: up out of the blue with the pale ones, in from the
