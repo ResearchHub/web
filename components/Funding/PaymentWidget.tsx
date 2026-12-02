@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useId } from 'react';
-import { CreditCard, Plus, Minus, Check, Coins, Landmark } from 'lucide-react';
+import { CreditCard, Plus, Minus, Check, Coins, HandHeart } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faApplePay, faGooglePay, faPaypal } from '@fortawesome/free-brands-svg-icons';
 import { ResearchCoinIcon } from '@/components/ui/icons/ResearchCoinIcon';
@@ -256,7 +256,7 @@ export function PaymentWidget({
         hasNonprofit && dafProvider ? (
           <DafProviderLogo provider={dafProvider} className="h-[18px] w-[18px] rounded-sm" />
         ) : (
-          <Landmark className="h-[18px] w-[18px] text-gray-600" />
+          <HandHeart className="h-[18px] w-[18px] text-gray-600" />
         ),
     },
     {
@@ -546,7 +546,6 @@ export function PaymentWidget({
             providers={VISIBLE_DAF_PROVIDERS}
             selected={dafProvider}
             onSelect={onDafProviderChange}
-            endaomentDescription={endaomentDescription}
           />
         </div>
       )}
