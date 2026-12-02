@@ -46,6 +46,7 @@ export const PAYMENT_FEES = {
   apple_pay: PLATFORM_FEE_PERCENTAGE_CARD,
   google_pay: PLATFORM_FEE_PERCENTAGE_CARD,
   paypal: PLATFORM_FEE_PERCENTAGE_CARD,
+  daf: PLATFORM_FEE_PERCENTAGE_CARD,
   endaoment: PLATFORM_FEE_PERCENTAGE_CARD,
   daf_grant: PLATFORM_FEE_PERCENTAGE_CARD,
 } as const;
@@ -59,6 +60,7 @@ export type PaymentMethodType =
   | 'funding_pool'
   | 'funding_pool_daf'
   | 'credit_card'
+  | 'daf'
   | 'endaoment'
   | 'daf_grant'
   | 'apple_pay'
@@ -70,6 +72,26 @@ export type PaymentMethodType =
  * These can be re-enabled when the integration is complete.
  */
 export const HIDDEN_PAYMENT_METHODS: PaymentMethodType[] = ['paypal'];
+
+/**
+ * Every donor-advised fund is one payment option. `daf` is that option before
+ * the donor picks their DAF; Endaoment turns it into `endaoment` (paid now
+ * from the connected fund), any other DAF into `daf_grant` (a grant they
+ * recommend at their sponsor).
+ */
+export const DAF_PAYMENT_METHODS = ['daf', 'endaoment', 'daf_grant'] as const;
+export type DafPaymentMethod = (typeof DAF_PAYMENT_METHODS)[number];
+
+export const isDafPaymentMethod = (
+  method: PaymentMethodType | null | undefined
+): method is DafPaymentMethod =>
+  !!method && (DAF_PAYMENT_METHODS as readonly PaymentMethodType[]).includes(method);
+
+/** A DAF the donor can pick under the donor-advised fund option. */
+export type DafProvider = 'ENDAOMENT' | DafSponsor;
+
+export const dafProviderPaymentMethod = (provider: DafProvider): DafPaymentMethod =>
+  provider === 'ENDAOMENT' ? 'endaoment' : 'daf_grant';
 
 /** The 501(c)(3) a donor's DAF sponsor pays; it holds the ResearchHub Charitable Fund. */
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
@@ -181,12 +203,13 @@ export const DAF_SPONSORS: Record<
   },
 };
 
-/** The largest sponsors, shown as cards; the rest are found by search. */
-export const FEATURED_DAF_SPONSORS: DafSponsor[] = [
-  'FIDELITY_CHARITABLE',
-  'NATIONAL_PHILANTHROPIC_TRUST',
-  'SCHWAB_DAFGIVING360',
-  'VANGUARD_CHARITABLE',
+/**
+ * The DAFs in the order the picker lists them: Endaoment first, since it pays
+ * now, then the other sponsors largest first, then "Another provider".
+ */
+export const DAF_PROVIDERS: DafProvider[] = [
+  'ENDAOMENT',
+  ...(Object.keys(DAF_SPONSORS) as DafSponsor[]),
 ];
 
 export const AWARD_PAYMENT_METHODS: readonly PaymentMethodType[] = [

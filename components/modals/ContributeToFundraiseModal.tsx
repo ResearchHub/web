@@ -26,6 +26,7 @@ import {
   type StripePaymentContext,
 } from '@/components/Funding';
 import { getPoolDafHoldingUsd } from '@/components/Funding/lib/useAllocateFromFundingPool';
+import type { DafPaymentMethod } from '@/components/Funding/lib/constants';
 import { DafGrantInstructions } from '@/components/Funding/DafGrantInstructions';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
@@ -393,7 +394,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   );
 
   const handleConfirmPayment = async (
-    paymentMethod: Exclude<PaymentMethodType, 'endaoment' | 'daf_grant'>
+    paymentMethod: Exclude<PaymentMethodType, DafPaymentMethod>
   ) => {
     try {
       const amountProblem = getAmountProblem(amountUsd);

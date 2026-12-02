@@ -8,7 +8,6 @@ import { ResearchCoinIcon } from '@/components/ui/icons/ResearchCoinIcon';
 import { Button } from '@/components/ui/Button';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
-import Image from 'next/image';
 import {
   usePaymentMethod,
   usePaymentCalculations,
@@ -18,6 +17,13 @@ import {
   type PaymentMethodType,
   type WalletAvailability,
 } from './lib';
+import {
+  DAF_PROVIDERS,
+  dafProviderPaymentMethod,
+  isDafPaymentMethod,
+  type DafProvider,
+} from './lib/constants';
+import { DafProviderLogo, DafProviderPicker, dafProviderName } from './DafProviderPicker';
 import { CreditCardForm, type StripePaymentContext } from './CreditCardForm';
 import { useEndaoment } from '@/contexts/EndaomentContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
@@ -29,7 +35,7 @@ import { formatUsdValue } from '@/utils/number';
 interface PaymentOption {
   id: PaymentMethodType;
   title: string;
-  description?: React.ReactNode; // Optional - only for RSC and Endaoment
+  description?: React.ReactNode;
   icon: React.ReactNode;
   badge?: string;
   /** When set, the option is shown but can't be picked; shown on hover */
@@ -71,8 +77,12 @@ interface PaymentWidgetProps {
   hideButton?: boolean;
   /** Wallet payment method availability from Stripe */
   walletAvailability: WalletAvailability;
-  /** Whether to list the donor-advised fund options (Endaoment and other DAFs) at all */
+  /** Whether to offer the donor-advised fund option (Endaoment and other DAFs) at all */
   offerEndaoment?: boolean;
+  /** The DAF picked under the donor-advised fund option, which the caller keeps */
+  dafProvider?: DafProvider | null;
+  /** Called when the donor picks their DAF */
+  onDafProviderChange?: (provider: DafProvider) => void;
   /**
    * Whether the fundraise has a non-profit org attached. Without one the
    * DAF options are listed but disabled.
@@ -88,16 +98,16 @@ interface PaymentWidgetProps {
 const NO_NONPROFIT_REASON =
   "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.";
 
-/** Subtitle for the Endaoment (DAF) option, by availability and connection state. */
-function getEndaomentDescription(
-  hasNonprofit: boolean,
-  connected: boolean,
-  fund: EndaomentFund | null
-): string {
-  if (!hasNonprofit) return 'Not available for this proposal';
-  if (!connected) return 'Via Endaoment';
+/** The DAFs the picker lists, without those whose payment method is hidden. */
+const VISIBLE_DAF_PROVIDERS = DAF_PROVIDERS.filter(
+  (provider) => !HIDDEN_PAYMENT_METHODS.includes(dafProviderPaymentMethod(provider))
+);
+
+/** Endaoment's second line, by connection state. */
+function getEndaomentDescription(connected: boolean, fund: EndaomentFund | null): string {
+  if (!connected) return 'Connect your fund and pay now';
   if (!fund) return 'Select a fund';
-  return `Balance:  ${formatUsdValue(fund.usdcBalance, 0, false)}`;
+  return `Balance: ${formatUsdValue(fund.usdcBalance, 0, false)}`;
 }
 
 /**
@@ -123,10 +133,16 @@ export function PaymentWidget({
   hideButton = false,
   walletAvailability,
   offerEndaoment = false,
+  dafProvider = null,
+  onDafProviderChange,
   hasNonprofit = false,
   isAward = false,
 }: PaymentWidgetProps) {
   const selectedMethod = selectedPaymentMethod ?? null;
+  // Endaoment and the other DAFs are all the one donor-advised fund option.
+  const selectedOptionId: PaymentMethodType | null = isDafPaymentMethod(selectedMethod)
+    ? 'daf'
+    : selectedMethod;
   const { isExpanded, toggleExpanded, selectMethod } = usePaymentMethod({
     onMethodChange: onPaymentMethodChange,
   });
@@ -172,6 +188,14 @@ export function PaymentWidget({
   useEffect(() => {
     onEndaomentFundSelected?.(selectedEndaomentFund);
   }, [selectedEndaomentFund, onEndaomentFundSelected]);
+
+  const endaomentDescription = getEndaomentDescription(connected, selectedEndaomentFund);
+  const getDafDescription = () => {
+    if (!hasNonprofit) return 'Not available for this proposal';
+    if (!dafProvider) return 'Endaoment, Fidelity, Schwab and more';
+    if (dafProvider === 'ENDAOMENT' && connected) return `Endaoment · ${endaomentDescription}`;
+    return dafProviderName(dafProvider);
+  };
 
   const disabledReasonIdPrefix = useId();
   const { exchangeRate } = useExchangeRate();
@@ -224,28 +248,16 @@ export function PaymentWidget({
       icon: <ResearchCoinIcon size={18} />,
     },
     {
-      id: 'endaoment',
-      title: 'Donor-Advised Fund (DAF)',
-      description: getEndaomentDescription(hasNonprofit, connected, selectedEndaomentFund),
+      id: 'daf',
+      title: 'Donor-advised fund',
+      description: getDafDescription(),
       disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
-      icon: (
-        <Image
-          src="/logos/endaoment_color.svg"
-          alt="Endaoment"
-          width={18}
-          height={18}
-          className="object-contain"
-        />
-      ),
-    },
-    {
-      id: 'daf_grant',
-      title: 'Another donor-advised fund',
-      description: hasNonprofit
-        ? 'Fidelity, Schwab, Vanguard and more'
-        : 'Not available for this proposal',
-      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
-      icon: <Landmark className="h-[18px] w-[18px] text-gray-600" />,
+      icon:
+        hasNonprofit && dafProvider ? (
+          <DafProviderLogo provider={dafProvider} className="h-[18px] w-[18px] rounded-sm" />
+        ) : (
+          <Landmark className="h-[18px] w-[18px] text-gray-600" />
+        ),
     },
     {
       id: 'credit_card',
@@ -271,8 +283,8 @@ export function PaymentWidget({
 
   // Filter payment methods based on actual device capabilities from Stripe.
   // - Hide Funding pool unless the user can allocate from the linked RFP pool
-  // - Hide Endaoment unless the caller offers it (disabled, not hidden, when
-  //   the fundraise has no associated non-profit)
+  // - Hide the donor-advised fund option unless the caller offers it
+  //   (disabled, not hidden, when the fundraise has no associated non-profit)
   // - Hide Apple Pay if not available on this device
   // - Hide Google Pay if not available OR if Apple Pay is available
   //   (Stripe's PaymentRequestButtonElement renders Apple Pay preferentially
@@ -287,8 +299,8 @@ export function PaymentWidget({
     if (option.id === 'funding_credits') {
       return fundingCreditsBalance > 0;
     }
-    if (option.id === 'endaoment' || option.id === 'daf_grant') {
-      return offerEndaoment;
+    if (option.id === 'daf') {
+      return offerEndaoment && VISIBLE_DAF_PROVIDERS.length > 0;
     }
     if (option.id === 'apple_pay') {
       return !walletAvailability.checking && walletAvailability.applePay;
@@ -302,7 +314,7 @@ export function PaymentWidget({
   });
 
   // Get the selected payment option details
-  const selectedOption = paymentOptions.find((opt) => opt.id === selectedMethod);
+  const selectedOption = paymentOptions.find((opt) => opt.id === selectedOptionId);
 
   // Check if RSC is selected and balance is insufficient
   const isRscInsufficientBalance = selectedMethod === 'rsc' && insufficientBalance;
@@ -443,7 +455,7 @@ export function PaymentWidget({
                     'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-inset',
                     index !== visiblePaymentOptions.length - 1 && 'border-b border-gray-200',
                     isDisabled ? 'cursor-not-allowed' : 'hover:bg-primary-50',
-                    !isDisabled && selectedMethod === option.id ? 'bg-primary-50' : 'bg-white'
+                    !isDisabled && selectedOptionId === option.id ? 'bg-primary-50' : 'bg-white'
                   )}
                 >
                   {/* Icon - no circular container */}
@@ -489,7 +501,7 @@ export function PaymentWidget({
                   )}
 
                   {/* Checkmark for selected option */}
-                  {!isDisabled && selectedMethod === option.id && (
+                  {!isDisabled && selectedOptionId === option.id && (
                     <div className="flex-shrink-0">
                       <Check className="h-4 w-4 text-primary-600" />
                     </div>
@@ -524,6 +536,17 @@ export function PaymentWidget({
             hideSubmitButton
             onCardComplete={handleCreditCardComplete}
             onStripeReady={onStripeReady}
+          />
+        </div>
+      )}
+
+      {selectedOptionId === 'daf' && !isExpanded && onDafProviderChange && (
+        <div className="animate-in slide-in-from-top-2 duration-200">
+          <DafProviderPicker
+            providers={VISIBLE_DAF_PROVIDERS}
+            selected={dafProvider}
+            onSelect={onDafProviderChange}
+            endaomentDescription={endaomentDescription}
           />
         </div>
       )}
