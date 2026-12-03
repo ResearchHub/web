@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ThumbsDown, ThumbsUp, type LucideIcon } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import {
   RECRUITING_FEEDBACK_MAX_LENGTH,
@@ -37,6 +38,103 @@ const VERDICTS: ReadonlyArray<{
   },
 ];
 
+const SAVE_FAILED = 'Couldn’t save your feedback. Please try again.';
+
+/**
+ * The verdict being saved, until the list has it. What shows otherwise is the
+ * person's own `feedback`, so a row's thumbs and the open panel's never differ.
+ */
+interface PendingVerdict {
+  readonly verdict: RecruitingVerdict | null;
+}
+
+/**
+ * The two verdict buttons; picking the pressed one clears it. `compact` is a
+ * list row's: icons only, named for the person, and a click stays in the
+ * button rather than opening the row.
+ */
+function VerdictButtons({
+  person,
+  verdict,
+  saving,
+  onPick,
+  compact = false,
+}: {
+  readonly person: RecruitingPerson;
+  readonly verdict: RecruitingVerdict | null;
+  readonly saving: boolean;
+  readonly onPick: (next: RecruitingVerdict | null) => void;
+  readonly compact?: boolean;
+}) {
+  return (
+    <>
+      {VERDICTS.map(({ value, label, icon: Icon, pressed }) => {
+        const active = verdict === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={active}
+            aria-label={compact ? `${label}: ${person.name}` : undefined}
+            title={compact ? label : undefined}
+            // Not `disabled` while it saves: that would drop the keyboard's focus.
+            aria-disabled={saving}
+            onClick={(event) => {
+              if (compact) event.stopPropagation();
+              if (!saving) onPick(active ? null : value);
+            }}
+            className={cn(
+              'border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+              compact
+                ? 'relative flex h-8 w-8 items-center justify-center rounded-md tablet:h-7 tablet:w-7'
+                : 'inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium',
+              active && pressed,
+              !active &&
+                (compact
+                  ? 'border-transparent text-gray-400 hover:bg-gray-100 hover:text-gray-700'
+                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'),
+              saving && 'cursor-default opacity-60'
+            )}
+          >
+            <Icon className={compact ? 'h-4 w-4' : 'h-3.5 w-3.5'} aria-hidden="true" />
+            {!compact && label}
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * A list row's verdict on its person: the two thumbs, saved as one is picked.
+ * The person's note, written in their panel, is sent back unchanged.
+ */
+export function PersonVerdict({ person, onSave }: PersonFeedbackProps) {
+  const [pending, setPending] = useState<PendingVerdict | null>(null);
+
+  const pick = async (next: RecruitingVerdict | null) => {
+    setPending({ verdict: next });
+    const ok = await onSave(person.openalexId, {
+      verdict: next,
+      comment: person.feedback?.comment ?? '',
+    });
+    setPending(null);
+    if (!ok) toast.error(SAVE_FAILED);
+  };
+
+  return (
+    <div className="flex items-center gap-0.5">
+      <VerdictButtons
+        compact
+        person={person}
+        verdict={pending ? pending.verdict : (person.feedback?.verdict ?? null)}
+        saving={pending != null}
+        onPick={(next) => void pick(next)}
+      />
+    </div>
+  );
+}
+
 /**
  * The recruiter's own feedback on one person, for the ResearchHub team: a
  * verdict (saved as it is picked; picking it again clears it) and a note
@@ -46,9 +144,8 @@ const VERDICTS: ReadonlyArray<{
  */
 export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
   const saved = person.feedback;
-  const [verdict, setVerdict] = useState<RecruitingVerdict | null>(saved?.verdict ?? null);
+  const [pending, setPending] = useState<PendingVerdict | null>(null);
   const [note, setNote] = useState(saved?.comment ?? '');
-  const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<'idle' | 'saved' | 'failed'>('idle');
   const [noteOpen, setNoteOpen] = useState(saved != null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
@@ -60,46 +157,28 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
     setFocusNote(false);
   }, [focusNote]);
 
+  const verdict = pending ? pending.verdict : (saved?.verdict ?? null);
+  const saving = pending != null;
   const noteChanged = note.trim() !== (saved?.comment ?? '');
 
   const save = async (next: RecruitingVerdict | null) => {
-    const before = verdict;
-    setVerdict(next);
+    setPending({ verdict: next });
     if (next != null) setNoteOpen(true);
-    setSaving(true);
     setStatus('idle');
     const ok = await onSave(person.openalexId, { verdict: next, comment: note.trim() });
-    setSaving(false);
-    if (!ok) setVerdict(before);
+    setPending(null);
     setStatus(ok ? 'saved' : 'failed');
   };
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        {VERDICTS.map(({ value, label, icon: Icon, pressed }) => {
-          const active = verdict === value;
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={active}
-              // Not `disabled` while it saves: that would drop the keyboard's focus.
-              aria-disabled={saving}
-              onClick={() => {
-                if (!saving) void save(active ? null : value);
-              }}
-              className={cn(
-                'inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-                active ? pressed : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50',
-                saving && 'cursor-default opacity-60'
-              )}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {label}
-            </button>
-          );
-        })}
+        <VerdictButtons
+          person={person}
+          verdict={verdict}
+          saving={saving}
+          onPick={(next) => void save(next)}
+        />
         {!noteOpen && (
           <button
             type="button"
@@ -132,9 +211,7 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
 
       <div className="mt-2 flex min-h-8 items-center justify-between gap-3">
         <p className="min-w-0 text-xs text-gray-500" aria-live="polite">
-          {status === 'failed' && (
-            <span className="text-red-600">Couldn’t save your feedback. Please try again.</span>
-          )}
+          {status === 'failed' && <span className="text-red-600">{SAVE_FAILED}</span>}
           {status === 'saved' && !noteChanged && 'Saved. Thank you.'}
           {status === 'idle' &&
             'For the ResearchHub team, to improve results. It doesn’t change this list.'}

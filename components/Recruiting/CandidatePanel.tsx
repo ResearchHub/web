@@ -27,10 +27,11 @@ interface CandidatePanelProps {
 /**
  * One person, over the table: who they are (with their sector and years
  * since their first paper, when known), their numbers, why the agent
- * picked them, the recruiter's own feedback on that (for the ResearchHub
- * team; it changes nothing on the list), the papers the API has for them,
- * their email (a lookup the pass allows), and their profiles. Not a
- * route and not modal: the chat beside it stays usable. Focus moves to the
+ * picked them, the papers the API has for them, their email (a lookup the
+ * pass allows), and their profiles. Under what scrolls, and always in view,
+ * is the recruiter's own feedback on the person (for the ResearchHub team; it
+ * changes nothing on the list). Not a route and not modal: the chat beside it
+ * stays usable. Focus moves to the
  * panel when it opens; Escape or the close button closes it, and the caller
  * hands focus back to the row.
  */
@@ -123,10 +124,6 @@ export function CandidatePanel({
           </div>
         </PanelSection>
 
-        <PanelSection title="Your feedback">
-          <PersonFeedback key={person.openalexId} person={person} onSave={onSaveFeedback} />
-        </PanelSection>
-
         <PanelSection title="Papers">
           {person.keyPapers.length === 0 ? (
             <p className="text-sm text-gray-500">No papers listed.</p>
@@ -205,6 +202,10 @@ export function CandidatePanel({
           </ul>
         </PanelSection>
       </div>
+
+      <section aria-label="Your feedback" className="border-t border-gray-200 px-5 pb-1 pt-3">
+        <PersonFeedback key={person.openalexId} person={person} onSave={onSaveFeedback} />
+      </section>
 
       <footer className="border-t border-gray-200 px-5 py-3">
         <Button

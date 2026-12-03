@@ -199,6 +199,7 @@ export function CandidateListPane({
           setSelectedId(person.openalexId);
         }}
         onRemove={setRemoving}
+        onSaveFeedback={list.savePersonFeedback}
       />
     );
   } else if (list.list != null && !morePeople && emptyText != null) {
