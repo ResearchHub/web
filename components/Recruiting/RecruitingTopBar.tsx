@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, LogOut, Plus } from 'lucide-react';
+import { ArrowUpRight, LogOut, MessageSquareText, Plus } from 'lucide-react';
+import { FeedbackDialog } from '@/components/modals/Recruiting/FeedbackDialog';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
@@ -42,10 +44,11 @@ interface RecruitingTopBarProps {
 
 /**
  * The tool's own slim bar, in place of ResearchHub's: the product name, the
- * user's searches, a new search, and at the right the plan (upgrade, or the
- * subscription) and the account menu.
+ * user's searches, a new search, and at the right feedback for the team, the
+ * plan (upgrade, or the subscription) and the account menu.
  */
 export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-gray-200 bg-white px-3 tablet:gap-2 tablet:px-4">
       <ProductName compact className="mr-1 tablet:mr-3" />
@@ -69,8 +72,23 @@ export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
       </Button>
 
       <div className="flex-1" />
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setFeedbackOpen(true)}
+        aria-label="Send feedback"
+        className="gap-1.5 px-2 tablet:px-3"
+      >
+        <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden tablet:inline">Feedback</span>
+      </Button>
       <PassControl />
       <AccountMenu user={user} />
+      <FeedbackDialog
+        isOpen={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        chatId={state.chatId}
+      />
     </header>
   );
 }

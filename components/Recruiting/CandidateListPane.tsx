@@ -305,6 +305,7 @@ export function CandidateListPane({
             onClose={closePanel}
             onRemove={setRemoving}
             onFindEmail={list.findEmail}
+            onSaveFeedback={list.savePersonFeedback}
             escapeSuspended={removing != null || upgradeOpen}
           />
         )}

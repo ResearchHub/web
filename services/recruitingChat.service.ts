@@ -12,6 +12,7 @@ import {
   transformRecruitingList,
   transformRecruitingListSummary,
   transformRecruitingPerson,
+  transformRecruitingPersonFeedback,
   transformRecruitingRefillStart,
   type RecruitingChatApi,
   type RecruitingFilterOptionsApi,
@@ -22,6 +23,8 @@ import {
   type RecruitingListApi,
   type RecruitingListSummaryApi,
   type RecruitingPersonApi,
+  type RecruitingPersonFeedback,
+  type RecruitingPersonFeedbackApi,
   type RecruitingRefillStartApi,
   type TransformedRecruitingFilterOptions,
   type TransformedRecruitingFiltersSave,
@@ -34,6 +37,7 @@ import {
 const BASE_PATH = '/api/research_ai/recruiting/chats/';
 const INSTITUTIONS_PATH = '/api/research_ai/recruiting/institutions/';
 const FILTER_OPTIONS_PATH = '/api/research_ai/recruiting/filter-options/';
+const FEEDBACK_PATH = '/api/research_ai/recruiting/feedback/';
 
 type ChatId = string | number;
 
@@ -124,6 +128,39 @@ export class RecruitingChatService {
       `${BASE_PATH}${chatId}/list/people/${encodeURIComponent(openalexId)}/email/`
     );
     return transformRecruitingPerson(raw);
+  }
+
+  // ---- feedback ----
+
+  /**
+   * Saves the recruiter's feedback on one listed person, replacing any they
+   * gave before; with no verdict and no comment it is cleared. Returns it as
+   * saved (null once cleared). It goes to the ResearchHub team and changes
+   * nothing about the list. Throws `ApiError` 404 when they are not on the
+   * list, 400 for a comment that is too long.
+   */
+  static async savePersonFeedback(
+    chatId: ChatId,
+    openalexId: string,
+    feedback: RecruitingPersonFeedback
+  ): Promise<RecruitingPersonFeedback | null> {
+    const raw = await ApiClient.put<{ feedback?: RecruitingPersonFeedbackApi | null }>(
+      `${BASE_PATH}${chatId}/list/people/${encodeURIComponent(openalexId)}/feedback/`,
+      { verdict: feedback.verdict ?? '', comment: feedback.comment }
+    );
+    return transformRecruitingPersonFeedback(raw?.feedback);
+  }
+
+  /**
+   * Sends the ResearchHub team a note: about the search `chatId`, or about
+   * the tool as a whole without one. Throws `ApiError` 400 for an empty or
+   * too long comment, 404 for a search that is not the user's.
+   */
+  static async sendFeedback(comment: string, chatId: number | null = null): Promise<void> {
+    await ApiClient.post(FEEDBACK_PATH, {
+      comment,
+      ...(chatId != null && { conversation_id: chatId }),
+    });
   }
 
   /** The list as the server's CSV, best fit first. */

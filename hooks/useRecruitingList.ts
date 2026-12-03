@@ -10,6 +10,7 @@ import {
   type RecruitingEmailStatus,
   type RecruitingFilters,
   type RecruitingListSummary,
+  type RecruitingPersonFeedback,
   type RecruitingRefill,
   type RecruitingRefillState,
   type TransformedRecruitingList,
@@ -41,6 +42,15 @@ export interface UseRecruitingListResult {
    * the result arrives with the list refetch the chat's socket nudge brings.
    */
   readonly findEmail: (openalexId: string) => Promise<FindEmailOutcome>;
+  /**
+   * Save the recruiter's feedback on one person (no verdict and no comment
+   * clears it). It shows once saved; the list itself does not change.
+   * Resolves false when it failed.
+   */
+  readonly savePersonFeedback: (
+    openalexId: string,
+    feedback: RecruitingPersonFeedback
+  ) => Promise<boolean>;
   /**
    * Replace the search's filters. The new filters show at once, and the list
    * is read again for the people they leave. A refill job shows as the list's
@@ -359,6 +369,26 @@ export function useRecruitingList(
     [chatId, load, patchPerson]
   );
 
+  const savePersonFeedback = useCallback(
+    async (openalexId: string, feedback: RecruitingPersonFeedback): Promise<boolean> => {
+      if (chatId == null) return false;
+      const id = chatId;
+      try {
+        const saved = await RecruitingChatService.savePersonFeedback(id, openalexId, feedback);
+        patchPerson(id, openalexId, (person) => ({ ...person, feedback: saved }));
+        // A list read still out began before this was saved, and would put the
+        // old feedback back: a new read replaces it.
+        if (loadingRef.current > 0) void load(id);
+        return true;
+      } catch (error) {
+        // Not on the list any more: whatever the screen shows is stale.
+        if (error instanceof ApiError && error.status === 404) void load(id);
+        return false;
+      }
+    },
+    [chatId, load, patchPerson]
+  );
+
   /**
    * The server answered a filter change or a refill: show what it says, then
    * read the list now rather than wait for the chat to report its version.
@@ -454,6 +484,7 @@ export function useRecruitingList(
     refresh,
     removePerson,
     findEmail,
+    savePersonFeedback,
     saveFilters,
     retryRefill,
   };
