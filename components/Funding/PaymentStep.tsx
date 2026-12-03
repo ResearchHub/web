@@ -39,6 +39,8 @@ import {
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import type { PaymentIntentTarget } from '@/services/payment.service';
 
+/** The longest the payment list waits for its methods before showing what it has. */
+const METHODS_WAIT_MS = 4000;
 interface PaymentStepProps {
   /** Amount in RSC (before fees) */
   amountInRsc: number;
@@ -60,6 +62,8 @@ interface PaymentStepProps {
   walletAvailability: WalletAvailability;
   /** Whether to offer the donor-advised fund option (Endaoment and other DAFs) at all */
   offerEndaoment?: boolean;
+  /** Something that adds a payment method or picks the default is still loading. */
+  isLoadingMethods?: boolean;
   /** Whether the fundraise has a non-profit org (enables the Endaoment option) */
   hasNonprofit?: boolean;
   /** Whether the action is being processed */
@@ -134,6 +138,7 @@ export function PaymentStep({
   paymentTarget,
   walletAvailability,
   offerEndaoment = false,
+  isLoadingMethods = false,
   hasNonprofit = false,
   isProcessing = false,
   error,
@@ -212,6 +217,27 @@ export function PaymentStep({
     fundingPoolDaf?.holdingUsd,
     hasPickedMethod,
   ]);
+
+  // The list shows placeholder rows until every method it may hold is known and the default is
+  // picked, then appears once instead of filling in. A few seconds at most: a Stripe that never
+  // loads (an ad blocker) shouldn't hold the card and ResearchCoin back.
+  const [hasWaitedLongEnough, setHasWaitedLongEnough] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setHasWaitedLongEnough(true), METHODS_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const isListLoading =
+    isList && !hasWaitedLongEnough && (isLoadingMethods || walletAvailability.checking);
+
+  // The method the list opens on leads it, chosen once the list is ready and again after signing
+  // in, not as the amount changes, so rows don't move while someone types.
+  const [topMethod, setTopMethod] = useState<{
+    isSignedIn: boolean;
+    method: PaymentMethodType | null;
+  } | null>(null);
+  if (isList && !isListLoading && topMethod?.isSignedIn !== !isSignedOut) {
+    setTopMethod({ isSignedIn: !isSignedOut, method: defaultPaymentMethod });
+  }
 
   const [isCreditCardComplete, setIsCreditCardComplete] = useState(false);
   const [selectedEndaomentFund, setSelectedEndaomentFund] = useState<EndaomentFund | null>(null);
@@ -496,7 +522,7 @@ export function PaymentStep({
     if (isDafGrantMethod) listConfirmLabel = 'Continue';
     if (isSignedOut) listConfirmLabel = 'Continue to pay';
 
-    // Signed out, the card's field waits until after sign-in; the footnote says so.
+    // Signed out, the card's field waits until after sign-in.
     const cardDetails = isSignedOut ? undefined : (
       <CreditCardForm
         amountDisplay={amountDisplay}
@@ -552,64 +578,72 @@ export function PaymentStep({
     const isWalletMethod = selectedMethod === 'apple_pay' || selectedMethod === 'google_pay';
     const walletName = selectedMethod === 'apple_pay' ? 'Apple Pay' : 'Google Pay';
 
-    const listButton =
-      !isSignedOut && isWalletMethod ? (
-        canPay && !isProcessing ? (
-          <PaymentRequestButton
-            amountCents={Math.round(totalDueUsd * 100)}
-            amountInRsc={amountInRsc}
-            paymentTarget={paymentTarget}
-            label={isAward ? 'Prize' : 'Fund research'}
-            unavailableText={`${walletName} not available on this device`}
-            onSuccess={() => onPaymentRequestSuccess?.(selectedMethod)}
-            onError={(err) => console.error('Payment request error:', err)}
-          />
-        ) : (
-          <button
-            type="button"
-            disabled
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black text-base font-semibold text-white opacity-40"
-          >
-            {isProcessing ? 'Processing...' : `Pay with ${walletName}`}
-          </button>
-        )
-      ) : !isSignedOut && canPay && selectedMethod === 'endaoment' ? (
-        <EndaomentPaymentButton
-          isProcessing={isProcessing}
-          selectedFund={selectedEndaomentFund}
-          hasSufficientFunds={!isEndaomentInsufficientBalance}
-          onConfirm={handleEndaomentConfirm}
-          connectLabel="Continue to Endaoment"
-          confirmLabel={listConfirmLabel}
-          // Back from Endaoment, the panel reopens at this amount.
-          returnParams={{ [FUND_AMOUNT_PARAM]: String(amountInUsd) }}
+    // While the list is still loading, the footer holds only a disabled button: its total and
+    // note belong to a method that isn't settled yet.
+    const showsPlaceholderList = isListLoading || topMethod?.isSignedIn !== !isSignedOut;
+
+    const listButton = showsPlaceholderList ? (
+      <Button type="button" className="h-12 w-full text-base" disabled>
+        {listConfirmLabel}
+      </Button>
+    ) : !isSignedOut && isWalletMethod ? (
+      canPay && !isProcessing ? (
+        <PaymentRequestButton
+          amountCents={Math.round(totalDueUsd * 100)}
+          amountInRsc={amountInRsc}
+          paymentTarget={paymentTarget}
+          label={isAward ? 'Prize' : 'Fund research'}
+          unavailableText={`${walletName} not available on this device`}
+          onSuccess={() => onPaymentRequestSuccess?.(selectedMethod)}
+          onError={(err) => console.error('Payment request error:', err)}
         />
       ) : (
-        <Button
+        <button
           type="button"
-          variant="default"
-          disabled={isSignedOut ? !canPay || !selectedMethod : isDisabled}
-          className="w-full h-12 text-base"
-          onClick={() =>
-            isSignedOut ? selectedMethod && onSignInToPay?.(selectedMethod) : handleConfirm()
-          }
+          disabled
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black text-base font-semibold text-white opacity-40"
         >
-          {isProcessing ? 'Processing...' : listConfirmLabel}
-        </Button>
-      );
+          {isProcessing ? 'Processing...' : `Pay with ${walletName}`}
+        </button>
+      )
+    ) : !isSignedOut && canPay && selectedMethod === 'endaoment' ? (
+      <EndaomentPaymentButton
+        isProcessing={isProcessing}
+        selectedFund={selectedEndaomentFund}
+        hasSufficientFunds={!isEndaomentInsufficientBalance}
+        onConfirm={handleEndaomentConfirm}
+        connectLabel="Continue to Endaoment"
+        confirmLabel={listConfirmLabel}
+        // Back from Endaoment, the panel reopens at this amount.
+        returnParams={{ [FUND_AMOUNT_PARAM]: String(amountInUsd) }}
+      />
+    ) : (
+      <Button
+        type="button"
+        variant="default"
+        disabled={isSignedOut ? !canPay || !selectedMethod : isDisabled}
+        className="w-full h-12 text-base"
+        onClick={() =>
+          isSignedOut ? selectedMethod && onSignInToPay?.(selectedMethod) : handleConfirm()
+        }
+      >
+        {isProcessing ? 'Processing...' : listConfirmLabel}
+      </Button>
+    );
 
-    const footnote = isSignedOut
-      ? 'Next, sign in or create a free account: it’s where you follow what you fund.'
-      : selectedMethod === 'credit_card' || isWalletMethod
+    const footnote =
+      !isSignedOut && (selectedMethod === 'credit_card' || isWalletMethod)
         ? 'Paid securely through Stripe'
         : null;
 
     const footer = selectedMethod && (
       <>
-        {summary}
-        {alerts}
+        {!showsPlaceholderList && summary}
+        {!showsPlaceholderList && alerts}
         {listButton}
-        {footnote && <p className="text-center text-xs text-gray-500">{footnote}</p>}
+        {!showsPlaceholderList && footnote && (
+          <p className="text-center text-xs text-gray-500">{footnote}</p>
+        )}
       </>
     );
 
@@ -617,6 +651,8 @@ export function PaymentStep({
       <div className={cn('flex flex-col', pinActionIn ? 'flex-1' : 'h-full')}>
         <div className="flex flex-1 flex-col gap-5">
           <PaymentMethodList
+            isLoading={showsPlaceholderList}
+            topMethod={topMethod?.method ?? null}
             amountInUsd={amountInUsd}
             amountInRsc={amountInRsc}
             rscBalance={rscBalance}
