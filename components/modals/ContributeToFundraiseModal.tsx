@@ -203,7 +203,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const isAward = !isPoolMode && isAwardProp;
   const poolName = isPoolMode && isAwardProp ? 'prize pool' : 'funding pool';
 
-  const { user, refreshUser } = useUser();
+  const { user, refreshUser, isLoading: isUserLoading } = useUser();
   const walletAvailability = useWalletAvailability();
   const { exchangeRate } = useExchangeRate();
   const isMobile = useIsMobile();
@@ -889,6 +889,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       error={error}
       walletAvailability={walletAvailability}
       offerEndaoment={offerEndaoment}
+      // The list waits for what adds rows to it (the nonprofit behind DAF and wire) or picks one
+      // (the balances), so it appears once, whole.
+      isLoadingMethods={(!isPoolMode && isNonprofitLoading) || isUserLoading}
       hasNonprofit={hasNonprofit}
       isAward={isAward}
       onConfirmPayment={handleConfirmPayment}
@@ -1117,20 +1120,12 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         return paymentStep();
       case 'auth':
         return (
-          <>
-            {isPanel && (
-              <p className="mb-4 rounded-lg bg-gray-50 px-3 py-2.5 text-sm leading-5 text-gray-600">
-                Your ${formatDollars(amountUsd)} gift is kept. Sign in, or create a free account
-                with your email, and you&apos;re back to pay.
-              </p>
-            )}
-            <AuthContent
-              onSuccess={handleAuthSuccess}
-              modalView={true}
-              showHeader={false}
-              callbackUrl={typeof window !== 'undefined' ? window.location.href : undefined}
-            />
-          </>
+          <AuthContent
+            onSuccess={handleAuthSuccess}
+            modalView={true}
+            showHeader={false}
+            callbackUrl={typeof window !== 'undefined' ? window.location.href : undefined}
+          />
         );
 
       case 'funding':
@@ -1242,8 +1237,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         <SwipeableDrawer
           isOpen={isOpen}
           onClose={handleClose}
-          // Shorter than full height, so the page behind still shows above it.
-          height="calc(100dvh - 4rem)"
+          height="100dvh"
           showCloseButton={true}
           header={
             <div className="flex items-center gap-2 pb-3 border-b border-gray-200">

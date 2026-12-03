@@ -38,6 +38,57 @@ interface PaymentMethodListProps {
   /** Shown under the card row while the card is picked: the card field, or what happens next. */
   cardDetails?: ReactNode;
   onEndaomentFundSelected?: (fund: EndaomentFund | null) => void;
+  /** Placeholder rows while the methods or the default are still loading. */
+  isLoading?: boolean;
+  /** The method the list opens on, moved to the top (ResearchCoin and credits move as a pair). */
+  topMethod?: PaymentMethodType | null;
+}
+
+/** The two balances on ResearchHub always sit together, whichever leads. */
+const PAIRED_METHODS: Partial<Record<PaymentMethodType, PaymentMethodType[]>> = {
+  rsc: ['rsc', 'funding_credits'],
+  funding_credits: ['funding_credits', 'rsc'],
+};
+
+/** Moves the opening method (and its pair) to the top, keeping the rest in order. */
+function leadWith<T extends { id: PaymentMethodType }>(
+  rows: T[],
+  topMethod: PaymentMethodType | null
+): T[] {
+  if (!topMethod || !rows.some((row) => row.id === topMethod)) return rows;
+  const lead = PAIRED_METHODS[topMethod] ?? [topMethod];
+  return [
+    ...lead.flatMap((id) => rows.filter((row) => row.id === id)),
+    ...rows.filter((row) => !lead.includes(row.id)),
+  ];
+}
+
+/** Grey rows in the list's shape, shown until it knows every method it will hold. */
+function PaymentMethodListSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading ways to pay"
+      className="overflow-hidden rounded-xl border border-gray-200"
+    >
+      {[0.4, 0.5, 0.36, 0.55].map((width, index) => (
+        <div
+          key={index}
+          className={cn(
+            'flex items-center gap-3 px-4 py-3.5',
+            index > 0 && 'border-t border-gray-200'
+          )}
+        >
+          <span className="h-5 w-5 shrink-0 animate-pulse rounded-full bg-gray-200" />
+          <span className="h-[22px] w-6 shrink-0 animate-pulse rounded-md bg-gray-200" />
+          <span
+            className="h-4 animate-pulse rounded bg-gray-200"
+            style={{ width: `${width * 100}%` }}
+          />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 const formatWhole = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
@@ -63,6 +114,8 @@ export function PaymentMethodList({
   onChangeDafProvider,
   cardDetails,
   onEndaomentFundSelected,
+  isLoading = false,
+  topMethod = null,
 }: Readonly<PaymentMethodListProps>) {
   const { exchangeRate } = useExchangeRate();
   const { funds } = useEndaoment();
@@ -219,6 +272,8 @@ export function PaymentMethodList({
     });
   }
 
+  if (isLoading) return <PaymentMethodListSkeleton />;
+
   return (
     <div className="flex flex-col gap-5">
       <div
@@ -226,7 +281,7 @@ export function PaymentMethodList({
         aria-label="How you'll pay"
         className="isolate overflow-hidden rounded-xl border border-gray-200"
       >
-        {rows.map((row, index) => {
+        {leadWith(rows, topMethod).map((row, index) => {
           const isSelected = row.isSelected ?? selectedMethod === row.id;
           const details = row.id === 'credit_card' ? cardDetails : row.details;
           const isDisabled = !!row.disabledReason;
