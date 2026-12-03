@@ -5,6 +5,7 @@ import { Eye, Landmark } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PaymentIntentTarget } from '@/services/payment.service';
 import { CopyFields, GiftSummary, TalkToUsAlternative, type CopyField } from './GiftSteps';
+import { PlatformFeeNote } from './PlatformFeeNote';
 import { PAYMENT_FEES, WIRE_TRANSFER, wireMemo } from './lib/constants';
 
 const formatUsd = (usd: number) =>
@@ -67,8 +68,9 @@ export function WireInstructions({
         }
         title={`${formatUsd(totalUsd)} by wire`}
       >
-        To ResearchHub&apos;s 501(c)(3) fund, with a {formatUsd(feeUsd)} platform fee (
-        {PAYMENT_FEES.wire}%).
+        <PlatformFeeNote percentage={PAYMENT_FEES.wire}>
+          To ResearchHub&apos;s 501(c)(3)
+        </PlatformFeeNote>
       </GiftSummary>
 
       <section>
@@ -98,10 +100,7 @@ export function WireInstructions({
         )}
       </section>
 
-      <TalkToUsAlternative
-        reason="Wiring from outside the US, or giving a larger gift? We'll help you set it up."
-        onBook={onBookCall}
-      />
+      <TalkToUsAlternative onBook={onBookCall} />
     </div>
   );
 }
