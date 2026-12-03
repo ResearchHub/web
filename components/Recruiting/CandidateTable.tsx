@@ -3,7 +3,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
-import type { RecruitingPerson, RecruitingPersonFeedback } from '@/types/recruiting';
+import type { RecruitingPerson, RecruitingPersonFeedbackChange } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 import { PersonVerdict } from './PersonFeedback';
 import { countryName, isEmailAddress, safeWebUrl } from './personFormat';
@@ -27,7 +27,7 @@ interface CandidateTableProps {
    */
   readonly onSaveFeedback?: (
     openalexId: string,
-    feedback: RecruitingPersonFeedback
+    change: RecruitingPersonFeedbackChange
   ) => Promise<boolean>;
 }
 

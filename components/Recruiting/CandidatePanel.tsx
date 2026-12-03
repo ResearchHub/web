@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ExternalLink, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
-import type { RecruitingPerson, RecruitingPersonFeedback } from '@/types/recruiting';
+import type { RecruitingPerson, RecruitingPersonFeedbackChange } from '@/types/recruiting';
 import { experienceText, SECTOR_LABELS } from './filters/filterFormat';
 import { PersonEmail } from './PersonEmail';
 import { PersonFeedback } from './PersonFeedback';
@@ -18,7 +18,7 @@ interface CandidatePanelProps {
   readonly onFindEmail: (openalexId: string) => Promise<FindEmailOutcome>;
   readonly onSaveFeedback: (
     openalexId: string,
-    feedback: RecruitingPersonFeedback
+    change: RecruitingPersonFeedbackChange
   ) => Promise<boolean>;
   /** Escape belongs to something above the panel (the remove dialog). */
   readonly escapeSuspended: boolean;

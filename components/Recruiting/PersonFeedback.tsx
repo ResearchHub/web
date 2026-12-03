@@ -7,15 +7,15 @@ import { Button } from '@/components/ui/Button';
 import {
   RECRUITING_FEEDBACK_MAX_LENGTH,
   type RecruitingPerson,
-  type RecruitingPersonFeedback,
+  type RecruitingPersonFeedbackChange,
   type RecruitingVerdict,
 } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 
 interface PersonFeedbackProps {
   readonly person: RecruitingPerson;
-  /** Resolves false when it could not be saved. */
-  readonly onSave: (openalexId: string, feedback: RecruitingPersonFeedback) => Promise<boolean>;
+  /** Saves the parts given, leaving the rest; resolves false when it could not. */
+  readonly onSave: (openalexId: string, change: RecruitingPersonFeedbackChange) => Promise<boolean>;
 }
 
 const VERDICTS: ReadonlyArray<{
@@ -107,17 +107,14 @@ function VerdictButtons({
 
 /**
  * A list row's verdict on its person: the two thumbs, saved as one is picked.
- * The person's note, written in their panel, is sent back unchanged.
+ * Only the verdict is sent, so the person's note, written in their panel, stays.
  */
 export function PersonVerdict({ person, onSave }: PersonFeedbackProps) {
   const [pending, setPending] = useState<PendingVerdict | null>(null);
 
   const pick = async (next: RecruitingVerdict | null) => {
     setPending({ verdict: next });
-    const ok = await onSave(person.openalexId, {
-      verdict: next,
-      comment: person.feedback?.comment ?? '',
-    });
+    const ok = await onSave(person.openalexId, { verdict: next });
     setPending(null);
     if (!ok) toast.error(SAVE_FAILED);
   };
@@ -167,11 +164,15 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
   const saving = pending != null;
   const noteChanged = note.trim() !== savedNote;
 
-  const save = async (next: RecruitingVerdict | null) => {
-    setPending({ verdict: next });
-    if (next != null) setOpened(true);
+  // The note goes along only once the recruiter has typed in it: an untouched
+  // field may show a note older than one still being saved.
+  const typedNote = draft == null ? {} : { comment: draft.trim() };
+
+  const save = async (change: RecruitingPersonFeedbackChange) => {
+    setPending({ verdict: change.verdict === undefined ? verdict : change.verdict });
+    if (change.verdict != null) setOpened(true);
     setStatus('idle');
-    const ok = await onSave(person.openalexId, { verdict: next, comment: note.trim() });
+    const ok = await onSave(person.openalexId, change);
     setPending(null);
     setStatus(ok ? 'saved' : 'failed');
   };
@@ -183,7 +184,7 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
           person={person}
           verdict={verdict}
           saving={saving}
-          onPick={(next) => void save(next)}
+          onPick={(next) => void save({ verdict: next, ...typedNote })}
         />
         {!noteOpen && (
           <button
@@ -226,7 +227,7 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
           <Button
             variant="outlined"
             size="sm"
-            onClick={() => void save(verdict)}
+            onClick={() => void save(typedNote)}
             disabled={saving || !noteChanged}
             className="shrink-0"
           >

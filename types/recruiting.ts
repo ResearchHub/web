@@ -208,6 +208,9 @@ export interface RecruitingPersonFeedback {
   comment: string;
 }
 
+/** What one save changes of a person's feedback; a part left out stays as it is. */
+export type RecruitingPersonFeedbackChange = Partial<RecruitingPersonFeedback>;
+
 /** The longest comment the server takes, on a person or as a note. */
 export const RECRUITING_FEEDBACK_MAX_LENGTH = 2000;
 

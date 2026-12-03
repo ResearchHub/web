@@ -11,6 +11,7 @@ import {
   type RecruitingFilters,
   type RecruitingListSummary,
   type RecruitingPersonFeedback,
+  type RecruitingPersonFeedbackChange,
   type RecruitingRefill,
   type RecruitingRefillState,
   type TransformedRecruitingList,
@@ -43,13 +44,15 @@ export interface UseRecruitingListResult {
    */
   readonly findEmail: (openalexId: string) => Promise<FindEmailOutcome>;
   /**
-   * Save the recruiter's feedback on one person (no verdict and no comment
-   * clears it). It shows once saved; the list itself does not change.
-   * Resolves false when it failed.
+   * Save a change to the recruiter's feedback on one person: the verdict, the
+   * comment, or both (neither left clears it). A part left out stays as it
+   * was last sent, and a person's saves go one after another, so two made
+   * close together both hold. It shows once saved; the list itself does not
+   * change. Resolves false when it failed.
    */
   readonly savePersonFeedback: (
     openalexId: string,
-    feedback: RecruitingPersonFeedback
+    change: RecruitingPersonFeedbackChange
   ) => Promise<boolean>;
   /**
    * Replace the search's filters. The new filters show at once, and the list
@@ -369,22 +372,51 @@ export function useRecruitingList(
     [chatId, load, patchPerson]
   );
 
+  // Feedback saves not yet answered, per person: what the last one sent, and
+  // when it settles. A save replaces the verdict and the comment together, so
+  // the next one for that person is built on it and waits for it; otherwise
+  // whichever was answered last would put back what the other had changed.
+  const feedbackSavesRef = useRef(
+    new Map<string, { sent: RecruitingPersonFeedback; settled: Promise<boolean> }>()
+  );
+
   const savePersonFeedback = useCallback(
-    async (openalexId: string, feedback: RecruitingPersonFeedback): Promise<boolean> => {
-      if (chatId == null) return false;
+    (openalexId: string, change: RecruitingPersonFeedbackChange): Promise<boolean> => {
+      if (chatId == null) return Promise.resolve(false);
       const id = chatId;
-      try {
-        const saved = await RecruitingChatService.savePersonFeedback(id, openalexId, feedback);
-        patchPerson(id, openalexId, (person) => ({ ...person, feedback: saved }));
-        // A list read still out began before this was saved, and would put the
-        // old feedback back: a new read replaces it.
-        if (loadingRef.current > 0) void load(id);
-        return true;
-      } catch (error) {
-        // Not on the list any more: whatever the screen shows is stale.
-        if (error instanceof ApiError && error.status === 404) void load(id);
-        return false;
-      }
+      const key = `${id}:${openalexId}`;
+      const saves = feedbackSavesRef.current;
+      const earlier = saves.get(key);
+      const current = stateRef.current;
+      const onScreen =
+        current.chatId === id
+          ? current.list?.people.find((person) => person.openalexId === openalexId)?.feedback
+          : null;
+      const sent: RecruitingPersonFeedback = {
+        verdict: null,
+        comment: '',
+        ...(earlier?.sent ?? onScreen),
+        ...change,
+      };
+      const settled = (async () => {
+        await earlier?.settled;
+        try {
+          const saved = await RecruitingChatService.savePersonFeedback(id, openalexId, sent);
+          patchPerson(id, openalexId, (person) => ({ ...person, feedback: saved }));
+          // A list read still out began before this was saved, and would put the
+          // old feedback back: a new read replaces it.
+          if (loadingRef.current > 0) void load(id);
+          return true;
+        } catch (error) {
+          // Not on the list any more: whatever the screen shows is stale.
+          if (error instanceof ApiError && error.status === 404) void load(id);
+          return false;
+        } finally {
+          if (saves.get(key)?.sent === sent) saves.delete(key);
+        }
+      })();
+      saves.set(key, { sent, settled });
+      return settled;
     },
     [chatId, load, patchPerson]
   );
