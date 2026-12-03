@@ -140,14 +140,20 @@ export function PersonVerdict({ person, onSave }: PersonFeedbackProps) {
  * verdict (saved as it is picked; picking it again clears it) and a note
  * (saved with its button), whose field opens with a verdict, a saved note or
  * "Add a note". Nothing here changes the list. Mounted per person, so one
- * person's unsaved note is not shown for the next.
+ * person's unsaved note is not shown for the next. Until the recruiter types,
+ * the field shows the saved note, so a save that lands after the panel opened
+ * is not sent back as it was before.
  */
 export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
   const saved = person.feedback;
   const [pending, setPending] = useState<PendingVerdict | null>(null);
-  const [note, setNote] = useState(saved?.comment ?? '');
+  const savedNote = saved?.comment ?? '';
+  // What the recruiter has typed here; null until they type.
+  const [draft, setDraft] = useState<string | null>(null);
+  const note = draft ?? savedNote;
   const [status, setStatus] = useState<'idle' | 'saved' | 'failed'>('idle');
-  const [noteOpen, setNoteOpen] = useState(saved != null);
+  const [opened, setOpened] = useState(saved != null);
+  const noteOpen = opened || saved != null;
   const noteRef = useRef<HTMLTextAreaElement>(null);
   // "Add a note" hands the keyboard to the field it opens.
   const [focusNote, setFocusNote] = useState(false);
@@ -159,11 +165,11 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
 
   const verdict = pending ? pending.verdict : (saved?.verdict ?? null);
   const saving = pending != null;
-  const noteChanged = note.trim() !== (saved?.comment ?? '');
+  const noteChanged = note.trim() !== savedNote;
 
   const save = async (next: RecruitingVerdict | null) => {
     setPending({ verdict: next });
-    if (next != null) setNoteOpen(true);
+    if (next != null) setOpened(true);
     setStatus('idle');
     const ok = await onSave(person.openalexId, { verdict: next, comment: note.trim() });
     setPending(null);
@@ -183,7 +189,7 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
           <button
             type="button"
             onClick={() => {
-              setNoteOpen(true);
+              setOpened(true);
               setFocusNote(true);
             }}
             className="rounded px-1 text-xs font-medium text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
@@ -199,7 +205,7 @@ export function PersonFeedback({ person, onSave }: PersonFeedbackProps) {
           aria-label={`Your note on ${person.name}`}
           value={note}
           onChange={(event) => {
-            setNote(event.target.value);
+            setDraft(event.target.value);
             setStatus('idle');
           }}
           maxLength={RECRUITING_FEEDBACK_MAX_LENGTH}
