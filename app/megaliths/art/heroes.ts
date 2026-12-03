@@ -1,0 +1,67 @@
+import type { HeroStart } from './scene';
+
+/**
+ * The hero's candidate figures. One is the page's own (`DEFAULT_HERO`); the
+ * others are for design review: `/megaliths/heroes` shows them side by side
+ * at a desktop and a phone size, and `/megaliths?hero=<id>` puts one on the
+ * page with a switcher. Production always shows the page's own.
+ *
+ * Each option is its own file and imports only the shared `paint.ts` and
+ * `scene.ts`. Once one is chosen, make it `DEFAULT_HERO` and delete the rest
+ * (see `references/hero-options.md` in the skill).
+ */
+export const HERO_IDS = ['joint', 'pasts', 'raking'] as const;
+export type HeroId = (typeof HERO_IDS)[number];
+
+export interface HeroInfo {
+  letter: string;
+  name: string;
+  /** What the figure is, in a line. */
+  idea: string;
+  /** What the pointer does. */
+  pointer: string;
+}
+
+export const HEROES: Record<HeroId, HeroInfo> = {
+  joint: {
+    letter: 'A',
+    name: 'The joint',
+    idea: 'A fitted Cusco wall; one block at a time draws out of its socket, and a green line sweeps the hidden faces that met inside the joint.',
+    pointer:
+      'The block under the cursor draws out and stays out; it slides home when the cursor leaves.',
+  },
+  pasts: {
+    letter: 'B',
+    name: 'Two pasts',
+    idea: 'Two identical blocks on the Giza plateau: one is poured into a timber form, the other split out of bedrock, and both end the same.',
+    pointer:
+      'Hover a block to replay its past: the cast one fills its form, the carved one sheds its rock.',
+  },
+  raking: {
+    letter: 'C',
+    name: 'Raking light',
+    idea: 'A Pumapunku block on the altiplano at dawn; low light rakes across it and shows the marks on its faces, in green.',
+    pointer:
+      'The cursor moves the sun: the lower and more sideways the light, the more marks it shows.',
+  },
+};
+
+export const DEFAULT_HERO: HeroId = 'joint';
+
+export function parseHero(value: string | string[] | undefined | null): HeroId {
+  return typeof value === 'string' && (HERO_IDS as readonly string[]).includes(value)
+    ? (value as HeroId)
+    : DEFAULT_HERO;
+}
+
+/** Loads a figure's drawing code, on its own, when the hero needs it. */
+export async function loadHero(id: HeroId): Promise<HeroStart> {
+  switch (id) {
+    case 'joint':
+      return (await import('./joint')).createHero;
+    case 'pasts':
+      return (await import('./pasts')).createHero;
+    case 'raking':
+      return (await import('./raking')).createHero;
+  }
+}

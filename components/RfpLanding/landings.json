@@ -33,5 +33,10 @@
     "slug": "longevity",
     "envVar": "LONGEVITY_RFP_POST_ID",
     "productionPostId": null
+  },
+  {
+    "slug": "megaliths",
+    "envVar": "MEGALITHS_RFP_POST_ID",
+    "productionPostId": null
   }
 ]
