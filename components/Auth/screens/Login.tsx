@@ -50,7 +50,10 @@ export default function Login({
       redirect: false,
     });
 
-    if (result?.error) {
+    // Check `ok`, not `error`: next-auth reads `error` from the callback URL, which
+    // defaults to this page's URL and still carries `?error=` after a failed
+    // Google or X attempt, even when this sign-in succeeds.
+    if (!result?.ok) {
       setError('Login failed');
       return false;
     }
