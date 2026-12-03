@@ -1,9 +1,12 @@
 import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
 import { ActionDock } from './components/ActionDock';
+import { CallDetails } from './components/CallDetails';
 import { Hero } from './components/Hero';
 import { HeroSwitcher } from './components/HeroSwitcher';
 import { Letter } from './components/Letter';
+import { Research } from './components/Research';
+import { Runaway } from './components/Runaway';
 import { AboutResearchHub, Faq, KnotsFooter, References, Seven } from './components/Sections';
 import { Studies } from './components/Studies';
 import { parseHero } from './art/heroes';
@@ -41,9 +44,12 @@ export default async function KnotsPage({
   const page = (
     <>
       <Hero rfp={rfp} hero={hero} />
+      <Research />
       <Seven variant={seven} review={reviewSeven} />
       <Studies />
+      <Runaway />
       <Letter />
+      <CallDetails rfpHref={rfp.rfpHref} />
       <Faq />
       <AboutResearchHub />
       <References />

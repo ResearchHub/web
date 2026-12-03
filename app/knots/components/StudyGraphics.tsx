@@ -704,6 +704,123 @@ function Vasomotion() {
   );
 }
 
+/* 12. Characterise runaway release: someone tells of the chain, and it is written down. */
+function Characterise() {
+  const chain = [84, 106, 128, 150, 172];
+  return (
+    <Frame>
+      {/* The one who has lived it, and the one who asks. */}
+      <circle cx={34} cy={68} r={9} {...INK} />
+      <path d="M12 108Q34 80 56 108" {...INK} />
+      <g {...INK} strokeOpacity={0.4}>
+        <circle cx={246} cy={68} r={9} />
+        <path d="M224 108Q246 80 268 108" />
+      </g>
+      {/* What they describe: one release setting off the next. */}
+      <path
+        d="M68 12H188Q196 12 196 20V50Q196 58 188 58H82L62 68L68 58Q60 58 60 50V20Q60 12 68 12Z"
+        {...INK}
+      />
+      <path
+        d="M90.5 35H99.5M112.5 35H121.5M134.5 35H143.5M156.5 35H165.5"
+        {...FAINT}
+        strokeOpacity={0.4}
+      />
+      {chain.map((x, i) => (
+        <g key={x} className="k-sg-blink" style={turn(i)}>
+          <Glow x={x} y={35} r={13} />
+          <circle cx={x} cy={35} r={6} {...WARM} />
+        </g>
+      ))}
+      {/* The account, written down. */}
+      <rect x={178} y={70} width={42} height={44} rx={4} {...INK} fill="var(--k-night-3)" />
+      <g className="k-sg-write">
+        {[81, 90, 99].map((y, i) => (
+          <path
+            key={y}
+            style={turn(i)}
+            d={`M185 ${y}H${i === 2 ? 202 : 213}`}
+            {...INK}
+            strokeOpacity={0.45}
+          />
+        ))}
+      </g>
+      <path d="M206 102L221 80" {...INK} strokeOpacity={0.9} strokeWidth={2.6} />
+    </Frame>
+  );
+}
+
+/* 13. Examine someone in runaway release: imaged while it runs, and again as it settles. */
+function Examine() {
+  const chain: [number, number][] = [
+    [78, 67.2],
+    [98, 66.2],
+    [118, 67.4],
+    [138, 70.6],
+  ];
+  const frames = [166, 198, 230];
+  return (
+    <Frame>
+      {/* Someone lying on a couch, face down. */}
+      <rect x={22} y={92} width={210} height={7} rx={3.5} {...INK} />
+      <path d="M42 99V113M212 99V113" {...INK} strokeOpacity={0.45} />
+      <rect x={27} y={85} width={28} height={7} rx={3.5} {...FAINT} />
+      <circle cx={42} cy={76} r={9} {...INK} />
+      <path
+        d="M55 91C53 76 66 66 86 66C110 66 128 68 146 72C172 78 198 84 222 86Q229 87 228 91"
+        {...INK}
+      />
+      {/* The chain of releases along the back. */}
+      <path
+        d="M78 67.2L98 66.2L118 67.4L138 70.6"
+        {...WARM}
+        strokeOpacity={0.5}
+        strokeDasharray="1 4"
+      />
+      {chain.map(([x, y], i) => (
+        <g key={x} className="k-sg-blink" style={turn(i)}>
+          <Glow x={x} y={y} r={12} />
+          <circle cx={x} cy={y} r={4} fill="var(--k-amber)" />
+        </g>
+      ))}
+      {/* A probe on it. */}
+      <g transform="translate(98 0)">
+        <g className="k-sg-slide" style={travel(40, 4)}>
+          <path d="M0 30C0 12 -20 14 -30 2" {...INK} strokeOpacity={0.4} />
+          <rect x={-9} y={28} width={18} height={22} rx={5} {...INK} fill="var(--k-night-3)" />
+          <rect x={-12} y={48} width={24} height={12} rx={4} {...INK} fill="var(--k-night-3)" />
+        </g>
+      </g>
+      {/* The same place, imaged again as it settles. */}
+      <path d="M166 50H256" {...FAINT} />
+      {frames.map((x, i) => (
+        <g key={x}>
+          <rect
+            x={x}
+            y={14}
+            width={26}
+            height={26}
+            rx={4}
+            {...INK}
+            strokeOpacity={i === 0 ? 0.8 : 0.45}
+          />
+          <path d={`M${x + 13} 46V54`} {...INK} strokeOpacity={0.4} />
+          <g className="k-sg-blink" style={turn(i)}>
+            <Glow x={x + 13} y={27} r={11 - i * 3} />
+            <circle
+              cx={x + 13}
+              cy={27}
+              r={4 - i * 1.1}
+              fill="var(--k-amber)"
+              fillOpacity={0.9 - i * 0.2}
+            />
+          </g>
+        </g>
+      ))}
+    </Frame>
+  );
+}
+
 const GRAPHICS: Record<number, () => ReactNode> = {
   1: Feel,
   2: Hand,
@@ -716,9 +833,11 @@ const GRAPHICS: Record<number, () => ReactNode> = {
   9: Animals,
   10: Acupoints,
   11: Vasomotion,
+  12: Characterise,
+  13: Examine,
 };
 
-/** The picture for study `n` (1 to 11); nothing for a number without one. */
+/** The picture for study `n` (1 to 13); nothing for a number without one. */
 export function StudyGraphic({ n }: { n: number }) {
   const Graphic = GRAPHICS[n];
   return Graphic ? <Graphic /> : null;

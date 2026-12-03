@@ -1,7 +1,6 @@
 import { Eye, Wrench, type LucideIcon } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { STUDIES, type Study } from '../data/content';
-import { WriteLetterButton } from './Actions';
 import { Lead, Section, SectionHead } from './Parts';
 import { StudyGraphic, StudyGraphicDefs } from './StudyGraphics';
 
@@ -39,9 +38,10 @@ function Detail({
  * One study idea: its picture on one side and, on the other, its number and
  * what it asks, what it would do, what it might show and what it likely
  * needs. `flip` puts the picture on the right, so the list alternates down
- * the page.
+ * the page. The runaway release section lays out its two studies the same
+ * way.
  */
-function StudyRow({ study, flip }: { study: Study; flip: boolean }) {
+export function StudyRow({ study, flip }: { study: Study; flip: boolean }) {
   return (
     <li
       id={`study-${study.n}`}
@@ -76,8 +76,9 @@ function StudyRow({ study, flip }: { study: Study; flip: boolean }) {
 /**
  * The eleven study ideas as one list, in the order they build on one
  * another. Each has its own picture, sides alternating, and its detail is on
- * the page: nothing here sends the reader elsewhere. It ends by inviting a
- * study that is not listed.
+ * the page: nothing here sends the reader elsewhere. The invitation to
+ * suggest a study that is not listed comes after the runaway release
+ * section's two, at the end of all thirteen (`Runaway.tsx`).
  */
 export function Studies() {
   return (
@@ -95,18 +96,6 @@ export function Studies() {
           <StudyRow key={study.n} study={study} flip={i % 2 === 1} />
         ))}
       </ol>
-
-      <div className="mx-auto mt-16 max-w-[40em] border-t border-[color:var(--k-line)] pt-14 text-center tablet:mt-28 tablet:pt-20">
-        <h3 className="k-reveal k-serif text-[clamp(27px,2.7vw,38px)] leading-[1.08]">
-          Or suggest a new study.
-        </h3>
-        <p className="k-reveal mx-auto mt-3 max-w-[30em] text-[16px] leading-[1.6] text-[var(--k-soft)]">
-          Anything that might help tell what a knot is.
-        </p>
-        <div className="mt-7 flex justify-center">
-          <WriteLetterButton />
-        </div>
-      </div>
     </Section>
   );
 }
