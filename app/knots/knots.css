@@ -935,3 +935,108 @@
     opacity: 0;
   }
 }
+
+/* Runaway release (Runaway.tsx) --------------------------------------------- */
+
+/* One release: a ring that spreads and settles. A chain: each release sets
+   off the next, and it does not stop. Drawn still; looped where motion is
+   welcome. */
+.knots .k-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .knots .k-once .k-ring {
+    animation: k-ring-once 9s ease-out infinite both;
+  }
+  .knots .k-once .k-dot {
+    animation: k-dot-once 9s ease-out infinite both;
+  }
+  .knots .k-chain .k-ring {
+    animation: k-ring-chain 4.2s ease-out infinite both;
+    animation-delay: calc(var(--i) * 0.42s);
+  }
+  .knots .k-chain .k-dot {
+    animation: k-dot-chain 4.2s ease-out infinite both;
+    animation-delay: calc(var(--i) * 0.42s);
+  }
+}
+@keyframes k-ring-once {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  16% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  44%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes k-dot-once {
+  0%,
+  12% {
+    fill: var(--k-cold);
+  }
+  17% {
+    fill: var(--k-glow);
+  }
+  40%,
+  100% {
+    fill: var(--k-mute);
+  }
+}
+@keyframes k-ring-chain {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  6% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes k-dot-chain {
+  0% {
+    fill: var(--k-cold);
+  }
+  7% {
+    fill: var(--k-glow);
+  }
+  45% {
+    fill: var(--k-warm);
+  }
+  100% {
+    fill: var(--k-cold);
+  }
+}
+
+/* Study 12's account, written down line by line (StudyGraphics.tsx). */
+.knots .k-sg-write path {
+  transform-box: fill-box;
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .knots .k-sg-write path {
+    animation: k-sg-write 6s ease-out infinite both;
+    animation-delay: calc(var(--i, 0) * 0.5s);
+  }
+}
+@keyframes k-sg-write {
+  0% {
+    transform: scaleX(0);
+  }
+  30%,
+  100% {
+    transform: scaleX(1);
+  }
+}

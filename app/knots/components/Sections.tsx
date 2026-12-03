@@ -199,18 +199,14 @@ export function References() {
             <span className="w-5 shrink-0 font-[family-name:var(--k-mono)] tabular-nums text-[var(--k-warm)]">
               {i + 1}
             </span>
-            {r.url ? (
-              <a
-                href={r.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-[var(--k-text)]"
-              >
-                {r.label}
-              </a>
-            ) : (
-              <span>{r.label}</span>
-            )}
+            <a
+              href={r.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[var(--k-text)]"
+            >
+              {r.label}
+            </a>
           </li>
         ))}
       </ol>

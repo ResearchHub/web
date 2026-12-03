@@ -7,13 +7,14 @@ import { TimelineIcon } from './TimelineIcons';
 /** How many lines each part of the sheet is drawn with, and how far the last runs. */
 const SHEET_LINES = [
   [100, 97, 100, 42],
+  [100, 64],
   [100, 71],
   [96, 36],
   [100, 94, 58],
 ];
 
 /**
- * The letter itself: one sheet, four parts, a page or less. Once it scrolls
+ * The letter itself: one sheet, one block per part, a page or less. Once it scrolls
  * in it writes itself, part by part (knots.css, `k-sheet-*`); the server
  * renders it finished.
  */
@@ -26,7 +27,7 @@ function Sheet() {
       />
       <div
         role="img"
-        aria-label={`A one-page letter in four parts: ${LETTER_PARTS.map((part) => part.title.toLowerCase()).join(', ')}.`}
+        aria-label={`A one-page letter in ${LETTER_PARTS.length} parts: ${LETTER_PARTS.map((part) => part.title.toLowerCase()).join(', ')}.`}
         className="relative -rotate-[1.6deg] rounded-[5px] bg-[#f6f0e6] px-7 pb-9 pt-7 text-[#1d1711] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.9)] tablet:px-9 tablet:pb-11 tablet:pt-8"
       >
         <div className="flex items-center justify-between border-b border-[#1d1711]/15 pb-3">
@@ -106,7 +107,7 @@ function Timeline() {
 }
 
 /**
- * How to apply: a letter of intent, a page or less. The sheet and the four
+ * How to apply: a letter of intent, a page or less. The sheet and the five
  * things to write, then "Decisions and timeline": what happens after a
  * letter is posted, as a timeline. "How to apply" in the hero and the dock
  * scrolls here.

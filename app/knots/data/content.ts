@@ -3,15 +3,38 @@ import type { RfpGuide } from '@/components/AIMode/rfpGuide';
 /**
  * The page's words. Everything here is the funder's call, shortened: the RFP
  * post's text and the project's own site (https://ejhong.github.io/knots/),
- * read on 24 November 2026. Nothing is added to it. Where the funder hedges
- * ("as far as is known", "might", "it is hoped"), the page keeps the hedge.
- * Live facts (whether the call is open, how many letters) come from the RFP
+ * read on 24 November 2026 and the post read again on 2 December 2026, after
+ * the funder's edits. Nothing is added to it. Where the funder hedges ("as
+ * far as is known", "might", "it is hoped"), the page keeps the hedge. Live
+ * facts (whether the call is open, how many letters) come from the RFP
  * (`rfp.ts`).
  *
- * The page does not link to the project's site: what a reader needs from it
- * (the seven accounts, each study's detail) is here. References to other
- * people's published work keep their links.
+ * What a reader needs from the project's site (the seven accounts, each
+ * study's detail) is on the page, and the site is linked too, at the
+ * funder's request: its research page from the block under the hero, beside
+ * its own figure of the perforators (`RESEARCH`), and the site from the
+ * references. Runaway release has its own section (`RUNAWAY`); the rest of
+ * the call is under "The call in detail" (`DETAILS`), and the call in full is
+ * on the RFP's own page.
  */
+
+/* The project's research ----------------------------------------------------- */
+
+/**
+ * The block under the hero: the project's own research page, beside the
+ * project's figure of the body's perforators (`public/knots/perforators.jpg`,
+ * a still of the figure on the site's home page, taken 3 December 2026).
+ */
+export const RESEARCH = {
+  url: 'https://ejhong.github.io/knots/research/',
+  siteUrl: 'https://ejhong.github.io/knots/',
+  image: { src: '/knots/perforators.jpg', width: 1100, height: 1193 },
+  /** The paper the paragraph names, linked as the site's About page links it. */
+  paper: {
+    title: 'The perforator hypothesis',
+    url: 'https://ejhong.github.io/knots/research/perforator-hypothesis/',
+  },
+};
 
 /* Seven explanations -------------------------------------------------------- */
 
@@ -184,8 +207,7 @@ export interface Study {
  * does not send readers to the project's site for them.
  *
  * The call lists thirteen. Its last two are on a second question, runaway
- * release, which this page leaves out on purpose, along with the call's
- * section on it.
+ * release, and are in that section (`RUNAWAY.studies`), not in this list.
  */
 export const STUDIES: Study[] = [
   {
@@ -315,17 +337,64 @@ export const STUDIES: Study[] = [
   },
 ];
 
+/* Runaway release ------------------------------------------------------------ */
+
+/**
+ * The call's second, smaller question, in its own section: the call's
+ * section on it and its two studies (12 and 13, shortened from the project's
+ * research page like `STUDIES`). The care the call asks around it and its
+ * help lines are left to the call in full (Kobe, 2026-12-03).
+ */
+export const RUNAWAY = {
+  studies: [
+    {
+      n: 12,
+      title: 'Characterise runaway release',
+      idea: 'It might begin with interviews: one or two people who know runaway release at first hand might be introduced, with their agreement, and this part depends on that agreement. Once their accounts give a profile, others might be found in what is already recorded, and through teachers, clinicians and support services.',
+      shows:
+        'Whether others describe it too, and under what names; whether it is one recognisable pattern or several things; how common it is, who is at risk and what helps.',
+      needs: [
+        'A qualitative or clinical researcher, best with experience of meditation-related difficulty',
+        'Ethics review',
+        'Support at hand for participants',
+      ],
+    },
+    {
+      n: 13,
+      title: 'Examine someone in runaway release',
+      idea: 'People already in runaway release might be examined while it runs and again as it settles: ultrasound of the fascial layers and their glide, colour Doppler, skin-flow imaging and photographs. No one would be asked to begin or seek it, and their care would come first. For now it is limited to the one or two people who might be introduced.',
+      shows:
+        'Whether the tissue itself is changing, or only perception. The process runs its course, so a record can be made only while it runs.',
+      needs: [
+        'Ultrasound with colour Doppler, and skin-flow imaging',
+        'A clinician who knows meditation-related difficulty',
+        'One or two people, by introduction',
+        'A plan for referral',
+        'Ethics review',
+      ],
+    },
+  ] satisfies Study[],
+};
+
 /* The letter ---------------------------------------------------------------- */
 
 /**
  * What to write in a letter of intent: each part is one thing to do. The
- * call asks for the same four; it lists the reading of the ideas first, and
- * the page leads with the applicant's own study.
+ * call asks for the same things in four parts; it lists the reading of the
+ * ideas first, and the page leads with the applicant's own study. Where the
+ * applicant would publish is its own part, because the funder asked for it
+ * by name (2 December 2026) and weighs it ("A significant paper"); it is
+ * worded for a study that could lead to a paper, since a letter may offer
+ * only a reading of the list.
  */
 export const LETTER_PARTS = [
   {
     title: 'Describe your study',
     text: 'What you would measure, in whom, and what it might show.',
+  },
+  {
+    title: 'Say where you would publish',
+    text: 'If it could lead to a paper, the journal you would aim for. A clean negative result is publishable too.',
   },
   {
     title: 'Introduce your team',
@@ -337,7 +406,7 @@ export const LETTER_PARTS = [
   },
   {
     title: 'Tell us where you would start',
-    text: 'Which of the eleven ideas are the easiest wins, and which should come first.',
+    text: 'Which of the study ideas are the easiest wins, and which should come first.',
   },
 ] as const;
 
@@ -345,6 +414,9 @@ export const LETTER_PARTS = [
  * From posting a letter to a funded study, in order, for the timeline under
  * "How to apply". The steps are the call's; "first come, first served" and
  * "as early as a few days" are ResearchHub's (team feedback, 2026-11-30).
+ * The last step reads the call's "Where a full proposal is needed, it will
+ * be asked for" as an invitation, after the letter, for a larger study
+ * (Kobe, 2026-12-03).
  */
 export const TIMELINE = [
   {
@@ -353,7 +425,7 @@ export const TIMELINE = [
   },
   {
     title: 'It is read and weighed',
-    text: 'First come, first served, on usefulness, cost, capability and openness.',
+    text: 'First come, first served, on usefulness, cost, capability, the paper it could yield and openness.',
   },
   {
     title: 'Questions, then a decision',
@@ -361,7 +433,7 @@ export const TIMELINE = [
   },
   {
     title: 'A study is funded',
-    text: 'A small one may be funded on its letter and a conversation. Where a full proposal is needed, the time to write it is paid.',
+    text: 'A small study can be funded on its letter and a conversation. For a larger one, you will be invited to submit a full proposal.',
   },
 ] as const;
 
@@ -382,9 +454,10 @@ export const PROPOSAL_GUIDE: RfpGuide = {
   starter: [
     'I’m writing a letter of intent for the Knots of Existence call.',
     'My study: [what you would measure, in whom, and what it might show]',
+    'Where I would publish: [if it could lead to a paper, the journal you would aim for]',
     'My team: [who would do it, and the instruments, participants or data you already have]',
     'Timeline and cost: [a rough timeline and total]',
-    'Where I would start: [which of the eleven ideas are the easiest wins, and which should come first]',
+    'Where I would start: [which of the study ideas are the easiest wins, and which should come first]',
   ].join('\n\n'),
   pageHref: '/knots',
 };
@@ -398,19 +471,107 @@ export const WRITE_LETTER_LABEL = 'Write a letter of intent';
 /** The anchor of the page's "How to apply" section. */
 export const HOW_TO_APPLY_ID = 'how-to-apply';
 
+/* The call in detail --------------------------------------------------------- */
+
+/**
+ * One of the call's own sections, closed until opened. `body` is paragraphs
+ * and, as arrays, bulleted lists; `[words](url)` in either is a link.
+ */
+export interface Detail {
+  title: string;
+  body: (string | string[])[];
+}
+
+export const DETAILS_TITLE = 'The call in detail';
+
+/**
+ * The parts of the call the sections above shorten or leave out, in the
+ * call's order and in its words, shortened: what counts as a knot, the
+ * hypothesis and the offer to take it up, where to begin, the letter in
+ * full, what happens after, who may apply and care. The funder asked
+ * (2 December 2026) for these details to be on the page or the call in full
+ * to be linked prominently; the page does both. Runaway release, which he
+ * named, has its own section (`RUNAWAY`).
+ */
+export const DETAILS: Detail[] = [
+  {
+    title: 'The knots meant here',
+    body: [
+      'A knot is felt as a bump, from very small to about the size of a penny. It seldom hurts unless pressed hard, as under a foam roller, so tenderness does not define it. Its release does: a knot lets go within seconds, most familiarly under a roller or a bodyworker’s hand, though possibly due mainly to the breath, and the person feels it go, often with a tingle over the spot. A rush of feeling is often reported to follow at once: relief or well-being, at times tears or euphoria, and most of all when a whole cluster lets go together.',
+      'A knot does not always stand out. An area with many knots seems less flexible, and is felt more as a dull block. A trained breath may be needed for the person to feel its knots as distinct bumps, and to release them; another’s hand might possibly feel them too. As the knots let go, the block seems to ease. So an examiner’s hand on a body at rest might find no bumps where there are many knots.',
+      'A study that marks or counts knots should say how it would know they are of this kind; a bump or a tender spot is not enough. People who foam-roll regularly are a likely group to begin with: many may know this release in themselves, and they can be studied doing only what they already do. Bodyworkers, who feel knots in others, are another.',
+    ],
+  },
+  {
+    title: 'The perforator hypothesis, and taking it up',
+    body: [
+      'A position paper, “The perforator hypothesis: knots as small arteries held shut where they pierce the fascia”, argues from established physiology that a knot is a cutaneous perforator held shut by its own wall. It grew from vasocomputation, the proposal that held predictions are held vascular tension (Johnson 2023), and from two reports of runaway release. It is untested. The paper sets out the six other ideas at their strongest, and the measurements that would refute it.',
+      'The paper was written by AI under its author’s direction and has not been peer reviewed, and its author will not take it to a journal. If, having weighed the alternatives, you think the perforator hypothesis is the best fit, take it up: test it, rework it, publish it (the paper is CC BY 4.0). A letter can propose that write-up, and it can be funded. If you think a rival theory fits better, the models, data and code are open to you too. The paper, models, data and code are on [the project’s site](https://ejhong.github.io/knots/).',
+      'Studies that count against the hypothesis are as welcome as studies that support it.',
+    ],
+  },
+  {
+    title: 'Where to begin',
+    body: [
+      'The study ideas come from a non-expert working with AI, meant to show the kind of thing that might help. They were assessed only quickly, and some may prove not useful, or not worth doing now. You know the methods, the pitfalls and what is feasible, so three judgements would help more than any one idea:',
+      [
+        'The lowest-hanging fruit. Which could be done soon and cheaply, and still tell something?',
+        'What to address first. The list starts with what is felt, and by whom, since much of the rest builds on it. Is that where to begin, and what should be taken up now?',
+        'What you could do. Which could you take on, with the skills, instruments, laboratory, patients or data you have, alone or with others?',
+      ],
+      'One likely place to start, though you may judge otherwise, is with what people report. Two studies need no instruments and could start now: what people who foam-roll feel (study 1), asked of them and of bodyworkers, and a description of runaway release (study 12), from people who know it at first hand. One team might do both. Neither need be large: their use is to tell the studies that measure whom to recruit, and where and when to look.',
+    ],
+  },
+  {
+    title: 'What a letter covers, in full',
+    body: [
+      'A page or less, which should not take long to write:',
+      [
+        'Your reading of the list. Which studies are the lowest-hanging fruit, and which should be addressed first, including ones you would not take on yourself.',
+        'What you would do. The question, what you would measure, in whom and with what, what the result might show, and where you would expect to publish it. If it studies knots, say how you would know they are the ones meant here.',
+        'Who would do it. The people and their relevant experience, the instruments, laboratory, participants or data already to hand, and any competing interests.',
+        'Time and cost. A rough timeline and a rough total cost. If a smaller first step would still tell something, say what it is and what it would cost.',
+      ],
+      'One study, or part of one, is enough. A reading of the list helps even without an offer to take any of it on. Letters are public: post yours on ResearchHub under this call, where others can read it and build on it.',
+    ],
+  },
+  {
+    title: 'What happens next',
+    body: [
+      'Every letter will be read, and promising ones followed up with questions. A small study may be funded on its letter and a conversation. Where a full proposal is needed, it will be asked for. No cost ceiling is set.',
+      'It is hoped that funded work will register its plan in public before data are collected, report its result, whatever it is, in a peer-reviewed journal where it can, share its data and code, and keep a simple public log of updates. Frequent one-liners are ideal (“first three participants recorded”, “switched from thermal imaging to laser speckle”). These weigh in selection.',
+    ],
+  },
+  {
+    title: 'Who may apply, and how awards are made',
+    body: [
+      'Researchers and clinicians at accredited universities, colleges and academically affiliated research hospitals may apply. A principal investigator there takes institutional responsibility for the work; student-led projects are welcome under qualified supervision.',
+      'Each award is made as a charitable gift to the recipient institution, so it carries the institution’s gift fee and not a sponsored-project indirect cost rate. Awards assume access to existing equipment, facilities and qualified supervision; major equipment purchases are unlikely to fit.',
+    ],
+  },
+  {
+    title: 'Care',
+    body: [
+      'Any study with people needs ethics review, comfortable pressure and a plan for referral, and work with animals or with human tissue needs the approvals its institution requires, all before work begins. Breathing should be ordinary or, for people who already use a breath to release their knots, that breath as they already use it. No one should be taught a breath, or asked to press, breathe or work harder or longer, or to release more knots, than they usually do. Nothing here is a practice or a protocol.',
+    ],
+  },
+];
+
+/* FAQ ------------------------------------------------------------------------ */
+
 export interface Faq {
   q: string;
   a: string;
 }
 
+/**
+ * Quick answers. Who may apply, which knots are meant and the care a study
+ * takes are under "The call in detail", which says them in full.
+ */
 export const FAQ: Faq[] = [
   {
     q: 'How do I apply?',
     a: 'Click Write a letter of intent and draft a one-page brief with the AI assistant. Letters are posted publicly on ResearchHub under this call.',
-  },
-  {
-    q: 'Who can apply?',
-    a: 'Researchers and clinicians at accredited universities, colleges and academically affiliated research hospitals. Student-led projects are welcome under qualified supervision.',
   },
   {
     q: 'Is there a deadline?',
@@ -422,19 +583,11 @@ export const FAQ: Faq[] = [
   },
   {
     q: 'How are letters weighed?',
-    a: 'On usefulness now, cost-effectiveness, and experience and capability. Working in the open counts too: a public plan, then the result, data and code.',
+    a: 'On usefulness now, cost-effectiveness, experience and capability, and whether the work could yield a significant paper in a peer-reviewed journal, whichever way it comes out (a clean negative result is publishable too). Working in the open counts as well: a public plan, then the result, data and code.',
   },
   {
     q: 'Can I propose my own study?',
-    a: 'Yes. The eleven ideas come from a non-expert working with AI and were assessed only quickly. Your own study is welcome, and so is one that counts against the perforator hypothesis.',
-  },
-  {
-    q: 'Which knots does the call mean?',
-    a: 'Small bumps that seldom hurt unless pressed hard and let go within seconds, with a release the person feels. A study should say how it would know its knots are of this kind.',
-  },
-  {
-    q: 'What care should a study take?',
-    a: 'Ethics review, comfortable pressure and a plan for referral come before any work with people. No one is asked to press, breathe or work harder or longer than they usually do.',
+    a: 'Yes. The study ideas come from a non-expert working with AI and were assessed only quickly. Your own study is welcome, and so is one that counts against the perforator hypothesis.',
   },
 ];
 
@@ -442,18 +595,32 @@ export const FAQ: Faq[] = [
 
 export interface Reference {
   label: string;
-  /** Left out for the project's own paper, which the page names but does not link to. */
-  url?: string;
+  url: string;
 }
 
+/**
+ * The project's site stands for its own position paper (the funder asked,
+ * 2 December 2026, for the site rather than the paper); the rest are the
+ * works the call cites.
+ */
 export const REFERENCES: Reference[] = [
   {
-    label:
-      'Knots of Existence, “The perforator hypothesis: knots as small arteries held shut where they pierce the fascia”. Position paper, CC BY 4.0, not peer reviewed',
+    label: 'Knots of Existence, the project’s site',
+    url: 'https://ejhong.github.io/knots/',
   },
   {
     label:
       'Johnson, “Principles of Vasocomputation: A Unification of Buddhist Phenomenology, Active Inference, and Physical Reflex (Part I)”, opentheory.net, 2023',
     url: 'https://opentheory.net/2023/07/principles-of-vasocomputation-a-unification-of-buddhist-phenomenology-active-inference-and-physical-reflex-part-i/',
+  },
+  {
+    label:
+      'Lindahl, Fisher, Cooper et al., “The varieties of contemplative experience: A mixed-methods study of meditation-related challenges in Western Buddhists”, PLoS One, 2017',
+    url: 'https://doi.org/10.1371/journal.pone.0176239',
+  },
+  {
+    label:
+      'Cooper, Lindahl, Palitsky, Britton, “‘Like a Vibration Cascading through the Body’: Energy-Like Somatic Experiences Reported by Western Buddhist Meditators”, Religions, 2021',
+    url: 'https://doi.org/10.3390/rel12121042',
   },
 ];
