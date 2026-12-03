@@ -199,6 +199,7 @@ export function CandidateListPane({
           setSelectedId(person.openalexId);
         }}
         onRemove={setRemoving}
+        onSaveFeedback={list.savePersonFeedback}
       />
     );
   } else if (list.list != null && !morePeople && emptyText != null) {
@@ -305,6 +306,7 @@ export function CandidateListPane({
             onClose={closePanel}
             onRemove={setRemoving}
             onFindEmail={list.findEmail}
+            onSaveFeedback={list.savePersonFeedback}
             escapeSuspended={removing != null || upgradeOpen}
           />
         )}
