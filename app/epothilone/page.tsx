@@ -6,7 +6,14 @@ import { HowToApply } from './components/HowToApply';
 import { Ideas } from './components/Ideas';
 import { Items } from './components/Items';
 import { PictureDefs } from './components/Pictures';
-import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './components/Sections';
+import {
+  AboutResearchHub,
+  Details,
+  Faq,
+  Footer,
+  References,
+  TalkToUs,
+} from './components/Sections';
 import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
 
@@ -39,6 +46,7 @@ export default async function EpothilonePage({
       <Items />
       <HowToApply />
       <TalkToUs />
+      <Details />
       <Faq />
       <AboutResearchHub />
       <References />

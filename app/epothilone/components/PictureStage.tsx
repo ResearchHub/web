@@ -13,7 +13,8 @@ const QUICK = 1.9;
  * starts when the card scrolls into view and loops while it stays there, and
  * hovering or tapping the card starts it again at once, played faster, and
  * marks the card `data-hot` so the picture can answer (a jar lifts, a mouse
- * looks up).
+ * looks up). With `once` the story is told a single time, when the card is
+ * first seen, and the picture then rests for good: nothing starts it again.
  *
  * The server renders the picture at rest, so without script, or where less
  * motion is asked for (or with `?epothilone-motion=reduce`), it is simply a
@@ -24,6 +25,7 @@ export function PictureStage({
   as: Tag = 'div',
   seconds = 8,
   delay = 0,
+  once = false,
   id,
   className,
   style,
@@ -34,6 +36,8 @@ export function PictureStage({
   seconds?: number;
   /** Seconds to wait before the first telling, so a row of cards starts one after another. */
   delay?: number;
+  /** Tell the story one time and then rest; touching the card does not start it again. */
+  once?: boolean;
   id?: string;
   className?: string;
   style?: CSSProperties;
@@ -75,6 +79,13 @@ export function PictureStage({
       last = now;
       t += (dt / seconds) * (quick ? QUICK : 1);
       if (t >= 1) {
+        if (once) {
+          // Told: stop for good and let the picture rest at its telling moment.
+          stop();
+          io.disconnect();
+          el.style.removeProperty('--eb-play');
+          return;
+        }
         t -= 1;
         if (!hovered) quick = false;
       }
@@ -112,9 +123,11 @@ export function PictureStage({
       hovered = false;
       delete el.dataset.hot;
     };
-    el.addEventListener('pointerenter', enter);
-    el.addEventListener('pointerleave', leave);
-    el.addEventListener('pointercancel', leave);
+    if (!once) {
+      el.addEventListener('pointerenter', enter);
+      el.addEventListener('pointerleave', leave);
+      el.addEventListener('pointercancel', leave);
+    }
 
     return () => {
       stop();
@@ -125,7 +138,7 @@ export function PictureStage({
       el.style.removeProperty('--eb-play');
       delete el.dataset.hot;
     };
-  }, [seconds, delay]);
+  }, [seconds, delay, once]);
 
   return (
     <Tag

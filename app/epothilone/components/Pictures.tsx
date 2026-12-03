@@ -469,6 +469,64 @@ export function PictureDefs() {
   return null;
 }
 
+/* The awards ---------------------------------------------------------------- */
+
+/** How far apart two coins sit in a stack, and how thick one is. */
+const COIN = { rx: 23, ry: 6.2, step: 5.6, thick: 4 };
+/** The share of the story one coin takes to land; every stack fills at this pace. */
+const COIN_PACE = 0.036;
+
+/**
+ * An award's ceiling as a stack of coins, one for every thousand dollars,
+ * so the three awards can be compared at a glance. The coins land one at a
+ * time from the bottom up; at rest the stack is whole. Coins are the mark
+ * colour, not marigold or violet, which mean the drug and the anesthetic.
+ */
+export function AwardCoins({ coins, className }: { coins: number; className?: string }) {
+  const height = 112;
+  const base = height - 10 - COIN.thick;
+  return (
+    <svg
+      viewBox={`0 0 60 ${height}`}
+      className={cn('eb-pic block', className)}
+      style={rest(0.94)}
+      aria-hidden
+    >
+      <Shadow x={30} y={height - 5} w={54} />
+      {Array.from({ length: coins }, (_, i) => {
+        const y = base - i * COIN.step;
+        const from = 0.06 + i * COIN_PACE;
+        return (
+          <g
+            key={i}
+            style={css({
+              opacity: ramp(from, from + 0.02),
+              transform: `translateY(calc((1 - ${ease(from, from + 0.07)}) * -16px))`,
+            })}
+          >
+            <path
+              d={`M${30 - COIN.rx} ${f(y)}v${COIN.thick}a${COIN.rx} ${COIN.ry} 0 0 0 ${2 * COIN.rx} 0v${-COIN.thick}`}
+              fill={SLATE}
+              stroke={EDGE}
+              strokeWidth={1.4}
+              strokeLinejoin="round"
+            />
+            <ellipse
+              cx={30}
+              cy={y}
+              rx={COIN.rx}
+              ry={COIN.ry}
+              fill={WHITE}
+              stroke={EDGE}
+              strokeWidth={1.4}
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /* Items -------------------------------------------------------------------- */
 
 /* 1. The rodent replication: the hero's two jars on one line of vapor from
