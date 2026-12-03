@@ -18,6 +18,7 @@ export const LogEvent = {
   CLICKED_SHARE_VIA_URL: 'clicked_share_via_url',
   CLICKED_SHARE_VIA_BLUESKY: 'clicked_share_via_bluesky',
   CLICKED_SHARE_VIA_QR_CODE: 'clicked_share_via_qr_code',
+  CLICKED_SHARE_VIA_EMAIL: 'clicked_share_via_email',
   SIGNED_UP: 'signed_up',
   VOTE_ACTION: 'vote_action',
   FEED_ITEM_CLICKED: 'feed_item_clicked',

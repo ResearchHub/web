@@ -34,13 +34,33 @@ const NotificationContext = createContext<NotificationContextType>({
   setIsLoadingMore: () => {},
 });
 
-function AuthenticatedNotificationProvider({ children }: { children: React.ReactNode }) {
-  const [notificationData, setNotificationData] = useState<NotificationListResponse>({
-    results: [],
-    count: 0,
-    next: null,
-    previous: null,
-  });
+const EMPTY_NOTIFICATIONS: NotificationListResponse = {
+  results: [],
+  count: 0,
+  next: null,
+  previous: null,
+};
+
+/** What a signed-out visitor sees: nothing to load and nothing unread. */
+const SIGNED_OUT_VALUE: NotificationContextType = {
+  notificationData: EMPTY_NOTIFICATIONS,
+  loading: false,
+  error: null,
+  loadMoreError: null,
+  unreadCount: 0,
+  isLoadingMore: false,
+  refreshUnreadCount: async () => {},
+  fetchNotifications: () => Promise.resolve(false),
+  fetchNextPage: async () => {},
+  markAllAsRead: async () => {},
+  setIsLoadingMore: () => {},
+};
+
+export function NotificationProvider({ children }: { children: React.ReactNode }) {
+  const { status } = useSession();
+  const isSignedIn = status === 'authenticated';
+  const [notificationData, setNotificationData] =
+    useState<NotificationListResponse>(EMPTY_NOTIFICATIONS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
@@ -92,9 +112,15 @@ function AuthenticatedNotificationProvider({ children }: { children: React.React
     }
   };
 
+  // Loads the count on sign-in and forgets the last account's notifications on sign-out.
   useEffect(() => {
-    refreshUnreadCount();
-  }, []);
+    if (isSignedIn) {
+      refreshUnreadCount();
+    } else {
+      setNotificationData(EMPTY_NOTIFICATIONS);
+      setUnreadCount(0);
+    }
+  }, [isSignedIn]);
 
   // Loaded notifications keep their read flags so the open list still marks what was new.
   const markAllAsRead = useCallback(async () => {
@@ -106,52 +132,31 @@ function AuthenticatedNotificationProvider({ children }: { children: React.React
     }
   }, []);
 
+  // The provider stays the same element whether or not anyone is signed in. Swapping it for
+  // another component on sign-in would remount the whole page, losing open panels and forms.
   return (
     <NotificationContext.Provider
-      value={{
-        notificationData,
-        loading,
-        error,
-        loadMoreError,
-        unreadCount,
-        isLoadingMore,
-        refreshUnreadCount,
-        fetchNotifications,
-        fetchNextPage,
-        markAllAsRead,
-        setIsLoadingMore,
-      }}
+      value={
+        isSignedIn
+          ? {
+              notificationData,
+              loading,
+              error,
+              loadMoreError,
+              unreadCount,
+              isLoadingMore,
+              refreshUnreadCount,
+              fetchNotifications,
+              fetchNextPage,
+              markAllAsRead,
+              setIsLoadingMore,
+            }
+          : SIGNED_OUT_VALUE
+      }
     >
       {children}
     </NotificationContext.Provider>
   );
 }
 
-export function NotificationProvider({ children }: { children: React.ReactNode }) {
-  const { status } = useSession();
-
-  if (status !== 'authenticated') {
-    return (
-      <NotificationContext.Provider
-        value={{
-          notificationData: { results: [], count: 0, next: null, previous: null },
-          loading: false,
-          error: null,
-          loadMoreError: null,
-          unreadCount: 0,
-          isLoadingMore: false,
-          refreshUnreadCount: async () => {},
-          fetchNotifications: () => Promise.resolve(false),
-          fetchNextPage: async () => {},
-          markAllAsRead: async () => {},
-          setIsLoadingMore: () => {},
-        }}
-      >
-        {children}
-      </NotificationContext.Provider>
-    );
-  }
-
-  return <AuthenticatedNotificationProvider>{children}</AuthenticatedNotificationProvider>;
-}
 export const useNotifications = () => useContext(NotificationContext);

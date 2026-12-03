@@ -119,10 +119,7 @@ export function DafGrantInstructions({
         </p>
       </div>
 
-      <TalkToUsAlternative
-        reason="Questions about your grant, or giving more? We're glad to walk you through it."
-        onBook={onBookCall}
-      />
+      <TalkToUsAlternative onBook={onBookCall} />
     </div>
   );
 }

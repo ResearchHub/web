@@ -19,9 +19,7 @@ export function InsufficientBalanceAlert({ className }: InsufficientBalanceAlert
       )}
     >
       <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0" />
-      <div className="flex-1 text-sm text-amber-800">
-        Insufficient ResearchCoin. Please select a different payment method.
-      </div>
+      <div className="flex-1 text-sm text-amber-800">Balance not sufficient</div>
     </div>
   );
 }

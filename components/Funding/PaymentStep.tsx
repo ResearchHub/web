@@ -1,14 +1,17 @@
 'use client';
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { Info } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { PinnedFooter, type PinnedFooterContainer } from '@/components/ui/PinnedFooter';
 import { cn } from '@/utils/styles';
 import { Alert } from '@/components/ui/Alert';
-import { Tooltip } from '@/components/ui/Tooltip';
-import { Logo } from '@/components/ui/Logo';
 import { PaymentWidget } from './PaymentWidget';
+import { PaymentMethodList } from './PaymentMethodList';
+import { PlatformFeeNote } from './PlatformFeeNote';
+import { FUND_AMOUNT_PARAM } from './FundPanelContext';
+import { CreditCardForm } from './CreditCardForm';
+import { PAYMENT_METHOD_LOOKS, isPaymentMethodOffered } from './PaymentMethods';
+import { getPaymentFees } from './lib/fees';
 import { PaymentRequestButton } from './PaymentRequestButton';
 import { EndaomentPaymentButton } from '@/components/Endaoment/EndaomentPaymentButton';
 import { InsufficientBalanceAlert } from './InsufficientBalanceAlert';
@@ -26,10 +29,8 @@ import type { StripePaymentContext } from './CreditCardForm';
 import {
   AWARD_PAYMENT_METHODS,
   DAF_SPONSORS,
-  PAYMENT_FEES,
   PLATFORM_FEE_PERCENTAGE_RSC,
   PAYMENT_PROCESSING_FEE,
-  METHODS_WITH_PROCESSING_FEE,
   dafProviderPaymentMethod,
   isDafPaymentMethod,
   type DafProvider,
@@ -97,7 +98,27 @@ interface PaymentStepProps {
    * the bottom of the drawer or side panel this step scrolls in.
    */
   pinActionIn?: PinnedFooterContainer;
+  /**
+   * `dropdown`, the default: the picked method in a box that opens into the list, with the line
+   * items above the button. `list`: the wallet button first, then every method as a row with its
+   * own total, and the total in one line by the button.
+   */
+  layout?: 'dropdown' | 'list';
+  /**
+   * List layout, signed out: every method shows, and paying signs in first. Gets the method the
+   * funder was about to pay with.
+   */
+  onSignInToPay?: (method: PaymentMethodType) => void;
+  /** List layout: the method to start on, e.g. the one picked before signing in. */
+  initialMethod?: PaymentMethodType | null;
 }
+
+const formatUsd = (amount: number) =>
+  `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** "$1,000", or "$1,000.50" with cents only when there are any. */
+const formatDollars = (amount: number) =>
+  `$${amount.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 
 /**
  * Payment step component combining payment method selection with receipt-style line items.
@@ -127,7 +148,12 @@ export function PaymentStep({
   canPay = true,
   isAward = false,
   pinActionIn,
+  layout = 'dropdown',
+  onSignInToPay,
+  initialMethod = null,
 }: PaymentStepProps) {
+  const isList = layout === 'list';
+  const isSignedOut = isList && !!onSignInToPay;
   const fundingPoolHoldingRsc = allocateFromPool?.fundingPool.amountHolding.rsc ?? null;
   const fundingPoolDafHoldingUsd = allocateFromPool?.dafHoldingUsd ?? 0;
   const fundingPoolDaf =
@@ -145,9 +171,12 @@ export function PaymentStep({
       fundingPoolHoldingRsc,
       fundingPoolDaf
     );
+    // Signed out there are no balances yet: a card is what anyone can pay with.
+    if (isSignedOut) return 'credit_card';
     if (!isAward || (method != null && AWARD_PAYMENT_METHODS.includes(method))) return method;
     return 'rsc';
   }, [
+    isSignedOut,
     rscBalance,
     fundingCreditsBalance,
     amountInRsc,
@@ -157,15 +186,18 @@ export function PaymentStep({
     isAward,
   ]);
 
+  const startMethod = isList ? initialMethod : null;
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethodType | null>(
-    dafProvider ? dafProviderPaymentMethod(dafProvider) : defaultPaymentMethod
+    dafProvider ? dafProviderPaymentMethod(dafProvider) : (startMethod ?? defaultPaymentMethod)
   );
 
   // Until the user picks a method (or starts on a card), the default follows
   // what it waits on: the wallet check and the balances. Not the amount:
   // switching methods as someone types would reload the card form or the
   // wallet button under them.
-  const [hasPickedMethod, setHasPickedMethod] = useState(dafProvider !== null);
+  const [hasPickedMethod, setHasPickedMethod] = useState(
+    dafProvider !== null || startMethod !== null
+  );
   useEffect(() => {
     if (!hasPickedMethod && defaultPaymentMethod !== null) {
       setSelectedMethod(defaultPaymentMethod);
@@ -207,26 +239,15 @@ export function PaymentStep({
 
   // Calculate fees in USD - fees are ADDED on top of user's input
   // Fee percentage depends on the selected payment method
-  const currentFeePercentage =
-    selectedMethod && selectedMethod in PAYMENT_FEES
-      ? PAYMENT_FEES[selectedMethod as keyof typeof PAYMENT_FEES]
-      : PLATFORM_FEE_PERCENTAGE_RSC;
+  const {
+    platformFeePercentage: currentFeePercentage,
+    platformFeeUsd,
+    processingFeeUsd,
+    totalDueUsd,
+  } = getPaymentFees(selectedMethod, amountInUsd);
   const isFundingPoolDafMethod = selectedMethod === 'funding_pool_daf';
   const isFundingPoolMethod = selectedMethod === 'funding_pool' || isFundingPoolDafMethod;
-  const platformFeeUsd = isFundingPoolMethod ? 0 : amountInUsd * (currentFeePercentage / 100);
-
-  // Payment processing fee only for non-RSC methods
-  const hasProcessingFee =
-    selectedMethod && !isFundingPoolMethod && METHODS_WITH_PROCESSING_FEE.includes(selectedMethod);
-  const processingFeeUsd = hasProcessingFee
-    ? amountInUsd * (PAYMENT_PROCESSING_FEE.percentage / 100) +
-      PAYMENT_PROCESSING_FEE.fixedCents / 100
-    : 0;
-
-  const totalDueUsd = amountInUsd + platformFeeUsd + processingFeeUsd;
-
-  const formatUsd = (amount: number) =>
-    `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const hasProcessingFee = processingFeeUsd > 0;
 
   const isRscInsufficientBalance =
     (selectedMethod === 'rsc' ||
@@ -296,7 +317,10 @@ export function PaymentStep({
       // Back on the donor-advised fund option, the DAF picked before stays picked.
       // With none picked yet, the option opens the screen to pick one. A wire has nothing to
       // pick, so it always opens its own screen, and Back finds the method picked before.
-      if (method === 'daf' && !dafProvider) {
+      // Signed out, a DAF or a wire starts by signing in: both are tied to the funder's account.
+      if (isSignedOut && (method === 'daf' || method === 'wire')) {
+        onSignInToPay?.(method);
+      } else if (method === 'daf' && !dafProvider) {
         onChooseDafProvider?.();
       } else if (method === 'wire') {
         onWireStart?.();
@@ -319,7 +343,15 @@ export function PaymentStep({
         });
       }
     },
-    [analyticsTarget, amountInUsd, dafProvider, onChooseDafProvider, onWireStart]
+    [
+      analyticsTarget,
+      amountInUsd,
+      dafProvider,
+      onChooseDafProvider,
+      onWireStart,
+      isSignedOut,
+      onSignInToPay,
+    ]
   );
 
   // Dummy handlers for PaymentWidget (we handle the action in this component)
@@ -362,50 +394,20 @@ export function PaymentStep({
         <span className="text-sm text-gray-900">{formatUsd(amountInUsd)}</span>
       </div>
 
-      {/* Platform fee with tooltip — omitted for funding-pool allocate (0%). */}
+      {/* Platform fee with what it pays for — omitted for funding-pool allocate (0%). */}
       {!isFundingPoolMethod && (
-        <div className="py-0.5 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span className="text-sm text-gray-600">Platform fee ({currentFeePercentage}%)</span>
-            <Tooltip
-              content={
-                <div className="text-left space-y-3 py-1">
-                  {/* Header with logo */}
-                  <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-                    <Logo noText size={32} />
-                    <span className="text-base font-medium text-gray-800">Platform Fee</span>
-                  </div>
-
-                  {/* Fee breakdown */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">ResearchHub Inc</span>
-                      <span className="font-medium text-gray-800">{currentFeePercentage - 2}%</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600">ResearchHub Foundation</span>
-                      <span className="font-medium text-gray-800">2%</span>
-                    </div>
-                  </div>
-
-                  {/* Footer note */}
-                  <p className="text-xs text-gray-600 pt-1 border-t border-gray-100">
-                    Supports open science infrastructure
-                  </p>
-                </div>
-              }
-              width="w-64"
-            >
-              <Info className="h-4 w-4 text-gray-500 cursor-help" />
-            </Tooltip>
-            {(selectedMethod === 'rsc' || selectedMethod === 'funding_credits') && (
-              <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">
-                Lowest fee
-              </span>
-            )}
-          </div>
-          <span className="text-sm text-gray-600">{formatUsd(platformFeeUsd)}</span>
-        </div>
+        <PlatformFeeNote
+          percentage={currentFeePercentage}
+          className="py-0.5"
+          trailing={<span className="text-sm text-gray-600">{formatUsd(platformFeeUsd)}</span>}
+        >
+          <span className="text-sm text-gray-600">Platform fee ({currentFeePercentage}%)</span>
+          {(selectedMethod === 'rsc' || selectedMethod === 'funding_credits') && (
+            <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700">
+              Lowest fee
+            </span>
+          )}
+        </PlatformFeeNote>
       )}
 
       {/* Payment processing fee - only for non-RSC methods */}
@@ -480,6 +482,174 @@ export function PaymentStep({
       )}
     </>
   );
+
+  if (isList) {
+    const feesUsd = platformFeeUsd + processingFeeUsd;
+    const isRscMethod =
+      selectedMethod === 'rsc' ||
+      selectedMethod === 'funding_credits' ||
+      selectedMethod === 'funding_pool';
+    const amountText = formatDollars(amountInUsd);
+
+    let listConfirmLabel = isAward ? `Award ${amountText}` : `Fund ${amountText}`;
+    if (isFundingPoolMethod) listConfirmLabel = `Allocate ${amountText}`;
+    if (isDafGrantMethod) listConfirmLabel = 'Continue';
+    if (isSignedOut) listConfirmLabel = 'Continue to pay';
+
+    // Signed out, the card's field waits until after sign-in; the footnote says so.
+    const cardDetails = isSignedOut ? undefined : (
+      <CreditCardForm
+        amountDisplay={amountDisplay}
+        isSubmitting={false}
+        hideSubmitButton
+        onCardComplete={handleCreditCardCompleteChange}
+        onStripeReady={onStripeReady}
+      />
+    );
+
+    const summaryLine = isFundingPoolMethod ? (
+      'From the pool · no fees'
+    ) : isDafGrantMethod ? (
+      'Grant to recommend, with fees'
+    ) : (
+      <span>
+        {amountText}
+        {/* A phone keeps the line to one row. */}
+        <span className="hidden sm:inline"> to the {isAward ? 'prize' : 'research'}</span>
+        {` + ${formatUsd(feesUsd)} fees`}
+      </span>
+    );
+    const summaryTotal = (
+      <span className="flex flex-col items-end">
+        <span className="text-lg font-bold tabular-nums text-gray-900">
+          {formatUsd(totalDueUsd)}
+        </span>
+        {isRscMethod && (
+          <span className="text-xs text-gray-500">
+            {(amountInRsc * (1 + currentFeePercentage / 100)).toLocaleString(undefined, {
+              maximumFractionDigits: 0,
+            })}{' '}
+            RSC
+          </span>
+        )}
+      </span>
+    );
+    const summary = isFundingPoolMethod ? (
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-sm text-gray-600">{summaryLine}</span>
+        {summaryTotal}
+      </div>
+    ) : (
+      <PlatformFeeNote
+        percentage={currentFeePercentage}
+        processing={hasProcessingFee ? `${PAYMENT_PROCESSING_FEE.percentage}% + $0.30` : undefined}
+        trailing={summaryTotal}
+      >
+        <span className="text-sm text-gray-600">{summaryLine}</span>
+      </PlatformFeeNote>
+    );
+
+    const isWalletMethod = selectedMethod === 'apple_pay' || selectedMethod === 'google_pay';
+    const walletName = selectedMethod === 'apple_pay' ? 'Apple Pay' : 'Google Pay';
+
+    const listButton =
+      !isSignedOut && isWalletMethod ? (
+        canPay && !isProcessing ? (
+          <PaymentRequestButton
+            amountCents={Math.round(totalDueUsd * 100)}
+            amountInRsc={amountInRsc}
+            paymentTarget={paymentTarget}
+            label={isAward ? 'Prize' : 'Fund research'}
+            unavailableText={`${walletName} not available on this device`}
+            onSuccess={() => onPaymentRequestSuccess?.(selectedMethod)}
+            onError={(err) => console.error('Payment request error:', err)}
+          />
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-black text-base font-semibold text-white opacity-40"
+          >
+            {isProcessing ? 'Processing...' : `Pay with ${walletName}`}
+          </button>
+        )
+      ) : !isSignedOut && canPay && selectedMethod === 'endaoment' ? (
+        <EndaomentPaymentButton
+          isProcessing={isProcessing}
+          selectedFund={selectedEndaomentFund}
+          hasSufficientFunds={!isEndaomentInsufficientBalance}
+          onConfirm={handleEndaomentConfirm}
+          connectLabel="Continue to Endaoment"
+          confirmLabel={listConfirmLabel}
+          // Back from Endaoment, the panel reopens at this amount.
+          returnParams={{ [FUND_AMOUNT_PARAM]: String(amountInUsd) }}
+        />
+      ) : (
+        <Button
+          type="button"
+          variant="default"
+          disabled={isSignedOut ? !canPay || !selectedMethod : isDisabled}
+          className="w-full h-12 text-base"
+          onClick={() =>
+            isSignedOut ? selectedMethod && onSignInToPay?.(selectedMethod) : handleConfirm()
+          }
+        >
+          {isProcessing ? 'Processing...' : listConfirmLabel}
+        </Button>
+      );
+
+    const footnote = isSignedOut
+      ? 'Next, sign in or create a free account: it’s where you follow what you fund.'
+      : selectedMethod === 'credit_card' || isWalletMethod
+        ? 'Paid securely through Stripe'
+        : null;
+
+    const footer = selectedMethod && (
+      <>
+        {summary}
+        {alerts}
+        {listButton}
+        {footnote && <p className="text-center text-xs text-gray-500">{footnote}</p>}
+      </>
+    );
+
+    return (
+      <div className={cn('flex flex-col', pinActionIn ? 'flex-1' : 'h-full')}>
+        <div className="flex flex-1 flex-col gap-5">
+          <PaymentMethodList
+            amountInUsd={amountInUsd}
+            amountInRsc={amountInRsc}
+            rscBalance={rscBalance}
+            fundingCreditsBalance={fundingCreditsBalance}
+            allocateFromPool={allocateFromPool}
+            selectedMethod={selectedMethod}
+            onSelect={handlePaymentMethodChange}
+            isSignedIn={!isSignedOut}
+            walletAvailability={walletAvailability}
+            offerDaf={offerEndaoment}
+            isAward={isAward}
+            dafProvider={dafProvider}
+            onChangeDafProvider={onChooseDafProvider}
+            cardDetails={cardDetails}
+            onEndaomentFundSelected={setSelectedEndaomentFund}
+          />
+          {isBelowDafMinimum && dafSponsor && (
+            <p className="text-xs text-amber-700">
+              {DAF_SPONSORS[dafSponsor].name} grants start at {formatUsd(dafMinimumGrantUsd)}.
+            </p>
+          )}
+        </div>
+        {footer &&
+          (pinActionIn ? (
+            <PinnedFooter container={pinActionIn} className="space-y-3">
+              {footer}
+            </PinnedFooter>
+          ) : (
+            <div className="space-y-3 pt-6">{footer}</div>
+          ))}
+      </div>
+    );
+  }
 
   return (
     <div className={cn('flex flex-col', pinActionIn ? 'flex-1' : 'h-full')}>
