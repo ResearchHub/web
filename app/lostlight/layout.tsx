@@ -1,22 +1,21 @@
 import { Metadata } from 'next';
-import { Courier_Prime, Instrument_Serif } from 'next/font/google';
+import { Barlow_Condensed, Rubik } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
 import { LostlightShell } from './components/LostlightShell';
 import './lostlight.css';
 
-// The page's two faces: Instrument Serif for headlines and numerals (with a
-// true italic for the headline's last words), and Courier Prime for labels,
-// typewritten as on a plate's envelope.
-const display = Instrument_Serif({
+// The page's two faces: Rubik for headlines and numerals, a heavy geometric
+// sans with soft corners (emphasis is colour, not italic), and Barlow
+// Condensed for labels, uppercase as on an infographic.
+const display = Rubik({
   subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
+  weight: ['500', '700', '800'],
   variable: '--font-lostlight-display',
   display: 'swap',
 });
-const label = Courier_Prime({
+const label = Barlow_Condensed({
   subsets: ['latin'],
-  weight: ['400', '700'],
+  weight: ['500', '600', '700'],
   variable: '--font-lostlight-label',
   display: 'swap',
 });
@@ -26,12 +25,12 @@ export const metadata: Metadata = {
   ...buildOpenGraphMetadata({
     title: 'Lost Light: The Sky Before Satellites',
     description:
-      'In 1950 a glass plate caught nine points of light seen on no other picture of that sky. Project Lost Light rewards teams who search other old plates to find out what they were.',
+      'In 1950 a glass plate caught nine points of light seen on no other picture of that sky. Project Lost Light is an open challenge with $150,000 in prizes for teams who search other old plates to find out what they were.',
     url: '/lostlight',
     image: '/lostlight/og.jpg',
   }),
   title: {
-    default: 'Project Lost Light: request for proposals',
+    default: 'Project Lost Light: a $150,000 open challenge',
     template: `%s | ${SITE_CONFIG.name}`,
   },
 };

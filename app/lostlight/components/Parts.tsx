@@ -3,7 +3,7 @@ import { cn } from '@/utils/styles';
 import { REFERENCES, type Headline } from '../data/content';
 
 /** True when the page's ground is dark: the ResearchHub logo is then drawn white. */
-export const ON_DARK = false;
+export const ON_DARK = true;
 
 /** The page's column. */
 export function Wrap({ children, className }: { children: ReactNode; className?: string }) {
@@ -87,7 +87,7 @@ export function SectionHead({
     <h2
       id={id}
       className={cn(
-        'll-reveal ll-display max-w-[15em] text-[clamp(38px,5vw,72px)] leading-[0.98]',
+        'll-reveal ll-display max-w-[15em] text-[clamp(34px,4.4vw,62px)] leading-[1.02]',
         className
       )}
     >

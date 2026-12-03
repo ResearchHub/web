@@ -5,15 +5,15 @@ import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
 import { useRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { cn } from '@/utils/styles';
-import { APPLY_LABEL, FUND_LABEL, HOW_TO_APPLY_ID } from '../data/content';
+import { APPLY_LABEL, FUND_LABEL, HOW_TO_APPLY_ID, HOW_TO_APPLY_LABEL } from '../data/content';
 import { RAISE } from '../data/rfp';
 
 type Size = 'sm' | 'md' | 'lg';
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-9 px-4 text-[13px]',
-  md: 'h-11 px-5 text-[14px]',
-  lg: 'h-[52px] px-7 text-[15.5px]',
+  sm: 'h-9 px-4 text-[13.5px]',
+  md: 'h-11 px-5 text-[14.5px]',
+  lg: 'h-[52px] px-7 text-[16px]',
 };
 
 /**
@@ -85,7 +85,7 @@ export function FundButton({
 }
 
 /**
- * A quiet link down to "How to apply". `placement` says where on the page it
+ * A quiet link down to "How to enter". `placement` says where on the page it
  * was clicked, for the funnel.
  */
 export function HowToApplyLink({
@@ -109,7 +109,7 @@ export function HowToApplyLink({
         className
       )}
     >
-      How to apply
+      {HOW_TO_APPLY_LABEL}
       <ArrowDown aria-hidden className="h-3.5 w-3.5" strokeWidth={2.2} />
     </a>
   );

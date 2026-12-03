@@ -42,12 +42,12 @@ function ItemRow({ item, flip }: { item: Item; flip: boolean }) {
       className="grid scroll-mt-24 grid-cols-1 items-center gap-x-10 gap-y-6 tablet:grid-cols-12 content-md:gap-x-16"
     >
       <div className={cn('ll-reveal tablet:col-span-6', flip && 'tablet:order-2')}>
-        <div className="rounded-[20px] border border-[color:var(--ll-line)] bg-[var(--ll-ground-2)] px-4 py-5 tablet:px-7 tablet:py-9">
+        <div className="overflow-hidden rounded-[28px] tablet:rounded-[32px]">
           <ItemPicture n={item.n} />
         </div>
       </div>
       <div className={cn('tablet:col-span-6', flip && 'tablet:order-1')}>
-        <h3 className="ll-reveal ll-display text-[clamp(27px,2.7vw,38px)] leading-[1.08]">
+        <h3 className="ll-reveal ll-display text-[clamp(25px,2.5vw,34px)] leading-[1.1]">
           <span className="text-[var(--ll-mark)]">{item.n}.</span> {item.title}
         </h3>
         <p className="ll-reveal mt-4 text-[15.5px] leading-[1.62] text-[var(--ll-soft)]">
@@ -88,8 +88,8 @@ export function Items() {
         ))}
       </ol>
 
-      <div className="mx-auto mt-16 max-w-[40em] border-t border-[color:var(--ll-line)] pt-14 text-center tablet:mt-28 tablet:pt-20">
-        <h3 className="ll-reveal ll-display text-[clamp(27px,2.7vw,38px)] leading-[1.08]">
+      <div className="ll-card mx-auto mt-16 max-w-[46em] px-6 py-10 text-center tablet:mt-28 tablet:px-10 tablet:py-14">
+        <h3 className="ll-reveal ll-display text-[clamp(25px,2.5vw,34px)] leading-[1.1]">
           {ITEMS_CLOSE.title}
         </h3>
         <p className="ll-reveal mx-auto mt-3 max-w-[30em] text-[16px] leading-[1.6] text-[var(--ll-soft)]">

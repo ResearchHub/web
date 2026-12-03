@@ -48,8 +48,8 @@ function usePassed(selector: string): boolean {
 }
 
 /**
- * "$250,000 raised", "$125,000 raised toward $1M" on a raise, or the call's
- * name before its RFP is loaded.
+ * "$161,015 prize fund" (the live pool), "$125,000 raised toward $1M" on a
+ * raise, or the call's name before its RFP is loaded.
  */
 function Raised({ rfp, short = false }: { rfp: RfpView; short?: boolean }) {
   if (rfp.grantId == null) {
@@ -61,7 +61,7 @@ function Raised({ rfp, short = false }: { rfp: RfpView; short?: boolean }) {
       <span className="font-semibold tabular-nums text-[var(--ll-text)]">
         {short ? formatUsdShort(amount) : formatUsd(amount)}
       </span>{' '}
-      raised{RAISE && ` toward ${formatUsdShort(RAISE.goalUsd)}`}
+      {RAISE ? `raised toward ${formatUsdShort(RAISE.goalUsd)}` : 'prize fund'}
     </>
   );
 }
@@ -97,7 +97,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       inert={!shown}
     >
       {/* Wide screens: a floating bar. */}
-      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-3.5 rounded-full border border-[color:var(--ll-line-2)] bg-[rgb(var(--ll-ground-rgb)/0.86)] py-2 pl-3 pr-2 shadow-[0_22px_60px_-20px_rgb(0_0_0/0.45)] backdrop-blur-xl tablet:flex">
+      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-3.5 rounded-full bg-[rgb(var(--ll-ground-rgb)/0.9)] py-2.5 pl-3 pr-2.5 shadow-[0_22px_60px_-20px_rgb(0_0_0/0.7)] ring-1 ring-inset ring-[color:var(--ll-line-2)] backdrop-blur-xl tablet:flex">
         <Faces rfp={rfp} size={32} />
         <div className="min-w-0 flex-1 pl-0.5">
           <p className="truncate text-[14.5px] text-[var(--ll-soft)]">

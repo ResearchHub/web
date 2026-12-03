@@ -7,7 +7,7 @@ import { SideScroller } from './SideScroller';
 const afterColon = (sentence: string) => sentence.charAt(0).toLowerCase() + sentence.slice(1);
 
 /**
- * A handful of ideas side by side in one row, scrolled sideways where they
+ * A handful of clues side by side in one row, scrolled sideways where they
  * do not fit: each a small figure the reader can work (IdeaFigures.tsx), a
  * numeral and a plain name, one or two sentences and, at most, one labelled
  * line. The headline is the
@@ -31,13 +31,13 @@ export function Ideas() {
         >
           <ol className="flex w-max gap-x-7 tablet:gap-x-8">
             {IDEAS.map((idea, i) => (
-              <li key={idea.id} className="w-[248px] shrink-0 snap-start">
+              <li key={idea.id} className="w-[262px] shrink-0 snap-start">
                 <IdeaFigure id={idea.id} />
                 <div className="mt-5 flex items-baseline gap-3">
-                  <span className="ll-display text-[34px] italic lining-nums leading-none text-[var(--ll-mark)]">
+                  <span className="ll-display text-[30px] lining-nums leading-none text-[var(--ll-mark)]">
                     {idea.figure ?? i + 1}
                   </span>
-                  <h3 className="ll-display text-[25px] leading-[1.08]">{idea.name}</h3>
+                  <h3 className="ll-display text-[22px] leading-[1.12]">{idea.name}</h3>
                 </div>
                 <p className="mt-2.5 text-[15px] leading-[1.6] text-[var(--ll-soft)]">
                   <Cited text={idea.says} />

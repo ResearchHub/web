@@ -62,7 +62,7 @@ export function Faq() {
       <div className="grid grid-cols-1 gap-8 content-md:grid-cols-12 content-md:gap-16">
         <h2
           id="faq-title"
-          className="ll-display text-[clamp(36px,4.4vw,60px)] leading-none content-md:col-span-4"
+          className="ll-display text-[clamp(34px,4vw,54px)] leading-none content-md:col-span-4"
         >
           FAQs
         </h2>
@@ -72,7 +72,7 @@ export function Faq() {
               key={f.q}
               className="group border-b border-[color:var(--ll-line)] first:border-t"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] leading-snug transition-colors hover:text-[var(--ll-mark)]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[18px] font-medium leading-snug transition-colors hover:text-[var(--ll-mark)]">
                 {f.q}
                 <Plus
                   aria-hidden
@@ -114,7 +114,7 @@ export function AboutResearchHub() {
           <Logo size={34} variant={ON_DARK ? 'white' : 'default'} />
           <h2
             id="about-title"
-            className="ll-display mt-6 text-[clamp(30px,3.2vw,44px)] leading-none"
+            className="ll-display mt-6 text-[clamp(28px,3vw,40px)] leading-[1.05]"
           >
             About ResearchHub
           </h2>
@@ -129,7 +129,7 @@ export function AboutResearchHub() {
             {stats.map((s) => (
               <div key={s.label}>
                 <dt className="sr-only">{s.label}</dt>
-                <dd className="ll-display text-[34px] leading-none tabular-nums tablet:text-[40px]">
+                <dd className="ll-display text-[30px] leading-none tabular-nums tablet:text-[38px]">
                   {s.value}
                 </dd>
                 <dd aria-hidden className="mt-2 text-[13px] text-[var(--ll-mute)]">
@@ -203,7 +203,7 @@ export function References() {
 export function Footer({ rfpHref }: { rfpHref: string | null }) {
   return (
     <footer className="border-t border-[color:var(--ll-line)] px-5 py-8 text-[12.5px] text-[var(--ll-mute)] tablet:px-10">
-      A{' '}
+      An open challenge and{' '}
       {rfpHref ? (
         <a
           href={rfpHref}

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '@/utils/styles';
-import { Flash, Stars } from './Pictures';
+import { Flash, StarField } from '../art/kit';
 
 /**
  * The row's figures: one small diagram for each idea about the flashes,
@@ -15,9 +15,9 @@ import { Flash, Stars } from './Pictures';
 
 const W = 240;
 const H = 140;
-const NIGHT = 'var(--ll-text)';
-const PALE = 'var(--ll-ground)';
-const PAPER = 'var(--ll-sheet)';
+const NIGHT = 'var(--ll-night)';
+const PALE = 'var(--ll-pale)';
+const PAPER = 'var(--ll-cream)';
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 /** Rounded, so the server's drawing and the browser's agree to the digit. */
@@ -108,12 +108,12 @@ function FigureCard({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-[18px] border border-[color:var(--ll-line)] bg-[var(--ll-ground-2)] p-2.5">
+    <div className="ll-card p-2.5">
       <svg
         ref={figure.ref}
         viewBox={`0 0 ${W} ${H}`}
         aria-hidden
-        className="block h-auto w-full cursor-crosshair touch-pan-x touch-pan-y rounded-[12px]"
+        className="block h-auto w-full cursor-crosshair touch-pan-x touch-pan-y rounded-[20px]"
         onPointerMove={(e) => e.pointerType === 'mouse' && onPoint(local(e).x, local(e).y)}
         onPointerDown={(e) => onPoint(local(e).x, local(e).y)}
       >
@@ -121,7 +121,7 @@ function FigureCard({
         {children}
       </svg>
       <div className="px-1.5 pb-1 pt-3">
-        <p className="flex min-h-[2.6em] items-start gap-2 text-[12.5px] leading-[1.3] text-[var(--ll-text)]">
+        <p className="flex min-h-[2.6em] items-start gap-2 text-[13px] font-medium leading-[1.3] text-[var(--ll-text)]">
           <span
             aria-hidden
             className={cn(
@@ -141,7 +141,7 @@ function FigureCard({
           onChange={(e) => onValue(Number(e.target.value) / 1000)}
           className="ll-range mt-1.5 w-full"
         />
-        <p className="text-[11.5px] text-[var(--ll-mute)]">{label}</p>
+        <p className="ll-label text-[11.5px] text-[var(--ll-mute)]">{label}</p>
       </div>
     </div>
   );
@@ -178,7 +178,17 @@ function ShadowFigure() {
         figure.hold((angle / (Math.PI * 2) + 1) % 1);
       }}
     >
-      <Stars seed={21} x={4} y={4} w={W - 8} h={H - 8} n={46} scale={0.7} fill={PALE} />
+      <StarField
+        twinkle={false}
+        seed={21}
+        x={4}
+        y={4}
+        w={W - 8}
+        h={H - 8}
+        n={46}
+        scale={0.7}
+        fill={PALE}
+      />
       {/* The sun's light coming in from the left. */}
       <circle cx={-26} cy={EARTH.y} r={56} fill={PAPER} fillOpacity={0.14} />
       <circle cx={-26} cy={EARTH.y} r={36} fill={PAPER} fillOpacity={0.5} />
@@ -216,7 +226,8 @@ function ShadowFigure() {
         );
       })}
       {/* The Earth, lit from the left. */}
-      <circle cx={EARTH.x} cy={EARTH.y} r={EARTH.r} fill="var(--ll-ink-2)" />
+      <circle cx={EARTH.x} cy={EARTH.y} r={EARTH.r + 3} fill="var(--ll-cyan)" fillOpacity={0.2} />
+      <circle cx={EARTH.x} cy={EARTH.y} r={EARTH.r} fill="var(--ll-sea)" />
       <path
         d={`M${EARTH.x} ${EARTH.y - EARTH.r}A${EARTH.r} ${EARTH.r} 0 0 0 ${EARTH.x} ${EARTH.y + EARTH.r}A${EARTH.r * 0.45} ${EARTH.r} 0 0 1 ${EARTH.x} ${EARTH.y - EARTH.r}Z`}
         fill={PALE}
@@ -225,9 +236,9 @@ function ShadowFigure() {
       <path
         d={`M${EARTH.x - 14} ${EARTH.y - 6}q6 -5 12 -1t10 2M${EARTH.x - 8} ${EARTH.y + 8}q5 -3 9 0`}
         fill="none"
-        stroke="var(--ll-mark)"
-        strokeOpacity={0.6}
-        strokeWidth={1.4}
+        stroke="var(--ll-pale)"
+        strokeOpacity={0.55}
+        strokeWidth={1.6}
         strokeLinecap="round"
       />
       {/* The object itself. */}
@@ -327,7 +338,17 @@ function DatesFigure() {
       {/* That night's plate. */}
       <rect x={82} y={8} width={96} height={64} rx={2} fill={PAPER} />
       <rect x={86} y={12} width={88} height={56} fill={NIGHT} />
-      <Stars seed={300 + day} x={88} y={14} w={84} h={52} n={30} scale={0.6} fill={PALE} />
+      <StarField
+        twinkle={false}
+        seed={300 + day}
+        x={88}
+        y={14}
+        w={84}
+        h={52}
+        n={30}
+        scale={0.6}
+        fill={PALE}
+      />
       {PLATE_FLASHES.slice(0, count).map(([x, y], i) => (
         <Flash key={i} x={x} y={y} r={2} />
       ))}
@@ -423,7 +444,17 @@ function StormFigure() {
       onValue={take}
       onPoint={(x) => take(clamp((x - 20) / 200))}
     >
-      <Stars seed={33} x={4} y={4} w={W - 8} h={H - 8} n={40} scale={0.65} fill={PALE} />
+      <StarField
+        twinkle={false}
+        seed={33}
+        x={4}
+        y={4}
+        w={W - 8}
+        h={H - 8}
+        n={40}
+        scale={0.65}
+        fill={PALE}
+      />
       {/* The solar wind. */}
       {Array.from({ length: 7 }, (_, i) => {
         const y = 16 + i * 18;
@@ -451,9 +482,9 @@ function StormFigure() {
             key={k}
             d={`M${ex + 6} ${ey - h}C${ex - front * 1.5} ${ey - h} ${ex - front * 1.5} ${ey + h} ${ex + 6} ${ey + h}M${ex + 6} ${ey - h}C${ex + 40} ${ey - h} ${tail - 30} ${ey - h * (0.55 - s * 0.2)} ${tail} ${ey - h * (0.5 - s * 0.2)}M${ex + 6} ${ey + h}C${ex + 40} ${ey + h} ${tail - 30} ${ey + h * (0.55 - s * 0.2)} ${tail} ${ey + h * (0.5 - s * 0.2)}`}
             fill="none"
-            stroke="var(--ll-ink-2)"
-            strokeOpacity={0.55 + s * 0.3}
-            strokeWidth={1.2}
+            stroke="var(--ll-lilac)"
+            strokeOpacity={0.45 + s * 0.3}
+            strokeWidth={1.4}
           />
         );
       })}
@@ -492,7 +523,7 @@ function StormFigure() {
         fill="var(--ll-mark)"
         fillOpacity={0.2 + s * 0.8}
       />
-      <circle cx={ex} cy={ey} r={13} fill="var(--ll-ink-2)" />
+      <circle cx={ex} cy={ey} r={13} fill="var(--ll-sea)" />
       <path
         d={`M${ex} ${ey - 13}A13 13 0 0 0 ${ex} ${ey + 13}A6 13 0 0 1 ${ex} ${ey - 13}Z`}
         fill={PALE}
@@ -535,7 +566,17 @@ function along(v: number): [number, number] {
 function PlateMarks({ ids }: { ids: { soft: string; softFlash: string } }) {
   return (
     <>
-      <Stars seed={404} x={6} y={6} w={W - 12} h={H - 12} n={60} scale={0.65} fill={PALE} />
+      <StarField
+        twinkle={false}
+        seed={404}
+        x={6}
+        y={6}
+        w={W - 12}
+        h={H - 12}
+        n={60}
+        scale={0.65}
+        fill={PALE}
+      />
       {[
         [30, 30],
         [84, 104],
@@ -598,9 +639,9 @@ function FlawFigure() {
     >
       <defs>
         <radialGradient id={ids.soft}>
-          <stop offset="0" stopColor="var(--ll-ground)" stopOpacity="0.95" />
-          <stop offset="0.45" stopColor="var(--ll-ground)" stopOpacity="0.55" />
-          <stop offset="1" stopColor="var(--ll-ground)" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--ll-pale)" stopOpacity="0.95" />
+          <stop offset="0.45" stopColor="var(--ll-pale)" stopOpacity="0.55" />
+          <stop offset="1" stopColor="var(--ll-pale)" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={ids.softFlash}>
           <stop offset="0" stopColor="var(--ll-accent)" stopOpacity="1" />
@@ -631,7 +672,7 @@ function FlawFigure() {
         strokeLinecap="round"
       />
       <g clipPath={`url(#${ids.lens})`}>
-        <rect x={lx - 28} y={ly - 28} width={56} height={56} fill="#05090d" />
+        <rect x={lx - 28} y={ly - 28} width={56} height={56} fill="#070420" />
         <g transform={`translate(${lx} ${ly}) scale(${zoom}) translate(${-lx} ${-ly})`}>
           <PlateMarks ids={ids} />
         </g>

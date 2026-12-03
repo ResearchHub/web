@@ -6,7 +6,7 @@ import { useSideScroll } from '@/components/RfpLanding/useSideScroll';
 import { cn } from '@/utils/styles';
 
 const ARROW =
-  'flex h-11 w-11 items-center justify-center rounded-full border border-[color:var(--ll-line-2)] text-[var(--ll-soft)] transition-colors hover:bg-[rgb(var(--ll-text-rgb)/0.08)] hover:text-[var(--ll-text)] disabled:pointer-events-none disabled:opacity-30';
+  'flex h-11 w-11 items-center justify-center rounded-full bg-[rgb(var(--ll-text-rgb)/0.1)] text-[var(--ll-text)] transition-colors hover:bg-[rgb(var(--ll-text-rgb)/0.2)] disabled:pointer-events-none disabled:opacity-30';
 
 /**
  * A row to scroll sideways when it does not fit: swiped on a phone, where it
