@@ -10,7 +10,7 @@ import type { HeroStart } from './scene';
  * `scene.ts`. Once one is chosen, make it `DEFAULT_HERO` and delete the rest
  * (see `references/hero-options.md` in the skill).
  */
-export const HERO_IDS = ['joint', 'pasts', 'raking'] as const;
+export const HERO_IDS = ['joint', 'pasts', 'raking', 'inside', 'wipe', 'rewind'] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
 export interface HeroInfo {
@@ -44,6 +44,25 @@ export const HEROES: Record<HeroId, HeroInfo> = {
     pointer:
       'The cursor moves the sun: the lower and more sideways the light, the more marks it shows.',
   },
+  inside: {
+    letter: 'D',
+    name: 'Inside the stone',
+    idea: 'One block on the Giza plateau under a lens: the left half shows bedded stone with shells lying flat, as carved; the right, crushed pieces at every angle with air bubbles, as cast.',
+    pointer:
+      'The lens follows the cursor over the block; across the middle it shows both answers side by side.',
+  },
+  wipe: {
+    letter: 'E',
+    name: 'Quarry or form',
+    idea: 'One block, two worlds split by a line: on one side it is still being cut from bedrock, its layers running on into the quarry face; on the other it stands in a struck timber form, the boards printed on it.',
+    pointer: 'The cursor moves the line, showing more of either world.',
+  },
+  rewind: {
+    letter: 'F',
+    name: 'Rewind',
+    idea: 'One finished block and a track under it: one way runs its past back to an outcrop of layered bedrock, the other back through its form to a heap of crushed stone and a jar of binder.',
+    pointer: 'The cursor scrubs the track, back into either past.',
+  },
 };
 
 export const DEFAULT_HERO: HeroId = 'joint';
@@ -63,5 +82,11 @@ export async function loadHero(id: HeroId): Promise<HeroStart> {
       return (await import('./pasts')).createHero;
     case 'raking':
       return (await import('./raking')).createHero;
+    case 'inside':
+      return (await import('./inside')).createHero;
+    case 'wipe':
+      return (await import('./wipe')).createHero;
+    case 'rewind':
+      return (await import('./rewind')).createHero;
   }
 }
