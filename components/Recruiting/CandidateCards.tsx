@@ -5,9 +5,14 @@ import { ExternalLink, Loader2, Lock, Mail, MailSearch, MoreHorizontal, X } from
 import { Checkbox } from '@/components/ui/form/Checkbox';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { Skeleton } from '@/components/ui/Skeleton';
-import type { RecruitingPaper, RecruitingPerson } from '@/types/recruiting';
+import type {
+  RecruitingPaper,
+  RecruitingPerson,
+  RecruitingPersonFeedbackChange,
+} from '@/types/recruiting';
 import { cn } from '@/utils/styles';
 import { SECTOR_LABELS } from './filters/filterFormat';
+import { PersonVerdict } from './PersonFeedback';
 import { careerText, countryName, impactText, isEmailAddress, safeWebUrl } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
@@ -20,6 +25,11 @@ export interface CandidateCardActions {
   readonly onCheck: (person: RecruitingPerson, checked: boolean) => void;
   readonly onRemove: (person: RecruitingPerson) => void;
   readonly onFindEmail: (person: RecruitingPerson) => void;
+  /** Saves the recruiter's verdict on a person, for the ResearchHub team; false when it could not. */
+  readonly onSaveFeedback: (
+    openalexId: string,
+    change: RecruitingPersonFeedbackChange
+  ) => Promise<boolean>;
   /** Email lookup needs the pass; `onFindEmail` then offers it. */
   readonly emailLocked: boolean;
 }
@@ -40,9 +50,10 @@ const ICON_BUTTON =
 
 /**
  * One card per person: a checkbox, who they are, then labelled rows, with
- * what can be done about them at the top right. A click anywhere on a card
- * opens the person's panel: the button that is the name covers it. On a phone the
- * labels stand above their values.
+ * what can be done about them at the top right, the recruiter's verdict (for
+ * the ResearchHub team) among it. A click anywhere on a card opens the
+ * person's panel: the button that is the name covers it. On a phone the labels
+ * stand above their values and the verdict sits at the card's foot.
  */
 export function CandidateCards({ people, actions }: CandidateCardsProps) {
   return (
@@ -132,6 +143,9 @@ function CandidateCard({
             </CardRow>
           )}
         </dl>
+        <div className="relative z-10 -mb-1 mt-2 flex justify-end tablet:hidden">
+          <PersonVerdict person={person} onSave={actions.onSaveFeedback} />
+        </div>
       </div>
     </li>
   );
@@ -190,6 +204,10 @@ function CardActions({
         locked={actions.emailLocked}
         onFind={() => actions.onFindEmail(person)}
       />
+      {/* On a phone the thumbs sit under the card instead, leaving the name its room. */}
+      <div className="hidden tablet:flex">
+        <PersonVerdict person={person} onSave={actions.onSaveFeedback} />
+      </div>
       <button
         type="button"
         aria-label={`Remove ${person.name} from the list`}

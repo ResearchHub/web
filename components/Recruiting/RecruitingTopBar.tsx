@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, LogOut, Plus } from 'lucide-react';
+import { ArrowUpRight, LogOut, MessageSquareText, Plus } from 'lucide-react';
+import { FeedbackDialog } from '@/components/modals/Recruiting/FeedbackDialog';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
@@ -43,9 +45,11 @@ interface RecruitingTopBarProps {
 /**
  * The tool's own slim bar, in place of ResearchHub's: the product name, the
  * open search (its title opens the user's searches), and at the right a new
- * search, the plan (upgrade, or the subscription) and the account menu.
+ * search, feedback for the team, the plan (upgrade, or the subscription) and
+ * the account menu.
  */
 export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
     <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-gray-200 bg-white px-3 tablet:gap-2 tablet:px-4">
       {/* A phone has room for the product name or the search's title, not both. */}
@@ -72,8 +76,23 @@ export function RecruitingTopBar({ user, state }: RecruitingTopBarProps) {
         <Plus className="h-4 w-4" aria-hidden="true" />
         <span className="hidden tablet:inline">New search</span>
       </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setFeedbackOpen(true)}
+        aria-label="Send feedback"
+        className="shrink-0 gap-1.5 px-2 tablet:px-3"
+      >
+        <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden tablet:inline">Feedback</span>
+      </Button>
       <PassControl />
       <AccountMenu user={user} />
+      <FeedbackDialog
+        isOpen={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+        chatId={state.chatId}
+      />
     </header>
   );
 }

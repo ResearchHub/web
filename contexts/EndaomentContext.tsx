@@ -6,6 +6,7 @@ import {
   getEndaomentFunds,
   type EndaomentFund,
 } from '@/services/endaoment.service';
+import { useSession } from 'next-auth/react';
 import { ApiError } from '@/services/types';
 
 interface EndaomentContextType {
@@ -27,6 +28,7 @@ const EndaomentContext = createContext<EndaomentContextType>({
 });
 
 export function EndaomentProvider({ children }: { children: React.ReactNode }) {
+  const { status } = useSession();
   const [connected, setConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,9 +72,17 @@ export function EndaomentProvider({ children }: { children: React.ReactNode }) {
     }
   }, [fetchFunds]);
 
+  // Only an account can be connected, so the check waits for a session, and runs again when
+  // someone signs in with the panel open.
   useEffect(() => {
-    refetch();
-  }, [refetch]);
+    if (status === 'authenticated') {
+      refetch();
+    } else if (status === 'unauthenticated') {
+      setConnected(false);
+      setFunds([]);
+      setIsLoading(false);
+    }
+  }, [status, refetch]);
 
   return (
     <EndaomentContext.Provider

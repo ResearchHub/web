@@ -221,6 +221,7 @@ export function CandidateListPane({
           onCheck: (person, on) => setChecked([person], on),
           onRemove: (person) => removal.ask([person]),
           onFindEmail: (person) => void findEmails([person]),
+          onSaveFeedback: list.savePersonFeedback,
           emailLocked,
         }}
       />
@@ -296,6 +297,7 @@ export function CandidateListPane({
           onClose={panel.close}
           onRemove={(person) => removal.ask([person])}
           onFindEmail={list.findEmail}
+          onSaveFeedback={list.savePersonFeedback}
           escapeSuspended={removal.removing != null || upgradeOpen}
         />
       )}
