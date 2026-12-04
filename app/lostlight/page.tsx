@@ -37,8 +37,8 @@ export default async function LostlightPage({
     <>
       <PictureDefs />
       <Hero rfp={rfp} />
-      <Ideas />
       <Prizes />
+      <Ideas />
       <Archive />
       <Items />
       <HowToApply />

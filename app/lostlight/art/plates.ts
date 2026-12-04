@@ -701,7 +701,7 @@ export const createPlates: HeroStart = (canvas, options) => {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, width, height);
     const G = geo;
-    if (!G || !sky || plateArt.length < 2) return;
+    if (!G || !sky || plateArt.length < 2 || plateArt[0].width === 0) return;
     const sx = -pointer.x * 5 - MARGIN;
     const sy = -pointer.y * 3 - MARGIN;
     c.drawImage(sky, sx, sy, width + MARGIN * 2, height + MARGIN * 2);

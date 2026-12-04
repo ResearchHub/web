@@ -99,7 +99,7 @@ export function SectionHead({
 /** The optional paragraph under a section's headline: one or two short sentences. */
 export function Lead({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <p className={cn('ll-reveal ll-prose mt-6 max-w-[36em] tablet:text-[18px]', className)}>
+    <p className={cn('ll-reveal ll-prose mt-6 max-w-[52em] tablet:text-[18px]', className)}>
       {children}
     </p>
   );

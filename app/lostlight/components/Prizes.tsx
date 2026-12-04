@@ -1,14 +1,6 @@
 import { formatUsd } from '@/components/RfpLanding/liveRfp';
 import { cn } from '@/utils/styles';
-import {
-  OUTCOMES,
-  PRIZES,
-  PRIZES_HEAD,
-  PRIZES_LEAD,
-  PRIZE_NOTES,
-  PRIZE_TOTAL_USD,
-} from '../data/content';
-import { ApplyButton, FundButton } from './Actions';
+import { OUTCOMES, PRIZES, PRIZES_HEAD, PRIZES_LEAD } from '../data/content';
 import { Lead, Section, SectionHead } from './Parts';
 import { ACCENT, FAINT, Flash, INK, Stars } from './Pictures';
 
@@ -110,7 +102,7 @@ function Podium() {
   );
 }
 
-/** A small picture for each answer: a glint high over the Earth, or a speck on a plate under a loupe. */
+/** A small picture for each answer: a glint high over the Earth, or a speck on a plate under a magnifier. */
 function OutcomePicture({ id }: { id: string }) {
   return (
     <svg viewBox="0 0 96 80" aria-hidden className="block h-[64px] w-[76px] shrink-0">
@@ -163,9 +155,9 @@ function OutcomePicture({ id }: { id: string }) {
 }
 
 /**
- * The prizes: the podium, what either answer would mean, how the prizes
- * work, and both buttons. The amounts are the call's (`PRIZES`). This is
- * where the page says that a null result can win.
+ * The prizes: the podium and what either answer would mean. The amounts
+ * are the call's (`PRIZES`). This is where the page says that a null result
+ * can win.
  */
 export function Prizes() {
   return (
@@ -175,9 +167,6 @@ export function Prizes() {
 
       <div className="ll-reveal mt-10 tablet:mt-14">
         <Podium />
-        <p className="ll-label mt-3 text-right text-[var(--ll-mute)]">
-          {formatUsd(PRIZE_TOTAL_USD)} in all
-        </p>
       </div>
 
       <ul className="mt-8 grid grid-cols-1 gap-4 tablet:grid-cols-2 tablet:gap-6">
@@ -198,20 +187,6 @@ export function Prizes() {
           </li>
         ))}
       </ul>
-
-      <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-7 mobile:grid-cols-2 tablet:mt-16 lg:grid-cols-4">
-        {PRIZE_NOTES.map((note) => (
-          <li key={note.title} className="ll-reveal border-t border-[color:var(--ll-mark)] pt-4">
-            <h3 className="ll-display text-[22px] leading-[1.1]">{note.title}</h3>
-            <p className="mt-1.5 text-[14.5px] leading-[1.55] text-[var(--ll-soft)]">{note.text}</p>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-10 flex flex-wrap gap-3 tablet:mt-12">
-        <ApplyButton size="lg" />
-        <FundButton size="lg" />
-      </div>
     </Section>
   );
 }
