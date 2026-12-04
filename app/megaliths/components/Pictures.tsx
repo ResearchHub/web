@@ -7,8 +7,11 @@ import { cn } from '@/utils/styles';
  * timeline (`TimelineIcon`). Every item gets its own; none is shared, and
  * none is a stock icon.
  *
- * They share one hand: a bold dark line, flat fills with a little shade, and
- * a soft shadow on the floor. Each is one idea, large in its frame, drawn in
+ * They share one hand, the hero's: a two-ink risograph print. The line is
+ * the purple ink; fills are dot screens of the orange ink or the purple at
+ * a few strengths, solid where an ink prints full; every edge wanders a
+ * little and the paper shows through in specks (`mg-riso` in
+ * `PictureDefs`). Each is one idea, large in its frame, drawn in
  * the state that tells it (the bone mended, the flower standing); where
  * motion is welcome its loop starts from how things were before and comes
  * to that (`mg-pic-*` in megaliths.css). The accent is on the part the
@@ -18,16 +21,15 @@ import { cn } from '@/utils/styles';
  *
  * The page's few props carry from one picture to the next: a dressed block
  * of sandstone, a polygonal block of grey andesite, a timber form, a lens.
- * The accent (green) is only ever on the evidence that decides: the hidden
+ * The accent (solid purple) is only ever on the evidence that decides: the hidden
  * face, the matched layer, the aligned needle, the sealed sample.
  */
 
 /* The hand ------------------------------------------------------------------ */
 
-/* The line and the fills are the sheet's ink and paper (as in "How to
-   apply"): dark on light on every page, so a picture is a light object with
-   a dark line whether the page's ground is light or dark. */
-const EDGE = 'color-mix(in srgb, var(--mg-sheet-ink) 88%, var(--mg-sheet))';
+/* The line is the purple ink and the paper the sheet's (as in "How to
+   apply"), so a picture is a print on paper whatever the page's ground. */
+const EDGE = 'var(--mg-accent)';
 export const OUT = {
   fill: 'none',
   stroke: EDGE,
@@ -38,20 +40,23 @@ export const OUT = {
 /** A lighter line, for a crease, a strand or a seam inside a shape. */
 export const FINE = { ...OUT, strokeWidth: 1.5, strokeOpacity: 0.45 } as const;
 
-/** Paper, the second ink at two strengths and at full, and the accent. */
+/** Paper, the orange ink in a light and a heavy screen and at full, and the purple at full (the accent). */
 export const PAPER = 'var(--mg-sheet)';
-export const TINT = 'color-mix(in srgb, var(--mg-ink-2) 22%, var(--mg-sheet))';
-export const TONE = 'color-mix(in srgb, var(--mg-ink-2) 52%, var(--mg-sheet))';
+export const TINT = 'url(#mg-ht-orange-lo)';
+export const TONE = 'url(#mg-ht-orange-hi)';
 export const SECOND = 'var(--mg-ink-2)';
 export const LIT = 'var(--mg-accent)';
-/** Two greys, for what is spent, switched off or only there as context. */
-export const GREY = 'color-mix(in srgb, var(--mg-sheet-ink) 16%, var(--mg-sheet))';
-export const SLATE = 'color-mix(in srgb, var(--mg-sheet-ink) 62%, var(--mg-sheet))';
-/** The shaded side of a shape, laid over its fill. */
-export const SHADE = 'color-mix(in srgb, var(--mg-sheet-ink) 11%, transparent)';
-/** What the format's own marks are coloured (the timeline's track). */
-const MARK = 'var(--mg-mark)';
-const SHADOW = 'rgb(var(--mg-text-rgb) / 0.11)';
+/** The purple in a light and a heavy screen, for stone, and for what is spent, switched off or only context. */
+export const GREY = 'url(#mg-ht-purple-lo)';
+export const SLATE = 'url(#mg-ht-purple-hi)';
+/** The shaded side of a shape: a sparse purple screen laid over its fill. */
+export const SHADE = 'url(#mg-ht-shade)';
+/** The timeline's moving parts print in the orange ink. */
+const MARK = SECOND;
+/** Where an object stands: a sparse screen, not a soft shadow. */
+const SHADOW = 'url(#mg-ht-floor)';
+/** The print's roughness, applied to each picture as a whole. */
+const ROUGH = 'url(#mg-riso)';
 
 /** A part's turn in its picture's sequence, and how far a sliding part travels. */
 export const turn = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -83,23 +88,86 @@ export const shake = (amp: number, at: [number, number]) => ({
 function Frame({ children }: { children: ReactNode }) {
   return (
     <svg viewBox="0 0 280 124" className="block h-auto w-full" aria-hidden>
-      {children}
+      <g filter={ROUGH}>{children}</g>
     </svg>
   );
 }
 
 /**
- * What the pictures share: the soft glow, and the shapes a few of them are
- * cut to. `page.tsx` mounts it once, above every section; each picture
- * refers to them by id.
+ * A dot screen of one ink. With `paper` it prints on the sheet and hides
+ * what is behind it, as a flat fill would; without, it lays over.
+ */
+const Screen = ({
+  id,
+  ink,
+  r,
+  size = 3.4,
+  angle,
+  paper = true,
+}: {
+  id: string;
+  ink: string;
+  r: number;
+  size?: number;
+  angle: number;
+  paper?: boolean;
+}) => (
+  <pattern
+    id={id}
+    width={size}
+    height={size}
+    patternUnits="userSpaceOnUse"
+    patternTransform={`rotate(${angle})`}
+  >
+    {paper && <rect width={size} height={size} fill="var(--mg-sheet)" />}
+    <circle cx={size / 2} cy={size / 2} r={r} fill={ink} />
+  </pattern>
+);
+
+/**
+ * What the pictures share: the inks' dot screens, the print's roughness,
+ * the glow, and the shapes a few of them are cut to. `page.tsx` mounts it
+ * once, above every section; each picture refers to them by id.
  */
 export function PictureDefs() {
   return (
     <svg aria-hidden width={0} height={0} className="absolute">
       <defs>
+        {/* Each ink keeps its own screen angle, as in the hero. */}
+        <Screen id="mg-ht-orange-lo" ink="var(--mg-ink-2)" r={0.85} angle={75} />
+        <Screen id="mg-ht-orange-hi" ink="var(--mg-ink-2)" r={1.35} angle={75} />
+        <Screen id="mg-ht-purple-lo" ink="var(--mg-accent)" r={0.7} angle={15} />
+        <Screen id="mg-ht-purple-hi" ink="var(--mg-accent)" r={1.25} angle={15} />
+        <Screen id="mg-ht-shade" ink="var(--mg-accent)" r={0.8} angle={15} paper={false} />
+        <Screen
+          id="mg-ht-floor"
+          ink="var(--mg-accent)"
+          r={0.6}
+          size={2.6}
+          angle={15}
+          paper={false}
+        />
+        {/* The print: edges wander a little, and the paper shows through in specks. */}
+        <filter id="mg-riso" filterUnits="userSpaceOnUse" x={-60} y={-60} width={420} height={260}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves={2} seed={3} />
+          <feDisplacementMap
+            in="SourceGraphic"
+            scale={1.6}
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="moved"
+          />
+          <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves={1} seed={8} />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -6 0 0 0 4.4"
+            result="holes"
+          />
+          <feComposite in="moved" in2="holes" operator="in" />
+        </filter>
         <radialGradient id="mg-glow">
-          <stop offset="0" stopColor="var(--mg-accent)" stopOpacity="0.55" />
-          <stop offset="1" stopColor="var(--mg-accent)" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--mg-ink-2)" stopOpacity="0.5" />
+          <stop offset="1" stopColor="var(--mg-ink-2)" stopOpacity="0" />
         </radialGradient>
         {/* The microscope's view in item 9: what it shows is cut to it. */}
         <clipPath id="mg-section-view">
@@ -710,7 +778,7 @@ export function IdeaIcon({ id }: { id: string }) {
       aria-hidden
       className="mg-seq h-[90px] w-[144px] shrink-0 overflow-visible"
     >
-      {picture}
+      <g filter={ROUGH}>{picture}</g>
     </svg>
   );
 }
@@ -822,7 +890,7 @@ export function TimelineIcon({ step, className }: { step: number; className?: st
       style={{ '--n': step } as CSSProperties}
       className={cn('mg-seq block', className)}
     >
-      {pictures[step] ?? pictures[pictures.length - 1]}
+      <g filter={ROUGH}>{pictures[step] ?? pictures[pictures.length - 1]}</g>
     </svg>
   );
 }
