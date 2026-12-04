@@ -114,12 +114,9 @@ const Glow = ({ x, y, r }: { x: number; y: number; r: number }) => (
   <circle cx={x} cy={y} r={r} fill="url(#mg-glow)" />
 );
 
-/** The soft shadow a picture's object stands on: in the list, and in the row. */
+/** The soft shadow a picture's object stands on in the list. */
 const Floor = ({ x, w, y = 108 }: { x: number; w: number; y?: number }) => (
   <ellipse cx={x} cy={y} rx={w / 2} ry={4} fill={SHADOW} />
-);
-const RowFloor = ({ x, w, y = 75.6 }: { x: number; w: number; y?: number }) => (
-  <ellipse cx={x} cy={y} rx={w / 2} ry={2.6} fill={SHADOW} />
 );
 
 /** A thick line with the outline round it: a stem, a handle, a post. */
@@ -609,76 +606,200 @@ export function ItemPicture({ n }: { n: number }) {
 
 /* Ideas -------------------------------------------------------------------- */
 
-/* The row's four accounts, each a small scene with the same block in it. */
+/* The row's four accounts. Each is one plain scene, large in its tile, with
+   the tool that tells it: a chisel, a mould and a bucket, a trowel, a crane.
+   Carved stone is the warm sandstone; cast stone and plaster are grey. */
 
-/* Carved: a chisel strikes and a chip flies off the block's corner. */
+/** The floor line every account stands on. */
+const IDEA_FLOOR = 106;
+const IdeaFloor = ({ x, w }: { x: number; w: number }) => (
+  <ellipse cx={x} cy={IDEA_FLOOR + 1} rx={w / 2} ry={3.4} fill={SHADOW} />
+);
+/** Cast stone and plaster: grey, wet looking. */
+const CAST = 'color-mix(in srgb, var(--mg-sheet-ink) 24%, var(--mg-sheet))';
+/** Timber: the mould's boards, browner than the sandstone. */
+const WOOD =
+  'color-mix(in srgb, color-mix(in srgb, var(--mg-mark) 62%, var(--mg-sheet-ink)) 42%, var(--mg-sheet))';
+/** A block set last century: clean and pale, in the accent. */
+const NEW = 'color-mix(in srgb, var(--mg-accent) 30%, var(--mg-sheet))';
+
+/** A big flat chisel: a broad steel blade and a wooden handle, edge at the origin, pointing down-left. */
+function Chisel() {
+  return (
+    <g>
+      {/* The handle. */}
+      <path d="M22 -16L44 -31" {...OUT} strokeWidth={13} />
+      <path d="M22 -16L44 -31" {...OUT} stroke={SECOND} strokeWidth={8.6} />
+      {/* The blade, flaring to its edge. */}
+      <path d="M-11 -4L3 15L26 -11L18 -21Z" fill={GREY} />
+      <path d="M-11 -4L3 15L8 9L-5 -9Z" fill={PAPER} fillOpacity={0.7} />
+      <path d="M-11 -4L3 15L26 -11L18 -21Z" {...OUT} strokeWidth={2.2} />
+    </g>
+  );
+}
+
+/* Quarried, carved, moved: a sandstone block with a corner knocked out, a
+   big chisel beside it, and the piece on the ground. The chisel strikes and
+   the piece drops. */
 function IdeaCarved() {
+  // The block: front face, top, the cut and the right side. The corner
+  // piece (x 84–110, y 44–64 on the face) is gone; it falls a beat after
+  // the chisel lands.
+  const fall = act('translate(-38px, -40px) rotate(-24deg)', [150, 96]);
   return (
     <>
-      <RowFloor x={56} w={84} />
-      <Ashlar x={20} y={34} w={58} h={40} d={14} line={2.2} />
-      <path {...AFTER} d="M20 34L34 34L20 46Z" fill={SLATE} />
-      <g {...act('translate(12px, 12px) rotate(30deg)', [16, 26])}>
-        <path d="M8 22L20 16L22 30Z" {...OUT} strokeWidth={2.2} fill={TONE} />
+      <IdeaFloor x={96} w={164} />
+      <path d="M22 44L42 32H104L84 44Z" fill={TINT} />
+      <path d="M84 44L104 32V52L84 64Z" fill={TINT} />
+      <path d="M84 64L104 52H130L110 64Z" fill={TINT} />
+      <path d="M110 64L130 52V94L110 106Z" fill={TONE} />
+      <path d="M110 64L130 52V94L110 106Z" fill={SHADE} />
+      <path d="M22 44H84V64H110V106H22Z" fill={TONE} />
+      {/* Tool marks on the fresh cut. */}
+      <path d="M89 46L95 41M93 52L100 46M88 57L94 52" {...FINE} strokeOpacity={0.7} />
+      <path
+        d="M22 44L42 32H104V52H130V94L110 106H22ZM22 44H84V64H110V106M84 44L104 32M84 64L104 52M110 64L130 52"
+        {...OUT}
+        strokeWidth={2.2}
+      />
+      {/* The piece, on the ground; it starts in the corner. */}
+      <g
+        className={fall.className}
+        style={{ ...fall.style, animationDelay: 'calc(var(--n, 0) * 0.7s + 0.35s)' }}
+      >
+        <g transform="translate(38 40) rotate(24 112 56)">
+          <path d="M84 44L104 32H130L110 44Z" fill={TINT} />
+          <path d="M110 44L130 32V52L110 64Z" fill={TONE} />
+          <path d="M110 44L130 32V52L110 64Z" fill={SHADE} />
+          <rect x={84} y={44} width={26} height={20} fill={TONE} />
+          <path
+            d="M84 44L104 32H130V52L110 64H84ZM84 44H110V64M110 44L130 32"
+            {...OUT}
+            strokeWidth={2.2}
+          />
+        </g>
       </g>
-      <g {...act('translate(8px, -8px)')}>
-        <Limb d="M60 8L34 30" fill={GREY} w={4.4} />
-        <path d="M34 30L29 35" {...OUT} strokeWidth={2.2} />
+      {/* The chisel, its edge at the cut. */}
+      <g {...act('translate(12px, -9px) rotate(5deg)', [150, 20])}>
+        <g transform="translate(106 48) scale(1.22)">
+          <Chisel />
+        </g>
       </g>
     </>
   );
 }
 
-/* Cast: stone is poured into a timber form and rises in it. */
+/* Cast in place: a timber mould, and grey stone poured into it from a
+   tipped bucket, rising to the brim. */
 function IdeaCast() {
   return (
     <>
-      <RowFloor x={58} w={88} />
-      <path d="M22 34L36 25H94L80 34Z" fill={SLATE} />
-      <g {...act('translate(0px, 10px)')}>
-        <path d="M24 34L38 25H92L78 34Z" fill={GREY} />
+      <IdeaFloor x={96} w={164} />
+      {/* The mould's inside: its back and left boards. */}
+      <path d="M26 50L52 34H148V90L122 106H26Z" fill={WOOD} />
+      <path d="M26 50L52 34H148V90L122 106H26Z" fill={SHADE} />
+      <path d="M26 50L52 34V90L26 106Z" fill={SHADE} />
+      {/* The pour, rising to just under the brim. */}
+      <g {...act('translate(0px, 34px)')}>
+        <path d="M26 52L52 36H148V54L122 70H26Z" fill={CAST} />
+        <path d="M60 44Q90 40 120 44" {...FINE} stroke={PAPER} strokeOpacity={0.7} />
       </g>
-      <rect x={20} y={34} width={60} height={40} {...OUT} strokeWidth={2.2} fill={SECOND} />
-      <path d="M20 44H80M20 54H80M20 64H80" {...FINE} />
-      <path d="M80 34L94 25V65L80 74Z" {...OUT} strokeWidth={2.2} fill={SECOND} />
-      <path d="M80 34L94 25V65L80 74Z" fill={SHADE} />
-      <path d="M20 34L34 25H94" {...OUT} strokeWidth={2.2} />
-      <g {...BEFORE}>
-        <path d="M70 14Q64 20 62 30" {...OUT} stroke={GREY} strokeWidth={4} />
+      {/* The front and right boards, over the pour. */}
+      <path d="M122 50L148 34V90L122 106Z" fill={WOOD} />
+      <path d="M122 50L148 34V90L122 106Z" fill={SHADE} />
+      <path d="M122 50L148 34V90L122 106Z" fill={SHADE} />
+      <rect x={26} y={50} width={96} height={56} fill={WOOD} />
+      <path d="M26 69H122M26 88H122M122 69L148 53M122 88L148 72" {...OUT} strokeWidth={1.6} />
+      <path d="M36 58Q56 56 74 59M70 78Q90 76 112 79M40 97Q60 95 80 98" {...FINE} />
+      <path
+        d="M26 50L52 34H148V90L122 106H26ZM26 50H122V106M122 50L148 34"
+        {...OUT}
+        strokeWidth={2.2}
+      />
+      {/* Stakes holding the boards. */}
+      <rect x={30} y={42} width={7} height={64} {...OUT} strokeWidth={2} fill={WOOD} />
+      <rect x={111} y={42} width={7} height={64} {...OUT} strokeWidth={2} fill={WOOD} />
+      {/* The stream. */}
+      <path d="M150 22Q118 24 100 46" {...OUT} strokeWidth={10} />
+      <path d="M150 22Q118 24 100 46" {...OUT} stroke={CAST} strokeWidth={6} />
+      {/* The bucket, tipped. */}
+      <g transform="rotate(-62 168 22)">
+        <path d="M154 4H182L178 38H158Z" fill={GREY} />
+        <path d="M172 4H182L178 38H170Z" fill={SHADE} />
+        <path d="M154 4H182L178 38H158Z" {...OUT} strokeWidth={2.2} />
+        <path d="M154 4H182" {...OUT} strokeWidth={3} />
+        <path d="M156 10Q168 -10 180 10" {...OUT} strokeWidth={1.8} />
       </g>
-      <Limb d="M112 4L70 14" fill={SECOND} w={4} />
     </>
   );
 }
 
-/* Both, in places: two carved blocks, and a cast filling poured between them. */
+/* Both, in places: a carved sandstone block, its tool marks showing, and a
+   trowel spreading a grey plaster coat across its face. */
 function IdeaBoth() {
   return (
     <>
-      <RowFloor x={64} w={104} />
-      <Ashlar x={14} y={34} w={42} h={40} d={12} line={2.2} />
-      <Ashlar x={68} y={34} w={42} h={40} d={12} line={2.2} />
-      <g {...act('scaleY(0)', [62, 74])}>
-        <rect x={56} y={34} width={12} height={40} fill={GREY} />
-        <path d="M56 34V74M68 34V74" {...OUT} strokeWidth={2.2} />
+      <IdeaFloor x={92} w={156} />
+      <Ashlar x={24} y={44} w={96} h={62} d={20} line={2.2} />
+      {/* Tool marks on the bare stone. */}
+      <path
+        d="M30 54L38 48M44 56L52 50M30 74L38 68M58 72L66 66M36 94L44 88M76 92L84 86M92 58L100 52M104 80L112 74M96 98L104 92"
+        {...FINE}
+        strokeOpacity={0.7}
+      />
+      {/* The coat, spread from the left as the trowel goes. */}
+      <g {...act('scaleX(0.02)', [24, 75])}>
+        <path d="M24 44H94Q99 58 93 72Q99 88 94 106H24Z" fill={CAST} />
+        <path d="M24 44H94Q99 58 93 72Q99 88 94 106H24Z" {...OUT} strokeWidth={2.2} />
+        <path
+          d="M32 58Q56 54 80 60M32 84Q58 80 84 86"
+          {...FINE}
+          stroke={PAPER}
+          strokeOpacity={0.8}
+        />
       </g>
-      <path d="M58 46H66M58 60H66" {...FINE} />
+      {/* The trowel, flat on the face: a pointed blade, a bent tang and a handle. */}
+      <g {...act('translate(-62px, 0px)')}>
+        <path d="M86 66L110 58L124 74L98 92Z" fill={GREY} />
+        <path d="M86 66L110 58L124 74L98 92Z" fill={PAPER} fillOpacity={0.35} />
+        <path d="M86 66L110 58L124 74L98 92Z" {...OUT} strokeWidth={2.2} />
+        <path d="M112 68L126 52L140 44" {...OUT} strokeWidth={2.6} />
+        <path d="M140 44L166 28" {...OUT} strokeWidth={12} />
+        <path d="M140 44L166 28" {...OUT} stroke={SECOND} strokeWidth={7.6} />
+      </g>
     </>
   );
 }
 
-/* Rebuilt: a new block, square and pale, is let down into a gap in an old wall. */
+/* Rebuilt last century: an old wall of fitted grey stones, and a clean new
+   block let down into its gap on a crane's hook. */
 function IdeaRebuilt() {
   return (
     <>
-      <RowFloor x={64} w={110} />
-      <Stone d="M12 74L14 46Q30 40 48 44L52 74Z" line={2.2} />
-      <Stone d="M80 74L78 44Q96 38 114 44L116 74Z" line={2.2} />
-      <Stone d="M14 44Q14 30 30 26L48 30L48 42Q30 38 14 44Z" line={2.2} />
-      <g {...act('translate(0px, -24px)')}>
-        <path d="M64 -30V40" {...OUT} strokeWidth={1.8} />
-        <rect x={50} y={40} width={28} height={34} rx={1} {...OUT} strokeWidth={2.2} fill={PAPER} />
-        <path d="M58 40V36Q64 30 70 36V40" {...OUT} strokeWidth={1.8} />
+      <IdeaFloor x={98} w={172} />
+      {/* The old wall: irregular fitted stones either side of the gap. */}
+      <Stone d="M14 106L16 70Q38 62 62 66L72 106Z" line={2.2} />
+      <Stone d="M18 70Q16 48 34 40L62 44L64 66Q40 62 18 70Z" line={2.2} />
+      <Stone d="M124 106L122 64Q150 56 174 62L182 106Z" line={2.2} />
+      <Stone d="M122 64L124 42Q146 34 168 40L174 62Q150 56 122 64Z" line={2.2} />
+      <path d="M30 86L40 84M146 84L158 86M36 54L46 52M140 50L152 50" {...FINE} />
+      {/* The crane's jib across the top. */}
+      <path d="M56 2H200M56 10H200M56 2V10" {...OUT} strokeWidth={2.2} />
+      <path
+        d="M56 10L64 2L72 10L80 2L88 10L96 2L104 10L112 2L120 10L128 2L136 10L144 2L152 10L160 2L168 10L176 2L184 10L192 2L200 10"
+        {...FINE}
+        strokeOpacity={0.7}
+      />
+      <rect x={90} y={9} width={14} height={6} rx={1.5} {...OUT} strokeWidth={1.8} fill={SLATE} />
+      {/* The cable pays out as the block goes down. */}
+      <path {...act('scaleY(0.27)', [97, 15])} d="M97 15V40" {...OUT} strokeWidth={1.8} />
+      {/* The new block, square and pale, on its hook. */}
+      <g {...act('translate(0px, -22px)')}>
+        <path d="M97 40V46Q97 52 91 52Q86 52 86 47" {...OUT} strokeWidth={2.4} />
+        <path d="M82 54H112L97 44Z" {...OUT} strokeWidth={1.6} />
+        <rect x={74} y={54} width={46} height={52} fill={NEW} />
+        <path d="M74 54H120" {...OUT} stroke={PAPER} strokeWidth={3} strokeOpacity={0.8} />
+        <rect x={74} y={54} width={46} height={52} {...OUT} strokeWidth={2.2} />
       </g>
     </>
   );
@@ -705,11 +826,7 @@ export function IdeaIcon({ id }: { id: string }) {
       picture = <IdeaRebuilt />;
   }
   return (
-    <svg
-      viewBox="0 0 128 80"
-      aria-hidden
-      className="mg-seq h-[90px] w-[144px] shrink-0 overflow-visible"
-    >
+    <svg viewBox="0 0 200 120" aria-hidden className="mg-seq block h-auto w-full overflow-visible">
       {picture}
     </svg>
   );

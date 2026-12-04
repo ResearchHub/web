@@ -9,8 +9,8 @@ const afterColon = (sentence: string) => sentence.charAt(0).toLowerCase() + sent
 
 /**
  * A handful of ideas side by side in one row, scrolled sideways where they
- * do not fit: each a numeral and a small animated icon, a plain name, one or
- * two sentences and, at most, one labelled line. The headline is the
+ * do not fit: each an animated picture in its own tile, a numbered plain
+ * name, one or two sentences and, at most, one labelled line. The headline is the
  * section's only title; nothing sits under the row. On phones a short line
  * says the row swipes: it belongs to the control, and is the only hint on
  * the page.
@@ -29,15 +29,15 @@ export function Ideas() {
               <li
                 key={idea.id}
                 style={{ '--n': i } as CSSProperties}
-                className="w-[236px] shrink-0 snap-start tablet:w-[248px]"
+                className="w-[260px] shrink-0 snap-start tablet:w-[272px]"
               >
-                <div className="flex items-end justify-between gap-4">
-                  <span className="mg-display block text-[56px] italic lining-nums leading-[0.8] text-[var(--mg-mark)]">
-                    {idea.figure ?? i + 1}
-                  </span>
+                <div className="rounded-[18px] border border-[color:var(--mg-line)] bg-[var(--mg-ground-2)] px-2 py-3">
                   <IdeaIcon id={idea.id} />
                 </div>
-                <h3 className="mg-display mt-5 text-[27px] leading-[1.06]">{idea.name}</h3>
+                <h3 className="mg-display mt-5 text-[27px] leading-[1.06]">
+                  <span className="lining-nums text-[var(--mg-mark)]">{idea.figure ?? i + 1}.</span>{' '}
+                  {idea.name}
+                </h3>
                 <p className="mt-2.5 text-[15px] leading-[1.6] text-[var(--mg-soft)]">
                   <Cited text={idea.says} />
                 </p>
