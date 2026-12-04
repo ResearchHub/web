@@ -100,7 +100,10 @@ export interface Backer {
 
 export type RfpStatus = 'OPEN' | 'PENDING' | 'CLOSED';
 
-/** Who put up the RFP's amount: the grant's organization, with its author's picture as the logo. */
+/**
+ * Who put up the RFP's amount: the grant's organization, with the picture
+ * and profile of the contact named as the organization, else of its author.
+ */
 export interface Funder {
   name: string;
   /** Null when the author has no picture. */
@@ -153,8 +156,17 @@ export function liveRfpView(work: Work | null): LiveRfpView {
   const pool = grant?.fundingPool ?? null;
   let status: RfpStatus = 'PENDING';
   if (grant && grant.status !== 'PENDING') status = isGrantActive(grant) ? 'OPEN' : 'CLOSED';
-  const author = grant?.createdBy?.authorProfile;
-  const funderName = grant?.organization?.trim() || author?.fullName || '';
+  const organization = grant?.organization?.trim() || '';
+  // When one of the grant's contacts is the organization itself (Lost Light's
+  // "Athanatos Foundation"), its own profile is the funder's, not the
+  // creator's: the creator is often a ResearchHub staffer.
+  const orgContact = organization
+    ? grant?.contacts?.find(
+        (c) => c.authorProfile?.fullName?.trim().toLowerCase() === organization.toLowerCase()
+      )?.authorProfile
+    : undefined;
+  const author = orgContact ?? grant?.createdBy?.authorProfile;
+  const funderName = organization || author?.fullName || '';
   const editorProfileIds = [
     ...(work?.authors ?? []).map((a) => a.authorProfile?.id),
     ...(grant?.contacts ?? []).map((c) => c.authorProfile?.id),
