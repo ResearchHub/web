@@ -132,76 +132,13 @@ function AgeingPlate({ k }: { k: number }) {
   );
 }
 
-/** Where a year sits on the axis, in its own units. */
-const AXIS = { x0: 16, x1: 584 };
-const at = (year: number) => AXIS.x0 + ((year - 1940) / (LAST - 1940)) * (AXIS.x1 - AXIS.x0);
-/** Events a year or two apart sit on two rows, so their marks do not overlap. */
-const ROW = LOSSES.map((loss, i) => (i > 0 && loss.year - LOSSES[i - 1].year < 4 ? 1 : 0));
-
-/**
- * The years as a line from 1940 to today, a mark for each loss (filled
- * where plates were destroyed, open where they were saved) and a marker at
- * `year`. The marks are buttons: one moves the year there.
- */
-function Axis({ year, onPick }: { year: number; onPick: (year: number) => void }) {
-  return (
-    <svg viewBox="0 0 600 76" className="block h-auto w-full overflow-visible" aria-hidden>
-      <path d={`M${AXIS.x0} 30H${AXIS.x1}`} {...INK} strokeOpacity={0.35} />
-      <path
-        d={`M${AXIS.x0} 30H${r2(at(year))}`}
-        stroke="var(--ll-mark)"
-        strokeWidth={2.2}
-        strokeLinecap="round"
-      />
-      {[1950, 1975, 2000, 2025].map((y) => (
-        <g key={y}>
-          <path d={`M${at(y)} 26V34`} {...INK} strokeOpacity={0.35} />
-          <text
-            x={at(y)}
-            y={66}
-            textAnchor="middle"
-            className="text-[22px] tablet:text-[12px]"
-            fill="var(--ll-mute)"
-            style={{ fontFamily: 'var(--ll-label)' }}
-          >
-            {y}
-          </text>
-        </g>
-      ))}
-      {LOSSES.map((loss, i) => {
-        const reached = year >= loss.year;
-        const cy = ROW[i] ? 8 : 30;
-        return (
-          <g
-            key={loss.year}
-            className="cursor-pointer"
-            onClick={() => onPick(loss.year)}
-            opacity={reached ? 1 : 0.4}
-          >
-            {ROW[i] === 1 && <path d={`M${at(loss.year)} 15V24`} {...FAINT} />}
-            <circle cx={at(loss.year)} cy={cy} r={12} fill="transparent" />
-            <circle
-              cx={at(loss.year)}
-              cy={cy}
-              r={7}
-              fill={loss.lost ? 'var(--ll-text)' : 'var(--ll-ground-2)'}
-              stroke="var(--ll-text)"
-              strokeWidth={1.6}
-            />
-          </g>
-        );
-      })}
-      <circle cx={r2(at(year))} cy={30} r={4} fill="var(--ll-mark)" />
-    </svg>
-  );
-}
-
 /**
  * Plates lost over time: one plate ageing in its drawer from 1944 to today,
- * beside the years with each recorded loss on them, and the losses in
- * words under the years. Once it scrolls in it plays through the years and
- * starts again after a rest; the slider, or a mark on the years, takes it
- * over. The server, and a reader who asked for less motion, see today.
+ * beside a single timeline of the recorded losses (a filled dot where plates
+ * were destroyed, an open one where they were saved), whose line fills as
+ * the years pass. Once it scrolls in it plays through the years and starts
+ * again after a rest; picking a year on the timeline takes it over. The
+ * server, and a reader who asked for less motion, see today.
  */
 export function LossesFigure() {
   const [year, setYear] = useState(LAST);
@@ -242,7 +179,7 @@ export function LossesFigure() {
   const k = clamp01((year - EXPOSED) / (LAST - EXPOSED));
 
   return (
-    <div ref={box} className="grid grid-cols-1 items-start gap-x-12 gap-y-8 tablet:grid-cols-12">
+    <div ref={box} className="grid grid-cols-1 items-start gap-x-12 gap-y-10 tablet:grid-cols-12">
       <figure className="tablet:col-span-4">
         <div className="mx-auto max-w-[300px]">
           <div className="mb-3 flex items-baseline justify-between">
@@ -250,26 +187,58 @@ export function LossesFigure() {
             <span className="ll-display text-[34px] leading-none tabular-nums">{year}</span>
           </div>
           <AgeingPlate k={k} />
-          <label className="mt-4 block">
-            <span className="sr-only">Year</span>
-            <input
-              type="range"
-              min={FIRST}
-              max={LAST}
-              step={1}
-              value={year}
-              onChange={(e) => pick(Number(e.target.value))}
-              className="ll-range w-full"
-            />
-          </label>
-          <figcaption className="text-[12.5px] text-[var(--ll-mute)]">
-            Drag through the years
-          </figcaption>
         </div>
       </figure>
       <div className="tablet:col-span-8">
-        <Axis year={year} onPick={pick} />
-        <div className="mt-2 flex gap-5 text-[12.5px] text-[var(--ll-mute)]">
+        <ol>
+          {LOSSES.map((loss, i) => {
+            const reached = year >= loss.year;
+            const next = LOSSES[i + 1];
+            const fill = next ? clamp01((year - loss.year) / (next.year - loss.year)) : 0;
+            return (
+              <li
+                key={loss.year}
+                className={cn(
+                  'relative pb-7 pl-9 transition-opacity duration-500 last:pb-0',
+                  reached ? 'opacity-100' : 'opacity-40'
+                )}
+              >
+                {next && (
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-[7px] top-[18px] w-[2px] bg-[var(--ll-line-2)]"
+                  >
+                    <span
+                      className="absolute inset-x-0 top-0 bg-[var(--ll-mark)]"
+                      style={{ height: `${r2(fill * 100)}%` }}
+                    />
+                  </span>
+                )}
+                <span
+                  aria-hidden
+                  className={cn(
+                    'absolute left-0 top-[5px] h-4 w-4 rounded-full border-[1.6px] border-[var(--ll-text)]',
+                    loss.lost ? 'bg-[var(--ll-text)]' : 'bg-[var(--ll-ground-2)]'
+                  )}
+                />
+                <button
+                  type="button"
+                  onClick={() => pick(loss.year)}
+                  className="flex items-baseline gap-2 text-left"
+                >
+                  <span className="ll-display text-[24px] leading-none tabular-nums">
+                    {loss.year}
+                  </span>
+                  <span className="text-[14.5px] font-semibold">{loss.place}</span>
+                </button>
+                <p className="mt-1 max-w-[36em] text-[14.5px] leading-[1.5] text-[var(--ll-soft)]">
+                  <Cited text={loss.text} />
+                </p>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mt-7 flex gap-5 pl-9 text-[12.5px] text-[var(--ll-mute)]">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[var(--ll-text)]" /> Plates destroyed
           </span>
@@ -278,32 +247,6 @@ export function LossesFigure() {
             Plates saved
           </span>
         </div>
-        <ol className="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 mobile:grid-cols-2">
-          {LOSSES.map((loss) => (
-            <li
-              key={loss.year}
-              className={cn(
-                'border-t pt-3 transition-opacity duration-500',
-                loss.lost ? 'border-[color:var(--ll-text)]' : 'border-[color:var(--ll-line-2)]',
-                year >= loss.year ? 'opacity-100' : 'opacity-40'
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => pick(loss.year)}
-                className="flex items-baseline gap-2 text-left"
-              >
-                <span className="ll-display text-[22px] leading-none tabular-nums">
-                  {loss.year}
-                </span>
-                <span className="text-[14px] font-semibold">{loss.place}</span>
-              </button>
-              <p className="mt-1 text-[14px] leading-[1.5] text-[var(--ll-soft)]">
-                <Cited text={loss.text} />
-              </p>
-            </li>
-          ))}
-        </ol>
       </div>
     </div>
   );

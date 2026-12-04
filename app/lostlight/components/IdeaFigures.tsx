@@ -578,12 +578,12 @@ function FlawFigure() {
       ? 'A star: blurred into a soft spot by the telescope'
       : near(MARKS.flaw)
         ? 'A flaw: sharp-edged, in the emulsion itself'
-        : 'Move the loupe over a point';
+        : 'Move the magnifier over a point';
   const zoom = 2.6;
   return (
     <FigureCard
       figure={figure}
-      label="Move the loupe"
+      label="Move the magnifier"
       status={status}
       lit={near(MARKS.flash)}
       value={point ? clamp((lx - 26) / 188) : loop}

@@ -2,7 +2,6 @@ import { Sequence } from '@/app/consciousness/components/Motion';
 import {
   APPLY_HEAD,
   APPLY_LEAD,
-  APPLY_LENGTH,
   APPLY_PARTS,
   DOCUMENT_NAME,
   HOW_TO_APPLY_ID,
@@ -39,9 +38,6 @@ function Sheet() {
         <div className="flex items-center justify-between border-b border-[color:color-mix(in_srgb,var(--ll-sheet-ink)_15%,transparent)] pb-3">
           <span className="font-[family-name:var(--ll-label)] text-[9.5px] uppercase tracking-[0.12em]">
             {DOCUMENT_NAME}
-          </span>
-          <span className="rounded-full border border-[color:color-mix(in_srgb,var(--ll-sheet-ink)_40%,transparent)] px-2 py-0.5 font-[family-name:var(--ll-label)] text-[9px] uppercase tracking-[0.1em]">
-            {APPLY_LENGTH}
           </span>
         </div>
         {APPLY_PARTS.map((part, p) => (

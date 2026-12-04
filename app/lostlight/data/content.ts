@@ -11,8 +11,9 @@ import { TAX_LINE } from './rfp';
  *
  * Nothing in the call is left off: the clues and the doubts, the six things
  * a team may do, every part of a submission, eligibility, the timeline,
- * the prizes and the conditions (open data, conduct, budget) are all here,
- * some only as a FAQ. The 13 collections' plate counts and the plates lost
+ * the prizes and the conditions (open data, conduct) are all here,
+ * some only as a FAQ. The one exception is the call's "budget of 0" line,
+ * left off the page at Kobe's request (4 December 2026). The 13 collections' plate counts and the plates lost
  * over the years are the ones the call lists. Figures carry their source;
  * they were taken from the sources the call lists, 30 November 2026, and
  * read again on 3 December 2026.
@@ -133,7 +134,7 @@ export const IDEAS: Idea[] = [
 export const PRIZES_HEAD: Headline = { text: 'Three prizes, for', emphasis: 'either answer.' };
 
 export const PRIZES_LEAD =
-  'Null and refuting results are just as eligible as confirmations. Either way, the question deserves a real answer.';
+  'Showing that the flashes are not real can win as much as confirming them. Either way, the question deserves a real answer.';
 
 /** What each answer would mean, as the call puts it. */
 export const OUTCOMES = [
@@ -146,26 +147,6 @@ export const OUTCOMES = [
     id: 'not',
     title: 'If they do not',
     text: 'We learn something important about how to read the historical sky.',
-  },
-] as const;
-
-/** How the prizes work: four short facts beside the prizes. */
-export const PRIZE_NOTES = [
-  {
-    title: 'Paid for finished work',
-    text: 'Prizes are awards for completed work, not grants paid up front.',
-  },
-  {
-    title: 'Chosen by judges',
-    text: 'Judges convene within two weeks of the report deadline to choose the winners.',
-  },
-  {
-    title: 'A paper, submitted',
-    text: 'The top awards need a paper submitted to a peer-reviewed journal. It need not be accepted yet.',
-  },
-  {
-    title: 'More awards to come',
-    text: 'Money the public adds goes toward further awards for methodological originality, and to encourage scanning plates and sharing their data.',
   },
 ] as const;
 
@@ -427,9 +408,6 @@ export const APPLY_HEAD: Headline = { text: 'How to', emphasis: 'apply.' };
 export const APPLY_LEAD =
   'Your submission is your whole application, written before any analysis. Read the Recommendations for Future Replications first.[[recommendations]]';
 
-/** The mark on the sheet. The call sets no length; it sets when. */
-export const APPLY_LENGTH = 'Before analysis';
-
 /** The parts of a submission, as the call lists them, each one thing to do. */
 export const APPLY_PARTS = [
   {
@@ -447,10 +425,6 @@ export const APPLY_PARTS = [
   {
     title: 'Outline the analysis',
     text: 'A brief plan with controls, and how your method may shape the effect.',
-  },
-  {
-    title: 'Enter a budget of 0',
-    text: 'Awards come after the work, not up front.',
   },
 ] as const;
 
@@ -538,7 +512,7 @@ export const FAQ: Faq[] = [
   },
   {
     q: 'How large are the awards?',
-    a: 'First $75,000, second $50,000 and third $25,000: $150,000 in all, paid for completed work, not up front. Null and refuting results are as eligible as confirmations; the top awards need a paper submitted to a peer-reviewed journal, though not yet accepted.',
+    a: 'First $75,000, second $50,000 and third $25,000: $150,000 in all, awarded to the top submissions once the work is done, not paid up front. Null and refuting results are as eligible as confirmations; the top awards need a paper submitted to a peer-reviewed journal, though not yet accepted.',
   },
   {
     q: 'Which plates count?',

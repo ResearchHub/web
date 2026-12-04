@@ -183,65 +183,55 @@ const Head = ({ x, y, a = 0 }: { x: number; y: number; a?: number }) => (
   />
 );
 
-/* 1. Scan a collection, and make the images public: a plate on the
-   scanner's glass with the light passing under it, and its image joining
-   the others in an online archive, the newest still coming in. */
+/* 1. Scan a collection: one plate in its holder, between two rails, and the
+   scanner's bar of light sweeping down it from top to bottom, the part it
+   has passed lit faintly behind it. */
 function ScanCollection() {
-  const thumbs = [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => ({ r, c })));
+  // The plate's sky, and the bar's sweep from its top edge to its bottom.
+  const sky = { x: 104, y: 18, w: 72, h: 92 };
+  const mid = sky.y + sky.h / 2;
+  const sweep = {
+    '--from': `${-sky.h / 2}px`,
+    '--to': `${sky.h / 2}px`,
+    '--s': 2,
+  } as CSSProperties;
   return (
     <Frame>
-      <Shadow x={60} y={108} rx={52} />
-      <Shadow x={202} y={110} rx={64} />
-      {/* The scanner: its lid propped open, its body, its glass, the plate. */}
-      <path d="M14 66L22 32H100L96 66Z" {...INK} strokeOpacity={0.5} fill="var(--ll-ground-2)" />
-      <path d="M8 84H94V100Q94 104 90 104H12Q8 104 8 100Z" {...INK} fill="var(--ll-ground-2)" />
-      <path d="M8 84L22 66H108L94 84Z" {...INK} fill={PAPER} />
-      <path d="M94 84L108 66V88L94 104Z" {...INK} fill="var(--ll-ground-2)" />
-      <path d="M17 82L28 69H100L89 82Z" fill={NIGHT} fillOpacity={0.86} />
-      <path d="M34 80L42 71H86L78 80Z" fill={PAPER} fillOpacity={0.92} />
-      <g fill="var(--ll-text)" fillOpacity={0.6}>
-        {[
-          [48, 74],
-          [56, 77],
-          [62, 73],
-          [70, 76],
-          [76, 73],
-          [52, 78],
-        ].map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r={0.9} />
-        ))}
+      <Shadow x={140} y={119} rx={62} />
+      {/* The rails the bar runs on. */}
+      <rect x={80} y={4} width={5} height={114} rx={2.5} {...INK} fill="var(--ll-ground-2)" />
+      <rect x={195} y={4} width={5} height={114} rx={2.5} {...INK} fill="var(--ll-ground-2)" />
+      {/* The plate in its paper holder, with its label. */}
+      <rect x={96} y={8} width={88} height={108} rx={3} {...INK} fill={PAPER} />
+      <rect
+        x={sky.x}
+        y={11.5}
+        width={26}
+        height={4}
+        rx={1}
+        fill="var(--ll-mark)"
+        fillOpacity={0.35}
+      />
+      <Night seed={31} x={sky.x} y={sky.y} w={sky.w} h={sky.h} n={40} scale={0.85} />
+      {/* What the bar has passed. */}
+      <rect
+        className="ll-pic-scanned"
+        style={sweep}
+        x={sky.x}
+        y={sky.y}
+        width={sky.w}
+        height={sky.h / 2}
+        fill="var(--ll-accent)"
+        fillOpacity={0.16}
+      />
+      {/* The bar: its carriage across both rails, and its light on the plate. */}
+      <g className="ll-pic-scan" style={sweep}>
+        <rect x={sky.x} y={mid - 5} width={sky.w} height={10} fill="url(#ll-glow)" />
+        <path d={`M${sky.x} ${mid}H${sky.x + sky.w}`} {...ACCENT} strokeWidth={2} />
+        <rect x={76} y={mid - 4} width={13} height={8} rx={2} {...INK} fill="var(--ll-ground-2)" />
+        <rect x={191} y={mid - 4} width={13} height={8} rx={2} {...INK} fill="var(--ll-ground-2)" />
+        <path d={`M89 ${mid}H${sky.x}M${sky.x + sky.w} ${mid}H191`} {...INK} strokeWidth={2} />
       </g>
-      <circle cx={84} cy={95} r={2} fill="var(--ll-mark)" />
-      <g className="ll-pic-slide" style={travel(60)}>
-        <path d="M22 83L34 68" stroke="var(--ll-accent)" strokeOpacity={0.2} strokeWidth={9} />
-        <path d="M22 83L34 68" {...ACCENT} strokeWidth={2.2} />
-      </g>
-      {/* The scan going up to the archive. */}
-      <path d="M106 56Q116 44 130 44" {...FAINT} strokeOpacity={0.5} strokeDasharray="2 3" />
-      <Head x={132} y={44} />
-      {/* The archive online: a browser window of plate images. */}
-      <rect x={136} y={14} width={132} height={90} rx={4} {...INK} fill={PAPER} />
-      <path d="M136 25H268" {...INK} strokeOpacity={0.35} />
-      {[142, 147, 152].map((x) => (
-        <circle key={x} cx={x} cy={19.5} r={1.4} fill="var(--ll-ink-2)" />
-      ))}
-      {thumbs.map(({ r, c }, i) => {
-        const newest = i === thumbs.length - 1;
-        return (
-          <g key={i} className={newest ? 'll-pic-blink' : undefined}>
-            <Night
-              seed={40 + i}
-              x={142 + c * 31}
-              y={31 + r * 24}
-              w={27}
-              h={19}
-              n={8}
-              rx={1}
-              scale={0.6}
-            />
-          </g>
-        );
-      })}
     </Frame>
   );
 }
