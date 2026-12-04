@@ -29,7 +29,7 @@ export function Ideas() {
               <li
                 key={idea.id}
                 style={{ '--n': i } as CSSProperties}
-                className="w-[260px] shrink-0 snap-start tablet:w-[272px]"
+                className="w-[284px] shrink-0 snap-start tablet:w-[332px]"
               >
                 <div className="rounded-[18px] border border-[color:var(--mg-line)] bg-[var(--mg-ground-2)] px-2 py-3">
                   <IdeaIcon id={idea.id} />
