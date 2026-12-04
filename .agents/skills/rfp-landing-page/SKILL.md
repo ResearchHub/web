@@ -35,13 +35,13 @@ in that hand.
 
 ## The pages that exist
 
-| Route            | Look                                                                                                                                                            | Hero figure                                                                                                                                                  | Where it leaves the format                                                                                                                                     |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/knots`         | A thermal camera at night: near-black, a cool-to-warm ramp where warm means released. Cormorant, DM Mono. Prefix `k`.                                           | WebGL: a thermal image of a back whose cold knots flood warm                                                                                                 | Nowhere. It is the format.                                                                                                                                     |
-| `/consciousness` | A risograph poster: warm paper, ResearchHub blue, pink. Bricolage Grotesque (and Fraunces). Prefix `o`.                                                         | Canvas: a microtubule, with moments of experience rising from it                                                                                             | It raises money toward a goal (see "A page that raises toward a goal" in `references/layout.md`). It still has captions under its figures: older, do not copy. |
-| `/audit`         | A marked-up proof: cream paper, red pencil, blue check. Newsreader, IBM Plex Mono. Prefix `a`.                                                                  | three.js: stacks of papers, some flagged red                                                                                                                 | Also a raise. It still has a numbered label over each section and footnoted small print: older, do not copy.                                                   |
-| `/lostlight`     | A glass plate on a light box: pale grey-green ground, blue-black ink, amber for a flash, under a dark night hero. Instrument Serif, Courier Prime. Prefix `ll`. | Canvas: the 1950 plate and one taken six days later, held up under the Milky Way with date tabs, nine flashes ringed, a loupe and its twin lens touring them | Its row's figures are worked by the reader with a slider (`IdeaFigures.tsx`).                                                                                  |
-| `/bpc157`        | A weighing room in clinical daylight: pale steel-grey ground, slate ink, one warm amber that is the peptide itself. Bodoni Moda, Azeret Mono. Prefix `bp`.      | Canvas: a steel two-pan balance on a lab bench, Benefits and Risks engraved on its pans, rocking gently over a glowing vial of BPC-157                       | Nowhere.                                                                                                                                                       |
+| Route            | Look                                                                                                                                                            | Hero figure                                                                                                                                                      | Where it leaves the format                                                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/knots`         | A thermal camera at night: near-black, a cool-to-warm ramp where warm means released. Cormorant, DM Mono. Prefix `k`.                                           | WebGL: a thermal image of a back whose cold knots flood warm                                                                                                     | Nowhere. It is the format.                                                                                                                                     |
+| `/consciousness` | A risograph poster: warm paper, ResearchHub blue, pink. Bricolage Grotesque (and Fraunces). Prefix `o`.                                                         | Canvas: a microtubule, with moments of experience rising from it                                                                                                 | It raises money toward a goal (see "A page that raises toward a goal" in `references/layout.md`). It still has captions under its figures: older, do not copy. |
+| `/audit`         | A marked-up proof: cream paper, red pencil, blue check. Newsreader, IBM Plex Mono. Prefix `a`.                                                                  | three.js: stacks of papers, some flagged red                                                                                                                     | Also a raise. It still has a numbered label over each section and footnoted small print: older, do not copy.                                                   |
+| `/lostlight`     | A glass plate on a light box: pale grey-green ground, blue-black ink, amber for a flash, under a dark night hero. Instrument Serif, Courier Prime. Prefix `ll`. | Canvas: the 1950 plate and one taken six days later, held up under the Milky Way with date tabs, nine flashes ringed, a magnifier and its twin lens touring them | A prize competition: prizes in the box and a prize section right after the hero. Its row's figures are worked by the reader (`IdeaFigures.tsx`).               |
+| `/bpc157`        | A weighing room in clinical daylight: pale steel-grey ground, slate ink, one warm amber that is the peptide itself. Bodoni Moda, Azeret Mono. Prefix `bp`.      | Canvas: a steel two-pan balance on a lab bench, Benefits and Risks engraved on its pans, rocking gently over a glowing vial of BPC-157                           | Nowhere.                                                                                                                                                       |
 
 Run all three and look at them on a desktop and a phone before designing
 another. `/knots` is the one that went through the most review; where the
@@ -65,6 +65,7 @@ HERO, one screen                 ← logo                     How to apply ↓  
   │ ✓ Tax deductible on qualifying…  │              │  cursor           │
   └──────────────────────────────────┘              └───────────────────┘
                                                (phones: figure on top, text below)
+PRIZES, on a prize competition only: a podium of the places, what either answer means
 ONE TO THREE SECTIONS that set up the question, each a headline and pictures
   default: a row of ideas scrolled sideways: numeral, icon, name, a sentence or two
 THE LIST: what the call is looking for
@@ -108,10 +109,12 @@ order; the same file says how, and the starter builds it (`--raise`).
    - _Is any part of the call to be left off the page?_ Default: nothing.
      Shortening is your job; dropping a question, an item or a condition the
      call states is not (see `references/copy.md`).
-     - _Is this a raise toward a goal?_ If ResearchHub is collecting toward an
-       amount by a date, you need both figures, and you start the page with
-       `--raise`. Default: no; the page asks first for applications, as
-       `/knots` does.
+   - _Is this a raise toward a goal?_ If ResearchHub is collecting toward an
+     amount by a date, you need both figures, and you start the page with
+     `--raise`. Default: no; the page asks first for applications, as
+     `/knots` does. If the call pays prizes for finished work instead, it
+     is a prize competition: see "A prize competition" in
+     `references/layout.md`.
 
 Do not ask anyone to choose the design. Choose, build it, and show it.
 
@@ -210,6 +213,8 @@ rules that matter most:
 - **Call it what the call calls it.** If the call asks for a letter of
   intent, every button, heading and answer says so (`DOCUMENT_NAME`,
   `APPLY_LABEL`), and so does the workspace (`documentName` in the guide).
+  The exception is jargon: a "pre-registration" became a "submission" on
+  `/lostlight`, and a "loupe" a "magnifier".
 - **Keep the reader on the page.** No links to the funder's own site: what a
   reader would have followed a link for goes on the page, shortened.
 - **No live figures in the words.** What has been raised, who funds it and
