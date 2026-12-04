@@ -1,12 +1,25 @@
-import { Eye, Wrench, type LucideIcon } from 'lucide-react';
+import { createLucideIcon, Eye, type LucideIcon } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { ITEMS, ITEMS_CLOSE, ITEMS_HEAD, ITEMS_LEAD, type Item } from '../data/content';
 import { ApplyButton } from './Actions';
 import { Cited, Lead, Section, SectionHead } from './Parts';
 import { ItemPicture } from './Pictures';
 
+/** A hand pointing right, drawn on Lucide's grid (Lucide has none). */
+const HandPointRight = createLucideIcon('HandPointRight', [
+  ['path', { d: 'M3 16v-5.5C4.6 8.3 7 7 10 7h10a2.25 2.25 0 0 1 0 4.5h-8', key: 'finger' }],
+  [
+    'path',
+    {
+      d: 'M12 11.5a1.75 1.75 0 0 1 0 3.5h-.5a1.75 1.75 0 0 1 0 3.5h-.5a1.5 1.5 0 0 1 0 3H8c-3 0-5-2-5-5',
+      key: 'fist',
+    },
+  ],
+  ['path', { d: 'M7 11c1.5 1 3.4 1.2 5 .5', key: 'thumb' }],
+]);
+
 /** The icon of each item's first and second labelled line. */
-const LINE_ICONS: LucideIcon[] = [Eye, Wrench];
+const LINE_ICONS: LucideIcon[] = [Eye, HandPointRight];
 
 /** One labelled line under an item: the first's icon in the mark colour, the second's in the second ink. */
 function Line({ index, label, children }: { index: number; label: string; children: string }) {

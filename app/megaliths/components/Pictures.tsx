@@ -274,26 +274,43 @@ function ItemTrace() {
   );
 }
 
-/* 3. The first witnesses: an early chronicle lies open; on one page a drawing
-   of fitted stones draws itself, and on the other a word is marked. */
+/* 3. The first witnesses in the Andes: under snow-capped peaks, with a
+   llama standing by, a chronicle lies open; a fitted Inca wall is sketched
+   on one page, stone by stone, and the quill writes the other. */
 function ItemChronicle() {
   const stones = [
-    'M78 50L102 47L105 64L80 67Z',
-    'M107 46L131 49L129 65L109 66Z',
-    'M80 71L100 69L103 90L79 91Z',
-    'M106 70L130 69L132 90L107 91Z',
+    'M83 70L99 67L101 80L86 82Z',
+    'M103 67L119 70L117 80L104 81Z',
+    'M84 86L101 84L102 97L83 98Z',
+    'M105 84L119 85L120 97L106 98Z',
   ];
   return (
     <Frame>
-      <Floor x={140} w={176} />
+      <Floor x={140} w={244} />
+      {/* The Andes behind, their peaks under snow. */}
       <path
-        d="M60 32V106Q104 100 140 110Q176 100 220 106V32Q176 26 140 36Q104 26 60 32Z"
+        d="M6 94L36 52L52 66L84 22L112 58L134 40L160 70L190 28L222 64L244 48L274 94Z"
+        fill={GREY}
+      />
+      <path d="M84 22L74 36L80 33L85 38L89 33L95 37Z" fill={PAPER} />
+      <path d="M190 28L180 42L186 39L190 44L195 39L201 42Z" fill={PAPER} />
+      <path d="M36 52L28 63L33 60L37 64L42 60Z" fill={PAPER} />
+      <path d="M134 40L127 49L131 48L134 51L138 48L141 50Z" fill={PAPER} />
+      <path
+        d="M6 94L36 52L52 66L84 22L112 58L134 40L160 70L190 28L222 64L244 48L274 94"
+        {...OUT}
+        strokeWidth={2}
+      />
+      {/* The chronicle, open. */}
+      <path
+        d="M70 62V106Q100 101 126 110Q152 101 182 106V62Q152 57 126 66Q100 57 70 62Z"
         {...OUT}
         fill={SECOND}
       />
-      <path d="M140 36Q108 26 68 32V100Q108 94 140 104Z" {...OUT} fill={PAPER} />
-      <path d="M140 36Q172 26 212 32V100Q172 94 140 104Z" {...OUT} fill={PAPER} />
-      <path d="M140 36V104" fill="none" stroke={SHADE} strokeWidth={8} />
+      <path d="M126 66Q102 57 76 62V101Q102 96 126 104Z" {...OUT} fill={PAPER} />
+      <path d="M126 66Q150 57 176 62V101Q150 96 126 104Z" {...OUT} fill={PAPER} />
+      <path d="M126 66V104" fill="none" stroke={SHADE} strokeWidth={6} />
+      {/* An Inca wall, sketched stone by stone. */}
       {stones.map((d) => (
         <path key={d} d={d} fill={GREY} />
       ))}
@@ -302,14 +319,44 @@ function ItemChronicle() {
           key={`l${d}`}
           d={d}
           {...OUT}
-          strokeWidth={2}
+          strokeWidth={1.8}
           pathLength={1}
           className="mg-pic-draw"
           style={turn(i)}
         />
       ))}
-      <path d="M152 46H200M152 56H196M152 66H200M152 76H188M152 86H198" {...FINE} />
-      <path {...AFTER} d="M158 66H186" {...OUT} stroke={LIT} strokeWidth={4} />
+      {/* The account, written line by line. */}
+      {['M132 70H166', 'M132 77H168', 'M132 84H164', 'M132 91H156'].map((d, i) => (
+        <path
+          key={d}
+          d={d}
+          {...FINE}
+          strokeOpacity={0.7}
+          strokeWidth={1.8}
+          pathLength={1}
+          className="mg-pic-draw"
+          style={turn(i + 4)}
+        />
+      ))}
+      {/* The quill. */}
+      <path d="M163 87Q172 62 206 44Q192 74 167 90Z" {...OUT} strokeWidth={2} fill={PAPER} />
+      <path d="M158 93L176 72" {...OUT} strokeWidth={1.6} />
+      {/* A llama, standing by. */}
+      <g>
+        <path d="M218 92V106M225 92V106M240 92V106M247 92V106" {...OUT} strokeWidth={3.4} />
+        <path
+          d="M213 80Q213 72 222 72H242Q252 72 252 80V85Q252 93 243 93H222Q213 93 213 85Z"
+          {...OUT}
+          strokeWidth={2.2}
+          fill={PAPER}
+        />
+        <path d="M243 76L245 51H253L252 78Z" {...OUT} strokeWidth={2.2} fill={PAPER} />
+        <path d="M244 78L251 78L251 76" fill={PAPER} />
+        <ellipse cx={254} cy={51} rx={8.5} ry={5} {...OUT} strokeWidth={2.2} fill={PAPER} />
+        <path d="M246 47L245 39L250 46M251 46L253 38L255 46" {...OUT} strokeWidth={1.8} />
+        <circle cx={255} cy={49.5} r={1.1} fill={EDGE} />
+        <path d="M213 77Q207 77 208 83" {...OUT} strokeWidth={2.2} />
+      </g>
     </Frame>
   );
 }
@@ -452,37 +499,58 @@ function ItemBedding() {
   );
 }
 
-/* 8. The magnetism of the volcanic blocks: compasses laid across a block of
-   andesite swing from every way to one, as a natural lava keeps them. */
+/* 8. The magnetism of the volcanic blocks: a magnetometer's probe held to
+   an andesite block, and on its read-out the needles swing, then all point
+   one way, as a block that cooled where it stands would make them. */
 function ItemMagnet() {
   const needles: [number, number, number][] = [
-    [96, 52, 70],
-    [140, 50, -120],
-    [184, 52, 150],
-    [96, 84, -50],
-    [140, 84, 100],
-    [184, 84, -160],
+    [192, 45, 70],
+    [220, 45, -120],
+    [248, 45, 150],
+    [192, 73, -50],
+    [220, 73, 100],
+    [248, 73, -160],
   ];
   return (
     <Frame>
-      <Floor x={146} w={200} />
-      <Ashlar x={62} y={30} w={156} h={76} d={18} fill={GREY} top={PAPER} />
+      <Floor x={140} w={252} />
+      {/* The block: andesite, grey, with the pits of a volcanic stone. */}
+      <Ashlar x={16} y={46} w={96} h={60} d={18} fill={GREY} top={PAPER} />
+      <path
+        d="M30 60h.01M46 70h.01M64 58h.01M80 74h.01M36 88h.01M58 94h.01M92 90h.01M98 62h.01M72 86h.01"
+        {...OUT}
+        strokeWidth={2.6}
+        strokeOpacity={0.35}
+      />
+      {/* The probe, held to the block's face, and its cable. */}
+      <path d="M150 54Q166 46 162 72Q158 96 178 92" {...OUT} strokeWidth={2} />
+      <Limb d="M102 74L134 61" fill={GREY} w={3} />
+      <Limb d="M134 61L150 54" fill={SECOND} w={6} />
+      <ellipse cx={100} cy={75} rx={4} ry={10} {...OUT} strokeWidth={2.2} fill={SLATE} />
+      <g {...AFTER}>
+        <g className="mg-pic-pulse">
+          <Glow x={98} y={75} r={18} />
+        </g>
+      </g>
+      {/* The read-out: six needles, swinging, then aligned. */}
+      <rect x={172} y={22} width={96} height={74} rx={9} {...OUT} fill={SLATE} />
+      <rect x={178} y={28} width={84} height={62} rx={5} fill={PAPER} />
       {needles.map(([x, y, from]) => (
         <g key={`${x}-${y}`}>
-          <circle cx={x} cy={y} r={14} {...OUT} strokeWidth={2} fill={PAPER} />
+          <circle cx={x} cy={y} r={11} {...OUT} strokeWidth={1.8} fill={PAPER} />
           <g {...act(`rotate(${from}deg)`, [x, y])}>
             <g transform={`rotate(-30 ${x} ${y})`}>
-              <path d={`M${x} ${y}L${x + 11} ${y}L${x} ${y - 3.4}Z`} fill={LIT} />
-              <path d={`M${x} ${y}L${x + 11} ${y}L${x} ${y + 3.4}Z`} fill={LIT} />
-              <path d={`M${x} ${y - 3.4}L${x - 11} ${y}L${x} ${y + 3.4}Z`} fill={PAPER} />
+              <path d={`M${x} ${y}L${x + 8.5} ${y}L${x} ${y - 2.8}Z`} fill={LIT} />
+              <path d={`M${x} ${y}L${x + 8.5} ${y}L${x} ${y + 2.8}Z`} fill={LIT} />
+              <path d={`M${x} ${y - 2.8}L${x - 8.5} ${y}L${x} ${y + 2.8}Z`} fill={PAPER} />
               <path
-                d={`M${x - 11} ${y}L${x} ${y - 3.4}L${x + 11} ${y}L${x} ${y + 3.4}Z`}
+                d={`M${x - 8.5} ${y}L${x} ${y - 2.8}L${x + 8.5} ${y}L${x} ${y + 2.8}Z`}
                 {...OUT}
-                strokeWidth={1.6}
+                strokeWidth={1.4}
               />
             </g>
           </g>
-          <circle cx={x} cy={y} r={1.8} fill={EDGE} />
+          <circle cx={x} cy={y} r={1.5} fill={EDGE} />
         </g>
       ))}
     </Frame>
