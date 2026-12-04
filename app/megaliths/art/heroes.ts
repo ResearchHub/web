@@ -10,7 +10,17 @@ import type { HeroStart } from './scene';
  * `scene.ts`. Once one is chosen, make it `DEFAULT_HERO` and delete the rest
  * (see `references/hero-options.md` in the skill).
  */
-export const HERO_IDS = ['joint', 'pasts', 'raking', 'inside', 'wipe', 'rewind'] as const;
+export const HERO_IDS = [
+  'joint',
+  'pasts',
+  'raking',
+  'inside',
+  'wipe',
+  'rewind',
+  'capstone',
+  'greatstone',
+  'interlock',
+] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
 export interface HeroInfo {
@@ -63,6 +73,26 @@ export const HEROES: Record<HeroId, HeroInfo> = {
     idea: 'One finished block and a track under it: one way runs its past back to an outcrop of layered bedrock, the other back through its form to a heap of crushed stone and a jar of binder.',
     pointer: 'The cursor scrubs the track, back into either past.',
   },
+  capstone: {
+    letter: 'G',
+    name: 'The last stone',
+    idea: 'The top of a Giza pyramid, high over the desert, with someone on a ledge for scale: the white capstone comes down, its tenon finds the socket, and the joint round its foot lights green.',
+    pointer:
+      'Up and down over the figure the cursor raises and lowers the capstone; across, it swings it off the socket.',
+  },
+  greatstone: {
+    letter: 'H',
+    name: 'The great stone',
+    idea: 'A Sacsayhuamán terrace wall with someone at its foot: its largest stone stands out of its socket, and as it comes back each of the socket’s many edges, each a neighbour’s, lights green.',
+    pointer:
+      'Over the wall the stone follows the cursor; brought near its socket, it is drawn in and sits home.',
+  },
+  interlock: {
+    letter: 'I',
+    name: 'Interlocking',
+    idea: 'A course of Pumapunku andesite on the high plain, joined by stepped, angled profiles: the last block slides in round the tongue it must take, and a metal cramp settles into the slot across the joint.',
+    pointer: 'Across the figure the cursor slides the last block out and in.',
+  },
 };
 
 export const DEFAULT_HERO: HeroId = 'joint';
@@ -88,5 +118,11 @@ export async function loadHero(id: HeroId): Promise<HeroStart> {
       return (await import('./wipe')).createHero;
     case 'rewind':
       return (await import('./rewind')).createHero;
+    case 'capstone':
+      return (await import('./capstone')).createHero;
+    case 'greatstone':
+      return (await import('./greatstone')).createHero;
+    case 'interlock':
+      return (await import('./interlock')).createHero;
   }
 }
