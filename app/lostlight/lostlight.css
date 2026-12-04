@@ -375,6 +375,18 @@
   .lostlight .ll-pic-drift {
     animation: ll-pic-drift 8s ease-in-out infinite alternate;
   }
+  /* A scanner's bar sweeps down a plate at an even pace, and the part it
+     has passed fills in behind it. Drawn halfway down; `--from`, `--to` and
+     `--s` (the scanned part's full height over its drawn height) set the
+     sweep. */
+  .lostlight .ll-pic-scan {
+    animation: ll-pic-scan 6s linear infinite;
+  }
+  .lostlight .ll-pic-scanned {
+    transform-box: fill-box;
+    transform-origin: top;
+    animation: ll-pic-scanned 6s linear infinite;
+  }
   /* Something swells and settles: a glow, a pulse, a heartbeat. */
   .lostlight .ll-pic-pulse {
     transform-box: fill-box;
@@ -418,6 +430,39 @@
   }
   100% {
     stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes ll-pic-scan {
+  0% {
+    transform: translateY(var(--from, 0px));
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(var(--to, 0px));
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translateY(var(--to, 0px));
+    opacity: 0;
+  }
+}
+@keyframes ll-pic-scanned {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  80% {
+    transform: scaleY(var(--s, 1));
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: scaleY(var(--s, 1));
     opacity: 0;
   }
 }

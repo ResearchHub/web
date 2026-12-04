@@ -10,11 +10,17 @@ import { TAX_LINE } from './rfp';
  * site still describes a letter of intent first, which the post drops.
  *
  * Nothing in the call is left off: the clues and the doubts, the six things
- * a team may do, every part of a pre-registration, eligibility, the
- * timeline, the prizes and the conditions (open data, conduct, budget) are
- * all here, some only as a FAQ. The 13 collections' plate counts are
- * summed, as the call sums them, into one sentence. Figures carry their
- * source; they were taken from the sources the call lists, 30 November 2026.
+ * a team may do, every part of a submission, eligibility, the timeline,
+ * the prizes and the conditions (open data, conduct) are all here,
+ * some only as a FAQ. The one exception is the call's "budget of 0" line,
+ * left off the page at Kobe's request (4 December 2026). The 13 collections' plate counts and the plates lost
+ * over the years are the ones the call lists. Figures carry their source;
+ * they were taken from the sources the call lists, 30 November 2026, and
+ * read again on 3 December 2026.
+ *
+ * The call names the application a "pre-registration" and calls it "your
+ * submission"; the page says "submission" throughout (Kobe, 3 December
+ * 2026), and keeps the call's rule that it is written before any analysis.
  *
  * Nothing is added to the call, and its hedges are kept. Live facts (the
  * amount, the funder, whether the call is open, the counts) are not here:
@@ -38,28 +44,45 @@ export const CALL_NAME = 'Project Lost Light';
 /** Who the call is from, as it reads after "A request for proposals from". */
 export const CALL_FROM = 'Project Lost Light';
 
-/** The call asks for a pre-registration, and says it is the whole application. */
-export const DOCUMENT_NAME = 'pre-registration';
-export const DOCUMENT_PLURAL = 'pre-registrations';
+/** The call's application, which it says is the whole of it: "This is your submission". */
+export const DOCUMENT_NAME = 'submission';
+export const DOCUMENT_PLURAL = 'submissions';
 
 /** The words on the page's two buttons, and their short forms for a phone's bar. */
-export const APPLY_LABEL = 'Submit a pre-registration';
-export const APPLY_SHORT = 'Apply';
+export const APPLY_LABEL = 'Make a submission';
+export const APPLY_SHORT = 'Submit';
 export const FUND_LABEL = 'Fund the search';
 export const FUND_SHORT = 'Fund';
 
 /** What the apply button says before the RFP is live. */
-export const APPLY_SOON = 'Pre-registrations open soon.';
+export const APPLY_SOON = 'Submissions open soon.';
 
 /** The anchor of the "How to apply" section. */
 export const HOW_TO_APPLY_ID = 'how-to-apply';
+
+/* The prizes and the deadline ----------------------------------------------- */
+
+/**
+ * The three prizes the call states. They are the call's terms, which the
+ * RFP post holds only as text, so they are typed here; the money raised,
+ * shown beside them, is the live RFP's.
+ */
+export const PRIZES = [
+  { place: 1, name: 'First prize', usd: 75000 },
+  { place: 2, name: 'Second prize', usd: 50000 },
+  { place: 3, name: 'Third prize', usd: 25000 },
+] as const;
+export const PRIZE_TOTAL_USD = 150000;
+
+/** The last day for submissions, ISO. */
+export const ENTRY_DEADLINE = '2027-01-15';
 
 /* Hero ---------------------------------------------------------------------- */
 
 export const HERO: Headline & { lead: string } = {
   text: 'Lost Light:',
   emphasis: 'The Sky Before Satellites',
-  lead: 'In 1950 a glass plate caught nine points of light seen on no other picture of that sky.[[plate1950]] Astronomers dispute what they were. This challenge rewards teams who search other old plates to find out.',
+  lead: 'In 1950 a glass plate caught nine points of light seen on no other picture of that sky.[[plate1950]] Astronomers dispute what they were. Search other old plates, find out, and win one of three prizes.',
 };
 
 /* The row: what the Palomar plates seem to show ----------------------------- */
@@ -106,6 +129,27 @@ export const IDEAS: Idea[] = [
   },
 ];
 
+/* The prizes ------------------------------------------------------------------ */
+
+export const PRIZES_HEAD: Headline = { text: 'Three prizes, for', emphasis: 'either answer.' };
+
+export const PRIZES_LEAD =
+  'Showing that the flashes are not real can win as much as confirming them. Either way, the question deserves a real answer.';
+
+/** What each answer would mean, as the call puts it. */
+export const OUTCOMES = [
+  {
+    id: 'real',
+    title: 'If the findings hold up',
+    text: 'Tens of thousands of flat, reflective objects were circling Earth before humans had launched anything at all.',
+  },
+  {
+    id: 'not',
+    title: 'If they do not',
+    text: 'We learn something important about how to read the historical sky.',
+  },
+] as const;
+
 /* A second setup section: why the archives ---------------------------------- */
 
 /**
@@ -130,6 +174,172 @@ export const ARCHIVE_POINTS = [
   },
 ] as const;
 
+/**
+ * The call's chart of plate archives: what each collection reports holding.
+ * `plates` sets the bar's length; `says` is the count as the call words it.
+ */
+export const COLLECTIONS_TITLE = 'Where the plates are';
+export const COLLECTIONS_LEAD =
+  'The thirteen collections the call lists report about 2 million plates between them. Counts mix direct sky images, spectra and some film.';
+
+export interface Collection {
+  name: string;
+  place: string;
+  plates: number;
+  says: string;
+  url: string;
+}
+
+export const COLLECTIONS: Collection[] = [
+  {
+    name: 'Harvard',
+    place: 'USA',
+    plates: 500000,
+    says: 'more than 500,000',
+    url: 'https://aas.org/posts/news/2024/03/harvards-dasch-scanning-project-now-complete',
+  },
+  {
+    name: 'PARI / APDA',
+    place: 'USA',
+    plates: 500000,
+    says: 'nearly 500,000',
+    url: 'https://www.pari.edu/research/apda/',
+  },
+  {
+    name: 'Sonneberg',
+    place: 'Germany',
+    plates: 300000,
+    says: 'about 300,000',
+    url: 'https://www.uni-marburg.de/en/fb13/astronomy/research/photographic-plates/photometric-analysis-of-the-sonneberg-archive-plates',
+  },
+  {
+    name: 'Carnegie Observatories',
+    place: 'USA',
+    plates: 200000,
+    says: 'over 200,000',
+    url: 'https://carnegiescience.edu/about/history/archives/plate-archives',
+  },
+  {
+    name: 'Yerkes',
+    place: 'USA',
+    plates: 175000,
+    says: 'more than 175,000',
+    url: 'https://www.lib.uchicago.edu/collex/collections/yerkes-plates/about/',
+  },
+  {
+    name: 'Lick',
+    place: 'USA',
+    plates: 150000,
+    says: 'about 150,000',
+    url: 'https://collections.ucolick.org/archives_on_line/about.html',
+  },
+  {
+    name: 'Haute-Provence',
+    place: 'France',
+    plates: 71000,
+    says: 'about 71,000',
+    url: 'https://www.aanda.org/articles/aa/pdf/2021/08/aa40472-21.pdf',
+  },
+  {
+    name: 'Sternberg',
+    place: 'Russia',
+    plates: 60000,
+    says: 'about 60,000',
+    url: 'https://arxiv.org/abs/1403.5334',
+  },
+  {
+    name: 'Leiden',
+    place: 'Netherlands',
+    plates: 40000,
+    says: 'about 40,000',
+    url: 'https://www.cosmos.esa.int/documents/332006/1157523/173752_rh_plates.pdf',
+  },
+  {
+    name: 'Byurakan',
+    place: 'Armenia',
+    plates: 37000,
+    says: 'about 37,000',
+    url: 'https://combao.bao.am/AllIssues/2021/97-104.pdf',
+  },
+  {
+    name: 'UK Schmidt',
+    place: 'UK',
+    plates: 19000,
+    says: 'about 19,000',
+    url: 'https://www.roe.ac.uk/ifa/wfau/ukstu/platelib.html',
+  },
+  {
+    name: 'Nice / Calern',
+    place: 'France',
+    plates: 11800,
+    says: 'about 11,800',
+    url: 'https://www.aanda.org/articles/aa/pdf/2021/08/aa40472-21.pdf',
+  },
+  {
+    name: 'Vatican Observatory',
+    place: 'Vatican',
+    plates: 10000,
+    says: 'almost 10,000',
+    url: 'https://plate-archive.org/cms/info/vatican-observatory/',
+  },
+];
+
+/**
+ * Plates lost, or nearly lost, over the years: the cases the call's sources
+ * list under "Plates lost, damaged or at risk", in order. `lost` is true
+ * where plates were destroyed, false where they were saved. The last entry
+ * is the slow loss, every year, everywhere.
+ */
+export const LOSSES_TITLE = 'Lost suddenly, and slowly';
+export const LOSSES_LEAD =
+  'Every plate in storage fades, grows mold, flakes or cracks a little more each year, and war, fire and floods take whole drawers at once.[[decay]]';
+
+export interface Loss {
+  year: number;
+  place: string;
+  text: string;
+  lost: boolean;
+}
+
+export const LOSSES: Loss[] = [
+  {
+    year: 1944,
+    place: 'At sea',
+    text: 'A ship carrying Harvard’s plates from Bloemfontein, South Africa, sank: a fifth of a year’s plates gone.[[robin]]',
+    lost: true,
+  },
+  {
+    year: 1945,
+    place: 'Potsdam',
+    text: 'Only 977 of about 2,200 Carte du Ciel plates survived World War II.[[potsdam]]',
+    lost: true,
+  },
+  {
+    year: 1997,
+    place: 'Cerro Tololo',
+    text: 'An earthquake in Chile. The plates narrowly survived.[[rescues]]',
+    lost: false,
+  },
+  {
+    year: 2002,
+    place: 'Michigan',
+    text: 'Fifty years of plates thrown out to make room for a lab. Volunteers rescued them.[[rescues]]',
+    lost: false,
+  },
+  {
+    year: 2003,
+    place: 'Mount Stromlo',
+    text: 'A wildfire near Canberra. The plates narrowly survived.[[rescues]]',
+    lost: false,
+  },
+  {
+    year: 2016,
+    place: 'Harvard',
+    text: 'A burst pipe soaked about 61,000 plates. They were saved; the scanner was not.[[flood]]',
+    lost: false,
+  },
+];
+
 /* The list: how a team can take part ---------------------------------------- */
 
 export interface Item {
@@ -144,7 +354,7 @@ export interface Item {
 export const ITEMS_HEAD: Headline = { text: 'How you can', emphasis: 'take part.' };
 
 export const ITEMS_LEAD: string | null =
-  'Search any observatory’s plates except Palomar’s, exposed before Sputnik. Your pre-registration covers whichever of these apply.';
+  'Search any observatory’s plates except Palomar’s, exposed before Sputnik. Your submission covers whichever of these apply.';
 
 export const ITEMS: Item[] = [
   {
@@ -196,12 +406,9 @@ export const ITEMS_CLOSE = {
 export const APPLY_HEAD: Headline = { text: 'How to', emphasis: 'apply.' };
 
 export const APPLY_LEAD =
-  'Your pre-registration is your whole application, written before any analysis. Read the Recommendations for Future Replications first.[[recommendations]]';
+  'Your submission is your whole application, written before any analysis. Read the Recommendations for Future Replications first.[[recommendations]]';
 
-/** The mark on the sheet. The call sets no length; it sets when. */
-export const APPLY_LENGTH = 'Before analysis';
-
-/** The parts of a pre-registration, as the call lists them, each one thing to do. */
+/** The parts of a submission, as the call lists them, each one thing to do. */
 export const APPLY_PARTS = [
   {
     title: 'Name your plates',
@@ -219,10 +426,6 @@ export const APPLY_PARTS = [
     title: 'Outline the analysis',
     text: 'A brief plan with controls, and how your method may shape the effect.',
   },
-  {
-    title: 'Enter a budget of 0',
-    text: 'Awards come after the work, not up front.',
-  },
 ] as const;
 
 /* What happens next --------------------------------------------------------- */
@@ -231,7 +434,7 @@ export const TIMELINE_HEAD: Headline = { text: 'What happens', emphasis: 'next.'
 
 export const TIMELINE = [
   {
-    title: 'You pre-register',
+    title: 'You submit your plan',
     text: 'On ResearchHub, by 15 January 2027, before any analysis.',
   },
   {
@@ -244,7 +447,7 @@ export const TIMELINE = [
   },
   {
     title: 'Judges choose awards',
-    text: 'Within two weeks of the deadline, judges choose the three prizes.',
+    text: 'Within two weeks of the report deadline, judges choose the three prizes.',
   },
 ] as const;
 
@@ -305,11 +508,11 @@ export const FAQ: Faq[] = [
   },
   {
     q: 'Is there a deadline?',
-    a: 'Pre-registrations are due 15 January 2027. Reports, transient lists and code are due nine months later; teams digitizing a new collection can ask for more time.',
+    a: 'Submissions are due 15 January 2027. Reports, transient lists and code are due nine months later; teams digitizing a new collection can ask for more time.',
   },
   {
     q: 'How large are the awards?',
-    a: 'First $75,000, second $50,000 and third $25,000, paid for completed work, not up front. Null and refuting results are as eligible as confirmations; the top awards need a paper submitted to a peer-reviewed journal, though not yet accepted.',
+    a: 'First $75,000, second $50,000 and third $25,000: $150,000 in all, awarded to the top submissions once the work is done, not paid up front. Null and refuting results are as eligible as confirmations; the top awards need a paper submitted to a peer-reviewed journal, though not yet accepted.',
   },
   {
     q: 'Which plates count?',
@@ -417,6 +620,23 @@ export const REFERENCES: Reference[] = [
     label:
       'Astronomy & Astrophysics (2024). Potsdam: 977 of about 2,200 Carte du Ciel plates survived World War II.',
     url: 'https://www.aanda.org/articles/aa/full_html/2024/07/aa48793-23/aa48793-23.html',
+  },
+  {
+    key: 'robin',
+    label:
+      'The Harvard Crimson (1945). Astronomical plates lost as ship is sunk: the S.S. Robin Goodfellow, 1944.',
+    url: 'https://www.thecrimson.com/article/1945/3/13/astronomical-plates-lost-as-ship-is/',
+  },
+  {
+    key: 'rescues',
+    label:
+      'Physics Today (2003). Astronomers save historic plates: Michigan, Cerro Tololo and Mount Stromlo.',
+    url: 'https://physicstoday.aip.org/news/astronomers-save-historic-plates',
+  },
+  {
+    key: 'flood',
+    label: 'The Harvard Crimson (2016). A burst pipe soaks about 61,000 astronomical plates.',
+    url: 'https://www.thecrimson.com/article/2016/3/29/astronomical-photo-plates-saved/',
   },
   {
     key: 'decay',

@@ -248,6 +248,13 @@ an absurdly large heap of sugar cubes, a drooped flower that stands back up.
 - **One idea.** Not the old use beside the new one, and not three small
   things joined by a dotted line. If the idea needs an "and", draw the half
   the title is about.
+- **One object.** A scanner, an arrow and an archive window was
+  `/lostlight`'s first "Scan a collection"; it was replaced by one plate with
+  a scan bar sweeping down it. An arrow between two objects is two ideas.
+- **Joined where it is joined.** Parts drawn on a slant must meet: a
+  scanner's lid drawn a few units off its hinge read as "detached" at
+  review. Draw the body's top first and hang the lid on its back edge, then
+  check the joints at full size.
 - **Large and bold.** The object fills the height of its frame, in the hand
   above. Exaggerate (far too many candles, a heap many times the mouse) and
   let it be a little funny.
@@ -293,6 +300,20 @@ a loop can be seen. Run it after each picture you draw. `Pictures.tsx` must
 import nothing but React and `cn` for this to work. A picture component of
 your own that takes a prop is shown once per value with
 `--also OutcomePicture:id=build,fund,treat`.
+
+## Figures the reader works
+
+A figure the reader drives (`/lostlight`'s row, its plate ageing through
+the years) has **one control**. "Lost suddenly, and slowly" first had a
+slider under the plate, a year axis with a mark per loss, and the losses
+listed under that: three views of the same years. It became one timeline
+beside the plate, whose line fills as the years play and whose years can be
+clicked.
+
+**Its best moment is where the reader lands.** The figure starts on, or
+quickly passes, the state that tells the idea. On a slider whose striking
+change came at the far end, a reviewer had to drag all the way to see it
+and expected it in the middle.
 
 ## Drawing the real thing, in SVG by hand
 

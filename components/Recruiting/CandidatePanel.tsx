@@ -4,9 +4,10 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { ExternalLink, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { FindEmailOutcome } from '@/hooks/useRecruitingList';
-import type { RecruitingPerson } from '@/types/recruiting';
+import type { RecruitingPerson, RecruitingPersonFeedbackChange } from '@/types/recruiting';
 import { experienceText, SECTOR_LABELS } from './filters/filterFormat';
 import { PersonEmail } from './PersonEmail';
+import { PersonFeedback } from './PersonFeedback';
 import { countryName, formatCount, safeWebUrl } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
@@ -15,6 +16,10 @@ interface CandidatePanelProps {
   readonly onClose: () => void;
   readonly onRemove: (person: RecruitingPerson) => void;
   readonly onFindEmail: (openalexId: string) => Promise<FindEmailOutcome>;
+  readonly onSaveFeedback: (
+    openalexId: string,
+    change: RecruitingPersonFeedbackChange
+  ) => Promise<boolean>;
   /** Escape belongs to something above the panel (the remove dialog). */
   readonly escapeSuspended: boolean;
 }
@@ -23,8 +28,10 @@ interface CandidatePanelProps {
  * One person, over the table: who they are (with their sector and years
  * since their first paper, when known), their numbers, why the agent
  * picked them, the papers the API has for them, their email (a lookup the
- * pass allows), and their profiles. Not a
- * route and not modal: the chat beside it stays usable. Focus moves to the
+ * pass allows), and their profiles. Under what scrolls, and always in view,
+ * is the recruiter's own feedback on the person (for the ResearchHub team; it
+ * changes nothing on the list). Not a route and not modal: the chat beside it
+ * stays usable. Focus moves to the
  * panel when it opens; Escape or the close button closes it, and the caller
  * hands focus back to the row.
  */
@@ -33,6 +40,7 @@ export function CandidatePanel({
   onClose,
   onRemove,
   onFindEmail,
+  onSaveFeedback,
   escapeSuspended,
 }: CandidatePanelProps) {
   const titleId = useId();
@@ -194,6 +202,10 @@ export function CandidatePanel({
           </ul>
         </PanelSection>
       </div>
+
+      <section aria-label="Your feedback" className="border-t border-gray-200 px-5 pb-1 pt-3">
+        <PersonFeedback key={person.openalexId} person={person} onSave={onSaveFeedback} />
+      </section>
 
       <footer className="border-t border-gray-200 px-5 py-3">
         <Button

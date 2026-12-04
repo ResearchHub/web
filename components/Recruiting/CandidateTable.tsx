@@ -3,8 +3,9 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
-import type { RecruitingPerson } from '@/types/recruiting';
+import type { RecruitingPerson, RecruitingPersonFeedbackChange } from '@/types/recruiting';
 import { cn } from '@/utils/styles';
+import { PersonVerdict } from './PersonFeedback';
 import { countryName, isEmailAddress, safeWebUrl } from './personFormat';
 import { ReasonPlaceholder } from './ReasonPlaceholder';
 
@@ -20,6 +21,14 @@ interface CandidateTableProps {
    */
   readonly onSelect?: (person: RecruitingPerson, trigger: HTMLElement) => void;
   readonly onRemove?: (person: RecruitingPerson) => void;
+  /**
+   * Saves the recruiter's verdict on a person, for the ResearchHub team. With
+   * it each row ends in the two thumbs; resolves false when it could not save.
+   */
+  readonly onSaveFeedback?: (
+    openalexId: string,
+    change: RecruitingPersonFeedbackChange
+  ) => Promise<boolean>;
 }
 
 const TH =
@@ -32,6 +41,12 @@ const stop = (event: MouseEvent) => event.stopPropagation();
 /** The Email column shows once anyone on the list has had a lookup. */
 const hasEmailColumn = (people: RecruitingPerson[]): boolean =>
   people.some((person) => person.emailStatus !== 'none');
+
+/** The least width the table keeps, by which of its optional columns show. */
+const tableMinWidth = (withEmail: boolean, withFeedback: boolean): string => {
+  if (withEmail) return withFeedback ? 'min-w-[1024px]' : 'min-w-[940px]';
+  return withFeedback ? 'min-w-[944px]' : 'min-w-[860px]';
+};
 
 /** Papers past the first one, for a phone row's "+N more". */
 const morePapers = (person: RecruitingPerson): number =>
@@ -59,16 +74,24 @@ export function CandidateTable(props: CandidateTableProps) {
  * has an email (or a lookup running) the last column becomes "Contact": the
  * address above the profile links, in one column rather than two, so "Why
  * they fit" gives up as little room as it can and stays the widest text column
- * at a 1440px window with the chat docked beside it.
+ * at a 1440px window with the chat docked beside it. The recruiter's own
+ * verdict, where it can be given, is the last column before the remove control.
  */
-function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: CandidateTableProps) {
+function CandidateGrid({
+  people,
+  selectedId = null,
+  onSelect,
+  onRemove,
+  onSaveFeedback,
+}: CandidateTableProps) {
   const readOnly = onSelect == null;
   const withEmail = hasEmailColumn(people);
+  const withFeedback = onSaveFeedback != null;
   return (
     <table
       className={cn(
         'hidden w-full table-fixed border-separate border-spacing-0 text-sm tablet:table',
-        withEmail ? 'min-w-[940px]' : 'min-w-[860px]'
+        tableMinWidth(withEmail, withFeedback)
       )}
     >
       <colgroup>
@@ -80,6 +103,7 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
         <col className="w-[15%]" />
         {/* Last column when there is no remove control: room before the edge. */}
         <col className={withEmail ? 'w-[172px]' : onRemove ? 'w-[72px]' : 'w-[88px]'} />
+        {withFeedback && <col className="w-[84px]" />}
         {onRemove && <col className="w-10" />}
       </colgroup>
       <thead>
@@ -106,6 +130,11 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
           <th scope="col" className={TH}>
             {withEmail ? 'Contact' : 'Links'}
           </th>
+          {withFeedback && (
+            <th scope="col" className={TH}>
+              Feedback
+            </th>
+          )}
           {onRemove && (
             <th scope="col" className={TH}>
               <span className="sr-only">Remove</span>
@@ -191,6 +220,11 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
                   </div>
                 )}
               </td>
+              {onSaveFeedback && (
+                <td className={cn(TD, 'py-1.5')}>
+                  <PersonVerdict person={person} onSave={onSaveFeedback} />
+                </td>
+              )}
               {onRemove && (
                 <td className={cn(TD, 'px-1.5')}>
                   <RemoveButton person={person} onRemove={onRemove} />
@@ -209,7 +243,13 @@ function CandidateGrid({ people, selectedId = null, onSelect, onRemove }: Candid
  * columns hold that fits a narrow screen. A tap on the row opens the panel: the
  * name's button covers the row, so there is no click handler on the row itself.
  */
-function CandidateRows({ people, selectedId = null, onSelect, onRemove }: CandidateTableProps) {
+function CandidateRows({
+  people,
+  selectedId = null,
+  onSelect,
+  onRemove,
+  onSaveFeedback,
+}: CandidateTableProps) {
   const readOnly = onSelect == null;
   return (
     <ul className="tablet:hidden">
@@ -248,9 +288,10 @@ function CandidateRows({ people, selectedId = null, onSelect, onRemove }: Candid
               )}
               <div className="mt-1.5 flex items-center gap-4 text-[13px]">
                 <ProfileLinks person={person} readOnly={readOnly} />
-                {onRemove && (
-                  <span className="ml-auto">
-                    <RemoveButton person={person} onRemove={onRemove} />
+                {(onSaveFeedback || onRemove) && (
+                  <span className="ml-auto flex items-center gap-2">
+                    {onSaveFeedback && <PersonVerdict person={person} onSave={onSaveFeedback} />}
+                    {onRemove && <RemoveButton person={person} onRemove={onRemove} />}
                   </span>
                 )}
               </div>
