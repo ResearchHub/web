@@ -20,6 +20,9 @@ export const HERO_IDS = [
   'capstone',
   'greatstone',
   'interlock',
+  'ramp',
+  'curved',
+  'turn',
 ] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
@@ -93,6 +96,24 @@ export const HEROES: Record<HeroId, HeroInfo> = {
     idea: 'A course of Pumapunku andesite on the high plain, joined by stepped, angled profiles: the last block slides in round the tongue it must take, and a metal cramp settles into the slot across the joint.',
     pointer: 'Across the figure the cursor slides the last block out and in.',
   },
+  ramp: {
+    letter: 'J',
+    name: 'Up the ramp',
+    idea: 'A Giza pyramid half built, with a mud-brick ramp banked against it: one block on a sledge climbs the ramp, crosses the working level and slides into the next place in the top course.',
+    pointer: 'Across the figure the cursor moves the block up the ramp and into its place.',
+  },
+  curved: {
+    letter: 'K',
+    name: 'The curved wall',
+    idea: 'The rounded end of a Coricancha temple wall in Cusco, seen from above: one block stands forward of its course, its face cut to the curve, and the curve, in green, runs on across it.',
+    pointer: 'Lower over the figure the block comes forward; higher, it goes home.',
+  },
+  turn: {
+    letter: 'L',
+    name: 'Turn to fit',
+    idea: 'A Cusco street wall with a stone of many angles held turned in front of its socket: as it turns true its edges and the socket’s line up in green, and at one angle only it slides home.',
+    pointer: 'Across the figure the cursor turns the stone; near true, it is drawn home.',
+  },
 };
 
 export const DEFAULT_HERO: HeroId = 'joint';
@@ -124,5 +145,11 @@ export async function loadHero(id: HeroId): Promise<HeroStart> {
       return (await import('./greatstone')).createHero;
     case 'interlock':
       return (await import('./interlock')).createHero;
+    case 'ramp':
+      return (await import('./ramp')).createHero;
+    case 'curved':
+      return (await import('./curved')).createHero;
+    case 'turn':
+      return (await import('./turn')).createHero;
   }
 }
