@@ -1,6 +1,7 @@
 import type { RfpGuide } from '@/components/AIMode/rfpGuide';
 import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
-import { TAX_LINE } from './rfp';
+import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
+import { RAISE, TAX_LINE } from './rfp';
 
 /**
  * The page's own words. Everything here is the funder's call, shortened; or,
@@ -247,7 +248,9 @@ export const GUIDE_SUMMARY =
  * own amount does. A raise's grant holds a token amount, so say the award
  * size or the goal here ("$50k–$250k awards"). Null shows the grant's amount.
  */
-export const GUIDE_FUNDING_LABEL: string | null = null;
+export const GUIDE_FUNDING_LABEL: string | null = RAISE
+  ? `${formatUsdShort(RAISE.goalUsd)} goal`
+  : null;
 
 export const PROPOSAL_GUIDE: RfpGuide = {
   summary: GUIDE_SUMMARY,
