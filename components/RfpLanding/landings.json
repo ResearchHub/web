@@ -8,5 +8,10 @@
     "slug": "lostlight",
     "envVar": "LOSTLIGHT_RFP_POST_ID",
     "productionPostId": 32931
+  },
+  {
+    "slug": "bpc157",
+    "envVar": "BPC157_RFP_POST_ID",
+    "productionPostId": null
   }
 ]
