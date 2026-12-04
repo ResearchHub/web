@@ -132,6 +132,18 @@ call gives each item a title and a line, the item is a title, a picture and
 a line, and the labelled lines are left out for the whole list. The sizes
 are ceilings.
 
+**Where the call states what each award may be, the amounts are in plain
+view.** On the page about a drug that delays anesthesia the three ceilings
+sat at the end of each item's paragraph and in a FAQ, and it came back:
+"the funding and the amounts need to be more front and center. Not like at
+the very top, but maybe not in a collapsed manner." Now the list opens with
+one card per award, from the smallest to the largest (its name, "Up to US$15,000" in the display face, a
+stack of coins, one for every thousand dollars, and when its report is
+hoped for), with the fund's ceiling under them, and each item repeats its
+own amount under its title (`Awards.tsx`, `AWARDS` in `content.ts`). These
+are the call's own figures, so they may be typed; what has been raised
+still comes only from the live RFP.
+
 It ends, under a rule, with a centred invitation to propose something not
 listed: a short headline ("Or suggest a new study."), one line of text and
 the apply button. Nothing else follows it: no note, no second paragraph.
@@ -211,6 +223,27 @@ what care a study must take, what happens to results.
 eight; safety or care conditions shortened until they no longer say what
 the call requires (a condition may take a third sentence; nothing else
 may).
+
+## The call in detail (`Sections.tsx`, only where the call is long)
+
+**For:** a call whose terms run to pages (who may apply, what each award's
+design must have, what is hoped to be published, when and how the money is
+paid). Shortening those into a line each loses what an applicant needs: on
+the same page, eligibility, the design requirements and the "useful
+additions" were missing or squeezed, and the review asked for them back as
+"a section similar to FAQ that's collapsible ... an afterthought down
+below".
+
+**In it:** built like the FAQs and placed just above them: the heading "The
+call in detail" on the left, and on the right one `<details>` per section of
+the call, under the call's own heading ("Eligibility and independence",
+"Award 1, rodent replication: design"). Each opens to the call's text,
+shortened but with nothing dropped: paragraphs, and a bulleted list where
+the call has one (`DETAILS` in `content.ts`). The FAQs under it then keep
+only the questions it does not answer.
+
+**Stays out:** the amounts (they are in view on the list); anything the
+call does not say; an entry open by default.
 
 ## About ResearchHub (`Sections.tsx`)
 
