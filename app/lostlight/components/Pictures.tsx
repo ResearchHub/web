@@ -173,77 +173,103 @@ function Night({
   );
 }
 
-/* 1. Scan a collection: plates in their sleeves waiting, one on the
-   scanner's glass with the light passing under it, and its sky coming up on
-   the screen beside it. */
+/* A globe: the open web, where anyone can reach what is put there. */
+function Globe({ x, y, r }: { x: number; y: number; r: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r={r} {...INK} fill={PAPER} />
+      <ellipse cx={x} cy={y} rx={r * 0.45} ry={r} {...FAINT} strokeOpacity={0.5} />
+      <path
+        d={`M${x - r} ${y}H${x + r}M${x - r * 0.86} ${y - r * 0.5}H${x + r * 0.86}M${x - r * 0.86} ${y + r * 0.5}H${x + r * 0.86}M${x} ${y - r}V${y + r}`}
+        {...FAINT}
+        strokeOpacity={0.5}
+      />
+    </g>
+  );
+}
+
+/* A small arrow's head, pointing along the angle `a` (degrees) at x, y. */
+const Head = ({ x, y, a = 0 }: { x: number; y: number; a?: number }) => (
+  <path
+    d={`M${x - 4} ${y - 3}L${x} ${y}L${x - 4} ${y + 3}`}
+    {...INK}
+    strokeOpacity={0.5}
+    transform={a ? `rotate(${a} ${x} ${y})` : undefined}
+  />
+);
+
+/* 1. Scan a collection, and make the images public: a plate on the
+   scanner's glass with the light passing under it; its image joining the
+   others in an online archive, the newest still coming in; and the archive
+   open to the world. */
 function ScanCollection() {
+  const thumbs = [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => ({ r, c })));
   return (
     <Frame>
-      <Shadow x={104} y={108} rx={88} />
-      <Shadow x={226} y={108} rx={30} />
-      {/* The plates still to scan, standing in their paper sleeves. */}
-      {[0, 1, 2, 3].map((k) => (
-        <g key={k}>
-          <rect
-            x={16 + k * 7}
-            y={56 + k * 2}
-            width={18}
-            height={48 - k * 2}
-            rx={1.5}
-            {...INK}
-            strokeOpacity={0.45}
-            fill={k % 2 ? 'var(--ll-ground-2)' : PAPER}
-          />
-          <path d={`M${19 + k * 7} ${62 + k * 2}H${30 + k * 7}`} {...FAINT} strokeOpacity={0.4} />
-        </g>
-      ))}
-      {/* The scanner: its body, its lid propped open behind, its glass. */}
-      <path d="M74 58L84 20H198L192 58Z" {...INK} strokeOpacity={0.5} fill="var(--ll-ground-2)" />
-      <path d="M80 54L88 25H193L188 54Z" fill="var(--ll-text)" fillOpacity={0.06} />
-      <path
-        d="M52 80H170V100Q170 104 166 104H56Q52 104 52 100Z"
-        {...INK}
-        fill="var(--ll-ground-2)"
-      />
-      <path d="M52 80L74 58H192L170 80Z" {...INK} fill={PAPER} />
-      <path d="M170 80L192 58V84L170 104Z" {...INK} fill="var(--ll-ground-2)" />
-      <path d="M62 78L80 61H184L166 78Z" fill={NIGHT} fillOpacity={0.86} />
-      <circle cx={160} cy={92} r={2.2} fill="var(--ll-mark)" />
-      <path d="M62 92H100" {...FAINT} strokeOpacity={0.4} />
-      {/* The plate on the glass: pale emulsion with its stars. */}
-      <path d="M84 75L96 64H154L142 75Z" fill={PAPER} fillOpacity={0.9} />
-      <g fill="var(--ll-text)" fillOpacity={0.55}>
+      <Shadow x={60} y={108} rx={52} />
+      <Shadow x={168} y={110} rx={46} />
+      {/* The scanner: its lid propped open, its body, its glass, the plate. */}
+      <path d="M14 66L22 32H100L96 66Z" {...INK} strokeOpacity={0.5} fill="var(--ll-ground-2)" />
+      <path d="M8 84H94V100Q94 104 90 104H12Q8 104 8 100Z" {...INK} fill="var(--ll-ground-2)" />
+      <path d="M8 84L22 66H108L94 84Z" {...INK} fill={PAPER} />
+      <path d="M94 84L108 66V88L94 104Z" {...INK} fill="var(--ll-ground-2)" />
+      <path d="M17 82L28 69H100L89 82Z" fill={NIGHT} fillOpacity={0.86} />
+      <path d="M34 80L42 71H86L78 80Z" fill={PAPER} fillOpacity={0.92} />
+      <g fill="var(--ll-text)" fillOpacity={0.6}>
         {[
-          [104, 69],
-          [114, 72],
-          [120, 66.5],
-          [132, 70],
-          [140, 66],
-          [110, 66],
-          [146, 68],
-          [126, 73],
+          [48, 74],
+          [56, 77],
+          [62, 73],
+          [70, 76],
+          [76, 73],
+          [52, 78],
         ].map(([x, y]) => (
           <circle key={`${x}-${y}`} cx={x} cy={y} r={0.9} />
         ))}
       </g>
-      {/* The light, crossing under the plate. */}
-      <g className="ll-pic-slide" style={travel(76)}>
-        <path d="M68 79L86 61" stroke="var(--ll-accent)" strokeOpacity={0.2} strokeWidth={10} />
-        <path d="M68 79L86 61" {...ACCENT} strokeWidth={2.4} />
+      <circle cx={84} cy={95} r={2} fill="var(--ll-mark)" />
+      <g className="ll-pic-slide" style={travel(60)}>
+        <path d="M22 83L34 68" stroke="var(--ll-accent)" strokeOpacity={0.2} strokeWidth={9} />
+        <path d="M22 83L34 68" {...ACCENT} strokeWidth={2.2} />
       </g>
-      {/* The cable, and the screen where the plate's sky comes up. */}
-      <path d="M192 74C204 74 204 96 214 96" {...FAINT} strokeDasharray="2 4" />
-      <rect x={198} y={16} width={68} height={52} rx={4} {...INK} fill={NIGHT} />
-      <Night seed={21} x={202} y={20} w={60} h={44} n={26} rx={1} />
-      <path d="M232 68V82" {...INK} strokeWidth={2} />
-      <path d="M218 84H246" {...INK} strokeWidth={2} />
-      <path
-        className="ll-pic-draw"
-        pathLength={1}
-        d="M202 64H262"
-        stroke="var(--ll-accent)"
-        strokeWidth={1.4}
-      />
+      {/* The scan going up to the archive. */}
+      <path d="M104 58Q112 44 124 44" {...FAINT} strokeOpacity={0.5} strokeDasharray="2 3" />
+      <Head x={125} y={44} />
+      {/* The archive online: a browser window of plate images. */}
+      <rect x={128} y={14} width={82} height={90} rx={4} {...INK} fill={PAPER} />
+      <path d="M128 25H210" {...INK} strokeOpacity={0.35} />
+      {[134, 139, 144].map((x) => (
+        <circle key={x} cx={x} cy={19.5} r={1.4} fill="var(--ll-ink-2)" />
+      ))}
+      {thumbs.map(({ r, c }, i) => {
+        const x = 134 + c * 25;
+        const y = 31 + r * 24;
+        const newest = i === thumbs.length - 1;
+        return (
+          <g key={i} className={newest ? 'll-pic-blink' : undefined}>
+            <Night seed={40 + i} x={x} y={y} w={21} h={19} n={7} rx={1} scale={0.6} />
+          </g>
+        );
+      })}
+      {/* Out to anyone, anywhere. */}
+      <path d="M212 60H228" {...FAINT} strokeOpacity={0.5} strokeDasharray="2 3" />
+      <Head x={230} y={60} />
+      <Globe x={252} y={60} r={18} />
+      {[
+        [252, 30],
+        [276, 80],
+        [232, 92],
+      ].map(([x, y], i) => (
+        <circle
+          key={i}
+          cx={x}
+          cy={y}
+          r={2.2}
+          fill="var(--ll-mark)"
+          className="ll-pic-blink"
+          style={turn(i)}
+        />
+      ))}
     </Frame>
   );
 }
@@ -317,262 +343,250 @@ function FindOnce() {
   );
 }
 
-/* 3. Publish everything openly: the paper open on its figure, a plate with
-   its flash ringed, the catalogue behind it with the flash's row marked,
-   and copies of both going out. */
+/* A label inside a picture, typewritten, as on a plate's envelope. */
+const Tag = ({ x, y, children }: { x: number; y: number; children: string }) => (
+  <text
+    x={x}
+    y={y}
+    fontSize={8}
+    letterSpacing={0.6}
+    fill="var(--ll-text)"
+    fillOpacity={0.75}
+    style={{ fontFamily: 'var(--ll-label)' }}
+  >
+    {children}
+  </text>
+);
+
+/* 3. Publish everything openly: the team's three things, fanned (the
+   transient catalogue, the code, the paper with its flash), going two ways:
+   up to arXiv, where anyone can read them, and in an envelope to a journal,
+   for peer review. */
 function PublishOpenly() {
-  const rows = [44, 51, 58, 65, 72, 79, 86, 93];
+  const rows = [30, 36, 42, 48, 54];
   return (
     <Frame>
-      <defs>
-        <linearGradient id="ll-spine" x1="0" x2="1">
-          <stop offset="0" stopColor="var(--ll-text)" stopOpacity="0" />
-          <stop offset="0.5" stopColor="var(--ll-text)" stopOpacity="0.16" />
-          <stop offset="1" stopColor="var(--ll-text)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <Shadow x={124} y={110} rx={92} />
-      {/* The catalogue, a sheet of rows behind the paper; one row is the flash. */}
-      <g transform="rotate(-7 52 62)">
+      <Shadow x={50} y={112} rx={42} />
+      {/* The catalogue: a table, one row the flash. */}
+      <g transform="rotate(-9 34 62)">
         <rect
-          x={20}
+          x={10}
           y={22}
-          width={64}
-          height={82}
+          width={48}
+          height={64}
           rx={2}
           {...INK}
           strokeOpacity={0.45}
           fill={PAPER}
         />
-        <rect x={26} y={30} width={52} height={6} rx={1} fill="var(--ll-mark)" fillOpacity={0.5} />
+        <rect x={15} y={26} width={38} height={5} rx={1} fill="var(--ll-mark)" fillOpacity={0.45} />
         {rows.map((y, i) => (
           <g key={y}>
-            {i === 3 && (
+            {i === 2 && (
               <rect
-                x={25}
-                y={y - 3.5}
-                width={54}
-                height={7}
+                x={14}
+                y={y + 3}
+                width={40}
+                height={6}
                 fill="var(--ll-accent)"
                 fillOpacity={0.14}
               />
             )}
-            <path d={`M28 ${y}H40M44 ${y}H58M62 ${y}H76`} {...FAINT} strokeOpacity={0.4} />
+            <path
+              d={`M17 ${y + 6}H27M31 ${y + 6}H41M45 ${y + 6}H51`}
+              {...FAINT}
+              strokeOpacity={0.45}
+            />
           </g>
         ))}
-        <circle cx={36} cy={65} r={1.6} fill="var(--ll-accent)" />
       </g>
-      {/* The journal, open: its pages, and the shadow in its spine. */}
-      <path d="M66 20Q100 15 134 21V107Q100 101 66 105Z" {...INK} fill={PAPER} />
-      <path d="M134 21Q168 15 202 20V105Q168 101 134 107Z" {...INK} fill={PAPER} />
-      <rect x={126} y={20} width={16} height={87} fill="url(#ll-spine)" />
-      {/* Left page: a title, the plate as its figure, a caption. */}
-      <path d="M75 29H120M75 34.5H108" {...INK} strokeOpacity={0.5} />
-      <Night seed={31} x={75} y={41} w={51} h={38} n={22} />
-      <Flash x={106} y={55} r={1.9} />
-      <circle
-        className="ll-pic-draw"
-        pathLength={1}
-        cx={106}
-        cy={55}
-        r={6.5}
-        {...ACCENT}
-        strokeWidth={1.3}
-      />
-      <path d="M75 86H124M75 91H118M75 96H121" {...FAINT} strokeOpacity={0.34} />
-      {/* Right page: two columns of text. */}
-      {[28, 33, 38, 43, 48, 53, 58, 63, 68, 73, 78, 83, 88, 93].map((y) => (
-        <path
-          key={y}
-          d={`M143 ${y}H164M170 ${y}H${y % 10 === 3 ? 186 : 193}`}
-          {...FAINT}
-          strokeOpacity={0.3}
+      {/* The code. */}
+      <g transform="rotate(6 64 60)">
+        <rect
+          x={40}
+          y={24}
+          width={48}
+          height={64}
+          rx={2}
+          {...INK}
+          strokeOpacity={0.45}
+          fill={PAPER}
         />
-      ))}
-      {/* Copies going out to others, one after another. */}
-      {[
-        [220, 26, -6],
-        [236, 54, 4],
-        [222, 80, -2],
-      ].map(([x, y, a], i) => (
-        <g
-          key={i}
-          className="ll-pic-blink"
-          style={turn(i)}
-          transform={`rotate(${a} ${x + 14} ${y + 10})`}
-        >
+        <path d="M46 34l-3 4 3 4M54 34l3 4-3 4" {...INK} strokeOpacity={0.6} />
+        <path
+          d="M46 50H64M50 56H76M50 62H70M46 68H58M50 74H80"
+          stroke="var(--ll-mark)"
+          strokeOpacity={0.55}
+          strokeWidth={1.4}
+          strokeLinecap="round"
+        />
+      </g>
+      {/* The paper, in front: a title, its figure with the flash, its text. */}
+      <rect x={22} y={40} width={50} height={68} rx={2} {...INK} fill={PAPER} />
+      <path d="M28 47H62M28 52H52" {...INK} strokeOpacity={0.5} />
+      <Night seed={31} x={28} y={57} w={38} h={26} n={14} />
+      <Flash x={55} y={66} r={1.7} />
+      <circle cx={55} cy={66} r={5.5} {...ACCENT} strokeWidth={1.2} />
+      <path d="M28 89H66M28 94H60M28 99H64" {...FAINT} strokeOpacity={0.34} />
+
+      {/* Up to arXiv: the preprint, posted where anyone can read it. */}
+      <path d="M90 42Q104 26 122 28" {...FAINT} strokeOpacity={0.55} strokeDasharray="2 3" />
+      <Head x={124} y={28} a={4} />
+      <rect x={128} y={8} width={88} height={46} rx={4} {...INK} fill="var(--ll-ground-2)" />
+      <Tag x={134} y={19}>
+        arXiv
+      </Tag>
+      {[0, 1, 2].map((k) => (
+        <g key={k} className="ll-pic-blink" style={turn(k)}>
           <rect
-            x={x}
-            y={y}
-            width={30}
-            height={22}
-            rx={1.5}
+            x={136 + k * 25}
+            y={24}
+            width={20}
+            height={25}
+            rx={1.2}
             {...INK}
             strokeOpacity={0.5}
             fill={PAPER}
           />
-          <rect x={x + 3} y={y + 3} width={14} height={11} rx={0.8} fill={NIGHT} />
-          <circle cx={x + 12} cy={y + 7} r={1.3} fill="var(--ll-accent)" />
           <path
-            d={`M${x + 20} ${y + 5}H${x + 27}M${x + 20} ${y + 9}H${x + 26}M${x + 4} ${y + 18}H${x + 26}`}
+            d={`M${139 + k * 25} 29H${152 + k * 25}M${139 + k * 25} 33H${149 + k * 25}M${139 + k * 25} 37H${153 + k * 25}M${139 + k * 25} 41H${150 + k * 25}`}
             {...FAINT}
-            strokeOpacity={0.4}
+            strokeOpacity={0.45}
           />
         </g>
       ))}
+      <Globe x={250} y={31} r={15} />
+      <path d="M218 31H232" {...FAINT} strokeOpacity={0.55} strokeDasharray="2 3" />
+
+      {/* And to a journal, for peer review. */}
+      <path d="M90 84Q104 92 118 88" {...FAINT} strokeOpacity={0.55} strokeDasharray="2 3" />
+      <g className="ll-pic-slide" style={travel(52, -2)}>
+        <rect x={120} y={78} width={30} height={20} rx={1.5} {...INK} fill={PAPER} />
+        <path d="M120 79L135 90L150 79" {...INK} strokeOpacity={0.5} />
+      </g>
+      <path d="M154 89H198" {...FAINT} strokeOpacity={0.35} strokeDasharray="2 3" />
+      <Head x={200} y={89} />
+      <rect
+        x={204}
+        y={64}
+        width={62}
+        height={50}
+        rx={3}
+        {...INK}
+        fill="var(--ll-mark)"
+        fillOpacity={0.16}
+      />
+      <rect x={204} y={64} width={7} height={50} fill="var(--ll-mark)" fillOpacity={0.35} />
+      <Tag x={216} y={76}>
+        JOURNAL
+      </Tag>
+      <path d="M216 84H252M216 89H244" {...FAINT} strokeOpacity={0.45} />
+      {/* The reviewers' tick. */}
+      <circle cx={250} cy={102} r={7} {...INK} strokeOpacity={0.55} fill={PAPER} />
       <path
-        d="M204 40Q212 36 218 36M204 64Q220 64 234 64M204 88Q212 90 220 90"
-        {...FAINT}
-        strokeDasharray="2 3"
+        className="ll-pic-draw"
+        pathLength={1}
+        d="M246.5 102L249 104.5L254 99"
+        stroke="var(--ll-mark)"
+        strokeWidth={1.6}
+        fill="none"
       />
     </Frame>
   );
 }
 
-/* 4. Compare with other observatories: three observatories under their own
-   skies (a great dome, twin domes, a roll-off shed), the same flash in each
-   sky, and a line that joins them. */
+/* A small observatory: a dome on its drum, the slit open. */
+function Dome({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <rect x={x - 7} y={y} width={14} height={7} fill="var(--ll-ink-2)" />
+      <path d={`M${x - 8} ${y}A8 8 0 0 1 ${x + 8} ${y}Z`} fill="var(--ll-ink-2)" />
+      <path d={`M${x + 1} ${y - 7.5}L${x + 4} ${y - 6.5}L${x + 3} ${y}H${x}Z`} fill={NIGHT} />
+    </g>
+  );
+}
+
+/* 4. Compare with other observatories: three observatories' results, each
+   a small chart of flashes; set together on one chart they share a dip (a
+   common pattern) and one runs high near the end (an effect of that
+   observatory alone), which is ringed. */
 function CompareObservatories() {
-  const panels = [12, 100, 188];
-  const W = 80;
-  const flash = (x: number) => ({ x: x + 54, y: 34 });
+  /* Three series of the same quantity: alike, with a shared dip, and the
+     third with a bump of its own. */
+  const series = [
+    [30, 32, 29, 31, 14, 12, 28, 31, 30, 29],
+    [27, 29, 30, 28, 13, 15, 30, 28, 29, 31],
+    [31, 28, 30, 30, 15, 13, 29, 30, 44, 42],
+  ];
+  const colours = ['var(--ll-text)', 'var(--ll-ink-2)', 'var(--ll-mark)'];
+  const line = (s: number[], x0: number, w: number, base: number, k: number) =>
+    s
+      .map((v, i) => `${i ? 'L' : 'M'}${r(x0 + (i * w) / (s.length - 1))} ${r(base - v * k)}`)
+      .join('');
+  const r = (n: number) => Math.round(n * 100) / 100;
   return (
     <Frame>
-      <defs>
-        {panels.map((x, i) => (
-          <clipPath key={x} id={`ll-obs-${i}`}>
-            <rect x={x} y={12} width={W} height={98} rx={6} />
-          </clipPath>
-        ))}
-      </defs>
-      {panels.map((x, i) => {
-        const f = flash(x);
+      {series.map((s, i) => {
+        const y = 8 + i * 38;
         return (
-          <g key={x}>
-            <g clipPath={`url(#ll-obs-${i})`}>
-              <rect x={x} y={12} width={W} height={98} fill={NIGHT} />
-              {/* The Milky Way, faint, across each sky. */}
-              <ellipse
-                cx={x + 36}
-                cy={40}
-                rx={52}
-                ry={9}
-                transform={`rotate(-28 ${x + 36} 40)`}
-                fill={PALE}
-                fillOpacity={0.07}
-              />
-              <Stars
-                seed={70 + i * 3}
-                x={x + 3}
-                y={15}
-                w={W - 6}
-                h={62}
-                n={26}
-                scale={0.75}
-                fill={PALE}
-              />
-              {/* The hill. */}
-              <path
-                d={`M${x} 96Q${x + 22} ${82 - i * 3} ${x + 44} 88T${x + W} ${86 + i * 2}V110H${x}Z`}
-                fill="#000"
-                fillOpacity={0.4}
-              />
-              {i === 0 && (
-                <g>
-                  {/* A great dome on its drum, the slit open, the tube inside. */}
-                  <rect x={x + 22} y={78} width={36} height={16} fill="var(--ll-ink-2)" />
-                  <path d={`M${x + 20} 78A20 20 0 0 1 ${x + 60} 78Z`} fill="var(--ll-ink-2)" />
-                  <path
-                    d={`M${x + 20} 78A20 20 0 0 1 ${x + 40} 58V78Z`}
-                    fill={PALE}
-                    fillOpacity={0.22}
-                  />
-                  <path d={`M${x + 41} 59L${x + 49} 61L${x + 46} 78H${x + 39}Z`} fill={NIGHT} />
-                  <path
-                    d={`M${x + 42} 76L${x + 47} 64`}
-                    stroke={PALE}
-                    strokeOpacity={0.6}
-                    strokeWidth={3}
-                    strokeLinecap="round"
-                  />
-                  <rect x={x + 37} y={86} width={6} height={8} fill={NIGHT} fillOpacity={0.7} />
-                </g>
-              )}
-              {i === 1 &&
-                [x + 24, x + 52].map((cx, j) => (
-                  <g key={cx}>
-                    <rect
-                      x={cx - 10}
-                      y={82 - j * 2}
-                      width={20}
-                      height={12 + j * 2}
-                      fill="var(--ll-ink-2)"
-                    />
-                    <path
-                      d={`M${cx - 11} ${82 - j * 2}A11 11 0 0 1 ${cx + 11} ${82 - j * 2}Z`}
-                      fill="var(--ll-ink-2)"
-                    />
-                    <path
-                      d={`M${cx - 11} ${82 - j * 2}A11 11 0 0 1 ${cx} ${71 - j * 2}V${82 - j * 2}Z`}
-                      fill={PALE}
-                      fillOpacity={0.22}
-                    />
-                    <path
-                      d={`M${cx + 1} ${72 - j * 2}L${cx + 5} ${73 - j * 2}L${cx + 3} ${82 - j * 2}H${cx}Z`}
-                      fill={NIGHT}
-                    />
-                  </g>
-                ))}
-              {i === 2 && (
-                <g>
-                  {/* A shed whose roof has rolled back on its rails, the telescope out on its pier. */}
-                  <path
-                    d={`M${x + 10} 80H${x + 70}`}
-                    stroke={PALE}
-                    strokeOpacity={0.4}
-                    strokeWidth={1}
-                  />
-                  <rect x={x + 14} y={80} width={30} height={14} fill="var(--ll-ink-2)" />
-                  <path
-                    d={`M${x + 44} 76L${x + 58} 72L${x + 72} 76V80H${x + 44}Z`}
-                    fill="var(--ll-ink-2)"
-                  />
-                  <path
-                    d={`M${x + 44} 76L${x + 58} 72V80H${x + 44}Z`}
-                    fill={PALE}
-                    fillOpacity={0.22}
-                  />
-                  <path
-                    d={`M${x + 29} 80V70`}
-                    stroke={PALE}
-                    strokeOpacity={0.55}
-                    strokeWidth={2.2}
-                  />
-                  <path
-                    d={`M${x + 22} 76L${x + 38} 60`}
-                    stroke={PALE}
-                    strokeOpacity={0.75}
-                    strokeWidth={4.5}
-                    strokeLinecap="round"
-                  />
-                </g>
-              )}
-            </g>
-            <rect x={x} y={12} width={W} height={98} rx={6} {...INK} strokeOpacity={0.5} />
-            {/* The same flash in each sky, and its ring. */}
-            <Flash x={f.x} y={f.y} r={2.2} className="ll-pic-blink" style={turn(i)} />
-            <circle cx={f.x} cy={f.y} r={7} {...ACCENT} strokeWidth={1.2} strokeOpacity={0.8} />
+          <g key={i}>
+            <rect
+              x={6}
+              y={y}
+              width={92}
+              height={32}
+              rx={3}
+              {...INK}
+              strokeOpacity={0.45}
+              fill={PAPER}
+            />
+            <Dome x={18} y={y + 19} />
+            <path d={`M30 ${y + 27}H92`} {...FAINT} strokeOpacity={0.4} />
+            <path
+              d={line(s, 32, 58, y + 27, 0.45)}
+              fill="none"
+              stroke={colours[i]}
+              strokeWidth={1.4}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d={`M100 ${y + 16}Q${112 + i * 2} ${y + 16} 124 ${44 + i * 22}`}
+              {...FAINT}
+              strokeOpacity={0.5}
+              strokeDasharray="2 3"
+            />
           </g>
         );
       })}
-      {/* The line that joins the three. */}
-      <path
-        className="ll-pic-draw"
-        pathLength={1}
-        d={`M${flash(12).x + 7} 34H${flash(100).x - 7}M${flash(100).x + 7} 34H${flash(188).x - 7}`}
-        {...ACCENT}
-        strokeWidth={1.2}
-        strokeDasharray="2 3"
+      {/* The three, on one chart. */}
+      <rect x={126} y={8} width={148} height={108} rx={4} {...INK} fill={PAPER} />
+      <path d="M138 100H266M138 100V18" {...INK} strokeOpacity={0.45} />
+      {/* The dip they share. */}
+      <rect x={187} y={18} width={30} height={82} fill="var(--ll-mark)" fillOpacity={0.1} />
+      {series.map((s, i) => (
+        <path
+          key={i}
+          className="ll-pic-draw"
+          style={turn(i)}
+          pathLength={1}
+          d={line(s, 142, 120, 96, 1.6)}
+          fill="none"
+          stroke={colours[i]}
+          strokeWidth={1.8}
+          strokeLinejoin="round"
+        />
+      ))}
+      {/* What one observatory shows alone. */}
+      <ellipse
+        cx={250}
+        cy={30}
+        rx={16}
+        ry={10}
+        fill="none"
+        stroke="var(--ll-mark)"
+        strokeWidth={1.3}
+        strokeDasharray="2.5 2.5"
       />
     </Frame>
   );

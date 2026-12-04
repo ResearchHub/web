@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/styles';
 
 /**
- * The hero's figure (`art/lightbox.ts`: the 1950 and 1952 plates side by
- * side on a light box), behind the text. Its script loads after the page is
+ * The hero's figure (`art/plates.ts`: the 12 April 1950 plate and one of the
+ * same sky six days later, held up side by side, with a loupe going over
+ * the nine points), behind the text. Its script loads after the page is
  * interactive, and the canvas fades in once the first frame is
  * drawn. With reduced motion (or `?lostlight-motion=reduce`) it draws one
  * finished frame, and `?lostlight-t=<seconds>` holds it at that moment of its
@@ -29,8 +30,8 @@ export function HeroArt() {
     const colour = (name: string) => css.getPropertyValue(`--ll-${name}`).trim();
     let handle: { dispose: () => void } | null = null;
     let cancelled = false;
-    import('../art/lightbox')
-      .then(({ createLightbox: start }) => {
+    import('../art/plates')
+      .then(({ createPlates: start }) => {
         if (cancelled) return;
         handle = start(canvas, {
           ground: colour('ground'),

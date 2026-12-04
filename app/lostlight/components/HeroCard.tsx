@@ -2,7 +2,14 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
 import { formatDate, formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
-import { DOCUMENT_NAME, DOCUMENT_PLURAL } from '../data/content';
+import { cn } from '@/utils/styles';
+import {
+  DOCUMENT_NAME,
+  DOCUMENT_PLURAL,
+  ENTRY_DEADLINE,
+  PRIZES,
+  PRIZE_TOTAL_USD,
+} from '../data/content';
 import { RAISE, TAX_LINE, type Raise, type RfpView } from '../data/rfp';
 import { Faces } from './Faces';
 import { Track } from './Track';
@@ -19,52 +26,99 @@ function counts(rfp: RfpView): string {
     .join(' · ');
 }
 
-/** The box's top for a call one funder pays for: the amount, and who put it up. */
-function Funded({ rfp }: { rfp: RfpView }) {
-  const tally = counts(rfp);
+/** Whole days from now to the end of `iso` (UTC); negative once it has passed. */
+function daysUntil(iso: string): number {
+  return Math.ceil((Date.parse(`${iso}T23:59:59Z`) - Date.now()) / 86_400_000);
+}
+
+/** The medal colour of each place: amber for first, then two quieter metals. */
+const MEDAL = {
+  1: 'bg-[var(--ll-accent)]',
+  2: 'bg-[#c9d2da]',
+  3: 'bg-[#c98a5e]',
+} as const;
+
+/**
+ * The prizes, kept to two lines: the total, with the days left to submit
+ * beside it, and the three places in one row under it. They are the call's
+ * terms, so they show before the RFP loads.
+ */
+function Prizes() {
+  const days = daysUntil(ENTRY_DEADLINE);
   return (
     <>
-      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <span className="ll-display text-[40px] lining-nums leading-none tabular-nums tablet:text-[44px]">
-          {formatUsd(rfp.totalUsd)}
-        </span>
-        <span className="text-[15px] text-[var(--ll-soft)]">
-          raised{rfp.status !== 'OPEN' && ` · ${statusLabel(rfp)}`}
-        </span>
-      </p>
-      {rfp.funder && (
-        <div className="mt-4 flex items-center gap-3 text-[14.5px] leading-snug text-[var(--ll-soft)]">
-          {rfp.funder.logoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- a small logo from the API's storage
-            <img
-              src={rfp.funder.logoUrl}
-              alt=""
-              width={44}
-              height={44}
-              className="h-11 w-11 shrink-0 rounded-full bg-[var(--ll-ground-2)] object-cover ring-1 ring-[rgb(var(--ll-text-rgb)/0.28)]"
-            />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="flex items-baseline gap-x-2.5">
+          <span className="ll-display text-[40px] lining-nums leading-none tabular-nums tablet:text-[44px]">
+            {formatUsd(PRIZE_TOTAL_USD)}
+          </span>
+          <span className="text-[15px] text-[var(--ll-soft)]">in prizes</span>
+        </p>
+        <p className="text-[13px] tabular-nums text-[var(--ll-soft)]">
+          {days < 0 ? (
+            'Submissions closed'
+          ) : (
+            <>
+              <span className="font-semibold text-[var(--ll-accent)]">
+                {days === 0 ? 'Last day' : `${days} ${days === 1 ? 'day' : 'days'} left`}
+              </span>{' '}
+              <span className="text-[var(--ll-mute)]">· to {formatDate(ENTRY_DEADLINE)}</span>
+            </>
           )}
-          <p>
-            Funded by{' '}
-            {rfp.funder.profileHref ? (
-              <Link
-                href={rfp.funder.profileHref}
-                className="font-semibold text-[var(--ll-text)] underline decoration-[color:var(--ll-line-2)] underline-offset-4 transition-colors hover:decoration-current"
-              >
-                {rfp.funder.name}
-              </Link>
-            ) : (
-              <span className="font-semibold text-[var(--ll-text)]">{rfp.funder.name}</span>
-            )}
-            {tally && (
-              <span className="block tabular-nums text-[13.5px] text-[var(--ll-mute)]">
-                {tally}
-              </span>
-            )}
-          </p>
-        </div>
-      )}
+        </p>
+      </div>
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] tabular-nums text-[var(--ll-soft)]">
+        {PRIZES.map((prize) => (
+          <li key={prize.place} className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className={cn(
+                'flex h-[18px] w-[18px] items-center justify-center rounded-full text-[10.5px] font-semibold text-[#1a1007]',
+                MEDAL[prize.place]
+              )}
+            >
+              {prize.place}
+            </span>
+            <span className="sr-only">{prize.name}:</span>
+            <span className="font-semibold text-[var(--ll-text)]">{formatUsd(prize.usd)}</span>
+          </li>
+        ))}
+      </ul>
     </>
+  );
+}
+
+/** Who put the money up, what has been raised, and how many have joined. */
+function Funded({ rfp }: { rfp: RfpView }) {
+  if (!rfp.funder) return null;
+  const tally = [`${formatUsd(rfp.totalUsd)} raised`, counts(rfp)].filter(Boolean).join(' · ');
+  return (
+    <div className="mt-4 flex items-center gap-3 border-t border-[color:var(--ll-line)] pt-4 text-[14px] leading-snug text-[var(--ll-soft)]">
+      {rfp.funder.logoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- a small logo from the API's storage
+        <img
+          src={rfp.funder.logoUrl}
+          alt=""
+          width={36}
+          height={36}
+          className="h-9 w-9 shrink-0 rounded-full bg-[var(--ll-ground-2)] object-cover ring-1 ring-[rgb(var(--ll-text-rgb)/0.28)]"
+        />
+      )}
+      <p>
+        Funded by{' '}
+        {rfp.funder.profileHref ? (
+          <Link
+            href={rfp.funder.profileHref}
+            className="font-semibold text-[var(--ll-text)] underline decoration-[color:var(--ll-line-2)] underline-offset-4 transition-colors hover:decoration-current"
+          >
+            {rfp.funder.name}
+          </Link>
+        ) : (
+          <span className="font-semibold text-[var(--ll-text)]">{rfp.funder.name}</span>
+        )}
+        <span className="block tabular-nums text-[13px] text-[var(--ll-mute)]">{tally}</span>
+      </p>
+    </div>
   );
 }
 
@@ -94,11 +148,12 @@ function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
 }
 
 /**
- * The box under the hero's paragraph: what has been raised and who is behind
- * it (`Funded`, or `Raising` on a page that raises toward a goal), the
- * hero's two buttons (`children`) and the tax line as a footer. Every figure
- * is the live RFP's. Before the RFP is loaded it only says the call opens
- * soon.
+ * The box under the hero's paragraph: the prizes and the days left to
+ * submit (or, on a page that raises toward a goal, the raise), who funds the
+ * call and what has been raised, the hero's two buttons (`children`) and
+ * the tax line as a footer. The prizes and the deadline are the call's
+ * terms; every other figure is the live RFP's. Before the RFP is loaded it
+ * shows the prizes and says the call opens soon.
  */
 export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode }) {
   const loaded = rfp.grantId != null;
@@ -108,12 +163,13 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
       style={{ '--i': 2 } as React.CSSProperties}
     >
       <div className="p-5 tablet:p-6">
+        {RAISE && loaded ? <Raising rfp={rfp} raise={RAISE} /> : <Prizes />}
         {!loaded ? (
-          <p className="ll-display text-[34px] leading-none">{statusLabel(rfp)}</p>
-        ) : RAISE ? (
-          <Raising rfp={rfp} raise={RAISE} />
+          <p className="mt-4 border-t border-[color:var(--ll-line)] pt-4 text-[14px] text-[var(--ll-soft)]">
+            {statusLabel(rfp)}
+          </p>
         ) : (
-          <Funded rfp={rfp} />
+          !RAISE && <Funded rfp={rfp} />
         )}
         {children}
       </div>

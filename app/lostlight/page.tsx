@@ -6,6 +6,7 @@ import { Hero } from './components/Hero';
 import { HowToApply } from './components/HowToApply';
 import { Ideas } from './components/Ideas';
 import { Items } from './components/Items';
+import { Prizes } from './components/Prizes';
 import { PictureDefs } from './components/Pictures';
 import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './components/Sections';
 import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
@@ -14,10 +15,10 @@ import { rfpPostId, rfpView } from './data/rfp';
 /**
  * /lostlight: Project Lost Light, the open challenge to search pre-Sputnik
  * photographic plates (any observatory but Palomar) for brief star-like
- * flashes and find out whether they are real. It asks a reader to submit a
- * pre-registration, or to fund the search. The hero is the night sky before
- * satellites; below it the look is a glass plate on a light box, and amber
- * marks a flash.
+ * flashes and find out whether they are real, with three prizes for the
+ * work. It asks a reader to make a submission, or to fund the search. The
+ * hero is two plates of the same sky held up to the light; below it the
+ * look is a glass plate on a light box, and amber marks a flash.
  *
  * The page stands in for the RFP's own page and shares the other RFP landing
  * pages' plumbing (`components/RfpLanding`). All text is server-rendered;
@@ -37,6 +38,7 @@ export default async function LostlightPage({
       <PictureDefs />
       <Hero rfp={rfp} />
       <Ideas />
+      <Prizes />
       <Archive />
       <Items />
       <HowToApply />
