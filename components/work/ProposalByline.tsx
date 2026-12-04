@@ -43,7 +43,11 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
     <div className={BYLINE_BOX_CLASS}>
       {lead && (
         <div className="flex items-center gap-3">
-          <Avatar src={lead.profileImage} alt={lead.fullName} size="md" authorId={lead.id} />
+          {/* The tooltip and link around the avatar are the flex item, and they
+              shrink under a long headline unless held to the avatar's width. */}
+          <div className="shrink-0">
+            <Avatar src={lead.profileImage} alt={lead.fullName} size="md" authorId={lead.id} />
+          </div>
           <div className="min-w-0">
             <AuthorList
               authors={toAuthorListAuthors(work.authors)}
