@@ -58,10 +58,11 @@ function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
           {formatUsd(rfp.raisedUsd)}
         </span>
         <span className="text-[14.5px] text-[var(--bp-soft)]">
-          raised toward {formatUsd(raise.goalUsd)} by {formatDate(raise.goalBy)}
+          raised toward {formatUsd(raise.goalUsd)}
+          {raise.goalBy && ` by ${formatDate(raise.goalBy)}`}
         </span>
       </p>
-      <Track rfp={rfp} raise={raise} labels className="mt-4" />
+      <Track rfp={rfp} raise={raise} phases className="mt-4" />
       <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[13.5px] tabular-nums text-[var(--bp-soft)]">
         <Faces rfp={rfp} size={24} max={8} />
         <span>{counts(rfp) || 'Be the first backer'}</span>

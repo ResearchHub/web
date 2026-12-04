@@ -65,16 +65,19 @@ export const TAX_LINE: string | null = 'Tax deductible on qualifying contributio
  * With a raise the hero's box leads with what has been raised toward the
  * goal on a two-part track, the fund button comes first and is the filled
  * one, the bar shows the track, and "Talk to us" appears before the FAQs.
+ * The funder is not named above the headline: the grant's own amount is not
+ * part of the goal, and naming it would read as the goal already being met.
  */
 export interface Raise {
   goalUsd: number;
-  /** The date the raising ends, ISO: "2027-01-31". */
-  goalBy: string;
+  /** The date the raising ends, ISO: "2027-01-31". Leave it out for an open-ended raise. */
+  goalBy?: string;
   /** One word for the second phase, what the money pays for: "Experiments". */
   phaseTwo: string;
 }
 
-export const RAISE: Raise | null = null;
+/** Set by Kobe Attias, 4 December 2026: a $300k goal, open-ended. */
+export const RAISE: Raise | null = { goalUsd: 300_000, phaseTwo: 'Experiments' };
 
 /** Share of the goal raised, 0 to 100. */
 export function raisedPercent(rfp: RfpView, raise: Raise): number {
