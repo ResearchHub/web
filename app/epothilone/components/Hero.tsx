@@ -20,8 +20,7 @@ import { Cited, HeadlineText, ON_DARK } from './Parts';
  * follows below it. The filled button comes first: apply, or fund on a page
  * that raises toward a goal. A funder that put up money of its own is named
  * above the headline (`BackedBy`). Nothing else goes here: no caption on
- * the figure (it names the dosed mouse's jar itself: `HeroArt`), no strip of
- * terms under the box.
+ * the figure (it labels its own bars), no strip of terms under the box.
  */
 export function Hero({ rfp }: { rfp: RfpView }) {
   return (

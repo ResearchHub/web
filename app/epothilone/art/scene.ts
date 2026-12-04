@@ -19,6 +19,13 @@ export interface HeroOptions {
   text: string;
   accent: string;
   ink2: string;
+  /**
+   * The page's type, as CSS font-family lists, for figures that set words
+   * on the canvas: the display serif (Spectral), the label face (JetBrains
+   * Mono) and the body sans (Geist). Fonts are loaded by the time the
+   * figure starts.
+   */
+  fonts?: { display: string; label: string; body: string };
   /** Draw one finished frame and stop (reduced motion). */
   still?: boolean;
   /** Review: hold the figure this many seconds into its play. */

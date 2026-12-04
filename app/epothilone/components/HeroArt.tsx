@@ -36,8 +36,9 @@ export function HeroArt() {
     const colour = (name: string) => css.getPropertyValue(`--eb-${name}`).trim();
     let handle: { dispose: () => void } | null = null;
     let cancelled = false;
-    import('../art/hero')
-      .then(({ createHero }) => {
+    const family = (name: string) => css.getPropertyValue(name).trim();
+    Promise.all([import('../art/hero'), document.fonts.ready])
+      .then(([{ createHero }]) => {
         if (cancelled) return;
         handle = createHero(canvas, {
           ground: colour('ground'),
@@ -45,6 +46,11 @@ export function HeroArt() {
           text: colour('text'),
           accent: colour('accent'),
           ink2: colour('ink-2'),
+          fonts: {
+            display: family('--eb-display'),
+            label: family('--eb-label'),
+            body: css.fontFamily,
+          },
           still,
           at,
           onReady: () => setReady(true),
@@ -70,7 +76,7 @@ export function HeroArt() {
           ready ? 'opacity-100' : 'opacity-0'
         )}
       />
-      {/* A figure's named parts (the jar of the mouse that has had the drug),
+      {/* A figure's named parts, when it reports any (this one sets its own),
           in the page's own type, where the figure says they are. */}
       {labels.map((label) => (
         <span

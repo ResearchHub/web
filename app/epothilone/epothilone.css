@@ -1,37 +1,37 @@
 /* The /epothilone page. Everything is scoped under .epothilone.
 
-   The look is the bright field of a light microscope: a pale, cool ground
-   like a lit stage, text in the blue-black of a stained specimen, a fine
-   book serif (Spectral) and machine-set labels (JetBrains Mono).
+   The look is a journal's figure page: a bright, pale sage ground like lab
+   paper, text in a green-black ink, a fine book serif (Spectral) and
+   machine-set labels (JetBrains Mono).
 
    The accent is isoflurane's violet, the colour its bottles and vaporizers
    are coded with, and it means one thing: the anesthetic at work. It is on
    the filled button, the headline's last word and "Open", and in a picture
    on the anesthetic only. Marigold, the second ink, is epothilone B and
    appears only in pictures. Everything else the format colours (numerals,
-   links, the timeline, the tax line) takes a quiet slate, --eb-mark. */
+   links, the timeline, the tax line) takes a quiet grey, --eb-mark. */
 
 .epothilone {
   /* Ground: the page, and the raised surface pictures and boxes sit on. */
-  --eb-ground: #efedf6;
-  --eb-ground-rgb: 239 237 246;
-  --eb-ground-2: #f8f7fc;
+  --eb-ground: #ecf0ea;
+  --eb-ground-rgb: 236 240 234;
+  --eb-ground-2: #f7f9f5;
   /* Text: headlines and controls, body, small notes. */
-  --eb-text: #17132c;
-  --eb-text-rgb: 23 19 44;
-  --eb-soft: #474160;
-  --eb-mute: #736d8c;
+  --eb-text: #182219;
+  --eb-text-rgb: 24 34 25;
+  --eb-soft: #455046;
+  --eb-mute: #727e73;
   /* The accent: the anesthetic. The second ink: epothilone B, pictures only. */
   --eb-accent: #6a3fd6;
   --eb-accent-rgb: 106 63 214;
   --eb-on-accent: #ffffff;
   --eb-ink-2: #dd8a14;
   /* What the format colours that is not the anesthetic. */
-  --eb-mark: #5b5584;
-  --eb-mark-rgb: 91 85 132;
+  --eb-mark: #566459;
+  --eb-mark-rgb: 86 100 89;
   /* The sheet of paper in "How to apply", and what is written on it. */
-  --eb-sheet: #fdfcf8;
-  --eb-sheet-ink: #1b1730;
+  --eb-sheet: #fdfefb;
+  --eb-sheet-ink: #1a231b;
   --eb-line: rgb(var(--eb-text-rgb) / 0.12);
   --eb-line-2: rgb(var(--eb-text-rgb) / 0.26);
   /* The display face (headlines, numerals) and the label face (References,
