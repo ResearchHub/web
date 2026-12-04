@@ -22,7 +22,7 @@ import { rfpPostId, rfpView } from './data/rfp';
  * for small independent replications of the finding that epothilone B
  * delays isoflurane anesthesia in rodents and blunts it in swimming single
  * cells. It asks a scientist to submit a two-page proposal, and anyone else
- * to add to the fund. Its look is the bright field of a light microscope,
+ * to add to the fund. Its look is a journal's figure page on pale sage,
  * with isoflurane's violet as the one accent.
  *
  * The page stands in for the RFP's own page and shares the other RFP landing
