@@ -32,8 +32,6 @@ export const metadata: Metadata = {
     default: 'Auditing biomedical research: request for proposals',
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  // Not indexed until the call's terms are final (see CAMPAIGN in data/rfp.ts).
-  robots: { index: false, follow: false },
 };
 
 export default function AuditLayout({ children }: Readonly<{ children: React.ReactNode }>) {

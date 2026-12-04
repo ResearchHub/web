@@ -161,6 +161,13 @@ intent'`, `DOCUMENT_PLURAL` is `'letters'` (the counts in the box), the
   button is "Write a letter of intent", `APPLY_SOON` is "Letters open soon."
   (what the button says before the RFP is live), and the guide carries
   `documentName` so the workspace says it too.
+- **Unless the call's word is jargon.** When a general reader would not
+  know the call's word, use a plain one and keep what the word requires.
+  `/lostlight`'s call asks for a "pre-registration"; the page says
+  "submission" everywhere and still says it is written before any analysis.
+  The same goes for a field's words in the pictures' prompts and the
+  figures: "loupe" became "magnifier", and "null and refuting results"
+  became "showing the flashes are not real".
 - **The call has two names.** `CALL_NAME` is its short name, as it reads in
   "the … call" (the bar before the RFP loads, the workspace's opening line).
   `CALL_FROM` is who it is from, as it reads after "A request for proposals

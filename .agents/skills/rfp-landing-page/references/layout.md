@@ -179,6 +179,12 @@ itself as a sheet of paper that writes itself part by part; replace it if
 the subject offers something better, and keep it a picture of the thing
 asked for.
 
+Each part is something the applicant writes. How to fill in the platform's
+form ("Enter a budget of 0" on a prize call) is not a part: it was removed
+from `/lostlight`. If the applicant needs it, it goes in the workspace
+guide. The sheet carries the document's name and its parts, and no tag
+(a "Before analysis" mark on it was removed too).
+
 **Stays out:** how applications are judged (a FAQ, kept short: a block of
 criteria here was called "too intense"); eligibility; a second column of
 terms.
@@ -314,6 +320,37 @@ The starter then builds the first four of these; the last three are yours.
 `/consciousness` also lists the proposals received so far beside the pool,
 which makes a request of its own once the page loads. Anything like it
 needs the requester's agreement and a line in the report (`AGENTS.md`).
+
+## A prize competition
+
+`/lostlight` pays prizes for finished work instead of funding proposals up
+front. Use this form when the call names prizes (places and amounts) and a
+deadline. The starter has no flag for it yet: build it from `/lostlight`'s
+`HeroCard.tsx` and `Prizes.tsx`. The places, amounts and deadline are the
+call's terms, which the RFP holds only as text, so they are constants in
+`content.ts` (`PRIZES`, `ENTRY_DEADLINE`) and show before the RFP loads.
+
+- **The box** leads with the prizes: the total "in prizes", the days left to
+  the deadline beside it, and the places in one row under it (1 $75,000 ·
+  2 $50,000 · 3 $25,000). The funder and "$X raised" follow, from the live
+  RFP, then the two buttons.
+- **The prizes come straight after the hero**, before any setup section. A
+  reviewer read the page as "background, the money, background again" when
+  they sat between two setup sections; first the prizes, then the story in
+  one run.
+- **The prize section** is a headline, a short lead, the places as a podium
+  (each amount as real text over its block), and, where the call says
+  either answer can win, a card for what each would mean. Say plainly that a
+  result against the idea can win as much as one for it ("Showing that the
+  flashes are not real can win as much as confirming them"), not "null and
+  refuting results are eligible".
+- **Say it is a competition.** The top submissions win; not every team is
+  paid. "Paid for finished work" was read as everyone being paid for their
+  work.
+- **Stays out:** a total under the podium ("$150,000 in all": the live fund
+  can pass it, and the box already says it), a row of terms under the prize
+  section (judging, paper requirements and further awards are FAQs), and
+  buttons under it: the bar carries both.
 
 ## When to break the format
 

@@ -10,6 +10,11 @@
     "productionPostId": 32931
   },
   {
+    "slug": "bpc157",
+    "envVar": "BPC157_RFP_POST_ID",
+    "productionPostId": 33941
+  },
+  {
     "slug": "epothilone",
     "envVar": "EPOTHILONE_RFP_POST_ID",
     "productionPostId": 32943

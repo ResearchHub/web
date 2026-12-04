@@ -5,12 +5,16 @@ import { cn } from '@/utils/styles';
  * Where the footer is pinned, which sets how far it reaches out past the
  * container's padding to sit flush with its edges: SwipeableDrawer pads its
  * content by 16px, and the side panels pad theirs by 24px.
+ *
+ * A sticky element stops at its scroll container's padding, so in the drawer,
+ * whose scroll area is the padded box, it sticks 16px further down to meet the
+ * edge. The side panel's padding is inside its scroll area, so it needs none.
  */
 export type PinnedFooterContainer = 'drawer' | 'panel';
 
 const EDGE_TO_EDGE: Record<PinnedFooterContainer, string> = {
-  drawer: '-mx-4 -mb-4 px-4 pb-4',
-  panel: '-mx-6 -mb-6 px-6 pb-6',
+  drawer: '-bottom-4 -mx-4 -mb-4 px-4 pb-4',
+  panel: 'bottom-0 -mx-6 -mb-6 px-6 pb-6',
 };
 
 /**
@@ -29,7 +33,7 @@ export function PinnedFooter({
   return (
     <div
       className={cn(
-        'sticky bottom-0 z-10 mt-auto border-t border-gray-100 bg-white pt-4',
+        'sticky z-10 mt-auto border-t border-gray-100 bg-white pt-4',
         EDGE_TO_EDGE[container],
         className
       )}

@@ -26,7 +26,8 @@ export function GiftSummary({
       {icon}
       <div className="min-w-0">
         <p className="font-semibold text-gray-900">{title}</p>
-        <p className="text-xs text-gray-600">{children}</p>
+        {/* A div, so the line can hold a tooltip. */}
+        <div className="text-xs text-gray-600">{children}</div>
       </div>
     </div>
   );
@@ -120,11 +121,8 @@ function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
       className="mt-3 flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2.5 transition-colors hover:border-primary-200 hover:bg-primary-50/40"
     >
       <Avatar src={CONCIERGE.avatarUrl} alt={CONCIERGE.name} size={36} />
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-gray-900">
-          Book a 15-minute call with {CONCIERGE.name}
-        </span>
-        <span className="block text-xs text-gray-500">Our {CONCIERGE.title.toLowerCase()}</span>
+      <span className="min-w-0 flex-1 text-sm font-medium text-gray-900">
+        Book a 15-minute call with {CONCIERGE.name}
       </span>
       <ArrowUpRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
     </a>
@@ -132,10 +130,7 @@ function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
 }
 
 /** A call with us, offered under "OR" as the other way to give than the steps above it. */
-export function TalkToUsAlternative({
-  reason,
-  onBook,
-}: Readonly<{ reason: string; onBook?: () => void }>) {
+export function TalkToUsAlternative({ onBook }: Readonly<{ onBook?: () => void }>) {
   return (
     <>
       <div className="flex items-center gap-3 text-xs font-medium text-gray-400">
@@ -145,7 +140,9 @@ export function TalkToUsAlternative({
       </div>
       <section className="text-sm text-gray-600">
         <p className="font-medium text-gray-900">Talk to us</p>
-        <p className="mt-0.5">{reason}</p>
+        <p className="mt-0.5">
+          We can guide you through the process over a call with our chief of staff
+        </p>
         <CallCard onBook={onBook} />
       </section>
     </>

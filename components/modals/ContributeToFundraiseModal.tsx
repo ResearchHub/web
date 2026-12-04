@@ -14,7 +14,8 @@ import { Fundraise } from '@/types/funding';
 import { FundingPool } from '@/types/grant';
 import type { DafGrant, DafSponsor } from '@/types/dafGrant';
 import { Work } from '@/types/work';
-import { ArrowLeft, Check, MoveRight, DollarSign, Coins } from 'lucide-react';
+import { ArrowLeft, Bell, FlaskConical, Mail, MoveRight, DollarSign, Coins } from 'lucide-react';
+import Link from 'next/link';
 import {
   PaymentStep,
   FundingImpactPreview,
@@ -35,11 +36,19 @@ import { DafProviderPicker } from '@/components/Funding/DafProviderPicker';
 import { DafGrantInstructions } from '@/components/Funding/DafGrantInstructions';
 import { WireInstructions } from '@/components/Funding/WireInstructions';
 import { AcceptedPaymentMethods } from '@/components/Funding/PaymentMethods';
+import { PanelAmountPicker } from '@/components/Funding/PanelAmountPicker';
+import type { FundPanelResume } from '@/components/Funding/FundPanelContext';
+import {
+  FundingThankYou,
+  type ThankYouShare,
+  type ThankYouStep,
+} from '@/components/Funding/FundingThankYou';
+import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { PinnedFooter, type PinnedFooterContainer } from '@/components/ui/PinnedFooter';
-import { FULL_DRAWER_HEIGHT, SwipeableDrawer } from '@/components/ui/SwipeableDrawer';
+import { SwipeableDrawer } from '@/components/ui/SwipeableDrawer';
 import { SidePanel } from '@/components/ui/SidePanel';
 import { cn } from '@/utils/styles';
 import { useIsMobile } from '@/hooks/useIsMobile';
@@ -97,14 +106,16 @@ interface ContributeModalCommonProps {
    */
   variant?: 'modal' | 'panel';
   /**
-   * Panel only: shown at the top of the panel and its done screen, in place of
-   * the title line under the heading (e.g. the RFP's cover card).
+   * Panel only, not on phones: shown at the top of the panel and its done screen,
+   * in place of the title line under the heading (e.g. the RFP's cover card).
    */
   topContent?: ReactNode;
   /** Panel only: the line under "You added $X to the pool" once it lands. */
   successText?: string;
   /** Panel only: replaces "You added $X to the pool"; gets the amount, e.g. "$1,000". */
   successTitle?: (amount: string) => string;
+  /** Panel only: opens on this method and amount, e.g. back from connecting Endaoment. */
+  resume?: FundPanelResume | null;
 }
 
 export type ContributeToFundraiseModalProps = ContributeModalCommonProps &
@@ -174,9 +185,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     successMessage,
     maxAmountUsd,
     variant = 'modal',
-    topContent,
+    topContent: topContentProp,
     successText,
     successTitle,
+    resume,
     isAward: isAwardProp = false,
   } = props;
 
@@ -191,10 +203,12 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const isAward = !isPoolMode && isAwardProp;
   const poolName = isPoolMode && isAwardProp ? 'prize pool' : 'funding pool';
 
-  const { user, refreshUser } = useUser();
+  const { user, refreshUser, isLoading: isUserLoading } = useUser();
   const walletAvailability = useWalletAvailability();
   const { exchangeRate } = useExchangeRate();
   const isMobile = useIsMobile();
+  // The drawer leaves little room above the amount, so a phone gets the title line instead.
+  const topContent = isMobile ? undefined : topContentProp;
 
   const linkedPoolHasDaf = !isPoolMode && getPoolDafHoldingUsd(work?.linkedGrant?.fundingPool) > 0;
   // Skipping the id entirely when DAF is off avoids the hook's nonprofit-link
@@ -210,9 +224,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     proposalHasNonprofit: nonprofit !== null,
   });
   const hasNonprofit = allowDafPayment && (isPoolMode || nonprofit !== null);
-  // Listed once we know whether there is a nonprofit: enabled with one,
-  // disabled with a reason without one.
-  const offerEndaoment = allowDafPayment && (isPoolMode || !isNonprofitLoading);
+  // A DAF grant or wire goes to the nonprofit's fund, so both are listed only once one is found.
+  const offerEndaoment = hasNonprofit && (isPoolMode || !isNonprofitLoading);
   const contributionSuccessMessage =
     successMessage ??
     (isPoolMode
@@ -235,7 +248,17 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [currentView, setCurrentView] = useState<ModalView>('funding');
   /** What the panel's done screen says was added, and whether it came out of the RFP's pool. */
-  const [paid, setPaid] = useState({ usd: 0, fromPool: false });
+  const [paid, setPaid] = useState<{
+    usd: number;
+    fromPool: boolean;
+    /** How it was paid, for the receipt line; null for a DAF grant or a wire. */
+    method: PayNowMethod | 'endaoment' | null;
+    /** The fundraise's total and funders before this gift, kept as they were when it landed. */
+    raisedBeforeUsd: number;
+    fundersBefore: number | null;
+  }>({ usd: 0, fromPool: false, method: null, raisedBeforeUsd: 0, fundersBefore: null });
+  /** In the panel, signed out: the method the funder was about to pay with when sent to sign in. */
+  const [pendingMethod, setPendingMethod] = useState<PaymentMethodType | null>(null);
   const [selectedQuickAmount, setSelectedQuickAmount] = useState<number | null>(startQuickAmount);
   const [isSliderControlled, setIsSliderControlled] = useState(false);
   /** The grant the donor is recommending from another DAF, once started. */
@@ -249,7 +272,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   // Each opening starts fresh. Resetting as it opens rather than as it closes
   // keeps the closing panel on the screen it showed (the done screen) while it
   // slides out.
-  const [wasOpen, setWasOpen] = useState(isOpen);
+  // A panel that mounts already open to resume a payment still runs the reset below, which
+  // is what applies the resume.
+  const [wasOpen, setWasOpen] = useState(isOpen && !resume);
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
     if (isOpen) {
@@ -262,6 +287,15 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setDafGrant(null);
       setDafProvider(null);
       setIsWireSent(false);
+      setPendingMethod(null);
+      // Back from connecting Endaoment: pick it again, at the amount from before.
+      if (isPanel && resume?.method === 'endaoment') {
+        setDafProvider('ENDAOMENT');
+        if (resume.amountUsd) {
+          setAmountUsd(resume.amountUsd);
+          setSelectedQuickAmount(resume.amountUsd);
+        }
+      }
     }
   }
 
@@ -394,21 +428,48 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     if (!isContributing) onClose();
   };
 
+  // Calculate amounts in USD for display.
+  const poolRaisedUsd = fundingPool?.amountRaised.usd ?? 0;
+  const currentAmountUsd = isPoolMode
+    ? poolRaisedUsd
+    : (progressOverride?.currentAmountUsd ?? fundraise?.amountRaised?.usd ?? 0);
+  const goalAmountUsd = isPoolMode
+    ? 0
+    : (progressOverride?.goalAmountUsd ?? fundraise?.goalAmount?.usd ?? 0);
+  const remainingGoalUsd = Math.max(0, goalAmountUsd - currentAmountUsd);
+  // An award escrow has no goal, so the amount is not capped at what is left.
+  const hasGoal = !isPoolMode && goalAmountUsd > 0;
+  // Funders so far, when the fundraise's own figures are the ones shown.
+  const funderCount =
+    !isPoolMode && !progressOverride ? (fundraise?.contributors?.numContributors ?? null) : null;
+  const quickAmountCeilingUsd = hasGoal ? remainingGoalUsd : 10000;
+
   // Every way of paying ends here once the money has landed: the panel turns
   // to its done screen, and the modal closes on a toast.
   const finishSuccess = useCallback(
-    (message: string, updatedPool?: FundingPool, fromPool = false) => {
+    (
+      message: string,
+      updatedPool?: FundingPool,
+      fromPool = false,
+      method: PayNowMethod | 'endaoment' | null = null
+    ) => {
       refreshUser?.();
       onContributeSuccess?.(updatedPool);
       if (isPanel) {
-        setPaid({ usd: amountUsd, fromPool });
+        setPaid({
+          usd: amountUsd,
+          fromPool,
+          method,
+          raisedBeforeUsd: currentAmountUsd,
+          fundersBefore: funderCount,
+        });
         setCurrentView('done');
       } else {
         toast.success(message);
         onClose();
       }
     },
-    [refreshUser, onContributeSuccess, isPanel, amountUsd, onClose]
+    [refreshUser, onContributeSuccess, isPanel, amountUsd, onClose, currentAmountUsd, funderCount]
   );
 
   const handleConfirmPayment = async (paymentMethod: PayNowMethod) => {
@@ -561,7 +622,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       finishSuccess(
         toastMessage,
         updatedPool,
-        paymentMethod === 'funding_pool' || paymentMethod === 'funding_pool_daf'
+        paymentMethod === 'funding_pool' || paymentMethod === 'funding_pool_daf',
+        paymentMethod
       );
     } catch (err) {
       console.error('Failed to contribute:', err);
@@ -588,19 +650,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     setAmountError(undefined);
     setIsSliderControlled(false); // Quick buttons set scaled visual mode
   }, []);
-
-  // Calculate amounts in USD for display.
-  const poolRaisedUsd = fundingPool?.amountRaised.usd ?? 0;
-  const currentAmountUsd = isPoolMode
-    ? poolRaisedUsd
-    : (progressOverride?.currentAmountUsd ?? fundraise?.amountRaised?.usd ?? 0);
-  const goalAmountUsd = isPoolMode
-    ? 0
-    : (progressOverride?.goalAmountUsd ?? fundraise?.goalAmount?.usd ?? 0);
-  const remainingGoalUsd = Math.max(0, goalAmountUsd - currentAmountUsd);
-  // An award escrow has no goal, so the amount is not capped at what is left.
-  const hasGoal = !isPoolMode && goalAmountUsd > 0;
-  const quickAmountCeilingUsd = hasGoal ? remainingGoalUsd : 10000;
 
   const handleEndaomentPaymentConfirm = useCallback(
     async (originFundId: string) => {
@@ -641,7 +690,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_SUCCESSFUL, {
           payment_method: 'endaoment',
         });
-        finishSuccess(dafSuccessMessage, updatedPool);
+        finishSuccess(dafSuccessMessage, updatedPool, false, 'endaoment');
       } catch (err) {
         console.error('Failed to contribute via Endaoment:', err);
         AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
@@ -745,7 +794,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_SUCCESSFUL, {
         payment_method: paymentMethod || 'payment_request',
       });
-      finishSuccess(contributionSuccessMessage);
+      finishSuccess(contributionSuccessMessage, undefined, false, paymentMethod ?? 'apple_pay');
     },
     [logFunnelStep, finishSuccess, contributionSuccessMessage]
   );
@@ -754,7 +803,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     ? `Add to the ${poolName}`
     : isAward
       ? 'Award prize'
-      : 'Fund Proposal';
+      : 'Fund this proposal';
 
   // Get title based on current view
   const getTitle = () => {
@@ -762,9 +811,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       case 'funding':
         return headerTitle ?? defaultTitle;
       case 'auth':
-        return 'Sign in to continue';
+        return isPanel ? 'Sign in to pay' : 'Sign in to continue';
       case 'payment':
-        return 'Select Payment Method';
+        return 'Select payment method';
       case 'dafProvider':
         return 'Choose your DAF';
       case 'dafGrant':
@@ -816,13 +865,19 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const acceptedPaymentMethods = !user && (
     <AcceptedPaymentMethods
       isAward={isAward}
-      offerDaf={offerEndaoment && hasNonprofit}
+      offerDaf={offerEndaoment}
       walletAvailability={walletAvailability}
     />
   );
 
-  const paymentStep = (pinActionIn?: PinnedFooterContainer) => (
+  const paymentStep = (
+    pinActionIn?: PinnedFooterContainer,
+    listOptions?: { onSignInToPay?: (method: PaymentMethodType) => void }
+  ) => (
     <PaymentStep
+      layout={listOptions ? 'list' : 'dropdown'}
+      onSignInToPay={listOptions?.onSignInToPay}
+      initialMethod={pendingMethod}
       amountInRsc={amountInRsc}
       amountInUsd={amountUsd}
       amountDisplay={formatUsd(amountUsd)}
@@ -834,6 +889,9 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       error={error}
       walletAvailability={walletAvailability}
       offerEndaoment={offerEndaoment}
+      // The list waits for what adds rows to it (the nonprofit behind DAF and wire) or picks one
+      // (the balances), so it appears once, whole.
+      isLoadingMethods={(!isPoolMode && isNonprofitLoading) || isUserLoading}
       hasNonprofit={hasNonprofit}
       isAward={isAward}
       onConfirmPayment={handleConfirmPayment}
@@ -859,6 +917,118 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   useEffect(() => {
     contentTopRef.current?.scrollIntoView({ block: 'nearest' });
   }, [currentView]);
+
+  // Signed out in the panel, paying starts by signing in; the panel comes back on the same method.
+  const handleSignInToPay = useCallback((method: PaymentMethodType) => {
+    setPendingMethod(method);
+    setCurrentView('auth');
+  }, []);
+
+  // The done screen. A DAF grant or a wire hasn't landed yet, and an allocation or a prize isn't
+  // the funder's own gift, so only a gift paid on the spot counts toward the goal here.
+  const proposalAuthor = work?.authors?.[0]?.authorProfile;
+  const authorName = proposalAuthor?.fullName?.trim() || null;
+  const fundedTitle = headerSubtitle ?? proposalTitle ?? null;
+  const isOwnGiftNow = !paid.fromPool && !dafGrant && !isWireSent && !isAward;
+  const isFirstFunder = isOwnGiftNow && !isPoolMode && paid.fundersBefore === 0;
+  const raisedAfterUsd = paid.raisedBeforeUsd + (isOwnGiftNow ? paid.usd : 0);
+
+  const doneHeadline = (paidDisplay: string) => {
+    if (paid.fromPool) return `You allocated ${paidDisplay} from the pool`;
+    if (dafGrant) return `Your ${paidDisplay} is on its way`;
+    if (isWireSent) return `Your ${paidDisplay} wire is on its way`;
+    if (successTitle) return successTitle(paidDisplay);
+    if (isFirstFunder) return 'You’re the first funder';
+    if (isPoolMode) return `You added ${paidDisplay} to the pool`;
+    if (isAward) return `You awarded ${paidDisplay}`;
+    return `You funded ${paidDisplay}`;
+  };
+
+  const doneBody = (paidDisplay: string): ReactNode => {
+    if (dafGrant) {
+      return isPoolMode
+        ? `It's added to the ${poolName} once it reaches our fund, usually in 1–3 weeks.`
+        : "Only you can see it for now. It's added to this proposal's total once it reaches our fund, usually in 1–3 weeks.";
+    }
+    if (isWireSent) {
+      return isPoolMode
+        ? `We add it to the ${poolName} once it reaches our fund.`
+        : "We add it to this proposal's total once it reaches our fund.";
+    }
+    // The page's line is about the funder's own money, which an allocation isn't.
+    if (paid.fromPool) return undefined;
+    if (isOwnGiftNow && !isPoolMode && fundedTitle) {
+      return authorName
+        ? `${paidDisplay} is now on ${authorName}’s proposal, “${fundedTitle}”.`
+        : `${paidDisplay} is now on “${fundedTitle}”.`;
+    }
+    return successText;
+  };
+
+  const doneProgress =
+    isOwnGiftNow && hasGoal
+      ? {
+          raisedUsd: raisedAfterUsd,
+          goalUsd: goalAmountUsd,
+          funderCount: paid.fundersBefore != null ? paid.fundersBefore + 1 : undefined,
+        }
+      : undefined;
+
+  const doneSteps: ThankYouStep[] = [];
+  if (isOwnGiftNow && !isPoolMode) {
+    // The backend tells the proposal's authors about every contribution as it lands.
+    doneSteps.push({
+      icon: <Bell className="h-4 w-4" aria-hidden="true" />,
+      text: `${authorName ?? 'The author'} hears about your gift today.`,
+    });
+    doneSteps.push({
+      icon: <FlaskConical className="h-4 w-4" aria-hidden="true" />,
+      text: (
+        <>
+          {authorName ? 'Their' : 'The'} updates and results show up in{' '}
+          <Link href="/my-funding" className="font-medium text-primary-600 hover:underline">
+            My Funding
+          </Link>
+          .
+        </>
+      ),
+    });
+  }
+  if (
+    paid.method === 'credit_card' ||
+    paid.method === 'apple_pay' ||
+    paid.method === 'google_pay'
+  ) {
+    doneSteps.push({
+      icon: <Mail className="h-4 w-4" aria-hidden="true" />,
+      text: 'Your receipt is on its way to your email.',
+    });
+  }
+
+  // Asking for the next funder: for a gift of the funder's own, from a page anyone can open.
+  let doneShare: ThankYouShare | undefined;
+  if (!paid.fromPool && !isAward && typeof window !== 'undefined') {
+    const remainingAfterUsd = hasGoal ? Math.max(0, goalAmountUsd - raisedAfterUsd) : 0;
+    const stillNeeds =
+      remainingAfterUsd > 0
+        ? ` It needs $${formatDollars(Math.round(remainingAfterUsd))} more.`
+        : '';
+    if (!isPoolMode && work && isPubliclyShareable(work)) {
+      const whose = authorName ? `${authorName}’s proposal` : 'the proposal';
+      doneShare = {
+        url: `${window.location.origin}${buildPublicSharePath(work)}`,
+        message: `I just funded ${whose} “${work.title}” on ResearchHub.${stillNeeds}`,
+        analytics: { ...analyticsTarget, amount_usd: paid.usd },
+      };
+    } else if (isPoolMode && fundedTitle) {
+      // A pool is funded from its own page: the RFP's page or its landing page.
+      doneShare = {
+        url: `${window.location.origin}${window.location.pathname}`,
+        message: `I just funded “${fundedTitle}” on ResearchHub.`,
+        analytics: { ...analyticsTarget, amount_usd: paid.usd },
+      };
+    }
+  }
 
   const renderContent = () => {
     const paidDisplay = `$${formatDollars(paid.usd)}`;
@@ -893,81 +1063,54 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
 
     if (isPanel && currentView === 'done') {
       return (
-        <div className="flex flex-1 flex-col">
-          {topContent}
-          <div className="flex flex-col items-center px-2 pt-7 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-green-600">
-              <Check className="h-8 w-8" strokeWidth={2.6} aria-hidden="true" />
-            </span>
-            <p className="mt-3.5 text-[22px] font-extrabold tracking-tight text-gray-900">
-              {paid.fromPool
-                ? `You allocated ${paidDisplay} from the pool`
-                : dafGrant
-                  ? `Your ${paidDisplay} is on its way`
-                  : isWireSent
-                    ? `Your ${paidDisplay} wire is on its way`
-                    : successTitle
-                      ? successTitle(paidDisplay)
-                      : isPoolMode
-                        ? `You added ${paidDisplay} to the pool`
-                        : isAward
-                          ? `You awarded ${paidDisplay}`
-                          : `You funded ${paidDisplay}`}
-            </p>
-            {/* The page's line is about the funder's own money, which an allocation isn't. */}
-            {dafGrant ? (
-              <p className="mt-1.5 text-sm leading-5 text-gray-600">
-                {isPoolMode
-                  ? `It's added to the ${poolName} once it reaches our fund, usually in 1–3 weeks.`
-                  : "Only you can see it for now. It's added to this proposal's total once it reaches our fund, usually in 1–3 weeks."}
-              </p>
-            ) : isWireSent ? (
-              <p className="mt-1.5 text-sm leading-5 text-gray-600">
-                {isPoolMode
-                  ? `We add it to the ${poolName} once it reaches our fund.`
-                  : "We add it to this proposal's total once it reaches our fund."}
-              </p>
-            ) : (
-              successText &&
-              !paid.fromPool && (
-                <p className="mt-1.5 text-sm leading-5 text-gray-600">{successText}</p>
-              )
-            )}
-          </div>
-          <PinnedFooter container={footerContainer}>
-            <Button
-              type="button"
-              variant="default"
-              className="h-12 w-full text-base"
-              onClick={onClose}
-            >
-              Done
-            </Button>
-          </PinnedFooter>
-        </div>
+        <FundingThankYou
+          headline={doneHeadline(paidDisplay)}
+          body={doneBody(paidDisplay)}
+          imageUrl={work?.image || undefined}
+          progress={doneProgress}
+          steps={doneSteps}
+          share={doneShare}
+          onDone={onClose}
+          footerContainer={footerContainer}
+          isMobile={isMobile}
+        />
       );
     }
 
     if (isPanel && currentView === 'funding') {
       return (
         <div className="flex flex-1 flex-col gap-6">
-          {topContent}
-          {amountFields}
-          {acceptedPaymentMethods}
-          {user ? (
-            paymentStep(footerContainer)
-          ) : (
-            <PinnedFooter container={footerContainer}>
-              <Button
-                type="button"
-                variant="default"
-                className="h-12 w-full text-base"
-                onClick={() => setCurrentView('auth')}
-              >
-                Sign in to continue
-              </Button>
-            </PinnedFooter>
-          )}
+          {/* Signed in, the payment methods show at once, so the cover gives them the room. */}
+          {!user && topContent}
+          <PanelAmountPicker
+            value={getFormattedInputValue()}
+            amountUsd={amountUsd}
+            onChange={handleAmountChange}
+            selectedPreset={selectedQuickAmount}
+            onPresetSelect={handleQuickAmountSelect}
+            error={amountError}
+            disabled={isContributing}
+            maxAmountUsd={maxAmountUsd}
+            fullAmountUsd={
+              hasGoal && !isAward && remainingGoalUsd > 0
+                ? // Rounded up to whole dollars so the chip reads cleanly and still meets the goal.
+                  Math.ceil(remainingGoalUsd)
+                : undefined
+            }
+            isAward={isAward}
+            goal={
+              hasGoal && !isAward
+                ? {
+                    currentUsd: currentAmountUsd,
+                    goalUsd: goalAmountUsd,
+                    funderCount: funderCount ?? undefined,
+                  }
+                : undefined
+            }
+          />
+          {paymentStep(footerContainer, {
+            onSignInToPay: user ? undefined : handleSignInToPay,
+          })}
         </div>
       );
     }
@@ -1094,7 +1237,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         <SwipeableDrawer
           isOpen={isOpen}
           onClose={handleClose}
-          height={FULL_DRAWER_HEIGHT}
+          height="100dvh"
           showCloseButton={true}
           header={
             <div className="flex items-center gap-2 pb-3 border-b border-gray-200">

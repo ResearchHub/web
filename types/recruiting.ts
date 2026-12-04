@@ -26,6 +26,13 @@ export interface RecruitingPaperApi {
   url: string;
 }
 
+/** The recruiter's own feedback on one person (`people[].feedback`, and what `PUT …/feedback/` answers). */
+export interface RecruitingPersonFeedbackApi {
+  verdict?: string | null;
+  comment?: string | null;
+  updated_date?: string | null;
+}
+
 export interface RecruitingPersonApi {
   rank: number | null;
   openalex_id: string;
@@ -51,6 +58,8 @@ export interface RecruitingPersonApi {
   sector?: string | null;
   first_paper_year?: number | null;
   experience_years?: number | null;
+  /** Null when none was given; missing on a backend without feedback. */
+  feedback?: RecruitingPersonFeedbackApi | null;
 }
 
 export interface RecruitingRemovedPersonApi {
@@ -181,7 +190,29 @@ export interface RecruitingPerson {
   firstPaperYear: number | null;
   /** Years since that first paper; null when unknown. */
   experienceYears: number | null;
+  /** What the recruiter told the team about them; null when nothing. */
+  feedback: RecruitingPersonFeedback | null;
 }
+
+/** Whether a listed person fits, in the recruiter's eyes. */
+export type RecruitingVerdict = 'good_fit' | 'not_a_fit';
+const RECRUITING_VERDICTS: readonly RecruitingVerdict[] = ['good_fit', 'not_a_fit'];
+
+/**
+ * The recruiter's feedback on one listed person: a verdict, a comment, or
+ * both. It goes to the ResearchHub team; the agent never reads it and the
+ * list does not change.
+ */
+export interface RecruitingPersonFeedback {
+  verdict: RecruitingVerdict | null;
+  comment: string;
+}
+
+/** What one save changes of a person's feedback; a part left out stays as it is. */
+export type RecruitingPersonFeedbackChange = Partial<RecruitingPersonFeedback>;
+
+/** The longest comment the server takes, on a person or as a note. */
+export const RECRUITING_FEEDBACK_MAX_LENGTH = 2000;
 
 /**
  * Where the person's email lookup stands: never asked (`none`), running in
@@ -412,6 +443,16 @@ const transformRecruitingPaper = (raw: RecruitingPaperApi): RecruitingPaper => (
   url: raw?.url ?? '',
 });
 
+/** A person's feedback on the wire; null when there is none, or nothing in it. */
+export function transformRecruitingPersonFeedback(
+  raw: RecruitingPersonFeedbackApi | null | undefined
+): RecruitingPersonFeedback | null {
+  if (raw == null || typeof raw !== 'object') return null;
+  const verdict = oneOf(raw.verdict, RECRUITING_VERDICTS);
+  const comment = typeof raw.comment === 'string' ? raw.comment : '';
+  return verdict == null && comment === '' ? null : { verdict, comment };
+}
+
 export const transformRecruitingPerson = createTransformer<RecruitingPersonApi, RecruitingPerson>(
   (raw) => ({
     rank: nonNegativeInt(raw.rank),
@@ -441,6 +482,7 @@ export const transformRecruitingPerson = createTransformer<RecruitingPersonApi, 
     sector: oneOf(raw.sector, RECRUITING_SECTORS),
     firstPaperYear: nonNegativeInt(raw.first_paper_year),
     experienceYears: nonNegativeInt(raw.experience_years),
+    feedback: transformRecruitingPersonFeedback(raw.feedback),
   })
 );
 
