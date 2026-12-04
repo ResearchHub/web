@@ -26,15 +26,12 @@ export const metadata: Metadata = {
     description:
       'Promising lab studies suggest BPC-157 may help injured tissue heal. This call funds independent experiments on its benefits and risks: submit a proposal.',
     url: '/bpc157',
-    // At launch: the page's own hero at 1200×630, with no amount in it.
-    // image: '/bpc157/og.jpg',
+    image: '/bpc157/og.jpg',
   }),
   title: {
     default: 'BPC-157: request for proposals',
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  // TODO(launch): remove once the RFP is live and its `productionPostId` is set.
-  robots: { index: false, follow: false },
 };
 
 export default function Bpc157Layout({ children }: Readonly<{ children: React.ReactNode }>) {
