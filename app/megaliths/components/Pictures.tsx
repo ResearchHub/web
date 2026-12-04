@@ -607,7 +607,7 @@ export function ItemPicture({ n }: { n: number }) {
 /* Ideas -------------------------------------------------------------------- */
 
 /* The row's four accounts. Each is one plain scene, large in its tile, with
-   the tool that tells it: a chisel, a mould and a bucket, a trowel, a crane.
+   the tool that tells it: a chisel, a mould and a sack, a trowel, a crane.
    Carved stone is the warm sandstone; cast stone and plaster are grey. */
 
 /** The floor line every account stands on. */
@@ -620,6 +620,9 @@ const CAST = 'color-mix(in srgb, var(--mg-sheet-ink) 24%, var(--mg-sheet))';
 /** Timber: the mould's boards, browner than the sandstone. */
 const WOOD =
   'color-mix(in srgb, color-mix(in srgb, var(--mg-mark) 62%, var(--mg-sheet-ink)) 42%, var(--mg-sheet))';
+/** A sack of crushed mineral: plain sacking, paler than the timber. */
+const SACK =
+  'color-mix(in srgb, color-mix(in srgb, var(--mg-mark) 40%, var(--mg-sheet-ink)) 20%, var(--mg-sheet))';
 /** A block set last century: clean and pale, in the accent. */
 const NEW = 'color-mix(in srgb, var(--mg-accent) 30%, var(--mg-sheet))';
 
@@ -689,47 +692,101 @@ function IdeaCarved() {
   );
 }
 
-/* Cast in place: a timber mould, and grey stone poured into it from a
-   tipped bucket, rising to the brim. */
+/* Cast in place: a timber mould, and a man tipping a sack of crushed
+   mineral into it; the grey fill rises to the brim. */
 function IdeaCast() {
+  // The sack, drawn mouth at the origin and laid along x; it is tipped so
+  // the mouth points down into the mould.
+  const sack = 'M0 -5Q6 -6 9 -9Q22 -16 38 -13Q50 -8 48 2Q46 13 34 14Q20 15 9 9Q6 6 0 5Z';
   return (
     <>
-      <IdeaFloor x={96} w={164} />
+      <IdeaFloor x={98} w={176} />
       {/* The mould's inside: its back and left boards. */}
-      <path d="M26 50L52 34H148V90L122 106H26Z" fill={WOOD} />
-      <path d="M26 50L52 34H148V90L122 106H26Z" fill={SHADE} />
-      <path d="M26 50L52 34V90L26 106Z" fill={SHADE} />
-      {/* The pour, rising to just under the brim. */}
-      <g {...act('translate(0px, 34px)')}>
-        <path d="M26 52L52 36H148V54L122 70H26Z" fill={CAST} />
-        <path d="M60 44Q90 40 120 44" {...FINE} stroke={PAPER} strokeOpacity={0.7} />
+      <path d="M14 58L36 44H118V92L96 106H14Z" fill={WOOD} />
+      <path d="M14 58L36 44H118V92L96 106H14Z" fill={SHADE} />
+      <path d="M14 58L36 44V92L14 106Z" fill={SHADE} />
+      {/* The fill, rising to just under the brim. */}
+      <g {...act('translate(0px, 30px)')}>
+        <path d="M14 60L36 46H118V62L96 76H14Z" fill={CAST} />
+        {/* The heap where the grains land. */}
+        <path d="M62 56Q74 44 88 56Z" fill={CAST} />
+        <path d="M62 56Q74 44 88 56" {...FINE} />
       </g>
-      {/* The front and right boards, over the pour. */}
-      <path d="M122 50L148 34V90L122 106Z" fill={WOOD} />
-      <path d="M122 50L148 34V90L122 106Z" fill={SHADE} />
-      <path d="M122 50L148 34V90L122 106Z" fill={SHADE} />
-      <rect x={26} y={50} width={96} height={56} fill={WOOD} />
-      <path d="M26 69H122M26 88H122M122 69L148 53M122 88L148 72" {...OUT} strokeWidth={1.6} />
-      <path d="M36 58Q56 56 74 59M70 78Q90 76 112 79M40 97Q60 95 80 98" {...FINE} />
+      {/* The front and right boards, over the fill. */}
+      <path d="M96 58L118 44V92L96 106Z" fill={WOOD} />
+      <path d="M96 58L118 44V92L96 106Z" fill={SHADE} />
+      <path d="M96 58L118 44V92L96 106Z" fill={SHADE} />
+      <rect x={14} y={58} width={82} height={48} fill={WOOD} />
+      <path d="M14 74H96M14 90H96M96 74L118 60M96 90L118 76" {...OUT} strokeWidth={1.6} />
+      <path d="M24 66Q40 64 54 67M50 82Q66 80 84 83M26 98Q42 96 58 99" {...FINE} />
       <path
-        d="M26 50L52 34H148V90L122 106H26ZM26 50H122V106M122 50L148 34"
+        d="M14 58L36 44H118V92L96 106H14ZM14 58H96V106M96 58L118 44"
         {...OUT}
         strokeWidth={2.2}
       />
       {/* Stakes holding the boards. */}
-      <rect x={30} y={42} width={7} height={64} {...OUT} strokeWidth={2} fill={WOOD} />
-      <rect x={111} y={42} width={7} height={64} {...OUT} strokeWidth={2} fill={WOOD} />
-      {/* The stream. */}
-      <path d="M150 22Q118 24 100 46" {...OUT} strokeWidth={10} />
-      <path d="M150 22Q118 24 100 46" {...OUT} stroke={CAST} strokeWidth={6} />
-      {/* The bucket, tipped. */}
-      <g transform="rotate(-62 168 22)">
-        <path d="M154 4H182L178 38H158Z" fill={GREY} />
-        <path d="M172 4H182L178 38H170Z" fill={SHADE} />
-        <path d="M154 4H182L178 38H158Z" {...OUT} strokeWidth={2.2} />
-        <path d="M154 4H182" {...OUT} strokeWidth={3} />
-        <path d="M156 10Q168 -10 180 10" {...OUT} strokeWidth={1.8} />
+      <rect x={18} y={50} width={6} height={56} {...OUT} strokeWidth={2} fill={WOOD} />
+      <rect x={86} y={50} width={6} height={56} {...OUT} strokeWidth={2} fill={WOOD} />
+
+      {/* The man: far arm, legs, body, head. */}
+      <Limb d="M170 46L153 31L132 21" fill={SECOND} w={5.4} />
+      <Limb d="M163 72L159 104" fill={SLATE} w={7} />
+      <Limb d="M169 72L174 104" fill={SLATE} w={7} />
+      <path
+        d="M154 106Q154 101 161 102L162 106ZM171 106L172 102Q179 101 180 106Z"
+        {...OUT}
+        strokeWidth={2}
+        fill={SLATE}
+      />
+      <path d="M157 46Q166 39 175 45L173 74H159Z" fill={SECOND} />
+      <path d="M167 42Q175 43 175 45L173 74H166Z" fill={SHADE} />
+      <path d="M157 46Q166 39 175 45L173 74H159Z" {...OUT} strokeWidth={2.2} />
+      <circle cx={166} cy={30} r={7.5} fill={TINT} />
+      <circle cx={166} cy={30} r={7.5} {...OUT} strokeWidth={2.2} />
+      <circle cx={161.6} cy={30.5} r={1.1} fill={EDGE} />
+      {/* A cap, its peak to the front. */}
+      <path
+        d="M158.4 28Q159 20.5 166 20.5Q173 20.5 173.6 28Z"
+        {...OUT}
+        strokeWidth={2}
+        fill={SLATE}
+      />
+      <path d="M158.6 28H151.5" {...OUT} strokeWidth={2.6} />
+
+      {/* The sack, tipped over the mould: a gathered neck and a full body. */}
+      <g transform="translate(86 38) rotate(-24)">
+        <path d={sack} fill={SACK} />
+        <path d="M14 11Q24 15 34 14Q46 13 48 2Q47 9 40 10Q28 12 14 8Z" fill={SHADE} />
+        <path d="M17 -6Q28 -8 40 -6M18 3Q30 2 43 4" {...FINE} />
+        <path d={sack} {...OUT} strokeWidth={2.2} />
+        <path d="M9 -9Q11 0 9 9" {...OUT} strokeWidth={2} />
       </g>
+      {/* The near arm, under the sack. */}
+      <Limb d="M160 47L144 55L119 40" fill={SECOND} w={5.4} />
+
+      {/* Grains pouring from the mouth into the mould. */}
+      <path d="M85 39L73 55H83L88 42Z" fill={CAST} fillOpacity={0.7} />
+      {(
+        [
+          [84, 42, 1.8],
+          [80, 45, 1.6],
+          [84, 47, 1.5],
+          [78, 49.5, 1.8],
+          [82, 51, 1.5],
+          [75, 53, 1.7],
+          [80, 54.5, 1.5],
+        ] as const
+      ).map(([cx, cy, r], i) => (
+        <circle
+          key={i}
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill={SLATE}
+          className="mg-pic-blink"
+          style={turn(i)}
+        />
+      ))}
     </>
   );
 }
