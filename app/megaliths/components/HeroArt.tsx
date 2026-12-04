@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/styles';
 import { loadHero, type HeroId } from '../art/heroes';
 import type { HeroLabel } from '../art/scene';
+import { RisoArt } from './RisoArt';
 
 /**
  * What the page calls each part a figure names (`onLabels`). Most figures
@@ -22,6 +23,11 @@ const LABELS: Record<string, string> = { cast: 'Cast', carved: 'Carved' };
  * still reads.
  */
 export function HeroArt({ hero }: { hero: HeroId }) {
+  // The riso print is drawn in SVG, not on a canvas.
+  return hero === 'riso' ? <RisoArt /> : <CanvasArt hero={hero} />;
+}
+
+function CanvasArt({ hero }: { hero: Exclude<HeroId, 'riso'> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [labels, setLabels] = useState<HeroLabel[]>([]);

@@ -23,6 +23,10 @@ import { Cited, HeadlineText, ON_DARK } from './Parts';
  * above the headline (`BackedBy`). Nothing else goes here: no caption on
  * the figure, no strip of terms under the box.
  */
+/** The scrims for a figure drawn behind the text (see below). */
+const SCRIM =
+  'pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--mg-ground-rgb)/0.55)_0,rgb(var(--mg-ground-rgb)/0)_9svh,rgb(var(--mg-ground-rgb)/0)_26svh,rgb(var(--mg-ground-rgb)/0.9)_37svh,var(--mg-ground)_44svh)] tablet:bg-[linear-gradient(0deg,var(--mg-ground)_0%,rgb(var(--mg-ground-rgb)/0.72)_8%,rgb(var(--mg-ground-rgb)/0.3)_17%,rgb(var(--mg-ground-rgb)/0)_27%),linear-gradient(90deg,var(--mg-ground)_0%,rgb(var(--mg-ground-rgb)/0.94)_42%,rgb(var(--mg-ground-rgb)/0)_66%)]';
+
 export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId }) {
   return (
     <section
@@ -39,7 +43,13 @@ export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId
           edge of its own, kept clear of the text, does not need them. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--mg-ground-rgb)/0.55)_0,rgb(var(--mg-ground-rgb)/0)_9svh,rgb(var(--mg-ground-rgb)/0)_26svh,rgb(var(--mg-ground-rgb)/0.9)_37svh,var(--mg-ground)_44svh)] tablet:bg-[linear-gradient(0deg,var(--mg-ground)_0%,rgb(var(--mg-ground-rgb)/0.72)_8%,rgb(var(--mg-ground-rgb)/0.3)_17%,rgb(var(--mg-ground-rgb)/0)_27%),linear-gradient(90deg,var(--mg-ground)_0%,rgb(var(--mg-ground-rgb)/0.94)_42%,rgb(var(--mg-ground-rgb)/0)_66%)]"
+        className={
+          hero === 'riso'
+            ? // The print has an edge of its own: on phones it stops above the
+              // words; from tablet up it only needs clearing under the text.
+              'pointer-events-none absolute inset-0 tablet:bg-[linear-gradient(90deg,var(--mg-ground)_0%,rgb(var(--mg-ground-rgb)/0.9)_40%,rgb(var(--mg-ground-rgb)/0)_60%)]'
+            : SCRIM
+        }
       />
 
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 pt-5 tablet:px-10 tablet:pt-6 content-lg:px-16">

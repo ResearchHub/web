@@ -1,39 +1,40 @@
 /* The /megaliths page. Everything is scoped under .megaliths.
 
-   The look: an archaeologist's site report on sun-warmed limestone. The
-   ground is the pale buff of dressed stone in daylight; text is the umber
-   of a field drawing's ink; the display face is Alegreya, a calligraphic
-   serif cut like an inscription, and the labels are Azeret Mono, as on a
-   specimen tag.
+   The look: a two-ink risograph print. The ground is the print's warm
+   off-white paper; text is a purple-black; the display face is Alegreya, a
+   calligraphic serif cut like an inscription, and the labels are Azeret
+   Mono, as on a specimen tag. The two inks are a deep purple and a warm
+   orange (the hero's print, `components/RisoArt.tsx`, uses the same two).
 
-   The accent is verdigris green, and it means one thing: the evidence that
+   The accent is the purple ink, and it means one thing: the evidence that
    decides, a reading whose meaning can be agreed before it is known (the
    hidden face of a joint, a dated grain, a magnet's reading). Besides the
    format's three places (the filled button, the headline's last word,
-   "Open"), it appears only on that part of each picture. Numerals, the
-   timeline and links take --mg-mark, a terracotta, never green. */
+   "Open"), it appears only on that part of each picture. The orange is the
+   second ink in pictures; numerals, the timeline and links take --mg-mark,
+   a deeper orange that reads as text. */
 
 .megaliths {
   /* Ground: dressed limestone in daylight, and the shade a plate sits in. */
-  --mg-ground: #ebe2d2;
-  --mg-ground-rgb: 235 226 210;
-  --mg-ground-2: #e2d6c1;
+  --mg-ground: #f6f1ea;
+  --mg-ground-rgb: 246 241 234;
+  --mg-ground-2: #ede5d9;
   /* Text: a field drawing's umber ink, and its lighter grades. */
-  --mg-text: #2a2119;
-  --mg-text-rgb: 42 33 25;
-  --mg-soft: #4c3f33;
-  --mg-mute: #6f6052;
+  --mg-text: #2a2433;
+  --mg-text-rgb: 42 36 51;
+  --mg-soft: #4a4157;
+  --mg-mute: #6e6478;
   /* The accent: what decides. A second ink for pictures only: sandstone. */
-  --mg-accent: #1f6b58;
-  --mg-accent-rgb: 31 107 88;
+  --mg-accent: #5b4a9b;
+  --mg-accent-rgb: 91 74 155;
   --mg-on-accent: #ffffff;
-  --mg-ink-2: #c08a58;
+  --mg-ink-2: #ff7a59;
   /* Numerals, the timeline, links: terracotta, never green. */
-  --mg-mark: #9a4a2c;
-  --mg-mark-rgb: 154 74 44;
+  --mg-mark: #b8471f;
+  --mg-mark-rgb: 184 71 31;
   /* The sheet in "How to apply": a page of a site notebook. */
-  --mg-sheet: #f7f1e5;
-  --mg-sheet-ink: #241b14;
+  --mg-sheet: #fbf8f3;
+  --mg-sheet-ink: #221c2a;
   --mg-line: rgb(var(--mg-text-rgb) / 0.12);
   --mg-line-2: rgb(var(--mg-text-rgb) / 0.26);
   /* The display face (headlines, numerals) and the label face (References,
@@ -137,6 +138,18 @@
 }
 .megaliths .mg-link:hover {
   color: var(--mg-mark);
+}
+
+/* The riso print fades in once, as if lifted off the drum. */
+@media (prefers-reduced-motion: no-preference) {
+  .megaliths .mg-riso-in {
+    animation: mg-riso-in 1.4s ease-out both;
+  }
+}
+@keyframes mg-riso-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* The hero's arrival: headline, paragraph and box rise in turn (--i). */

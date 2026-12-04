@@ -11,6 +11,7 @@ import type { HeroStart } from './scene';
  * (see `references/hero-options.md` in the skill).
  */
 export const HERO_IDS = [
+  'riso',
   'joint',
   'pasts',
   'raking',
@@ -39,6 +40,12 @@ export interface HeroInfo {
 }
 
 export const HEROES: Record<HeroId, HeroInfo> = {
+  riso: {
+    letter: 'P',
+    name: 'Riso print',
+    idea: 'A two-ink risograph print in purple and orange: the sun, a pyramid on the Giza plateau and a wall of fitted stones, each ink a touch off register, the grain re-rolling like stop-motion.',
+    pointer: 'The cursor pulls the two inks apart.',
+  },
   joint: {
     letter: 'A',
     name: 'The joint',
@@ -138,7 +145,7 @@ export const HEROES: Record<HeroId, HeroInfo> = {
   },
 };
 
-export const DEFAULT_HERO: HeroId = 'joint';
+export const DEFAULT_HERO: HeroId = 'riso';
 
 export function parseHero(value: string | string[] | undefined | null): HeroId {
   return typeof value === 'string' && (HERO_IDS as readonly string[]).includes(value)
@@ -147,7 +154,7 @@ export function parseHero(value: string | string[] | undefined | null): HeroId {
 }
 
 /** Loads a figure's drawing code, on its own, when the hero needs it. */
-export async function loadHero(id: HeroId): Promise<HeroStart> {
+export async function loadHero(id: Exclude<HeroId, 'riso'>): Promise<HeroStart> {
   switch (id) {
     case 'joint':
       return (await import('./joint')).createHero;
