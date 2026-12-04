@@ -20,8 +20,8 @@ import { Cited, HeadlineText, ON_DARK } from './Parts';
  * the right; on phones the figure takes the top of the screen and the text
  * follows below it. The filled button comes first: apply, or fund on a page
  * that raises toward a goal. A funder that put up money of its own is named
- * above the headline (`BackedBy`). Nothing else goes here: no caption on
- * the figure, no strip of terms under the box.
+ * above the headline (`BackedBy`), except on a raise. Nothing else goes
+ * here: no caption on the figure, no strip of terms under the box.
  */
 export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId }) {
   return (
@@ -59,7 +59,7 @@ export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId
       </header>
 
       <div className="relative z-10 mt-auto flex w-full flex-col items-center px-5 pb-10 pt-[max(41svh,300px)] text-center tablet:my-auto tablet:w-[min(780px,58%)] tablet:items-start tablet:px-10 tablet:pb-16 tablet:pt-28 tablet:text-left content-lg:px-16">
-        <BackedBy rfp={rfp} />
+        {!RAISE && <BackedBy rfp={rfp} />}
         <h1
           id="bpc157-title"
           className="bp-rise bp-display text-balance text-[clamp(46px,6.1vw,96px)] leading-[0.94]"
