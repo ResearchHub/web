@@ -23,6 +23,9 @@ export const HERO_IDS = [
   'ramp',
   'curved',
   'turn',
+  'section',
+  'rubbing',
+  'scan',
 ] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
@@ -114,6 +117,25 @@ export const HEROES: Record<HeroId, HeroInfo> = {
     idea: 'A Cusco street wall with a stone of many angles held turned in front of its socket: as it turns true its edges and the socket’s line up in green, and at one angle only it slides home.',
     pointer: 'Across the figure the cursor turns the stone; near true, it is drawn home.',
   },
+  section: {
+    letter: 'M',
+    name: 'The cut',
+    idea: 'A fitted wall cut through level like an architect’s model, its top lifted clear: on the cut face the stones have other outlines, because each runs back into the wall in a shape of its own and fits all the way through. One stone is followed in green.',
+    pointer: 'Up and down the cursor moves the cut; across, it picks the stone to follow.',
+  },
+  rubbing: {
+    letter: 'N',
+    name: 'The rubbing',
+    idea: 'A sheet of paper taped over a fitted wall and rubbed with graphite: the stones’ grain comes up grey and every joint stays a clean line, in green, because there is no gap to press the paper into.',
+    pointer:
+      'Over the paper the cursor is the graphite and rubs where it goes; left alone, the stick works across the sheet in rows.',
+  },
+  scan: {
+    letter: 'O',
+    name: 'The scan',
+    idea: 'Two stones that met in a joint, opened like a book: a scanning line sweeps out from the hinge across both faces and leaves their relief as contours, in green, the same on each, mirrored, because one face is the other’s negative.',
+    pointer: 'Across the figure the cursor moves the scanning line out from the hinge or back.',
+  },
 };
 
 export const DEFAULT_HERO: HeroId = 'joint';
@@ -151,5 +173,11 @@ export async function loadHero(id: HeroId): Promise<HeroStart> {
       return (await import('./curved')).createHero;
     case 'turn':
       return (await import('./turn')).createHero;
+    case 'section':
+      return (await import('./section')).createHero;
+    case 'rubbing':
+      return (await import('./rubbing')).createHero;
+    case 'scan':
+      return (await import('./scan')).createHero;
   }
 }
