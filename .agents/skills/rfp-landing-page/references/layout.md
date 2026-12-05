@@ -40,7 +40,10 @@ the two things a visitor can do.
 - The figure: animated, and the centrepiece. From tablet up the text takes
   the left 58% and the figure stands to the right behind it; on phones the
   figure takes the top 40% of the screen and the text follows under it.
-  Scrims in the page's ground keep the text readable over it.
+  Scrims in the page's ground keep the text readable over it. A figure
+  with no scrim (a flat print) starts under the top bar on phones, not
+  behind it: on `/megaliths` the back arrow, the logo and the print's own
+  marks sat on top of each other.
 
 **A phone's first screen** holds the figure, the headline, the paragraph and
 at least the start of the box's first button. When it does not, the words
@@ -75,7 +78,14 @@ counts them (seven explanations). From a longer set of facts, pick the three
 or four that carry the case and leave the rest to the FAQs. Each idea is a large numeral, a small animated icon, a plain
 name, one or two sentences, and at most one labelled line that every idea
 shares ("When it lets go: …"). It is modelled on "Consciousness is an open
-problem" on `/consciousness`.
+problem" on `/consciousness`. Cards are 284px wide on phones and 332 from
+tablet up: at 236 and 248 the text was sent back for wrapping too early.
+
+When the ideas are things a stranger has to tell apart at a glance (rival
+accounts of how something was made), give each a large picture instead of
+the small icon: a tile the card's width over the name, drawn in a box of
+200 × 120 in the list's hand, with the numeral moved into the heading
+("1. Quarried, carved, moved"). That is `/megaliths`' row.
 
 When the ideas are steps of one argument, they must read as a chain: each
 title is a plain statement that its own text proves, and each step follows
@@ -125,7 +135,8 @@ page (on phones the picture first, then the text). Each item has:
 - up to two or three sentences;
 - up to two labelled lines with a small icon each, the same two labels on
   every item (`/knots`: "Might show", "Likely needs"; `/consciousness`:
-  "Would support it", "Would count against it").
+  "Would support it", "Would count against it"). The icons are an eye and a
+  hand pointing right.
 
 **An item says as much as the call says about it, and no more.** Where the
 call gives each item a title and a line, the item is a title, a picture and
