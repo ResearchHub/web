@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import type { ProposalReview } from '@/types/aiPeerReview';
 
 /**
@@ -14,13 +13,14 @@ const STORAGE_KEY = 'rh-exp-key-insights';
 /**
  * Whether to show the new key insights section and AI review card: always when
  * the backend's editor flow is on for this proposal, otherwise only for a
- * browser tab that opened a page with the query param.
+ * browser tab that opened a page with the query param. Reads the URL after
+ * mount rather than through `useSearchParams`, so any page can use it.
  */
 export function useNewKeyInsights(aiPeerReview: ProposalReview | null | undefined): boolean {
-  const param = useSearchParams()?.get(KEY_INSIGHTS_PARAM) ?? null;
   const [isForced, setIsForced] = useState(false);
 
   useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get(KEY_INSIGHTS_PARAM);
     try {
       if (param === 'off') {
         sessionStorage.removeItem(STORAGE_KEY);
@@ -31,7 +31,7 @@ export function useNewKeyInsights(aiPeerReview: ProposalReview | null | undefine
     } catch {
       setIsForced(param !== null && param !== 'off');
     }
-  }, [param]);
+  }, []);
 
   return aiPeerReview?.editorFlowEnabled === true || isForced;
 }
