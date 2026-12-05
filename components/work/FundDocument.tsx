@@ -17,6 +17,7 @@ import { useShareModalContext } from '@/contexts/ShareContext';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { useWorkTab } from './WorkHeader/WorkTabContext';
 import { ProposalKeyInsights } from './KeyInsights/ProposalKeyInsights';
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 
 interface FundDocumentProps {
   work: Work;
@@ -115,8 +116,10 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
     setIsProposalVideoModalOpen(true);
   };
 
-  // The abstract shows open under the key insights, on the tab's first screen.
-  // The first section opens when no section is called "Abstract".
+  const showNewKeyInsights = useNewKeyInsights(work.aiPeerReview);
+
+  // With the new key insights, the abstract shows open under them, on the tab's
+  // first screen. The first section opens when no section is called "Abstract".
   const body = work.previewContent || content || '';
   const hasAbstractSection = useMemo(() => ABSTRACT_HEADING.test(body), [body]);
   const openAbstract = useCallback(
@@ -157,7 +160,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
             <DocumentSections
               content={work.previewContent || content}
               emptyText="No content available"
-              isOpenByDefault={openAbstract}
+              isOpenByDefault={showNewKeyInsights ? openAbstract : undefined}
             />
           </div>
         );
@@ -252,12 +255,15 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
     isVideoCtaDismissed,
     isAuthorPostsExpEnabled,
     openAbstract,
+    showNewKeyInsights,
   ]);
 
   return (
     <div className="mt-2">
       {/* Outside the tab's content, so it stays put across tabs on a phone. */}
-      <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="main" />
+      {showNewKeyInsights && (
+        <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="main" />
+      )}
       {renderTabContent}
       <NewlyCreatedProposalModal
         isOpen={isProposalVideoModalOpen}
