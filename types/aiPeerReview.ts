@@ -80,11 +80,21 @@ export interface KeyInsightData {
   lastRunAt: string | null;
 }
 
+/** One of the AI review's four category scores, 1 to 5. */
+export interface AiReviewCategoryScore {
+  key: string;
+  score: number;
+  /** The AI's reason, sent for Overall impact. */
+  rationale: string | null;
+}
+
 type ProposalReviewFields = {
   unifiedDocumentId: number | null;
   grantId: number | null;
   status: ReviewStatus;
   overallRating: OverallRating | null;
+  /** Empty until the review is completed, and on payloads without `category_scores`. */
+  categoryScores: AiReviewCategoryScore[];
   keyInsight: KeyInsightData | null;
   createdDate: string | null;
   /**
@@ -235,11 +245,25 @@ function parseOverallRating(v: unknown): OverallRating | null {
   return ['excellent', 'good', 'poor'].includes(r) ? r : null;
 }
 
+function transformCategoryScores(raw: any): AiReviewCategoryScore[] {
+  const scores = raw?.category_scores;
+  if (!scores || typeof scores !== 'object') return [];
+  const categories = raw?.result_data?.categories ?? {};
+  return Object.entries(scores).flatMap(([key, score]) => {
+    if (typeof score !== 'number' || score < 1 || score > 5) return [];
+    const rationale = categories[key]?.rationale;
+    return [
+      { key, score, rationale: typeof rationale === 'string' && rationale ? rationale : null },
+    ];
+  });
+}
+
 export const transformProposalReview = createTransformer<any, ProposalReviewFields>((raw) => ({
   unifiedDocumentId: numOrNull(raw.unified_document_id),
   grantId: numOrNull(raw.grant_id),
   status: parseReviewStatus(raw.status),
   overallRating: parseOverallRating(raw.overall_rating),
+  categoryScores: transformCategoryScores(raw),
   keyInsight: transformKeyInsight(raw.key_insight),
   createdDate: strOrNull(raw.created_date),
   proposalEditedSince: strOrNull(raw.proposal_edited_since),

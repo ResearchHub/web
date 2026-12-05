@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode, useId, useState } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle,
@@ -22,6 +22,12 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { FeedItemActions } from '@/components/Feed/FeedItemActions';
 import { CommentReadOnly } from '@/components/Comment/CommentReadOnly';
+import {
+  AiReviewSummary,
+  isAiReviewComment,
+  isAiReviewNotCounted,
+} from '@/components/work/AiPeerReviewCard/AiReviewSummary';
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { LegacyCommentBanner } from '@/components/LegacyCommentBanner';
 import { TipContentModal } from '@/components/modals/TipContentModal';
 import { FlagContentModal } from '@/components/modals/FlagContentModal';
@@ -92,6 +98,14 @@ export const CommentRow: FC<CommentRowProps> = ({
     isReview &&
     comment.isAssessed &&
     String(createdBy.id) !== process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
+  // With the new key insights, the AI's review leads with its scores and the
+  // long text opens below them.
+  const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
+  const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
+  const aiCategories = isAiReview ? (work?.aiPeerReview?.categoryScores ?? []) : [];
+  const canCollapseAiReview = aiCategories.length > 0;
+  const [isFullAiReviewOpen, setIsFullAiReviewOpen] = useState(false);
+  const bodyId = useId();
   const relatedDocumentId = comment.thread?.objectId?.toString();
   const canReport = !isCurrentUserAuthor && !!relatedDocumentId;
   const showMenu = !hideActions && (isCurrentUserAuthor || canReport);
@@ -142,7 +156,7 @@ export const CommentRow: FC<CommentRowProps> = ({
                 <span className="flex items-center gap-1 text-xs text-gray-500">
                   <span aria-hidden="true">•</span>
                   Peer review
-                  {comment.reviewScore > 0 && !comment.isRemoved && (
+                  {comment.reviewScore > 0 && !comment.isRemoved && !isAiReview && (
                     <span className="ml-0.5 flex items-center gap-0.5 font-semibold text-gray-700">
                       <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />
                       {comment.reviewScore} / 5
@@ -244,7 +258,24 @@ export const CommentRow: FC<CommentRowProps> = ({
           />
         )}
 
-        <div className="mt-2">
+        {isAiReview && (
+          <AiReviewSummary
+            score={comment.reviewScore}
+            notCounted={isAiReviewNotCounted(comment)}
+            categories={aiCategories}
+            isFullReviewOpen={isFullAiReviewOpen}
+            fullReviewId={bodyId}
+            onToggleFullReview={
+              canCollapseAiReview ? () => setIsFullAiReviewOpen((open) => !open) : undefined
+            }
+          />
+        )}
+
+        <div
+          id={bodyId}
+          className={isAiReview ? 'mt-3' : 'mt-2'}
+          hidden={canCollapseAiReview && !isFullAiReviewOpen}
+        >
           <CommentReadOnly
             content={comment.content}
             contentFormat={comment.contentFormat}
