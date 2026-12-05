@@ -6,6 +6,8 @@ import { LayoutWithRightSidebar } from '../layouts/LayoutWithRightSidebar';
 import { ModerationSidebar, ModerationMenu } from '@/components/Moderators/ModerationSidebar';
 import { useUser } from '@/contexts/UserContext';
 import { LoadingSkeleton } from '../layouts/components/LoadingSkeleton';
+import { isHubEditorOrModerator } from '@/utils/permissions';
+import { EDITOR_MODERATION_HREFS } from '@/components/Moderators/ModerationSidebar';
 
 interface ModerationClientLayoutProps {
   readonly children: ReactNode;
@@ -20,15 +22,20 @@ export default function ModerationClientLayout({ children }: ModerationClientLay
 
   const pathname = usePathname();
   const isFullWidthTablePage =
-    pathname === '/moderators/referral' || pathname === '/moderators/editors';
+    pathname === '/moderators/referral' ||
+    pathname === '/moderators/editors' ||
+    pathname === '/moderators/scientist-finder';
 
-  const isModerator = !!user?.isModerator;
+  // Hub editors may open only the pages they share with moderators.
+  const canView =
+    !!user?.isModerator ||
+    (EDITOR_MODERATION_HREFS.includes(pathname) && isHubEditorOrModerator(user));
 
   useEffect(() => {
-    if (!isLoading && !isModerator) {
+    if (!isLoading && !canView) {
       router.push('/');
     }
-  }, [isLoading, isModerator, router]);
+  }, [isLoading, canView, router]);
 
   if (isLoading) {
     return (
@@ -38,7 +45,7 @@ export default function ModerationClientLayout({ children }: ModerationClientLay
     );
   }
 
-  if (!isModerator) {
+  if (!canView) {
     return null;
   }
 

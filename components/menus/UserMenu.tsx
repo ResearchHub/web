@@ -7,6 +7,7 @@ import {
   Bell,
   UserPlus,
   Search,
+  UserRoundSearch,
   Settings,
   Bookmark,
   Bot,
@@ -167,6 +168,21 @@ export default function UserMenu({
               <div className="flex items-center">
                 <Search className="h-5 w-5 mr-3 text-gray-500" />
                 <span className="text-sm text-gray-700">Expert Finder</span>
+              </div>
+            </div>
+          </Link>
+        )}
+
+        {!user?.isModerator && user?.authorProfile?.isHubEditor && (
+          <Link
+            href="/moderators/scientist-finder"
+            className="block"
+            onClick={() => setMenuOpenState(false)}
+          >
+            <div className="w-full px-4 py-2 hover:bg-gray-50">
+              <div className="flex items-center">
+                <UserRoundSearch className="h-5 w-5 mr-3 text-gray-500" />
+                <span className="text-sm text-gray-700">Scientist Finder access</span>
               </div>
             </div>
           </Link>

@@ -10,11 +10,17 @@ import {
   BookOpen,
   EyeOff,
   Landmark,
+  UserRoundSearch,
 } from 'lucide-react';
 import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
+import { useUser } from '@/contexts/UserContext';
 
 const PENDING_MODERATION_HREF = '/moderators/pending-works';
+const SCIENTIST_FINDER_HREF = '/moderators/scientist-finder';
+
+/** Moderation pages hub editors may open too; the rest are for moderators. */
+export const EDITOR_MODERATION_HREFS = [SCIENTIST_FINDER_HREF];
 
 const navigationItems: SidebarNavItem[] = [
   {
@@ -65,25 +71,35 @@ const navigationItems: SidebarNavItem[] = [
     icon: Landmark,
     description: 'Mark DAF grants received',
   },
+  {
+    name: 'Scientist Finder',
+    href: SCIENTIST_FINDER_HREF,
+    icon: UserRoundSearch,
+    description: 'See sign-ups and grant passes',
+  },
 ];
 
-const getNavigationItems = (pendingCount: number) =>
-  navigationItems.map((item) =>
-    item.href === PENDING_MODERATION_HREF ? { ...item, badgeCount: pendingCount } : item
-  );
+const getNavigationItems = (pendingCount: number, isModerator: boolean) =>
+  navigationItems
+    .filter((item) => isModerator || EDITOR_MODERATION_HREFS.includes(item.href))
+    .map((item) =>
+      item.href === PENDING_MODERATION_HREF ? { ...item, badgeCount: pendingCount } : item
+    );
 
 export const ModerationSidebar: FC = () => {
   const { totalCount } = usePendingCounts();
+  const { user } = useUser();
 
-  return <SidebarNav items={getNavigationItems(totalCount)} />;
+  return <SidebarNav items={getNavigationItems(totalCount, !!user?.isModerator)} />;
 };
 
 export const ModerationMenu: FC = () => {
   const { totalCount } = usePendingCounts();
+  const { user } = useUser();
 
   return (
     <SidebarNavMenu
-      items={getNavigationItems(totalCount)}
+      items={getNavigationItems(totalCount, !!user?.isModerator)}
       menuTitle="Choose moderation area"
       triggerFallbackLabel="Moderation"
     />
