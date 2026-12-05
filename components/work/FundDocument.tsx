@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useEffect, useState } from 'react';
+import { useCallback, useMemo, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Work } from '@/types/work';
 import { WorkMetadata } from '@/services/metadata.service';
@@ -16,6 +16,7 @@ import { NewlyCreatedProposalModal } from '@/components/modals/NewlyCreatedPropo
 import { useShareModalContext } from '@/contexts/ShareContext';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { useWorkTab } from './WorkHeader/WorkTabContext';
+import { ProposalKeyInsights } from './KeyInsights/ProposalKeyInsights';
 
 interface FundDocumentProps {
   work: Work;
@@ -23,6 +24,11 @@ interface FundDocumentProps {
   content?: string;
   authorPosts?: Comment[];
 }
+
+/** A heading that reads "Abstract", as the proposal editor writes it. */
+const ABSTRACT_HEADING = /<h[23][^>]*>(?:\s|<[^>]+>)*(?:\d+[.)]\s*)?abstract\b/i;
+/** A section title such as "Abstract" or "1. Abstract". */
+const ABSTRACT_TITLE = /^(?:\d+[.)]\s*)?abstract\b/i;
 
 export const FundDocument = ({ work, metadata, content, authorPosts = [] }: FundDocumentProps) => {
   const { activeTab } = useWorkTab();
@@ -109,6 +115,16 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
     setIsProposalVideoModalOpen(true);
   };
 
+  // The abstract shows open under the key insights, on the tab's first screen.
+  // The first section opens when no section is called "Abstract".
+  const body = work.previewContent || content || '';
+  const hasAbstractSection = useMemo(() => ABSTRACT_HEADING.test(body), [body]);
+  const openAbstract = useCallback(
+    (title: string, index: number) =>
+      hasAbstractSection ? ABSTRACT_TITLE.test(title.trim()) : index === 0,
+    [hasAbstractSection]
+  );
+
   // The tabs sit above this in the layout; this is the open tab's content.
   const renderTabContent = useMemo(() => {
     switch (activeTab) {
@@ -141,6 +157,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
             <DocumentSections
               content={work.previewContent || content}
               emptyText="No content available"
+              isOpenByDefault={openAbstract}
             />
           </div>
         );
@@ -234,10 +251,13 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
     authorPosts,
     isVideoCtaDismissed,
     isAuthorPostsExpEnabled,
+    openAbstract,
   ]);
 
   return (
     <div className="mt-2">
+      {/* Outside the tab's content, so it stays put across tabs on a phone. */}
+      <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="main" />
       {renderTabContent}
       <NewlyCreatedProposalModal
         isOpen={isProposalVideoModalOpen}
