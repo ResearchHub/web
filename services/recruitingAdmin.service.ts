@@ -12,7 +12,7 @@ import {
 
 const BASE_PATH = '/api/research_ai/recruiting/admin';
 
-/** Scientist Finder accounts and hand-granted passes (moderators and hub editors only). */
+/** Scientist Finder accounts and hand-granted passes (moderators only). */
 export class RecruitingAdminService {
   /** Accounts that used Scientist Finder or had a pass, most recently active first. */
   static async getAccounts(query: string, page: number): Promise<RecruitingAdminAccountsPage> {

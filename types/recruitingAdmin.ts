@@ -1,7 +1,7 @@
 import { createTransformer } from './transformer';
 
 /**
- * Scientist Finder accounts and hand grants, as moderators and hub editors
+ * Scientist Finder accounts and hand grants, as moderators
  * see them on `/moderators/scientist-finder`.
  */
 

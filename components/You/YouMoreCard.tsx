@@ -17,7 +17,6 @@ import {
   Search,
   Settings,
   Shield,
-  UserRoundSearch,
   Sprout,
   UserPlus,
   type LucideIcon,
@@ -215,15 +214,6 @@ export function YouAccountCard({
       {canFindExperts && (
         <RowLink href="/expert-finder" icon={lucide(Search)} onNavigate={onNavigate}>
           Expert Finder
-        </RowLink>
-      )}
-      {canFindExperts && !isModerator && (
-        <RowLink
-          href="/moderators/scientist-finder"
-          icon={lucide(UserRoundSearch)}
-          onNavigate={onNavigate}
-        >
-          Scientist Finder access
         </RowLink>
       )}
       <RowLink href="/lists" icon={lucide(Bookmark)} onNavigate={onNavigate}>

@@ -6,8 +6,6 @@ import { LayoutWithRightSidebar } from '../layouts/LayoutWithRightSidebar';
 import { ModerationSidebar, ModerationMenu } from '@/components/Moderators/ModerationSidebar';
 import { useUser } from '@/contexts/UserContext';
 import { LoadingSkeleton } from '../layouts/components/LoadingSkeleton';
-import { isHubEditorOrModerator } from '@/utils/permissions';
-import { EDITOR_MODERATION_HREFS } from '@/components/Moderators/ModerationSidebar';
 
 interface ModerationClientLayoutProps {
   readonly children: ReactNode;
@@ -26,16 +24,13 @@ export default function ModerationClientLayout({ children }: ModerationClientLay
     pathname === '/moderators/editors' ||
     pathname === '/moderators/scientist-finder';
 
-  // Hub editors may open only the pages they share with moderators.
-  const canView =
-    !!user?.isModerator ||
-    (EDITOR_MODERATION_HREFS.includes(pathname) && isHubEditorOrModerator(user));
+  const isModerator = !!user?.isModerator;
 
   useEffect(() => {
-    if (!isLoading && !canView) {
+    if (!isLoading && !isModerator) {
       router.push('/');
     }
-  }, [isLoading, canView, router]);
+  }, [isLoading, isModerator, router]);
 
   if (isLoading) {
     return (
@@ -45,7 +40,7 @@ export default function ModerationClientLayout({ children }: ModerationClientLay
     );
   }
 
-  if (!canView) {
+  if (!isModerator) {
     return null;
   }
 
