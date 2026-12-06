@@ -2,8 +2,7 @@
 
 Next.js frontend for ResearchHub. All data comes from the Django API in
 `researchhub-backend`, reached through `NEXT_PUBLIC_API_URL`. Read that repo
-for API routes, permissions and payloads; `external_references/`, where it
-exists, is an old copy.
+for API routes, permissions and payloads.
 
 ## Checks
 
@@ -28,8 +27,10 @@ exists, is an old copy.
 
 ## Dev server pitfalls
 
-- `next dev` appends a `nextjs-agent-rules` block to this file on every start.
-  Revert it (`git checkout -- AGENTS.md`) before committing.
+- The `nextjs-agent-rules` block at the end of this file is managed by Next:
+  when an agent starts `next dev` and the block is missing or out of date for
+  the installed Next version, Next rewrites it. Keep it committed; if a Next
+  upgrade changes it, commit the new block with your work.
 - If `npm run type-check` fails only inside `.next/dev/types` (for example after
   deleting a route), delete `.next/dev/types` and rerun; `next dev` regenerates
   it.
@@ -87,3 +88,13 @@ Repo skills live in `.agents/skills/` (`rfp-landing-page`, `grill-me`).
 add a link there when adding a skill. Agents that don't load skills should read
 the matching `SKILL.md` before that kind of work, such as building an RFP
 landing page.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

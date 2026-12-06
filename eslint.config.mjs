@@ -59,7 +59,6 @@ export default defineConfig([
     'out/**',
     'build/**',
     'coverage/**',
-    'external_references/**',
     '.pnp.*',
     '.yarn/**',
     '.vercel/**',
