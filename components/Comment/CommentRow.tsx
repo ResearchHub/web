@@ -24,6 +24,7 @@ import { FeedItemActions } from '@/components/Feed/FeedItemActions';
 import { CommentReadOnly } from '@/components/Comment/CommentReadOnly';
 import {
   AiReviewSummary,
+  aiReviewAverageScore,
   isAiReviewComment,
 } from '@/components/work/AiPeerReviewCard/AiReviewSummary';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
@@ -103,6 +104,10 @@ export const CommentRow: FC<CommentRowProps> = ({
   const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
   const aiCategories = isAiReview ? (work?.aiPeerReview?.categoryScores ?? []) : [];
   const canCollapseAiReview = aiCategories.length > 0;
+  // The AI review shows its category average in the header, as other reviews show their score.
+  const headerScore = isAiReview
+    ? aiReviewAverageScore(aiCategories, comment.reviewScore)
+    : comment.reviewScore;
   const [isFullAiReviewOpen, setIsFullAiReviewOpen] = useState(false);
   const bodyId = useId();
   const relatedDocumentId = comment.thread?.objectId?.toString();
@@ -155,10 +160,10 @@ export const CommentRow: FC<CommentRowProps> = ({
                 <span className="flex items-center gap-1 text-xs text-gray-500">
                   <span aria-hidden="true">•</span>
                   Peer review
-                  {comment.reviewScore > 0 && !comment.isRemoved && !isAiReview && (
+                  {headerScore > 0 && !comment.isRemoved && (
                     <span className="ml-0.5 flex items-center gap-0.5 font-semibold text-gray-700">
                       <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />
-                      {comment.reviewScore} / 5
+                      {headerScore} / 5
                     </span>
                   )}
                 </span>
@@ -259,7 +264,6 @@ export const CommentRow: FC<CommentRowProps> = ({
 
         {isAiReview && (
           <AiReviewSummary
-            score={comment.reviewScore}
             categories={aiCategories}
             isFullReviewOpen={isFullAiReviewOpen}
             fullReviewId={bodyId}

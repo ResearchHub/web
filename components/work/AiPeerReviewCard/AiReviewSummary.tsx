@@ -1,4 +1,3 @@
-import { Star } from 'lucide-react';
 import type { AiReviewCategoryScore } from '@/types/aiPeerReview';
 import type { Comment } from '@/types/comment';
 import { cn } from '@/utils/styles';
@@ -28,8 +27,14 @@ export function isAiReviewComment(comment: Comment): boolean {
   );
 }
 
-/** The mean of the category scores to two decimals (4, 4, 5, 2 shows 3.75). */
-function averageScore(categories: AiReviewCategoryScore[], fallback: number): number {
+/**
+ * The AI review's score for its header: the mean of the category scores to two
+ * decimals (4, 4, 5, 2 shows 3.75), or the review's own score without categories.
+ */
+export function aiReviewAverageScore(
+  categories: AiReviewCategoryScore[],
+  fallback: number
+): number {
   if (categories.length === 0) return fallback;
   const total = categories.reduce((sum, c) => sum + c.score, 0);
   return Number((total / categories.length).toFixed(2));
@@ -55,8 +60,6 @@ function ScoreBar({ label, score, large }: { label: string; score: number; large
 }
 
 interface AiReviewSummaryProps {
-  /** The review's score, shown when there are no categories; nothing shows when it is 0. */
-  score: number;
   categories: AiReviewCategoryScore[];
   isFullReviewOpen: boolean;
   fullReviewId?: string;
@@ -65,36 +68,21 @@ interface AiReviewSummaryProps {
 }
 
 /**
- * The AI review at a glance, above its text: the average score,
- * Overall impact with its rationale, and a bar for each other category.
+ * The AI review at a glance, above its text: Overall impact with its rationale
+ * and a bar for each other category. Its average score sits in the header,
+ * next to "Peer review", like any other review.
  */
 export function AiReviewSummary({
-  score: reviewScore,
   categories,
   isFullReviewOpen,
   fullReviewId,
   onToggleFullReview,
 }: AiReviewSummaryProps) {
-  const score = averageScore(categories, reviewScore);
   const overallImpact = categories.find((c) => c.key === OVERALL_IMPACT);
   const otherCategories = categories.filter((c) => c.key !== OVERALL_IMPACT);
 
   return (
     <div className="mt-2 flex flex-col gap-3" data-testid="ai-review-summary">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        {score > 0 && (
-          <span className="inline-flex items-center gap-1 text-[15px] font-semibold leading-[22px] text-gray-900">
-            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
-            <span>{score} / 5</span>
-          </span>
-        )}
-        {score > 0 && categories.length > 0 && (
-          <span className="text-[13px] leading-[18px] text-gray-600">
-            Average of {categories.length} categories
-          </span>
-        )}
-      </div>
-
       {overallImpact && (
         <div
           className="flex flex-col gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3.5 py-3"
