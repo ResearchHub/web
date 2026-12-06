@@ -34,6 +34,8 @@ export interface KeyInsightCheck {
    * until written, and for answers on reviews that were not awarded.
    */
   summary: string | null;
+  /** Editors only: the reviewer's full note. */
+  note: string | null;
   reviewer: { name: string; authorId: number | null; profileImage: string | null } | null;
 }
 
@@ -57,7 +59,11 @@ export interface KeyInsightItem {
   fixSuggestedAt: string | null;
   /** Editors only: the AI's reason, with the quote from the proposal. */
   fixNote: string | null;
+  /** Editors only: the reviewers' majority; `null` on a tie or without answers. */
+  suggestedOutcome: KeyInsightOutcome | null;
 }
+
+export type KeyInsightOutcome = 'confirmed' | 'not_confirmed';
 
 /** A short fact about the proposal, such as "Runs" / "18 months". */
 export interface KeyInsightFact {
@@ -161,6 +167,7 @@ function transformCheck(raw: unknown): KeyInsightCheck | null {
     commentId: numOrNull(o.comment_id),
     verdict,
     summary: strOrNull(o.summary)?.trim() ?? null,
+    note: strOrNull(o.note)?.trim() || null,
     reviewer: transformReviewer(o.user),
   };
 }
@@ -187,6 +194,7 @@ function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightIte
     decidedAt: strOrNull(raw.decided_at),
     fixSuggestedAt: strOrNull(raw.fix_suggested_at),
     fixNote: strOrNull(raw.fix_note),
+    suggestedOutcome: oneOf(raw.suggested_outcome, ['confirmed', 'not_confirmed'] as const),
   };
 }
 
