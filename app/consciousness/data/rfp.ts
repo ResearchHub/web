@@ -1,6 +1,7 @@
 import type { Work } from '@/types/work';
 import { isGrantActive, type Grant } from '@/types/grant';
 import config from './rfp.config.json';
+import { menuWork } from '@/components/RfpLanding/liveRfp';
 
 /**
  * The consciousness RFP: which ResearchHub post it is, and the figures the
@@ -66,6 +67,8 @@ export interface RfpView {
   grantId: number | null;
   /** The RFP's own page, kept reachable with `?view=rfp`. */
   rfpHref: string | null;
+  /** The RFP post, trimmed for the hero's menu. Null when no RFP is loaded. */
+  menuWork: Work | null;
   raisedUsd: number;
   goalUsd: number;
   /** Phase 1's end date, ISO. */
@@ -93,6 +96,7 @@ export function rfpView(work: Work | null): RfpView {
   return {
     grantId: grant?.id != null ? Number(grant.id) : null,
     rfpHref: work && grant ? `/rfp/${work.id}/${work.slug}?view=rfp` : null,
+    menuWork: work && grant ? menuWork(work) : null,
     raisedUsd: pool?.amountRaised.usd ?? 0,
     goalUsd: CAMPAIGN.goalUsd,
     goalBy: CAMPAIGN.goalBy,

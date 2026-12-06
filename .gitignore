@@ -47,7 +47,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-external_references/
 
 .cursor/
-.claude/
+# Local Claude Code files stay ignored; the skill links are shared.
+.claude/*
+!.claude/skills/

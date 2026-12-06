@@ -513,6 +513,7 @@ export const CommentItem = ({
           comment={comment}
           contentType={contentType}
           bountyId={selectedBountyId}
+          work={work}
           onBountyUpdated={() => {
             // Refresh the comments using the context
             forceRefresh();
