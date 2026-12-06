@@ -8,9 +8,8 @@ import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analy
 export type HomeCta =
   | 'see_all_rfps'
   | 'see_all_proposals'
-  // The closing band's two buttons.
-  | 'fund_a_proposal'
-  | 'post_a_proposal';
+  // The closing band's button.
+  | 'sign_up';
 
 export type HomeSection = 'open_funding' | 'proposals';
 export type HomeCardKind = 'rfp' | 'proposal';

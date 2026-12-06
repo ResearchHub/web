@@ -1,27 +1,26 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { newDraftTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
 import { ShaderBackdrop } from '@/components/Auth/takeover/ShaderBackdrop';
-import { buttonVariants } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
+import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { cn } from '@/utils/styles';
 import { CLOSING_BAND_SHADER } from './closingBandShader';
 import { useHomeAnalytics } from './homeAnalytics';
 import { useSeenOnce } from './useSeenOnce';
 
-const CTA_SIZE = 'h-11 px-5 text-[15px] tablet:!h-12 tablet:!px-7 tablet:!text-base';
-const POST_PROPOSAL_HREF = workspaceHref(newDraftTarget('need_funding'));
+/** The dark ground the closing band's shader draws on, which the footer under it keeps. */
+export const CLOSING_GROUND = 'bg-[#02040c]';
 
 /**
  * The end of the homepage, about the hero's height: an invitation to join, in
- * a line, then Fund a proposal and Post a proposal, over waves of signal. The
- * shader starts once the band is near the view (until then, and without
- * WebGL2, its dark ground shows), draws only while on screen, and bends toward
- * the mouse.
+ * a line, then Sign up, over waves of signal. The shader starts once the band
+ * is near the view (until then, and without WebGL2, its dark ground shows),
+ * draws only while on screen, and bends toward the mouse.
  */
 export function HomeClosingBand() {
   const analytics = useHomeAnalytics();
+  const { showAuthModal } = useAuthModalContext();
   const [near, setNear] = useState(false);
   const ref = useSeenOnce<HTMLElement>(() => setNear(true), '400px 0px');
 
@@ -29,7 +28,10 @@ export function HomeClosingBand() {
     <section
       ref={ref}
       aria-labelledby="home-closing-title"
-      className="relative isolate flex min-h-[320px] items-center justify-center overflow-hidden bg-[#02040c] px-4 py-16 text-center tablet:!min-h-[360px] tablet:!px-8"
+      className={cn(
+        'relative isolate flex min-h-[320px] items-center justify-center overflow-hidden px-4 py-16 text-center tablet:!min-h-[360px] tablet:!px-8',
+        CLOSING_GROUND
+      )}
     >
       {near && (
         <ShaderBackdrop
@@ -54,25 +56,17 @@ export function HomeClosingBand() {
         <p className="mt-3 text-pretty text-[15.5px] leading-normal text-white/75 tablet:!text-[17px]">
           Join the researchers and funders shaping what science discovers next.
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 tablet:!mt-7">
-          <Link
-            href="/fund/proposals"
-            onClick={() => analytics.ctaClicked('fund_a_proposal')}
-            className={cn(buttonVariants({ variant: 'inverse' }), CTA_SIZE)}
+        <div className="mt-6 flex justify-center tablet:!mt-7">
+          <Button
+            variant="inverse"
+            onClick={() => {
+              analytics.ctaClicked('sign_up');
+              showAuthModal();
+            }}
+            className="h-11 px-7 text-[15px] tablet:!h-12 tablet:!px-9 tablet:!text-base"
           >
-            Fund a proposal
-          </Link>
-          <Link
-            href={POST_PROPOSAL_HREF}
-            onClick={() => analytics.ctaClicked('post_a_proposal')}
-            className={cn(
-              buttonVariants({ variant: 'ghost' }),
-              CTA_SIZE,
-              'border border-white/30 text-white hover:bg-white/10 focus-visible:ring-white focus-visible:ring-offset-[#02040c]'
-            )}
-          >
-            Post a proposal
-          </Link>
+            Sign up
+          </Button>
         </div>
       </div>
     </section>
