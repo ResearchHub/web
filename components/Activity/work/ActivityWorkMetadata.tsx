@@ -4,6 +4,7 @@ import { FC } from 'react';
 import { Star } from 'lucide-react';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Logo } from '@/components/ui/Logo';
+import { formatReviewScore } from '@/utils/number';
 import { cn } from '@/utils/styles';
 import type { ActivityWork, WorkCardPresentation } from '../lib/activityWork.utils';
 
@@ -74,7 +75,7 @@ export const ActivityWorkMetadata: FC<ActivityWorkMetadataProps> = ({ work, pres
                 </div>
                 <div className="flex items-center justify-end gap-1 font-extrabold font-mono text-sm leading-tight text-white/80">
                   <Star size={11} className="fill-amber-400 text-amber-400" />
-                  {score.toFixed(1)}
+                  {formatReviewScore(score)}
                 </div>
               </div>
             )}

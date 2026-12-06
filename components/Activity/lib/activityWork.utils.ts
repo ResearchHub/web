@@ -12,7 +12,7 @@ import {
   type ActivityCommentKind,
 } from './activityDisplay.utils';
 import { formatCurrency } from '@/utils/currency';
-import { toOptionalNumber } from '@/utils/number';
+import { formatReviewScore, toOptionalNumber } from '@/utils/number';
 import { awardRaisedLabel, isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import type {
@@ -480,7 +480,7 @@ function getCoverStats(
   const stats: WorkCoverStat[] = [];
   const rating = resolveCoverRating(work);
   if (rating != null) {
-    stats.push({ label: 'Rating', value: rating.toFixed(1), tone: 'rating' });
+    stats.push({ label: 'Rating', value: formatReviewScore(rating), tone: 'rating' });
   }
   const slotStat = getSlotStat(slot, work, showUSD, exchangeRate);
   if (slotStat) stats.push(slotStat);

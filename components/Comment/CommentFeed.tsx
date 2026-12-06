@@ -20,6 +20,15 @@ import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { useUser } from '@/contexts/UserContext';
 import { CommentEmptyState } from './CommentEmptyState';
 import { CreateBountyModal } from '@/components/modals/CreateBountyModal';
+import {
+  requestedReviewPoints,
+  reviewBountyPoints,
+} from '@/components/work/KeyInsights/keyInsights';
+import { isWorkAuthor } from '@/components/work/lib/workAuthors';
+import { useShowProposalTab } from '@/components/work/lib/workTabs';
+import { PointAnswersEditor } from './PointAnswersEditor';
+import { pointAnswersError, type RequestedPoint } from './lib/pointAnswers';
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { canManageBounties } from '@/components/Bounty/lib/bountyUtil';
 import { useShareModalContext } from '@/contexts/ShareContext';
 import { isPubliclyShareable } from '@/utils/share';
@@ -72,6 +81,15 @@ function CommentFeed({
   const { user } = useUser();
   const canCreateBounty = canManageBounties(user);
   const [isBountyModalOpen, setIsBountyModalOpen] = useState(false);
+  const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
+  // A review on a bounty with key insight points answers those points.
+  const requestedPoints = useMemo(
+    () =>
+      commentType === 'REVIEW' && showNewKeyInsights
+        ? requestedReviewPoints(work?.aiPeerReview)
+        : [],
+    [commentType, showNewKeyInsights, work?.aiPeerReview]
+  );
 
   const handleCreateBounty = useCallback(() => {
     setIsBountyModalOpen(true);
@@ -103,6 +121,7 @@ function CommentFeed({
           unifiedDocumentId={unifiedDocumentId}
           work={work}
           workAuthors={workAuthors}
+          requestedPoints={requestedPoints}
           belowEditor={belowEditor}
           readOnly={readOnly}
           onlyAssessedReviews={onlyAssessedReviews}
@@ -113,6 +132,7 @@ function CommentFeed({
           isOpen={isBountyModalOpen}
           onClose={handleCloseBountyModal}
           workId={documentId.toString()}
+          keyInsightPoints={showNewKeyInsights ? reviewBountyPoints(work?.aiPeerReview) : []}
         />
       )}
     </CommentProvider>
@@ -136,9 +156,11 @@ function CommentFeedContent({
   belowEditor,
   readOnly = false,
   onlyAssessedReviews = false,
+  requestedPoints = [],
 }: Omit<CommentFeedProps, 'documentId'> & {
   onCreateBounty: () => void;
   canCreateBounty?: boolean;
+  requestedPoints?: RequestedPoint[];
 }) {
   // Add debugging for content component if debug is enabled
   useEffect(() => {
@@ -181,6 +203,15 @@ function CommentFeedContent({
       (authorship) => authorship.authorProfile.id === user?.authorProfile?.id
     );
   }, [user?.id, user?.authorProfile?.id, workAuthors]);
+  // The proposal's authors cannot answer its points; they write an ordinary review.
+  const answersPoints =
+    !!user &&
+    requestedPoints.length > 0 &&
+    !isCurrentUserAuthor &&
+    !(
+      work &&
+      (isWorkAuthor(work.authors, user.authorProfile?.id) || work.createdByUserId === user.id)
+    );
 
   const handleSubmit = useCallback(
     async ({ content, rating: overallRating }: { content: CommentContent; rating?: number }) => {
@@ -230,7 +261,9 @@ function CommentFeedContent({
         return true;
       } catch (error) {
         console.error('Error creating comment:', error);
-        toast.error('Failed to submit comment. Please try again.', { id: toastId });
+        toast.error(pointAnswersError(error) ?? 'Failed to submit comment. Please try again.', {
+          id: toastId,
+        });
         return false;
       }
     },
@@ -321,7 +354,15 @@ function CommentFeedContent({
     <div className={cn('space-y-6', className)}>
       {!hideEditor && (
         <div className="mt-4 mb-6">
-          {!readOnly && (
+          {!readOnly && answersPoints && work && (
+            <RequestedPointsReview
+              work={work}
+              points={requestedPoints}
+              onSubmit={handleSubmit}
+              storageKey={storageKey}
+            />
+          )}
+          {!readOnly && !answersPoints && (
             <AuthenticatedCommentEditor
               onSubmit={handleSubmit}
               placeholder="Add a comment..."
@@ -399,6 +440,29 @@ function CommentFeedContent({
         )}
       </div>
     </div>
+  );
+}
+
+/** The review form for a bounty with key insight points, on a proposal's Reviews tab. */
+function RequestedPointsReview({
+  work,
+  points,
+  onSubmit,
+  storageKey,
+}: {
+  work: Work;
+  points: RequestedPoint[];
+  onSubmit: (params: { content: CommentContent; rating?: number }) => Promise<boolean>;
+  storageKey: string;
+}) {
+  const showTab = useShowProposalTab(work);
+  return (
+    <PointAnswersEditor
+      points={points}
+      onSubmit={onSubmit}
+      storageKey={storageKey}
+      onOpenConversation={() => showTab('conversation')}
+    />
   );
 }
 

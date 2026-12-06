@@ -17,6 +17,7 @@ import { toAuthorListAuthors } from '@/components/work/lib/workAuthors';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 import { formatTimestamp } from '@/utils/date';
+import { formatReviewScore } from '@/utils/number';
 import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
 
@@ -77,7 +78,7 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
             )}
           >
             <Star className="h-3 w-3 fill-current" aria-hidden="true" />
-            {reviewScore.toFixed(1)}
+            {formatReviewScore(reviewScore)}
             {reviewCount > 0 && ` · ${reviewCount} review${pluralizeSuffix(reviewCount)}`}
           </button>
         )}

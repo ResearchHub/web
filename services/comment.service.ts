@@ -46,6 +46,13 @@ export interface CreateCommentOptions {
   commentType?: CommentType;
   threadType?: string;
   mentions: string[];
+  /** Key insight points a review bounty asks about, with their questions. */
+  keyInsightPoints?: BountyPointSelection;
+}
+
+export interface BountyPointSelection {
+  itemIds: number[];
+  questions: Record<number, string | null>;
 }
 
 export interface UpdateCommentOptions {
@@ -100,6 +107,7 @@ export class CommentService {
     commentType = 'GENERIC_COMMENT',
     threadType,
     mentions,
+    keyInsightPoints,
   }: CreateCommentOptions): Promise<Comment> {
     const contentTypePath = mapAppContentTypeToApiType(contentType);
     const path =
@@ -126,6 +134,11 @@ export class CommentService {
         thread_type: threadType,
       }),
       ...(mentions && { mentions }),
+      ...(bountyAmount &&
+        keyInsightPoints?.itemIds.length && {
+          key_insight_item_ids: keyInsightPoints.itemIds,
+          key_insight_questions: keyInsightPoints.questions,
+        }),
     };
 
     const response = await ApiClient.post<any>(path, payload);

@@ -5,6 +5,8 @@ export interface SectionHeaderProps {
   title: string;
   description?: string;
   rating: number;
+  /** On an answer to a key insight point: agree, partly or disagree. */
+  verdict?: string | null;
 }
 
 /**
