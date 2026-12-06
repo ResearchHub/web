@@ -4,32 +4,29 @@ This custom ESLint rule enforces that all work document pages include the `WorkD
 
 ## What it does
 
-The rule checks that files matching the pattern `app/**/[id]/[slug]/**/page.tsx` (work document pages) include:
+The rule runs on the work document pages listed under [Files affected](#files-affected) and checks that each one:
 
-1. An import for `WorkDocumentTracker` from `@/components/WorkDocumentTracker`
-2. The `<WorkDocumentTracker work={work} metadata={metadata} tab="..." />` component in the Suspense block
+1. Imports `WorkDocumentTracker` from `@/components/WorkDocumentTracker`
+2. Renders `<WorkDocumentTracker work={...} metadata={...} tab="..." />` with all three props
 
 ## Usage
 
-### Running the rule
-
 ```bash
-# Lint all work pages
+# Lint only the work pages
 npm run lint:work-pages
 
-# Run type-check (includes our ESLint rule)
-npm run type-check
-
-# Lint a specific work page
-npx eslint app/paper/[id]/[slug]/page.tsx --rulesdir eslint-rules
+# The rule also runs as part of the full lint
+npm run lint
 ```
 
-### Error message
+`npm run type-check` does not run ESLint, so it will not catch a missing tracker.
 
-If the rule detects a missing `WorkDocumentTracker`, it will show:
+### Error messages
 
 ```
-error  Work document pages must include <WorkDocumentTracker work={work} metadata={metadata} tab="..." /> component. Add it after <SearchHistoryTracker> in the Suspense block  work-document-tracking
+Work document pages must import { WorkDocumentTracker } from '@/components/WorkDocumentTracker'.
+Work document pages must render <WorkDocumentTracker work={...} metadata={...} tab="..." />.
+WorkDocumentTracker is missing required <props>.
 ```
 
 ## Required pattern
@@ -58,46 +55,16 @@ export default async function WorkPage({ params }: Props) {
 
 ## Files affected
 
-The rule applies to all work document pages:
+The rule is registered in `eslint.config.mjs` for these pages:
 
 - `app/paper/[id]/[slug]/**/page.tsx`
 - `app/post/[id]/[slug]/**/page.tsx`
-- `app/fund/[id]/[slug]/**/page.tsx`
+- `app/proposal/[id]/[slug]/**/page.tsx`
 - `app/question/[id]/[slug]/**/page.tsx`
-- `app/rfp/[id]/[slug]/**/page.tsx`
+- `app/report/[id]/[slug]/**/page.tsx`
 
-## Configuration
+## Enforcement
 
-The rule is configured in `.eslintrc.json`:
-
-```json
-{
-  "overrides": [
-    {
-      "files": ["app/**/\\[id\\]/\\[slug\\]/**/page.tsx"],
-      "rules": {
-        "work-document-tracking": "error"
-      }
-    }
-  ]
-}
-```
-
-## Integration with Development Workflow
-
-The rule is automatically enforced in several ways:
-
-### Pre-commit Hooks
-
-- **lint-staged** runs `npm run type-check` for TypeScript files
-- **Pre-commit** hooks will catch missing WorkDocumentTracker before commits
-
-### CI/CD Pipeline
-
-- **Type-check command** includes the ESLint rule
-- **Build processes** using `npm run type-check` will fail if trackers are missing
-
-### IDE Integration
-
-- **ESLint extensions** will show errors in real-time
-- **TypeScript errors** will include ESLint rule violations
+- `npm run lint` and `npm run lint:work-pages` report it.
+- The pre-commit hook (lint-staged) runs `eslint --fix` on staged files, so a commit that touches one of these pages fails if the tracker is missing.
+- ESLint editor extensions show it inline.
