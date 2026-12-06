@@ -25,7 +25,8 @@ import toast from 'react-hot-toast';
 
 interface UseWorkHeaderMenuItemsOptions {
   work: Work;
-  metadata: WorkMetadata;
+  /** Only its fundraise is read, so pages without metadata can pass `{}`. */
+  metadata: Pick<WorkMetadata, 'fundraising'>;
   permissions: {
     user: any;
     selectedOrg: any;

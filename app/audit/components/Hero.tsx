@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
+import { AdminMenu } from '@/components/RfpLanding/AdminMenu';
 import { BackButton } from '@/app/consciousness/components/BackButton';
 import { AddToPoolButton, HowToApplyLink, SubmitProposalButton } from './Actions';
 import { HeroArt } from './HeroArt';
@@ -40,13 +41,20 @@ export function Hero({ rfp }: { rfp: RfpView }) {
             <Logo size={30} />
           </Link>
         </div>
-        <a
-          href="#proposal"
-          className="whitespace-nowrap text-[14.5px] font-medium text-[var(--a-ink)] underline decoration-[color:var(--a-line-2)] underline-offset-4 hover:decoration-current"
-        >
-          <span className="tablet:hidden">How it works</span>
-          <span className="hidden tablet:inline">See how the audit works</span>
-        </a>
+        <div className="flex items-center gap-1.5">
+          <a
+            href="#proposal"
+            className="whitespace-nowrap text-[14.5px] font-medium text-[var(--a-ink)] underline decoration-[color:var(--a-line-2)] underline-offset-4 hover:decoration-current"
+          >
+            <span className="tablet:hidden">How it works</span>
+            <span className="hidden tablet:inline">See how the audit works</span>
+          </a>
+          <AdminMenu
+            work={rfp.menuWork}
+            rfpHref={rfp.rfpHref}
+            className="text-[var(--a-ink)] hover:bg-[rgb(var(--a-ink-rgb)/0.08)]"
+          />
+        </div>
       </header>
 
       <div className="relative z-10 mt-auto px-5 pb-12 pt-[max(33svh,min(70vw,300px))] tablet:my-auto tablet:w-[min(780px,62%)] tablet:px-10 tablet:py-24 content-lg:px-16">
