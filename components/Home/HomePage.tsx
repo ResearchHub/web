@@ -7,6 +7,7 @@ import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeClosingBand } from './HomeClosingBand';
+import { HomeFooter } from './HomeFooter';
 import { useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS } from './homeLayout';
 import { HomeHeroBand } from './hero/HomeHeroBand';
@@ -20,7 +21,8 @@ import { useOpenFunding } from './useOpenFunding';
  * proposals raising now (a section each) on the left, and Latest activity on
  * the right, which reaches the top as the lists do and stays there until they
  * end. On smaller screens Latest activity comes after the cards. A dark band
- * with one line about ResearchHub ends the page.
+ * with one line about ResearchHub and Sign up, then a row of footer links,
+ * ends the page.
  * Signing in here reloads `/`, which gives members the feed.
  */
 export function HomePage() {
@@ -43,7 +45,12 @@ export function HomePage() {
       navigation="topBar"
       contentWidth="wide"
       rightSidebar={false}
-      bottomBanner={<HomeClosingBand />}
+      bottomBanner={
+        <>
+          <HomeClosingBand />
+          <HomeFooter />
+        </>
+      }
     >
       <HomeHeroBand />
       {/* As much space under the lists as over them, with the page's own 24px. */}
