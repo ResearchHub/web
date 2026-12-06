@@ -19,7 +19,7 @@ const ProposalContributePanel = dynamic(
 );
 
 /**
- * The proposals tab: scientists' own plans raising money now, funded
+ * The proposals section: scientists' own plans raising money now, funded
  * directly. While a new order loads, the last one stays, dimmed.
  */
 export function ProposalGrid({ proposals }: { readonly proposals: OpenProposals }) {
@@ -70,7 +70,7 @@ export function ProposalGrid({ proposals }: { readonly proposals: OpenProposals 
         <Link
           href="/fund/proposals"
           onClick={() => analytics.ctaClicked('see_all_proposals')}
-          className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
+          className={cn(buttonVariants({ variant: 'ghost', size: 'md' }), 'gap-1.5')}
         >
           See all proposals
           <ArrowRight className="h-4 w-4" aria-hidden />

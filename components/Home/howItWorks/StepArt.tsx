@@ -3,7 +3,7 @@ import type { HomeStepId } from '../homeCopy';
 
 /**
  * Each drawing fills its plate, which sets the size. Outlines are the brand
- * blue; amber is for what's worth something: the pencil, scores, money.
+ * blue; amber is for what's worth something: scores, money.
  */
 const ART = 'h-full w-full overflow-visible';
 
@@ -93,64 +93,8 @@ function IdeaArt() {
   );
 }
 
-/** A yellow pencil lying along the x axis, its point at the origin. */
-function Pencil() {
-  return (
-    <g className="stroke-primary-500" strokeWidth={1.6} strokeLinejoin="round">
-      <path d="M5.5 -3.2H18.5V3.2H5.5Z" className="fill-amber-300" />
-      <path
-        d="M18.5 -3.2H21.4A1 1 0 0 1 22.4 -2.2V2.2A1 1 0 0 1 21.4 3.2H18.5Z"
-        className="fill-primary-100"
-      />
-      <path d="M0 0L5.5 -3.2V3.2Z" className="fill-white" />
-      <path d="M0 0L2.2 -1.28V1.28Z" className="fill-primary-500" />
-    </g>
-  );
-}
-
-/** 2. Proposals being written: two pages, a pencil finishing the last line. */
-function ProposalsArt() {
-  return (
-    <svg viewBox="0 0 48 48" className={ART}>
-      <rect
-        x={15}
-        y={5}
-        width={24}
-        height={30}
-        rx={3}
-        className="fill-primary-50 stroke-primary-300"
-        strokeWidth={1.8}
-      />
-      <rect
-        x={8}
-        y={11}
-        width={24}
-        height={31}
-        rx={3}
-        className="fill-white stroke-primary-500"
-        strokeWidth={2}
-      />
-      <line
-        x1={12.5}
-        x2={22}
-        y1={18}
-        y2={18}
-        className="stroke-primary-500"
-        strokeWidth={2.2}
-        strokeLinecap="round"
-      />
-      <TextLine x1={12.5} x2={27.5} y={24} />
-      <TextLine x1={12.5} x2={25} y={29} />
-      <TextLine x1={12.5} x2={20.5} y={34} />
-      <g transform="translate(22.5 37.5) rotate(-42)">
-        <Pencil />
-      </g>
-    </svg>
-  );
-}
-
-/** 3. A proposal scored by a reviewer: their face on its corner, stars under its text. */
-function ReviewArt() {
+/** 2. A proposal and its peer review: the reviewer's face on its corner, stars under its text. */
+function ReviewedProposalArt() {
   return (
     <svg viewBox="0 0 48 48" className={ART}>
       <rect
@@ -184,7 +128,7 @@ function ReviewArt() {
   );
 }
 
-/** 4. A hand giving coins: lucide's hand-coins, doubled to this grid. */
+/** 3. A hand giving coins: lucide's hand-coins, doubled to this grid. */
 function FundingArt() {
   return (
     <svg viewBox="0 0 48 48" className={ART}>
@@ -208,7 +152,6 @@ function FundingArt() {
 
 export const STEP_ART: Record<HomeStepId, ComponentType> = {
   idea: IdeaArt,
-  proposals: ProposalsArt,
-  review: ReviewArt,
+  proposals: ReviewedProposalArt,
   funding: FundingArt,
 };

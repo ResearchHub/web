@@ -1,16 +1,31 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { resolveReviewScore } from '@/components/Activity/lib/activityWork.utils';
+import { Avatar } from '@/components/ui/Avatar';
 import type { FeedEntry, FeedPostContent } from '@/types/feed';
-import { buildWorkUrl } from '@/utils/url';
+import { buildAuthorUrl, buildWorkUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
-import { AMOUNT, CARD_COVER, CARD_SHELL, CardContributeButton, usd } from '../OpenFundingCard';
+import {
+  CARD_BODY,
+  CARD_COVER,
+  CARD_PEOPLE,
+  CARD_SHELL,
+  CardContributeButton,
+  CardDot,
+  CardFoot,
+  CardFunders,
+  CardReviewScore,
+} from '../OpenFundingCard';
 
 /**
- * One proposal raising money: its cover, who wrote it and which RFP it
- * answers, its title, how far it is to its goal, and Contribute. The rest of
- * the card opens the proposal.
+ * One proposal raising money: its cover, with its author's face on the cover's
+ * edge; who wrote it and which RFP it answers, or the nonprofit its funds go
+ * to; its title, its peer review score once a review is scored and who funded
+ * it, then a bar of how far it is toward its goal, and the goal beside
+ * Contribute. Faces open profiles; the rest of the card opens the proposal.
  */
 export function OpenProposalCard({
   entry,
@@ -23,12 +38,20 @@ export function OpenProposalCard({
 }) {
   const content = entry.content as FeedPostContent;
   const href = buildWorkUrl({ id: content.id, slug: content.slug, contentType: 'preregistration' });
-  const author = content.authors[0]?.fullName;
+  const author = content.authors[0];
   const answers = entry.associatedGrants?.[0]?.shortTitle;
-  const goal = content.fundraise?.goalAmount.usd ?? 0;
-  const raised = content.fundraise?.amountRaised.usd ?? 0;
-  const funders = content.fundraise?.contributors.numContributors ?? 0;
-  const share = goal > 0 ? Math.min(1, raised / goal) : 0;
+  const nonprofit = entry.nonprofit?.name;
+  const fundraise = content.fundraise;
+  const goal = fundraise?.goalAmount.usd ?? 0;
+  const funders = fundraise?.contributors.numContributors ?? 0;
+  const score = resolveReviewScore(entry);
+  // Names without a profile (id 0) are not links.
+  const profileHref = author?.id ? buildAuthorUrl(author.id) : null;
+  const authorFace = author && (
+    <span className="shrink-0 rounded-full bg-white ring-[3px] ring-white">
+      <Avatar src={author.profileImage} alt={author.fullName} size="md" disableTooltip />
+    </span>
+  );
 
   return (
     <article className={CARD_SHELL}>
@@ -49,10 +72,51 @@ export function OpenProposalCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 px-3.5 pb-3.5 pt-2.5">
-        <p className="truncate text-[12.5px] text-gray-500">
-          {[author, answers && `for ${answers}`].filter(Boolean).join(' · ')}
-        </p>
+      <div className={CARD_BODY}>
+        {/* The author's face sits on the cover's edge, half on the image and half
+            on the card; the name runs beside it, under the edge. Face and name
+            open the author's profile; the rest of the line passes clicks
+            through to the card's link. */}
+        <div
+          className={cn(
+            'pointer-events-none relative z-[1] flex min-w-0 items-end gap-1 text-[13.5px] text-gray-600',
+            author && '-mt-[34px]'
+          )}
+        >
+          {nonprofit ? (
+            <NonprofitByline
+              authorName={author?.fullName}
+              face={authorFace}
+              profileHref={profileHref}
+              nonprofit={nonprofit}
+            />
+          ) : (
+            <>
+              {author &&
+                (profileHref ? (
+                  <Link
+                    href={profileHref}
+                    className="group/author pointer-events-auto flex min-w-0 items-end gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                  >
+                    {authorFace}
+                    <span className="truncate leading-5 group-hover/author:text-gray-900 group-hover/author:underline">
+                      {author.fullName}
+                    </span>
+                  </Link>
+                ) : (
+                  <span className="flex min-w-0 items-end gap-2.5">
+                    {authorFace}
+                    <span className="truncate leading-5">{author.fullName}</span>
+                  </span>
+                ))}
+              {answers && (
+                <span className="min-w-0 truncate leading-5">
+                  {author && '· '}for {answers}
+                </span>
+              )}
+            </>
+          )}
+        </div>
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-[1.32] tracking-tight text-gray-900">
           <Link
             href={href}
@@ -63,36 +127,84 @@ export function OpenProposalCard({
           </Link>
         </h3>
 
-        <div className="mt-auto pt-2">
-          <div className="flex items-baseline gap-1.5 text-[12.5px] text-gray-500">
-            <strong className={cn(AMOUNT, 'text-[15px] font-semibold text-gray-900')}>
-              {usd(raised)}
-            </strong>
-            raised of <span className={AMOUNT}>{usd(goal)}</span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Funding progress"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(share * 100)}
-            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100"
-          >
-            <div
-              className="h-full rounded-full bg-emerald-500"
-              style={{ width: `${Math.max(share * 100, 2)}%` }}
+        {/* Its score and who funded it; nothing until it has either. */}
+        {(score != null || funders > 0) && (
+          <div className={CARD_PEOPLE}>
+            {score != null && <CardReviewScore score={score} />}
+            {score != null && funders > 0 && <CardDot />}
+            <CardFunders
+              faces={(fundraise?.contributors.topContributors ?? []).map(({ authorProfile }) => ({
+                src: authorProfile?.profileImage || '',
+                alt: authorProfile?.fullName ?? '',
+                authorId: authorProfile?.id,
+              }))}
+              total={funders}
             />
           </div>
-          <div className="mt-2.5 flex items-center gap-2 text-[12.5px] text-gray-500">
-            {funders} {funders === 1 ? 'funder' : 'funders'}
-            {onContribute && (
-              <span className="ml-auto">
-                <CardContributeButton title={content.title} onClick={onContribute} />
-              </span>
-            )}
-          </div>
-        </div>
+        )}
+
+        <CardFoot
+          money={{ raised: fundraise?.amountRaised.usd ?? 0, goal: goal > 0 ? goal : null }}
+        >
+          {onContribute && <CardContributeButton title={content.title} onClick={onContribute} />}
+        </CardFoot>
       </div>
     </article>
+  );
+}
+
+/**
+ * The byline of a proposal whose funds go to a nonprofit: the author's face,
+ * then "Darren Wang · Governing Council of the University of Toronto" when both
+ * fit, and the nonprofit alone when they don't. The words run in a reversed,
+ * wrapping row one line tall: the nonprofit is placed first, so a name that
+ * doesn't fit before it wraps onto a second line, which is cut off.
+ */
+function NonprofitByline({
+  authorName,
+  face,
+  profileHref,
+  nonprofit,
+}: {
+  readonly authorName?: string;
+  readonly face: ReactNode;
+  readonly profileHref: string | null;
+  readonly nonprofit: string;
+}) {
+  return (
+    <span className="flex min-w-0 flex-1 items-end gap-2.5">
+      {face &&
+        (profileHref ? (
+          <Link
+            href={profileHref}
+            className="pointer-events-auto shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          >
+            {face}
+          </Link>
+        ) : (
+          face
+        ))}
+      <span className="flex h-5 min-w-0 flex-1 flex-row-reverse flex-wrap justify-end overflow-hidden leading-5">
+        <span className="min-w-0 truncate">{nonprofit}</span>
+        {authorName && (
+          <span className="shrink-0 whitespace-pre">
+            {profileHref ? (
+              // The face is the profile's link for the keyboard and screen readers.
+              <Link
+                href={profileHref}
+                tabIndex={-1}
+                aria-hidden
+                className="pointer-events-auto hover:text-gray-900 hover:underline"
+              >
+                {authorName}
+              </Link>
+            ) : (
+              authorName
+            )}
+            {' · '}
+          </span>
+        )}
+      </span>
+    </span>
   );
 }

@@ -1,19 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { Tabs } from '@/components/ui/Tabs';
+import { type ReactNode, useState } from 'react';
 import { cn } from '@/utils/styles';
-import { type HomeTab, useHomeAnalytics } from './homeAnalytics';
+import { type HomeSection, useHomeAnalytics } from './homeAnalytics';
 import { OpenFundingGrid, RFP_SORTS, type RfpSort } from './OpenFundingGrid';
 import type { OpenFunding } from './useOpenFunding';
 import { useSeenOnce } from './useSeenOnce';
 import { ProposalGrid } from './proposals/ProposalGrid';
 import { PROPOSAL_SORTS, type ProposalSort, useOpenProposals } from './proposals/useOpenProposals';
-
-const TABS = [
-  { id: 'rfps', label: 'RFPs' },
-  { id: 'proposals', label: 'Proposals' },
-];
 
 /** A quiet row of sort buttons, the picked one on a grey chip. */
 function SortButtons<K extends string>({
@@ -52,49 +46,60 @@ function SortButtons<K extends string>({
 }
 
 /**
- * Both sides of the market under the hero, one tab each: RFPs (funders
- * asking, scientists apply; closed ones last) and proposals raising now
- * (scientists asking, funders give). Each tab keeps its own order. RFPs are
- * all loaded and sorted here; proposals are sorted by the server and load when
- * their tab is opened.
+ * A list's heading: a bold title on a black rule as wide as the list, and the
+ * list's sort buttons on the right (under the title on phones). Reports the
+ * section seen once the title is wholly on screen.
+ */
+function SectionHeading({
+  id,
+  title,
+  section,
+  sorts,
+}: {
+  readonly id: string;
+  readonly title: string;
+  readonly section: HomeSection;
+  readonly sorts: ReactNode;
+}) {
+  const analytics = useHomeAnalytics();
+  const ref = useSeenOnce<HTMLHeadingElement>(() => analytics.sectionViewed(section));
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-gray-900 pb-4">
+      <h2
+        ref={ref}
+        id={id}
+        className="min-w-0 text-[26px] font-semibold leading-tight tracking-[-0.025em] text-gray-900 tablet:!text-[30px]"
+      >
+        {title}
+      </h2>
+      {sorts}
+    </div>
+  );
+}
+
+/**
+ * Both sides of the market under the hero, one section each: open requests
+ * for proposals (funders asking, scientists apply), then proposals raising now
+ * (scientists asking, funders give). RFPs are all loaded and sorted here.
+ * Proposals are sorted by the server and load once their section comes near
+ * the screen, not with the page.
  */
 export function MarketSection({ openFunding }: { readonly openFunding: OpenFunding }) {
   const analytics = useHomeAnalytics();
-  const [tab, setTab] = useState<HomeTab>('rfps');
   const [rfpSort, setRfpSort] = useState<RfpSort>('newest');
   const [proposalSort, setProposalSort] = useState<ProposalSort>('best');
-  // Proposals load when their tab first opens. From then on both tabs stay
-  // mounted, so switching back is instant and keeps totals a contribution moved.
-  const [proposalsOpened, setProposalsOpened] = useState(false);
-  const showProposals = proposalsOpened || tab === 'proposals';
-  const proposals = useOpenProposals(proposalSort, showProposals);
-  const headingRef = useSeenOnce<HTMLDivElement>(() => analytics.sectionViewed('open_funding'));
-
-  const switchTab = (id: string) => {
-    const next = id as HomeTab;
-    if (next === tab) return;
-    if (next === 'proposals') setProposalsOpened(true);
-    setTab(next);
-    analytics.tabSwitched(next);
-  };
+  const [proposalsNear, setProposalsNear] = useState(false);
+  const proposalsRef = useSeenOnce<HTMLElement>(() => setProposalsNear(true), '400px 0px');
+  const proposals = useOpenProposals(proposalSort, proposalsNear);
 
   return (
-    <section aria-labelledby="home-market" id="open" className="scroll-mt-6">
-      <h2 id="home-market" className="sr-only">
-        RFPs and proposals
-      </h2>
-      <div ref={headingRef}>
-        <Tabs variant="page" tabs={TABS} activeTab={tab} onTabChange={switchTab} />
-      </div>
-
-      <div className="mb-4 mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
-        {tab === 'proposals' && (
-          <p className="text-[13.5px] text-gray-500">
-            Scientists’ own plans, looking for funders. Give to one directly.
-          </p>
-        )}
-        <div className="tablet:!ml-auto">
-          {tab === 'rfps' ? (
+    <>
+      <section aria-labelledby="home-rfps" id="open" className="scroll-mt-6">
+        <SectionHeading
+          id="home-rfps"
+          title="Open RFPs"
+          section="open_funding"
+          sorts={
             <SortButtons
               label="Sort RFPs"
               options={RFP_SORTS}
@@ -104,7 +109,21 @@ export function MarketSection({ openFunding }: { readonly openFunding: OpenFundi
                 analytics.sortChanged('rfps', key);
               }}
             />
-          ) : (
+          }
+        />
+        <OpenFundingGrid openFunding={openFunding} sort={rfpSort} />
+      </section>
+
+      <section
+        ref={proposalsRef}
+        aria-labelledby="home-proposals"
+        className="mt-14 scroll-mt-6 tablet:!mt-16"
+      >
+        <SectionHeading
+          id="home-proposals"
+          title="Proposals"
+          section="proposals"
+          sorts={
             <SortButtons
               label="Sort proposals"
               options={PROPOSAL_SORTS}
@@ -114,18 +133,10 @@ export function MarketSection({ openFunding }: { readonly openFunding: OpenFundi
                 analytics.sortChanged('proposals', key);
               }}
             />
-          )}
-        </div>
-      </div>
-
-      <div hidden={tab !== 'rfps'}>
-        <OpenFundingGrid openFunding={openFunding} sort={rfpSort} />
-      </div>
-      {showProposals && (
-        <div hidden={tab !== 'proposals'}>
-          <ProposalGrid proposals={proposals} />
-        </div>
-      )}
-    </section>
+          }
+        />
+        <ProposalGrid proposals={proposals} />
+      </section>
+    </>
   );
 }

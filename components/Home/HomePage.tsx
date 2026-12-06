@@ -6,21 +6,22 @@ import { PageLayout } from '@/app/layouts/PageLayout';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HomeActivityCard } from './HomeActivityCard';
+import { HomeClosingBand } from './HomeClosingBand';
 import { useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS } from './homeLayout';
-import { HomeVisitorHero } from './hero/HomeVisitorHero';
-import { HomeHowItWorks } from './howItWorks/HomeHowItWorks';
+import { HomeHeroBand } from './hero/HomeHeroBand';
 import { MarketSection } from './MarketSection';
 import { useOpenFunding } from './useOpenFunding';
 
 /**
  * The landing page `/` serves a signed-out visitor, with no left sidebar: its
- * links are in the top bar. Two columns from 1024px up: the hero and the open
- * RFPs and proposals raising now (a tab each) on the left; the ResearchHub
- * Process and recent activity on the right, held in view as the cards scroll.
- * On smaller screens the right column comes after the cards, so the process
- * shows under the hero instead. Signing in here reloads `/`, which gives
- * members the feed.
+ * links are in the top bar. A band of color holds the hero: the question, the
+ * prompt and the ResearchHub Process. Under it, from 1024px up, open RFPs and
+ * proposals raising now (a section each) on the left, and Latest activity on
+ * the right, which reaches the top as the lists do and stays there until they
+ * end. On smaller screens Latest activity comes after the cards. A dark band
+ * with one line about ResearchHub ends the page.
+ * Signing in here reloads `/`, which gives members the feed.
  */
 export function HomePage() {
   const { user, isLoading: isUserLoading } = useUser();
@@ -38,14 +39,18 @@ export function HomePage() {
   }, [user, router]);
 
   return (
-    <PageLayout navigation="topBar" contentWidth="wide" rightSidebar={false}>
-      <section className="-mt-6 pb-10 pt-8 tablet:!pt-12">
-        <div className={cn('grid grid-cols-1 items-start gap-9', HOME_COLUMNS)}>
+    <PageLayout
+      navigation="topBar"
+      contentWidth="wide"
+      rightSidebar={false}
+      bottomBanner={<HomeClosingBand />}
+    >
+      <HomeHeroBand />
+      {/* As much space under the lists as over them, with the page's own 24px. */}
+      <section className="pb-4 pt-10 tablet:!pb-6 tablet:!pt-12">
+        {/* From 1024px up the lists and Latest activity start on one line. */}
+        <div className={cn('grid grid-cols-1 items-start gap-x-9', HOME_COLUMNS)}>
           <div className="min-w-0">
-            <div className="mb-10 tablet:!mb-12">
-              <HomeVisitorHero />
-            </div>
-            <HomeHowItWorks layout="row" className="mb-10 tablet:!mb-12 lg:!hidden" />
             <MarketSection openFunding={openFunding} />
           </div>
           <aside
@@ -53,10 +58,13 @@ export function HomePage() {
               const link = (event.target as Element).closest('a');
               if (link) analytics.activityOpened(link.getAttribute('href') ?? '');
             }}
-            className="min-w-0 lg:!sticky lg:!top-5 lg:!max-h-[calc(100dvh-var(--top-bar-height)-40px)] lg:!overflow-y-auto"
+            className="mt-9 min-w-0 lg:!mt-0 lg:!self-stretch"
           >
-            <HomeHowItWorks layout="stack" className="mb-9 hidden lg:!block" />
-            <HomeActivityCard />
+            {/* Stuck at the top while the lists scroll, at most the view's
+                height less 24px over and under it. */}
+            <div className="lg:!sticky lg:!top-6 lg:!flex lg:!max-h-[calc(100dvh-var(--top-bar-height)-48px)] lg:!flex-col">
+              <HomeActivityCard />
+            </div>
           </aside>
         </div>
       </section>

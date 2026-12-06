@@ -135,6 +135,34 @@ export function getGrantBadgeAmount(grant: {
   };
 }
 
+/** The award an RFP is listed with when its backers, not its funder, put up the money. */
+const PLACEHOLDER_AWARD_USD = 1;
+
+/**
+ * Whether an RFP raises its money from backers rather than holding a funder's
+ * award. No field says so: such an RFP is listed with a placeholder award.
+ */
+export function isRaisingFunds(grant: { amount: Pick<GrantAmount, 'usd'> }): boolean {
+  return (grant.amount.usd ?? 0) <= PLACEHOLDER_AWARD_USD;
+}
+
+/**
+ * The money an open RFP can still deploy, in dollars: its award, plus what
+ * was contributed to its pool, less what the pool has already allocated to
+ * proposals. A raising RFP's placeholder award is not money, so its
+ * contributions are all it has. Feeds don't say how much of a pool's DAF
+ * dollars were allocated, so those count as still there.
+ */
+export function getAvailableFundingUsd(grant: {
+  amount: Pick<GrantAmount, 'usd'>;
+  fundingPool?: FundingPool | null;
+}): number {
+  const pool = grant.fundingPool;
+  const contributed = (pool?.amountRaised.usd ?? 0) - (pool?.amountDistributed.usd ?? 0);
+  const award = isRaisingFunds(grant) ? 0 : (grant.amount.usd ?? 0);
+  return award + Math.max(0, contributed);
+}
+
 export function findGrantApplicationIdForPost(
   applications: Application[] | undefined,
   postId: number | string

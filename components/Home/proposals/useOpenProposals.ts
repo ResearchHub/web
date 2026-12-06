@@ -45,8 +45,8 @@ export interface OpenProposals {
 
 /**
  * The first few proposals raising now, sorted by the server: one request per
- * order the first time it is picked, and none until `enabled` (the tab is
- * opened). An order already loaded shows again at once.
+ * order the first time it is picked, and none until `enabled` (the
+ * section nears the screen). An order already loaded shows again at once.
  */
 export function useOpenProposals(sort: ProposalSort, enabled: boolean): OpenProposals {
   const [pages, setPages] = useState<Pages>({});

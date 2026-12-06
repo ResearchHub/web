@@ -7,40 +7,37 @@ import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { isGrantActive } from '@/types/grant';
 
 /**
- * The same first page /fund asks for (newest 20 of the grant feed), so it is
- * served from the cache the backend keeps warm for it. The Foundation's
- * unfunded placeholders are left out, as on /fund; closed RFPs stay, marked.
+ * The newest 20 open RFPs: the grant feed filters them on the server, and
+ * caches that page by its status. Completed RFPs are never on the homepage;
+ * /fund has them, one click away. The Foundation's unfunded placeholders are
+ * left out, as on /fund.
  */
 const FIRST_PAGE = {
   page: 1,
   pageSize: 20,
   endpoint: 'grant_feed',
   contentType: 'GRANT',
+  status: 'OPEN',
   ordering: 'newest',
 } as const;
 
 function isListedRfp(entry: FeedEntry): boolean {
   if (entry.contentType !== 'GRANT') return false;
   const { grant } = entry.content as FeedGrantContent;
-  return grant != null && !isUnderfundedFoundationRfp(entry);
-}
-
-/** Still taking proposals: open, and not past its deadline. */
-export function isOpenRfp(entry: FeedEntry): boolean {
-  return isGrantActive((entry.content as FeedGrantContent).grant);
+  // Still taking proposals, checked again here: a deadline can pass after the
+  // server cached the page.
+  return grant != null && isGrantActive(grant) && !isUnderfundedFoundationRfp(entry);
 }
 
 export interface OpenFunding {
-  /** RFPs, open and closed, newest first. */
+  /** Open RFPs, newest first. */
   readonly entries: readonly FeedEntry[];
   readonly isLoading: boolean;
-  /** The feed goes on past this page (mostly closed RFPs): /fund has them. */
-  readonly hasMore: boolean;
 }
 
 /** RFPs for the homepage: one request, once. */
 export function useOpenFunding(): OpenFunding {
-  const [state, setState] = useState<OpenFunding>({ entries: [], isLoading: true, hasMore: false });
+  const [state, setState] = useState<OpenFunding>({ entries: [], isLoading: true });
 
   useEffect(() => {
     let cancelled = false;
@@ -49,7 +46,6 @@ export function useOpenFunding(): OpenFunding {
       setState({
         entries: result.entries.filter(isListedRfp),
         isLoading: false,
-        hasMore: result.hasMore,
       });
     });
     return () => {

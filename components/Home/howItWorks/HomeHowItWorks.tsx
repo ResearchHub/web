@@ -4,16 +4,13 @@ import { HOME_STEPS, HOME_STEPS_TITLE } from '../homeCopy';
 import { HOME_COLUMN_LABEL } from '../homeLayout';
 import { STEP_ART } from './StepArt';
 
-/** The round plate behind each step's drawing. */
-const PLATE =
-  'flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-50 p-1.5 ring-1 ring-inset ring-primary-100';
-
 /**
- * The ResearchHub Process: what happens on ResearchHub, in four drawn steps
- * joined by a dashed track: an idea, proposals, peer review, funding. `stack`
- * keeps them one under another, for the narrow column over Activity; `row` lays
- * them across under the prompt from 768px up (one under another on phones).
- * They rise in one after another, once.
+ * The ResearchHub Process: what happens on ResearchHub, in three drawn steps
+ * joined by a dashed track: an idea, proposals and their peer review, funding.
+ * It sits on the hero's pale blue band, so each drawing is on a white plate.
+ * `stack` keeps them one under another, beside the prompt, spaced out to keep
+ * the band's height; `row` lays them across from 768px up (one under another
+ * on phones). They rise in one after another, once.
  */
 export function HomeHowItWorks({
   layout,
@@ -30,7 +27,13 @@ export function HomeHowItWorks({
       <h2 id={headingId} className={HOME_COLUMN_LABEL}>
         {HOME_STEPS_TITLE}
       </h2>
-      <ol className={cn('mt-4 grid grid-cols-1 gap-4', row && 'tablet:!grid-cols-4 tablet:!gap-6')}>
+      <ol
+        className={cn(
+          // Rows as tall as the tallest step, so the lines between them match.
+          'mt-4 grid auto-rows-fr grid-cols-1',
+          row ? 'gap-8 tablet:!grid-cols-3 tablet:!gap-6' : 'gap-6'
+        )}
+      >
         {HOME_STEPS.map(({ id, title, text }, i) => {
           const Art = STEP_ART[id];
           const hasNext = i < HOME_STEPS.length - 1;
@@ -47,8 +50,8 @@ export function HomeHowItWorks({
                 <span
                   aria-hidden
                   className={cn(
-                    'absolute -bottom-3 left-[27px] top-[61px] border-l-2 border-dashed border-gray-200',
-                    row && 'tablet:!hidden'
+                    'absolute left-[29px] top-[65px] border-l-2 border-dashed border-gray-200',
+                    row ? '-bottom-7 tablet:!hidden' : '-bottom-5'
                   )}
                 />
               )}
@@ -63,7 +66,10 @@ export function HomeHowItWorks({
               )}
               <span
                 aria-hidden
-                className={cn(PLATE, row && 'tablet:!h-16 tablet:!w-16 tablet:!p-2.5')}
+                className={cn(
+                  'flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-white p-2.5 ring-1 ring-inset ring-primary-100',
+                  row && 'tablet:!h-16 tablet:!w-16 tablet:!p-3'
+                )}
               >
                 <Art />
               </span>
@@ -82,7 +88,7 @@ export function HomeHowItWorks({
                   </span>
                   {title}
                 </h3>
-                <p className="mt-1 text-pretty text-[13.5px] leading-[1.45] text-gray-500">
+                <p className="mt-1 text-pretty text-[13.5px] leading-[1.45] text-gray-700">
                   {text}
                 </p>
               </div>

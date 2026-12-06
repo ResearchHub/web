@@ -10,36 +10,30 @@ import { buttonVariants } from '@/components/ui/Button';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { buildWorkUrl } from '@/utils/url';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
-import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
+import type { FundingPool } from '@/types/grant';
 import { cn } from '@/utils/styles';
-import { CARD_GRID, CardGridSkeleton, OpenFundingCard } from './OpenFundingCard';
+import { CARD_GRID, CardGridSkeleton, OpenFundingCard, rfpAmount } from './OpenFundingCard';
 import { useHomeAnalytics } from './homeAnalytics';
-import { isOpenRfp, type OpenFunding } from './useOpenFunding';
+import type { OpenFunding } from './useOpenFunding';
 
 export type RfpSort = 'newest' | 'funding' | 'fewest';
 
 export const RFP_SORTS: readonly { readonly key: RfpSort; readonly label: string }[] = [
   { key: 'newest', label: 'Newest' },
   { key: 'funding', label: 'Most funding' },
-  { key: 'fewest', label: 'Fewest applicants' },
+  { key: 'fewest', label: 'Fewest proposals' },
 ];
 
 const grantOf = (entry: FeedEntry) => (entry.content as FeedGrantContent).grant;
-const amountOf = (entry: FeedEntry) => getGrantBadgeAmount(grantOf(entry)).usd;
-const applicantsOf = (entry: FeedEntry) => grantOf(entry).applicants?.length ?? 0;
+/** By the amount on each card, so Most funding orders what a visitor reads. */
+const amountOf = (entry: FeedEntry) => rfpAmount(entry.content as FeedGrantContent).usd;
+const proposalsOf = (entry: FeedEntry) => grantOf(entry).applicants?.length ?? 0;
 
-/**
- * Sorted here, over what was loaded: the RFPs are a short list, all on the
- * page. Open ones come first whatever the order; they came in newest first.
- */
+/** Sorted here, over what was loaded: the open RFPs are a short list, all on the page, newest first. */
 function sortEntries(entries: readonly FeedEntry[], key: RfpSort): readonly FeedEntry[] {
-  const sorted =
-    key === 'funding'
-      ? [...entries].sort((a, b) => amountOf(b) - amountOf(a))
-      : key === 'fewest'
-        ? [...entries].sort((a, b) => applicantsOf(a) - applicantsOf(b))
-        : entries;
-  return [...sorted.filter(isOpenRfp), ...sorted.filter((entry) => !isOpenRfp(entry))];
+  if (key === 'funding') return [...entries].sort((a, b) => amountOf(b) - amountOf(a));
+  if (key === 'fewest') return [...entries].sort((a, b) => proposalsOf(a) - proposalsOf(b));
+  return entries;
 }
 
 // Contribute's panel (Stripe and all) and Apply's hand-off load on the first
@@ -81,7 +75,7 @@ async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void)
   });
 }
 
-/** The open RFPs tab: a grid of cards in the order picked above it. */
+/** The open RFPs: a grid of cards in the order picked above it, then a link to all of them on /fund. */
 export function OpenFundingGrid({
   openFunding,
   sort,
@@ -89,7 +83,7 @@ export function OpenFundingGrid({
   readonly openFunding: OpenFunding;
   readonly sort: RfpSort;
 }) {
-  const { entries, isLoading, hasMore } = openFunding;
+  const { entries, isLoading } = openFunding;
   // Pools a contribution here just changed, by grant: the cards show the new
   // total at once, as the RFP page's pool card does, with no new request.
   const [updatedPools, setUpdatedPools] = useState<Record<number, FundingPool>>({});
@@ -144,28 +138,24 @@ export function OpenFundingGrid({
               entry={entry}
               priority={index < 3}
               onOpen={() => analytics.cardOpened('rfp', entry.content.id, index)}
-              closed={!isOpenRfp(entry)}
               onContribute={
-                isOpenRfp(entry) && grantOf(entry).fundingPool?.status === 'OPEN'
+                grantOf(entry).fundingPool?.status === 'OPEN'
                   ? () => openContribute(entry, index)
                   : undefined
               }
-              onApply={
-                isOpenRfp(entry)
-                  ? () => void applyFromCard(entry, (href) => router.push(href))
-                  : undefined
-              }
+              onApply={() => void applyFromCard(entry, (href) => router.push(href))}
             />
           ))}
         </div>
       )}
 
-      {hasMore && !isLoading && (
+      {/* Always there: completed RFPs are one click away on /fund, never on the homepage. */}
+      {!isLoading && shown.length > 0 && (
         <div className="mt-[18px] flex justify-center">
           <Link
             href="/fund"
             onClick={() => analytics.ctaClicked('see_all_rfps')}
-            className={cn(buttonVariants({ variant: 'outlined', size: 'md' }), 'gap-1.5')}
+            className={cn(buttonVariants({ variant: 'ghost', size: 'md' }), 'gap-1.5')}
           >
             See all RFPs
             <ArrowRight className="h-4 w-4" aria-hidden />

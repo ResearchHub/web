@@ -5,11 +5,16 @@ import { useUser } from '@/contexts/UserContext';
 import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analytics.service';
 
 /** The homepage's links and buttons that lead somewhere other than a card. */
-export type HomeCta = 'see_all_rfps' | 'see_all_proposals';
+export type HomeCta =
+  | 'see_all_rfps'
+  | 'see_all_proposals'
+  // The closing band's two buttons.
+  | 'fund_a_proposal'
+  | 'post_a_proposal';
 
-export type HomeSection = 'open_funding';
+export type HomeSection = 'open_funding' | 'proposals';
 export type HomeCardKind = 'rfp' | 'proposal';
-/** The tabs over the cards: open RFPs, and proposals raising now. */
+/** The homepage's two lists of cards: open RFPs, and proposals raising now. */
 export type HomeTab = 'rfps' | 'proposals';
 
 /**
@@ -38,7 +43,6 @@ function homeEvents(signedIn: boolean) {
     /** Contribute on a card, before the panel asks for an amount. Same `id` and `position`. */
     contributeClicked: (kind: HomeCardKind, id: number, position: number) =>
       log(LogEvent.HOME_CONTRIBUTE_CLICKED, { kind, id, position }),
-    tabSwitched: (to: HomeTab) => log(LogEvent.HOME_TAB_SWITCHED, { to }),
     /** `tab`: which list was sorted, since both offer Newest. */
     sortChanged: (tab: HomeTab, sort: string) => log(LogEvent.HOME_SORT_CHANGED, { tab, sort }),
     /** `to`: the kind of page the row led to, from its path: author, proposal, paper, ... */

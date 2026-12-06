@@ -21,8 +21,11 @@ export const HOME_STEPS_TITLE = 'The ResearchHub Process';
 /** What happens on ResearchHub, in order. Nobody is named as the one with the idea or the money. */
 export const HOME_STEPS = [
   { id: 'idea', title: 'Idea', text: 'Anyone can post a question for science.' },
-  { id: 'proposals', title: 'Proposals', text: 'Scientists propose how they’d answer it.' },
-  { id: 'review', title: 'Peer review', text: 'Experts and AI review each proposal in the open.' },
+  {
+    id: 'proposals',
+    title: 'Proposals + peer review',
+    text: 'Scientists propose how they’d answer it.',
+  },
   { id: 'funding', title: 'Funding', text: 'The strongest proposals get funded.' },
 ] as const;
 

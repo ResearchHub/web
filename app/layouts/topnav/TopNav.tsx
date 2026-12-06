@@ -46,11 +46,13 @@ export function TopNav() {
       <div className="bg-white/95 backdrop-blur">
         <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
           {!isLoading && !user && <TopNavSiteMenu onLogIn={logIn} />}
+          {/* The full logo fits beside the bar's buttons from 360px up, signed in or
+              out; narrower, the flask alone. */}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
-            <span className="tablet:!hidden">
+            <span className="min-[360px]:!hidden">
               <Icon name="flaskFrame" size={30} color="#3971ff" />
             </span>
-            <span className="hidden tablet:!block">
+            <span className="hidden min-[360px]:!block">
               <Logo size={32} loading="eager" />
             </span>
           </Link>

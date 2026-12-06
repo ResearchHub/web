@@ -60,7 +60,7 @@ export function HomePromptBox({ label }: { readonly label: string }) {
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         autoComplete="off"
-        className="block min-h-[58px] w-full resize-none border-0 bg-transparent px-4 pb-0.5 pt-3.5 text-base leading-[1.45] text-gray-900 outline-none placeholder:text-gray-400 focus:ring-0 tablet:!px-5 tablet:!pt-4 tablet:!text-[17px]"
+        className="block min-h-[58px] w-full resize-none border-0 bg-transparent px-4 pb-0.5 pt-3.5 text-base leading-[1.45] text-gray-900 outline-none placeholder:text-gray-500 focus:ring-0 tablet:!px-5 tablet:!pt-4 tablet:!text-[17px]"
       />
       <div className="flex justify-end p-2">
         <Button

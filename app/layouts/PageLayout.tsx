@@ -23,6 +23,8 @@ interface PageLayoutProps {
   className?: string;
   sidebarContentClassName?: string;
   topBanner?: ReactNode;
+  /** Full width under the page, inside the scrollport, as `topBanner` is over it. */
+  bottomBanner?: ReactNode;
   /**
    * Tabs under the banner, as wide as the page: the main column and the
    * sidebar. A sibling of the row rather than inside it, so they can stick to
@@ -74,6 +76,7 @@ function PageLayoutInner({
   className,
   sidebarContentClassName,
   topBanner,
+  bottomBanner,
   pageTabs,
   rightSidebarAbove,
   rightSidebarFill = false,
@@ -181,6 +184,8 @@ function PageLayoutInner({
                 />
               )}
             </div>
+
+            {bottomBanner && <div className="w-full">{bottomBanner}</div>}
           </div>
         )}
       </div>

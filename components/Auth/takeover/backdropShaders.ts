@@ -8,7 +8,16 @@
 export const BACKDROP_IDS = ['helix', 'threads', 'film'] as const;
 export type BackdropId = (typeof BACKDROP_IDS)[number];
 
-const COMMON = `
+/** A backdrop that isn't one of the takeover's: its shader body and the pixel-ratio cap it draws at. */
+export interface BackdropShader {
+  readonly id: string;
+  /** `SHADER_COMMON` plus a body defining `shade`. */
+  readonly source: string;
+  readonly maxPixelRatio: number;
+}
+
+/** Constants, noise, tone mapping and grain that every backdrop's body can use. */
+export const SHADER_COMMON = `
 #define PI 3.14159265359
 #define TAU 6.28318530718
 const float LOOP = 8.0;
@@ -203,9 +212,9 @@ vec3 shade(vec2 fc) {
 `;
 
 export const BACKDROP_SHADERS: Record<BackdropId, string> = {
-  helix: COMMON + HELIX,
-  threads: COMMON + THREADS,
-  film: COMMON + FILM,
+  helix: SHADER_COMMON + HELIX,
+  threads: SHADER_COMMON + THREADS,
+  film: SHADER_COMMON + FILM,
 };
 
 /** The helix is ray-marched, so it draws at a lower pixel ratio than the 2D fields. */
