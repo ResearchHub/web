@@ -742,6 +742,7 @@ const RenderNode: React.FC<RenderNodeProps> = ({
       title: node.attrs.title,
       description: node.attrs.description,
       rating: node.attrs.rating,
+      verdict: node.attrs.keyInsightItemId ? node.attrs.verdict : null,
     });
   }
 

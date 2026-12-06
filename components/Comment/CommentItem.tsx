@@ -4,6 +4,8 @@ import { useState, useCallback } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType } from '@/types/work';
 import { CommentEditor } from './CommentEditor';
+import { PointAnswersEditor } from './PointAnswersEditor';
+import { pointAnswersError, readPointAnswers } from './lib/pointAnswers';
 import 'highlight.js/styles/atom-one-dark.css';
 import { useSession } from 'next-auth/react';
 import { toast } from 'react-hot-toast';
@@ -125,10 +127,8 @@ export const CommentItem = ({
     rating?: number;
     sectionRatings?: Record<string, number>;
   }): Promise<boolean> => {
+    const loadingToastId = toast.loading('Saving your changes...');
     try {
-      // Show loading toast
-      const loadingToastId = toast.loading('Saving your changes...');
-
       // Make the API call through the context
       const updatedComment = await updateComment(
         comment.id,
@@ -158,7 +158,7 @@ export const CommentItem = ({
       }
     } catch (error) {
       console.error('Error updating comment:', error);
-      toast.error('Failed to update comment');
+      toast.error(pointAnswersError(error) ?? 'Failed to update comment', { id: loadingToastId });
       return false;
     }
   };
@@ -232,6 +232,24 @@ export const CommentItem = ({
 
     // If we're editing and the comment is not a legacy comment(QUILL_EDITOR), show the editor
     if (isEditing && !isLegacyComment && !readOnly) {
+      // A review that answers key insight points is edited in the same cards it was written in.
+      const pointAnswers =
+        comment.commentType === 'REVIEW' ? readPointAnswers(comment.content) : null;
+      if (pointAnswers) {
+        return (
+          <PointAnswersEditor
+            points={pointAnswers.points.map((point) => {
+              const item = work?.aiPeerReview?.keyInsight?.items.find((i) => i.id === point.id);
+              return item ? { ...point, kind: item.itemType } : point;
+            })}
+            initialAnswers={pointAnswers.answers}
+            initialRating={comment.reviewScore}
+            onSubmit={handleEdit}
+            onCancel={() => setEditingCommentId(null)}
+            editing
+          />
+        );
+      }
       return (
         <CommentEditor
           initialContent={comment.content}
