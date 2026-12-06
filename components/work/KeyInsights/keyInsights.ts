@@ -60,7 +60,10 @@ export function buildKeyInsightsView(
   const shown = keyInsight.items.filter(
     (i) => i.state !== 'removed' && i.state !== 'not_confirmed'
   );
-  const inReview = shown.filter((i) => i.state === 'in_review');
+  // Strengths first, so the bar runs solid teal, striped teal, striped amber, solid amber.
+  const inReview = shown
+    .filter((i) => i.state === 'in_review')
+    .sort((a, b) => Number(a.itemType !== 'strength') - Number(b.itemType !== 'strength'));
   const settled = shown.filter((i) => i.state !== 'in_review');
   const notConfirmed = keyInsight.items.filter((i) => i.state === 'not_confirmed');
   const decided = keyInsight.items.some(
@@ -140,4 +143,24 @@ export function keyInsightsStamp(review: ProposalReview): string {
     parts.push(`updated ${formatDate(updated, 'MMM D')}`);
   }
   return parts.join(' · ');
+}
+
+/**
+ * The points a new review bounty can ask reviewers to check, with the editor
+ * flow on: every active strength and weakness, with its question. None while
+ * points are already in review, since a proposal has one review bounty.
+ */
+export function reviewBountyPoints(
+  review: ProposalReview | null | undefined
+): { id: number; label: string; question: string | null; kind: KeyInsightItem['itemType'] }[] {
+  const items = review?.editorFlowEnabled ? (review.keyInsight?.items ?? []) : [];
+  if (items.some((i) => i.state === 'in_review')) return [];
+  return items
+    .filter((i) => i.state === 'clear' || i.state === 'needs_review')
+    .map((i) => ({
+      id: i.id,
+      label: i.label.trim() || i.description,
+      question: i.reviewerQuestion,
+      kind: i.itemType,
+    }));
 }

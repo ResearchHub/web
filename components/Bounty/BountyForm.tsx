@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useId } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
+import { Checkbox } from '@/components/ui/form/Checkbox';
+import { PointKindIcon } from '@/components/work/KeyInsights/PointKindIcon';
 import { Search } from '@/components/Search/Search';
 import { SearchSuggestion } from '@/types/search';
 import {
@@ -50,10 +52,93 @@ interface BountyLengthOption {
   label: string;
 }
 
+export interface BountyPointDraft {
+  id: number;
+  label: string;
+  question: string | null;
+  kind?: 'strength' | 'weakness';
+}
+
 interface BountyFormProps {
   workId?: string;
+  /** Key insight points a review bounty can ask about (editor flow). */
+  keyInsightPoints?: BountyPointDraft[];
   onSubmitSuccess?: () => void;
   className?: string;
+}
+
+/** The points a review bounty asks reviewers to check, each with its question. */
+function BountyPointsField({
+  points,
+  selectedIds,
+  questions,
+  onToggle,
+  onQuestion,
+}: {
+  points: BountyPointDraft[];
+  selectedIds: number[];
+  questions: Record<number, string>;
+  onToggle: (id: number) => void;
+  onQuestion: (id: number, question: string) => void;
+}) {
+  const idPrefix = useId();
+  return (
+    <fieldset>
+      <legend className="mb-1 block text-sm font-semibold text-gray-700">
+        Points for reviewers to check
+      </legend>
+      <p className="mb-2 text-xs text-gray-600">
+        Tick the points reviewers should check, and edit the question they are asked.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {points.map((point) => {
+          const isOn = selectedIds.includes(point.id);
+          const checkboxId = `${idPrefix}-${point.id}`;
+          return (
+            <li
+              key={point.id}
+              className={cn(
+                'rounded-lg border px-3 py-2.5 transition-colors',
+                isOn ? 'border-primary-200 bg-primary-50/40' : 'border-gray-200 bg-white'
+              )}
+            >
+              <div className="flex items-center gap-2.5">
+                <Checkbox
+                  id={checkboxId}
+                  checked={isOn}
+                  onCheckedChange={() => onToggle(point.id)}
+                  className="flex"
+                />
+                {point.kind && <PointKindIcon kind={point.kind} />}
+                <label
+                  htmlFor={checkboxId}
+                  className="min-w-0 flex-1 cursor-pointer text-sm font-semibold leading-5 text-gray-900"
+                >
+                  {point.kind && (
+                    <span className="sr-only">
+                      {point.kind === 'strength' ? 'Strength: ' : 'Weakness: '}
+                    </span>
+                  )}
+                  {point.label}
+                </label>
+              </div>
+              {isOn && (
+                <textarea
+                  aria-label={`Question for reviewers: ${point.label}`}
+                  value={questions[point.id] ?? ''}
+                  onChange={(e) => onQuestion(point.id, e.target.value)}
+                  rows={2}
+                  maxLength={1000}
+                  placeholder="What should reviewers check?"
+                  className="mt-2 w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+                />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </fieldset>
+  );
 }
 
 // Reuse the existing components from CreateBountyModal
@@ -224,7 +309,12 @@ const SessionAwareCommentEditor = (props: CommentEditorProps) => {
   );
 };
 
-export function BountyForm({ workId, onSubmitSuccess, className }: BountyFormProps) {
+export function BountyForm({
+  workId,
+  keyInsightPoints = [],
+  onSubmitSuccess,
+  className,
+}: BountyFormProps) {
   const { user } = useUser();
   const { data: session, status } = useSession();
   const { exchangeRate, isLoading: isExchangeRateLoading } = useExchangeRate();
@@ -251,6 +341,10 @@ export function BountyForm({ workId, onSubmitSuccess, className }: BountyFormPro
   const [editorContent, setEditorContent] = useState<any>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pointIds, setPointIds] = useState<number[]>([]);
+  const [pointQuestions, setPointQuestions] = useState<Record<number, string>>(() =>
+    Object.fromEntries(keyInsightPoints.map((p) => [p.id, p.question ?? '']))
+  );
   const userBalance = user?.balance || 0;
 
   const [{ data: commentData, isLoading: isCreatingBounty, error: bountyError }, createComment] =
@@ -321,6 +415,15 @@ export function BountyForm({ workId, onSubmitSuccess, className }: BountyFormPro
       const mentions = extractUserMentions(editorContent || {});
 
       let createdComment;
+      const selectedPoints =
+        bountyType === 'REVIEW' && pointIds.length > 0
+          ? {
+              itemIds: pointIds,
+              questions: Object.fromEntries(
+                pointIds.map((id) => [id, pointQuestions[id]?.trim() || null])
+              ),
+            }
+          : undefined;
 
       if (commentContext?.createBounty) {
         createdComment = await commentContext.createBounty(
@@ -328,7 +431,8 @@ export function BountyForm({ workId, onSubmitSuccess, className }: BountyFormPro
           rscAmount,
           bountyType,
           expirationDate,
-          workId || selectedPaper?.id
+          workId || selectedPaper?.id,
+          selectedPoints
         );
       } else {
         const apiContent = {
@@ -347,6 +451,7 @@ export function BountyForm({ workId, onSubmitSuccess, className }: BountyFormPro
           expirationDate,
           privacyType: 'PUBLIC',
           mentions,
+          keyInsightPoints: selectedPoints,
         });
       }
 
@@ -717,6 +822,22 @@ export function BountyForm({ workId, onSubmitSuccess, className }: BountyFormPro
                 </div>
               </HeadlessRadioGroup>
             </div>
+
+            {bountyType === 'REVIEW' && keyInsightPoints.length > 0 && (
+              <BountyPointsField
+                points={keyInsightPoints}
+                selectedIds={pointIds}
+                questions={pointQuestions}
+                onToggle={(id) =>
+                  setPointIds((ids) =>
+                    ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]
+                  )
+                }
+                onQuestion={(id, question) =>
+                  setPointQuestions((qs) => ({ ...qs, [id]: question }))
+                }
+              />
+            )}
 
             {/* Amount Section */}
             <div>

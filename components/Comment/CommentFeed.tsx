@@ -20,6 +20,8 @@ import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { useUser } from '@/contexts/UserContext';
 import { CommentEmptyState } from './CommentEmptyState';
 import { CreateBountyModal } from '@/components/modals/CreateBountyModal';
+import { reviewBountyPoints } from '@/components/work/KeyInsights/keyInsights';
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { canManageBounties } from '@/components/Bounty/lib/bountyUtil';
 import { useShareModalContext } from '@/contexts/ShareContext';
 import { isPubliclyShareable } from '@/utils/share';
@@ -72,6 +74,7 @@ function CommentFeed({
   const { user } = useUser();
   const canCreateBounty = canManageBounties(user);
   const [isBountyModalOpen, setIsBountyModalOpen] = useState(false);
+  const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
 
   const handleCreateBounty = useCallback(() => {
     setIsBountyModalOpen(true);
@@ -113,6 +116,7 @@ function CommentFeed({
           isOpen={isBountyModalOpen}
           onClose={handleCloseBountyModal}
           workId={documentId.toString()}
+          keyInsightPoints={showNewKeyInsights ? reviewBountyPoints(work?.aiPeerReview) : []}
         />
       )}
     </CommentProvider>

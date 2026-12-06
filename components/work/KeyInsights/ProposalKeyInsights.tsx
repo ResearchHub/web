@@ -8,7 +8,7 @@ import { isWorkAuthor } from '@/components/work/lib/workAuthors';
 import { useShowProposalTab } from '@/components/work/lib/workTabs';
 import { FOUNDATION_BOUNTY_FLAT_USD } from '@/config/constants';
 import { useUser } from '@/contexts/UserContext';
-import { useKeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
+import { useKeyInsightsEditor, withPointStates } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact } from '@/types/aiPeerReview';
 import type { Bounty } from '@/types/bounty';
 import type { Work } from '@/types/work';
@@ -78,9 +78,13 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
   const { activeTab } = useWorkTab();
   const { user } = useUser();
   const showTab = useShowProposalTab(work);
-  const review = work.aiPeerReview;
-  const view = useMemo(() => buildKeyInsightsView(review), [review]);
   const editor = useKeyInsightsEditor(work);
+  const pointStates = editor?.pointStates;
+  const review = useMemo(
+    () => withPointStates(work.aiPeerReview, pointStates),
+    [work.aiPeerReview, pointStates]
+  );
+  const view = useMemo(() => buildKeyInsightsView(review), [review]);
 
   const isProposalTab = activeTab === 'paper';
   if (place === 'sidebar' && isProposalTab) return null;
