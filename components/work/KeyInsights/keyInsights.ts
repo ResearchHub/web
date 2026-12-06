@@ -116,9 +116,9 @@ export function decidedChecks(item: KeyInsightItem): KeyInsightCheck[] {
   return item.checks;
 }
 
-/** Why a point is in the Inactive group, for its row. */
-export function inactiveNote(item: KeyInsightItem): string {
-  if (item.state === 'removed') return 'Removed by an editor';
+/** Why a point is in the Inactive group, for its row; none for a point an editor removed. */
+export function inactiveNote(item: KeyInsightItem): string | null {
+  if (item.state === 'removed') return null;
   if (item.inactiveReason === 'resolved') {
     return item.inactiveAt
       ? `Resolved in the ${formatDate(item.inactiveAt, 'MMM D')} update`

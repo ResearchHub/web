@@ -1,11 +1,30 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import { ArrowDownRight, ArrowUpRight, Check, Loader2, UserCheck, UserRound } from 'lucide-react';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  UserCheck,
+  UserRound,
+} from 'lucide-react';
 import { CountBadge } from '@/components/ui/CountBadge';
+import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightCheck, KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
 import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
+import {
+  EditableFact,
+  EditorBar,
+  EditorError,
+  EditorOnlyNote,
+  FixSuggestion,
+  PointMarks,
+  RestoreButton,
+} from './KeyInsightsEditorControls';
 import {
   decidedChecks,
   inactiveNote,
@@ -147,6 +166,8 @@ interface KeyInsightsDetailsProps {
   stamp: string;
   bounty: KeyInsightsBounty | null;
   onShowTab: (tab: KeyInsightsTab) => void;
+  /** Editors and authors with the editor flow on; `null` for everyone else. */
+  editor?: KeyInsightsEditor | null;
   id?: string;
   hidden?: boolean;
 }
@@ -158,23 +179,35 @@ export function KeyInsightsDetails({
   stamp,
   bounty,
   onShowTab,
+  editor = null,
   id,
   hidden,
 }: KeyInsightsDetailsProps) {
   const showStrip = view.stage === 'review' && bounty !== null;
+  const editsPoints = editor?.canEditPoints ? editor : null;
+  const markedCount = [...view.strengths, ...view.weaknesses].filter(
+    (item) => item.state === 'needs_review'
+  ).length;
+  const rowProps = { onShowTab, editor: editsPoints };
   return (
     <div id={id} hidden={hidden}>
+      {editsPoints && <EditorOnlyNote />}
+      {editor && <EditorError message={editor.error} />}
       <div className="flex flex-col gap-4 border-t border-gray-100 px-4 pb-0.5">
         {facts.length > 0 && (
           <dl className="mt-4 grid grid-cols-2 gap-2 mobile:grid-cols-4">
-            {facts.map((fact) => (
-              <div key={fact.label} className="flex flex-col rounded-lg bg-gray-50 px-3 py-2">
-                <dt className="text-xs text-gray-600">{fact.label}</dt>
-                <dd className="text-[15px] font-semibold leading-[22px] text-gray-900">
-                  {fact.value}
-                </dd>
-              </div>
-            ))}
+            {facts.map((fact) =>
+              editor?.canEditFacts && EDITABLE_FACTS.includes(fact.label) ? (
+                <EditableFact key={fact.label} fact={fact} editor={editor} />
+              ) : (
+                <div key={fact.label} className="flex flex-col rounded-lg bg-gray-50 px-3 py-2">
+                  <dt className="text-xs text-gray-600">{fact.label}</dt>
+                  <dd className="text-[15px] font-semibold leading-[22px] text-gray-900">
+                    {fact.value}
+                  </dd>
+                </div>
+              )
+            )}
           </dl>
         )}
 
@@ -183,9 +216,9 @@ export function KeyInsightsDetails({
         )}
 
         <div className={cn('flex flex-col', facts.length === 0 && !showStrip && 'mt-4')}>
-          <InsightGroup title="Strengths" items={view.strengths} onShowTab={onShowTab} />
-          <InsightGroup title="Weaknesses" items={view.weaknesses} onShowTab={onShowTab} />
-          <InsightGroup title="In review" items={view.inReview} onShowTab={onShowTab} />
+          <InsightGroup title="Strengths" items={view.strengths} {...rowProps} />
+          <InsightGroup title="Weaknesses" items={view.weaknesses} {...rowProps} />
+          <InsightGroup title="In review" items={view.inReview} {...rowProps} />
         </div>
 
         <Collapsed
@@ -197,9 +230,14 @@ export function KeyInsightsDetails({
           summary={`Inactive (${view.inactive.length})`}
           items={view.inactive}
           onShowTab={onShowTab}
+          editor={editsPoints}
           inactive
         />
       </div>
+
+      {editsPoints && (
+        <EditorBar markedCount={markedCount} hasOpenBounty={bounty !== null} editor={editsPoints} />
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-100 px-4 py-2.5 text-xs text-gray-600">
         <span>{stamp}</span>
@@ -214,6 +252,8 @@ export function KeyInsightsDetails({
     </div>
   );
 }
+
+const EDITABLE_FACTS = ['Runs', 'Tests'];
 
 /** While points are with reviewers: how many, and the bounty that asks about them. */
 function ReviewStrip({
@@ -251,10 +291,12 @@ function InsightGroup({
   title,
   items,
   onShowTab,
+  editor,
 }: {
   title: string;
   items: KeyInsightItem[];
   onShowTab: (tab: KeyInsightsTab) => void;
+  editor: KeyInsightsEditor | null;
 }) {
   if (items.length === 0) return null;
   return (
@@ -265,7 +307,7 @@ function InsightGroup({
       </h3>
       <ul>
         {items.map((item) => (
-          <InsightRow key={item.id} item={item} onShowTab={onShowTab} />
+          <InsightRow key={item.id} item={item} onShowTab={onShowTab} editor={editor} />
         ))}
       </ul>
     </section>
@@ -290,6 +332,8 @@ const CHIPS = {
   },
 } as const;
 
+const MARKABLE = ['clear', 'needs_review'];
+
 function chipFor(item: KeyInsightItem): keyof typeof CHIPS | null {
   if (item.inactiveReason || item.state === 'removed') return null;
   if (item.state === 'in_review') return 'in_review';
@@ -301,10 +345,12 @@ function chipFor(item: KeyInsightItem): keyof typeof CHIPS | null {
 function InsightRow({
   item,
   onShowTab,
+  editor = null,
   inactive = false,
 }: {
   item: KeyInsightItem;
   onShowTab: (tab: KeyInsightsTab) => void;
+  editor?: KeyInsightsEditor | null;
   inactive?: boolean;
 }) {
   const isStrength = item.itemType === 'strength';
@@ -364,8 +410,17 @@ function InsightRow({
             )}
           </p>
         ) : null}
-        {inactive && <p className="text-xs leading-4 text-gray-500">{inactiveNote(item)}</p>}
+        {inactive && inactiveNote(item) && (
+          <p className="text-xs leading-4 text-gray-500">{inactiveNote(item)}</p>
+        )}
         {checks.length > 0 && <Answers checks={checks} onShowTab={onShowTab} />}
+        {editor && !inactive && item.fixSuggestedAt && (
+          <FixSuggestion item={item} editor={editor} />
+        )}
+        {editor && !inactive && MARKABLE.includes(item.state) && (
+          <PointMarks item={item} editor={editor} />
+        )}
+        {editor && inactive && <RestoreButton item={item} editor={editor} />}
       </div>
     </li>
   );
@@ -445,16 +500,18 @@ function Answers({
   );
 }
 
-/** A group behind "Show": points not confirmed, or the Inactive group. */
+/** A group behind a chevron: points not confirmed, or the Inactive group. */
 function Collapsed({
   summary,
   items,
   onShowTab,
+  editor = null,
   inactive = false,
 }: {
   summary: string;
   items: KeyInsightItem[];
   onShowTab: (tab: KeyInsightsTab) => void;
+  editor?: KeyInsightsEditor | null;
   inactive?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -469,15 +526,26 @@ function Collapsed({
           type="button"
           aria-expanded={isOpen}
           aria-controls={listId}
+          aria-label={isOpen ? `Collapse ${summary}` : `Expand ${summary}`}
           onClick={() => setIsOpen((open) => !open)}
-          className="font-semibold text-primary-600 hover:text-primary-700"
+          className="rounded p-0.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
         >
-          {isOpen ? 'Hide' : 'Show'}
+          {isOpen ? (
+            <ChevronUp className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+          )}
         </button>
       </div>
       <ul id={listId} hidden={!isOpen}>
         {items.map((item) => (
-          <InsightRow key={item.id} item={item} onShowTab={onShowTab} inactive={inactive} />
+          <InsightRow
+            key={item.id}
+            item={item}
+            onShowTab={onShowTab}
+            editor={editor}
+            inactive={inactive}
+          />
         ))}
       </ul>
     </div>

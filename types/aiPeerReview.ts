@@ -53,6 +53,10 @@ export interface KeyInsightItem {
   bountyId: number | null;
   checks: KeyInsightCheck[];
   decidedAt: string | null;
+  /** Editors only: the AI thinks an update fixes this point; the editor accepts or dismisses. */
+  fixSuggestedAt: string | null;
+  /** Editors only: the AI's reason, with the quote from the proposal. */
+  fixNote: string | null;
 }
 
 /** A short fact about the proposal, such as "Runs" / "18 months". */
@@ -89,6 +93,7 @@ export interface AiReviewCategoryScore {
 }
 
 type ProposalReviewFields = {
+  id: number | null;
   unifiedDocumentId: number | null;
   grantId: number | null;
   status: ReviewStatus;
@@ -97,11 +102,6 @@ type ProposalReviewFields = {
   categoryScores: AiReviewCategoryScore[];
   keyInsight: KeyInsightData | null;
   createdDate: string | null;
-  /**
-   * When the proposal was saved with new text after the last run, and the AI
-   * did not re-run because an editor had started. `null` otherwise.
-   */
-  proposalEditedSince: string | null;
   /** Whether the editor, reviewer and award flow is on for this proposal. */
   editorFlowEnabled: boolean;
 };
@@ -185,6 +185,8 @@ function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightIte
     bountyId: numOrNull(raw.bounty_id),
     checks,
     decidedAt: strOrNull(raw.decided_at),
+    fixSuggestedAt: strOrNull(raw.fix_suggested_at),
+    fixNote: strOrNull(raw.fix_note),
   };
 }
 
@@ -259,6 +261,7 @@ function transformCategoryScores(raw: any): AiReviewCategoryScore[] {
 }
 
 export const transformProposalReview = createTransformer<any, ProposalReviewFields>((raw) => ({
+  id: numOrNull(raw.id),
   unifiedDocumentId: numOrNull(raw.unified_document_id),
   grantId: numOrNull(raw.grant_id),
   status: parseReviewStatus(raw.status),
@@ -266,6 +269,5 @@ export const transformProposalReview = createTransformer<any, ProposalReviewFiel
   categoryScores: transformCategoryScores(raw),
   keyInsight: transformKeyInsight(raw.key_insight),
   createdDate: strOrNull(raw.created_date),
-  proposalEditedSince: strOrNull(raw.proposal_edited_since),
   editorFlowEnabled: raw.editor_flow_enabled === true,
 }));
