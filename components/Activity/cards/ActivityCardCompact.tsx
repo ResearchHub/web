@@ -12,18 +12,11 @@ import { ReviewScoreStars } from '../amounts/ReviewScoreStars';
 import {
   getActionIcon,
   getActivityHeaderMessage,
-  getContribution,
   getEntryMeta,
-  getFundraiseFullyFundedAmount,
-  getGrantAmount,
-  getReviewEarning,
   getReviewScore,
 } from '../lib/activityDisplay.utils';
-import {
-  getActivityBounty,
-  getActivityWork,
-  shouldShowAuthorBadge,
-} from '../lib/activityWork.utils';
+import { getActivityAmounts, hasActivityAmount } from '../lib/activityAmounts.utils';
+import { getActivityWork, shouldShowAuthorBadge } from '../lib/activityWork.utils';
 import { formatTimeAgo, formatTimeAgoShort } from '@/utils/date';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
@@ -39,6 +32,13 @@ interface ActivityCardCompactProps {
    * own links.
    */
   rowLink?: boolean;
+  /**
+   * One sentence beside the photo: the name, the action in gray, then what it
+   * is about in bold, with the time under it.
+   */
+  sentence?: boolean;
+  /** Sentence only: how many back-to-back entries this row stands for. */
+  repeatCount?: number;
 }
 
 function isEntryAboutDocument(entry: FeedEntry, documentId: ID): boolean {
@@ -59,6 +59,8 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   entry,
   currentDocumentId,
   rowLink = false,
+  sentence = false,
+  repeatCount = 1,
 }) => {
   const { title, href } = getEntryMeta(entry);
 
@@ -74,20 +76,14 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   const message = getActivityHeaderMessage(entry);
   const actionIcon = getActionIcon(entry);
   const reviewScore = getReviewScore(entry);
-  const reviewEarning = getReviewEarning(entry);
-  const grantAmount = getGrantAmount(entry);
-  const fullyFundedAmount = getFundraiseFullyFundedAmount(entry);
-  const contribution = getContribution(entry);
-  const bounty = entry.activityAction === 'bounty_opened' ? getActivityBounty(entry) : undefined;
-
-  const hasAmount = Boolean(
-    grantAmount ||
-    fullyFundedAmount ||
-    contribution ||
-    reviewEarning ||
-    bounty ||
-    reviewScore != null
-  );
+  const activityAmounts = getActivityAmounts(entry);
+  const { grantAmount, fullyFundedAmount, contribution, reviewEarning, bounty } = activityAmounts;
+  const hasAmount = hasActivityAmount(activityAmounts) || reviewScore != null;
+  // In a sentence the amount is the news, so it reads at full size rather than as a tag.
+  const amountSize = sentence ? 'md' : 'sm';
+  const amountClass = sentence
+    ? 'whitespace-nowrap font-mono font-semibold tabular-nums'
+    : 'align-middle';
 
   const titleEl = href ? (
     <Link href={href} className="text-primary-600 hover:text-primary-800">
@@ -97,12 +93,12 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
     <span className="text-gray-500">{title}</span>
   );
 
-  const trailing = (
+  const amounts = (
     <>
       {grantAmount && (
         <>
           {' '}
-          <GrantFundingAmount amount={grantAmount} size="sm" className="align-middle" />
+          <GrantFundingAmount amount={grantAmount} size={amountSize} className={amountClass} />
         </>
       )}
       {fullyFundedAmount && (
@@ -111,8 +107,8 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
           <ContributionAmount
             contribution={fullyFundedAmount}
             showSign={false}
-            size="sm"
-            className="align-middle"
+            size={amountSize}
+            className={amountClass}
           />
         </>
       )}
@@ -122,8 +118,8 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
           <ContributionAmount
             contribution={contribution}
             showSign={!message.isEarning}
-            size="sm"
-            className="align-middle"
+            size={amountSize}
+            className={amountClass}
           />
         </>
       )}
@@ -133,15 +129,15 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
           <ContributionAmount
             contribution={reviewEarning}
             showSign={false}
-            size="sm"
-            className="align-middle"
+            size={amountSize}
+            className={amountClass}
           />
         </>
       )}
       {bounty && (
         <>
           {' '}
-          <BountyAmount bounty={bounty} size="sm" className="align-middle" />
+          <BountyAmount bounty={bounty} size={amountSize} className={amountClass} />
         </>
       )}
       {reviewScore != null && reviewScore > 0 && (
@@ -150,14 +146,59 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
           <ReviewScoreStars
             score={reviewScore}
             size="sm"
-            compact={isRowLink}
+            compact={isRowLink || sentence}
             className="align-middle"
           />
         </>
       )}
+    </>
+  );
+
+  const trailing = (
+    <>
+      {amounts}
       <ActivityActionIcon name={hasAmount ? null : actionIcon} />
     </>
   );
+
+  if (sentence) {
+    return (
+      <div className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0">
+        <div className="flex-shrink-0 pt-0.5">
+          <Avatar
+            src={message.actor.profileImage}
+            alt={message.actor.fullName || 'User'}
+            size={28}
+            authorId={message.actor.id}
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="line-clamp-3 text-sm leading-5">
+            <ActivityHeaderActionText
+              message={message}
+              trailing={amounts}
+              isAuthor={shouldShowAuthorBadge(entry, message.actor.id)}
+              quiet
+            />
+            <span className="text-gray-500">: </span>
+            {href ? (
+              <Link href={href} className="font-semibold text-gray-900 hover:underline">
+                {title}
+              </Link>
+            ) : (
+              <span className="font-semibold text-gray-900">{title}</span>
+            )}
+          </div>
+          <Tooltip content={new Date(entry.timestamp).toLocaleString()}>
+            <span className="mt-0.5 block w-fit cursor-default text-xs text-gray-400">
+              {formatTimeAgo(entry.timestamp)}
+              {repeatCount > 1 && ` · ${repeatCount} times`}
+            </span>
+          </Tooltip>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

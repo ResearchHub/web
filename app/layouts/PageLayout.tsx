@@ -11,6 +11,7 @@ import { TopBarSlotProvider } from '@/contexts/TopBarSlotContext';
 import { usePageLayoutState } from './hooks/usePageLayoutState';
 import { TopBarContainer } from './components/TopBarContainer';
 import { LeftSidebarContainer } from './components/LeftSidebarContainer';
+import { TopNavContainer } from './components/TopNavContainer';
 import { RightSidebarContainer } from './components/RightSidebarContainer';
 import { PullToRefresh } from './components/PullToRefresh';
 
@@ -22,6 +23,8 @@ interface PageLayoutProps {
   className?: string;
   sidebarContentClassName?: string;
   topBanner?: ReactNode;
+  /** Full width under the page, inside the scrollport, as `topBanner` is over it. */
+  bottomBanner?: ReactNode;
   /**
    * Tabs under the banner, as wide as the page: the main column and the
    * sidebar. A sibling of the row rather than inside it, so they can stick to
@@ -42,8 +45,15 @@ interface PageLayoutProps {
    * `default` centers the page in a 1180px container and lets the main column
    * fill whatever the right sidebar doesn't use. `narrow` keeps the older
    * 1012px container with an 860px cap on the main column (used by the home tabs).
+   * `wide` is a 1320px container, for a page with no left sidebar beside it.
    */
-  contentWidth?: 'default' | 'narrow';
+  contentWidth?: 'default' | 'narrow' | 'wide';
+  /**
+   * Where the app's navigation lives. `sidebar`: the left sidebar, a column
+   * from 1240px up and a ☰ menu below that. `topBar`: no left sidebar at any
+   * width; the top bar holds its links (see TopNav).
+   */
+  navigation?: 'sidebar' | 'topBar';
   /**
    * Drop the 1180px page-container cap too, so the row spans the scrollport.
    * For pages that reserve a gutter of their own — the container's centring
@@ -66,6 +76,7 @@ function PageLayoutInner({
   className,
   sidebarContentClassName,
   topBanner,
+  bottomBanner,
   pageTabs,
   rightSidebarAbove,
   rightSidebarFill = false,
@@ -73,6 +84,7 @@ function PageLayoutInner({
   contentWidth = 'default',
   wideRow = false,
   fullBleed = false,
+  navigation = 'sidebar',
 }: PageLayoutProps) {
   const isNarrow = contentWidth === 'narrow';
 
@@ -87,9 +99,17 @@ function PageLayoutInner({
           bar and whatever moves with it follow that in CSS, so a scroll that
           hides or shows the bar re-renders nothing. */}
       <div ref={shellRef} className="group/shell flex app-shell-viewport">
-        <TopBarContainer isLeftSidebarOpen={isLeftSidebarOpen} onMenuClick={toggleLeftSidebar} />
-
-        <LeftSidebarContainer isOpen={isLeftSidebarOpen} onClose={closeLeftSidebar} />
+        {navigation === 'topBar' ? (
+          <TopNavContainer />
+        ) : (
+          <>
+            <TopBarContainer
+              isLeftSidebarOpen={isLeftSidebarOpen}
+              onMenuClick={toggleLeftSidebar}
+            />
+            <LeftSidebarContainer isOpen={isLeftSidebarOpen} onClose={closeLeftSidebar} />
+          </>
+        )}
 
         {fullBleed ? (
           // Offset from the fixed top bar exactly as the scrollport below is,
@@ -126,7 +146,13 @@ function PageLayoutInner({
             <div
               className={cn(
                 'flex mx-auto w-full transition-[max-width] duration-200 ease-out',
-                wideRow ? 'max-w-none' : isNarrow ? 'max-w-[1012px]' : 'max-w-[1180px]'
+                wideRow
+                  ? 'max-w-none'
+                  : isNarrow
+                    ? 'max-w-[1012px]'
+                    : contentWidth === 'wide'
+                      ? 'max-w-[1320px]'
+                      : 'max-w-[1180px]'
               )}
             >
               <main
@@ -158,6 +184,8 @@ function PageLayoutInner({
                 />
               )}
             </div>
+
+            {bottomBanner && <div className="w-full">{bottomBanner}</div>}
           </div>
         )}
       </div>
