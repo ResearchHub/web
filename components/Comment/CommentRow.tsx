@@ -25,7 +25,6 @@ import { CommentReadOnly } from '@/components/Comment/CommentReadOnly';
 import {
   AiReviewSummary,
   isAiReviewComment,
-  isAiReviewNotCounted,
 } from '@/components/work/AiPeerReviewCard/AiReviewSummary';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { LegacyCommentBanner } from '@/components/LegacyCommentBanner';
@@ -261,7 +260,6 @@ export const CommentRow: FC<CommentRowProps> = ({
         {isAiReview && (
           <AiReviewSummary
             score={comment.reviewScore}
-            notCounted={isAiReviewNotCounted(comment)}
             categories={aiCategories}
             isFullReviewOpen={isFullAiReviewOpen}
             fullReviewId={bodyId}

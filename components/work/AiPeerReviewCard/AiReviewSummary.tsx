@@ -28,12 +28,11 @@ export function isAiReviewComment(comment: Comment): boolean {
   );
 }
 
-/**
- * Only an explicit `false` on the comment's review row means an editor has not
- * finished with it yet (the editor flow); older payloads read as counted.
- */
-export function isAiReviewNotCounted(comment: Comment): boolean {
-  return comment.raw?.review?.is_assessed === false;
+/** The mean of the category scores to two decimals (4, 4, 5, 2 shows 3.75). */
+function averageScore(categories: AiReviewCategoryScore[], fallback: number): number {
+  if (categories.length === 0) return fallback;
+  const total = categories.reduce((sum, c) => sum + c.score, 0);
+  return Number((total / categories.length).toFixed(2));
 }
 
 function ScoreBar({ label, score, large }: { label: string; score: number; large?: boolean }) {
@@ -56,9 +55,8 @@ function ScoreBar({ label, score, large }: { label: string; score: number; large
 }
 
 interface AiReviewSummaryProps {
-  /** The rounded average of the categories, 1 to 5; nothing shows when it is 0. */
+  /** The review's score, shown when there are no categories; nothing shows when it is 0. */
   score: number;
-  notCounted: boolean;
   categories: AiReviewCategoryScore[];
   isFullReviewOpen: boolean;
   fullReviewId?: string;
@@ -67,17 +65,17 @@ interface AiReviewSummaryProps {
 }
 
 /**
- * The AI review at a glance, above its text: the score, whether it counts yet,
+ * The AI review at a glance, above its text: the average score,
  * Overall impact with its rationale, and a bar for each other category.
  */
 export function AiReviewSummary({
-  score,
-  notCounted,
+  score: reviewScore,
   categories,
   isFullReviewOpen,
   fullReviewId,
   onToggleFullReview,
 }: AiReviewSummaryProps) {
+  const score = averageScore(categories, reviewScore);
   const overallImpact = categories.find((c) => c.key === OVERALL_IMPACT);
   const otherCategories = categories.filter((c) => c.key !== OVERALL_IMPACT);
 
@@ -93,14 +91,6 @@ export function AiReviewSummary({
         {score > 0 && categories.length > 0 && (
           <span className="text-[13px] leading-[18px] text-gray-600">
             Average of {categories.length} categories
-          </span>
-        )}
-        {notCounted && (
-          <span
-            title="An editor has not finished with this review, so its score does not count yet."
-            className="inline-flex items-center rounded-full border border-dashed border-gray-400 bg-white px-2 py-0.5 text-xs font-medium text-gray-700"
-          >
-            Not counted yet
           </span>
         )}
       </div>
