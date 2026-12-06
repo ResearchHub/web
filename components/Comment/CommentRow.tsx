@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode, useId, useState } from 'react';
 import Link from 'next/link';
 import {
   CheckCircle,
@@ -22,8 +22,15 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { FeedItemActions } from '@/components/Feed/FeedItemActions';
 import { CommentReadOnly } from '@/components/Comment/CommentReadOnly';
+import {
+  AiReviewSummary,
+  aiReviewAverageScore,
+  isAiReviewComment,
+} from '@/components/work/AiPeerReviewCard/AiReviewSummary';
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { LegacyCommentBanner } from '@/components/LegacyCommentBanner';
 import { TipContentModal } from '@/components/modals/TipContentModal';
+import { tipDecisionPoints } from '@/components/work/KeyInsights/keyInsights';
 import { FlagContentModal } from '@/components/modals/FlagContentModal';
 import { isFoundationUser } from '@/components/Bounty/lib/bountyUtil';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
@@ -92,6 +99,25 @@ export const CommentRow: FC<CommentRowProps> = ({
     isReview &&
     comment.isAssessed &&
     String(createdBy.id) !== process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
+  // With the new key insights, the AI's review leads with its scores and the
+  // long text opens below them.
+  const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
+  // With the new key insights, a tip on a review can decide the points it answered.
+  const tipDecisionItems =
+    canTip && showNewKeyInsights ? tipDecisionPoints(work?.aiPeerReview, comment.id) : [];
+  const tipDecisions =
+    tipDecisionItems.length > 0 && work?.aiPeerReview?.id
+      ? { reviewId: work.aiPeerReview.id, points: tipDecisionItems }
+      : undefined;
+  const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
+  const aiCategories = isAiReview ? (work?.aiPeerReview?.categoryScores ?? []) : [];
+  const canCollapseAiReview = aiCategories.length > 0;
+  // The AI review shows its category average in the header, as other reviews show their score.
+  const headerScore = isAiReview
+    ? aiReviewAverageScore(aiCategories, comment.reviewScore)
+    : comment.reviewScore;
+  const [isFullAiReviewOpen, setIsFullAiReviewOpen] = useState(false);
+  const bodyId = useId();
   const relatedDocumentId = comment.thread?.objectId?.toString();
   const canReport = !isCurrentUserAuthor && !!relatedDocumentId;
   const showMenu = !hideActions && (isCurrentUserAuthor || canReport);
@@ -142,10 +168,10 @@ export const CommentRow: FC<CommentRowProps> = ({
                 <span className="flex items-center gap-1 text-xs text-gray-500">
                   <span aria-hidden="true">•</span>
                   Peer review
-                  {comment.reviewScore > 0 && !comment.isRemoved && (
+                  {headerScore > 0 && !comment.isRemoved && (
                     <span className="ml-0.5 flex items-center gap-0.5 font-semibold text-gray-700">
                       <Star className="h-3 w-3 fill-amber-500 text-amber-500" aria-hidden="true" />
-                      {comment.reviewScore} / 5
+                      {headerScore} / 5
                     </span>
                   )}
                 </span>
@@ -244,7 +270,22 @@ export const CommentRow: FC<CommentRowProps> = ({
           />
         )}
 
-        <div className="mt-2">
+        {isAiReview && (
+          <AiReviewSummary
+            categories={aiCategories}
+            isFullReviewOpen={isFullAiReviewOpen}
+            fullReviewId={bodyId}
+            onToggleFullReview={
+              canCollapseAiReview ? () => setIsFullAiReviewOpen((open) => !open) : undefined
+            }
+          />
+        )}
+
+        <div
+          id={bodyId}
+          className={isAiReview ? 'mt-3' : 'mt-2'}
+          hidden={canCollapseAiReview && !isFullAiReviewOpen}
+        >
           <CommentReadOnly
             content={comment.content}
             contentFormat={comment.contentFormat}
@@ -252,6 +293,10 @@ export const CommentRow: FC<CommentRowProps> = ({
             updatedDate={comment.updatedDate}
             className="text-[15px] leading-[22px] text-gray-900"
             showLinkPreviews={false}
+            // "Show the full review" already opens the AI review, so its text is never cut
+            // and needs no second Read more. A length limit, not initial state, so it holds
+            // when the AI view turns on after the first render.
+            maxLength={canCollapseAiReview ? Number.POSITIVE_INFINITY : undefined}
           />
         </div>
 
@@ -286,6 +331,7 @@ export const CommentRow: FC<CommentRowProps> = ({
           contentId={comment.id}
           feedContentType="COMMENT"
           recipientName={createdBy.fullName}
+          pointDecisions={tipDecisions}
         />
       )}
 

@@ -1,4 +1,5 @@
 import { ApiClient } from './client';
+import { outcomesBody, type PointOutcome } from './aiPeerReview.service';
 import { ID, transformUnifiedDocument } from '@/types/root';
 import { BountyType } from '@/types/bounty';
 import { FeedEntry, getUnifiedDocumentId, RawApiFeedEntry, transformFeedEntry } from '@/types/feed';
@@ -125,7 +126,15 @@ interface FetchBountiesResponse {
 export class BountyService {
   private static readonly BASE_PATH = '/api';
 
-  static async awardBounty(bountyId: ID, awards: BountyAward[]): Promise<void> {
+  /**
+   * Pays the bounty. With key insight points in review on it (editor flow),
+   * each point's outcome goes with the awards.
+   */
+  static async awardBounty(
+    bountyId: ID,
+    awards: BountyAward[],
+    pointOutcomes: PointOutcome[] = []
+  ): Promise<void> {
     // Filter out any awards with zero or negative amounts
     const validAwards = awards.filter((award) => award.amount > 0);
 
@@ -140,7 +149,11 @@ export class BountyService {
     }));
 
     const path = `${this.BASE_PATH}/bounty/${bountyId}/approve_bounty/`;
-    await ApiClient.post<void>(path, payload);
+    const body =
+      pointOutcomes.length > 0
+        ? { solutions: payload, key_insight_outcomes: outcomesBody(pointOutcomes) }
+        : payload;
+    await ApiClient.post<void>(path, body);
   }
 
   static async contributeToBounty(
