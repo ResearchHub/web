@@ -13,6 +13,7 @@ import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { getAvailableFundingUsd, isRaisingFunds } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { formatDeadline } from '@/utils/date';
+import { formatReviewScore } from '@/utils/number';
 import { buildWorkUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
 import { useRfpBackers } from './useRfpBackers';
@@ -124,13 +125,13 @@ export function CardFunders({
   return <CardPeople faces={faces} label={count(total, 'funder')} />;
 }
 
-/** A peer review score out of 5, as /fund/proposals shows it: a star and one decimal. */
+/** A peer review score out of 5, as the rest of the site reads it: a star and up to two decimals. */
 export function CardReviewScore({ score }: { readonly score: number }) {
   return (
     <span className="flex shrink-0 items-center gap-1 text-gray-700">
       <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
       <span className="sr-only">Peer review score</span>
-      <span className={cn(AMOUNT, 'font-semibold')}>{score.toFixed(1)}</span>
+      <span className={cn(AMOUNT, 'font-semibold')}>{formatReviewScore(score)}</span>
     </span>
   );
 }
