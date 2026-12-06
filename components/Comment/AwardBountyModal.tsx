@@ -1,6 +1,11 @@
 import { useState, useMemo, useEffect, useCallback, FC } from 'react';
 import { Comment, CommentFilter } from '@/types/comment';
-import { ContentType } from '@/types/work';
+import type { ContentType, Work } from '@/types/work';
+import type { KeyInsightOutcome } from '@/types/aiPeerReview';
+import { useRouter } from 'next/navigation';
+import { PointDecisions } from '@/components/work/KeyInsights/PointDecisions';
+import { awardDecisionPoints, suggestedOutcomes } from '@/components/work/KeyInsights/keyInsights';
+import { outcomesError } from '@/services/aiPeerReview.service';
 import { Modal } from '@/components/ui/form/Modal';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
@@ -21,6 +26,8 @@ interface AwardBountyModalProps {
   contentType: ContentType;
   bountyId?: number;
   onBountyUpdated?: () => void;
+  /** The work, for the key insight points in review on this bounty (editor flow). */
+  work?: Work;
 }
 
 // Explanation banner component
@@ -200,6 +207,9 @@ const AwardSummary: FC<{
   isOverAllocated: boolean;
   isSubmitting: boolean;
   isCommentsLoading: boolean;
+  /** Key insight points the award decides: how many, and how many are left. */
+  pointCount?: number;
+  pointsLeft?: number;
   handleSubmitAwards: () => void;
 }> = ({
   totalAwarded,
@@ -209,6 +219,8 @@ const AwardSummary: FC<{
   isOverAllocated,
   isSubmitting,
   isCommentsLoading,
+  pointCount = 0,
+  pointsLeft = 0,
   handleSubmitAwards,
 }) => (
   <div className="space-y-3">
@@ -243,9 +255,23 @@ const AwardSummary: FC<{
       </Alert>
     )}
 
+    {pointsLeft > 0 && (
+      <p className="text-[13px] text-gray-700">
+        {pointsLeft === 1
+          ? '1 point still needs your decision.'
+          : `${pointsLeft} points still need your decision.`}
+      </p>
+    )}
+
     <Button
       onClick={handleSubmitAwards}
-      disabled={!isExactlyHundredPercent || isSubmitting || isOverAllocated || isCommentsLoading}
+      disabled={
+        !isExactlyHundredPercent ||
+        pointsLeft > 0 ||
+        isSubmitting ||
+        isOverAllocated ||
+        isCommentsLoading
+      }
       className="w-full"
     >
       {isSubmitting
@@ -255,7 +281,9 @@ const AwardSummary: FC<{
           : isOverAllocated
             ? 'Reduce Allocations'
             : isExactlyHundredPercent
-              ? 'Submit Awards'
+              ? pointCount > 0
+                ? 'Submit awards and decisions'
+                : 'Submit Awards'
               : `Allocate Remaining ${(100 - percentageAwarded).toFixed(1)}%`}
     </Button>
   </div>
@@ -293,7 +321,10 @@ const FilteredCommentFeed = ({
   onPercentageClick,
   onSetEligibleComments,
   onLoadingChange,
+  excludeAiReview = false,
 }: {
+  /** Leave the AI review out: it can't be awarded a bounty with key insight points. */
+  excludeAiReview?: boolean;
   documentId: number;
   contentType: ContentType;
   totalBountyAmount: number;
@@ -392,9 +423,12 @@ const FilteredCommentFeed = ({
       return comments.reduce<Comment[]>((acc, comment) => {
         // Check if the comment is eligible
         const isBountyComment = comment.commentType === 'BOUNTY' || hasBounties(comment);
+        const isAiReview =
+          excludeAiReview &&
+          String(comment.createdBy?.id) === process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
 
         // Add eligible comments to the result
-        if (!isBountyComment) {
+        if (!isBountyComment && !isAiReview) {
           acc.push(comment);
         }
 
@@ -409,7 +443,7 @@ const FilteredCommentFeed = ({
 
     // Start with top-level comments and flatten
     return flattenComments(allComments);
-  }, [allComments]);
+  }, [allComments, excludeAiReview]);
 
   // Notify parent component about eligible comments when they change
   useEffect(() => {
@@ -474,7 +508,9 @@ export const AwardBountyModal = ({
   contentType,
   bountyId,
   onBountyUpdated,
+  work,
 }: AwardBountyModalProps) => {
+  const router = useRouter();
   const [awardAmounts, setAwardAmounts] = useState<Record<number, number>>({});
   const [selectedPercentages, setSelectedPercentages] = useState<Record<number, number>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -507,6 +543,28 @@ export const AwardBountyModal = ({
   }, [comment.bounties, bountyId]);
 
   const totalBountyAmount = activeBounty ? parseFloat(activeBounty.totalAmount) : 0;
+
+  // With the editor flow on, the award also decides the points this bounty asked about.
+  const points = useMemo(
+    () => awardDecisionPoints(work?.aiPeerReview, activeBounty?.id),
+    [work?.aiPeerReview, activeBounty?.id]
+  );
+  const [outcomes, setOutcomes] = useState<Record<number, KeyInsightOutcome>>({});
+  // Pre-set when the modal opens; the ids keep a fresh page object from undoing picks.
+  const pointKey = points.map((p) => p.id).join(',');
+  useEffect(() => {
+    if (isOpen) setOutcomes(suggestedOutcomes(points));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, pointKey]);
+  const pointsLeft = points.filter((p) => !outcomes[p.id]).length;
+  const handleOutcome = useCallback((itemId: number, outcome: KeyInsightOutcome | null) => {
+    setOutcomes((prev) => {
+      const next = { ...prev };
+      if (outcome) next[itemId] = outcome;
+      else delete next[itemId];
+      return next;
+    });
+  }, []);
 
   // Calculate total amount awarded and remaining
   const totalAwarded = useMemo(() => {
@@ -580,7 +638,7 @@ export const AwardBountyModal = ({
   }, []);
 
   const handleSubmitAwards = async () => {
-    if (!isExactlyHundredPercent) return;
+    if (!isExactlyHundredPercent || pointsLeft > 0) return;
 
     setIsSubmitting(true);
     try {
@@ -601,8 +659,18 @@ export const AwardBountyModal = ({
         );
       }
 
-      await BountyService.awardBounty(activeBounty.id, awards);
-      toast.success('Bounty awards submitted successfully');
+      await BountyService.awardBounty(
+        activeBounty.id,
+        awards,
+        points.map((p) => ({ itemId: p.id, outcome: outcomes[p.id] }))
+      );
+      toast.success(
+        points.length > 0
+          ? 'Bounty awarded and points decided'
+          : 'Bounty awards submitted successfully'
+      );
+      // The key insights come with the page: reload it to show the decisions.
+      if (points.length > 0) router.refresh();
 
       try {
         await forceRefresh?.();
@@ -622,7 +690,7 @@ export const AwardBountyModal = ({
       if (error instanceof Error && error.message.includes('No valid awards found')) {
         toast.error('Please ensure at least one award has an amount greater than 0');
       } else {
-        toast.error('Failed to submit awards. Please try again.');
+        toast.error(outcomesError(error) ?? 'Failed to submit awards. Please try again.');
       }
     } finally {
       setIsSubmitting(false);
@@ -663,9 +731,21 @@ export const AwardBountyModal = ({
             onPercentageClick={handlePercentageClick}
             onSetEligibleComments={handleSetEligibleComments}
             onLoadingChange={handleLoadingChange}
+            excludeAiReview={points.length > 0}
           />
         </div>
       </div>
+
+      {points.length > 0 && (
+        <div className="-mx-6 border-t border-gray-200 px-6 py-4">
+          <PointDecisions
+            points={points}
+            outcomes={outcomes}
+            onChange={handleOutcome}
+            mode="award"
+          />
+        </div>
+      )}
 
       {/* Award summary bar */}
       <div className="flex-shrink-0 border-t border-gray-200 bg-white pt-4 -mx-6 px-6 pb-0">
@@ -677,6 +757,8 @@ export const AwardBountyModal = ({
           isOverAllocated={isOverAllocated}
           isSubmitting={isSubmitting}
           isCommentsLoading={isCommentsLoading}
+          pointCount={points.length}
+          pointsLeft={pointsLeft}
           handleSubmitAwards={handleSubmitAwards}
         />
       </div>

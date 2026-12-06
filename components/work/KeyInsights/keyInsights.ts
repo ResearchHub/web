@@ -187,3 +187,44 @@ export function requestedReviewPoints(review: ProposalReview | null | undefined)
       kind: i.itemType,
     }));
 }
+
+/**
+ * The points an award on this bounty decides: those in review on it, with the
+ * editor flow on. The backend refuses the award unless each gets an outcome.
+ */
+export function awardDecisionPoints(
+  review: ProposalReview | null | undefined,
+  bountyId: number | null | undefined
+): KeyInsightItem[] {
+  if (!review?.editorFlowEnabled || bountyId == null) return [];
+  return (review.keyInsight?.items ?? [])
+    .filter((i) => i.state === 'in_review' && i.bountyId === bountyId)
+    .sort((a, b) => a.order - b.order || a.id - b.id);
+}
+
+/**
+ * The points a tip on this review can decide: still open (in review, or back
+ * to needs review after the bounty closed) and answered by this review.
+ */
+export function tipDecisionPoints(
+  review: ProposalReview | null | undefined,
+  commentId: number
+): KeyInsightItem[] {
+  if (!review?.editorFlowEnabled) return [];
+  return (review.keyInsight?.items ?? [])
+    .filter(
+      (i) =>
+        (i.state === 'in_review' || i.state === 'needs_review') &&
+        i.checks.some((c) => c.commentId === commentId)
+    )
+    .sort((a, b) => a.order - b.order || a.id - b.id);
+}
+
+/** The pre-set decisions: the reviewers' majority, nothing on a tie. */
+export function suggestedOutcomes(
+  points: KeyInsightItem[]
+): Record<number, NonNullable<KeyInsightItem['suggestedOutcome']>> {
+  return Object.fromEntries(
+    points.flatMap((p) => (p.suggestedOutcome ? [[p.id, p.suggestedOutcome]] : []))
+  );
+}

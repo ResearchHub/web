@@ -4,8 +4,9 @@ import { ContentFormat, Comment } from '@/types/comment';
 import { ContentType } from '@/types/work';
 import 'highlight.js/styles/atom-one-dark.css';
 import React, { ReactNode, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, ChevronUp, CircleDashed, Star, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Star } from 'lucide-react';
 import { verdictLabel } from './lib/pointAnswers';
+import { VerdictChip } from './VerdictChip';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
 import { parseContent, extractTextFromTipTap } from './lib/commentContentUtils';
@@ -64,7 +65,7 @@ const ReviewSectionHeader = ({ title, description, rating, verdict }: SectionHea
       <div className="mb-2 mt-5 first:mt-0">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-base font-semibold leading-6 text-gray-900">{title}</h3>
-          <VerdictChip verdict={verdict} label={answer} />
+          <VerdictChip verdict={verdict} />
         </div>
         {description && (
           <p className="mt-0.5 text-sm text-gray-600">
@@ -83,18 +84,6 @@ const ReviewSectionHeader = ({ title, description, rating, verdict }: SectionHea
       </div>
       {description && <p className="text-gray-600 mt-1">{description}</p>}
     </div>
-  );
-};
-
-const VERDICT_ICONS = { agree: Check, partly: CircleDashed, disagree: X } as const;
-
-const VerdictChip = ({ verdict, label }: { verdict?: string | null; label: string }) => {
-  const Icon = VERDICT_ICONS[verdict as keyof typeof VERDICT_ICONS] ?? Check;
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-gray-300 bg-gray-50 px-2 py-0.5 text-xs font-semibold text-gray-800">
-      <Icon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.5} />
-      {label}
-    </span>
   );
 };
 

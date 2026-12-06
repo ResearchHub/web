@@ -30,6 +30,7 @@ import {
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { LegacyCommentBanner } from '@/components/LegacyCommentBanner';
 import { TipContentModal } from '@/components/modals/TipContentModal';
+import { tipDecisionPoints } from '@/components/work/KeyInsights/keyInsights';
 import { FlagContentModal } from '@/components/modals/FlagContentModal';
 import { isFoundationUser } from '@/components/Bounty/lib/bountyUtil';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
@@ -101,6 +102,13 @@ export const CommentRow: FC<CommentRowProps> = ({
   // With the new key insights, the AI's review leads with its scores and the
   // long text opens below them.
   const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
+  // With the new key insights, a tip on a review can decide the points it answered.
+  const tipDecisionItems =
+    canTip && showNewKeyInsights ? tipDecisionPoints(work?.aiPeerReview, comment.id) : [];
+  const tipDecisions =
+    tipDecisionItems.length > 0 && work?.aiPeerReview?.id
+      ? { reviewId: work.aiPeerReview.id, points: tipDecisionItems }
+      : undefined;
   const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
   const aiCategories = isAiReview ? (work?.aiPeerReview?.categoryScores ?? []) : [];
   const canCollapseAiReview = aiCategories.length > 0;
@@ -323,6 +331,7 @@ export const CommentRow: FC<CommentRowProps> = ({
           contentId={comment.id}
           feedContentType="COMMENT"
           recipientName={createdBy.fullName}
+          pointDecisions={tipDecisions}
         />
       )}
 

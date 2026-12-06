@@ -238,3 +238,36 @@ export function statusLabel(rfp: Pick<LiveRfpView, 'status' | 'deadline'>): stri
   if (rfp.status === 'PENDING') return 'Opening soon';
   return rfp.deadline ? `Open until ${formatDate(rfp.deadline)}` : 'Open · no deadline';
 }
+
+/**
+ * The RFP post cut down to what its "More" menu reads (`AdminMenu`, through
+ * the RFP page's own `useWorkPermissions` and `useWorkHeaderMenuItems`), so a
+ * server page can hand it to the menu without sending the whole post, with
+ * every nested `.raw` payload, to the browser a second time.
+ */
+export function menuWork(work: Work): Work {
+  const grant = work.grant;
+  const trimmed = {
+    id: work.id,
+    slug: work.slug,
+    title: work.title,
+    contentType: work.contentType,
+    postType: work.postType,
+    noteId: work.noteId ?? null,
+    unifiedDocumentId: work.unifiedDocumentId ?? null,
+    formats: work.formats ?? [],
+    authors: (work.authors ?? []).map((a) => ({
+      authorProfile: { id: a.authorProfile?.id },
+    })),
+    grant: grant
+      ? {
+          id: grant.id,
+          status: grant.status,
+          contacts: (grant.contacts ?? []).map((c) => ({
+            authorProfile: { id: c.authorProfile?.id },
+          })),
+        }
+      : undefined,
+  };
+  return trimmed as unknown as Work;
+}
