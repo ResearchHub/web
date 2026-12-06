@@ -2,16 +2,22 @@
 
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
-import { BountyForm } from '@/components/Bounty/BountyForm';
+import { BountyForm, type BountyPointDraft } from '@/components/Bounty/BountyForm';
 import Icon from '@/components/ui/icons/Icon';
 
 interface CreateBountyModalProps {
   isOpen: boolean;
   onClose: () => void;
   workId?: string;
+  keyInsightPoints?: BountyPointDraft[];
 }
 
-export function CreateBountyModal({ isOpen, onClose, workId }: CreateBountyModalProps) {
+export function CreateBountyModal({
+  isOpen,
+  onClose,
+  workId,
+  keyInsightPoints,
+}: CreateBountyModalProps) {
   return (
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-[100]" onClose={onClose}>
@@ -64,7 +70,11 @@ export function CreateBountyModal({ isOpen, onClose, workId }: CreateBountyModal
                       </svg>
                     </button>
                   </div>
-                  <BountyForm workId={workId} onSubmitSuccess={onClose} />
+                  <BountyForm
+                    workId={workId}
+                    keyInsightPoints={keyInsightPoints}
+                    onSubmitSuccess={onClose}
+                  />
                 </div>
               </Dialog.Panel>
             </Transition.Child>

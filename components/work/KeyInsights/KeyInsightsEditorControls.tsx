@@ -7,7 +7,6 @@ import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
 import { formatDate } from '@/utils/date';
 import { cn } from '@/utils/styles';
-import { plural } from './keyInsights';
 
 /** Small outlined and filled buttons in the editor controls: 13px text, a little gap for an icon. */
 const SMALL = 'gap-1.5 px-2.5 text-[13px]';
@@ -30,129 +29,29 @@ export function EditorError({ message }: { message: string | null }) {
   );
 }
 
-/** Clear or Human validation, and Remove, on a point nobody has sent to reviewers yet. */
-export function PointMarks({ item, editor }: { item: KeyInsightItem; editor: KeyInsightsEditor }) {
-  const busy = editor.pending !== null;
-  const isMarked = item.state === 'needs_review';
-  const segment = (on: boolean) =>
-    cn(
-      'h-7 rounded-md px-3 text-[13px] focus-visible:ring-offset-0',
-      on
-        ? 'bg-white text-gray-900 shadow-sm hover:bg-white'
-        : 'text-gray-600 hover:bg-transparent hover:text-gray-900'
-    );
-  const mark = (state: 'clear' | 'needs_review') => editor.changePoint(item.id, { state });
-
+/** Remove, on a point nobody has sent to reviewers yet; it moves to Inactive. */
+export function RemoveButton({
+  item,
+  editor,
+}: {
+  item: KeyInsightItem;
+  editor: KeyInsightsEditor;
+}) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <div
-          role="group"
-          aria-label="Editor's mark"
-          className="inline-flex rounded-lg bg-gray-100 p-0.5"
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            aria-pressed={!isMarked}
-            disabled={busy}
-            onClick={() => isMarked && mark('clear')}
-            className={segment(!isMarked)}
-          >
-            Clear
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            aria-pressed={isMarked}
-            disabled={busy}
-            onClick={() => !isMarked && mark('needs_review')}
-            className={cn(
-              segment(isMarked),
-              isMarked && 'bg-primary-600 text-white hover:bg-primary-600 hover:text-white'
-            )}
-          >
-            Human validation
-          </Button>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={busy}
-          onClick={() => editor.changePoint(item.id, { state: 'removed' })}
-          className="px-2 text-[13px] text-gray-600 hover:text-gray-900"
-        >
-          Remove
-        </Button>
-        {editor.pending === `point-${item.id}` && (
-          <Loader2 aria-label="Saving" className="h-4 w-4 animate-spin text-gray-500" />
-        )}
-      </div>
-      {isMarked && <ReviewerQuestion item={item} editor={editor} />}
-    </div>
-  );
-}
-
-/** What reviewers are asked about a marked point; the bounty form uses it. */
-function ReviewerQuestion({ item, editor }: { item: KeyInsightItem; editor: KeyInsightsEditor }) {
-  const [draft, setDraft] = useState<string | null>(null);
-  const inputId = `question-${item.id}`;
-
-  if (draft === null) {
-    return (
-      <p className="text-[13px] leading-[19px] text-gray-700">
-        <span className="font-medium text-gray-900">Question for reviewers: </span>
-        {item.reviewerQuestion ?? <span className="text-gray-500">none yet</span>}{' '}
-        <Button
-          type="button"
-          variant="link"
-          onClick={() => setDraft(item.reviewerQuestion ?? '')}
-          className="h-auto align-baseline text-[13px] font-semibold text-primary-600 hover:text-primary-700"
-        >
-          Edit
-        </Button>
-      </p>
-    );
-  }
-
-  const save = () => {
-    editor.changePoint(item.id, { reviewer_question: draft.trim() || null });
-    setDraft(null);
-  };
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-[13px] font-medium text-gray-900">
-        Question for reviewers
-      </label>
-      <textarea
-        id={inputId}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        rows={2}
-        maxLength={1000}
-        className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-[13px] leading-[19px] focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
-      />
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          size="sm"
-          onClick={save}
-          disabled={editor.pending !== null}
-          className={SMALL}
-        >
-          Save
-        </Button>
-        <Button
-          type="button"
-          variant="outlined"
-          size="sm"
-          onClick={() => setDraft(null)}
-          className={SMALL}
-        >
-          Cancel
-        </Button>
-      </div>
+    <div className="flex items-center gap-2">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={editor.pending !== null}
+        onClick={() => editor.changePoint(item.id, { state: 'removed' })}
+        className="-ml-2 px-2 text-[13px] text-gray-600 hover:text-gray-900"
+      >
+        Remove
+      </Button>
+      {editor.pending === `point-${item.id}` && (
+        <Loader2 aria-label="Saving" className="h-4 w-4 animate-spin text-gray-500" />
+      )}
     </div>
   );
 }
@@ -220,32 +119,6 @@ export function RestoreButton({
     >
       Restore
     </Button>
-  );
-}
-
-/** The footer for editors: how many points are marked for human validation. */
-export function EditorBar({
-  markedCount,
-  hasOpenBounty,
-  editor,
-}: {
-  markedCount: number;
-  hasOpenBounty: boolean;
-  editor: KeyInsightsEditor;
-}) {
-  let text: string;
-  if (markedCount === 0) {
-    text = 'Nothing marked for human validation.';
-  } else if (!editor.canOpenBounty && !hasOpenBounty) {
-    text = `${plural(markedCount, 'point', 'points')} for human validation. Waiting for the Foundation to open the bounty.`;
-  } else {
-    text = `${plural(markedCount, 'point', 'points')} for human validation`;
-  }
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-gray-200 bg-gray-50 px-4 py-3">
-      <span className="min-w-0 flex-[1_1_220px] text-sm font-semibold text-gray-900">{text}</span>
-    </div>
   );
 }
 

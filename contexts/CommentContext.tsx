@@ -4,7 +4,7 @@ import { createContext, useContext, useReducer, useEffect, useCallback, useMemo 
 import { Comment, CommentFilter, CommentSort, CommentType, QuillContent } from '@/types/comment';
 import { UserVoteType } from '@/types/reaction';
 import { ContentType, Work } from '@/types/work';
-import { CommentService } from '@/services/comment.service';
+import { CommentService, type BountyPointSelection } from '@/services/comment.service';
 import { extractUserMentions, findCommentById } from '@/components/Comment/lib/commentUtils/index';
 import { useSession } from 'next-auth/react';
 import { CommentContent } from '@/components/Comment/lib/types';
@@ -42,7 +42,8 @@ interface CommentContextType {
     bountyAmount: number,
     bountyType: CommentType,
     expirationDate: string,
-    customWorkId?: string
+    customWorkId?: string,
+    keyInsightPoints?: BountyPointSelection
   ) => Promise<Comment | null>;
   createReply: (parentId: number, content: CommentContent) => Promise<Comment | null>;
   updateComment: (
@@ -469,7 +470,8 @@ export const CommentProvider = ({
       bountyAmount: number,
       bountyType: CommentType,
       expirationDate: string,
-      customWorkId?: string
+      customWorkId?: string,
+      keyInsightPoints?: BountyPointSelection
     ): Promise<Comment | null> => {
       dispatch({ type: CommentActionType.CREATE_COMMENT_START });
       dispatch({ type: CommentActionType.SET_ERROR, payload: null });
@@ -497,6 +499,7 @@ export const CommentProvider = ({
           expirationDate,
           privacyType: 'PUBLIC',
           mentions: mentions || [],
+          keyInsightPoints,
         });
 
         // Only update the UI after successful API response

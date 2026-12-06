@@ -42,8 +42,9 @@ function Segments({ items }: { items: KeyInsightItem[] }) {
 
 /**
  * The balance of the scientific points: one segment per point, strengths
- * first, then those with reviewers (striped), then weaknesses, with a gap
- * between groups.
+ * first, then those with reviewers (striped, strengths before weaknesses),
+ * then weaknesses, with a gap between groups. So the colours run solid teal,
+ * striped teal, striped amber, solid amber.
  */
 export function KeyInsightsBar({ strengths, inReview, weaknesses, label }: KeyInsightsBarProps) {
   const groups = [strengths, inReview, weaknesses].filter((g) => g.length > 0);

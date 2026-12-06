@@ -18,13 +18,13 @@ import { cn } from '@/utils/styles';
 import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
 import {
   EditableFact,
-  EditorBar,
   EditorError,
   EditorOnlyNote,
   FixSuggestion,
-  PointMarks,
+  RemoveButton,
   RestoreButton,
 } from './KeyInsightsEditorControls';
+import { PointKindIcon } from './PointKindIcon';
 import {
   decidedChecks,
   inactiveNote,
@@ -185,9 +185,6 @@ export function KeyInsightsDetails({
 }: KeyInsightsDetailsProps) {
   const showStrip = view.stage === 'review' && bounty !== null;
   const editsPoints = editor?.canEditPoints ? editor : null;
-  const markedCount = [...view.strengths, ...view.weaknesses].filter(
-    (item) => item.state === 'needs_review'
-  ).length;
   const rowProps = { onShowTab, editor: editsPoints };
   return (
     <div id={id} hidden={hidden}>
@@ -234,10 +231,6 @@ export function KeyInsightsDetails({
           inactive
         />
       </div>
-
-      {editsPoints && (
-        <EditorBar markedCount={markedCount} hasOpenBounty={bounty !== null} editor={editsPoints} />
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-100 px-4 py-2.5 text-xs text-gray-600">
         <span>{stamp}</span>
@@ -332,7 +325,7 @@ const CHIPS = {
   },
 } as const;
 
-const MARKABLE = ['clear', 'needs_review'];
+const REMOVABLE = ['clear', 'needs_review'];
 
 function chipFor(item: KeyInsightItem): keyof typeof CHIPS | null {
   if (item.inactiveReason || item.state === 'removed') return null;
@@ -354,7 +347,6 @@ function InsightRow({
   inactive?: boolean;
 }) {
   const isStrength = item.itemType === 'strength';
-  const Icon = isStrength ? ArrowUpRight : ArrowDownRight;
   const chipKey = chipFor(item);
   const chip = chipKey ? CHIPS[chipKey] : null;
   const checks = decidedChecks(item);
@@ -363,19 +355,7 @@ function InsightRow({
 
   return (
     <li className="flex gap-2.5 border-t border-gray-100 py-3">
-      <span
-        aria-hidden="true"
-        className={cn(
-          'inline-flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full',
-          inactive
-            ? 'bg-gray-100 text-gray-500'
-            : isStrength
-              ? 'bg-teal-100 text-teal-700'
-              : 'bg-amber-100 text-amber-700'
-        )}
-      >
-        <Icon className="h-3.5 w-3.5" strokeWidth={2.6} />
-      </span>
+      <PointKindIcon kind={item.itemType} muted={inactive} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span
@@ -417,8 +397,8 @@ function InsightRow({
         {editor && !inactive && item.fixSuggestedAt && (
           <FixSuggestion item={item} editor={editor} />
         )}
-        {editor && !inactive && MARKABLE.includes(item.state) && (
-          <PointMarks item={item} editor={editor} />
+        {editor && !inactive && REMOVABLE.includes(item.state) && (
+          <RemoveButton item={item} editor={editor} />
         )}
         {editor && inactive && <RestoreButton item={item} editor={editor} />}
       </div>
@@ -520,23 +500,20 @@ function Collapsed({
 
   return (
     <div className="mb-3.5 flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] leading-[18px] text-gray-700">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={listId}
+        onClick={() => setIsOpen((open) => !open)}
+        className="flex w-full items-center justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2.5 text-left text-[13px] leading-[18px] text-gray-700 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      >
         <span className="font-semibold text-gray-900">{summary}</span>
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls={listId}
-          aria-label={isOpen ? `Collapse ${summary}` : `Expand ${summary}`}
-          onClick={() => setIsOpen((open) => !open)}
-          className="rounded p-0.5 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
-        >
-          {isOpen ? (
-            <ChevronUp className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <ChevronDown className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
-      </div>
+        {isOpen ? (
+          <ChevronUp className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+        ) : (
+          <ChevronDown className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+        )}
+      </button>
       <ul id={listId} hidden={!isOpen}>
         {items.map((item) => (
           <InsightRow

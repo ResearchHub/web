@@ -1,11 +1,9 @@
 import { ApiClient } from './client';
 
-export type KeyInsightMark = 'clear' | 'needs_review' | 'removed';
+/** Editors remove a point or restore it; points for people to check are picked in the bounty form. */
+export type KeyInsightMark = 'clear' | 'removed';
 
-export type KeyInsightPointChange =
-  | { state: KeyInsightMark }
-  | { reviewer_question: string | null }
-  | { fix: 'accept' | 'dismiss' };
+export type KeyInsightPointChange = { state: KeyInsightMark } | { fix: 'accept' | 'dismiss' };
 
 /** Editor actions on a proposal's key insights. Each one needs the editor flow on. */
 export class AiPeerReviewService {
