@@ -2,22 +2,21 @@
 
 import { useState, useEffect, useId } from 'react';
 import { CreditCard, Plus, Minus, Check, Coins } from 'lucide-react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faApplePay, faGooglePay, faPaypal } from '@fortawesome/free-brands-svg-icons';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ResearchCoinIcon } from '@/components/ui/icons/ResearchCoinIcon';
 import { Button } from '@/components/ui/Button';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
-import Image from 'next/image';
 import {
   usePaymentMethod,
   usePaymentCalculations,
-  AWARD_PAYMENT_METHODS,
-  HIDDEN_PAYMENT_METHODS,
   type AllocateFromFundingPoolOption,
   type PaymentMethodType,
   type WalletAvailability,
 } from './lib';
+import { isDafPaymentMethod, type DafProvider } from './lib/constants';
+import { DafProviderLogo, dafProviderName } from './DafProviderPicker';
+import { PAYMENT_METHOD_LOOKS, isPaymentMethodOffered } from './PaymentMethods';
 import { CreditCardForm, type StripePaymentContext } from './CreditCardForm';
 import { useEndaoment } from '@/contexts/EndaomentContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
@@ -26,10 +25,36 @@ import { useDisconnectEndaoment } from '@/components/Endaoment/lib/hooks/useDisc
 import { EndaomentFund } from '@/services/endaoment.service';
 import { formatUsdValue } from '@/utils/number';
 
+/**
+ * Opens and closes its children by animating their height, so what sits below them glides
+ * instead of jumping. Spacing belongs inside the children: margins outside would still jump.
+ */
+function Reveal({ show, children }: Readonly<{ show: boolean; children: React.ReactNode }>) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <AnimatePresence initial={false}>
+      {show && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.4, 0, 0.2, 1] }}
+          style={{ overflow: 'hidden' }}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Icons in the list, in px. */
+const ICON_SIZE = 22;
+
 interface PaymentOption {
   id: PaymentMethodType;
   title: string;
-  description?: React.ReactNode; // Optional - only for RSC and Endaoment
+  description?: React.ReactNode;
   icon: React.ReactNode;
   badge?: string;
   /** When set, the option is shown but can't be picked; shown on hover */
@@ -71,11 +96,15 @@ interface PaymentWidgetProps {
   hideButton?: boolean;
   /** Wallet payment method availability from Stripe */
   walletAvailability: WalletAvailability;
-  /** Whether to list the Endaoment (DAF) option at all */
+  /** Whether to offer the donor-advised fund option (Endaoment and other DAFs) at all */
   offerEndaoment?: boolean;
+  /** The DAF picked under the donor-advised fund option, which the caller keeps */
+  dafProvider?: DafProvider | null;
+  /** Opens the screen where the donor picks another DAF */
+  onChangeDafProvider?: () => void;
   /**
    * Whether the fundraise has a non-profit org attached. Without one the
-   * Endaoment option is listed but disabled.
+   * DAF options are listed but disabled.
    */
   hasNonprofit?: boolean;
   /**
@@ -85,16 +114,16 @@ interface PaymentWidgetProps {
   isAward?: boolean;
 }
 
-/** Subtitle for the Endaoment (DAF) option, by availability and connection state. */
-function getEndaomentDescription(
-  hasNonprofit: boolean,
-  connected: boolean,
-  fund: EndaomentFund | null
-): string {
-  if (!hasNonprofit) return 'Not available for this proposal';
-  if (!connected) return 'Via Endaoment';
+const NO_NONPROFIT_REASON =
+  "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.";
+const NO_NONPROFIT_WIRE_REASON =
+  "This proposal isn't linked to a nonprofit, so it can't accept donations by wire.";
+
+/** Endaoment's second line, by connection state. */
+function getEndaomentDescription(connected: boolean, fund: EndaomentFund | null): string {
+  if (!connected) return 'Connect your fund and pay now';
   if (!fund) return 'Select a fund';
-  return `Balance:  ${formatUsdValue(fund.usdcBalance, 0, false)}`;
+  return `Balance: ${formatUsdValue(fund.usdcBalance, 0, false)}`;
 }
 
 /**
@@ -120,10 +149,16 @@ export function PaymentWidget({
   hideButton = false,
   walletAvailability,
   offerEndaoment = false,
+  dafProvider = null,
+  onChangeDafProvider,
   hasNonprofit = false,
   isAward = false,
 }: PaymentWidgetProps) {
   const selectedMethod = selectedPaymentMethod ?? null;
+  // Endaoment and the other DAFs are all the one donor-advised fund option.
+  const selectedOptionId: PaymentMethodType | null = isDafPaymentMethod(selectedMethod)
+    ? 'daf'
+    : selectedMethod;
   const { isExpanded, toggleExpanded, selectMethod } = usePaymentMethod({
     onMethodChange: onPaymentMethodChange,
   });
@@ -170,6 +205,14 @@ export function PaymentWidget({
     onEndaomentFundSelected?.(selectedEndaomentFund);
   }, [selectedEndaomentFund, onEndaomentFundSelected]);
 
+  const endaomentDescription = getEndaomentDescription(connected, selectedEndaomentFund);
+  const getDafDescription = () => {
+    if (!hasNonprofit) return 'Not available for this proposal';
+    if (!dafProvider) return PAYMENT_METHOD_LOOKS.daf.description;
+    if (dafProvider === 'ENDAOMENT' && connected) return `Endaoment · ${endaomentDescription}`;
+    return dafProviderName(dafProvider);
+  };
+
   const disabledReasonIdPrefix = useId();
   const { exchangeRate } = useExchangeRate();
   const formatWhole = (amount: number) =>
@@ -185,102 +228,84 @@ export function PaymentWidget({
   };
 
   const fundingPoolHoldingRsc = allocateFromPool?.fundingPool.amountHolding.rsc ?? 0;
+  const fundingPoolDafHoldingUsd = allocateFromPool?.dafHoldingUsd ?? 0;
+  const showPoolRsc = !!allocateFromPool && fundingPoolHoldingRsc > 0;
+  const showPoolDaf = !!allocateFromPool && fundingPoolDafHoldingUsd > 0;
 
   const paymentOptions: PaymentOption[] = [
     {
       id: 'funding_pool',
       // Paying a prize comes out of the RFP's prize pool.
-      title: isAward ? 'Prize pool' : 'Funding pool',
+      title: isAward ? 'Prize pool' : showPoolDaf ? 'Funding pool (RSC)' : 'Funding pool',
       description: renderRscBalance(fundingPoolHoldingRsc),
-      icon: <Coins className="h-[18px] w-[18px] text-primary-600" />,
+      icon: <Coins className="h-[22px] w-[22px] text-primary-600" />,
+      badge: 'No fee',
+    },
+    {
+      id: 'funding_pool_daf',
+      title: 'Funding pool (DAF)',
+      description: `$${formatWhole(fundingPoolDafHoldingUsd)} available`,
+      disabledReason: allocateFromPool?.proposalHasNonprofit
+        ? undefined
+        : 'Only for nonprofit proposals',
+      icon: <Coins className="h-[22px] w-[22px] text-primary-600" />,
       badge: 'No fee',
     },
     {
       id: 'funding_credits',
       title: 'Funding Credits',
       description: renderRscBalance(fundingCreditsBalance),
-      icon: <ResearchCoinIcon size={18} variant="green" outlined />,
+      icon: <ResearchCoinIcon size={22} variant="green" outlined />,
     },
     {
       id: 'rsc',
-      title: 'ResearchCoin',
+      title: PAYMENT_METHOD_LOOKS.rsc.title,
       description: renderRscBalance(rscBalance),
-      icon: <ResearchCoinIcon size={18} />,
+      icon: PAYMENT_METHOD_LOOKS.rsc.icon(ICON_SIZE),
     },
     {
-      id: 'endaoment',
-      title: 'Donor-Advised Fund (DAF)',
-      description: getEndaomentDescription(hasNonprofit, connected, selectedEndaomentFund),
-      disabledReason: hasNonprofit
-        ? undefined
-        : "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.",
-      icon: (
-        <Image
-          src="/logos/endaoment_color.svg"
-          alt="Endaoment"
-          width={18}
-          height={18}
-          className="object-contain"
-        />
-      ),
+      id: 'daf',
+      title: PAYMENT_METHOD_LOOKS.daf.title,
+      description: getDafDescription(),
+      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
+      icon:
+        hasNonprofit && dafProvider ? (
+          <DafProviderLogo provider={dafProvider} className="h-[22px] w-[22px] rounded-sm" />
+        ) : (
+          PAYMENT_METHOD_LOOKS.daf.icon(ICON_SIZE)
+        ),
     },
     {
-      id: 'credit_card',
-      title: 'Credit Card',
-      icon: <CreditCard className="h-[18px] w-[18px] text-gray-600" />,
+      id: 'wire',
+      title: PAYMENT_METHOD_LOOKS.wire.title,
+      description: PAYMENT_METHOD_LOOKS.wire.description,
+      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_WIRE_REASON,
+      icon: PAYMENT_METHOD_LOOKS.wire.icon(ICON_SIZE),
     },
-    {
-      id: 'apple_pay',
-      title: 'Apple Pay',
-      icon: <FontAwesomeIcon icon={faApplePay} className="h-6 w-6 text-gray-800" />,
-    },
-    {
-      id: 'google_pay',
-      title: 'Google Pay',
-      icon: <FontAwesomeIcon icon={faGooglePay} className="h-6 w-6 text-gray-600" />,
-    },
-    {
-      id: 'paypal',
-      title: 'PayPal',
-      icon: <FontAwesomeIcon icon={faPaypal} className="h-[18px] w-[18px] text-[#003087]" />,
-    },
+    ...(['credit_card', 'apple_pay', 'google_pay', 'paypal'] as const).map((id) => ({
+      id,
+      title: PAYMENT_METHOD_LOOKS[id].title,
+      icon: PAYMENT_METHOD_LOOKS[id].icon(ICON_SIZE),
+    })),
   ];
 
-  // Filter payment methods based on actual device capabilities from Stripe.
-  // - Hide Funding pool unless the user can allocate from the linked RFP pool
-  // - Hide Endaoment unless the caller offers it (disabled, not hidden, when
-  //   the fundraise has no associated non-profit)
-  // - Hide Apple Pay if not available on this device
-  // - Hide Google Pay if not available OR if Apple Pay is available
-  //   (Stripe's PaymentRequestButtonElement renders Apple Pay preferentially
-  //   on Apple devices, so showing Google Pay would be misleading)
-  // - While still checking, hide both wallet options to avoid showing
-  //   options that may not be available
+  // Hide what isn't offered here (see isPaymentMethodOffered), then the funding pools and funding
+  // credits unless there's a balance to pay from.
   const visiblePaymentOptions = paymentOptions.filter((option) => {
-    if (HIDDEN_PAYMENT_METHODS.includes(option.id)) return false;
-    if (isAward && !AWARD_PAYMENT_METHODS.includes(option.id)) return false;
-    if (option.id === 'funding_pool') {
-      return !!allocateFromPool && fundingPoolHoldingRsc > 0;
-    }
-    if (option.id === 'funding_credits') {
-      return fundingCreditsBalance > 0;
-    }
-    if (option.id === 'endaoment') {
-      return offerEndaoment;
-    }
-    if (option.id === 'apple_pay') {
-      return !walletAvailability.checking && walletAvailability.applePay;
-    }
-    if (option.id === 'google_pay') {
-      return (
-        !walletAvailability.checking && walletAvailability.googlePay && !walletAvailability.applePay
-      );
-    }
+    if (
+      !isPaymentMethodOffered(option.id, { isAward, offerDaf: offerEndaoment, walletAvailability })
+    )
+      return false;
+    if (option.id === 'funding_pool') return showPoolRsc;
+    if (option.id === 'funding_pool_daf') return showPoolDaf;
+    if (option.id === 'funding_credits') return fundingCreditsBalance > 0;
     return true;
   });
 
   // Get the selected payment option details
-  const selectedOption = paymentOptions.find((opt) => opt.id === selectedMethod);
+  const selectedOption = paymentOptions.find((opt) => opt.id === selectedOptionId);
+  const canChangeDaf =
+    selectedOptionId === 'daf' && !!dafProvider && !isExpanded && !!onChangeDafProvider;
 
   // Check if RSC is selected and balance is insufficient
   const isRscInsufficientBalance = selectedMethod === 'rsc' && insufficientBalance;
@@ -298,6 +323,12 @@ export function PaymentWidget({
           text: 'Preview Payment',
           onClick: () => onPreviewTransaction('funding_pool'),
           disabled: isButtonDisabled || amountInRsc > fundingPoolHoldingRsc,
+        };
+      case 'funding_pool_daf':
+        return {
+          text: 'Preview Payment',
+          onClick: () => onPreviewTransaction('funding_pool_daf'),
+          disabled: isButtonDisabled || amountInUsd > fundingPoolDafHoldingUsd,
         };
       case 'rsc':
       case 'funding_credits':
@@ -339,152 +370,195 @@ export function PaymentWidget({
 
   return (
     <div className="space-y-4">
-      {/* Payment Method Selector - unified dropdown container */}
-      <div
-        className={cn(
-          'rounded-xl border overflow-hidden transition-all duration-200',
-          isExpanded ? 'border-primary-500' : 'border-gray-200'
-        )}
-      >
-        {/* Header - click to expand/collapse */}
-        <button
-          type="button"
-          onClick={toggleExpanded}
+      <div>
+        {/* Payment Method Selector - unified dropdown container */}
+        <div
           className={cn(
-            'w-full py-3 px-4 transition-all duration-200',
-            'flex items-center justify-between',
-            'hover:bg-gray-50',
-            'focus:outline-none',
-            !isExpanded && 'focus:ring-2 focus:ring-primary-500 focus:ring-inset',
-            isExpanded ? 'bg-primary-50/30' : 'bg-white'
+            // `isolate` makes WebKit clip the rows' backgrounds to the rounded corners.
+            'isolate rounded-xl border overflow-hidden transition-colors duration-200',
+            isExpanded ? 'border-primary-500' : 'border-gray-200'
           )}
         >
-          <div className="flex items-center gap-2.5">
-            {selectedOption ? (
-              <>
-                <div className="flex-shrink-0 w-5 flex items-center justify-center">
-                  {selectedOption.icon}
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="font-medium text-gray-900">{selectedOption.title}</span>
-                  {selectedOption.description && (
-                    <span className="text-xs text-gray-500">{selectedOption.description}</span>
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="flex-shrink-0 w-5 flex items-center justify-center">
-                  <CreditCard className="h-[18px] w-[18px] text-gray-400" />
-                </div>
-                <span className="font-medium text-gray-700">Select payment option</span>
-              </>
+          {/* Header - click to expand/collapse */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={toggleExpanded}
+              className={cn(
+                'w-full py-3 px-4 transition-colors duration-200',
+                'flex items-center justify-between',
+                'hover:bg-gray-50',
+                // 11px is the box's 12px corner inside its 1px border, so the focus ring follows it.
+                'rounded-t-[11px] focus:outline-none',
+                !isExpanded &&
+                  'rounded-b-[11px] focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset',
+                isExpanded ? 'bg-primary-50/30' : 'bg-white'
+              )}
+            >
+              <div className={cn('flex min-w-0 items-center gap-2.5', canChangeDaf && 'mr-16')}>
+                {selectedOption ? (
+                  <>
+                    <div className="flex-shrink-0 w-6 flex items-center justify-center">
+                      {selectedOption.icon}
+                    </div>
+                    <div className="flex flex-col text-left">
+                      <span className="font-medium text-gray-900">{selectedOption.title}</span>
+                      {selectedOption.description && (
+                        <span className="text-xs text-gray-500">{selectedOption.description}</span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex-shrink-0 w-6 flex items-center justify-center">
+                      <CreditCard className="h-[22px] w-[22px] text-gray-400" />
+                    </div>
+                    <span className="font-medium text-gray-700">Select payment option</span>
+                  </>
+                )}
+              </div>
+              <div className="flex-shrink-0">
+                {isExpanded ? (
+                  <Minus className="h-5 w-5 text-gray-400" />
+                ) : (
+                  <Plus className="h-5 w-5 text-gray-400" />
+                )}
+              </div>
+            </button>
+            {/* Beside the header, not inside it: a button can't hold another. */}
+            {canChangeDaf && (
+              <button
+                type="button"
+                onClick={onChangeDafProvider}
+                className="absolute right-12 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-sm font-medium text-primary-600 hover:bg-primary-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                Change
+              </button>
             )}
           </div>
-          <div className="flex-shrink-0">
-            {isExpanded ? (
-              <Minus className="h-5 w-5 text-gray-400" />
-            ) : (
-              <Plus className="h-5 w-5 text-gray-400" />
-            )}
-          </div>
-        </button>
 
-        {/* Expanded payment options - compact single-line layout */}
-        {isExpanded && (
-          <div className="border-t border-gray-200 animate-in slide-in-from-top-2 duration-200">
-            {visiblePaymentOptions.map((option, index) => {
-              const isDisabled = !!option.disabledReason;
-              const disabledReasonId = `${disabledReasonIdPrefix}-${option.id}-reason`;
-              const row = (
-                <button
-                  key={option.id}
-                  type="button"
-                  // aria-disabled rather than disabled: a disabled button gets
-                  // no pointer events, so its tooltip would never open.
-                  aria-disabled={isDisabled || undefined}
-                  // The tooltip is visual only, so the reason is also given
-                  // to screen readers as the button's description.
-                  aria-describedby={isDisabled ? disabledReasonId : undefined}
-                  onClick={() => {
-                    if (!isDisabled) selectMethod(option.id);
-                  }}
-                  className={cn(
-                    'w-full py-2.5 px-3 transition-all duration-200',
-                    'flex items-center gap-2.5',
-                    'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-inset',
-                    index !== visiblePaymentOptions.length - 1 && 'border-b border-gray-200',
-                    isDisabled ? 'cursor-not-allowed' : 'hover:bg-primary-50',
-                    !isDisabled && selectedMethod === option.id ? 'bg-primary-50' : 'bg-white'
-                  )}
-                >
-                  {/* Icon - no circular container */}
-                  <div
+          {/* Expanded payment options - compact single-line layout */}
+          <Reveal show={isExpanded}>
+            <div className="border-t border-gray-200">
+              {visiblePaymentOptions.map((option, index) => {
+                const isDisabled = !!option.disabledReason;
+                const disabledReasonId = `${disabledReasonIdPrefix}-${option.id}-reason`;
+                const row = (
+                  <button
+                    key={option.id}
+                    type="button"
+                    // aria-disabled rather than disabled: a disabled button gets
+                    // no pointer events, so its tooltip would never open.
+                    aria-disabled={isDisabled || undefined}
+                    // The tooltip is visual only, so the reason is also given
+                    // to screen readers as the button's description.
+                    aria-describedby={isDisabled ? disabledReasonId : undefined}
+                    onClick={() => {
+                      if (!isDisabled) selectMethod(option.id);
+                    }}
                     className={cn(
-                      'flex-shrink-0 w-5 flex items-center justify-center',
-                      isDisabled && 'opacity-50 grayscale'
+                      'w-full py-2.5 px-3 transition-all duration-200',
+                      'flex items-center gap-2.5',
+                      'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-inset',
+                      index === visiblePaymentOptions.length - 1
+                        ? 'rounded-b-[11px]'
+                        : 'border-b border-gray-200',
+                      isDisabled ? 'cursor-not-allowed' : 'hover:bg-primary-50',
+                      !isDisabled && selectedOptionId === option.id ? 'bg-primary-50' : 'bg-white'
                     )}
                   >
-                    {option.icon}
-                  </div>
+                    {/* Icon - no circular container */}
+                    <div
+                      className={cn(
+                        'flex-shrink-0 w-6 flex items-center justify-center',
+                        isDisabled && 'opacity-50 grayscale'
+                      )}
+                    >
+                      {option.icon}
+                    </div>
 
-                  {/* Title and optional description */}
-                  <div className="flex-1 flex flex-col text-left min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={cn(
-                          'font-medium text-sm',
-                          isDisabled ? 'text-gray-400' : 'text-gray-900'
+                    {/* Title and optional description */}
+                    <div className="flex-1 flex flex-col text-left min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            'font-medium text-sm',
+                            isDisabled ? 'text-gray-400' : 'text-gray-900'
+                          )}
+                        >
+                          {option.title}
+                        </span>
+                        {option.badge && (
+                          <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700 whitespace-nowrap">
+                            {option.badge}
+                          </span>
                         )}
-                      >
-                        {option.title}
-                      </span>
-                      {option.badge && (
-                        <span className="px-1.5 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700 whitespace-nowrap">
-                          {option.badge}
+                      </div>
+                      {option.description && (
+                        <span
+                          className={cn('text-xs', isDisabled ? 'text-gray-400' : 'text-gray-500')}
+                        >
+                          {option.description}
                         </span>
                       )}
                     </div>
-                    {option.description && (
-                      <span
-                        className={cn('text-xs', isDisabled ? 'text-gray-400' : 'text-gray-500')}
-                      >
-                        {option.description}
+
+                    {isDisabled && (
+                      <span id={disabledReasonId} hidden>
+                        {option.disabledReason}
                       </span>
                     )}
-                  </div>
 
-                  {isDisabled && (
-                    <span id={disabledReasonId} hidden>
-                      {option.disabledReason}
-                    </span>
-                  )}
+                    {/* Checkmark for selected option */}
+                    {!isDisabled && selectedOptionId === option.id && (
+                      <div className="flex-shrink-0">
+                        <Check className="h-4 w-4 text-primary-600" />
+                      </div>
+                    )}
+                  </button>
+                );
 
-                  {/* Checkmark for selected option */}
-                  {!isDisabled && selectedMethod === option.id && (
-                    <div className="flex-shrink-0">
-                      <Check className="h-4 w-4 text-primary-600" />
-                    </div>
-                  )}
-                </button>
-              );
+                return isDisabled ? (
+                  <Tooltip
+                    key={option.id}
+                    content={option.disabledReason}
+                    position="top"
+                    width="w-72"
+                    wrapperClassName="flex w-full h-auto"
+                  >
+                    {row}
+                  </Tooltip>
+                ) : (
+                  row
+                );
+              })}
+            </div>
+          </Reveal>
+        </div>
 
-              return isDisabled ? (
-                <Tooltip
-                  key={option.id}
-                  content={option.disabledReason}
-                  position="top"
-                  width="w-72"
-                  wrapperClassName="flex w-full h-auto"
-                >
-                  {row}
-                </Tooltip>
-              ) : (
-                row
-              );
-            })}
+        {/* Endaoment Fund Selector - appears below widget when Endaoment is selected and connected */}
+        <Reveal show={selectedMethod === 'endaoment' && !isExpanded && connected}>
+          <div className="pt-4">
+            <EndaomentFundSelector
+              funds={funds}
+              selectedFundId={selectedDafAccountId}
+              onSelectFund={setSelectedDafAccountId}
+              requiredAmountUsd={amountInUsd}
+            />
+            <div className="mt-2 text-center text-sm text-gray-500">
+              <span>Connected to Endaoment</span>
+              <span className="mx-1">&middot;</span>
+              <button
+                type="button"
+                onClick={disconnect}
+                disabled={isDisconnecting}
+                className="text-gray-400 hover:text-gray-600 hover:underline disabled:opacity-50"
+              >
+                {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
+              </button>
+            </div>
           </div>
-        )}
+        </Reveal>
       </div>
 
       {/* Credit Card Form - appears below widget when CC is selected */}
@@ -497,30 +571,6 @@ export function PaymentWidget({
             onCardComplete={handleCreditCardComplete}
             onStripeReady={onStripeReady}
           />
-        </div>
-      )}
-
-      {/* Endaoment Fund Selector - appears below widget when Endaoment is selected and connected */}
-      {selectedMethod === 'endaoment' && !isExpanded && connected && (
-        <div className="animate-in slide-in-from-top-2 duration-200">
-          <EndaomentFundSelector
-            funds={funds}
-            selectedFundId={selectedDafAccountId}
-            onSelectFund={setSelectedDafAccountId}
-            requiredAmountUsd={amountInUsd}
-          />
-          <div className="mt-2 text-center text-sm text-gray-500">
-            <span>Connected to Endaoment</span>
-            <span className="mx-1">&middot;</span>
-            <button
-              type="button"
-              onClick={disconnect}
-              disabled={isDisconnecting}
-              className="text-gray-400 hover:text-gray-600 hover:underline disabled:opacity-50"
-            >
-              {isDisconnecting ? 'Disconnecting...' : 'Disconnect'}
-            </button>
-          </div>
         </div>
       )}
 

@@ -9,6 +9,12 @@ import { NOTE_VERSION_CREATED } from '@/types/note';
 import type { AgentChat } from '@/types/agentChat';
 import { beginNoteDiffReview, endNoteDiffReview, resolveNoteDiffReview } from './noteDiffOverlay';
 
+/**
+ * The `created_via` of versions an assistant wrote: the in-app one (`agent`) or
+ * one in a connected app such as Claude or ChatGPT (`mcp`).
+ */
+const ASSISTANT_SOURCES: ReadonlySet<string | null> = new Set(['agent', 'mcp']);
+
 /** Highest note version produced by a succeeded edit_note in one chat. */
 function maxAgentNoteVersion(chat: AgentChat | null): number | null {
   let max: number | null = null;
@@ -495,7 +501,7 @@ export function useNoteAgentReview({
       const note = await NoteService.getNote(String(noteId));
       if (noteIdRef.current !== noteId) return;
       if (note.versionId) recordServerHead(note.versionId);
-      if (note.versionCreatedVia === 'agent' && note.versionId) {
+      if (ASSISTANT_SOURCES.has(note.versionCreatedVia) && note.versionId) {
         recordAgentVersion(note.versionId);
       }
     } catch {
@@ -517,7 +523,7 @@ export function useNoteAgentReview({
       if (String(event.note_id) !== String(noteId)) return;
       // Every event advances the known server head, whoever wrote it.
       recordServerHead(event.version_id);
-      if (event.created_via !== 'agent') return;
+      if (!ASSISTANT_SOURCES.has(event.created_via)) return;
       recordAgentVersion(event.version_id);
     },
     onReconnect: probeNoteHead,

@@ -284,6 +284,10 @@ export function usePublishAction({
               formData.articleType === 'grant' && !formData.workId
                 ? (formData.fundingMechanism ?? 'FUNDING')
                 : undefined,
+            acceptsDaf:
+              formData.articleType === 'grant'
+                ? Boolean(formData.acceptsDaf) && !isAwardMechanism(formData.fundingMechanism)
+                : undefined,
             omitFundraiseGoal: isAwardApplication,
             isPublic: isNewProposal ? formData.isPublic : undefined,
             updateFundraiseGoal:
@@ -314,7 +318,7 @@ export function usePublishAction({
           ? 'ChangeLog'
           : (PUBLISH_LABEL[formData.articleType] ?? 'Post');
         const isNewGrant = formData.articleType === 'grant' && !formData.workId;
-        const isNewGrantPending = isNewGrant && response.note?.post?.grant?.status !== 'OPEN';
+        const isNewGrantPending = isNewGrant && response.grant?.status !== 'OPEN';
 
         if (isNewGrantPending) {
           toast.success(

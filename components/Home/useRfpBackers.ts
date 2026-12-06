@@ -27,7 +27,7 @@ export function useRfpBackers(
     if (!inView || !needsFetch) return;
     let cancelled = false;
     PostService.getPublic(String(postId))
-      .then((work) => work.note?.post?.grant?.fundingPool?.contributors ?? null)
+      .then((work) => work.grant?.fundingPool?.contributors ?? null)
       .catch(() => null)
       .then((backers) => {
         if (!cancelled) setFetched(backers);

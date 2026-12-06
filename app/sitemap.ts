@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next';
 import { SITE_CONFIG } from '@/lib/metadata';
 import { rfpPostId } from '@/app/consciousness/data/rfp';
+import { liveLandings } from '@/components/RfpLanding/liveRfp';
+import { rfpPostId as auditRfpPostId } from '@/app/audit/data/rfp';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,11 +65,16 @@ async function buildPostSitemap(
   const posts = await fetchAllPages<SitemapPost>(
     `/api/researchhubpost/sitemap/?document_type=${documentType}`
   );
-  // The consciousness RFP's own URL redirects to /consciousness, listed below.
-  const redirected = rfpPostId();
+  // An RFP with a landing page redirects to it (/consciousness, /audit, and
+  // the pages registered in `components/RfpLanding/landings.json`), listed below.
+  const redirected = new Set([
+    rfpPostId(),
+    auditRfpPostId(),
+    ...liveLandings().map((landing) => landing.postId),
+  ]);
   return dedupe(
     posts
-      .filter((post) => post.id !== redirected)
+      .filter((post) => !redirected.has(post.id))
       .map((post) => ({
         url: SITE_URL + urlPrefix + post.id + (post.slug ? '/' + post.slug : ''),
         lastModified: post.updated_date,
@@ -84,6 +91,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/fund`, changeFrequency: 'daily', priority: 0.9 },
   { url: `${SITE_URL}/fund/proposals`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/consciousness`, changeFrequency: 'daily', priority: 0.8 },
+  { url: `${SITE_URL}/audit`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/peer-review`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/journal`, changeFrequency: 'daily', priority: 0.7 },
   { url: `${SITE_URL}/about`, changeFrequency: 'monthly', priority: 0.5 },
@@ -102,7 +110,16 @@ export default async function sitemap({
   id: Promise<string>;
 }): Promise<MetadataRoute.Sitemap> {
   const sitemapId = Number(await id);
-  if (sitemapId === 0) return STATIC_ROUTES;
+  if (sitemapId === 0) {
+    return [
+      ...STATIC_ROUTES,
+      ...liveLandings().map(({ slug }) => ({
+        url: `${SITE_URL}/${slug}`,
+        changeFrequency: 'daily' as const,
+        priority: 0.8,
+      })),
+    ];
+  }
   if (sitemapId === 1) return buildPostSitemap('PREREGISTRATION', '/proposal/');
   if (sitemapId === 2) return buildPostSitemap('GRANT', '/rfp/');
 

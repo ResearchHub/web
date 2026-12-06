@@ -12,7 +12,7 @@ const FAQ_ITEMS: FundingFAQItem[] = [
   },
   {
     q: 'Is my gift matched?',
-    a: 'Yes. ResearchHub matches every gift made before 2027 dollar for dollar, so $100,000 becomes $200,000 for research.',
+    a: 'Yes. ResearchHub adds a 25% match to every gift made before 2027, so $100,000 becomes $125,000 for research.',
   },
   {
     q: 'How do I give?',

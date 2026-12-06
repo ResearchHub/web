@@ -15,6 +15,12 @@ interface EndaomentPaymentButtonProps {
   readonly hasSufficientFunds?: boolean;
   /** Callback when user confirms payment */
   readonly onConfirm: () => void;
+  /** Replaces "Connect Endaoment" while not connected. */
+  readonly connectLabel?: string;
+  /** Replaces "Confirm & Pay" once connected. */
+  readonly confirmLabel?: string;
+  /** Added to the page Endaoment returns to after connecting. */
+  readonly returnParams?: Record<string, string>;
 }
 
 /**
@@ -29,6 +35,9 @@ export function EndaomentPaymentButton({
   selectedFund,
   hasSufficientFunds = true,
   onConfirm,
+  connectLabel,
+  confirmLabel = 'Confirm & Pay',
+  returnParams,
 }: EndaomentPaymentButtonProps) {
   const { connected, isLoading } = useEndaoment();
 
@@ -44,7 +53,14 @@ export function EndaomentPaymentButton({
 
   // Not connected: show the connect button to initiate OAuth
   if (!connected) {
-    return <EndaomentConnectButton variant="default" className="w-full h-12 text-base" />;
+    return (
+      <EndaomentConnectButton
+        variant="default"
+        className="w-full h-12 text-base"
+        label={connectLabel}
+        returnParams={returnParams}
+      />
+    );
   }
 
   // Connected: enable button only when a fund is selected and has sufficient balance
@@ -58,7 +74,7 @@ export function EndaomentPaymentButton({
       className="w-full h-12 text-base"
       onClick={onConfirm}
     >
-      {isProcessing ? 'Processing...' : 'Confirm & Pay'}
+      {isProcessing ? 'Processing...' : confirmLabel}
     </Button>
   );
 }

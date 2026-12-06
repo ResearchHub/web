@@ -71,6 +71,8 @@ export const config = {
     '/',
     '/landing',
     '/workspace',
+    '/recruiting/start',
+    '/recruiting/search/:path*',
     '/referral',
     '/lists',
     '/list/:path*',

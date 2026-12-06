@@ -1,7 +1,7 @@
 'use client';
 
 import { X as CloseIcon } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /** As tall as the screen allows, with a strip of the page left above it so it reads as a sheet. */
@@ -68,8 +68,12 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
   swipeThreshold = 50,
 }) => {
   const [isMounted, setIsMounted] = useState(false);
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  // False until the drawer has been drawn once below the screen. A drawer first
+  // mounted already open would otherwise appear in place instead of sliding up.
+  const [hasEntered, setHasEntered] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const touchStartY = useRef<number | null>(null);
+  const dragY = useRef(0);
 
   // Mount only on client-side
   useEffect(() => {
@@ -85,28 +89,39 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
     };
   }, [isOpen]);
 
-  // Handle touch events for swipe
+  useLayoutEffect(() => {
+    if (!isMounted || hasEntered) return;
+    // Reading its size makes the browser place the drawer below the screen now,
+    // so the change to open that follows is animated rather than drawn in place.
+    drawerRef.current?.getBoundingClientRect();
+    setHasEntered(true);
+  }, [isMounted, hasEntered]);
+
+  // While the finger is down the drawer follows it, with no transition. Clearing
+  // the inline styles on release hands it back to the classes, which animate it
+  // from where the finger left it: closed, or back up.
   const handleTouchStart = (e: React.TouchEvent): void => {
-    setTouchStart(e.targetTouches[0].clientY);
+    touchStartY.current = e.targetTouches[0].clientY;
+    dragY.current = 0;
   };
 
   const handleTouchMove = (e: React.TouchEvent): void => {
-    setTouchEnd(e.targetTouches[0].clientY);
+    const drawer = drawerRef.current;
+    if (touchStartY.current === null || !drawer) return;
+    dragY.current = Math.max(0, e.targetTouches[0].clientY - touchStartY.current);
+    drawer.style.transition = 'none';
+    drawer.style.transform = `translateY(${dragY.current}px)`;
   };
 
   const handleTouchEnd = (): void => {
-    if (!touchStart || !touchEnd) return;
-
-    const distance = touchEnd - touchStart;
-    const isSwipeDown = distance > swipeThreshold;
-
-    if (isSwipeDown) {
-      onClose();
+    if (touchStartY.current === null) return;
+    touchStartY.current = null;
+    const drawer = drawerRef.current;
+    if (drawer) {
+      drawer.style.transition = '';
+      drawer.style.transform = '';
     }
-
-    // Reset values
-    setTouchStart(null);
-    setTouchEnd(null);
+    if (dragY.current > swipeThreshold) onClose();
   };
 
   // A tap outside the drawer lands on the backdrop, which closes it. Not a
@@ -131,13 +146,15 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
   // If not mounted (client side), don't render anything
   if (!isMounted) return null;
 
+  const isShown = isOpen && hasEntered;
+
   // Define drawer content
   const drawerContent = (
     <>
       {/* Backdrop */}
       <div
         className={`fixed inset-0 bg-black/50 z-[1000] transition-opacity duration-300 ${
-          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          isShown ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
         onClick={onClose}
         aria-hidden="true"
@@ -145,8 +162,10 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
 
       {/* Drawer */}
       <div
-        className={`fixed bottom-0 left-0 right-0 z-[1001] bg-white shadow-xl rounded-t-2xl transition-transform duration-300 ease-in-out flex flex-col ${
-          isOpen ? 'translate-y-0' : 'translate-y-full'
+        ref={drawerRef}
+        // A sheet's curve: fast off the mark, then a long settle.
+        className={`fixed bottom-0 left-0 right-0 z-[1001] bg-white shadow-xl rounded-t-2xl transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col ${
+          isShown ? 'translate-y-0' : 'translate-y-full'
         } ${className}`}
         style={{ height }}
         onClick={(e) => e.stopPropagation()}
@@ -159,6 +178,7 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
         >
           {/* Drawer handle */}
           <div className="w-full flex justify-center pt-2 pb-2">

@@ -59,6 +59,12 @@ export function noticeFromOutcome(
       return { tone: 'error', text: outcome.detail ?? 'That message can’t be sent.' };
     case 'not_found':
       return { tone: 'error', text: 'This chat is no longer available.' };
+    case 'refused':
+      return {
+        tone: 'warning',
+        text: outcome.detail ?? 'That message can’t be sent.',
+        code: outcome.code,
+      };
     case 'unauthorized':
       return {
         tone: 'error',

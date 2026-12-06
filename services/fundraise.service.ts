@@ -120,7 +120,8 @@ export type UsdContributionStatus = 'PENDING' | 'SUBMITTED' | 'COMPLETED' | 'FAI
 
 export interface UsdContribution {
   id: number;
-  fundraise: ID;
+  fundraise: ID | null;
+  fundingPool: ID | null;
   amountCents: number;
   amountUsd: number;
   amountRsc: number;
@@ -142,7 +143,8 @@ export interface UsdContributionsResponse {
 function transformUsdContribution(raw: any): UsdContribution {
   return {
     id: raw.id,
-    fundraise: raw.fundraise,
+    fundraise: raw.fundraise ?? null,
+    fundingPool: raw.funding_pool ?? null,
     amountCents: raw.amount_cents,
     amountUsd: parseFloat(raw.amount_usd),
     amountRsc: parseFloat(raw.amount_rsc),

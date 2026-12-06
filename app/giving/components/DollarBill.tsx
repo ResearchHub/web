@@ -3,7 +3,7 @@
  * guilloche) and a faceted portrait of Washington. Purely decorative.
  */
 
-const SERIF = "'Times New Roman',Times,'Liberation Serif','Nimbus Roman',serif";
+export const SERIF = "'Times New Roman',Times,'Liberation Serif','Nimbus Roman',serif";
 
 /** Washington as low-poly facets, back to front, lit from the left. */
 const PORTRAIT: [points: string, fill: string][] = [

@@ -82,6 +82,11 @@ export interface ChatToolCallActivity {
   /** Present only on a succeeded `create_note` (assistant surface): the note it made. */
   note_id?: number | null;
   note_title?: string | null;
+  /**
+   * Present only on a succeeded `set_list` (recruiting surface): the version
+   * of the chat's ranked list the call left, so a table beside it can refetch.
+   */
+  list_version?: number | null;
   /** Citations (≤5), only on success. */
   sources?: ChatActivitySource[] | null;
 }

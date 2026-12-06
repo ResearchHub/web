@@ -2,7 +2,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
-import { INTENT_COPY } from '../copy';
+import { startTagline } from '../copy';
 import { ConciergeCard } from './ConciergeCard';
 import { HowItWorksCard, HowItWorksSteps } from './HowItWorks';
 import { VisibilityNote } from './VisibilityNote';
@@ -19,6 +19,8 @@ interface StartScreenProps {
    * carries the profile and RFP chips in its toolbar.
    */
   readonly composer: ReactNode;
+  /** What the picked RFP asks for, when that is not a proposal: "letter of intent". */
+  readonly documentName?: string;
   /** Examples to send, under the composer. */
   readonly presets?: ReactNode;
   /**
@@ -35,12 +37,19 @@ interface StartScreenProps {
  * — an RFP or a proposal — was settled by the way in, before a word is
  * typed. One column; the document appears beside the chat once it exists.
  */
-export function StartScreen({ greeting, intent, composer, presets, guide }: StartScreenProps) {
+export function StartScreen({
+  greeting,
+  intent,
+  documentName,
+  composer,
+  presets,
+  guide,
+}: StartScreenProps) {
   return (
     <div className="mx-auto flex min-h-[60vh] w-full max-w-[680px] flex-col justify-center gap-5">
       <div className="flex flex-col gap-1">
         <h2 className="font-serif text-4xl tracking-tight text-gray-900">{greeting}</h2>
-        <p className="text-[15px] text-gray-500">{INTENT_COPY[intent].tagline}</p>
+        <p className="text-[15px] text-gray-500">{startTagline(intent, documentName)}</p>
       </div>
 
       <div className="-mx-3">{composer}</div>

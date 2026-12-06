@@ -35,7 +35,7 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
     setFundingPool,
     fundingMechanism,
   } = useGrantPage();
-  const { isFundPanelOpen, closeFundPanel } = useFundPanel();
+  const { isFundPanelOpen, resume, closeFundPanel } = useFundPanel();
   const isPrize = isAwardMechanism(fundingMechanism);
 
   // The panel stays open on its "Added to the pool" screen; the page behind it
@@ -78,6 +78,7 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
       {fundingPool?.status === 'OPEN' && (
         <RfpPoolContributePanel
           isOpen={isFundPanelOpen}
+          resume={resume}
           onClose={closeFundPanel}
           onContributeSuccess={handleContributeSuccess}
           fundingPool={fundingPool}
