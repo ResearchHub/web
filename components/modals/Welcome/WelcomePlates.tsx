@@ -10,7 +10,7 @@ import styles from './welcome.module.css';
  */
 
 const QUESTION_MARK = 'M-7 -7 Q-7 -14 0 -14 Q7 -14 7 -7 Q7 -2.5 3 -.5 Q0 1 0 5';
-export const BUBBLE =
+const BUBBLE =
   'M70 46 H130 Q152 46 152 68 V100 Q152 122 130 122 H102 L68 147 L77 122 H70 Q48 122 48 100 V68 Q48 46 70 46 Z';
 const DOLLAR =
   'M3.2 -4.4 Q0 -6.6 -3 -4.8 Q-5.2 -2.2 0 -.2 Q5.2 1.8 3 4.8 Q0 6.8 -3.6 4.6 M0 -7.6 L0 7.6';
@@ -125,7 +125,7 @@ function TypeLine({
   );
 }
 
-export function PaperPlane() {
+function PaperPlane() {
   return (
     <>
       <path className={styles.sheet} d="M-30 -6 L30 -3 L-25 16 Z" />
@@ -135,7 +135,7 @@ export function PaperPlane() {
   );
 }
 
-export function Seal() {
+function Seal() {
   return (
     <>
       <BeadRing count={10} radius={10.5} r={3.6} />
@@ -377,39 +377,5 @@ export function WelcomePlate({ step }: { step: number }) {
       {/* A slight zoom about the bottom edge, so the drawing fills the plate. */}
       <g transform="translate(100 178) scale(1.06) translate(-100 -176)">{PLATES[step]}</g>
     </svg>
-  );
-}
-
-/** What travels along the connector after a step: the question, the plan, the approved plan. */
-export function TravelToken({ step }: { step: number }) {
-  if (step === 0) {
-    return (
-      <g transform="scale(.24) translate(-100 -90)">
-        <path className={styles.blue} d={BUBBLE} />
-        <g transform="translate(100 83) scale(1.85)">
-          <path className={styles.white} strokeWidth="4" d={QUESTION_MARK} />
-          <circle fill="#fff" cx="0" cy="11" r="3" />
-        </g>
-      </g>
-    );
-  }
-  if (step === 1) {
-    return (
-      <g transform="scale(.72)">
-        <PaperPlane />
-      </g>
-    );
-  }
-  return (
-    <>
-      <path className={styles.sheet} d="M-15 -19 L8 -19 L15 -12 L15 19 L-15 19 Z" />
-      <path className={cn(styles.line, styles.thin)} d="M8 -19 L8 -12 L15 -12" />
-      <TypeLine x={-9} y={-9} length={14} width={2.2} />
-      <TypeLine x={-9} y={-2} length={18} width={2.2} />
-      <TypeLine x={-9} y={5} length={11} width={2.2} />
-      <g transform="translate(12 14) scale(.58)">
-        <Seal />
-      </g>
-    </>
   );
 }

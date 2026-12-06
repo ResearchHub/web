@@ -1,15 +1,14 @@
 /* The welcome card's pictures: flat art in one blue and three tints, with gold only for
-   the money in Fund. A step's motion plays while its picture has `.act`; `.still` (reduced
-   motion) and `.fin` (a step already played) jump every animation to its end. */
+   the money in Fund. One picture shows at a time. Its motion plays while it has `.act`;
+   `.still` (reduced motion) jumps every animation to its end. */
 
-.board {
+.steps {
   --w-blue: #3971ff;
   --w-blue-l: #bcd0ff;
   --w-navy: #14235c;
   --w-shade: rgba(20, 35, 92, 0.09);
   --w-beam: rgba(57, 113, 255, 0.18);
-  --w-plate: #eef3ff;
-  --w-plate-on: #dfe9ff;
+  --w-plate: #e6eeff;
   --w-gold: #f3c45a;
   --w-gold-d: #c38e2a;
   --w-dim: #a4adbf;
@@ -17,24 +16,49 @@
   --w-out: cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
-/* ---------- a picture ---------- */
-.pic {
+/* ---------- the stage: four pictures stacked, one showing ---------- */
+.stage {
   position: relative;
   aspect-ratio: 1 / 1;
-  border-radius: 10px;
+  border-radius: 14px;
   overflow: hidden;
   background-color: var(--w-plate);
-  transition:
-    background-color 0.9s ease,
-    box-shadow 0.5s ease;
 }
-.on .pic {
-  background-color: var(--w-plate-on);
-  box-shadow: 0 0 0 1.5px var(--w-blue);
+.pic {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
 }
-.still .pic {
-  background-color: var(--w-plate-on);
-  transition: none;
+.pic[data-on='1'] {
+  opacity: 1;
+}
+/* the words for the step that is showing ease in with its picture */
+.words {
+  animation: words 0.5s ease both;
+}
+@keyframes words {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* the bar under the playing step fills for as long as its picture plays */
+.progress {
+  transform-origin: 0 50%;
+  animation: progress linear both;
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 .art {
   display: block;
@@ -411,82 +435,14 @@
   animation: fadein 0.3s 2.4s ease both;
 }
 
-/* ---------- jump to the end: steps already played, and reduced motion ---------- */
-.fin *,
+/* ---------- reduced motion: every animation jumps to its end ---------- */
 .still .art * {
   animation-delay: 0s !important;
   animation-duration: 1ms !important;
   animation-iteration-count: 1 !important;
 }
-
-/* ---------- connectors between the pictures ---------- */
-.links,
-.fly {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.fly {
-  z-index: 3;
-}
-.dots {
-  fill: none;
-  stroke: var(--w-dim);
-  stroke-opacity: 0.8;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 6.5;
-}
-.arrow {
-  fill: none;
-  stroke: var(--w-dim);
-  stroke-opacity: 0.85;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.loop {
-  stroke-opacity: 0.4;
-}
-.lit {
-  fill: none;
-  stroke: var(--w-blue);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-.litArrow {
-  fill: none;
-  stroke: var(--w-blue);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.litArrow[data-on='1'] {
-  opacity: 1;
-}
-.litGroup {
-  transition: opacity 0.55s ease;
-}
-.fading .litGroup {
-  opacity: 0;
-}
-/* what travels between steps is drawn on the white card, so it carries a thin outline */
-.token {
-  display: none;
-}
-.token .sheet {
-  stroke: var(--w-navy);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pic {
-    transition: none;
-  }
+.still .pic,
+.still .words {
+  transition: none;
+  animation: none;
 }

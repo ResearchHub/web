@@ -6,7 +6,7 @@ import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
 import { Logo } from '@/components/ui/Logo';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { WelcomeBoard } from './WelcomeBoard';
+import { WelcomeSteps } from './WelcomeSteps';
 
 interface WelcomeModalProps {
   isOpen: boolean;
@@ -15,8 +15,8 @@ interface WelcomeModalProps {
 
 /**
  * The first sign-in welcome card: how ResearchHub works in four animated steps
- * (Ask, Propose, Review, Fund), each a picture with its text beside it on alternating
- * sides. Full screen on a phone, a centred card on anything wider.
+ * (Ask, Propose, Review, Fund), shown one at a time. Full screen on a phone, a centred
+ * card on anything wider.
  */
 export function WelcomeModal({ isOpen, onClose }: WelcomeModalProps) {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)') ?? false;
@@ -27,7 +27,7 @@ export function WelcomeModal({ isOpen, onClose }: WelcomeModalProps) {
       onClose={onClose}
       showCloseButton={false}
       padding="p-0"
-      className="!h-[100dvh] md:!h-auto md:!max-h-[calc(100dvh-2rem)] md:!max-w-[540px] md:!rounded-2xl"
+      className="!h-[100dvh] md:!h-auto md:!max-h-[calc(100dvh-2rem)] md:!max-w-[620px] md:!rounded-2xl"
       contentClassName="flex flex-col"
     >
       <div className="flex min-h-full flex-1 flex-col px-5 pb-5 pt-3 md:px-9 md:pb-8 md:pt-5">
@@ -52,7 +52,7 @@ export function WelcomeModal({ isOpen, onClose }: WelcomeModalProps) {
           Here’s how <span className="text-primary-500">ResearchHub</span> works.
         </Dialog.Title>
 
-        <WelcomeBoard reducedMotion={reducedMotion} />
+        <WelcomeSteps reducedMotion={reducedMotion} />
 
         <div className="mt-auto flex-none pt-[clamp(14px,2.6dvh,24px)]">
           <Button size="lg" onClick={onClose} className="w-full gap-2 rounded-full px-6">

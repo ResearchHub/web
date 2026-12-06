@@ -165,8 +165,6 @@ export interface PlateMotion {
   play(): void;
   /** Shows the first frame. */
   reset(): void;
-  /** Shows the last frame (a step that has already played). */
-  finish(): void;
   /** Shows the frame to hold when motion is reduced. */
   still(): void;
   /** Stops the clock; call when the picture unmounts. */
@@ -244,7 +242,6 @@ function toolMotion(svg: SVGSVGElement, act: ToolAct): PlateMotion {
       frame = requestAnimationFrame(tick);
     },
     reset: () => snap(0),
-    finish: () => snap(act.end),
     still: () => snap(act.still ?? act.end),
     stop: halt,
   };
@@ -340,7 +337,6 @@ function fundMotion(svg: SVGSVGElement): PlateMotion {
       frame = requestAnimationFrame(tick);
     },
     reset: () => snap(0),
-    finish: () => snap(FUND.end),
     still: () => snap(FUND.end),
     stop: halt,
   };
@@ -349,7 +345,6 @@ function fundMotion(svg: SVGSVGElement): PlateMotion {
 const NO_MOTION: PlateMotion = {
   play() {},
   reset() {},
-  finish() {},
   still() {},
   stop() {},
 };
