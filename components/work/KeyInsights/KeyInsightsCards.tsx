@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
 import { SidePanel } from '@/components/ui/SidePanel';
+import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
 import {
@@ -22,6 +23,7 @@ export interface KeyInsightsCardProps {
   onShowTab: (tab: KeyInsightsTab) => void;
   /** Beside the title, such as the AI review's verdict. */
   badge?: ReactNode;
+  editor?: KeyInsightsEditor | null;
   className?: string;
 }
 

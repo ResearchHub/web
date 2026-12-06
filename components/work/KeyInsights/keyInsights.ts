@@ -26,6 +26,10 @@ export interface KeyInsightsView {
   bountyId: number | null;
   /** A run is going: the last completed insights stay, marked "Updating". */
   isUpdating: boolean;
+  /** When an editor finished the check; marking is closed until Reopen. */
+  finishedAt: string | null;
+  /** The proposal was edited after the insights, and an editor had started. */
+  editedSince: string | null;
 }
 
 const RUNNING = ['pending', 'processing'];
@@ -80,6 +84,8 @@ export function buildKeyInsightsView(
     isUpdating:
       RUNNING.includes(review.status) ||
       (keyInsight.status !== null && RUNNING.includes(keyInsight.status)),
+    finishedAt: keyInsight.finishedAt,
+    editedSince: review.proposalEditedSince,
   };
 }
 
@@ -116,9 +122,9 @@ export function decidedChecks(item: KeyInsightItem): KeyInsightCheck[] {
   return item.checks;
 }
 
-/** Why a point is in the Inactive group, for its row. */
-export function inactiveNote(item: KeyInsightItem): string {
-  if (item.state === 'removed') return 'Removed by an editor';
+/** Why a point is in the Inactive group, for its row; none for a point an editor removed. */
+export function inactiveNote(item: KeyInsightItem): string | null {
+  if (item.state === 'removed') return null;
   if (item.inactiveReason === 'resolved') {
     return item.inactiveAt
       ? `Resolved in the ${formatDate(item.inactiveAt, 'MMM D')} update`

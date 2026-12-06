@@ -53,6 +53,10 @@ export interface KeyInsightItem {
   bountyId: number | null;
   checks: KeyInsightCheck[];
   decidedAt: string | null;
+  /** Editors only: the AI thinks an update fixes this point; the editor accepts or dismisses. */
+  fixSuggestedAt: string | null;
+  /** Editors only: the AI's reason, with the quote from the proposal. */
+  fixNote: string | null;
 }
 
 /** A short fact about the proposal, such as "Runs" / "18 months". */
@@ -78,6 +82,8 @@ export interface KeyInsightData {
   status: ReviewStatus | null;
   createdDate: string | null;
   lastRunAt: string | null;
+  /** When an editor finished the check ("All clear" or the last award). */
+  finishedAt: string | null;
 }
 
 /** One of the AI review's four category scores, 1 to 5. */
@@ -89,6 +95,7 @@ export interface AiReviewCategoryScore {
 }
 
 type ProposalReviewFields = {
+  id: number | null;
   unifiedDocumentId: number | null;
   grantId: number | null;
   status: ReviewStatus;
@@ -185,6 +192,8 @@ function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightIte
     bountyId: numOrNull(raw.bounty_id),
     checks,
     decidedAt: strOrNull(raw.decided_at),
+    fixSuggestedAt: strOrNull(raw.fix_suggested_at),
+    fixNote: strOrNull(raw.fix_note),
   };
 }
 
@@ -232,6 +241,7 @@ export function transformKeyInsight(raw: unknown): KeyInsightData | null {
     status: oneOf(o.status, reviewStatuses),
     createdDate: strOrNull(o.created_date),
     lastRunAt: strOrNull(o.last_run_at),
+    finishedAt: strOrNull(o.finished_at),
   };
 }
 
@@ -259,6 +269,7 @@ function transformCategoryScores(raw: any): AiReviewCategoryScore[] {
 }
 
 export const transformProposalReview = createTransformer<any, ProposalReviewFields>((raw) => ({
+  id: numOrNull(raw.id),
   unifiedDocumentId: numOrNull(raw.unified_document_id),
   grantId: numOrNull(raw.grant_id),
   status: parseReviewStatus(raw.status),
