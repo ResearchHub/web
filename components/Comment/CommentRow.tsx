@@ -285,6 +285,9 @@ export const CommentRow: FC<CommentRowProps> = ({
             updatedDate={comment.updatedDate}
             className="text-[15px] leading-[22px] text-gray-900"
             showLinkPreviews={false}
+            // "Show the full review" already opens the AI review: no second Read more.
+            initiallyExpanded={canCollapseAiReview}
+            showReadMoreButton={!canCollapseAiReview}
           />
         </div>
 
