@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
@@ -344,17 +344,61 @@ function PointCard({
         <label htmlFor={noteId} className="text-[13px] font-semibold text-gray-700">
           Your note
         </label>
-        <textarea
-          id={noteId}
-          value={answer.note}
-          onChange={(e) => onChange({ note: e.target.value })}
-          rows={4}
-          maxLength={20000}
-          placeholder="A few sentences is enough"
-          className="w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2 text-[15px] leading-[22px] text-gray-900 placeholder:text-gray-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
-        />
+        <NoteBox id={noteId} value={answer.note} onChange={(note) => onChange({ note })} />
       </div>
     </li>
+  );
+}
+
+// The backend keeps at most this many characters per note.
+const NOTE_MAX = 20000;
+const NOTE_WARN_AT = NOTE_MAX * 0.9;
+const NOTE_MAX_HEIGHT = 320;
+
+/**
+ * The note: grows with the text up to a height, then scrolls; a counter shows
+ * near the limit.
+ */
+function NoteBox({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = `${Math.min(box.scrollHeight, NOTE_MAX_HEIGHT)}px`;
+  }, [value]);
+
+  return (
+    <>
+      <textarea
+        ref={ref}
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={4}
+        maxLength={NOTE_MAX}
+        placeholder="Explain your verdict"
+        className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-[15px] leading-[22px] text-gray-900 placeholder:text-gray-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+      />
+      {value.length >= NOTE_WARN_AT && (
+        <span
+          className={cn(
+            'self-end text-xs',
+            value.length >= NOTE_MAX ? 'font-medium text-red-600' : 'text-gray-500'
+          )}
+        >
+          {value.length.toLocaleString()} / {NOTE_MAX.toLocaleString()} characters
+        </span>
+      )}
+    </>
   );
 }
 
