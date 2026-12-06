@@ -145,31 +145,24 @@ export function Seal() {
   );
 }
 
-/** Ask: a speech bubble with the question. */
+/** Ask: a speech bubble with the question. It rises, fills with colour, and echoes outward. */
 function AskPlate() {
-  const beads = Array.from({ length: 15 }, (_, k) => {
-    const a = (k / 15) * Math.PI * 2 - Math.PI / 2;
-    const degrees = (a * 180) / Math.PI;
-    // Leave a gap where the bubble's tail points.
-    if (degrees > 100 && degrees < 150) return null;
-    const squared = (v: number) => Math.sign(v) * Math.sqrt(Math.abs(v));
-    return (
-      <Bead
-        key={k}
-        x={100 + squared(Math.cos(a)) * 80}
-        y={86 + squared(Math.sin(a)) * 63}
-        r={4.4}
-      />
-    );
-  });
   return (
     <g className={styles.q}>
-      <g className={styles.ring}>{beads}</g>
-      <path
-        className={styles.halo}
-        transform="translate(100 88) scale(1.17) translate(-100 -88)"
-        d={BUBBLE}
-      />
+      <g className={cn(styles.echo, styles.echoFar)}>
+        <path
+          className={styles.blueL}
+          transform="translate(100 90) scale(1.44) translate(-100 -90)"
+          d={BUBBLE}
+        />
+      </g>
+      <g className={styles.echo}>
+        <path
+          className={styles.blueL}
+          transform="translate(100 90) scale(1.22) translate(-100 -90)"
+          d={BUBBLE}
+        />
+      </g>
       <path className={styles.blueL} d={BUBBLE} />
       <path className={cn(styles.blue, styles.qFull)} d={BUBBLE} />
       <g transform="translate(100 83) scale(1.85)">
