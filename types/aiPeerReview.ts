@@ -82,8 +82,6 @@ export interface KeyInsightData {
   status: ReviewStatus | null;
   createdDate: string | null;
   lastRunAt: string | null;
-  /** When an editor finished the check ("All clear" or the last award). */
-  finishedAt: string | null;
 }
 
 /** One of the AI review's four category scores, 1 to 5. */
@@ -104,11 +102,6 @@ type ProposalReviewFields = {
   categoryScores: AiReviewCategoryScore[];
   keyInsight: KeyInsightData | null;
   createdDate: string | null;
-  /**
-   * When the proposal was saved with new text after the last run, and the AI
-   * did not re-run because an editor had started. `null` otherwise.
-   */
-  proposalEditedSince: string | null;
   /** Whether the editor, reviewer and award flow is on for this proposal. */
   editorFlowEnabled: boolean;
 };
@@ -241,7 +234,6 @@ export function transformKeyInsight(raw: unknown): KeyInsightData | null {
     status: oneOf(o.status, reviewStatuses),
     createdDate: strOrNull(o.created_date),
     lastRunAt: strOrNull(o.last_run_at),
-    finishedAt: strOrNull(o.finished_at),
   };
 }
 
@@ -277,6 +269,5 @@ export const transformProposalReview = createTransformer<any, ProposalReviewFiel
   categoryScores: transformCategoryScores(raw),
   keyInsight: transformKeyInsight(raw.key_insight),
   createdDate: strOrNull(raw.created_date),
-  proposalEditedSince: strOrNull(raw.proposal_edited_since),
   editorFlowEnabled: raw.editor_flow_enabled === true,
 }));

@@ -26,10 +26,6 @@ export interface KeyInsightsView {
   bountyId: number | null;
   /** A run is going: the last completed insights stay, marked "Updating". */
   isUpdating: boolean;
-  /** When an editor finished the check; marking is closed until Reopen. */
-  finishedAt: string | null;
-  /** The proposal was edited after the insights, and an editor had started. */
-  editedSince: string | null;
 }
 
 const RUNNING = ['pending', 'processing'];
@@ -84,8 +80,6 @@ export function buildKeyInsightsView(
     isUpdating:
       RUNNING.includes(review.status) ||
       (keyInsight.status !== null && RUNNING.includes(keyInsight.status)),
-    finishedAt: keyInsight.finishedAt,
-    editedSince: review.proposalEditedSince,
   };
 }
 

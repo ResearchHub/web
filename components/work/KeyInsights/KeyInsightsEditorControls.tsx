@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Lock, PencilLine, RefreshCw } from 'lucide-react';
+import { Loader2, Lock, PencilLine } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
@@ -27,50 +27,6 @@ export function EditorError({ message }: { message: string | null }) {
     <p role="alert" className="px-4 py-2 text-[13px] font-medium text-red-700">
       {message}
     </p>
-  );
-}
-
-/** The proposal changed after the insights; they update only on a re-run. */
-export function EditedNotice({
-  editedSince,
-  editor,
-}: {
-  editedSince: string;
-  editor: KeyInsightsEditor;
-}) {
-  if (editor.rerunStarted) {
-    return (
-      <div
-        role="status"
-        className="flex items-center gap-2 border-b border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800"
-      >
-        <Loader2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin" />
-        Re-running the AI review. The key insights update when it finishes.
-      </div>
-    );
-  }
-  const isSending = editor.pending === 'rerun';
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-amber-200 bg-amber-50 px-4 py-2 text-[13px] leading-[18px] text-amber-900">
-      <span className="min-w-0 flex-[1_1_220px]">
-        Proposal edited {formatDate(editedSince, 'MMM D')}. Re-run to look for new points.
-      </span>
-      <Button
-        type="button"
-        variant="outlined"
-        size="sm"
-        onClick={editor.rerun}
-        disabled={editor.pending !== null}
-        className="h-7 gap-1.5 rounded-md border-amber-300 px-2.5 text-[13px] font-semibold text-amber-900 hover:bg-amber-100"
-      >
-        {isSending ? (
-          <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
-        ) : (
-          <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
-        )}
-        {isSending ? 'Re-running…' : 'Re-run'}
-      </Button>
-    </div>
   );
 }
 
@@ -267,23 +223,18 @@ export function RestoreButton({
   );
 }
 
-/** The footer for editors: how many points are marked, and finishing the check. */
+/** The footer for editors: how many points are marked for human validation. */
 export function EditorBar({
   markedCount,
-  finishedAt,
   hasOpenBounty,
   editor,
 }: {
   markedCount: number;
-  finishedAt: string | null;
   hasOpenBounty: boolean;
   editor: KeyInsightsEditor;
 }) {
-  const busy = editor.pending !== null;
   let text: string;
-  if (finishedAt) {
-    text = `Checked on ${formatDate(finishedAt, 'MMM D')}.`;
-  } else if (markedCount === 0) {
+  if (markedCount === 0) {
     text = 'Nothing marked for human validation.';
   } else if (!editor.canOpenBounty && !hasOpenBounty) {
     text = `${plural(markedCount, 'point', 'points')} for human validation. Waiting for the Foundation to open the bounty.`;
@@ -294,19 +245,6 @@ export function EditorBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-gray-200 bg-gray-50 px-4 py-3">
       <span className="min-w-0 flex-[1_1_220px] text-sm font-semibold text-gray-900">{text}</span>
-      <Button
-        type="button"
-        variant="outlined"
-        size="md"
-        disabled={busy}
-        onClick={finishedAt ? editor.reopen : editor.finish}
-        className="gap-1.5"
-      >
-        {editor.pending === 'finish' || editor.pending === 'reopen' ? (
-          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-        ) : null}
-        {finishedAt ? 'Reopen' : 'All clear'}
-      </Button>
     </div>
   );
 }

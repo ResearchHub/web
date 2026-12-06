@@ -18,7 +18,6 @@ import { cn } from '@/utils/styles';
 import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
 import {
   EditableFact,
-  EditedNotice,
   EditorBar,
   EditorError,
   EditorOnlyNote,
@@ -189,12 +188,9 @@ export function KeyInsightsDetails({
   const markedCount = [...view.strengths, ...view.weaknesses].filter(
     (item) => item.state === 'needs_review'
   ).length;
-  const rowProps = { onShowTab, editor: editsPoints, canMark: !view.finishedAt };
+  const rowProps = { onShowTab, editor: editsPoints };
   return (
     <div id={id} hidden={hidden}>
-      {editsPoints && view.editedSince && !view.isUpdating && (
-        <EditedNotice editedSince={view.editedSince} editor={editsPoints} />
-      )}
       {editsPoints && <EditorOnlyNote />}
       {editor && <EditorError message={editor.error} />}
       <div className="flex flex-col gap-4 border-t border-gray-100 px-4 pb-0.5">
@@ -240,12 +236,7 @@ export function KeyInsightsDetails({
       </div>
 
       {editsPoints && (
-        <EditorBar
-          markedCount={markedCount}
-          finishedAt={view.finishedAt}
-          hasOpenBounty={bounty !== null}
-          editor={editsPoints}
-        />
+        <EditorBar markedCount={markedCount} hasOpenBounty={bounty !== null} editor={editsPoints} />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-100 px-4 py-2.5 text-xs text-gray-600">
@@ -301,13 +292,11 @@ function InsightGroup({
   items,
   onShowTab,
   editor,
-  canMark,
 }: {
   title: string;
   items: KeyInsightItem[];
   onShowTab: (tab: KeyInsightsTab) => void;
   editor: KeyInsightsEditor | null;
-  canMark: boolean;
 }) {
   if (items.length === 0) return null;
   return (
@@ -318,13 +307,7 @@ function InsightGroup({
       </h3>
       <ul>
         {items.map((item) => (
-          <InsightRow
-            key={item.id}
-            item={item}
-            onShowTab={onShowTab}
-            editor={editor}
-            canMark={canMark}
-          />
+          <InsightRow key={item.id} item={item} onShowTab={onShowTab} editor={editor} />
         ))}
       </ul>
     </section>
@@ -363,13 +346,11 @@ function InsightRow({
   item,
   onShowTab,
   editor = null,
-  canMark = false,
   inactive = false,
 }: {
   item: KeyInsightItem;
   onShowTab: (tab: KeyInsightsTab) => void;
   editor?: KeyInsightsEditor | null;
-  canMark?: boolean;
   inactive?: boolean;
 }) {
   const isStrength = item.itemType === 'strength';
@@ -436,7 +417,7 @@ function InsightRow({
         {editor && !inactive && item.fixSuggestedAt && (
           <FixSuggestion item={item} editor={editor} />
         )}
-        {editor && !inactive && canMark && MARKABLE.includes(item.state) && (
+        {editor && !inactive && MARKABLE.includes(item.state) && (
           <PointMarks item={item} editor={editor} />
         )}
         {editor && inactive && <RestoreButton item={item} editor={editor} />}
