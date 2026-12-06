@@ -285,9 +285,10 @@ export const CommentRow: FC<CommentRowProps> = ({
             updatedDate={comment.updatedDate}
             className="text-[15px] leading-[22px] text-gray-900"
             showLinkPreviews={false}
-            // "Show the full review" already opens the AI review: no second Read more.
-            initiallyExpanded={canCollapseAiReview}
-            showReadMoreButton={!canCollapseAiReview}
+            // "Show the full review" already opens the AI review, so its text is never cut
+            // and needs no second Read more. A length limit, not initial state, so it holds
+            // when the AI view turns on after the first render.
+            maxLength={canCollapseAiReview ? Number.POSITIVE_INFINITY : undefined}
           />
         </div>
 
