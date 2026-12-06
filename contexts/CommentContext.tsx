@@ -5,6 +5,7 @@ import { Comment, CommentFilter, CommentSort, CommentType, QuillContent } from '
 import { UserVoteType } from '@/types/reaction';
 import { ContentType, Work } from '@/types/work';
 import { CommentService, type BountyPointSelection } from '@/services/comment.service';
+import { pointAnswersError } from '@/components/Comment/lib/pointAnswers';
 import { extractUserMentions, findCommentById } from '@/components/Comment/lib/commentUtils/index';
 import { useSession } from 'next-auth/react';
 import { CommentContent } from '@/components/Comment/lib/types';
@@ -457,6 +458,7 @@ export const CommentProvider = ({
       } catch (err) {
         console.error('Error creating comment:', err);
         dispatch({ type: CommentActionType.SET_ERROR, payload: 'Failed to create comment' });
+        if (pointAnswersError(err)) throw err;
         return null;
       }
     },
@@ -682,6 +684,7 @@ export const CommentProvider = ({
           payload: commentId,
         });
 
+        if (pointAnswersError(error)) throw error;
         return null;
       }
     },

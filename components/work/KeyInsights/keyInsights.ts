@@ -164,3 +164,26 @@ export function reviewBountyPoints(
       kind: i.itemType,
     }));
 }
+
+/**
+ * The points the open review bounty asks reviewers about, in the order the
+ */
+export function requestedReviewPoints(review: ProposalReview | null | undefined): {
+  id: number;
+  label: string;
+  question: string | null;
+  description: string;
+  kind: KeyInsightItem['itemType'];
+}[] {
+  if (!review?.editorFlowEnabled) return [];
+  return (review.keyInsight?.items ?? [])
+    .filter((i) => i.state === 'in_review')
+    .sort((a, b) => a.order - b.order || a.id - b.id)
+    .map((i) => ({
+      id: i.id,
+      label: i.label.trim() || i.description,
+      question: i.reviewerQuestion,
+      description: i.description,
+      kind: i.itemType,
+    }));
+}
