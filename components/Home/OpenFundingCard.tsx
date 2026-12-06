@@ -16,7 +16,6 @@ import { formatDeadline } from '@/utils/date';
 import { formatReviewScore } from '@/utils/number';
 import { buildWorkUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
-import { useRfpBackers } from './useRfpBackers';
 
 /** The cover's shape: wider than a share image, so the card stays short. */
 export const CARD_COVER = 'aspect-[2.8/1]';
@@ -313,13 +312,12 @@ export function OpenFundingCard({
   // Most open RFPs have no deadline; only one that does says so.
   const deadline = grant.endDate ? formatDeadline(grant.endDate) : null;
   const proposals = grant.applicants?.length ?? 0;
-  const raised = grant.fundingPool?.amountRaised.usd ?? 0;
-  // Only a pool with money in it can have funders to show.
-  const { ref, backers, loading } = useRfpBackers(content.id, grant.fundingPool, raised > 0);
-  const fundersTotal = backers?.total ?? 0;
+  // The grant feed ships each pool's count of funders and its top three.
+  const funders = grant.fundingPool?.contributors;
+  const fundersTotal = funders?.total ?? 0;
 
   return (
-    <article ref={ref} className={CARD_SHELL}>
+    <article className={CARD_SHELL}>
       <div
         className={cn(
           CARD_COVER,
@@ -348,7 +346,7 @@ export function OpenFundingCard({
 
       <div className={CARD_BODY}>
         {/* Who funds it: the organization, then everyone who added to its pool. */}
-        {(organization || fundersTotal > 0 || loading || deadline) && (
+        {(organization || fundersTotal > 0 || deadline) && (
           <div className="flex min-h-6 min-w-0 items-center gap-2 text-[14px] text-gray-700">
             {organization && (
               <span className="truncate font-medium text-gray-800">{organization}</span>
@@ -362,7 +360,7 @@ export function OpenFundingCard({
             {fundersTotal > 0 && (
               <span className="shrink-0">
                 <CardPeople
-                  faces={(backers?.top ?? [])
+                  faces={(funders?.top ?? [])
                     .slice(0, 3)
                     .map(({ fullName, profileImage, authorProfileId }) => ({
                       src: profileImage,

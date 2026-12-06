@@ -100,7 +100,8 @@ export function transformFundingPool(raw: any): FundingPool {
     dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
     dafAmountHolding: parseFundingPoolUsdAmount(raw.daf_amount_holding),
     dafAmountDistributed: parseFundingPoolUsdAmount(raw.daf_amount_distributed),
-    // Feeds ship the pool without contributors; only the RFP page asks for them.
+    // The RFP page ships every contributor and the grant feed each pool's top
+    // three; other feeds leave them out.
     contributors: {
       total: raw.contributors?.total ?? 0,
       top: (raw.contributors?.top ?? []).map(transformFundingPoolContributor),
