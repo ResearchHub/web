@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
-import { joinCounts, ProposalCount } from '@/components/RfpLanding/ProposalCount';
 import { formatDate, formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
 import { cn } from '@/utils/styles';
 import {
@@ -14,20 +13,13 @@ import {
 import { RAISE, TAX_LINE, type Raise, type RfpView } from '../data/rfp';
 import { Faces } from './Faces';
 import { Track } from './Track';
+import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/**
- * "13 backers · 2 proposals", with only the counts that are not zero. The
- * proposals link down to their section under the hero.
- */
-function counts(rfp: RfpView): ReactNode {
-  return joinCounts([
-    rfp.backerCount > 0 && count(rfp.backerCount, 'backer', 'backers'),
-    rfp.proposalCount > 0 && (
-      <ProposalCount count={rfp.proposalCount} one={DOCUMENT_NAME} many={DOCUMENT_PLURAL} />
-    ),
-  ]);
+/** "13 backers", when there are any; the proposals have a line of their own. */
+function counts(rfp: RfpView): string {
+  return rfp.backerCount > 0 ? count(rfp.backerCount, 'backer', 'backers') : '';
 }
 
 /** Whole days from now to the end of `iso` (UTC); negative once it has passed. */
@@ -95,7 +87,7 @@ function Prizes() {
 /** Who put the money up, what has been raised, and how many have joined. */
 function Funded({ rfp }: { rfp: RfpView }) {
   if (!rfp.funder) return null;
-  const tally = joinCounts([`${formatUsd(rfp.totalUsd)} raised`, counts(rfp)]);
+  const tally = [`${formatUsd(rfp.totalUsd)} raised`, counts(rfp)].filter(Boolean).join(' · ');
   return (
     <div className="mt-4 flex items-center gap-3 border-t border-[color:var(--ll-line)] pt-4 text-[14px] leading-snug text-[var(--ll-soft)]">
       {rfp.funder.logoUrl && (
@@ -175,6 +167,12 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
         ) : (
           !RAISE && <Funded rfp={rfp} />
         )}
+        <ProposalsPreview
+          proposals={rfp.proposals}
+          count={rfp.proposalCount}
+          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+          theme="ll"
+        />
         {children}
       </div>
       {TAX_LINE && (

@@ -2,13 +2,13 @@ import { ArrowRight, CalendarDays, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
 import { FAQ, QUESTIONS, SOURCES } from '../data/content';
-import { TALK_TO_TEAM, formatUsdShort, type RfpView } from '../data/rfp';
-import { LiveProposals } from './LiveProposals';
+import { PROPOSALS_THEME, TALK_TO_TEAM, formatUsdShort, type RfpView } from '../data/rfp';
+import { ProposalList } from '@/components/RfpLanding/RfpProposals';
+import { PROPOSALS_ANCHOR } from '@/components/RfpLanding/proposalsTheme';
 import { PoolPanel } from './PoolPanel';
 import { AddToPoolButton, SubmitProposalButton } from './OrchActions';
 import { Rich } from './Rich';
 import { PhotoCredits, Wrap } from './Story';
-import { PROPOSALS_ANCHOR } from '@/components/RfpLanding/ProposalCount';
 
 const H2 = 'o-reveal o-serif text-[clamp(32px,4vw,56px)] leading-[1.06]';
 
@@ -38,12 +38,12 @@ function OpenSlots() {
 }
 
 /**
- * Proposals and backers: the RFP's proposals and activity from ResearchHub,
- * or the launch-day slots while it has none (or none is configured), beside
- * the funding pool.
+ * Proposals and backers: the RFP's proposals (the shared list every RFP
+ * landing page uses, from the post the page already loaded), or the
+ * launch-day slots while it has none, beside the funding pool. The hero
+ * box's proposals line links here.
  */
 export function Proposals({ rfp }: { rfp: RfpView }) {
-  const { grantId, rfpHref } = rfp;
   return (
     <section
       id={PROPOSALS_ANCHOR}
@@ -53,16 +53,15 @@ export function Proposals({ rfp }: { rfp: RfpView }) {
       <Wrap>
         <div className="grid grid-cols-1 gap-14 content-md:grid-cols-12 content-md:gap-16">
           <div className="content-md:col-span-7">
-            {grantId != null && rfpHref ? (
-              <LiveProposals grantId={grantId} rfpHref={rfpHref} empty={<OpenSlots />} />
-            ) : (
-              <>
-                <h2 id="proposals-title" className={`${H2} max-w-[12em]`}>
-                  No proposals yet. <em>The first one sets the bar.</em>
-                </h2>
-                <OpenSlots />
-              </>
-            )}
+            <ProposalList
+              proposals={rfp.proposals}
+              count={rfp.proposalCount}
+              noun={{ one: 'proposal', many: 'proposals' }}
+              rfpHref={rfp.rfpHref}
+              theme={PROPOSALS_THEME}
+              headingClass={H2}
+            />
+            {rfp.proposalCount === 0 && <OpenSlots />}
             <div className="mt-8">
               <SubmitProposalButton />
             </div>

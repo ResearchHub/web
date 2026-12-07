@@ -32,9 +32,11 @@ the two things a visitor can do.
 - The box:
   - the amount raised, large: the funder's amount plus what others have
     added (`totalUsd`, which is `getGrantBadgeAmount`), then "raised";
-  - the backers' faces (up to six), with the backer and application counts
-    beside them, when there are any; the application count links down to
-    the proposals section (`ProposalCount`);
+  - the backers' faces (up to six), with the backer count beside them, when
+    there are any;
+  - once there are proposals, a line of their own (`ProposalsPreview`): the
+    applicants' faces, "2 proposals so far" and the newest title, linking
+    down to the proposals section;
   - two buttons: apply first (filled, the accent), fund second (outlined);
   - as a footer, "Tax deductible on qualifying contributions", once that is
     confirmed for this RFP's pool.
@@ -60,24 +62,6 @@ carry are in "How to apply" and the FAQs.
 
 Every figure in the box is the live RFP's. Before the RFP is loaded the box
 says "Opening soon" and the buttons only say the call opens soon.
-
-## Proposals (`RfpProposals`, from `components/RfpLanding/Proposals.tsx`)
-
-**For:** showing that the call is real and who has answered it, on the
-second screen, where funders and applicants both look first.
-
-**In it:** the count as the headline ("2 proposals so far", in the page's
-display face), the newest four as cards (cover, title, first author, and the
-amount raised when the proposal raises money), and "See all" to the RFP's
-page when there are more than four. It sits right under the hero, and the
-count in the hero box scrolls to it.
-
-**Stays out:** while the call has no proposals the section shows nothing,
-so a new call opens straight onto its setup sections. It makes one request,
-the grant's `funding_feed` (what the RFP page's Proposals tab loads).
-
-A page built with the skill passes its CSS prefix; a page whose colours are
-named otherwise passes `theme` and `displayClass` (see `/knots`, `/audit`).
 
 ## One to three setup sections (`Ideas.tsx` is the default)
 
@@ -181,6 +165,33 @@ describes the list ("They are listed in the order they build on…").
 
 The list has as many items as the call has. If that is more than about a
 dozen, ask whether some should be left out; do not decide it yourself.
+
+## Proposals (`RfpProposalsSection`, from `components/RfpLanding/RfpProposals.tsx`)
+
+**For:** who has answered the call and who is paying for it, in one place,
+once a reader has seen what the call is about and before they are told how
+to apply.
+
+**In it:** on the left the count as the headline ("2 proposals so far.", in
+the page's display face), the newest six (applicant's face, title, name, and
+how far a proposal's own fundraise has come), "See all" on the RFP's page
+past six, and the apply button. On the right what has been raised, who
+funded the call, the fund button, the top backers with what each gave, and
+a link to the RFP's page. The hero box's proposals line scrolls here. With
+no proposals yet the headline invites the first ("No proposals yet. The
+first one sets the bar.").
+
+**Where:** after the list, right before "How to apply".
+
+**Stays out:** an activity feed (it was on /consciousness and was removed:
+too long and not about the call). Everything comes from the RFP post the
+page already loaded (its grant's applications and pool), so the section
+makes no request of its own.
+
+A page built with the skill passes its CSS prefix as `theme`; a page whose
+colours are named otherwise passes a map (`PROPOSALS_THEME` in `/knots`,
+`/audit`, `/consciousness`). A call with one funder and nothing to add
+passes `pool={false}` and shows the list alone, once there is one.
 
 ## How to apply (`HowToApply.tsx`)
 
@@ -336,8 +347,8 @@ The starter then builds the first four of these; the last three are yours.
 - If the two phases need more than their names, that is one FAQ ("Where does
   my money go?"), not a section.
 
-`/consciousness` lists its proposals beside the pool, in one section that
-moves up under the hero once there are any.
+`/consciousness` keeps its own pool panel (goal, track, phases) beside the
+shared proposal list.
 
 ## A prize competition
 

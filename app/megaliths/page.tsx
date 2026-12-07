@@ -1,6 +1,5 @@
 import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
-import { RfpProposals } from '@/components/RfpLanding/Proposals';
 import { ActionDock } from './components/ActionDock';
 import { Hero } from './components/Hero';
 import { HeroSwitcher } from './components/HeroSwitcher';
@@ -12,6 +11,8 @@ import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './component
 import { parseHero } from './art/heroes';
 import { DOCUMENT_NAME, DOCUMENT_PLURAL, FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
+import { RfpProposalsSection } from '@/components/RfpLanding/RfpProposals';
+import { ApplyButton, FundButton } from './components/Actions';
 
 /**
  * The Athanatos Foundation's call "Cast or carved: what could decide how the
@@ -42,16 +43,16 @@ export default async function MegalithsPage({
     <>
       <PictureDefs />
       <Hero rfp={rfp} hero={hero} />
-      {rfp.grantId != null && (
-        <RfpProposals
-          grantId={rfp.grantId}
-          rfpHref={rfp.rfpHref}
-          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
-          prefix="mg"
-        />
-      )}
       <Ideas />
       <Items />
+      <RfpProposalsSection
+        rfp={rfp}
+        noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+        theme="mg"
+        displayClass="mg-display"
+        apply={<ApplyButton size="lg" />}
+        fund={<FundButton size="lg" className="w-full" />}
+      />
       <HowToApply />
       <TalkToUs />
       <Faq />

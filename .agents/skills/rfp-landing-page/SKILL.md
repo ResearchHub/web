@@ -65,19 +65,20 @@ HERO, one screen                 ← logo                     How to apply ↓  
   One paragraph, two or three sentences             │  one lit thing in │
   ┌──────────────────────────────────┐              │  its setting; it  │
   │ $150,000 raised                  │              │  does what the    │
-  │ (faces) 5 backers · 2 proposals  │              │  subject does and │
-  │ [ Apply → ]  [ + Fund ]          │              │  answers the      │
-  │ ✓ Tax deductible on qualifying…  │              │  cursor           │
-  └──────────────────────────────────┘              └───────────────────┘
+  │ (faces) 5 backers                │              │  subject does and │
+  │ (faces) 2 proposals so far ↓     │              │  answers the      │
+  │ [ Apply → ]  [ + Fund ]          │              │  cursor           │
+  │ ✓ Tax deductible on qualifying…  │              └───────────────────┘
+  └──────────────────────────────────┘
                                                (phones: figure on top, text below)
-PROPOSALS, once there are any: "2 proposals so far", the newest four as cards,
-  "See all" past four; the count in the box links here (`RfpProposals`)
 PRIZES, on a prize competition only: a podium of the places, what either answer means
 ONE TO THREE SECTIONS that set up the question, each a headline and pictures
   default: a row of ideas scrolled sideways: numeral, icon, name, a sentence or two
 THE LIST: what the call is looking for
   picture | text, sides alternating, one animated picture per item
   ends with an invitation and [ Apply → ]
+PROPOSALS: the list (newest six, "See all" past six) beside what has been
+  raised and the top backers with their amounts; the box's line links here
 HOW TO APPLY: the parts of an application as actions, beside a graphic  [ Apply → ]
   then what happens next: a timeline, a small picture per step, no dates
 FAQs: eight, one line each, opened for a short answer

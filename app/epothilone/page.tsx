@@ -1,6 +1,5 @@
 import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
-import { RfpProposals } from '@/components/RfpLanding/Proposals';
 import { ActionDock } from './components/ActionDock';
 import { Hero } from './components/Hero';
 import { HowToApply } from './components/HowToApply';
@@ -17,6 +16,8 @@ import {
 } from './components/Sections';
 import { DOCUMENT_NAME, DOCUMENT_PLURAL, FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
+import { RfpProposalsSection } from '@/components/RfpLanding/RfpProposals';
+import { ApplyButton, FundButton } from './components/Actions';
 
 /**
  * The landing page for "Epothilone B and anesthetic sensitivity", a call
@@ -43,16 +44,16 @@ export default async function EpothilonePage({
     <>
       <PictureDefs />
       <Hero rfp={rfp} />
-      {rfp.grantId != null && (
-        <RfpProposals
-          grantId={rfp.grantId}
-          rfpHref={rfp.rfpHref}
-          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
-          prefix="eb"
-        />
-      )}
       <Ideas />
       <Items />
+      <RfpProposalsSection
+        rfp={rfp}
+        noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+        theme="eb"
+        displayClass="eb-display"
+        apply={<ApplyButton size="lg" />}
+        fund={<FundButton size="lg" className="w-full" />}
+      />
       <HowToApply />
       <TalkToUs />
       <Details />
