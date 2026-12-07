@@ -67,12 +67,6 @@ export function WelcomeScreen() {
         </div>
 
         <div className={styles.feed}>
-          <div className={styles.fhead}>
-            <span>Activity</span>
-            <span className={styles.on}>RFPs</span>
-            <span>Proposals</span>
-          </div>
-
           <div className={styles.rfp}>
             <div className={styles.cov}>
               <img src={STORY_RFP.cover} alt="" referrerPolicy="no-referrer" />

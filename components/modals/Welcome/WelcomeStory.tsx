@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, RotateCcw, X } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Logo } from '@/components/ui/Logo';
@@ -8,7 +8,7 @@ import { cn } from '@/utils/styles';
 import { createStoryPlayer, StoryPlayer } from './storyPlayer';
 import { buildWelcomeBeats } from './welcomeBeats';
 import { WelcomeScreen } from './WelcomeScreen';
-import { STORY_FACTS, STORY_STEPS } from './welcomeData';
+import { STORY_STEPS } from './welcomeData';
 import styles from './welcome.module.css';
 
 interface WelcomeStoryProps {
@@ -28,10 +28,10 @@ interface PlayState {
 }
 
 /**
- * How ResearchHub works, told through one real request for proposals: the replay screen
- * plays Ask, Propose and Fund by itself, with the step's words beside it. The step row jumps
- * to a step, and Replay starts again once it has finished. Side by side from `md` up; on a
- * phone the screen sits on top and the words, steps and button stack under it.
+ * How ResearchHub works, told through one real request for proposals. The replay screen
+ * plays Ask, Propose and Fund by itself beside the three steps, which show where it is and
+ * jump to a step when pressed; Replay starts again once it has finished. Side by side from
+ * `md` up; on a phone the screen sits on top and the steps and button stack under it.
  */
 export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -70,7 +70,6 @@ export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
   }, [reducedMotion]);
 
   const { step, playing, ended, turn, durations } = state;
-  const words = STORY_STEPS[step];
 
   return (
     <div ref={rootRef} className={styles.story}>
@@ -89,52 +88,53 @@ export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
         </Button>
 
         <p className={styles.eyebrow}>One real question, start to finish</p>
-        <div key={step} className={cn(styles.words, styles.wIn)}>
-          <p className={styles.stepName}>
-            <span>{step + 1}</span>
-            {words.name}
-          </p>
-          <p className={styles.stepLine}>{words.line}</p>
-          <p className={styles.stepSub}>{words.sub}</p>
-        </div>
+
+        <ol className={styles.steps}>
+          {STORY_STEPS.map((s, i) => {
+            const status = i < step ? 'done' : i === step ? 'on' : 'next';
+            return (
+              <li key={s.name} data-s={status}>
+                <button
+                  type="button"
+                  onClick={() => player.current?.go(i)}
+                  aria-current={i === step ? 'step' : undefined}
+                  aria-label={`Step ${i + 1}, ${s.name}: ${s.line}`}
+                >
+                  <span className={styles.num}>
+                    {status === 'done' ? (
+                      <Check className="h-4 w-4" strokeWidth={2.6} aria-hidden="true" />
+                    ) : (
+                      i + 1
+                    )}
+                  </span>
+                  <span className={styles.stepText}>
+                    <span className={styles.stepName}>{s.name}</span>
+                    <span className={styles.stepLine}>{s.line}</span>
+                    <span className={styles.subFold}>
+                      <span>
+                        <span className={styles.stepSub}>{s.sub}</span>
+                      </span>
+                    </span>
+                  </span>
+                </button>
+                {/* The rail to the next step fills while this step plays. */}
+                {i < STORY_STEPS.length - 1 && (
+                  <span className={styles.rail} aria-hidden="true">
+                    {(i < step || (i === step && !playing)) && <i />}
+                    {i === step && playing && (
+                      <i
+                        key={turn}
+                        className={styles.filling}
+                        style={{ animationDuration: `${durations[i]}ms` } as CSSProperties}
+                      />
+                    )}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
         <div className={styles.grow} />
-
-        <ol className={styles.facts} aria-label="What really happened">
-          {STORY_FACTS.map((f, i) => (
-            <li key={f.label} data-s={i < step ? 'done' : i === step ? 'on' : 'next'}>
-              <b>{f.label}</b>
-              <span>{f.text}</span>
-            </li>
-          ))}
-        </ol>
-
-        <ol className={styles.prog}>
-          {STORY_STEPS.map((s, i) => (
-            <li key={s.name}>
-              <button
-                type="button"
-                onClick={() => player.current?.go(i)}
-                aria-current={i === step ? 'step' : undefined}
-                aria-label={`Step ${i + 1}, ${s.name}: ${s.line}`}
-              >
-                <span className={cn(styles.pl, i === step && styles.plOn)}>
-                  <b>{i + 1}</b>
-                  {s.name}
-                </span>
-                <span className={styles.pb}>
-                  {(i < step || (i === step && !playing)) && <i className={styles.full} />}
-                  {i === step && playing && (
-                    <i
-                      key={turn}
-                      className={styles.filling}
-                      style={{ animationDuration: `${durations[i]}ms` } as CSSProperties}
-                    />
-                  )}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
 
         <div className={styles.foot}>
           <Button

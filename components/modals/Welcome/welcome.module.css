@@ -25,7 +25,7 @@
   animation-duration: 0s !important;
 }
 
-/* ---------- the side: words, facts, steps, button ---------- */
+/* ---------- the side: the steps and the button ---------- */
 .side {
   display: flex;
   flex-direction: column;
@@ -53,142 +53,147 @@
   text-transform: uppercase;
   color: #6b7280;
 }
-.stepName {
-  margin-top: 14px;
+/* the three steps, the most prominent thing beside the replay */
+.steps {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--blue);
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px -10px 0 -14px;
 }
-.stepLine {
-  margin-top: 10px;
-  font-size: 30px;
-  line-height: 1.08;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--navy);
+.steps li {
+  position: relative;
+  border-radius: 14px;
+  transition: background 0.4s var(--soft);
 }
-.stepSub {
-  margin-top: 14px;
-  font-size: 16px;
-  line-height: 1.5;
-  color: #4b5563;
+.steps li[data-s='on'] {
+  background: var(--blue-50);
 }
-.wIn {
-  animation: wIn 0.55s var(--out) both;
+.steps li:not([data-s='on']):hover {
+  background: #f9fafb;
 }
-@keyframes wIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-}
-.grow {
-  flex: 1;
-}
-
-.facts {
-  display: grid;
-  gap: 9px;
-  margin-bottom: 24px;
-  padding-top: 14px;
-  border-top: 1px solid #e5e7eb;
-}
-.facts::before {
-  content: 'What really happened';
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #6b7280;
-}
-.facts li {
+.steps button {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: #6b7280;
-  transition:
-    opacity 0.6s var(--soft),
-    color 0.4s;
-}
-.facts li b {
-  flex: none;
-  width: 54px;
-  font-weight: 600;
-  color: #9ca3af;
-  font-variant-numeric: tabular-nums;
-}
-.facts li[data-s='next'] {
-  opacity: 0;
-}
-.facts li[data-s='on'] {
-  color: var(--navy);
-}
-.facts li[data-s='on'] b {
-  color: var(--blue);
-}
-
-.prog {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 22px;
-}
-.prog button {
-  display: block;
+  gap: 14px;
   width: 100%;
-  padding: 4px 0;
-  border-radius: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
   text-align: left;
 }
-.prog button:focus-visible {
+.steps button:focus-visible {
   outline: 2px solid var(--blue);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
-.pl {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1;
+.num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid #d1d5db;
+  border-radius: 50%;
+  background: #fff;
   color: #6b7280;
-  transition: color 0.3s;
-}
-.pl b {
+  font-size: 14px;
   font-weight: 600;
+  transition:
+    background 0.4s var(--soft),
+    border-color 0.4s var(--soft),
+    color 0.4s var(--soft);
 }
-.prog button:hover .pl {
-  color: var(--navy);
+.steps li[data-s='on'] .num {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
 }
-.pl.plOn,
-.prog button:hover .pl.plOn {
+.steps li[data-s='done'] .num {
+  border-color: var(--blue);
   color: var(--blue);
 }
-.pb {
-  display: block;
-  height: 3px;
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: #e5e7eb;
+.stepText {
+  min-width: 0;
+  padding-top: 4px;
 }
-.pb i {
+.stepName {
   display: block;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  color: #9ca3af;
+  transition: color 0.4s var(--soft);
+}
+.steps li[data-s='on'] .stepName,
+.steps li[data-s='done'] .stepName {
+  color: var(--navy);
+}
+.stepLine {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #9ca3af;
+  transition: color 0.4s var(--soft);
+}
+.steps li[data-s='on'] .stepLine {
+  color: #374151;
+  font-weight: 500;
+}
+.steps li[data-s='done'] .stepLine {
+  color: #6b7280;
+}
+.subFold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s var(--ease),
+    opacity 0.4s var(--soft);
+}
+.subFold > span {
+  overflow: hidden;
+  min-height: 0;
+}
+.steps li[data-s='on'] .subFold {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.stepSub {
+  display: block;
+  padding-top: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #6b7280;
+}
+/* the rail from a step's circle down to the next one */
+.rail {
+  position: absolute;
+  top: 46px;
+  bottom: -14px;
+  left: 28px;
+  z-index: 1;
+  width: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #e5e7eb;
+  pointer-events: none;
+}
+.rail i {
+  display: block;
+  width: 100%;
   height: 100%;
   background: var(--blue);
-  transform-origin: 0 50%;
+  transform-origin: 50% 0;
 }
 .filling {
   animation: fill linear both;
 }
 @keyframes fill {
   from {
-    transform: scaleX(0);
+    transform: scaleY(0);
   }
+}
+.grow {
+  flex: 1;
 }
 
 .foot {
@@ -345,23 +350,6 @@
 }
 .story[data-f~='feed'] .feed {
   opacity: 1;
-}
-.fhead {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid #e5e7eb;
-  font-size: 14px;
-  font-weight: 500;
-  color: #6b7280;
-}
-.fhead span {
-  padding-bottom: 10px;
-}
-.fhead .on {
-  border-bottom: 2px solid var(--blue);
-  color: var(--blue);
 }
 
 /* the drafted request for proposals */
@@ -963,10 +951,6 @@
   .crow small {
     font-size: 12px;
   }
-  .fhead {
-    gap: 16px;
-    font-size: 13px;
-  }
   .cov {
     height: 120px;
   }
@@ -1066,14 +1050,7 @@
   }
 }
 
-/* ---------- desktop with little height: drop the facts ---------- */
-@media (min-width: 768px) and (max-height: 700px) {
-  .facts {
-    display: none;
-  }
-}
-
-/* ---------- phone: full screen, the replay on top ---------- */
+/* ---------- phone: full screen, the replay on top, the steps under it ---------- */
 @media (max-width: 767px) {
   .story {
     display: flex;
@@ -1100,62 +1077,64 @@
   .screen {
     order: 2;
     flex: none;
-    height: clamp(330px, 54dvh, 468px);
+    height: clamp(300px, 50dvh, 440px);
     margin: 10px 12px 0;
   }
-  .words {
+  .steps {
     order: 3;
-    min-height: 148px;
-    padding: 0 18px;
+    gap: 4px;
+    margin: 10px 12px 0;
+  }
+  .steps button {
+    gap: 12px;
+    padding: 8px 12px;
+  }
+  .num {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+  .stepText {
+    padding-top: 3px;
   }
   .stepName {
-    margin-top: 14px;
-    font-size: 15px;
+    font-size: 17px;
+    line-height: 20px;
   }
-  .stepLine {
-    margin-top: 6px;
-    font-size: 24px;
+  .steps li:not([data-s='on']) .stepLine {
+    display: none;
+  }
+  .steps li[data-s='on'] .stepLine {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--navy);
   }
   .stepSub {
-    margin-top: 8px;
-    font-size: 14.5px;
+    padding-top: 4px;
+    font-size: 14px;
     line-height: 1.45;
+  }
+  .rail {
+    top: 38px;
+    bottom: -8px;
+    left: 24px;
   }
   .grow {
     order: 4;
   }
-  .facts {
-    display: none;
-  }
-  .prog {
-    order: 5;
-    margin: 12px 18px 14px;
-  }
   .foot {
-    order: 6;
-    margin: 0 16px max(18px, env(safe-area-inset-bottom));
+    order: 5;
+    margin: 12px 16px max(18px, env(safe-area-inset-bottom));
   }
 }
 
-/* short phones: tighter words so the button stays on screen */
+/* short phones: drop the eyebrow and the detail line so the button stays on screen */
 @media (max-width: 767px) and (max-height: 700px) {
   .eyebrow {
     display: none;
   }
-  .words {
-    min-height: 118px;
-  }
-  .stepName {
-    margin-top: 10px;
-  }
-  .stepLine {
-    font-size: 21px;
-  }
-  .stepSub {
-    font-size: 13.5px;
-  }
-  .prog {
-    margin: 8px 18px 10px;
+  .subFold {
+    display: none;
   }
 }
 

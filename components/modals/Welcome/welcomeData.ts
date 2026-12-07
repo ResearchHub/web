@@ -158,10 +158,3 @@ export const STORY_STEPS = [
     sub: 'Both plans are now fully funded: $53,000 from 6 funders.',
   },
 ];
-
-/** The same story as dated facts, beside the replay on wider screens. */
-export const STORY_FACTS = [
-  { label: 'Sep 23', text: 'Athanatos Foundation posts the question' },
-  { label: '2 plans', text: 'from Penn and UCSF, with 16 peer reviews' },
-  { label: '$53K', text: 'raised; both plans fully funded' },
-];
