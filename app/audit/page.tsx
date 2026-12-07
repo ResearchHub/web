@@ -12,6 +12,7 @@ import {
 } from './components/Sections';
 import { rfpPostId, rfpView } from './data/rfp';
 import { AuditRfpActions } from './components/AuditRfpActions';
+import { RfpProposals } from '@/components/RfpLanding/Proposals';
 import { PostService } from '@/services/post.service';
 import type { Work } from '@/types/work';
 
@@ -32,6 +33,18 @@ async function loadRfp(preview: string | string[] | undefined) {
     return null;
   }
 }
+
+/** The proposals section in the page's proof-sheet colours. */
+const AUDIT_THEME = {
+  text: 'var(--a-ink)',
+  'text-rgb': 'var(--a-ink-rgb)',
+  soft: 'var(--a-soft)',
+  mute: 'var(--a-mute)',
+  line: 'var(--a-line)',
+  'line-2': 'var(--a-line-2)',
+  accent: 'var(--a-red)',
+  'ground-2': 'var(--a-paper-2)',
+};
 
 /**
  * The landing page for the literature-audit request for proposals: fund AI
@@ -54,6 +67,15 @@ export default async function AuditPage({
     <>
       <Hero rfp={rfp} />
       <div className="a-body">
+        {rfp.grantId != null && (
+          <RfpProposals
+            grantId={rfp.grantId}
+            rfpHref={rfp.rfpHref}
+            noun={{ one: 'proposal', many: 'proposals' }}
+            theme={AUDIT_THEME}
+            displayClass="a-serif"
+          />
+        )}
         <Problem />
         <Proposal />
         <Benefits />

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BadgeCheck } from 'lucide-react';
+import { joinCounts, ProposalCount } from '@/components/RfpLanding/ProposalCount';
 import { formatDate, formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
 import { DOCUMENT_NAME, DOCUMENT_PLURAL } from '../data/content';
 import { RAISE, TAX_LINE, type Raise, type RfpView } from '../data/rfp';
@@ -8,14 +9,17 @@ import { Track } from './Track';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** "13 backers · 2 proposals", with only the counts that are not zero. */
-function counts(rfp: RfpView): string {
-  return [
+/**
+ * "13 backers · 2 proposals", with only the counts that are not zero. The
+ * proposals link down to their section under the hero.
+ */
+function counts(rfp: RfpView): ReactNode {
+  return joinCounts([
     rfp.backerCount > 0 && count(rfp.backerCount, 'backer', 'backers'),
-    rfp.proposalCount > 0 && count(rfp.proposalCount, DOCUMENT_NAME, DOCUMENT_PLURAL),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+    rfp.proposalCount > 0 && (
+      <ProposalCount count={rfp.proposalCount} one={DOCUMENT_NAME} many={DOCUMENT_PLURAL} />
+    ),
+  ]);
 }
 
 /**

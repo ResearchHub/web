@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
 import { formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
 import { TAX_DEDUCTIBLE_LINE, type RfpView } from '../data/rfp';
+import { joinCounts, ProposalCount } from '@/components/RfpLanding/ProposalCount';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -15,10 +16,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  */
 export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode }) {
   const loaded = rfp.grantId != null;
-  const counts = [
+  const counts = joinCounts([
     rfp.backerCount > 0 && plural(rfp.backerCount, 'backer', 'backers'),
-    rfp.proposalCount > 0 && plural(rfp.proposalCount, 'letter', 'letters'),
-  ].filter(Boolean);
+    rfp.proposalCount > 0 && (
+      <ProposalCount count={rfp.proposalCount} one="letter" many="letters" />
+    ),
+  ]);
   return (
     <div
       className="k-rise mt-7 w-full max-w-[520px] overflow-hidden rounded-[20px] border border-[color:var(--k-line-2)] bg-[rgb(var(--k-night-rgb)/0.74)] text-left shadow-[0_24px_60px_-36px_rgb(0_0_0/0.9)] backdrop-blur-md tablet:mt-9"
@@ -64,9 +67,9 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
               ) : (
                 <span className="font-semibold text-[var(--k-text)]">{rfp.funder.name}</span>
               )}
-              {counts.length > 0 && (
+              {counts && (
                 <span className="block tabular-nums text-[13.5px] text-[var(--k-mute)]">
-                  {counts.join(' · ')}
+                  {counts}
                 </span>
               )}
             </span>
