@@ -57,7 +57,7 @@ export function ProposalsPreview({
               key={p.id}
               className="flex rounded-full ring-2 ring-[rgb(var(--rp-text-rgb)/0.12)]"
             >
-              <Avatar src={p.applicant.avatarUrl} alt="" size={28} disableTooltip />
+              <Avatar src={p.applicant.avatarUrl} alt={p.applicant.name} size={28} disableTooltip />
             </span>
           ))}
         </span>
@@ -86,7 +86,7 @@ function ProposalRow({ p }: { p: RfpProposal }) {
   return (
     <li>
       <Link href={p.href} className="group flex items-start gap-4 py-4">
-        <Avatar src={p.applicant.avatarUrl} alt="" size={40} disableTooltip />
+        <Avatar src={p.applicant.avatarUrl} alt={p.applicant.name} size={40} disableTooltip />
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-[16px] leading-snug text-[var(--rp-text)] group-hover:underline group-hover:decoration-[color:var(--rp-line-2)] group-hover:underline-offset-4">
             {p.title}

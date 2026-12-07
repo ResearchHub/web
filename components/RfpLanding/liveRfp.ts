@@ -1,6 +1,7 @@
 import { PostService } from '@/services/post.service';
 import { getGrantBadgeAmount, isGrantActive, type Grant } from '@/types/grant';
 import type { Work } from '@/types/work';
+import { buildWorkUrl } from '@/utils/url';
 import landings from './landings.json';
 
 /**
@@ -129,7 +130,11 @@ export function rfpProposals(grant: Grant | undefined | null): RfpProposal[] {
       {
         id: a.id,
         title,
-        href: `/proposal/${a.preregistrationPostId}`,
+        href: buildWorkUrl({
+          id: a.preregistrationPostId,
+          contentType: 'preregistration',
+          slug: a.preregistrationPostSlug,
+        }),
         applicant: {
           name: a.profile.fullName,
           avatarUrl: a.profile.profileImage || null,
