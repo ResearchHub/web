@@ -44,6 +44,7 @@ export interface Bounty {
   contributions: BountyContribution[];
   totalAmount: string;
   comment?: BountyComment; // Optional comment field
+  resolvedKeyInsightPoints?: { id: number; label: string }[];
   raw: any;
 }
 
@@ -243,6 +244,9 @@ export const transformBounty = (raw: any, options?: { ignoreBaseAmount?: boolean
       contributions,
       totalAmount,
       comment,
+      resolvedKeyInsightPoints: Array.isArray(raw.resolved_key_insight_points)
+        ? raw.resolved_key_insight_points.map((p: any) => ({ id: p.id, label: p.label ?? '' }))
+        : undefined,
       raw,
     };
   } catch (error) {

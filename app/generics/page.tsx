@@ -7,8 +7,10 @@ import { Ideas } from './components/Ideas';
 import { Items } from './components/Items';
 import { PictureDefs } from './components/Pictures';
 import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './components/Sections';
-import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
+import { DOCUMENT_NAME, DOCUMENT_PLURAL, FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
+import { RfpProposalsSection } from '@/components/RfpLanding/RfpProposals';
+import { ApplyButton, FundButton } from './components/Actions';
 
 /**
  * The landing page for a call that has no RFP yet: clinical trials of drugs
@@ -37,6 +39,14 @@ export default async function GenericsPage({
       <Hero rfp={rfp} />
       <Ideas />
       <Items />
+      <RfpProposalsSection
+        rfp={rfp}
+        noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+        theme="gx"
+        displayClass="gx-display"
+        apply={<ApplyButton size="lg" />}
+        fund={<FundButton size="lg" className="w-full" />}
+      />
       <HowToApply />
       <TalkToUs />
       <Faq />

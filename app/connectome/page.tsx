@@ -9,8 +9,10 @@ import { Items } from './components/Items';
 import { PictureDefs } from './components/Pictures';
 import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './components/Sections';
 import { parseHero } from './art/heroes';
-import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
+import { DOCUMENT_NAME, DOCUMENT_PLURAL, FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
+import { RfpProposalsSection } from '@/components/RfpLanding/RfpProposals';
+import { ApplyButton, FundButton } from './components/Actions';
 
 /**
  * The landing page for a call to map the whole brain of the Etruscan shrew,
@@ -43,6 +45,14 @@ export default async function ConnectomePage({
       <Hero rfp={rfp} hero={hero} />
       <Ideas />
       <Items />
+      <RfpProposalsSection
+        rfp={rfp}
+        noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+        theme="cn"
+        displayClass="cn-display"
+        apply={<ApplyButton size="lg" />}
+        fund={<FundButton size="lg" className="w-full" />}
+      />
       <HowToApply />
       <TalkToUs />
       <Faq />

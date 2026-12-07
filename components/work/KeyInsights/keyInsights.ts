@@ -1,4 +1,9 @@
-import type { KeyInsightCheck, KeyInsightItem, ProposalReview } from '@/types/aiPeerReview';
+import type {
+  KeyInsightCheck,
+  KeyInsightItem,
+  KeyInsightOutcome,
+  ProposalReview,
+} from '@/types/aiPeerReview';
 import { formatDate } from '@/utils/date';
 
 /**
@@ -200,6 +205,46 @@ export function awardDecisionPoints(
   return (review.keyInsight?.items ?? [])
     .filter((i) => i.state === 'in_review' && i.bountyId === bountyId)
     .sort((a, b) => a.order - b.order || a.id - b.id);
+}
+
+/** Comment ids of the reviews that answered only other bounties' points. */
+export function reviewsOfOtherBounties(
+  review: ProposalReview | null | undefined,
+  bountyId: number | null | undefined
+): Set<number> {
+  const mine = new Set<number>();
+  const others = new Set<number>();
+  if (!review?.editorFlowEnabled || bountyId == null) return others;
+  const items = [...(review.keyInsight?.items ?? []), ...(review.keyInsight?.inactiveItems ?? [])];
+  for (const item of items) {
+    if (item.bountyId == null) continue;
+    for (const check of item.checks) {
+      if (check.commentId == null) continue;
+      (item.bountyId === bountyId ? mine : others).add(check.commentId);
+    }
+  }
+  mine.forEach((id) => others.delete(id));
+  return others;
+}
+
+/**
+ * Points with only the paid reviews' answers. `suggestedOutcome` is their
+ * majority, as on the backend: "partly" counts as valid, a tie gives null.
+ */
+export function pointsForPaidReviews(
+  points: KeyInsightItem[],
+  paidCommentIds: Set<number>
+): KeyInsightItem[] {
+  return points.map((point) => {
+    const checks = point.checks.filter(
+      (c) => c.commentId != null && paidCommentIds.has(c.commentId)
+    );
+    const notValid = checks.filter((c) => c.verdict === 'disagree').length;
+    const valid = checks.length - notValid;
+    const suggestedOutcome: KeyInsightOutcome | null =
+      valid > notValid ? 'confirmed' : notValid > valid ? 'not_confirmed' : null;
+    return { ...point, checks, suggestedOutcome };
+  });
 }
 
 /**

@@ -73,7 +73,7 @@ export interface DeleteCommentOptions {
 export interface CreateCommunityReviewOptions {
   unifiedDocumentId: ID;
   commentId: ID;
-  score: number;
+  score: number | null;
 }
 
 export interface FetchCommentOptions {

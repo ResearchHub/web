@@ -26,6 +26,8 @@ interface PointDecisionsProps {
    * `tip`: deciding is optional, and a decision can be taken back.
    */
   mode: 'award' | 'tip';
+  /** Shown under a point with no answers. */
+  emptyNote?: string;
 }
 
 /**
@@ -33,12 +35,18 @@ interface PointDecisionsProps {
  * answers: Confirmed or Not confirmed. The reviewers' majority is pre-set; a
  * split pre-sets nothing.
  */
-export function PointDecisions({ points, outcomes, onChange, mode }: PointDecisionsProps) {
+export function PointDecisions({
+  points,
+  outcomes,
+  onChange,
+  mode,
+  emptyNote = 'No reviewer answered this point.',
+}: PointDecisionsProps) {
   const headingId = useId();
   const undecided = points.filter((p) => !outcomes[p.id]).length;
   const hint =
     mode === 'award'
-      ? 'Every point needs your decision.'
+      ? 'Answers from the reviews you award. Every point needs your decision.'
       : undecided > 0
         ? `Optional. ${undecided} undecided.`
         : 'Optional.';
@@ -65,6 +73,7 @@ export function PointDecisions({ points, outcomes, onChange, mode }: PointDecisi
             outcome={outcomes[point.id] ?? null}
             onChange={(outcome) => onChange(point.id, outcome)}
             canClear={mode === 'tip'}
+            emptyNote={emptyNote}
           />
         ))}
       </ul>
@@ -77,11 +86,13 @@ function PointDecision({
   outcome,
   onChange,
   canClear,
+  emptyNote,
 }: {
   point: KeyInsightItem;
   outcome: KeyInsightOutcome | null;
   onChange: (outcome: KeyInsightOutcome | null) => void;
   canClear: boolean;
+  emptyNote: string;
 }) {
   const labelId = useId();
   const title = point.label.trim() || point.description;
@@ -107,9 +118,7 @@ function PointDecision({
           ))}
         </ul>
       ) : (
-        <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">
-          No reviewer answered this point.
-        </p>
+        <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">{emptyNote}</p>
       )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

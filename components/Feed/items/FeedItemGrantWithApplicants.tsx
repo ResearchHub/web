@@ -186,57 +186,52 @@ export const FeedItemGrantWithApplicants: FC<FeedItemGrantWithApplicantsProps> =
       )}
       data-testid="grant-card"
     >
-      {/* Frosted header */}
-      <Link href={href} className="group block relative h-[160px] overflow-hidden bg-gray-900">
-        {content.previewImage ? (
-          <Image
-            src={content.previewImage}
-            alt={content.title}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, 660px"
-          />
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse at 25% 35%, rgba(251,146,60,0.55) 0%, transparent 50%), ' +
-                'radial-gradient(ellipse at 55% 55%, rgba(59,130,246,0.45) 0%, transparent 45%), ' +
-                'radial-gradient(ellipse at 80% 20%, rgba(244,63,94,0.35) 0%, transparent 40%), ' +
-                'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
-            }}
-          />
-        )}
+      {/* Cover image, with the title bar underneath it */}
+      <Link href={href} className="group block">
+        <div className="relative h-[160px] overflow-hidden bg-gray-900">
+          {content.previewImage ? (
+            <Image
+              src={content.previewImage}
+              alt={content.title}
+              fill
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              sizes="(max-width: 768px) 100vw, 660px"
+            />
+          ) : (
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at 25% 35%, rgba(251,146,60,0.55) 0%, transparent 50%), ' +
+                  'radial-gradient(ellipse at 55% 55%, rgba(59,130,246,0.45) 0%, transparent 45%), ' +
+                  'radial-gradient(ellipse at 80% 20%, rgba(244,63,94,0.35) 0%, transparent 40%), ' +
+                  'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+              }}
+            />
+          )}
 
-        {isClosed && (
-          <div className="absolute top-3 left-3 z-10">
-            <span className="inline-flex items-center gap-1 bg-gray-500/90 text-white text-[11px] border border-gray-400/80 font-semibold px-2 py-0.5 rounded-md shadow-sm">
-              <CalendarOff size={11} />
-              Ended
-            </span>
-          </div>
-        )}
+          {isClosed && (
+            <div className="absolute top-3 left-3 z-10">
+              <span className="inline-flex items-center gap-1 bg-gray-500/90 text-white text-[11px] border border-gray-400/80 font-semibold px-2 py-0.5 rounded-md shadow-sm">
+                <CalendarOff size={11} />
+                Ended
+              </span>
+            </div>
+          )}
+        </div>
 
-        {/* Frosted metadata bar */}
-        <div
-          className="absolute bottom-0 inset-x-0 flex items-start justify-between gap-4 px-5 py-2.5 border-t border-white/[0.06]"
-          style={{
-            backdropFilter: 'blur(16px) saturate(1.4)',
-            WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
-            background: 'rgba(0,0,0,0.5)',
-          }}
-        >
+        {/* Title bar */}
+        <div className="flex items-start justify-between gap-4 px-5 py-2.5 border-b border-gray-100">
           <div className="min-w-0">
-            <div className="text-[9px] uppercase tracking-wider font-semibold text-white/80 truncate">
+            <div className="text-[9px] uppercase tracking-wider font-semibold text-gray-500 truncate">
               {grant.organization || content.organization || 'ResearchHub Grant'}
             </div>
-            <div className="text-base font-extrabold text-white tracking-tight leading-snug line-clamp-2">
+            <div className="text-base font-extrabold text-gray-900 tracking-tight leading-snug line-clamp-2 group-hover:text-primary-600 transition-colors">
               {grant.shortTitle || content.title}
             </div>
           </div>
           <div className="flex-shrink-0 self-stretch flex flex-col text-right">
-            <div className="text-[9px] uppercase tracking-wider font-semibold text-white/70 whitespace-nowrap">
+            <div className="text-[9px] uppercase tracking-wider font-semibold text-gray-500 whitespace-nowrap">
               {isAward ? (
                 'Prize pool'
               ) : (
@@ -247,7 +242,7 @@ export const FeedItemGrantWithApplicants: FC<FeedItemGrantWithApplicantsProps> =
               )}
             </div>
             <div className="flex-1 flex items-center justify-end">
-              <span className="text-base font-extrabold font-mono text-emerald-300 leading-snug">
+              <span className="text-base font-extrabold font-mono text-emerald-600 leading-snug">
                 {formatCompact(budgetAmount, showUSD, exchangeRate)}
               </span>
             </div>
