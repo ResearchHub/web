@@ -21,12 +21,14 @@ import { useUser } from '@/contexts/UserContext';
 import { CommentEmptyState } from './CommentEmptyState';
 import { CreateBountyModal } from '@/components/modals/CreateBountyModal';
 import {
+  answeredPointsByComment,
   requestedReviewPoints,
   reviewBountyPoints,
 } from '@/components/work/KeyInsights/keyInsights';
 import { isWorkAuthor } from '@/components/work/lib/workAuthors';
 import { useShowProposalTab } from '@/components/work/lib/workTabs';
 import { PointAnswersEditor } from './PointAnswersEditor';
+import { ReviewsWaitingForEditor } from './ReviewsWaitingForEditor';
 import { pointAnswersError, type RequestedPoint } from './lib/pointAnswers';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { canManageBounties } from '@/components/Bounty/lib/bountyUtil';
@@ -91,6 +93,13 @@ function CommentFeed({
     [commentType, showNewKeyInsights, work?.aiPeerReview]
   );
 
+  // Reviews nobody has awarded yet wait in their own group, with the new views on.
+  const groupsWaitingReviews = commentType === 'REVIEW' && showNewKeyInsights;
+  const answeredCounts = useMemo(
+    () => (groupsWaitingReviews ? answeredPointsByComment(work?.aiPeerReview) : {}),
+    [groupsWaitingReviews, work?.aiPeerReview]
+  );
+
   const handleCreateBounty = useCallback(() => {
     setIsBountyModalOpen(true);
   }, []);
@@ -122,6 +131,8 @@ function CommentFeed({
           work={work}
           workAuthors={workAuthors}
           requestedPoints={requestedPoints}
+          groupsWaitingReviews={groupsWaitingReviews}
+          answeredCounts={answeredCounts}
           belowEditor={belowEditor}
           readOnly={readOnly}
           onlyAssessedReviews={onlyAssessedReviews}
@@ -157,10 +168,14 @@ function CommentFeedContent({
   readOnly = false,
   onlyAssessedReviews = false,
   requestedPoints = [],
+  groupsWaitingReviews = false,
+  answeredCounts = {},
 }: Omit<CommentFeedProps, 'documentId'> & {
   onCreateBounty: () => void;
   canCreateBounty?: boolean;
   requestedPoints?: RequestedPoint[];
+  groupsWaitingReviews?: boolean;
+  answeredCounts?: Record<number, number>;
 }) {
   // Add debugging for content component if debug is enabled
   useEffect(() => {
@@ -178,6 +193,12 @@ function CommentFeedContent({
   const displayedComments = onlyAssessedReviews
     ? filteredComments.filter((comment) => comment.isAssessed)
     : filteredComments;
+  const listedComments = groupsWaitingReviews
+    ? displayedComments.filter(isAwardedReview)
+    : displayedComments;
+  const waitingReviews = groupsWaitingReviews
+    ? displayedComments.filter((comment) => !isAwardedReview(comment))
+    : [];
   const hasMoreComments = filteredComments.length < count;
   const remainingComments = count - filteredComments.length;
   const moreCommentsLabel = `See ${remainingComments} more ${
@@ -415,8 +436,14 @@ function CommentFeedContent({
           <>
             <CommentList
               commentType={commentType}
-              comments={displayedComments}
+              comments={listedComments}
               isRootList={true}
+              contentType={contentType}
+              readOnly={readOnly}
+            />
+            <ReviewsWaitingForEditor
+              comments={waitingReviews}
+              answeredCounts={answeredCounts}
               contentType={contentType}
               readOnly={readOnly}
             />
@@ -441,6 +468,14 @@ function CommentFeedContent({
       </div>
     </div>
   );
+}
+
+/**
+ * A review counts as awarded once the Foundation assessed it, or when it was
+ * paid from a bounty (a moderator's bounty does not set `isAssessed`).
+ */
+function isAwardedReview(comment: Comment): boolean {
+  return !!comment.isAssessed || (comment.awardedBountyAmount ?? 0) > 0;
 }
 
 /** The review form for a bounty with key insight points, on a proposal's Reviews tab. */

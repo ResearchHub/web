@@ -228,3 +228,20 @@ export function suggestedOutcomes(
     points.flatMap((p) => (p.suggestedOutcome ? [[p.id, p.suggestedOutcome]] : []))
   );
 }
+
+/** How many key insight points each review answered, by its comment id. */
+export function answeredPointsByComment(
+  review: ProposalReview | null | undefined
+): Record<number, number> {
+  const counts: Record<number, number> = {};
+  const items = [
+    ...(review?.keyInsight?.items ?? []),
+    ...(review?.keyInsight?.inactiveItems ?? []),
+  ];
+  for (const item of items) {
+    for (const check of item.checks) {
+      if (check.commentId != null) counts[check.commentId] = (counts[check.commentId] ?? 0) + 1;
+    }
+  }
+  return counts;
+}

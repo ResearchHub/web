@@ -110,6 +110,12 @@ export const CommentRow: FC<CommentRowProps> = ({
       ? { reviewId: work.aiPeerReview.id, points: tipDecisionItems }
       : undefined;
   const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
+  // With the new views, a review paid from a bounty also shows as awarded
+  const isPaidFromBounty =
+    showNewKeyInsights &&
+    isReview &&
+    !isAssessedByFoundation &&
+    (comment.awardedBountyAmount ?? 0) > 0;
   const aiCategories = isAiReview ? (work?.aiPeerReview?.categoryScores ?? []) : [];
   const canCollapseAiReview = aiCategories.length > 0;
   // The AI review shows its category average in the header, as other reviews show their score.
@@ -176,12 +182,16 @@ export const CommentRow: FC<CommentRowProps> = ({
                   )}
                 </span>
               )}
-              {isAssessedByFoundation && (
+              {(isAssessedByFoundation || isPaidFromBounty) && (
                 <Tooltip
                   content={
                     <div className="flex items-start gap-3 text-left">
                       <CheckCircle className="h-10 w-10 text-green-600" />
-                      <div>Reviewed and approved by the ResearchHub Foundation Editor Team.</div>
+                      <div>
+                        {isAssessedByFoundation
+                          ? 'Reviewed and approved by the ResearchHub Foundation Editor Team.'
+                          : 'Awarded from the review bounty.'}
+                      </div>
                     </div>
                   }
                   position="top"
