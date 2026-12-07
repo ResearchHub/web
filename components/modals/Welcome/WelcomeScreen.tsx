@@ -1,8 +1,9 @@
-import { Check, Sparkles, Star } from 'lucide-react';
-import { ReactNode } from 'react';
+import { Check, Microscope, Rat, Sparkles, Star } from 'lucide-react';
+import { ReactNode, useId } from 'react';
 import { cn } from '@/utils/styles';
 import { generatePixelScientistAvatarUri } from '@/utils/pixelScientistAvatar';
 import {
+  STORY_FUNDER,
   STORY_NEIGHBOURS,
   STORY_PROPOSALS,
   STORY_RFP,
@@ -11,23 +12,12 @@ import {
 } from './welcomeData';
 import styles from './welcome.module.css';
 
-/** Reviewer faces shown on a proposal before the count takes over. */
-const MAX_FACES = 3;
-
 export const formatDollars = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
 
-const sum = (funders: StoryProposal['funders']) => funders.reduce((n, f) => n + f.usd, 0);
+/** A proposal's total: what the funder put in plus what the community added. */
+export const fundingTotal = (p: StoryProposal) => p.funding.funder + p.funding.community;
 
-/** A proposal's funding split into what funders gave and what people chipped in. */
-export function fundingSplit(p: StoryProposal) {
-  const orgs = p.funders.filter((f) => f.kind === 'funder');
-  const people = p.funders.filter((f) => f.kind === 'person');
-  const orgTotal = sum(orgs);
-  const peopleTotal = sum(people);
-  return { orgs, people, orgTotal, peopleTotal, total: orgTotal + peopleTotal };
-}
-
-const TOTAL_RAISED = STORY_PROPOSALS.reduce((n, p) => n + fundingSplit(p).total, 0);
+const TOTAL_RAISED = STORY_PROPOSALS.reduce((n, p) => n + fundingTotal(p), 0);
 
 function Face({ person }: { person: StoryPerson }) {
   return (
@@ -37,6 +27,47 @@ function Face({ person }: { person: StoryPerson }) {
       alt=""
       referrerPolicy="no-referrer"
     />
+  );
+}
+
+/** The made-up funder's mark: a sun rising over water, in a rounded tile. */
+function FunderLogo({ className }: { className?: string }) {
+  // Each copy needs its own gradient id: a copy whose id is shared stops painting when the
+  // first copy is hidden.
+  const gradient = useId();
+  return (
+    <svg className={cn(styles.logo, className)} viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#0ea5e9" />
+          <stop offset="1" stopColor="#4f46e5" />
+        </linearGradient>
+      </defs>
+      <rect width="24" height="24" rx="7" fill={`url(#${gradient})`} />
+      <path d="M7 13.2a5 5 0 0 1 10 0z" fill="#fde68a" />
+      <path
+        d="M5 15.6c1.2 0 1.2.9 2.4.9s1.2-.9 2.4-.9 1.2.9 2.4.9 1.2-.9 2.4-.9 1.2.9 2.4.9 1.2-.9 2.4-.9M6.2 18.6c1 0 1 .7 2 .7s1-.7 2-.7 1 .7 2 .7 1-.7 2-.7 1 .7 2 .7 1-.7 2-.7"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+const THUMBS = {
+  rat: { Icon: Rat, className: styles.thumbRat },
+  microscope: { Icon: Microscope, className: styles.thumbScope },
+};
+
+/** A drawn proposal thumbnail: one icon on a soft tint. */
+function ProposalThumb({ kind }: { kind: StoryProposal['thumb'] }) {
+  const { Icon, className } = THUMBS[kind];
+  return (
+    <span className={cn(styles.pthumb, className)}>
+      <Icon className="h-6 w-6" strokeWidth={1.6} />
+    </span>
   );
 }
 
@@ -62,14 +93,15 @@ function Fold({
  * community added, with a chip for each underneath in the same colours.
  */
 function FundLine({ proposal, n }: { proposal: StoryProposal; n: number }) {
-  const { orgs, people, orgTotal, peopleTotal, total } = fundingSplit(proposal);
+  const { funder, community, people, faces } = proposal.funding;
+  const total = fundingTotal(proposal);
   const pct = (part: number) => `${(part / total) * 100}%`;
   return (
     <div className={styles.fund} data-el={`fline${n}`}>
       <div className={styles.fline}>
         <span className={styles.fbar}>
-          <i className={styles.fOrg} style={{ width: pct(orgTotal) }} />
-          <i className={styles.fPpl} style={{ width: pct(peopleTotal) }} />
+          <i className={styles.fOrg} style={{ width: pct(funder) }} />
+          <i className={styles.fPpl} style={{ width: pct(community) }} />
         </span>
         <span className={styles.amt}>
           <b data-amt={n - 1}>$0</b> raised
@@ -84,25 +116,24 @@ function FundLine({ proposal, n }: { proposal: StoryProposal; n: number }) {
       </div>
       <div className={styles.split}>
         <span className={styles.sOrg}>
-          <span className={styles.sFaces}>
-            {orgs.map((f) => (
-              <Face key={f.name} person={f} />
-            ))}
-          </span>
-          {orgs.length === 1 ? 'Funder' : 'Funders'}
-          <b>{formatDollars(orgTotal)}</b>
+          <FunderLogo />
+          Funder
+          <b>{formatDollars(funder)}</b>
         </span>
         <span className={styles.plus}>+</span>
         <span className={styles.sPpl}>
           <span className={styles.sFaces}>
-            {people.map((f, k) => (
-              <span key={f.name} style={{ transitionDelay: `${150 + k * 150}ms` }}>
+            {faces.map((f, k) => (
+              <span key={f.name} style={{ transitionDelay: `${150 + k * 120}ms` }}>
                 <Face person={f} />
               </span>
             ))}
+            <span style={{ transitionDelay: `${150 + faces.length * 120}ms` }}>
+              <span className={styles.more}>+{people - faces.length}</span>
+            </span>
           </span>
           Community
-          <b>+{formatDollars(peopleTotal)}</b>
+          <b>+{formatDollars(community)}</b>
         </span>
       </div>
     </div>
@@ -147,7 +178,10 @@ export function WelcomeScreen() {
               </div>
             </div>
             <div className={styles.rhead}>
-              <small>{STORY_RFP.org}</small>
+              <small>
+                <FunderLogo />
+                {STORY_FUNDER}
+              </small>
               <b data-el="title" />
             </div>
             <Fold className={styles.descFold}>
@@ -181,21 +215,13 @@ export function WelcomeScreen() {
                 <Fold key={p.title} className={styles.pfold} row={i + 1}>
                   <div className={styles.prow} data-el={`prow${i + 1}`}>
                     <div className={styles.ptop}>
-                      <img
-                        className={styles.pthumb}
-                        src={p.cover}
-                        alt=""
-                        style={{ objectPosition: p.coverPosition }}
-                        referrerPolicy="no-referrer"
-                      />
+                      <ProposalThumb kind={p.thumb} />
                       <div className={styles.pt}>
                         <b>{p.title}</b>
                         <div className={styles.pby}>
                           <Face person={p.author} />
                           <span>{p.author.name}</span>
                           <span className={styles.dot}>·</span>
-                          <span className={styles.org}>{p.org}</span>
-                          <span className={cn(styles.dot, styles.org)}>·</span>
                           <span>{p.date}</span>
                         </div>
                       </div>
@@ -203,7 +229,7 @@ export function WelcomeScreen() {
 
                     <div className={styles.rline}>
                       <span className={styles.faces}>
-                        {p.reviewers.slice(0, MAX_FACES).map((r, k) => (
+                        {p.reviewers.map((r, k) => (
                           <span key={r.name} style={{ transitionDelay: `${k * 90}ms` }}>
                             <Face person={r} />
                           </span>
@@ -213,7 +239,7 @@ export function WelcomeScreen() {
                         <Star className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
                         {p.score.toFixed(1)}
                       </span>
-                      <span className={styles.exN}>{p.reviewers.length} peer reviews</span>
+                      <span className={styles.exN}>{p.reviewCount} peer reviews</span>
                     </div>
 
                     <Fold className={styles.ffold}>

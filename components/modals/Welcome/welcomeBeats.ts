@@ -1,6 +1,6 @@
 import { Beat, countTo, typeInto } from './storyPlayer';
 import { STORY_PROPOSALS, STORY_RFP } from './welcomeData';
-import { formatDollars, fundingSplit } from './WelcomeScreen';
+import { formatDollars } from './WelcomeScreen';
 import styles from './welcome.module.css';
 
 /**
@@ -67,19 +67,20 @@ export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: ()
       scr.style.transform = shift ? `translateY(${-shift}px)` : '';
     });
   };
-  const splits = STORY_PROPOSALS.map(fundingSplit);
-  /** Counts proposal `i`'s amount up to what funders gave, or on to its full total. */
+  /** Counts proposal `i`'s amount up to the funder's share, or on to its full total. */
   const raise =
-    (i: number, part: 'orgs' | 'all', ms: number) => (instant: boolean, alive: () => boolean) =>
+    (i: number, part: 'funder' | 'all', ms: number) => (instant: boolean, alive: () => boolean) => {
+      const { funder, community } = STORY_PROPOSALS[i].funding;
       countTo(
         root.querySelector<HTMLElement>(`[data-amt="${i}"]`),
-        part === 'orgs' ? splits[i].orgTotal : splits[i].total,
+        part === 'funder' ? funder : funder + community,
         ms,
         instant,
         alive,
         formatDollars,
-        part === 'orgs' ? 0 : splits[i].orgTotal
+        part === 'funder' ? 0 : funder
       );
+    };
 
   const reset = () => {
     cursor.classList.remove(styles.click);
@@ -128,8 +129,8 @@ export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: ()
       ],
     },
     {
-      // Fund: the first money in the story. A funder's share fills each bar, then people
-      // add the rest (the cursor presses Fund for them).
+      // Fund: the first money in the story. The funder's 75% fills each bar, then the
+      // community adds the last 25% (the cursor presses Fund for them).
       dur: 9400,
       steps: [
         [0, 'fundbtn'],
@@ -137,7 +138,7 @@ export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: ()
         [800, (i) => reveal('fline1', i)],
         [800, 'fund1'],
         [900, 'org1'],
-        [900, raise(0, 'orgs', 1200)],
+        [900, raise(0, 'funder', 1200)],
         [2300, 'cur'],
         [2400, (i) => i || cursorTo(el('fund1'), false)],
         [3200, click],
@@ -148,7 +149,7 @@ export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: ()
         [4600, (i) => reveal('fline2', i)],
         [4600, 'fund2'],
         [4700, 'org2'],
-        [4700, raise(1, 'orgs', 1200)],
+        [4700, raise(1, 'funder', 1200)],
         [5900, (i) => i || cursorTo(el('fund2'), false)],
         [6700, click],
         [6700, 'press2'],
