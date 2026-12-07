@@ -76,7 +76,7 @@ export const STORY_PROPOSALS: StoryProposal[] = [
       funder: 15000,
       community: 5000,
       people: 18,
-      faces: [FACES.a, FACES.b, FACES.c, FACES.d],
+      faces: [FACES.a, FACES.b, FACES.c],
     },
   },
   {
@@ -92,7 +92,7 @@ export const STORY_PROPOSALS: StoryProposal[] = [
       funder: 30000,
       community: 10000,
       people: 31,
-      faces: [FACES.d, FACES.c, FACES.e, FACES.a],
+      faces: [FACES.d, FACES.c, FACES.e],
     },
   },
 ];
