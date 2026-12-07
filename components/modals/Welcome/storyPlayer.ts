@@ -142,14 +142,15 @@ export function typeInto(
   requestAnimationFrame(tick);
 }
 
-/** Counts `el` up from 0 to `to` over `ms`, with the same easing as the funding bars. */
+/** Counts `el` from `from` up to `to` over `ms`, with the same easing as the funding bars. */
 export function countTo(
   el: HTMLElement | null,
   to: number,
   ms: number,
   instant: boolean,
   alive: () => boolean,
-  format: (n: number) => string
+  format: (n: number) => string,
+  from = 0
 ) {
   if (!el) return;
   if (instant) {
@@ -160,7 +161,7 @@ export function countTo(
   const tick = (now: number) => {
     if (!alive()) return;
     const k = Math.min(1, (now - t0) / ms);
-    el.textContent = format(to * easeInOut(k));
+    el.textContent = format(from + (to - from) * easeInOut(k));
     if (k < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

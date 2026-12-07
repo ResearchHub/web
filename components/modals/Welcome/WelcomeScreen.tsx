@@ -2,7 +2,13 @@ import { Check, Sparkles, Star } from 'lucide-react';
 import { ReactNode } from 'react';
 import { cn } from '@/utils/styles';
 import { generatePixelScientistAvatarUri } from '@/utils/pixelScientistAvatar';
-import { STORY_NEIGHBOURS, STORY_PROPOSALS, STORY_RFP, StoryPerson } from './welcomeData';
+import {
+  STORY_NEIGHBOURS,
+  STORY_PROPOSALS,
+  STORY_RFP,
+  StoryPerson,
+  StoryProposal,
+} from './welcomeData';
 import styles from './welcome.module.css';
 
 /** Reviewer faces shown on a proposal before the count takes over. */
@@ -10,7 +16,18 @@ const MAX_FACES = 3;
 
 export const formatDollars = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
 
-const TOTAL_RAISED = STORY_PROPOSALS.reduce((sum, p) => sum + p.raised, 0);
+const sum = (funders: StoryProposal['funders']) => funders.reduce((n, f) => n + f.usd, 0);
+
+/** A proposal's funding split into what funders gave and what people chipped in. */
+export function fundingSplit(p: StoryProposal) {
+  const orgs = p.funders.filter((f) => f.kind === 'funder');
+  const people = p.funders.filter((f) => f.kind === 'person');
+  const orgTotal = sum(orgs);
+  const peopleTotal = sum(people);
+  return { orgs, people, orgTotal, peopleTotal, total: orgTotal + peopleTotal };
+}
+
+const TOTAL_RAISED = STORY_PROPOSALS.reduce((n, p) => n + fundingSplit(p).total, 0);
 
 function Face({ person }: { person: StoryPerson }) {
   return (
@@ -36,6 +53,58 @@ function Fold({
   return (
     <div className={cn(styles.fold, className)} data-row={row}>
       <div>{children}</div>
+    </div>
+  );
+}
+
+/**
+ * A proposal's funding: one bar in two colours, the funders' share first and then what
+ * people added, with the split spelled out underneath.
+ */
+function FundLine({ proposal, n }: { proposal: StoryProposal; n: number }) {
+  const { orgs, people, orgTotal, peopleTotal, total } = fundingSplit(proposal);
+  const pct = (part: number) => `${(part / total) * 100}%`;
+  return (
+    <div className={styles.fund} data-el={`fline${n}`}>
+      <div className={styles.fline}>
+        <span className={styles.fbar}>
+          <i className={styles.fOrg} style={{ width: pct(orgTotal) }} />
+          <i className={styles.fPpl} style={{ width: pct(peopleTotal) }} />
+        </span>
+        <span className={styles.amt}>
+          <b data-amt={n - 1}>$0</b> raised
+        </span>
+        <span className={styles.fundBtn} data-el={`fund${n}`}>
+          <span className={styles.go}>Fund</span>
+          <span className={styles.done}>
+            <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
+            Funded
+          </span>
+        </span>
+      </div>
+      <div className={styles.split}>
+        <span className={styles.sOrg}>
+          <i className={styles.key} />
+          <span className={styles.sFaces}>
+            {orgs.map((f) => (
+              <Face key={f.name} person={f} />
+            ))}
+          </span>
+          {orgs.length === 1 ? orgs[0].name : `${orgs.length} funders`}
+          <b>{formatDollars(orgTotal)}</b>
+        </span>
+        <span className={styles.plus}>+</span>
+        <span className={styles.sPpl}>
+          <i className={styles.key} />
+          <span className={styles.sFaces}>
+            {people.map((f) => (
+              <Face key={f.name} person={f} />
+            ))}
+          </span>
+          {people.length} people
+          <b>{formatDollars(peopleTotal)}</b>
+        </span>
+      </div>
     </div>
   );
 }
@@ -148,27 +217,7 @@ export function WelcomeScreen() {
                     </div>
 
                     <Fold className={styles.ffold}>
-                      <div className={styles.fline} data-el={`fline${i + 1}`}>
-                        <span className={styles.fbar}>
-                          <i />
-                        </span>
-                        <span className={styles.amt}>
-                          <b data-amt={i}>$0</b>
-                          <span className={styles.of}> of {formatDollars(p.goal)}</span>
-                        </span>
-                        <span className={styles.funders}>
-                          {p.funders.map((f) => (
-                            <Face key={f.name} person={f} />
-                          ))}
-                        </span>
-                        <span className={styles.fundBtn} data-el={`fund${i + 1}`}>
-                          <span className={styles.go}>Fund</span>
-                          <span className={styles.done}>
-                            <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
-                            Funded
-                          </span>
-                        </span>
-                      </div>
+                      <FundLine proposal={p} n={i + 1} />
                     </Fold>
                   </div>
                 </Fold>

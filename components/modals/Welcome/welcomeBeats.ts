@@ -1,6 +1,6 @@
 import { Beat, countTo, typeInto } from './storyPlayer';
 import { STORY_PROPOSALS, STORY_RFP } from './welcomeData';
-import { formatDollars } from './WelcomeScreen';
+import { formatDollars, fundingSplit } from './WelcomeScreen';
 import styles from './welcome.module.css';
 
 /**
@@ -8,7 +8,7 @@ import styles from './welcome.module.css';
  * with `data-el`. Flags (see `welcome.module.css`):
  *   Ask      cur focus typing press sent feed card drafted
  *   Propose  focusRfp p1 rv1 rt1 p2 rv2 rt2
- *   Fund     fundbtn press1 fund1 fill1 done1 press2 fund2 fill2 done2 glow
+ *   Fund     fundbtn fund1 org1 press1 ppl1 done1 fund2 org2 press2 ppl2 done2 glow
  * Money first shows in Fund.
  */
 export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: () => void } {
@@ -67,15 +67,19 @@ export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: ()
       scr.style.transform = shift ? `translateY(${-shift}px)` : '';
     });
   };
-  const raise = (i: number) => (instant: boolean, alive: () => boolean) =>
-    countTo(
-      root.querySelector<HTMLElement>(`[data-amt="${i}"]`),
-      STORY_PROPOSALS[i].raised,
-      1500,
-      instant,
-      alive,
-      formatDollars
-    );
+  const splits = STORY_PROPOSALS.map(fundingSplit);
+  /** Counts proposal `i`'s amount up to what funders gave, or on to its full total. */
+  const raise =
+    (i: number, part: 'orgs' | 'all', ms: number) => (instant: boolean, alive: () => boolean) =>
+      countTo(
+        root.querySelector<HTMLElement>(`[data-amt="${i}"]`),
+        part === 'orgs' ? splits[i].orgTotal : splits[i].total,
+        ms,
+        instant,
+        alive,
+        formatDollars,
+        part === 'orgs' ? 0 : splits[i].orgTotal
+      );
 
   const reset = () => {
     cursor.classList.remove(styles.click);
@@ -124,28 +128,33 @@ export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: ()
       ],
     },
     {
-      // Fund: the first money in the story fills both plans.
-      dur: 8200,
+      // Fund: the first money in the story. A funder's share fills each bar, then people
+      // add the rest (the cursor presses Fund for them).
+      dur: 9400,
       steps: [
         [0, 'fundbtn'],
         [0, (i) => i || rest(true)],
-        [900, (i) => reveal('fline1', i)],
-        [900, 'cur'],
-        [1000, (i) => i || cursorTo(el('fund1'), false)],
-        [1900, click],
-        [1900, 'press1'],
-        [2100, 'fund1 -press1'],
-        [2400, 'fill1'],
-        [2400, raise(0)],
-        [3900, 'done1'],
-        [4000, (i) => reveal('fline2', i)],
-        [4100, (i) => i || cursorTo(el('fund2'), false)],
-        [5000, click],
-        [5000, 'press2'],
-        [5200, 'fund2 -press2'],
-        [5500, 'fill2'],
-        [5500, raise(1)],
-        [7000, 'done2 glow -cur'],
+        [800, (i) => reveal('fline1', i)],
+        [800, 'fund1'],
+        [900, 'org1'],
+        [900, raise(0, 'orgs', 1200)],
+        [2300, 'cur'],
+        [2400, (i) => i || cursorTo(el('fund1'), false)],
+        [3200, click],
+        [3200, 'press1'],
+        [3400, 'ppl1 -press1'],
+        [3400, raise(0, 'all', 900)],
+        [4400, 'done1'],
+        [4600, (i) => reveal('fline2', i)],
+        [4600, 'fund2'],
+        [4700, 'org2'],
+        [4700, raise(1, 'orgs', 1200)],
+        [5900, (i) => i || cursorTo(el('fund2'), false)],
+        [6700, click],
+        [6700, 'press2'],
+        [6900, 'ppl2 -press2'],
+        [6900, raise(1, 'all', 700)],
+        [7800, 'done2 glow -cur'],
       ],
     },
   ];

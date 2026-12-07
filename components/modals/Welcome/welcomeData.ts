@@ -2,7 +2,8 @@
  * The one real example the welcome card replays: the epothilone B / anesthesia request for
  * proposals (post 32943) and the two proposals it received. A snapshot of production taken
  * 2026-12-07, kept here so the card makes no API requests. Scores and counts are the human
- * peer reviews only; the AI review on the zebrafish plan is left out.
+ * peer reviews only; the AI review on the zebrafish plan is left out. Funding is each
+ * contributor's total in USD as prod reports it (RSC at its rate on the day it was given).
  */
 
 const STORAGE = 'https://storage.prod.researchhub.com/uploads';
@@ -25,12 +26,16 @@ export interface StoryProposal {
   reviewers: StoryPerson[];
   /** Mean of the reviewers' overall scores, out of 5. */
   score: number;
-  goal: number;
-  raised: number;
-  funders: StoryPerson[];
+  /** Who funded it: organisations that fund calls, and people who chipped in. */
+  funders: StoryFunder[];
 }
 
-const ATHANATOS: StoryPerson = {
+export interface StoryFunder extends StoryPerson {
+  usd: number;
+  kind: 'funder' | 'person';
+}
+
+const ATHANATOS = {
   name: 'Athanatos Foundation',
   image: `${STORAGE}/author_profile_images/2026/04/27/blob_Mi9heek`,
 };
@@ -70,12 +75,20 @@ export const STORY_PROPOSALS: StoryProposal[] = [
       },
     ],
     score: 27 / 7,
-    goal: 3000,
-    raised: 3000,
     funders: [
-      ATHANATOS,
-      { name: 'Tyler Diorio', image: `${STORAGE}/author_profile_images/2022/08/09/blob_im4Dh4d` },
-      { name: 'Ruslan Rust', image: `${STORAGE}/author_profile_images/2024/10/17/blob_UbuEj4i` },
+      { ...ATHANATOS, usd: 2707, kind: 'funder' },
+      {
+        name: 'Tyler Diorio',
+        image: `${STORAGE}/author_profile_images/2022/08/09/blob_im4Dh4d`,
+        usd: 250,
+        kind: 'person',
+      },
+      {
+        name: 'Ruslan Rust',
+        image: `${STORAGE}/author_profile_images/2024/10/17/blob_UbuEj4i`,
+        usd: 50,
+        kind: 'person',
+      },
     ],
   },
   {
@@ -107,16 +120,26 @@ export const STORY_PROPOSALS: StoryProposal[] = [
       { name: 'Jameel Khan', image: `${STORAGE}/author_profile_images/2026/04/15/blob_2Tp0IZd` },
     ],
     score: 26 / 9,
-    goal: 50000,
-    raised: 50000,
     funders: [
-      ATHANATOS,
+      { ...ATHANATOS, usd: 47639, kind: 'funder' },
       {
         name: 'ResearchHub Foundation',
         image: `${STORAGE}/author_profile_images/2025/05/28/blob_aBYdPow`,
+        usd: 2000,
+        kind: 'funder',
       },
-      { name: 'Jeffrey Koury', image: `${STORAGE}/author_profile_images/2024/04/01/blob_Ut50nMY` },
-      { name: 'Arshia Malek', image: `${STORAGE}/author_profile_images/2024/12/11/blob` },
+      {
+        name: 'Jeffrey Koury',
+        image: `${STORAGE}/author_profile_images/2024/04/01/blob_Ut50nMY`,
+        usd: 100,
+        kind: 'person',
+      },
+      {
+        name: 'Arshia Malek',
+        image: `${STORAGE}/author_profile_images/2024/12/11/blob`,
+        usd: 25,
+        kind: 'person',
+      },
     ],
   },
 ];
@@ -154,7 +177,7 @@ export const STORY_STEPS = [
   },
   {
     name: 'Fund',
-    line: 'Fund the best. Watch it happen.',
-    sub: 'Both plans are now fully funded: $53,000 from 6 funders.',
+    line: 'A funder and people fund it together.',
+    sub: 'Athanatos Foundation gave the zebrafish plan $2,707, and 2 people added $300. Both plans are fully funded.',
   },
 ];
