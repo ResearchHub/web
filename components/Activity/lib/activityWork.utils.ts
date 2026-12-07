@@ -173,7 +173,8 @@ export function getAwardCardStat(
   };
 }
 
-function resolveReviewScore(entry: FeedEntry): number | null {
+/** A work's average peer review score, or null until a review is scored. */
+export function resolveReviewScore(entry: FeedEntry): number | null {
   const entryScore = entry.metrics?.reviewScore;
   return entryScore && entryScore > 0 ? entryScore : null;
 }

@@ -24,6 +24,11 @@ interface SidebarDocumentsProps {
   /** Runs after any choice that should put a drawer or an overlay away. */
   readonly onNavigate?: () => void;
   readonly className?: string;
+  /**
+   * `popover`: the drafts alone, for the top bar's Drafts button, without the
+   * rule that parts them from the nav above them in the sidebar.
+   */
+  readonly variant?: 'sidebar' | 'popover';
 }
 
 /**
@@ -33,7 +38,12 @@ interface SidebarDocumentsProps {
  * drafts, and for a visitor who is signed out, Drafts is still there with a
  * "New draft" row in place of the list.
  */
-export function SidebarDocuments({ onNavigate, className }: SidebarDocumentsProps) {
+export function SidebarDocuments({
+  onNavigate,
+  className,
+  variant = 'sidebar',
+}: SidebarDocumentsProps) {
+  const inPopover = variant === 'popover';
   const { drafts, published, status, refresh } = useFundingNotes();
   const { isLoading: userLoading } = useUser();
   const { startNew, openDraft } = useFundingDrafting();
@@ -77,7 +87,7 @@ export function SidebarDocuments({ onNavigate, className }: SidebarDocumentsProp
       ));
 
   const ready = status === 'ready';
-  const hasPublished = ready && published.length > 0;
+  const hasPublished = !inPopover && ready && published.length > 0;
   // Signed out, or signed in with nothing drafted: the way to start one is
   // the list's only row, so the heading needs no "+" of its own.
   const showsNewDraftRow = status === 'off' ? !userLoading : ready && drafts.length === 0;
@@ -87,8 +97,8 @@ export function SidebarDocuments({ onNavigate, className }: SidebarDocumentsProp
   };
 
   return (
-    <div className={cn('px-3 pb-3', className)}>
-      <div aria-hidden="true" className="mx-2 mb-3 mt-3.5 h-px bg-gray-200" />
+    <div className={cn(inPopover ? 'p-1' : 'px-3 pb-3', className)}>
+      {!inPopover && <div aria-hidden="true" className="mx-2 mb-3 mt-3.5 h-px bg-gray-200" />}
 
       <section aria-label="Drafts">
         <SectionHeading

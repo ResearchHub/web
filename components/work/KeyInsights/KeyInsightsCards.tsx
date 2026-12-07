@@ -24,6 +24,8 @@ export interface KeyInsightsCardProps {
   /** Beside the title, such as the AI review's verdict. */
   badge?: ReactNode;
   editor?: KeyInsightsEditor | null;
+  /** A line under the title, such as the author's note on fixing weaknesses. */
+  notice?: ReactNode;
   className?: string;
 }
 
@@ -35,7 +37,7 @@ const HEADER_BUTTON =
  * The key insights at the top of the Proposal tab: closed, the summary, the
  * balance bar and the counts; "Show all" opens the rest in place.
  */
-export function KeyInsightsSection({ className, badge, ...props }: KeyInsightsCardProps) {
+export function KeyInsightsSection({ className, badge, notice, ...props }: KeyInsightsCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const detailsId = useId();
   const total = shownCount(props.view);
@@ -59,6 +61,7 @@ export function KeyInsightsSection({ className, badge, ...props }: KeyInsightsCa
           </button>
         }
       />
+      {notice}
       <KeyInsightsSummary view={props.view} />
       {/* Kept in the page while closed, so "Show all" has something to point at. */}
       <KeyInsightsDetails {...props} id={detailsId} hidden={!isOpen} />

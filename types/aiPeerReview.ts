@@ -88,7 +88,14 @@ export interface KeyInsightData {
   status: ReviewStatus | null;
   createdDate: string | null;
   lastRunAt: string | null;
+  /** How the last requested re-run ended: pending until it runs after a save. */
+  recheckStatus: KeyInsightRecheckStatus | null;
+  recheckedAt: string | null;
+  /** The proposal's authors and editors: weaknesses resolved by updates, and still open. */
+  weaknessCounts: { resolved: number; open: number } | null;
 }
+
+export type KeyInsightRecheckStatus = 'pending' | 'done' | 'skipped_limit' | 'failed';
 
 /** One of the AI review's four category scores, 1 to 5. */
 export interface AiReviewCategoryScore {
@@ -172,6 +179,14 @@ function transformCheck(raw: unknown): KeyInsightCheck | null {
   };
 }
 
+function transformWeaknessCounts(raw: unknown): KeyInsightData['weaknessCounts'] {
+  if (raw == null || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  const resolved = numOrNull(o.resolved);
+  const open = numOrNull(o.open);
+  return resolved === null || open === null ? null : { resolved, open };
+}
+
 function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightItem | null {
   const itemTypeRaw = raw.item_type;
   if (itemTypeRaw !== 'strength' && itemTypeRaw !== 'weakness') return null;
@@ -242,6 +257,9 @@ export function transformKeyInsight(raw: unknown): KeyInsightData | null {
     status: oneOf(o.status, reviewStatuses),
     createdDate: strOrNull(o.created_date),
     lastRunAt: strOrNull(o.last_run_at),
+    recheckStatus: oneOf(o.recheck_status, ['pending', 'done', 'skipped_limit', 'failed'] as const),
+    recheckedAt: strOrNull(o.rechecked_at),
+    weaknessCounts: transformWeaknessCounts(o.weakness_counts),
   };
 }
 

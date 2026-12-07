@@ -1,12 +1,20 @@
 /**
  * Draws one full-screen fragment shader into a canvas with WebGL2. The shader
- * body defines `vec3 shade(vec2 fragCoord)` and may read `uRes`, `uTime` and
- * `uLayout`.
+ * body defines `vec3 shade(vec2 fragCoord)` and may read `uRes`, `uTime`,
+ * `uLayout` and `uPointer` (the pointer in device pixels from the bottom left,
+ * and in `z` how present it is, from 0 to 1).
  */
+
+/** Where the pointer is, in CSS pixels from the canvas's top left, and how present (0 to 1). */
+export interface ShaderPointer {
+  x: number;
+  y: number;
+  strength: number;
+}
 
 export interface ShaderRenderer {
   /** Draws the frame for `seconds`, at the canvas's current CSS size. */
-  render: (seconds: number) => void;
+  render: (seconds: number, pointer?: ShaderPointer) => void;
   dispose: () => void;
 }
 
@@ -26,6 +34,7 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
 uniform float uLayout;
+uniform vec3 uPointer;
 out vec4 outColor;
 ${body}
 void main() { outColor = vec4(shade(gl_FragCoord.xy), 1.0); }`;
@@ -77,10 +86,12 @@ export function createShaderRenderer(
 
   const resolution = gl.getUniformLocation(program, 'uRes');
   const time = gl.getUniformLocation(program, 'uTime');
+  // Null when the shader never reads it, and then setting it does nothing.
+  const pointerAt = gl.getUniformLocation(program, 'uPointer');
   gl.uniform1f(gl.getUniformLocation(program, 'uLayout'), layout);
 
   return {
-    render(seconds) {
+    render(seconds, pointer) {
       if (gl.isContextLost()) return;
       const ratio = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
       const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
@@ -92,6 +103,9 @@ export function createShaderRenderer(
       gl.viewport(0, 0, width, height);
       gl.uniform2f(resolution, width, height);
       gl.uniform1f(time, seconds);
+      if (pointer) {
+        gl.uniform3f(pointerAt, pointer.x * ratio, height - pointer.y * ratio, pointer.strength);
+      }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {
