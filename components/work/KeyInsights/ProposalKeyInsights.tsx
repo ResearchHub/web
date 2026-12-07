@@ -9,6 +9,9 @@ import { useShowProposalTab } from '@/components/work/lib/workTabs';
 import { FOUNDATION_BOUNTY_FLAT_USD } from '@/config/constants';
 import { useUser } from '@/contexts/UserContext';
 import { useKeyInsightsEditor, withPointStates } from '@/hooks/useKeyInsightsEditor';
+import { documentTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
+import { useWorkPermissions } from '@/components/work/WorkHeader/WorkHeaderHooks';
+import { KeyInsightsAuthorLine } from './KeyInsightsAuthorLine';
 import type { KeyInsightFact } from '@/types/aiPeerReview';
 import type { Bounty } from '@/types/bounty';
 import type { Work } from '@/types/work';
@@ -85,6 +88,10 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
     [work.aiPeerReview, pointStates]
   );
   const view = useMemo(() => buildKeyInsightsView(review), [review]);
+  const { canEdit, selectedOrg } = useWorkPermissions(work);
+  const isAuthor =
+    !!user &&
+    (isWorkAuthor(work.authors, user.authorProfile?.id) || work.createdByUserId === user.id);
 
   const isProposalTab = activeTab === 'paper';
   if (place === 'sidebar' && isProposalTab) return null;
@@ -94,9 +101,6 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
   if (!view) {
     // Nothing to show yet. The authors learn that the first AI review is running.
     const isRunning = review.status === 'pending' || review.status === 'processing';
-    const isAuthor =
-      !!user &&
-      (isWorkAuthor(work.authors, user.authorProfile?.id) || work.createdByUserId === user.id);
     return isRunning && isAuthor ? <KeyInsightsOnTheirWay className={className} /> : null;
   }
 
@@ -114,5 +118,19 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
   };
 
   if (place === 'sidebar') return <KeyInsightsSidebarCard {...props} />;
-  return <KeyInsightsSection {...props} editor={editor} className={className} />;
+
+  // The authors learn how to fix a weakness, and how the last re-check went.
+  const authorLine =
+    isAuthor && review.editorFlowEnabled && review.keyInsight ? (
+      <KeyInsightsAuthorLine
+        keyInsight={review.keyInsight}
+        isUpdating={view.isUpdating}
+        editHref={
+          canEdit && selectedOrg && work.noteId ? workspaceHref(documentTarget(work.noteId)) : null
+        }
+      />
+    ) : null;
+  return (
+    <KeyInsightsSection {...props} editor={editor} notice={authorLine} className={className} />
+  );
 }
