@@ -6,7 +6,7 @@ import { STORY_NEIGHBOURS, STORY_PROPOSALS, STORY_RFP, StoryPerson } from './wel
 import styles from './welcome.module.css';
 
 /** Reviewer faces shown on a proposal before the count takes over. */
-const MAX_FACES = 5;
+const MAX_FACES = 3;
 
 export const formatDollars = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -140,12 +140,11 @@ export function WelcomeScreen() {
                           </span>
                         ))}
                       </span>
-                      <span className={styles.exN}>{p.reviewers.length} peer reviews</span>
                       <span className={styles.rating}>
                         <Star className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
                         {p.score.toFixed(1)}
-                        <small>/ 5</small>
                       </span>
+                      <span className={styles.exN}>{p.reviewers.length} peer reviews</span>
                     </div>
 
                     <Fold className={styles.ffold}>
@@ -174,12 +173,6 @@ export function WelcomeScreen() {
                   </div>
                 </Fold>
               ))}
-              <Fold className={styles.pfold} row={STORY_PROPOSALS.length + 1}>
-                <div className={cn(styles.prow, styles.slot)} data-el="slot">
-                  <span className={styles.slotBox}>+</span>
-                  Room for more plans: this call is still open
-                </div>
-              </Fold>
             </div>
           </div>
 

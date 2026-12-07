@@ -7,7 +7,7 @@ import styles from './welcome.module.css';
  * The replay's timeline in three beats, written against the elements `WelcomeScreen` marks
  * with `data-el`. Flags (see `welcome.module.css`):
  *   Ask      cur focus typing press sent feed card drafted
- *   Propose  focusRfp p1 rv1 rt1 p2 rv2 rt2 p3
+ *   Propose  focusRfp p1 rv1 rt1 p2 rv2 rt2
  *   Fund     fundbtn press1 fund1 fill1 done1 press2 fund2 fill2 done2 glow
  * Money first shows in Fund.
  */
@@ -109,19 +109,18 @@ export function buildWelcomeBeats(root: HTMLElement): { beats: Beat[]; reset: ()
     },
     {
       // Propose: two real plans arrive, each with its peer reviews and average score.
-      dur: 7200,
+      dur: 4800,
       steps: [
         [0, 'focusRfp'],
-        [900, 'p1'],
-        [900, (i) => lit('prow1', i)],
-        [1700, 'rv1'],
-        [2500, 'rt1'],
-        [3200, 'p2'],
-        [3200, (i) => lit('prow2', i)],
-        [4000, 'rv2'],
-        [4800, 'rt2'],
-        [5400, 'p3'],
-        [6300, (i) => reveal('slot', i)],
+        [500, 'p1'],
+        [500, (i) => lit('prow1', i)],
+        [1000, 'rv1'],
+        [1400, 'rt1'],
+        [1900, 'p2'],
+        [1900, (i) => lit('prow2', i)],
+        [2400, 'rv2'],
+        [2800, 'rt2'],
+        [3600, (i) => reveal('prow2', i)],
       ],
     },
     {

@@ -563,8 +563,7 @@
 }
 .story[data-f~='focusRfp'] .pfold[data-row='0'],
 .story[data-f~='p1'] .pfold[data-row='1'],
-.story[data-f~='p2'] .pfold[data-row='2'],
-.story[data-f~='p3'] .pfold[data-row='3'] {
+.story[data-f~='p2'] .pfold[data-row='2'] {
   grid-template-rows: 1fr;
   opacity: 1;
 }
@@ -620,30 +619,12 @@
 .dot {
   color: #d1d5db;
 }
-.slot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: #6b7280;
-}
-.slotBox {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 62px;
-  height: 34px;
-  border: 1.5px dashed #d1d5db;
-  border-radius: 7px;
-  font-size: 18px;
-  color: #9ca3af;
-}
 
-/* each plan's peer reviews: faces, count, average score */
+/* each plan's peer reviews: a few faces, the average score beside them, the count */
 .rline {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 28px;
   margin-top: 10px;
   padding-left: 88px;
@@ -672,44 +653,36 @@
   opacity: 1;
   transform: none;
 }
-.exN {
-  font-size: 13.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  color: #4b5563;
-  opacity: 0;
-  transition: opacity 0.5s var(--soft) 0.35s;
-}
-.story[data-f~='rv1'] .pfold[data-row='1'] .exN,
-.story[data-f~='rv2'] .pfold[data-row='2'] .exN {
-  opacity: 1;
-}
 .rating {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 26px;
-  margin-left: auto;
-  padding: 0 9px;
-  border-radius: 6px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 13.5px;
+  gap: 3px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+  color: var(--navy);
   opacity: 0;
-  transition: opacity 0.6s var(--soft);
+  transition: opacity 0.5s var(--soft);
 }
 .rating svg {
   color: #f59e0b;
 }
-.rating small {
-  font-size: 12px;
-  font-weight: 500;
-  color: #b45309;
+.exN {
+  font-size: 13.5px;
+  white-space: nowrap;
+  color: #6b7280;
+  opacity: 0;
+  transition: opacity 0.5s var(--soft);
+}
+.exN::before {
+  content: '·';
+  margin-right: 8px;
+  color: #d1d5db;
 }
 .story[data-f~='rt1'] .pfold[data-row='1'] .rating,
-.story[data-f~='rt2'] .pfold[data-row='2'] .rating {
+.story[data-f~='rt1'] .pfold[data-row='1'] .exN,
+.story[data-f~='rt2'] .pfold[data-row='2'] .rating,
+.story[data-f~='rt2'] .pfold[data-row='2'] .exN {
   opacity: 1;
 }
 
