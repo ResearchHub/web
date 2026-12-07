@@ -1,4 +1,4 @@
-import { Check, Microscope, Rat, Sparkles, Star } from 'lucide-react';
+import { Check, Sparkles, Star } from 'lucide-react';
 import { ReactNode, useId } from 'react';
 import { cn } from '@/utils/styles';
 import { generatePixelScientistAvatarUri } from '@/utils/pixelScientistAvatar';
@@ -53,21 +53,6 @@ function FunderLogo({ className }: { className?: string }) {
         strokeLinecap="round"
       />
     </svg>
-  );
-}
-
-const THUMBS = {
-  rat: { Icon: Rat, className: styles.thumbRat },
-  microscope: { Icon: Microscope, className: styles.thumbScope },
-};
-
-/** A drawn proposal thumbnail: one icon on a soft tint. */
-function ProposalThumb({ kind }: { kind: StoryProposal['thumb'] }) {
-  const { Icon, className } = THUMBS[kind];
-  return (
-    <span className={cn(styles.pthumb, className)}>
-      <Icon className="h-6 w-6" strokeWidth={1.6} />
-    </span>
   );
 }
 
@@ -215,7 +200,13 @@ export function WelcomeScreen() {
                 <Fold key={p.title} className={styles.pfold} row={i + 1}>
                   <div className={styles.prow} data-el={`prow${i + 1}`}>
                     <div className={styles.ptop}>
-                      <ProposalThumb kind={p.thumb} />
+                      <img
+                        className={styles.pthumb}
+                        src={p.cover}
+                        alt=""
+                        style={{ objectPosition: p.coverPosition }}
+                        referrerPolicy="no-referrer"
+                      />
                       <div className={styles.pt}>
                         <b>{p.title}</b>
                         <div className={styles.pby}>

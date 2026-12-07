@@ -584,20 +584,12 @@
   gap: 12px;
 }
 .pthumb {
-  display: grid;
   flex: none;
-  place-items: center;
   width: 76px;
   height: 52px;
   border-radius: 7px;
-}
-.thumbRat {
-  background: linear-gradient(135deg, #fef3c7, #fde68a);
-  color: #b45309;
-}
-.thumbScope {
-  background: linear-gradient(135deg, #ede9fe, #ddd6fe);
-  color: #6d28d9;
+  object-fit: cover;
+  background: #e5e7eb;
 }
 /* the made-up funder's logo, beside its name and in its funding chip */
 .logo {

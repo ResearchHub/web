@@ -1,8 +1,9 @@
 /**
  * The example the welcome card replays. The question and cover are a real request for
- * proposals (post 32943); the funder, the two proposals, their scores and the funding are
- * made up to show the process at its clearest: a funder puts in 75% and the community adds
- * 25%. Faces are real ResearchHub avatars, shown without names. Nothing is fetched, so the
+ * proposals (post 32943), and the proposal thumbnails are the covers of its two real
+ * proposals; the funder, the proposals' titles and authors, their scores and the funding
+ * are made up to show the process at its clearest: a funder puts in 75% and the community
+ * adds 25%. Faces are real ResearchHub avatars, shown without names. Nothing is fetched, so the
  * card makes no API requests.
  */
 
@@ -18,8 +19,9 @@ export interface StoryProposal {
   title: string;
   author: StoryPerson;
   date: string;
-  /** Which drawn thumbnail the proposal shows. */
-  thumb: 'rat' | 'microscope';
+  cover: string;
+  /** Where the cover's subject sits in its thumbnail (CSS object-position). */
+  coverPosition: string;
   /** A few reviewers' faces; `reviewCount` is how many reviewed it in all. */
   reviewers: StoryPerson[];
   reviewCount: number;
@@ -36,7 +38,7 @@ export interface StoryProposal {
 }
 
 /** A made-up funder, drawn with its own logo (see `FunderLogo`). */
-export const STORY_FUNDER = 'Brightwater Science Fund';
+export const STORY_FUNDER = 'Daybreak Science Foundation';
 
 const face = (path: string): StoryPerson => ({ name: path, image: `${STORAGE}/${path}` });
 const FACES = {
@@ -65,7 +67,8 @@ export const STORY_PROPOSALS: StoryProposal[] = [
     title: 'A preregistered replication of the epothilone B effect in rats',
     author: { name: 'Maya Okafor', image: null },
     date: 'Sep 29',
-    thumb: 'rat',
+    cover: `${STORAGE}/posts/users/208900/1348e859-e482-4c7b-b0d4-e639ffa6fd69/reshub-cover-image.png`,
+    coverPosition: '30% 70%',
     reviewers: [FACES.e, FACES.f, FACES.g],
     reviewCount: 7,
     score: 4.4,
@@ -80,7 +83,8 @@ export const STORY_PROPOSALS: StoryProposal[] = [
     title: 'Imaging microtubules in Tetrahymena under isoflurane',
     author: { name: 'Daniel Reyes', image: null },
     date: 'Nov 6',
-    thumb: 'microscope',
+    cover: `${STORAGE}/posts/users/210052/9e385acb-fe0b-43db-b52c-838f2054a0d0/cover.jpg`,
+    coverPosition: '100% 50%',
     reviewers: [FACES.h, FACES.i, FACES.j],
     reviewCount: 9,
     score: 4.1,
