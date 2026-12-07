@@ -13,7 +13,8 @@ const STILL_SWAP_MS = 4500;
  * time, or, under reduced motion, swapped whole every few seconds. Returns
  * the text to show and the example it belongs to (what an empty send uses).
  * Call `stop` when the box gets focus: the example then holds for good, so
- * it doesn't start moving again behind someone who clicked away.
+ * it doesn't start moving again behind someone who clicked away. A single
+ * example has nothing to cycle to: it shows whole, and stays.
  */
 export function useRotatingExample(examples: readonly string[]): {
   placeholder: string;
@@ -26,9 +27,10 @@ export function useRotatingExample(examples: readonly string[]): {
   const [index, setIndex] = useState(0);
   const [chars, setChars] = useState(0);
   const example = examples[index] ?? '';
+  const still = paused || examples.length < 2;
 
   useEffect(() => {
-    if (paused) return;
+    if (still) return;
     if (reducedMotion) {
       const timer = setTimeout(() => setIndex((i) => (i + 1) % examples.length), STILL_SWAP_MS);
       return () => clearTimeout(timer);
@@ -42,9 +44,9 @@ export function useRotatingExample(examples: readonly string[]): {
       setChars(0);
     }, HOLD_MS);
     return () => clearTimeout(timer);
-  }, [paused, reducedMotion, chars, example.length, examples.length]);
+  }, [still, reducedMotion, chars, example.length, examples.length]);
 
-  if (reducedMotion || paused) return { placeholder: example, example, stop };
+  if (reducedMotion || still) return { placeholder: example, example, stop };
   const typing = chars < example.length;
   return { placeholder: example.slice(0, chars) + (typing ? '▍' : ''), example, stop };
 }

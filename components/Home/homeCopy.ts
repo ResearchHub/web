@@ -11,6 +11,12 @@ export const HOME_PROMPT_EXAMPLES: readonly string[] = [
   'Better early detection for pancreatic cancer',
 ];
 
+/**
+ * The members' one-line prompt's placeholder: one example, standing still,
+ * short enough to show whole on a phone. An empty send uses it.
+ */
+export const HOME_MEMBER_PROMPT_EXAMPLE = 'What slows down aging?';
+
 /** What the hero says under its question. */
 export const HOME_FUNDER_LINE =
   'Describe a question in a sentence. We’ll draft a request for proposals (RFP) for scientists to apply to.';

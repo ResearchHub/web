@@ -1237,7 +1237,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         <SwipeableDrawer
           isOpen={isOpen}
           onClose={handleClose}
-          height="100dvh"
+          // As tall as the screen it shows, with the page in sight above it; a
+          // long one (the DAF list) scrolls inside.
+          height="auto"
+          maxHeight="85dvh"
           showCloseButton={true}
           header={
             <div className="flex items-center gap-2 pb-3 border-b border-gray-200">

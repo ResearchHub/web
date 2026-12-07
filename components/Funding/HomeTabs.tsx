@@ -9,7 +9,7 @@ import { isHubEditorOrModerator } from '@/utils/permissions';
 import { ActivityCacheBypassControl } from '@/components/Activity/ActivityCacheBypassControl';
 import { IncludePrivateProposalsControl } from '@/components/Funding/IncludePrivateProposalsControl';
 
-/** The feed's tabs. `/activity`, where the landing page's See all activity leads, is the feed alone. */
+/** The feed's tabs. `/activity`, where the homepage's See all activity leads, is the feed alone. */
 export function HomeTabs() {
   const feedAlone = usePathname() === '/activity';
   const { tabs, highlightedTab, handleTabChange, activeTab } = useFundTabs();

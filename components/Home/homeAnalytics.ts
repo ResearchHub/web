@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useUser } from '@/contexts/UserContext';
 import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analytics.service';
+import type { HomeAudience } from './homeLayout';
 
 /** The homepage's links and buttons that lead somewhere other than a card. */
 export type HomeCta =
@@ -16,22 +17,31 @@ export type HomeCardKind = 'rfp' | 'proposal';
 /** The homepage's two lists of cards: open RFPs, and proposals raising now. */
 export type HomeTab = 'rfps' | 'proposals';
 
+/** Which homepage its parts are on. HomePage sets it for everything under it. */
+export const HomeAudienceContext = createContext<HomeAudience>('visitor');
+
 /**
  * Every event the homepage sends, and what each one carries. Each also says
- * whether the person was signed in when it happened: a visitor who later signs
- * up has their earlier events joined to their account, so the user id cannot
- * tell the two apart afterwards. Contribute and Apply on an RFP card also send
- * the RFP funnel's events, with `page: 'home'`.
+ * which homepage it came from (`audience`: `visitor` for the landing page,
+ * `member` for the members' homepage) and whether the person was signed in
+ * when it happened: a visitor who later signs up has their earlier events
+ * joined to their account, so the user id cannot tell the two apart
+ * afterwards. Contribute and Apply on an RFP card also send the RFP funnel's
+ * events, with `page: 'home'`.
  */
-function homeEvents(signedIn: boolean) {
+function homeEvents(audience: HomeAudience, signedIn: boolean) {
   const log = (event: LogEventValue, properties?: Record<string, unknown>) =>
-    void AnalyticsService.logEvent(event, { ...properties, signed_in: signedIn });
+    void AnalyticsService.logEvent(event, { ...properties, audience, signed_in: signedIn });
 
   return {
     /** A signed-out visitor got the landing page: Page Viewed on `/` counts members too. */
     landingPageViewed: () => log(LogEvent.HOME_LANDING_PAGE_VIEWED),
+    /** A member got their homepage, once a page load: what the members' other events are rates of. */
+    memberPageViewed: () => log(LogEvent.HOME_MEMBER_PAGE_VIEWED),
+    /** A member closed the hero band with its X; it stays closed in that browser. */
+    heroClosed: () => log(LogEvent.HOME_HERO_CLOSED),
     promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
-    /** Sent on Draft it, before a visitor is asked to sign in. */
+    /** Sent on Draft it, before a visitor is asked to sign in; a member goes straight to the draft. */
     promptSubmitted: (usedExample: boolean, length: number) =>
       log(LogEvent.HOME_PROMPT_SUBMITTED, { used_example: usedExample, length }),
     ctaClicked: (cta: HomeCta) => log(LogEvent.HOME_CTA_CLICKED, { cta }),
@@ -50,7 +60,13 @@ function homeEvents(signedIn: boolean) {
   };
 }
 
-export function useHomeAnalytics() {
+/**
+ * The homepage's events, tagged with the homepage the caller is on. HomePage,
+ * which sets that for the parts under it, passes its own `audience`.
+ */
+export function useHomeAnalytics(audience?: HomeAudience) {
   const signedIn = useUser().user != null;
-  return useMemo(() => homeEvents(signedIn), [signedIn]);
+  const fromPage = useContext(HomeAudienceContext);
+  const page = audience ?? fromPage;
+  return useMemo(() => homeEvents(page, signedIn), [page, signedIn]);
 }

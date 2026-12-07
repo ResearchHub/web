@@ -1,9 +1,10 @@
 'use client';
 
+import { X } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { HomeHowItWorks } from '../howItWorks/HomeHowItWorks';
-import { HOME_COLUMNS } from '../homeLayout';
-import { HomeVisitorHero } from './HomeVisitorHero';
+import { HOME_COLUMNS, type HomeAudience } from '../homeLayout';
+import { HomeHero } from './HomeHero';
 
 /**
  * The band's color and the hairline under it: layers behind the hero, each
@@ -18,26 +19,50 @@ const BAND_RULE =
 
 /**
  * The top of the homepage, on a pale blue band from edge to edge of the
- * window so it reads apart from the lists under it: the question and the
- * prompt, with the ResearchHub Process beside them from 1024px up, the two
- * centered on each other (the Process under them on smaller screens). The
- * Process is the taller one, so it sets the band's height.
+ * window so it reads apart from the lists under it. A visitor gets the
+ * question and the prompt with the ResearchHub Process beside them from 1024px
+ * up, the two centered on each other (the Process under them on smaller
+ * screens); the Process is the taller one, so it sets the band's height. A
+ * member gets the question and a one-line prompt alone, on a shorter band,
+ * as wide as the lists under it, with an X in its top right corner that
+ * closes it (`onClose`).
  */
-export function HomeHeroBand() {
+export function HomeHeroBand({
+  audience,
+  onClose,
+}: {
+  readonly audience: HomeAudience;
+  readonly onClose?: () => void;
+}) {
+  const visitor = audience === 'visitor';
   return (
     <div
       className={cn(
-        'relative isolate -mt-6 pb-10 pt-8 tablet:!pb-12 tablet:!pt-12',
+        'relative isolate -mt-6',
+        visitor
+          ? 'pb-10 pt-8 tablet:!pb-12 tablet:!pt-12'
+          : 'pb-8 pt-7 tablet:!pb-10 tablet:!pt-10',
         BAND_COLOR,
         BAND_RULE
       )}
     >
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close this section"
+          title="Close"
+          className="absolute right-0 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 tablet:!top-5"
+        >
+          <X className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
+        </button>
+      )}
       <div className={cn('grid grid-cols-1 items-center gap-x-9', HOME_COLUMNS)}>
         <div className="min-w-0">
-          <HomeVisitorHero />
-          <HomeHowItWorks layout="row" className="mt-10 tablet:!mt-12 lg:!hidden" />
+          <HomeHero compact={!visitor} roomForClose={Boolean(onClose)} />
+          {visitor && <HomeHowItWorks layout="row" className="mt-10 tablet:!mt-12 lg:!hidden" />}
         </div>
-        <HomeHowItWorks layout="stack" className="hidden min-w-0 lg:!block" />
+        {visitor && <HomeHowItWorks layout="stack" className="hidden min-w-0 lg:!block" />}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { HandCoins, Search } from 'lucide-react';
 import { SearchModal } from '@/components/Search/SearchModal';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/icons';
@@ -12,15 +12,14 @@ import { useUser } from '@/contexts/UserContext';
 import { PublishMenu } from '../PublishMenu';
 import { TopBarSearchButton } from '../topbar/TopBarSearchButton';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
-import { TopNavDrafts } from './TopNavDrafts';
 import { TopNavSiteMenu } from './TopNavSiteMenu';
 
 /**
  * The top bar of a page without the left sidebar, holding what the sidebar
  * did. A visitor gets the ☰ menu, the logo, Log in and Sign up. A signed-in
- * user gets the logo and the search field on the left, and Drafts, Publish and
- * the avatar's menu on the right. On a phone search is an icon and Publish
- * moves into the avatar's menu.
+ * user gets the logo and the search field on the left, and My funding,
+ * Publish and the avatar's menu on the right. On a phone search and My
+ * funding are icons, and Publish moves into the avatar's menu.
  */
 export function TopNav() {
   const { user, isLoading } = useUser();
@@ -70,7 +69,14 @@ export function TopNav() {
               >
                 <Search className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
-              <TopNavDrafts />
+              <Link
+                href="/my-funding"
+                aria-label="My funding"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 tablet:!px-3"
+              >
+                <HandCoins className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden tablet:!inline">My funding</span>
+              </Link>
               <div className="hidden tablet:!block">
                 <PublishMenu variant="topBar" />
               </div>

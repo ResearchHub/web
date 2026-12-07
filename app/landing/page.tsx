@@ -9,7 +9,7 @@ export const metadata: Metadata = buildOpenGraphMetadata({
   url: '/',
 });
 
-/** What `/` serves a signed-out visitor; proxy.ts sends them here and signed-in users to the feed. */
+/** What `/` serves a signed-out visitor; proxy.ts sends them here and members to app/page.tsx. */
 export default function LandingPage() {
-  return <HomePage />;
+  return <HomePage audience="visitor" />;
 }
