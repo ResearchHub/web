@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
 import { formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
-import { TAX_DEDUCTIBLE_LINE, type RfpView } from '../data/rfp';
-import { joinCounts, ProposalCount } from '@/components/RfpLanding/ProposalCount';
+import { PROPOSALS_THEME, TAX_DEDUCTIBLE_LINE, type RfpView } from '../data/rfp';
+import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -16,12 +16,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  */
 export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode }) {
   const loaded = rfp.grantId != null;
-  const counts = joinCounts([
-    rfp.backerCount > 0 && plural(rfp.backerCount, 'backer', 'backers'),
-    rfp.proposalCount > 0 && (
-      <ProposalCount count={rfp.proposalCount} one="letter" many="letters" />
-    ),
-  ]);
+  const counts = [rfp.backerCount > 0 && plural(rfp.backerCount, 'backer', 'backers')].filter(
+    Boolean
+  );
   return (
     <div
       className="k-rise mt-7 w-full max-w-[520px] overflow-hidden rounded-[20px] border border-[color:var(--k-line-2)] bg-[rgb(var(--k-night-rgb)/0.74)] text-left shadow-[0_24px_60px_-36px_rgb(0_0_0/0.9)] backdrop-blur-md tablet:mt-9"
@@ -67,15 +64,21 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
               ) : (
                 <span className="font-semibold text-[var(--k-text)]">{rfp.funder.name}</span>
               )}
-              {counts && (
+              {counts.length > 0 && (
                 <span className="block tabular-nums text-[13.5px] text-[var(--k-mute)]">
-                  {counts}
+                  {counts.join(' · ')}
                 </span>
               )}
             </span>
           </p>
         )}
 
+        <ProposalsPreview
+          proposals={rfp.proposals}
+          count={rfp.proposalCount}
+          noun={{ one: 'letter', many: 'letters' }}
+          theme={PROPOSALS_THEME}
+        />
         {children}
       </div>
       <p className="flex items-center gap-2 border-t border-[color:var(--k-line)] bg-[rgb(var(--k-warm-rgb)/0.08)] px-5 py-3 text-[12.5px] leading-snug text-[var(--k-soft)] tablet:px-6">
