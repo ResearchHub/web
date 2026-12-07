@@ -21,17 +21,21 @@ const TOAST_EXIT_MS = 300;
  * Tells people the workspace can draft an RFP or a proposal from a sentence,
  * with a door to each. Above the feed on phones, where the bottom corner
  * belongs to the nav and the funding power bar. Shown until dismissed.
+ *
+ * Rendered on the server and before the dismissal check finishes, so the feed
+ * below is not pushed down when the card arrives. A dismissal stored in this
+ * browser hides it before the first paint, through the attribute
+ * `DismissedFeaturesScript` sets on `<html>`.
  */
 export function DraftWithAICard({ className }: { readonly className?: string }) {
-  const { isDismissed, dismissFeature, dismissStatus } = useDismissableFeature(
-    DRAFT_WITH_AI_CARD_FEATURE
-  );
+  const { isDismissed, dismissFeature } = useDismissableFeature(DRAFT_WITH_AI_CARD_FEATURE);
 
-  if (dismissStatus !== 'checked' || isDismissed) return null;
+  if (isDismissed) return null;
 
   return (
     <section
       aria-label="Draft with AI"
+      data-dismissable-feature={DRAFT_WITH_AI_CARD_FEATURE}
       className={cn(
         'relative rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm',
         className

@@ -246,3 +246,13 @@ mark {
   border-radius: 0.125rem;
   font-weight: 500;
 }
+
+/*
+ * A server-rendered card the visitor dismissed in this browser stays hidden
+ * from the first paint. DismissedFeaturesScript copies the dismissals from
+ * localStorage onto <html> before the page is painted; add a rule per card.
+ */
+html[data-dismissed-features~='draft_with_ai_card']
+  [data-dismissable-feature='draft_with_ai_card'] {
+  display: none;
+}

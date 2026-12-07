@@ -12,6 +12,7 @@ import { Analytics } from '@vercel/analytics/react';
 import Clarity from '@/components/Clarity';
 import WebMcpTools from '@/components/WebMcpTools';
 import { ClientProviders } from '@/components/providers/ClientProviders';
+import { DismissedFeaturesScript } from '@/components/DismissedFeaturesScript';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -89,7 +90,11 @@ export default async function RootLayout({
   const session = await getServerSession(authOptions);
 
   return (
-    <html lang="en">
+    // The script below sets data-dismissed-features on <html> before hydration.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <DismissedFeaturesScript />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ClientProviders session={session}>{children}</ClientProviders>
         {process.env.GA_MEASUREMENT_ID && <GoogleAnalytics gaId={process.env.GA_MEASUREMENT_ID} />}
