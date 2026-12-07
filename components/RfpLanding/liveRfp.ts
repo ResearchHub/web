@@ -98,6 +98,51 @@ export interface Backer {
   authorId?: number;
 }
 
+/** A proposal sent to the RFP, from its grant's applications. */
+export interface RfpProposal {
+  id: number;
+  title: string;
+  href: string;
+  applicant: {
+    name: string;
+    /** Null draws the app's generated avatar. */
+    avatarUrl: string | null;
+    authorId?: number;
+  };
+  /** Null when the proposal does not raise money of its own. */
+  raisedUsd: number | null;
+  goalUsd: number | null;
+  funded: boolean;
+}
+
+/**
+ * The RFP's proposals, newest first as the API sends them, from the grant
+ * the page has already loaded: no request of their own. Applications without
+ * a post or a title are left out.
+ */
+export function rfpProposals(grant: Grant | undefined | null): RfpProposal[] {
+  return (grant?.applications ?? []).flatMap((a): RfpProposal[] => {
+    const title = a.fundraise?.title?.trim();
+    if (!a.preregistrationPostId || !title) return [];
+    const f = a.fundraise;
+    return [
+      {
+        id: a.id,
+        title,
+        href: `/proposal/${a.preregistrationPostId}`,
+        applicant: {
+          name: a.profile.fullName,
+          avatarUrl: a.profile.profileImage || null,
+          authorId: a.profile.id || undefined,
+        },
+        raisedUsd: f && f.goalAmount.usd > 0 ? f.amountRaised.usd : null,
+        goalUsd: f && f.goalAmount.usd > 0 ? f.goalAmount.usd : null,
+        funded: f?.status === 'COMPLETED',
+      },
+    ];
+  });
+}
+
 export type RfpStatus = 'OPEN' | 'PENDING' | 'CLOSED';
 
 /**
@@ -134,6 +179,8 @@ export interface LiveRfpView {
   deadline: string | null;
   /** Proposals submitted to the RFP (its grant's applications). */
   proposalCount: number;
+  /** Those proposals, newest first. */
+  proposals: RfpProposal[];
   /** Null when no RFP is loaded, or it names neither an organization nor an author. */
   funder: Funder | null;
   /** What the funder put up. */
@@ -181,6 +228,7 @@ export function liveRfpView(work: Work | null): LiveRfpView {
     status,
     deadline: grant?.endDate ? grant.endDate.slice(0, 10) : null,
     proposalCount: grant?.applications?.length ?? 0,
+    proposals: rfpProposals(grant),
     funder: funderName
       ? {
           name: funderName,

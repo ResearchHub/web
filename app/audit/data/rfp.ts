@@ -1,7 +1,8 @@
 import type { Work } from '@/types/work';
 import { isGrantActive, type Grant } from '@/types/grant';
 import config from './rfp.config.json';
-import { menuWork } from '@/components/RfpLanding/liveRfp';
+import { menuWork, rfpProposals, type RfpProposal } from '@/components/RfpLanding/liveRfp';
+import type { ProposalsTheme } from '@/components/RfpLanding/proposalsTheme';
 
 /**
  * The literature-audit RFP: which ResearchHub post it is, and the figures the
@@ -79,6 +80,8 @@ export interface RfpView {
   distributedUsd: number;
   /** Proposals submitted to the RFP (its grant's applications). */
   proposalCount: number;
+  /** Those proposals, newest first. */
+  proposals: RfpProposal[];
   status: RfpStatus;
   /** The proposal deadline as an ISO date, or null for rolling review. */
   deadline: string | null;
@@ -109,6 +112,7 @@ export function rfpView(work: Work | null): RfpView {
     })),
     distributedUsd: pool?.amountDistributed.usd ?? 0,
     proposalCount: grant?.applications?.length ?? 0,
+    proposals: rfpProposals(grant),
     status,
     deadline: grant?.endDate ? grant.endDate.slice(0, 10) : null,
     awardRangeLabel: CAMPAIGN.awardRangeLabel,
@@ -173,4 +177,16 @@ export function daysLeft(iso: string): number {
 /** Where to talk to the team (Tyler's booking link, as on /give and /consciousness). */
 export const TALK_TO_TEAM = {
   bookingUrl: 'https://cal.com/tyler-diorio/15min',
+};
+
+/** The proposals pieces (`components/RfpLanding/RfpProposals.tsx`) in the page's proof-sheet colours. */
+export const PROPOSALS_THEME: ProposalsTheme = {
+  text: 'var(--a-ink)',
+  'text-rgb': 'var(--a-ink-rgb)',
+  soft: 'var(--a-soft)',
+  mute: 'var(--a-mute)',
+  line: 'var(--a-line)',
+  'line-2': 'var(--a-line-2)',
+  accent: 'var(--a-red)',
+  'ground-2': 'var(--a-paper-2)',
 };

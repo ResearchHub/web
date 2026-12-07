@@ -5,17 +5,13 @@ import { DOCUMENT_NAME, DOCUMENT_PLURAL } from '../data/content';
 import { RAISE, TAX_LINE, type Raise, type RfpView } from '../data/rfp';
 import { Faces } from './Faces';
 import { Track } from './Track';
+import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** "13 backers · 2 proposals", with only the counts that are not zero. */
+/** "13 backers", when there are any; the proposals have a line of their own. */
 function counts(rfp: RfpView): string {
-  return [
-    rfp.backerCount > 0 && count(rfp.backerCount, 'backer', 'backers'),
-    rfp.proposalCount > 0 && count(rfp.proposalCount, DOCUMENT_NAME, DOCUMENT_PLURAL),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return rfp.backerCount > 0 ? count(rfp.backerCount, 'backer', 'backers') : '';
 }
 
 /**
@@ -92,6 +88,12 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
         ) : (
           <Funded rfp={rfp} />
         )}
+        <ProposalsPreview
+          proposals={rfp.proposals}
+          count={rfp.proposalCount}
+          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+          theme="eb"
+        />
         {children}
       </div>
       {TAX_LINE && (

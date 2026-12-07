@@ -1,7 +1,8 @@
 import type { Work } from '@/types/work';
 import { isGrantActive, type Grant } from '@/types/grant';
 import config from './rfp.config.json';
-import { menuWork } from '@/components/RfpLanding/liveRfp';
+import { menuWork, rfpProposals, type RfpProposal } from '@/components/RfpLanding/liveRfp';
+import type { ProposalsTheme } from '@/components/RfpLanding/proposalsTheme';
 
 /**
  * The consciousness RFP: which ResearchHub post it is, and the figures the
@@ -81,6 +82,8 @@ export interface RfpView {
   distributedUsd: number;
   /** Proposals submitted to the RFP (its grant's applications). */
   proposalCount: number;
+  /** Those proposals, newest first. */
+  proposals: RfpProposal[];
   status: RfpStatus;
   /** The proposal deadline as an ISO date, or null for rolling review. */
   deadline: string | null;
@@ -110,6 +113,7 @@ export function rfpView(work: Work | null): RfpView {
     })),
     distributedUsd: pool?.amountDistributed.usd ?? 0,
     proposalCount: grant?.applications?.length ?? 0,
+    proposals: rfpProposals(grant),
     // No RFP loaded reads as opening soon, as the page's buttons then say.
     status: !grant
       ? 'PENDING'
@@ -183,3 +187,15 @@ export function deadlinePhrase(rfp: RfpView): string {
   const label = deadlineLabel(rfp);
   return label.charAt(0).toLowerCase() + label.slice(1);
 }
+
+/** The proposals pieces (`components/RfpLanding/RfpProposals.tsx`) in the page's colours. */
+export const PROPOSALS_THEME: ProposalsTheme = {
+  text: 'var(--o-text)',
+  'text-rgb': 'var(--o-text-rgb)',
+  soft: 'var(--o-soft)',
+  mute: 'var(--o-mute)',
+  line: 'var(--o-line)',
+  'line-2': 'var(--o-line-2)',
+  accent: 'var(--o-gold)',
+  'ground-2': 'var(--o-ink2)',
+};

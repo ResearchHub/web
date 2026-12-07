@@ -8,7 +8,9 @@ import {
   formatUsdShort,
   poolPercent,
   type RfpView,
+  PROPOSALS_THEME,
 } from '../data/rfp';
+import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
 
 /**
  * Everything under the hero's paragraph, in one card, as on /consciousness:
@@ -67,15 +69,21 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
               ? `${rfp.backerCount} ${rfp.backerCount === 1 ? 'backer' : 'backers'}`
               : 'Be the first backer'}
           </span>
-          <span aria-hidden className="opacity-50">
-            ·
-          </span>
-          <span className="tabular-nums">
-            {rfp.proposalCount > 0
-              ? `${rfp.proposalCount} ${rfp.proposalCount === 1 ? 'proposal' : 'proposals'}`
-              : 'No proposals yet'}
-          </span>
+          {rfp.proposalCount === 0 && (
+            <>
+              <span aria-hidden className="opacity-50">
+                ·
+              </span>
+              <span>No proposals yet</span>
+            </>
+          )}
         </div>
+        <ProposalsPreview
+          proposals={rfp.proposals}
+          count={rfp.proposalCount}
+          noun={{ one: 'proposal', many: 'proposals' }}
+          theme={PROPOSALS_THEME}
+        />
         {children}
       </div>
       <p className="flex items-center gap-2 border-t border-[color:var(--a-line)] bg-[rgb(var(--a-ink-rgb)/0.035)] px-5 py-3 text-[12.5px] leading-snug text-[var(--a-soft)] tablet:px-6">
