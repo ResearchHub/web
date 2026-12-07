@@ -8,11 +8,7 @@ import type { Comment } from '@/types/comment';
 import type { ContentType } from '@/types/work';
 import CommentList from './CommentList';
 
-/**
- * With the new key insights on, reviews nobody has awarded or tipped yet
- * wait in one closed group under the awarded ones; anyone can open it to
- * read them all. They join the list above once an editor awards them.
- */
+/** A closed group of the reviews not awarded yet. */
 export function ReviewsWaitingForEditor({
   comments,
   contentType,
@@ -22,7 +18,7 @@ export function ReviewsWaitingForEditor({
   comments: Comment[];
   contentType: ContentType;
   readOnly?: boolean;
-  /** The feed's "See more" button: more reviews load inside the group. */
+  /** Rendered after the reviews, inside the group. */
   loadMore?: ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);

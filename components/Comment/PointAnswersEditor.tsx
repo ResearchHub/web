@@ -23,18 +23,13 @@ import type { CommentContent } from './lib/types';
 
 interface PointAnswersEditorProps {
   points: RequestedPoint[];
-  /**
-   * `rating` is null for a new review: it has no overall score, the AI
-   * review's scores stand for the proposal. Undefined when editing.
-   */
+  /** `rating` is null for a new review and undefined when editing. */
   onSubmit: (params: {
     content: CommentContent;
     rating?: number | null;
   }) => Promise<boolean | void>;
-  /** Editing a saved review: its answers. */
   editing?: boolean;
   initialAnswers?: PointAnswers;
-  /** A saved review's score, shown read-only while editing; new reviews have none. */
   savedScore?: number;
   onCancel?: () => void;
   /** Where a new review's draft is kept in this browser. */

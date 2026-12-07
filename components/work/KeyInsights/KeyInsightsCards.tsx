@@ -71,8 +71,7 @@ export function KeyInsightsSection({ className, badge, notice, ...props }: KeyIn
 
 /**
  * The key insights in the sidebar, on the tabs other than Proposal: the same
- * summary, and "Open" for the rest in a side panel, with the same editor
- * actions as the Proposal tab.
+ * summary, and "Open" for the rest in a side panel.
  */
 export function KeyInsightsSidebarCard({
   className,

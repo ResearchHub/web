@@ -92,7 +92,6 @@ function CommentFeed({
     [commentType, showNewKeyInsights, work?.aiPeerReview]
   );
 
-  // Reviews nobody has awarded yet wait in their own group, with the new views on.
   const groupsWaitingReviews = commentType === 'REVIEW' && showNewKeyInsights;
 
   const handleCreateBounty = useCallback(() => {
@@ -195,7 +194,6 @@ function CommentFeedContent({
   const remainingComments = count - filteredComments.length;
   const noun = groupsWaitingReviews ? 'review' : 'comment';
   const moreCommentsLabel = `See ${remainingComments} more ${noun}${remainingComments === 1 ? '' : 's'}`;
-  // With waiting reviews grouped, more reviews load inside the group.
   const moreInsideGroup = hasMoreComments && waitingReviews.length > 0;
   const shouldShowEmptyState =
     displayedComments.length === 0 && (!onlyAssessedReviews || !hasMoreComments);
@@ -471,10 +469,7 @@ function CommentFeedContent({
   );
 }
 
-/**
- * A review counts as awarded once the Foundation assessed it, or when it was
- * paid from a bounty (a moderator's bounty does not set `isAssessed`).
- */
+/** A moderator's bounty award does not set `isAssessed`, so a bounty payout counts too. */
 function isAwardedReview(comment: Comment): boolean {
   return !!comment.isAssessed || (comment.awardedBountyAmount ?? 0) > 0;
 }

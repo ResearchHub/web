@@ -331,7 +331,6 @@ const FilteredCommentFeed = ({
 }: {
   /** Leave the AI review out: it can't be awarded a bounty with key insight points. */
   excludeAiReview?: boolean;
-  /** Reviews written for another review bounty on the proposal. */
   excludeCommentIds?: Set<number>;
   documentId: number;
   contentType: ContentType;
@@ -559,8 +558,6 @@ export const AwardBountyModal = ({
     () => awardDecisionPoints(work?.aiPeerReview, activeBounty?.id),
     [work?.aiPeerReview, activeBounty?.id]
   );
-  // Under each point, only the answers of the reviews being paid, with the
-  // pre-set worked out from them; the editor's own picks win.
   const paidKey = Object.entries(awardAmounts)
     .filter(([, amount]) => amount > 0)
     .map(([id]) => id)
@@ -579,7 +576,6 @@ export const AwardBountyModal = ({
     [shownPoints, picked]
   );
   const pointsLeft = points.filter((p) => !outcomes[p.id]).length;
-  // With several review bounties, each award lists only its own reviews.
   const otherBountyReviews = useMemo(
     () => reviewsOfOtherBounties(work?.aiPeerReview, activeBounty?.id),
     [work?.aiPeerReview, activeBounty?.id]

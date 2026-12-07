@@ -207,10 +207,7 @@ export function awardDecisionPoints(
     .sort((a, b) => a.order - b.order || a.id - b.id);
 }
 
-/**
- * Reviews that answered another review bounty's points and none of this
- * one's, by comment id. They are left out of this bounty's award.
- */
+/** Comment ids of the reviews that answered only other bounties' points. */
 export function reviewsOfOtherBounties(
   review: ProposalReview | null | undefined,
   bountyId: number | null | undefined
@@ -231,10 +228,8 @@ export function reviewsOfOtherBounties(
 }
 
 /**
- * The award's points with only the answers of the reviews being paid, and
- * the pre-set worked out from those answers: the majority of verdicts
- * ("partly" counts as valid), as the backend does. A tie, or no answers,
- * pre-sets nothing.
+ * Points with only the paid reviews' answers. `suggestedOutcome` is their
+ * majority, as on the backend: "partly" counts as valid, a tie gives null.
  */
 export function pointsForPaidReviews(
   points: KeyInsightItem[],

@@ -110,7 +110,6 @@ export const CommentRow: FC<CommentRowProps> = ({
       ? { reviewId: work.aiPeerReview.id, points: tipDecisionItems }
       : undefined;
   const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
-  // With the new views, a review paid from a bounty also shows as awarded
   const isPaidFromBounty =
     showNewKeyInsights &&
     isReview &&

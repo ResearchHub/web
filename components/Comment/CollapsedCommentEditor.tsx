@@ -8,7 +8,6 @@ import { CommentType } from '@/types/comment';
 interface CollapsedCommentEditorProps {
   commentType?: CommentType;
   onExpand: () => void;
-  /** Off for reviews that answer a bounty's points: they carry no score. */
   showStars?: boolean;
 }
 

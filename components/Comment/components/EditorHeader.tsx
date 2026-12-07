@@ -9,7 +9,6 @@ interface EditorHeaderProps {
   onRatingChange: (rating: number) => void;
   isReadOnly: boolean;
   isAuthor?: boolean;
-  /** Off for reviews that answer a bounty's points: they carry no overall score. */
   showRating?: boolean;
 }
 

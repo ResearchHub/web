@@ -26,7 +26,7 @@ interface PointDecisionsProps {
    * `tip`: deciding is optional, and a decision can be taken back.
    */
   mode: 'award' | 'tip';
-  /** Under a point nobody answered. */
+  /** Shown under a point with no answers. */
   emptyNote?: string;
 }
 
