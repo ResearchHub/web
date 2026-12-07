@@ -113,6 +113,6 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
     badge: <AiPeerReviewVerdictBadge rating={review.overallRating} />,
   };
 
-  if (place === 'sidebar') return <KeyInsightsSidebarCard {...props} />;
+  if (place === 'sidebar') return <KeyInsightsSidebarCard {...props} editor={editor} />;
   return <KeyInsightsSection {...props} editor={editor} className={className} />;
 }

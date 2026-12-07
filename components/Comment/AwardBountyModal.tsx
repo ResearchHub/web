@@ -4,7 +4,12 @@ import type { ContentType, Work } from '@/types/work';
 import type { KeyInsightOutcome } from '@/types/aiPeerReview';
 import { useRouter } from 'next/navigation';
 import { PointDecisions } from '@/components/work/KeyInsights/PointDecisions';
-import { awardDecisionPoints, suggestedOutcomes } from '@/components/work/KeyInsights/keyInsights';
+import {
+  awardDecisionPoints,
+  pointsForPaidReviews,
+  reviewsOfOtherBounties,
+  suggestedOutcomes,
+} from '@/components/work/KeyInsights/keyInsights';
 import { outcomesError } from '@/services/aiPeerReview.service';
 import { Modal } from '@/components/ui/form/Modal';
 import { Input } from '@/components/ui/form/Input';
@@ -322,9 +327,12 @@ const FilteredCommentFeed = ({
   onSetEligibleComments,
   onLoadingChange,
   excludeAiReview = false,
+  excludeCommentIds,
 }: {
   /** Leave the AI review out: it can't be awarded a bounty with key insight points. */
   excludeAiReview?: boolean;
+  /** Reviews written for another review bounty on the proposal. */
+  excludeCommentIds?: Set<number>;
   documentId: number;
   contentType: ContentType;
   totalBountyAmount: number;
@@ -427,8 +435,10 @@ const FilteredCommentFeed = ({
           excludeAiReview &&
           String(comment.createdBy?.id) === process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
 
+        const isOtherBountyReview = !!excludeCommentIds?.has(comment.id);
+
         // Add eligible comments to the result
-        if (!isBountyComment && !isAiReview) {
+        if (!isBountyComment && !isAiReview && !isOtherBountyReview) {
           acc.push(comment);
         }
 
@@ -443,7 +453,7 @@ const FilteredCommentFeed = ({
 
     // Start with top-level comments and flatten
     return flattenComments(allComments);
-  }, [allComments, excludeAiReview]);
+  }, [allComments, excludeAiReview, excludeCommentIds]);
 
   // Notify parent component about eligible comments when they change
   useEffect(() => {
@@ -549,21 +559,34 @@ export const AwardBountyModal = ({
     () => awardDecisionPoints(work?.aiPeerReview, activeBounty?.id),
     [work?.aiPeerReview, activeBounty?.id]
   );
-  const [outcomes, setOutcomes] = useState<Record<number, KeyInsightOutcome>>({});
-  // Pre-set when the modal opens; the ids keep a fresh page object from undoing picks.
-  const pointKey = points.map((p) => p.id).join(',');
+  // Under each point, only the answers of the reviews being paid, with the
+  // pre-set worked out from them; the editor's own picks win.
+  const paidKey = Object.entries(awardAmounts)
+    .filter(([, amount]) => amount > 0)
+    .map(([id]) => id)
+    .sort()
+    .join(',');
+  const shownPoints = useMemo(
+    () => pointsForPaidReviews(points, new Set(paidKey ? paidKey.split(',').map(Number) : [])),
+    [points, paidKey]
+  );
+  const [picked, setPicked] = useState<Record<number, KeyInsightOutcome>>({});
   useEffect(() => {
-    if (isOpen) setOutcomes(suggestedOutcomes(points));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, pointKey]);
+    if (isOpen) setPicked({});
+  }, [isOpen]);
+  const outcomes = useMemo(
+    () => ({ ...suggestedOutcomes(shownPoints), ...picked }),
+    [shownPoints, picked]
+  );
   const pointsLeft = points.filter((p) => !outcomes[p.id]).length;
+  // With several review bounties, each award lists only its own reviews.
+  const otherBountyReviews = useMemo(
+    () => reviewsOfOtherBounties(work?.aiPeerReview, activeBounty?.id),
+    [work?.aiPeerReview, activeBounty?.id]
+  );
   const handleOutcome = useCallback((itemId: number, outcome: KeyInsightOutcome | null) => {
-    setOutcomes((prev) => {
-      const next = { ...prev };
-      if (outcome) next[itemId] = outcome;
-      else delete next[itemId];
-      return next;
-    });
+    if (!outcome) return; // An award decides every point; nothing to clear.
+    setPicked((prev) => ({ ...prev, [itemId]: outcome }));
   }, []);
 
   // Calculate total amount awarded and remaining
@@ -732,6 +755,7 @@ export const AwardBountyModal = ({
             onSetEligibleComments={handleSetEligibleComments}
             onLoadingChange={handleLoadingChange}
             excludeAiReview={points.length > 0}
+            excludeCommentIds={otherBountyReviews}
           />
         </div>
       </div>
@@ -739,10 +763,15 @@ export const AwardBountyModal = ({
       {points.length > 0 && (
         <div className="-mx-6 border-t border-gray-200 px-6 py-4">
           <PointDecisions
-            points={points}
+            points={shownPoints}
             outcomes={outcomes}
             onChange={handleOutcome}
             mode="award"
+            emptyNote={
+              paidKey
+                ? 'None of the reviews you award answered this point.'
+                : 'Award a review above to see its answer here.'
+            }
           />
         </div>
       )}

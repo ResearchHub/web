@@ -23,11 +23,19 @@ import type { CommentContent } from './lib/types';
 
 interface PointAnswersEditorProps {
   points: RequestedPoint[];
-  onSubmit: (params: { content: CommentContent; rating?: number }) => Promise<boolean | void>;
-  /** Editing a saved review: its answers and score, which stays as it was. */
+  /**
+   * `rating` is null for a new review: it has no overall score, the AI
+   * review's scores stand for the proposal. Undefined when editing.
+   */
+  onSubmit: (params: {
+    content: CommentContent;
+    rating?: number | null;
+  }) => Promise<boolean | void>;
+  /** Editing a saved review: its answers. */
   editing?: boolean;
   initialAnswers?: PointAnswers;
-  initialRating?: number;
+  /** A saved review's score, shown read-only while editing; new reviews have none. */
+  savedScore?: number;
   onCancel?: () => void;
   /** Where a new review's draft is kept in this browser. */
   storageKey?: string;
@@ -37,7 +45,6 @@ interface PointAnswersEditorProps {
 
 interface Draft {
   answers: PointAnswers;
-  rating: number;
 }
 
 function readDraft(key: string | undefined): Draft | null {
@@ -62,15 +69,12 @@ function writeDraft(key: string | undefined, draft: Draft | null) {
 
 function hasContent(draft: Draft | null): boolean {
   if (!draft) return false;
-  return (
-    draft.rating > 0 ||
-    Object.values(draft.answers).some((a) => a.verdict || a.note.trim().length > 0)
-  );
+  return Object.values(draft.answers ?? {}).some((a) => a.verdict || a.note.trim().length > 0);
 }
 
 /**
  * The review for a bounty that asks about key insight points: one card per
- * point with a verdict and a note, and one overall score. Nothing else goes
+ * point with a verdict and a note, and no overall score. Nothing else goes
  * in it; the rest of the discussion belongs on the Conversation tab.
  */
 export function PointAnswersEditor({
@@ -78,14 +82,13 @@ export function PointAnswersEditor({
   onSubmit,
   editing = false,
   initialAnswers,
-  initialRating = 0,
+  savedScore = 0,
   onCancel,
   storageKey,
   onOpenConversation,
 }: PointAnswersEditorProps) {
   const draftKey = editing || !storageKey ? undefined : `${storageKey}-points`;
   const [answers, setAnswers] = useState<PointAnswers>(initialAnswers ?? {});
-  const [rating, setRating] = useState(initialRating);
   const [isCollapsed, setIsCollapsed] = useState(!editing);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaved, setIsDraftSaved] = useState(false);
@@ -96,7 +99,6 @@ export function PointAnswersEditor({
     const draft = readDraft(draftKey);
     if (!hasContent(draft)) return;
     setAnswers(draft!.answers);
-    setRating(draft!.rating);
     setIsCollapsed(false);
     setIsDraftSaved(true);
   }, [draftKey]);
@@ -105,10 +107,10 @@ export function PointAnswersEditor({
   const isTouched = useRef(false);
   useEffect(() => {
     if (!draftKey || !isTouched.current) return;
-    const draft = { answers, rating };
+    const draft = { answers };
     writeDraft(draftKey, hasContent(draft) ? draft : null);
     setIsDraftSaved(hasContent(draft));
-  }, [draftKey, answers, rating]);
+  }, [draftKey, answers]);
 
   const setAnswer = (pointId: number, change: Partial<PointAnswer>) => {
     isTouched.current = true;
@@ -118,21 +120,14 @@ export function PointAnswersEditor({
     }));
   };
 
-  const changeRating = (value: number) => {
-    isTouched.current = true;
-    setRating(value);
-  };
-
   const answeredCount = points.filter((p) => isAnswered(answers[p.id])).length;
   const left = points.length - answeredCount;
-  const needsRating = !editing && rating === 0;
-  const isComplete = left === 0 && !needsRating;
+  const isComplete = left === 0;
 
   const reset = () => {
     isTouched.current = false;
     writeDraft(draftKey, null);
     setAnswers({});
-    setRating(0);
     setIsDraftSaved(false);
     setIsCollapsed(true);
   };
@@ -143,7 +138,7 @@ export function PointAnswersEditor({
     try {
       const result = await onSubmit({
         content: buildPointAnswersDoc(points, answers),
-        rating: editing ? undefined : rating,
+        rating: editing ? undefined : null,
       });
       if (result !== false && !editing) reset();
     } finally {
@@ -159,15 +154,19 @@ export function PointAnswersEditor({
   };
 
   if (isCollapsed) {
-    return <CollapsedCommentEditor commentType="REVIEW" onExpand={() => setIsCollapsed(false)} />;
+    return (
+      <CollapsedCommentEditor
+        commentType="REVIEW"
+        showStars={false}
+        onExpand={() => setIsCollapsed(false)}
+      />
+    );
   }
 
   const status =
     left > 0
       ? `${left} ${left === 1 ? 'point still needs' : 'points still need'} a verdict and a note`
-      : needsRating
-        ? 'Add an overall score'
-        : 'Ready to submit';
+      : 'Ready to submit';
 
   const form = (canReview: boolean, banner: React.ReactNode) => (
     <div
@@ -175,7 +174,13 @@ export function PointAnswersEditor({
       data-testid="point-answers-editor"
       onKeyDown={onKeyDown}
     >
-      <EditorHeader isReview rating={rating} onRatingChange={changeRating} isReadOnly={editing} />
+      <EditorHeader
+        isReview
+        showRating={editing && savedScore > 0}
+        rating={savedScore}
+        onRatingChange={() => {}}
+        isReadOnly={editing}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800">
         <span>

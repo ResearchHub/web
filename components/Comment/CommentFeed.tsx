@@ -21,7 +21,6 @@ import { useUser } from '@/contexts/UserContext';
 import { CommentEmptyState } from './CommentEmptyState';
 import { CreateBountyModal } from '@/components/modals/CreateBountyModal';
 import {
-  answeredPointsByComment,
   requestedReviewPoints,
   reviewBountyPoints,
 } from '@/components/work/KeyInsights/keyInsights';
@@ -95,10 +94,6 @@ function CommentFeed({
 
   // Reviews nobody has awarded yet wait in their own group, with the new views on.
   const groupsWaitingReviews = commentType === 'REVIEW' && showNewKeyInsights;
-  const answeredCounts = useMemo(
-    () => (groupsWaitingReviews ? answeredPointsByComment(work?.aiPeerReview) : {}),
-    [groupsWaitingReviews, work?.aiPeerReview]
-  );
 
   const handleCreateBounty = useCallback(() => {
     setIsBountyModalOpen(true);
@@ -132,7 +127,6 @@ function CommentFeed({
           workAuthors={workAuthors}
           requestedPoints={requestedPoints}
           groupsWaitingReviews={groupsWaitingReviews}
-          answeredCounts={answeredCounts}
           belowEditor={belowEditor}
           readOnly={readOnly}
           onlyAssessedReviews={onlyAssessedReviews}
@@ -169,13 +163,11 @@ function CommentFeedContent({
   onlyAssessedReviews = false,
   requestedPoints = [],
   groupsWaitingReviews = false,
-  answeredCounts = {},
 }: Omit<CommentFeedProps, 'documentId'> & {
   onCreateBounty: () => void;
   canCreateBounty?: boolean;
   requestedPoints?: RequestedPoint[];
   groupsWaitingReviews?: boolean;
-  answeredCounts?: Record<number, number>;
 }) {
   // Add debugging for content component if debug is enabled
   useEffect(() => {
@@ -201,9 +193,10 @@ function CommentFeedContent({
     : [];
   const hasMoreComments = filteredComments.length < count;
   const remainingComments = count - filteredComments.length;
-  const moreCommentsLabel = `See ${remainingComments} more ${
-    remainingComments === 1 ? 'comment' : 'comments'
-  }`;
+  const noun = groupsWaitingReviews ? 'review' : 'comment';
+  const moreCommentsLabel = `See ${remainingComments} more ${noun}${remainingComments === 1 ? '' : 's'}`;
+  // With waiting reviews grouped, more reviews load inside the group.
+  const moreInsideGroup = hasMoreComments && waitingReviews.length > 0;
   const shouldShowEmptyState =
     displayedComments.length === 0 && (!onlyAssessedReviews || !hasMoreComments);
   const shouldLoadAssessedReviews =
@@ -235,11 +228,17 @@ function CommentFeedContent({
     );
 
   const handleSubmit = useCallback(
-    async ({ content, rating: overallRating }: { content: CommentContent; rating?: number }) => {
+    async ({
+      content,
+      rating: overallRating,
+    }: {
+      content: CommentContent;
+      rating?: number | null;
+    }) => {
       const toastId = toast.loading('Submitting comment...');
 
       try {
-        const result = await createComment(content, overallRating);
+        const result = await createComment(content, overallRating ?? undefined);
 
         if (!result) {
           toast.error('Failed to submit comment. Please try again.', { id: toastId });
@@ -254,8 +253,10 @@ function CommentFeedContent({
               score: overallRating,
             });
 
-            result.score = overallRating;
-            result.reviewScore = overallRating;
+            if (overallRating !== null) {
+              result.score = overallRating;
+              result.reviewScore = overallRating;
+            }
             toast.success('Review submitted successfully!', { id: toastId });
             if (work && isPubliclyShareable(work)) {
               showShareModal({
@@ -298,6 +299,20 @@ function CommentFeedContent({
       console.error('Error loading more comments:', error);
     }
   }, [loadMore]);
+
+  const loadMoreButton = (
+    <button
+      type="button"
+      onClick={handleLoadMore}
+      disabled={loading}
+      className="group mt-4 flex items-center gap-3 rounded-full pr-3 text-[13px] font-semibold text-gray-700 hover:text-gray-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200">
+        <ChevronDown className="h-4 w-4" />
+      </span>
+      {loading ? 'Loading...' : moreCommentsLabel}
+    </button>
+  );
 
   useEffect(() => {
     if (
@@ -443,26 +458,12 @@ function CommentFeedContent({
             />
             <ReviewsWaitingForEditor
               comments={waitingReviews}
-              answeredCounts={answeredCounts}
               contentType={contentType}
               readOnly={readOnly}
+              loadMore={moreInsideGroup ? loadMoreButton : null}
             />
 
-            {hasMoreComments && (
-              <div className="mt-6">
-                <button
-                  type="button"
-                  onClick={handleLoadMore}
-                  disabled={loading}
-                  className="group flex items-center gap-3 rounded-full pr-3 text-[13px] font-semibold text-gray-700 hover:text-gray-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200">
-                    <ChevronDown className="h-4 w-4" />
-                  </span>
-                  {loading ? 'Loading...' : moreCommentsLabel}
-                </button>
-              </div>
-            )}
+            {hasMoreComments && !moreInsideGroup && <div className="mt-2">{loadMoreButton}</div>}
           </>
         )}
       </div>
@@ -487,7 +488,7 @@ function RequestedPointsReview({
 }: {
   work: Work;
   points: RequestedPoint[];
-  onSubmit: (params: { content: CommentContent; rating?: number }) => Promise<boolean>;
+  onSubmit: (params: { content: CommentContent; rating?: number | null }) => Promise<boolean>;
   storageKey: string;
 }) {
   const showTab = useShowProposalTab(work);

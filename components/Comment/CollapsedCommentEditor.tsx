@@ -8,9 +8,15 @@ import { CommentType } from '@/types/comment';
 interface CollapsedCommentEditorProps {
   commentType?: CommentType;
   onExpand: () => void;
+  /** Off for reviews that answer a bounty's points: they carry no score. */
+  showStars?: boolean;
 }
 
-export const CollapsedCommentEditor = ({ commentType, onExpand }: CollapsedCommentEditorProps) => {
+export const CollapsedCommentEditor = ({
+  commentType,
+  onExpand,
+  showStars = true,
+}: CollapsedCommentEditorProps) => {
   const { user } = useUser();
   const authorProfile = user?.authorProfile;
   const isReview = commentType === 'REVIEW';
@@ -40,7 +46,7 @@ export const CollapsedCommentEditor = ({ commentType, onExpand }: CollapsedComme
           <span className="text-sm text-gray-600 group-hover:text-gray-800 truncate">
             {user ? placeholder : `Sign in to ${placeholder.toLowerCase()}`}
           </span>
-          {isReview && (
+          {isReview && showStars && (
             <div className="flex items-center gap-0.5">
               {[0, 1, 2, 3, 4].map((i) => (
                 <Star key={i} className="h-3.5 w-3.5 text-gray-300" />

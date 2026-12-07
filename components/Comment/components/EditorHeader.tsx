@@ -9,6 +9,8 @@ interface EditorHeaderProps {
   onRatingChange: (rating: number) => void;
   isReadOnly: boolean;
   isAuthor?: boolean;
+  /** Off for reviews that answer a bounty's points: they carry no overall score. */
+  showRating?: boolean;
 }
 
 export const EditorHeader = ({
@@ -17,6 +19,7 @@ export const EditorHeader = ({
   onRatingChange,
   isReadOnly,
   isAuthor = false,
+  showRating = true,
 }: EditorHeaderProps) => {
   const { user } = useUser();
   if (!user) return null;
@@ -36,7 +39,7 @@ export const EditorHeader = ({
         </div>
 
         {/* Rating stars for review comments */}
-        {isReview && (
+        {isReview && showRating && (
           <div className="flex items-center mobile:!ml-auto">
             <span className="text-sm text-gray-700 mr-2">Overall score:</span>
             <ReviewStars
@@ -68,7 +71,7 @@ export const EditorHeader = ({
       </div>
 
       {/* Rating stars for review comments */}
-      {isReview && (
+      {isReview && showRating && (
         <div className="flex items-center mobile:!ml-auto">
           <span className="text-sm text-gray-700 mr-2">Overall score:</span>
           <ReviewStars
