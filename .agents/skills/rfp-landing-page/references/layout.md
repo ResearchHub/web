@@ -33,7 +33,8 @@ the two things a visitor can do.
   - the amount raised, large: the funder's amount plus what others have
     added (`totalUsd`, which is `getGrantBadgeAmount`), then "raised";
   - the backers' faces (up to six), with the backer and application counts
-    beside them, when there are any;
+    beside them, when there are any; the application count links down to
+    the proposals section (`ProposalCount`);
   - two buttons: apply first (filled, the accent), fund second (outlined);
   - as a footer, "Tax deductible on qualifying contributions", once that is
     confirmed for this RFP's pool.
@@ -59,6 +60,24 @@ carry are in "How to apply" and the FAQs.
 
 Every figure in the box is the live RFP's. Before the RFP is loaded the box
 says "Opening soon" and the buttons only say the call opens soon.
+
+## Proposals (`RfpProposals`, from `components/RfpLanding/Proposals.tsx`)
+
+**For:** showing that the call is real and who has answered it, on the
+second screen, where funders and applicants both look first.
+
+**In it:** the count as the headline ("2 proposals so far", in the page's
+display face), the newest four as cards (cover, title, first author, and the
+amount raised when the proposal raises money), and "See all" to the RFP's
+page when there are more than four. It sits right under the hero, and the
+count in the hero box scrolls to it.
+
+**Stays out:** while the call has no proposals the section shows nothing,
+so a new call opens straight onto its setup sections. It makes one request,
+the grant's `funding_feed` (what the RFP page's Proposals tab loads).
+
+A page built with the skill passes its CSS prefix; a page whose colours are
+named otherwise passes `theme` and `displayClass` (see `/knots`, `/audit`).
 
 ## One to three setup sections (`Ideas.tsx` is the default)
 
@@ -317,9 +336,8 @@ The starter then builds the first four of these; the last three are yours.
 - If the two phases need more than their names, that is one FAQ ("Where does
   my money go?"), not a section.
 
-`/consciousness` also lists the proposals received so far beside the pool,
-which makes a request of its own once the page loads. Anything like it
-needs the requester's agreement and a line in the report (`AGENTS.md`).
+`/consciousness` lists its proposals beside the pool, in one section that
+moves up under the hero once there are any.
 
 ## A prize competition
 

@@ -1,3 +1,4 @@
+import { ProposalCount } from '@/components/RfpLanding/ProposalCount';
 import type { ReactNode } from 'react';
 import { CircleCheck } from 'lucide-react';
 import { BackerFaces } from './Pool';
@@ -71,9 +72,11 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
             ·
           </span>
           <span className="tabular-nums">
-            {rfp.proposalCount > 0
-              ? `${rfp.proposalCount} ${rfp.proposalCount === 1 ? 'proposal' : 'proposals'}`
-              : 'No proposals yet'}
+            {rfp.proposalCount > 0 ? (
+              <ProposalCount count={rfp.proposalCount} one="proposal" many="proposals" />
+            ) : (
+              'No proposals yet'
+            )}
           </span>
         </div>
         {children}

@@ -65,11 +65,14 @@ export default async function OrchOrPage({
   const page = (
     <>
       <Hero set={set} hero={hero} rfp={rfp} />
+      {/* Proposals sit right under the hero once there are any (the hero
+          box's count links to them); until then, after How it works. */}
+      {rfp.proposalCount > 0 && <Proposals rfp={rfp} />}
       <Claim />
       <Timeline />
       <Questions set={set} />
       <HowItWorks rfp={rfp} />
-      <Proposals rfp={rfp} />
+      {rfp.proposalCount === 0 && <Proposals rfp={rfp} />}
       <Phases rfp={rfp} />
       <AboutResearchHub />
       <TalkToUs />

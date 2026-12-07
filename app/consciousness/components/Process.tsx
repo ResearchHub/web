@@ -8,6 +8,7 @@ import { PoolPanel } from './PoolPanel';
 import { AddToPoolButton, SubmitProposalButton } from './OrchActions';
 import { Rich } from './Rich';
 import { PhotoCredits, Wrap } from './Story';
+import { PROPOSALS_ANCHOR } from '@/components/RfpLanding/ProposalCount';
 
 const H2 = 'o-reveal o-serif text-[clamp(32px,4vw,56px)] leading-[1.06]';
 
@@ -44,7 +45,11 @@ function OpenSlots() {
 export function Proposals({ rfp }: { rfp: RfpView }) {
   const { grantId, rfpHref } = rfp;
   return (
-    <section aria-labelledby="proposals-title" className="o-rule border-t py-24 tablet:py-32">
+    <section
+      id={PROPOSALS_ANCHOR}
+      aria-labelledby="proposals-title"
+      className="o-rule scroll-mt-10 border-t py-24 tablet:py-32"
+    >
       <Wrap>
         <div className="grid grid-cols-1 gap-14 content-md:grid-cols-12 content-md:gap-16">
           <div className="content-md:col-span-7">

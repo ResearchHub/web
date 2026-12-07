@@ -1,5 +1,6 @@
 import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
+import { RfpProposals } from '@/components/RfpLanding/Proposals';
 import { ActionDock } from './components/ActionDock';
 import { CallDetails } from './components/CallDetails';
 import { Hero } from './components/Hero';
@@ -13,6 +14,18 @@ import { parseHero } from './art/heroes';
 import { parseSeven } from './art/seven';
 import { PROPOSAL_GUIDE } from './data/content';
 import { FUND_PANEL, rfpPostId, rfpView } from './data/rfp';
+
+/** The proposals section in the page's thermal colours. */
+const KNOTS_THEME = {
+  text: 'var(--k-text)',
+  'text-rgb': 'var(--k-text-rgb)',
+  soft: 'var(--k-soft)',
+  mute: 'var(--k-mute)',
+  line: 'var(--k-line)',
+  'line-2': 'var(--k-line-2)',
+  accent: 'var(--k-amber)',
+  'ground-2': 'var(--k-night-2)',
+};
 
 /**
  * The landing page for the Knots of Existence request for proposals: an open
@@ -44,6 +57,15 @@ export default async function KnotsPage({
   const page = (
     <>
       <Hero rfp={rfp} hero={hero} />
+      {rfp.grantId != null && (
+        <RfpProposals
+          grantId={rfp.grantId}
+          rfpHref={rfp.rfpHref}
+          noun={{ one: 'letter', many: 'letters' }}
+          theme={KNOTS_THEME}
+          displayClass="k-serif"
+        />
+      )}
       <Research />
       <Seven variant={seven} review={reviewSeven} />
       <Studies />

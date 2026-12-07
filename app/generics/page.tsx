@@ -1,5 +1,6 @@
 import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
+import { RfpProposals } from '@/components/RfpLanding/Proposals';
 import { ActionDock } from './components/ActionDock';
 import { Hero } from './components/Hero';
 import { HowToApply } from './components/HowToApply';
@@ -7,7 +8,7 @@ import { Ideas } from './components/Ideas';
 import { Items } from './components/Items';
 import { PictureDefs } from './components/Pictures';
 import { AboutResearchHub, Faq, Footer, References, TalkToUs } from './components/Sections';
-import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
+import { DOCUMENT_NAME, DOCUMENT_PLURAL, FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
 
 /**
@@ -35,6 +36,14 @@ export default async function GenericsPage({
     <>
       <PictureDefs />
       <Hero rfp={rfp} />
+      {rfp.grantId != null && (
+        <RfpProposals
+          grantId={rfp.grantId}
+          rfpHref={rfp.rfpHref}
+          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+          prefix="gx"
+        />
+      )}
       <Ideas />
       <Items />
       <HowToApply />

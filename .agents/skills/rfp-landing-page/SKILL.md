@@ -70,6 +70,8 @@ HERO, one screen                 ← logo                     How to apply ↓  
   │ ✓ Tax deductible on qualifying…  │              │  cursor           │
   └──────────────────────────────────┘              └───────────────────┘
                                                (phones: figure on top, text below)
+PROPOSALS, once there are any: "2 proposals so far", the newest four as cards,
+  "See all" past four; the count in the box links here (`RfpProposals`)
 PRIZES, on a prize competition only: a podium of the places, what either answer means
 ONE TO THREE SECTIONS that set up the question, each a headline and pictures
   default: a row of ideas scrolled sideways: numeral, icon, name, a sentence or two

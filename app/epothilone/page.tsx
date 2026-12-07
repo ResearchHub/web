@@ -1,5 +1,6 @@
 import { LiveRfpActions } from '@/components/RfpLanding/LiveRfpActions';
 import { loadLiveRfp } from '@/components/RfpLanding/liveRfp';
+import { RfpProposals } from '@/components/RfpLanding/Proposals';
 import { ActionDock } from './components/ActionDock';
 import { Hero } from './components/Hero';
 import { HowToApply } from './components/HowToApply';
@@ -14,7 +15,7 @@ import {
   References,
   TalkToUs,
 } from './components/Sections';
-import { FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
+import { DOCUMENT_NAME, DOCUMENT_PLURAL, FUND_PANEL, PROPOSAL_GUIDE } from './data/content';
 import { rfpPostId, rfpView } from './data/rfp';
 
 /**
@@ -42,6 +43,14 @@ export default async function EpothilonePage({
     <>
       <PictureDefs />
       <Hero rfp={rfp} />
+      {rfp.grantId != null && (
+        <RfpProposals
+          grantId={rfp.grantId}
+          rfpHref={rfp.rfpHref}
+          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+          prefix="eb"
+        />
+      )}
       <Ideas />
       <Items />
       <HowToApply />
