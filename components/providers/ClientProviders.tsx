@@ -16,6 +16,7 @@ import { NavigationProvider } from '@/contexts/NavigationContext';
 import { LegacyAuthCookieCleanup } from '@/components/LegacyAuthCookieCleanup';
 import { VerificationProvider } from '@/contexts/VerificationContext';
 import SignupModalContainer from '@/components/modals/SignupModalContainer';
+import { WelcomeModalContainer } from '@/components/modals/Welcome/WelcomeModalContainer';
 import { ShareModalProvider } from '@/contexts/ShareContext';
 import ApmProvider from '@/components/ApmProvider';
 import { ReferralProvider } from '@/contexts/ReferralContext';
@@ -62,6 +63,7 @@ export function ClientProviders({ children, session }: ClientProvidersProps) {
                                             modal's post preview shows the sharer. */}
                                         <ShareModalProvider>{children}</ShareModalProvider>
                                         <FeatureNotifications />
+                                        <WelcomeModalContainer />
                                       </DismissedFeaturesProvider>
                                     </UserListsProvider>
                                   </FundingNotesProvider>
