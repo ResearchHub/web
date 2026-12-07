@@ -811,7 +811,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       case 'funding':
         return headerTitle ?? defaultTitle;
       case 'auth':
-        return isPanel ? 'Sign in to pay' : 'Sign in to continue';
+        return isPanel ? 'Sign in to fund' : 'Sign in to continue';
       case 'payment':
         return 'Select payment method';
       case 'dafProvider':

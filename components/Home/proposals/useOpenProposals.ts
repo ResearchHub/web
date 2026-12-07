@@ -1,0 +1,83 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { FeedService } from '@/services/feed.service';
+import type { FeedEntry } from '@/types/feed';
+
+/** As many as the homepage shows: three rows of two. */
+export const PROPOSALS_SHOWN = 6;
+
+/** The orders the funding feed sorts proposals in, as /fund/proposals offers them. */
+export type ProposalSort = 'best' | 'newest' | 'amount_raised' | 'most_applicants';
+
+export const PROPOSAL_SORTS: readonly { readonly key: ProposalSort; readonly label: string }[] = [
+  { key: 'best', label: 'Best' },
+  { key: 'newest', label: 'Newest' },
+  { key: 'amount_raised', label: 'Most raised' },
+  { key: 'most_applicants', label: 'Most funders' },
+];
+
+const loadPage = (sort: ProposalSort): Promise<readonly FeedEntry[]> =>
+  FeedService.getFeed({
+    page: 1,
+    pageSize: PROPOSALS_SHOWN,
+    endpoint: 'funding_feed',
+    contentType: 'PREREGISTRATION',
+    fundraiseStatus: 'OPEN',
+    ordering: sort,
+  }).then(
+    (result) => result.entries,
+    () => []
+  );
+
+type Pages = Partial<Record<ProposalSort, readonly FeedEntry[]>>;
+
+export interface OpenProposals {
+  /** Proposals raising money now, in the order asked for, or the last order shown while it loads. */
+  readonly entries: readonly FeedEntry[];
+  /** Nothing to show yet: no page has come back. */
+  readonly isLoading: boolean;
+  /** A new order is loading over the one shown. */
+  readonly isSorting: boolean;
+  /** Loads the order shown again, as after a contribution moves a total. */
+  readonly refresh: () => void;
+}
+
+/**
+ * The first few proposals raising now, sorted by the server: one request per
+ * order the first time it is picked, and none until `enabled` (the
+ * section nears the screen). An order already loaded shows again at once.
+ */
+export function useOpenProposals(sort: ProposalSort, enabled: boolean): OpenProposals {
+  const [pages, setPages] = useState<Pages>({});
+  // The order last on screen, shown while another loads so the grid does not
+  // flash back to skeletons.
+  const [shownSort, setShownSort] = useState<ProposalSort | null>(null);
+  const page = pages[sort];
+
+  useEffect(() => {
+    if (!enabled || page) return;
+    let cancelled = false;
+    void loadPage(sort).then((entries) => {
+      if (cancelled) return;
+      setPages((loaded) => ({ ...loaded, [sort]: entries }));
+      setShownSort(sort);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, sort, page]);
+
+  // Totals moved, so every other order loaded is stale too: drop them.
+  const refresh = useCallback(() => {
+    void loadPage(sort).then((entries) => setPages({ [sort]: entries }));
+  }, [sort]);
+
+  const fallback = shownSort ? pages[shownSort] : undefined;
+  return {
+    entries: page ?? fallback ?? [],
+    isLoading: !page && !fallback,
+    isSorting: !page && !!fallback,
+    refresh,
+  };
+}

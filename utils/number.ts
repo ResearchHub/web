@@ -252,3 +252,12 @@ export function validatePositiveDecimal(
   }
   return { amount };
 }
+
+/**
+ * A review score for display: whole scores keep one decimal ("4.0"), others
+ * show up to two ("3.25", "3.3"), so an AI review's category average reads
+ * the same everywhere.
+ */
+export function formatReviewScore(score: number): string {
+  return Number.isInteger(score) ? score.toFixed(1) : String(Number(score.toFixed(2)));
+}

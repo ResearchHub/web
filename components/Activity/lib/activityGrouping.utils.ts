@@ -135,7 +135,7 @@ function toEntryRow(entry: FeedEntry): ActivityEntryRow {
   return { kind: 'entry', key: entry.id, entry };
 }
 
-function resolveWorkKey(work: ActivityWork): string {
+export function resolveWorkKey(work: ActivityWork): string {
   // The same document reaches us via `related_work` or the content object, which
   // use different id spaces, so prefer the unified id whenever it is present.
   return work.unifiedDocumentId != null

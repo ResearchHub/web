@@ -61,6 +61,18 @@ export const LogEvent = {
   RFP_APPLY_MESSAGE_SENT: 'rfp_apply_message_sent',
   RFP_APPLY_DRAFT_CREATED: 'rfp_apply_draft_created',
   RFP_APPLICATION_SUBMITTED: 'rfp_application_submitted',
+  // Homepage: what people do on /, from the hero down. components/Home/homeAnalytics.ts
+  // sends them and says what each carries.
+  HOME_LANDING_PAGE_VIEWED: 'home_landing_page_viewed',
+  HOME_PROMPT_STARTED: 'home_prompt_started',
+  HOME_PROMPT_SUBMITTED: 'home_prompt_submitted',
+  HOME_CTA_CLICKED: 'home_cta_clicked',
+  HOME_SECTION_VIEWED: 'home_section_viewed',
+  HOME_CARD_OPENED: 'home_card_opened',
+  HOME_CONTRIBUTE_CLICKED: 'home_contribute_clicked',
+  HOME_TAB_SWITCHED: 'home_tab_switched',
+  HOME_SORT_CHANGED: 'home_sort_changed',
+  HOME_ACTIVITY_OPENED: 'home_activity_opened',
 } as const;
 
 export type LogEventValue = (typeof LogEvent)[keyof typeof LogEvent];

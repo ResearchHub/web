@@ -12,7 +12,7 @@ import {
   type ActivityCommentKind,
 } from './activityDisplay.utils';
 import { formatCurrency } from '@/utils/currency';
-import { toOptionalNumber } from '@/utils/number';
+import { formatReviewScore, toOptionalNumber } from '@/utils/number';
 import { awardRaisedLabel, isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import type {
@@ -173,7 +173,8 @@ export function getAwardCardStat(
   };
 }
 
-function resolveReviewScore(entry: FeedEntry): number | null {
+/** A work's average peer review score, or null until a review is scored. */
+export function resolveReviewScore(entry: FeedEntry): number | null {
   const entryScore = entry.metrics?.reviewScore;
   return entryScore && entryScore > 0 ? entryScore : null;
 }
@@ -479,7 +480,7 @@ function getCoverStats(
   const stats: WorkCoverStat[] = [];
   const rating = resolveCoverRating(work);
   if (rating != null) {
-    stats.push({ label: 'Rating', value: rating.toFixed(1), tone: 'rating' });
+    stats.push({ label: 'Rating', value: formatReviewScore(rating), tone: 'rating' });
   }
   const slotStat = getSlotStat(slot, work, showUSD, exchangeRate);
   if (slotStat) stats.push(slotStat);

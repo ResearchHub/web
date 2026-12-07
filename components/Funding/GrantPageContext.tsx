@@ -10,8 +10,7 @@ import {
   ReactNode,
 } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { handOffRfp } from '@/components/AIMode/rfpHandoff';
-import { newDraftTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
+import { applyToRfp as applyRfp } from '@/components/Funding/lib/applyToRfp';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { FeedEntry } from '@/types/feed';
@@ -167,22 +166,21 @@ export function GrantPageProvider({
   // here, so the workspace need not ask the server for what this page has.
   const applyToRfp = useCallback(() => {
     if (!grant || !grantId) return;
-    AnalyticsService.logEvent(LogEvent.RFP_SUBMIT_PROPOSAL_CLICKED, {
+    applyRfp({
+      rfp: {
+        id: grantId,
+        shortTitle: grant.shortTitle || title || '',
+        imageUrl: imageUrl ?? '',
+        fundingAmount: grant.amount.usd ?? 0,
+        organization: organization ?? '',
+        applicationVisibility: grant.applicationVisibility,
+        fundingMechanism: grant.fundingMechanism ?? 'FUNDING',
+        pageHref: pathname,
+      },
       page: 'rfp',
-      grant_id: grantId,
       open: isGrantActive(grant),
+      navigate: (href) => router.push(href),
     });
-    handOffRfp({
-      id: grantId,
-      shortTitle: grant.shortTitle || title || '',
-      imageUrl: imageUrl ?? '',
-      fundingAmount: grant.amount.usd ?? 0,
-      organization: organization ?? '',
-      applicationVisibility: grant.applicationVisibility,
-      fundingMechanism: grant.fundingMechanism ?? 'FUNDING',
-      pageHref: pathname,
-    });
-    router.push(workspaceHref(newDraftTarget('need_funding', grantId)));
   }, [grant, grantId, title, imageUrl, organization, pathname, router]);
 
   const logFundClicked = useCallback(() => {

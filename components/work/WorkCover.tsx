@@ -27,10 +27,26 @@ interface WorkCoverProps {
   className?: string;
 }
 
-/** A chip for a cover's corner, e.g. "Closed". */
-export function CoverBadge({ children }: { children: ReactNode }) {
+const COVER_BADGE_TONES = {
+  light: 'bg-white/95 text-gray-700',
+  dark: 'bg-gray-900/85 text-white',
+} as const;
+
+/** A chip for a cover's corner, e.g. "Closed"; dark to stand out on a washed-out cover, e.g. "Completed". */
+export function CoverBadge({
+  children,
+  tone = 'light',
+}: {
+  children: ReactNode;
+  tone?: keyof typeof COVER_BADGE_TONES;
+}) {
   return (
-    <span className="inline-flex items-center rounded-md bg-white/95 px-2 py-0.5 text-xs font-semibold text-gray-700 shadow-sm">
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold shadow-sm',
+        COVER_BADGE_TONES[tone]
+      )}
+    >
       {children}
     </span>
   );

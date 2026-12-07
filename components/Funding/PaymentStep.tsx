@@ -520,7 +520,7 @@ export function PaymentStep({
     let listConfirmLabel = isAward ? `Award ${amountText}` : `Fund ${amountText}`;
     if (isFundingPoolMethod) listConfirmLabel = `Allocate ${amountText}`;
     if (isDafGrantMethod) listConfirmLabel = 'Continue';
-    if (isSignedOut) listConfirmLabel = 'Continue to pay';
+    if (isSignedOut) listConfirmLabel = 'Continue to fund';
 
     // Signed out, the card's field waits until after sign-in.
     const cardDetails = isSignedOut ? undefined : (

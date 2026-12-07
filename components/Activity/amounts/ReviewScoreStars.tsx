@@ -2,12 +2,13 @@
 
 import { FC } from 'react';
 import { Star } from 'lucide-react';
+import { formatReviewScore } from '@/utils/number';
 import { cn } from '@/utils/styles';
 
 interface ReviewScoreStarsProps {
   score: number;
   size?: 'sm' | 'md';
-  /** One filled star and the score to one decimal, e.g. "4.0", where five is too much. */
+  /** One filled star and the score, e.g. "4.0" or "3.25", where five is too much. */
   compact?: boolean;
   className?: string;
 }
@@ -30,10 +31,10 @@ export const ReviewScoreStars: FC<ReviewScoreStarsProps> = ({
     return (
       <span
         className={cn('inline-flex items-center gap-0.5 font-semibold text-gray-700', className)}
-        aria-label={`Score: ${score.toFixed(1)} out of 5`}
+        aria-label={`Score: ${formatReviewScore(score)} out of 5`}
       >
         <Star size={SIZES[size]} className="fill-amber-400 text-amber-400" aria-hidden />
-        {score.toFixed(1)}
+        {formatReviewScore(score)}
       </span>
     );
   }

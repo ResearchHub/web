@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { AdminMenu } from '@/components/RfpLanding/AdminMenu';
 import { isLightSet, type SetId } from '../theme';
 import { SET_INFO } from '../sets/registry';
 import { DEFAULT_HERO, HERO_INFO, type HeroId } from '../sets/heroes';
@@ -55,13 +56,20 @@ export function Hero({
             <Logo size={30} variant={isLightSet(set) ? undefined : 'white'} />
           </Link>
         </div>
-        <a
-          href="#how-it-works"
-          className="whitespace-nowrap text-[14.5px] font-medium text-[var(--o-text)] underline decoration-[color:var(--o-line-2)] underline-offset-4 hover:decoration-current"
-        >
-          <span className="tablet:hidden">Our process</span>
-          <span className="hidden tablet:inline">Learn about our process</span>
-        </a>
+        <div className="flex items-center gap-1.5">
+          <a
+            href="#how-it-works"
+            className="whitespace-nowrap text-[14.5px] font-medium text-[var(--o-text)] underline decoration-[color:var(--o-line-2)] underline-offset-4 hover:decoration-current"
+          >
+            <span className="tablet:hidden">Our process</span>
+            <span className="hidden tablet:inline">Learn about our process</span>
+          </a>
+          <AdminMenu
+            work={rfp.menuWork}
+            rfpHref={rfp.rfpHref}
+            className="text-[var(--o-text)] hover:bg-[rgb(var(--o-text-rgb)/0.08)]"
+          />
+        </div>
       </header>
 
       {/* On phones the figure takes the top 40% of min(hero height, 2.16 ×

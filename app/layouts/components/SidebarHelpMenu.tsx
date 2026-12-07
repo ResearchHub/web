@@ -1,19 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { ArrowUpRight, Bot, ChevronUp, CircleHelp, Megaphone, Sprout } from 'lucide-react';
+import { ChevronUp, CircleHelp } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useChangelogSeen } from '@/components/changelog/useChangelogSeen';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { RadiatingDot } from '@/components/ui/RadiatingDot';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
-import { CURRENCIES, LEGAL_LINKS, RESOURCE_LINKS, SOCIAL_LINKS } from './helpLinks';
-
-const MENU_ROW =
-  'flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 outline-none transition-colors data-[highlighted]:bg-gray-50';
-
-const SEPARATOR = 'mx-1 my-1.5 h-px bg-gray-100';
+import { HelpMenuItems, MENU_SEPARATOR as SEPARATOR } from './HelpMenuItems';
+import { CURRENCIES, LEGAL_LINKS, SOCIAL_LINKS } from './helpLinks';
 
 /**
  * The sidebar's footer as a single row. What used to be spread across it (the
@@ -22,7 +17,7 @@ const SEPARATOR = 'mx-1 my-1.5 h-px bg-gray-100';
  * in one menu, so the column keeps its height for navigation and documents.
  */
 export function SidebarHelpMenu() {
-  const { hasSeen: hasSeenChangelog, markSeen: markChangelogSeen } = useChangelogSeen();
+  const { hasSeen: hasSeenChangelog } = useChangelogSeen();
   const { showUSD, toggleCurrency } = useCurrencyPreference();
   const currency = showUSD ? 'USD' : 'RSC';
 
@@ -48,39 +43,7 @@ export function SidebarHelpMenu() {
           </button>
         }
       >
-        <DropdownMenu.Item asChild onSelect={markChangelogSeen}>
-          <Link href="/changelog" className={MENU_ROW}>
-            <Megaphone className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-            <span className="flex-1">What’s new</span>
-            {!hasSeenChangelog && (
-              <span className="rounded-full bg-orange-50 px-1.5 text-[11px] font-semibold text-orange-700">
-                New
-              </span>
-            )}
-          </Link>
-        </DropdownMenu.Item>
-        {/* Connect AI agent */}
-        <DropdownMenu.Item asChild>
-          <Link href="/agents" className={MENU_ROW}>
-            <Bot className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-            <span className="flex-1">Connect AI agent</span>
-          </Link>
-        </DropdownMenu.Item>
-        <DropdownMenu.Item asChild>
-          <Link href="/endowment" className={MENU_ROW}>
-            <Sprout className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-            <span className="flex-1">Endowment</span>
-          </Link>
-        </DropdownMenu.Item>
-        {RESOURCE_LINKS.map(({ label, href, icon: Icon }) => (
-          <DropdownMenu.Item key={label} asChild>
-            <a href={href} target="_blank" rel="noopener noreferrer" className={MENU_ROW}>
-              <Icon className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-              <span className="flex-1">{label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-gray-400" aria-hidden="true" />
-            </a>
-          </DropdownMenu.Item>
-        ))}
+        <HelpMenuItems />
 
         <DropdownMenu.Separator className={SEPARATOR} />
 
