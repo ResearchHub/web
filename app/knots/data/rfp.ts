@@ -6,6 +6,7 @@ import {
   type LiveRfpView,
 } from '@/components/RfpLanding/liveRfp';
 import type { Work } from '@/types/work';
+import type { ProposalsTheme } from '@/components/RfpLanding/proposalsTheme';
 
 /**
  * The Knots of Existence RFP: which ResearchHub post it is, and what the page
@@ -55,4 +56,16 @@ export const FUND_PANEL: FundPanelCopy = {
   successTitle: 'You put {amount} toward the research',
   successText: 'Thank you for backing the studies under this call.',
   taxLine: TAX_DEDUCTIBLE_LINE,
+};
+
+/** The proposals pieces (`components/RfpLanding/RfpProposals.tsx`) in the page's thermal colours. */
+export const PROPOSALS_THEME: ProposalsTheme = {
+  text: 'var(--k-text)',
+  'text-rgb': 'var(--k-text-rgb)',
+  soft: 'var(--k-soft)',
+  mute: 'var(--k-mute)',
+  line: 'var(--k-line)',
+  'line-2': 'var(--k-line-2)',
+  accent: 'var(--k-amber)',
+  'ground-2': 'var(--k-night-2)',
 };

@@ -10,10 +10,12 @@ import {
   Sources,
   TalkToUs,
 } from './components/Sections';
-import { rfpPostId, rfpView } from './data/rfp';
+import { PROPOSALS_THEME, rfpPostId, rfpView } from './data/rfp';
 import { AuditRfpActions } from './components/AuditRfpActions';
 import { PostService } from '@/services/post.service';
 import type { Work } from '@/types/work';
+import { RfpProposalsSection } from '@/components/RfpLanding/RfpProposals';
+import { AddToPoolButton, SubmitProposalButton } from './components/Actions';
 
 /**
  * The RFP's post, as the RFP page's layout loads it, for the post `rfpPostId`
@@ -57,6 +59,14 @@ export default async function AuditPage({
         <Problem />
         <Proposal />
         <Benefits />
+        <RfpProposalsSection
+          rfp={{ ...rfp, totalUsd: rfp.raisedUsd, funder: null }}
+          noun={{ one: 'proposal', many: 'proposals' }}
+          theme={PROPOSALS_THEME}
+          displayClass="a-serif"
+          apply={<SubmitProposalButton size="lg" />}
+          fund={<AddToPoolButton size="lg" className="w-full" />}
+        />
         <AboutResearchHub />
         <TalkToUs />
         <Faq />

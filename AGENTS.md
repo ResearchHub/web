@@ -17,6 +17,56 @@ for API routes, permissions and payloads.
   endpoints, where they are triggered, and why the data could not come from an
   existing response.
 
+## Pull requests
+
+- Start the PR body from `.github/pull_request_template.md`. Passing `--body`
+  to `gh pr create` skips the template, so copy its sections in and delete the
+  ones that don't apply.
+- **Data flow:** when the change adds or changes how data moves (an API call,
+  hook, service, transformer, context, or backend payload), fill in the
+  template's Mermaid swim lane: one lane per layer touched, new steps in a green
+  `rect`, changed steps in an amber `rect`, removed steps named in a `Note`.
+  Skip it for UI-only changes. For example:
+
+  ```mermaid
+  sequenceDiagram
+    participant C as Component
+    participant H as Hook
+    participant S as Service
+    participant API as Django API
+    C->>H: useProposalActivity(docId)
+    H->>S: FeedService.getActivity(docId)
+    rect rgba(34, 197, 94, 0.18)
+      Note over S,API: New
+      S->>API: GET /api/feed/?unified_document_id=
+      API-->>S: results (snake_case)
+    end
+    rect rgba(245, 158, 11, 0.18)
+      Note over H,S: Changed
+      S-->>H: transformFeedEntry() now keeps reviews
+    end
+    H-->>C: entries
+  ```
+
+- **Screenshots:** when the change is visible, add one to four screenshots that
+  show it, cropped to the changed area: before and after if existing UI
+  changed, plus phone width if the layout differs there. Take them from the
+  local dev server; for signed-in screens use the smoke account through
+  Playwright. No screenshots for changes with nothing to see.
+- `gh` can't upload images, and screenshots don't belong on the PR branch.
+  Push them as a single commit to an orphan `pr-assets/<pr-number>` branch,
+  built without a checkout:
+
+  ```bash
+  tree=$(for f in "$SHOTS"/*; do printf '100644 blob %s\t%s\n' "$(git hash-object -w "$f")" "$(basename "$f")"; done | git mktree)
+  sha=$(git commit-tree "$tree" -m "Screenshots for PR <n>; not for merging")
+  git push origin "$sha:refs/heads/pr-assets/<n>"
+  ```
+
+  Then link each image by that commit's SHA (the repo is private, so these
+  render for org members):
+  `<img src="https://github.com/ResearchHub/web/blob/<sha>/<file>?raw=true" width="400" alt="...">`
+
 ## Dependencies
 
 - Use Node 24 (`.nvmrc`) with npm 11. `package.json` `devEngines` requires npm
