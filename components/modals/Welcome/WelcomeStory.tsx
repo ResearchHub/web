@@ -87,7 +87,7 @@ export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
           <X className="h-[18px] w-[18px]" />
         </Button>
 
-        <p className={styles.eyebrow}>One real question, start to finish</p>
+        <p className={styles.eyebrow}>The research process</p>
 
         <ol className={styles.steps}>
           {STORY_STEPS.map((s, i) => {

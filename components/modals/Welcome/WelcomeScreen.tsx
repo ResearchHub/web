@@ -58,8 +58,8 @@ function Fold({
 }
 
 /**
- * A proposal's funding: one bar in two colours, the funders' share first and then what
- * people added, with the split spelled out underneath.
+ * A proposal's funding: one bar in two colours, the funder's share first and then what the
+ * community added, with a chip for each underneath in the same colours.
  */
 function FundLine({ proposal, n }: { proposal: StoryProposal; n: number }) {
   const { orgs, people, orgTotal, peopleTotal, total } = fundingSplit(proposal);
@@ -84,25 +84,25 @@ function FundLine({ proposal, n }: { proposal: StoryProposal; n: number }) {
       </div>
       <div className={styles.split}>
         <span className={styles.sOrg}>
-          <i className={styles.key} />
           <span className={styles.sFaces}>
             {orgs.map((f) => (
               <Face key={f.name} person={f} />
             ))}
           </span>
-          {orgs.length === 1 ? orgs[0].name : `${orgs.length} funders`}
+          {orgs.length === 1 ? 'Funder' : 'Funders'}
           <b>{formatDollars(orgTotal)}</b>
         </span>
         <span className={styles.plus}>+</span>
         <span className={styles.sPpl}>
-          <i className={styles.key} />
           <span className={styles.sFaces}>
-            {people.map((f) => (
-              <Face key={f.name} person={f} />
+            {people.map((f, k) => (
+              <span key={f.name} style={{ transitionDelay: `${150 + k * 150}ms` }}>
+                <Face person={f} />
+              </span>
             ))}
           </span>
-          {people.length} people
-          <b>{formatDollars(peopleTotal)}</b>
+          Community
+          <b>+{formatDollars(peopleTotal)}</b>
         </span>
       </div>
     </div>

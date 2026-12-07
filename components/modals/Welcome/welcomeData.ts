@@ -177,7 +177,7 @@ export const STORY_STEPS = [
   },
   {
     name: 'Fund',
-    line: 'A funder and people fund it together.',
-    sub: 'Athanatos Foundation gave the zebrafish plan $2,707, and 2 people added $300. Both plans are fully funded.',
+    line: 'A funder gives. The community adds.',
+    sub: 'Funders back the plans they believe in, and anyone can chip in alongside them.',
   },
 ];

@@ -732,10 +732,16 @@
   transform-origin: 0 50%;
   transition: transform 1.2s var(--ease);
 }
-.fOrg {
+.fbar .fOrg {
+  flex: 0 1 auto;
+  min-width: 0;
   background: var(--blue);
 }
-.fPpl {
+/* at least a sliver, so a small community share still shows */
+.fbar .fPpl {
+  min-width: 6px;
+  margin-left: 2px;
+  border-radius: 0 8px 8px 0;
   background: #22c55e;
 }
 .story[data-f~='org1'] .pfold[data-row='1'] .fOrg,
@@ -759,10 +765,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 6px 8px;
   margin-top: 9px;
   font-size: 13px;
-  color: #4b5563;
+  font-weight: 500;
 }
 .sOrg,
 .sPpl,
@@ -774,25 +780,32 @@
   opacity: 0;
   transition: opacity 0.5s var(--soft);
 }
+.sOrg,
+.sPpl {
+  height: 28px;
+  padding: 0 10px 0 3px;
+  border-radius: 999px;
+}
+.sOrg {
+  background: var(--blue-50);
+  color: #1e3a8a;
+}
+.sPpl {
+  background: #dcfce7;
+  color: #166534;
+}
 .plus {
   color: #9ca3af;
   font-weight: 600;
 }
 .split b {
-  font-weight: 600;
+  font-weight: 700;
+}
+.sOrg b {
   color: var(--navy);
 }
-.key {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-.sOrg .key {
-  background: var(--blue);
-}
-.sPpl .key {
-  background: #22c55e;
+.sPpl b {
+  color: #15803d;
 }
 .sFaces {
   display: flex;
@@ -800,11 +813,22 @@
 .sFaces .av {
   width: 22px;
   height: 22px;
-  margin-left: -6px;
   border: 2px solid #fff;
 }
-.sFaces .av:first-child {
-  margin-left: 0;
+.sFaces > * + * {
+  margin-left: -6px;
+}
+.sPpl .sFaces > span {
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.4s var(--soft),
+    transform 0.5s var(--out);
+}
+.story[data-f~='ppl1'] .pfold[data-row='1'] .sPpl .sFaces > span,
+.story[data-f~='ppl2'] .pfold[data-row='2'] .sPpl .sFaces > span {
+  opacity: 1;
+  transform: none;
 }
 .story[data-f~='org1'] .pfold[data-row='1'] .sOrg,
 .story[data-f~='org2'] .pfold[data-row='2'] .sOrg,
