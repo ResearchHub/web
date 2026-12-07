@@ -75,12 +75,14 @@ export function FixSuggestion({
           {item.fixNote}
         </p>
       )}
+      {item.state === 'in_review' && (
+        <p className="text-xs text-amber-900">Accepting takes this point off the review bounty.</p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           size="sm"
-          disabled={busy || item.state === 'in_review'}
-          tooltip={item.state === 'in_review' ? 'Award or close the bounty first.' : undefined}
+          disabled={busy}
           onClick={() => editor.changePoint(item.id, { fix: 'accept' })}
           className={cn(SMALL, 'bg-amber-700 hover:bg-amber-800 focus-visible:ring-amber-700')}
         >
