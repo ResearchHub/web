@@ -1,8 +1,5 @@
 import { ExternalLink, Feather, Info } from 'lucide-react';
-import {
-  CollapsibleEditorialBoardSection,
-  EditorialBoardSection,
-} from '@/components/Journal/RHJRightSidebar';
+import { CollapsibleEditorialBoardSection } from '@/components/Journal/JournalDetails';
 import { JournalCollapsibleSection } from '@/components/Journal/JournalCollapsibleSection';
 import { cn } from '@/utils/styles';
 
@@ -42,15 +39,6 @@ function PeerReviewFactList() {
   );
 }
 
-function PeerReviewFacts({ className }: SectionProps) {
-  return (
-    <div className={cn('space-y-2', className)}>
-      <SectionHeading>At a glance</SectionHeading>
-      <PeerReviewFactList />
-    </div>
-  );
-}
-
 function PeerReviewResources({ className }: SectionProps) {
   return (
     <div className={cn('space-y-2', className)}>
@@ -82,36 +70,25 @@ function PeerReviewResources({ className }: SectionProps) {
   );
 }
 
-export function PeerReviewSidebar() {
-  return (
-    <div className="space-y-3">
-      <PeerReviewFacts />
-      <EditorialBoardSection className="pt-3" />
-      <PeerReviewResources className="border-t border-gray-200 pt-3" />
-    </div>
-  );
-}
-
-const MOBILE_SECTION_CLASS = 'rounded-xl border-t-0 bg-gray-50 px-4 py-3';
+const SECTION_CLASS = 'rounded-xl border-t-0 bg-gray-50 px-4 py-3';
 
 /**
- * The right sidebar is hidden below `lg` and this page has no trigger for the
- * layout's mobile drawer, so phones get the same details here, collapsed so the
- * bounties stay near the top. Mirrors the journal page.
+ * The program's facts, resources and editorial board over the bounties, each
+ * collapsed so the bounties stay near the top. Mirrors the journal page.
  */
-export function MobilePeerReviewDetails() {
+export function PeerReviewDetails() {
   return (
-    <div className="my-4 space-y-2 lg:!hidden">
+    <div className="my-4 space-y-2">
       <JournalCollapsibleSection
         title="Peer review details"
         icon={<Info size={16} />}
-        className={MOBILE_SECTION_CLASS}
+        className={SECTION_CLASS}
       >
         <PeerReviewFactList />
         <PeerReviewResources className="mt-4 border-t border-gray-200 pt-3" />
       </JournalCollapsibleSection>
 
-      <CollapsibleEditorialBoardSection className={MOBILE_SECTION_CLASS} />
+      <CollapsibleEditorialBoardSection className={SECTION_CLASS} />
     </div>
   );
 }

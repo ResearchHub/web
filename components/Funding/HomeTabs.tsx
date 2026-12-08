@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Tabs } from '@/components/ui/Tabs';
 import { useFundTabs } from '@/hooks/useFundTabs';
 import { useContentTabsVisibilitySentinel } from '@/hooks/useContentTabsVisibilitySentinel';
@@ -9,7 +10,10 @@ import { isHubEditorOrModerator } from '@/utils/permissions';
 import { ActivityCacheBypassControl } from '@/components/Activity/ActivityCacheBypassControl';
 import { IncludePrivateProposalsControl } from '@/components/Funding/IncludePrivateProposalsControl';
 
-/** The feed's tabs. `/activity`, where the homepage's See all activity leads, is the feed alone. */
+/**
+ * The feed's tabs. `/activity`, where the homepage's See all activity leads, is
+ * the feed alone, under its name instead.
+ */
 export function HomeTabs() {
   const feedAlone = usePathname() === '/activity';
   const { tabs, highlightedTab, handleTabChange, activeTab } = useFundTabs();
@@ -26,7 +30,7 @@ export function HomeTabs() {
     <IncludePrivateProposalsControl locked showAllRfpsToggle />
   ) : undefined;
 
-  if (feedAlone) return null;
+  if (feedAlone) return <PageHeader title="Activity" className="mb-6" />;
 
   return (
     <div ref={tabsSentinelRef} className="mb-6 border-b border-gray-200">

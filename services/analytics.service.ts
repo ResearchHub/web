@@ -69,6 +69,7 @@ export const LogEvent = {
   HOME_HERO_CLOSED: 'home_hero_closed',
   HOME_PROMPT_STARTED: 'home_prompt_started',
   HOME_PROMPT_SUBMITTED: 'home_prompt_submitted',
+  HOME_PROMPT_EMPTY: 'home_prompt_empty',
   HOME_CTA_CLICKED: 'home_cta_clicked',
   HOME_SECTION_VIEWED: 'home_section_viewed',
   HOME_CARD_OPENED: 'home_card_opened',

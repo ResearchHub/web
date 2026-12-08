@@ -88,14 +88,14 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
             Posted {formatTimestamp(postedDate, false)}
           </span>
         )}
-        {/* From lg up the sidebar's RFP card names it; below, the sidebar is hidden. */}
+        {/* The RFP it answers. */}
         {grantTitle &&
           (grantHref ? (
-            <Link href={grantHref} className={cn(BYLINE_LINK_CHIP_CLASS, 'lg:hidden')}>
+            <Link href={grantHref} className={BYLINE_LINK_CHIP_CLASS}>
               <span className="truncate">{grantTitle}</span>
             </Link>
           ) : (
-            <span className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
+            <span className={BYLINE_CHIP_CLASS}>
               <span className="truncate">{grantTitle}</span>
             </span>
           ))}

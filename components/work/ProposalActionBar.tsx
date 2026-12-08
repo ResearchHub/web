@@ -17,11 +17,10 @@ import type { Fundraise } from '@/types/funding';
 import type { LinkedGrant, Work } from '@/types/work';
 
 /**
- * Fund, for the proposal page wherever its funding card is hidden: a bar as
- * wide as the page for how far the fundraise has come, then raised of the
- * goal, the funders and the time left beside the button. On a prize proposal
- * it is the prize card's button instead: Post update for an author, Award
- * prize for the grant creator.
+ * Fund, along the bottom of the proposal page: a bar as wide as the page for
+ * how far the fundraise has come, then raised of the goal, the funders and the
+ * time left beside the button. On a prize proposal it is a single button
+ * instead: Post update for an author, Award prize for the grant creator.
  */
 export function ProposalActionBar({
   work,
@@ -45,7 +44,7 @@ export function ProposalActionBar({
             variant="default"
             size="lg"
             onClick={() => showTab('updates')}
-            className="w-full gap-2 px-6"
+            className="w-full gap-2 px-6 tablet:!ml-auto tablet:!w-auto"
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
             Post update
@@ -66,7 +65,7 @@ export function ProposalActionBar({
     }
     return (
       <StickyActionBar>
-        <FundButton size="lg" icon={Trophy} className="w-full px-6">
+        <FundButton size="lg" icon={Trophy} className="w-full px-6 tablet:!ml-auto tablet:!w-auto">
           {awardActionLabel(fundraise)}
         </FundButton>
       </StickyActionBar>

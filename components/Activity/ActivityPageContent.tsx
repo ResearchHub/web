@@ -28,8 +28,8 @@ export function ActivityPageContent() {
     activate();
   }, [activate]);
 
-  // The scroll container belongs to PageLayout and on a fresh visit, it is not at the top of the page.
-  // This is bad because the FundingPowerCard gets hidden.
+  // The scroll container belongs to PageLayout, and on a fresh visit it is not
+  // at the top of the page: start the feed from the top.
   useEffect(() => {
     if (!hasSavedScrollPosition && scrollContainerRef?.current) {
       scrollContainerRef.current.scrollTop = 0;

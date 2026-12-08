@@ -24,8 +24,9 @@ const BAND_RULE =
  * up, the two centered on each other (the Process under them on smaller
  * screens); the Process is the taller one, so it sets the band's height. A
  * member gets the question and a one-line prompt alone, on a shorter band,
- * as wide as the lists under it, with an X in its top right corner that
- * closes it (`onClose`).
+ * as wide as the lists under it, with an X that closes it (`onClose`). The X
+ * sits in the colored band's top right corner, the top bar's padding in from
+ * the window's edge, under the avatar.
  */
 export function HomeHeroBand({
   audience,
@@ -47,12 +48,15 @@ export function HomeHeroBand({
       )}
     >
       {onClose && (
+        // The band is centered in the window, so half of what the window has
+        // beyond it, less the top bar's 16px (32px from 768px up), puts the X
+        // under the avatar. Below 1384px that is the band's own edge.
         <button
           type="button"
           onClick={onClose}
           aria-label="Close this section"
           title="Close"
-          className="absolute right-0 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 tablet:!top-5"
+          className="absolute right-[calc(16px_-_(100vw_-_100%)_/_2)] top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 tablet:!right-[calc(32px_-_(100vw_-_100%)_/_2)] tablet:!top-6"
         >
           <X className="h-5 w-5" strokeWidth={2.25} aria-hidden="true" />
         </button>

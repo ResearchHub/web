@@ -1,7 +1,7 @@
 import { BookOpen, Info, LifeBuoy, type LucideIcon } from 'lucide-react';
 import { faXTwitter, faDiscord, faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 
-/** The help links the sidebar's "Help & resources" menu and the phone's You panel share. */
+/** The help links in the ☰ menu's "Help & resources". */
 export const RESOURCE_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Docs', href: 'https://docs.researchhub.com/', icon: BookOpen },
   {

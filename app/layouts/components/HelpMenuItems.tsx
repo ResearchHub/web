@@ -6,16 +6,15 @@ import { ArrowUpRight, Bot, Megaphone, Sprout } from 'lucide-react';
 import { useChangelogSeen } from '@/components/changelog/useChangelogSeen';
 import { RESOURCE_LINKS } from './helpLinks';
 
-/** A row of a menu built on `BaseMenu`: the sidebar's help menu and the top bar's menus. */
+/** A row of a menu built on `BaseMenu`: the top bar's menus. */
 export const MENU_ROW =
   'flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 outline-none transition-colors data-[highlighted]:bg-gray-50';
 
 export const MENU_SEPARATOR = 'mx-1 my-1.5 h-px bg-gray-100';
 
 /**
- * "Help & resources" as menu items: what's new, connecting an AI agent, the Endowment and the
- * resource links. The sidebar's help menu and the top bar's menus list these
- * same rows.
+ * "Help & resources" as menu items: what's new, connecting an AI agent, the
+ * Endowment and the resource links, in the top bar's ☰ menu.
  */
 export function HelpMenuItems() {
   const { hasSeen, markSeen } = useChangelogSeen();

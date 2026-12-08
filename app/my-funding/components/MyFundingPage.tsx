@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { useEarningOverview } from '@/components/Earn/lib/hooks/useEarningOverview';
-import { FundingPowerCard } from '@/components/Funding/FundingPowerCard';
 import { ModeratorViewAsFunder } from '@/components/Funding/dashboard/ModeratorViewAsFunder';
 import {
   DECK_SIZE,
@@ -15,8 +14,6 @@ import {
   MyFundingWelcomeHero,
   type HeroCover,
 } from '@/components/Funding/dashboard/MyFundingHero';
-import { MyFundingRail, MyFundingRailSkeleton } from '@/components/Funding/dashboard/MyFundingRail';
-import { PeopleModal } from '@/components/Funding/dashboard/PeopleModal';
 import {
   parseViewedFunderId,
   useFunderOverview,
@@ -27,7 +24,6 @@ import { useMyFundingSeen } from '@/components/Funding/dashboard/hooks/useMyFund
 import { useViewedAuthorId } from '@/components/Funding/dashboard/hooks/useViewedAuthorId';
 import {
   buildFundedRows,
-  buildOwnFunders,
   buildOwnProposals,
   buildRfpCards,
   buildSupportedPeople,
@@ -52,6 +48,7 @@ import { useActivityFeed } from '@/hooks/useActivityFeed';
 import type { ActivityCommentType } from '@/services/activity.service';
 import type { EarningAmount } from '@/types/user';
 import { cn } from '@/utils/styles';
+import { COLUMN_CONTAINER, PAGE_COLUMNS } from '@/app/layouts/pageWidth';
 import { MyFundingActivityContent } from './MyFundingActivityContent';
 import { MyFundingContent, type MyFundingTab } from './MyFundingContent';
 import { MyFundingDataError } from './MyFundingDataError';
@@ -104,9 +101,8 @@ function TabLabel({ label, count }: { readonly label: string; readonly count?: n
 /**
  * My Funding, built from what its user does rather than what they say they
  * are: what they gave and to whom, the RFPs they run, the proposals they wrote
- * and the reviews they published. Each side they are on adds its tab, its
- * sections and its part of the rail; someone who has done nothing yet gets the
- * ways in.
+ * and the reviews they published. Each side they are on adds its tab and its
+ * sections; someone who has done nothing yet gets the ways in.
  */
 export function MyFundingPage() {
   const router = useRouter();
@@ -178,10 +174,6 @@ export function MyFundingPage() {
     () => buildOwnProposals(documents.published, lastOwnUpdates(activity.entries, authorId), now),
     [documents.published, activity.entries, authorId, now]
   );
-  const ownFunders = useMemo(
-    () => buildOwnFunders(ownProposals, authorId),
-    [ownProposals, authorId]
-  );
   const upNext = useMemo(
     () =>
       buildUpNext({
@@ -231,8 +223,6 @@ export function MyFundingPage() {
     },
     [router, searchParams]
   );
-
-  const [peopleOpen, setPeopleOpen] = useState<'scientists' | 'funders' | null>(null);
 
   // The page's frame and a placeholder header while the account loads, so
   // nothing pops in around the header later.
@@ -328,7 +318,7 @@ export function MyFundingPage() {
       : []),
   ];
 
-  // The hero keeps the tab bar to the main column's width.
+  // The hero runs the tab bar across the page's column.
   const tabBar = (
     <Tabs
       tabs={tabs}
@@ -359,33 +349,10 @@ export function MyFundingPage() {
     <MyFundingHero headline={copy.headline} line={copy.line} covers={covers} tabs={tabBar} />
   );
 
-  // The whole rail shows for everyone; like the header, it waits until every
-  // source has loaded.
-  const rail = !isSettled ? (
-    <MyFundingRailSkeleton />
-  ) : (
-    <MyFundingRail
-      given={given}
-      matched={givingOverview?.communityMatch}
-      raised={hasProposals ? raised : undefined}
-      reviewEarned={hasReviews ? reviewEarned : undefined}
-      people={people}
-      institutions={givingOverview?.supportedInstitutions}
-      funders={hasProposals ? ownFunders : []}
-      onShowAll={setPeopleOpen}
-    />
-  );
-
   const ownDrafts = isOwnPage ? drafts : [];
 
   return (
-    <PageLayout
-      contentWidth="narrow"
-      rightSidebar={rail}
-      rightSidebarAbove={isOwnPage ? <FundingPowerCard className="w-full" /> : undefined}
-      rightSidebarTopOffset="aligned"
-      topBanner={hero}
-    >
+    <PageLayout contentWidth="narrow" topBanner={hero}>
       {(overview.error || documents.error) && (
         <div className="mb-4">
           <MyFundingDataError message="Some funding data failed to load. Please refresh and try again." />
@@ -431,23 +398,6 @@ export function MyFundingPage() {
           onTabChange={handleTabChange}
         />
       )}
-
-      <PeopleModal
-        isOpen={peopleOpen === 'scientists'}
-        onClose={() => setPeopleOpen(null)}
-        title="Scientists you support"
-        people={people.map((person) => ({
-          profile: person.profile,
-          detail: person.proposalTitle,
-          amount: format(person.youGave, { shorten: true }),
-        }))}
-      />
-      <PeopleModal
-        isOpen={peopleOpen === 'funders'}
-        onClose={() => setPeopleOpen(null)}
-        title="Your funders"
-        people={ownFunders.map((profile) => ({ profile }))}
-      />
     </PageLayout>
   );
 }
@@ -524,19 +474,24 @@ function heroCovers(
 function HeroSkeleton() {
   return (
     <div className="border-b border-gray-200 bg-gray-50" aria-hidden="true">
-      <div className="mx-auto max-w-[1012px] animate-pulse px-4 pt-10 tablet:!px-8 sm:pt-12">
-        <div className="lg:grid lg:min-h-[302px] lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[1fr_auto]">
+      <div className={cn(COLUMN_CONTAINER, 'animate-pulse pt-10 sm:pt-12')}>
+        <div
+          className={cn(
+            'lg:grid lg:min-h-[302px] lg:grid-rows-[1fr_auto] lg:gap-x-9',
+            PAGE_COLUMNS
+          )}
+        >
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-center">
             <div className="h-10 w-11/12 rounded-lg bg-gray-200 sm:h-12" />
             <div className="mt-2 h-10 w-2/3 rounded-lg bg-gray-200 sm:h-12" />
             <div className="mt-5 h-5 w-3/4 rounded bg-gray-200" />
           </div>
-          <div className="hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-6 lg:-mt-12 lg:flex lg:items-center lg:justify-end">
+          <div className="hidden lg:col-start-2 lg:row-start-1 lg:-mr-6 lg:-mt-12 lg:flex lg:items-center lg:justify-end">
             <div className={cn('flex items-center justify-center', DECK_SIZE.box)}>
               <div className="h-[200px] w-[164px] -rotate-3 rounded-2xl bg-gray-200" />
             </div>
           </div>
-          <div className="mt-8 flex h-12 items-center gap-6 border-b border-gray-200 sm:mt-10 lg:col-start-1 lg:row-start-2 lg:self-end">
+          <div className="mt-8 flex h-12 items-center gap-6 border-b border-gray-200 sm:mt-10 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:self-end">
             <div className="h-4 w-20 rounded bg-gray-200" />
             <div className="h-4 w-16 rounded bg-gray-200" />
             <div className="h-4 w-16 rounded bg-gray-200" />
@@ -550,13 +505,7 @@ function HeroSkeleton() {
 /** The whole page while the signed-in account is still loading. */
 function MyFundingLoading() {
   return (
-    <PageLayout
-      contentWidth="narrow"
-      rightSidebar={<MyFundingRailSkeleton />}
-      rightSidebarAbove={<FundingPowerCard className="w-full" />}
-      rightSidebarTopOffset="aligned"
-      topBanner={<HeroSkeleton />}
-    >
+    <PageLayout contentWidth="narrow" topBanner={<HeroSkeleton />}>
       <ul className="space-y-3" aria-hidden="true">
         {[0, 1, 2].map((index) => (
           <li key={index} className="h-24 animate-pulse rounded-xl bg-gray-100" />

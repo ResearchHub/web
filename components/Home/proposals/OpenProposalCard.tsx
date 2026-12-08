@@ -25,7 +25,8 @@ import {
  * edge; who wrote it and which RFP it answers, or the nonprofit its funds go
  * to; its title, its peer review score once a review is scored and who funded
  * it, then a bar of how far it is toward its goal, and the goal beside
- * Contribute. Faces open profiles; the rest of the card opens the proposal.
+ * Contribute. Faces open profiles and the score its reviews, listing who
+ * reviewed it on hover; the rest of the card opens the proposal.
  */
 export function OpenProposalCard({
   entry,
@@ -130,7 +131,19 @@ export function OpenProposalCard({
         {/* Its score and who funded it; nothing until it has either. */}
         {(score != null || funders > 0) && (
           <div className={CARD_PEOPLE}>
-            {score != null && <CardReviewScore score={score} />}
+            {score != null && (
+              <CardReviewScore
+                score={score}
+                reviews={content.reviews}
+                reviewsHref={buildWorkUrl({
+                  id: content.id,
+                  slug: content.slug,
+                  contentType: 'preregistration',
+                  tab: 'reviews',
+                })}
+                onOpen={onOpen}
+              />
+            )}
             {score != null && funders > 0 && <CardDot />}
             <CardFunders
               faces={(fundraise?.contributors.topContributors ?? []).map(({ authorProfile }) => ({

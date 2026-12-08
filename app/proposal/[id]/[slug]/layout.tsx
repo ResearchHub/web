@@ -8,7 +8,6 @@ import { PageLayout } from '@/app/layouts/PageLayout';
 import { WorkHeaderProposal, WorkTabProvider } from '@/components/work/WorkHeader/index';
 import { FundPanelProvider } from '@/components/Funding/FundPanelContext';
 import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants';
-import { ProposalSidebar } from '@/components/work/ProposalSidebar';
 import { ProposalByline } from '@/components/work/ProposalByline';
 import { ProposalTabs } from '@/components/work/ProposalTabs';
 import { ProposalActionBar } from '@/components/work/ProposalActionBar';
@@ -89,16 +88,13 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
       : undefined;
 
   // Laid out as the RFP page is: the cover with the tabs across the page under
-  // it, then the byline over each tab's content, with the funding card in the
-  // sidebar and a Fund bar where the sidebar is hidden.
+  // it, then the byline over each tab's content, and a Fund bar along the
+  // bottom.
   return (
     <WorkTabProvider>
       <FundPanelProvider>
         <PageLayout
           contentWidth="narrow"
-          // The funding card's top lines up with the byline's.
-          rightSidebarTopOffset="aligned"
-          rightSidebarBare
           topBanner={
             <WorkHeaderProposal
               work={work}
@@ -116,20 +112,9 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
           pageTabs={
             <ProposalTabs work={work} metadata={metadata} updatesCount={authorPosts.length} />
           }
-          rightSidebar={
-            <ProposalSidebar
-              work={work}
-              metadata={metadata}
-              updatesCount={authorPosts.length}
-              // Newest first, so the first is the latest.
-              latestUpdateDate={authorPosts[0]?.createdDate}
-            />
-          }
         >
           <ProposalByline work={work} metadata={metadata} />
-          {metadata.fundraising && (
-            <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />
-          )}
+          {metadata.fundraising && <RecommendedDafGrants fundraiseId={metadata.fundraising.id} />}
           <Suspense>{children}</Suspense>
           {metadata.fundraising && (
             <ProposalActionBar

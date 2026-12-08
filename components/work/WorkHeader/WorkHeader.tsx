@@ -62,10 +62,10 @@ interface WorkHeaderProps {
     badges?: ReactNode;
   };
   /**
-   * Below lg the sidebar opens in a drawer from the header. A page that shows
-   * everything its sidebar holds on phones anyway leaves the button out.
+   * The work's details open in a sheet from the header (WorkInsightsDrawer).
+   * A page that has no such sheet leaves the button out.
    */
-  hideSidebarButton?: boolean;
+  hideInsightsButton?: boolean;
 }
 
 export function WorkHeader({
@@ -79,7 +79,7 @@ export function WorkHeader({
   reviewsTabUrl: reviewsTabUrlOverride,
   hideVoteWidget = false,
   cover,
-  hideSidebarButton = false,
+  hideInsightsButton = false,
 }: WorkHeaderProps) {
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
   const [isAddToListModalOpen, setIsAddToListModalOpen] = useState(false);
@@ -152,7 +152,7 @@ export function WorkHeader({
           shareToken,
         }));
 
-  const { setMobileSidebarOpen } = useWorkTab();
+  const { setInsightsOpen } = useWorkTab();
 
   const shareBlockReason = getPublicShareBlockReason(work);
   const canPublicShare = shareBlockReason === null;
@@ -237,10 +237,10 @@ export function WorkHeader({
       >
         <FontAwesomeIcon icon={isInList ? faBookmarkSolid : faBookmark} className="h-5 w-5" />
       </button>
-      {!hideSidebarButton && (
+      {!hideInsightsButton && (
         <button
-          onClick={() => setMobileSidebarOpen(true)}
-          className={cn(btnClass, 'lg:hidden')}
+          onClick={() => setInsightsOpen(true)}
+          className={btnClass}
           aria-label="Show insights"
         >
           <Lightbulb className="h-5 w-5" />

@@ -11,12 +11,12 @@ import { PeerReviewsSection } from './components/PeerReviewsSection';
 import { buildWorkUrl } from '@/utils/url';
 import { useMemo } from 'react';
 
-interface WorkRightSidebarProps {
+interface WorkInsightsProps {
   work: Work;
   metadata: WorkMetadata;
 }
 
-export const WorkRightSidebar = ({ work, metadata }: WorkRightSidebarProps) => {
+export const WorkInsights = ({ work, metadata }: WorkInsightsProps) => {
   // Check if any version is part of the ResearchHub journal
   const hasResearchHubJournalVersions = useMemo(() => {
     return (work.versions || []).some((version) => version.isResearchHubJournal);

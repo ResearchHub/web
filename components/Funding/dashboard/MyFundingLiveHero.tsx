@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Bell, CircleCheck, Coins, DollarSign, Inbox, Star } from 'lucide-react';
 import { DISPLAY_FONT, HeadlineAmount } from '@/components/Funding/dashboard/MyFundingHero';
 import { cn } from '@/utils/styles';
+import { COLUMN_CONTAINER } from '@/app/layouts/pageWidth';
 
 type Tone = 'blue' | 'green' | 'amber';
 
@@ -87,7 +88,12 @@ export function MyFundingLiveHero({ actions }: MyFundingLiveHeroProps) {
       aria-label="My Funding"
       className="overflow-hidden border-b border-gray-200 bg-gray-50"
     >
-      <div className="mx-auto flex max-w-[1012px] flex-col px-4 tablet:!px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+      <div
+        className={cn(
+          COLUMN_CONTAINER,
+          'flex flex-col lg:flex-row lg:items-center lg:justify-between lg:gap-10'
+        )}
+      >
         <div className="min-w-0 max-w-[470px] pt-6 lg:py-10">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
             <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />

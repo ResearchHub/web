@@ -3,7 +3,7 @@
  * components.
  */
 
-/** Rotated through as the prompt box's placeholder; an empty send uses the one showing. */
+/** Rotated through as the prompt box's placeholder. */
 export const HOME_PROMPT_EXAMPLES: readonly string[] = [
   'Fund early-career labs testing antivirals for long COVID',
   'Find out why some people age more slowly',
@@ -13,7 +13,7 @@ export const HOME_PROMPT_EXAMPLES: readonly string[] = [
 
 /**
  * The members' one-line prompt's placeholder: one example, standing still,
- * short enough to show whole on a phone. An empty send uses it.
+ * short enough to show whole on a phone.
  */
 export const HOME_MEMBER_PROMPT_EXAMPLE = 'What slows down aging?';
 

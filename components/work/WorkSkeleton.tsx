@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import { cn } from '@/utils/styles';
+import { COLUMN_CONTAINER } from '@/app/layouts/pageWidth';
 import DocumentSkeleton from '@/components/skeletons/DocumentSkeleton';
 
 const TAB_WIDTHS = ['w-16', 'w-24', 'w-28', 'w-32', 'w-24'];
@@ -47,7 +48,7 @@ export function WorkHeaderSkeleton({ tabCount = 4, titleSlug }: WorkHeaderSkelet
 
   return (
     <div className="w-full bg-gray-50/80 border-b border-gray-200 animate-pulse">
-      <div className="max-w-[1180px] mx-auto px-4 tablet:!px-8 pt-6">
+      <div className={cn(COLUMN_CONTAINER, 'pt-6')}>
         <div className="flex-1 min-w-0">
           {/* Title */}
           {slug ? (

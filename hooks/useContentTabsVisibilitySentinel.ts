@@ -6,7 +6,7 @@ import { useSetContentTabsHidden } from '@/contexts/FeedTabsVisibilityContext';
 
 /**
  * Observes a sentinel in the scroll container and reports when content tabs
- * have scrolled out of view (so the TopBar can show a sticky copy).
+ * have scrolled out of view (so the top bar can show a copy under it).
  */
 export function useContentTabsVisibilitySentinel(enabled = true) {
   const sentinelRef = useRef<HTMLDivElement>(null);

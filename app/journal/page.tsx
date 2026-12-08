@@ -5,14 +5,13 @@ import { Landmark } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { PageLayout } from '@/app/layouts/PageLayout';
+import { COLUMN_CONTAINER, PAGE_COLUMNS } from '@/app/layouts/pageWidth';
 import { Icon } from '@/components/ui/icons/Icon';
 import {
-  AboutTheJournal,
   AboutTheJournalContent,
   CollapsibleEditorialBoardSection,
   JournalResources,
-  RHJRightSidebar,
-} from '@/components/Journal/RHJRightSidebar';
+} from '@/components/Journal/JournalDetails';
 import { JournalCollapsibleSection } from '@/components/Journal/JournalCollapsibleSection';
 import { JournalPageContent } from './JournalPageContent';
 
@@ -144,32 +143,31 @@ const JournalTimeline = () => (
   </div>
 );
 
-const MOBILE_SECTION_CLASS = 'rounded-xl border-t-0 bg-gray-50 px-4 py-3';
+const SECTION_CLASS = 'rounded-xl border-t-0 bg-gray-50 px-4 py-3';
 
 /**
- * The right sidebar is hidden below `lg`, and this page has no trigger for the
- * layout's mobile sidebar drawer, so mobile users get the same details here.
- * Both sections start collapsed to keep the reports themselves above the fold.
+ * The journal's details and editorial board over the reports, both collapsed
+ * to keep the reports themselves above the fold.
  */
-const MobileJournalDetails = () => (
-  <div className="my-4 space-y-2 lg:!hidden">
+const JournalDetails = () => (
+  <div className="my-4 space-y-2">
     <JournalCollapsibleSection
       title="Journal details"
       icon={<Landmark size={16} />}
-      className={MOBILE_SECTION_CLASS}
+      className={SECTION_CLASS}
     >
       <AboutTheJournalContent />
       <JournalResources className="mt-4 border-t border-gray-200 pt-3" />
     </JournalCollapsibleSection>
 
-    <CollapsibleEditorialBoardSection className={MOBILE_SECTION_CLASS} />
+    <CollapsibleEditorialBoardSection className={SECTION_CLASS} />
   </div>
 );
 
 const JournalHero = () => (
   <div className="relative border-b border-gray-200 bg-gray-50">
-    <div className="relative z-10 mx-auto max-w-[1012px] px-4 py-10 tablet:!px-8 sm:py-12">
-      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center lg:gap-0">
+    <div className={cn(COLUMN_CONTAINER, 'relative z-10 py-10 sm:py-12')}>
+      <div className={cn('flex flex-col gap-10 lg:grid lg:items-center lg:gap-x-9', PAGE_COLUMNS)}>
         <div className="min-w-0">
           <h1
             className="text-4xl font-bold leading-[1.05] tracking-[-0.032em] text-[#0b1530] sm:text-5xl"
@@ -187,9 +185,8 @@ const JournalHero = () => (
           <JournalTimeline />
         </div>
 
-        {/* Wide screens only, in the sidebar's column as on My Funding: pushed past
-            the right padding so the cards center over the sidebar below. */}
-        <div className="hidden lg:-mr-8 lg:flex lg:justify-center lg:pl-8">
+        {/* Wide screens only, beside the headline. */}
+        <div className="hidden lg:flex lg:justify-center">
           <JournalIssueCards />
         </div>
       </div>
@@ -199,17 +196,8 @@ const JournalHero = () => (
 
 export default function JournalNewPage() {
   return (
-    <PageLayout
-      contentWidth="narrow"
-      topBanner={<JournalHero />}
-      rightSidebar={
-        <div className="space-y-3">
-          <AboutTheJournal />
-          <RHJRightSidebar />
-        </div>
-      }
-    >
-      <MobileJournalDetails />
+    <PageLayout contentWidth="narrow" topBanner={<JournalHero />}>
+      <JournalDetails />
       <JournalPageContent />
     </PageLayout>
   );

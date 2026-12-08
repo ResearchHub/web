@@ -72,7 +72,7 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
         }}
         // Its phone page has the pool (byline, action bar) and the activity
         // (Activity tab) already.
-        hideSidebarButton
+        hideInsightsButton
       />
 
       {fundingPool?.status === 'OPEN' && (

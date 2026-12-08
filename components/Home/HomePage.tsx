@@ -16,7 +16,7 @@ import { MarketSection } from './MarketSection';
 import { useOpenFunding } from './useOpenFunding';
 
 /**
- * The homepage `/`, with no left sidebar: its links are in the top bar. A band
+ * The homepage `/`, under the top bar's `home` variant. A band
  * of color holds the hero: the question and the prompt, with the ResearchHub
  * Process beside them for a signed-out visitor (the landing page) and alone,
  * with a one-line prompt, for a member, who can close the band for good
@@ -65,9 +65,7 @@ export function HomePage({
   return (
     <HomeAudienceContext.Provider value={audience}>
       <PageLayout
-        navigation="topBar"
-        contentWidth="wide"
-        rightSidebar={false}
+        topBar="home"
         bottomBanner={
           <>
             {/* An invitation to join, with Sign up: not for members. */}

@@ -2,7 +2,7 @@
 
 import { FC } from 'react';
 import { BookOpen, FileText } from 'lucide-react';
-import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
+import { SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 
 const navigationItems: SidebarNavItem[] = [
   {
@@ -18,8 +18,6 @@ const navigationItems: SidebarNavItem[] = [
     description: '',
   },
 ];
-
-export const ExpertFinderSidebar: FC = () => <SidebarNav items={navigationItems} />;
 
 export const ExpertFinderMenu: FC = () => (
   <SidebarNavMenu

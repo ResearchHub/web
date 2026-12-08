@@ -185,7 +185,7 @@ export function useAIModeDocument({
 
   // A turn on this document settled. The assistant may have renamed it or
   // filled in its details, on the server: fetch them again for the masthead,
-  // the top bar and the sidebar. The loaded note itself is left alone; the
+  // the top bar and the ☰ menu's Drafts. The loaded note itself is left alone; the
   // editor's content arrives through the review.
   const detailsSeqRef = useRef(0);
   const refreshDetails = useCallback(async () => {

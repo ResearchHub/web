@@ -11,7 +11,7 @@ export const metadata: Metadata = buildOpenGraphMetadata({
 
 const NotFoundPage = () => {
   return (
-    <PageLayout rightSidebar={false}>
+    <PageLayout>
       <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
         <div className="text-center px-4">
           <h1 className="text-6xl font-bold text-gray-900 mb-4">404</h1>

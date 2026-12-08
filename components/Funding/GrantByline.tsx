@@ -79,13 +79,12 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
           </li>
         ) : null}
         {fundingPool && backerCount > 0 && (
-          // From lg up the sidebar's pool card shows the backers.
-          <li className={cn(BYLINE_CHIP_CLASS, 'gap-1.5 lg:hidden')}>
+          <li className={cn(BYLINE_CHIP_CLASS, 'gap-1.5')}>
             <FaceStack
               faces={toBackers(fundingPool.contributors.top, true)}
               ringClassName="ring-gray-100"
             />
-            {backerCount} backer{pluralizeSuffix(backerCount)} ·{' '}
+            {backerCount} funder{pluralizeSuffix(backerCount)} ·{' '}
             <span className="font-mono font-semibold">
               {formatFundingAmount(fundingPool.amountRaised, true)}
             </span>

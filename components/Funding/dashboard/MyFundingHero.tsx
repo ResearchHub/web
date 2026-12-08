@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { FUNDING_KIND_ICON } from '@/components/Funding/fundingKind';
 import { cn } from '@/utils/styles';
+import { COLUMN_CONTAINER, PAGE_COLUMNS } from '@/app/layouts/pageWidth';
 
 /** The journal's display face, as the Journal and Peer Review heroes set it. */
 export const DISPLAY_FONT: CSSProperties = {
@@ -71,21 +72,27 @@ interface MyFundingHeroProps {
 export function MyFundingHero({ headline, line, covers, tabs }: MyFundingHeroProps) {
   return (
     <section aria-label="Your funding" className="border-b border-gray-200 bg-gray-50">
-      <div className="mx-auto max-w-[1012px] px-4 pt-10 tablet:!px-8 sm:pt-12">
+      <div className={cn(COLUMN_CONTAINER, 'pt-10 sm:pt-12')}>
         {/* From lg, as tall as the Journal and Peer Review heroes (350px with the
             padding above): the headline centers in the room above the tabs. */}
-        <div className="lg:grid lg:min-h-[302px] lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[1fr_auto]">
+        <div
+          className={cn(
+            'lg:grid lg:min-h-[302px] lg:grid-rows-[1fr_auto] lg:gap-x-9',
+            PAGE_COLUMNS
+          )}
+        >
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-center">
             <h1 className={HEADLINE} style={DISPLAY_FONT}>
               {headline}
             </h1>
             {line && <p className="mt-4 text-lg text-gray-600">{line}</p>}
           </div>
-          {/* Pulled up by the header's top padding, so the deck centers on the whole header. */}
-          <div className="hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:-mr-6 lg:-mt-12 lg:flex lg:items-center lg:justify-end">
+          {/* Pulled up by the header's top padding, so the deck centers on the room above the tabs. */}
+          <div className="hidden lg:col-start-2 lg:row-start-1 lg:-mr-6 lg:-mt-12 lg:flex lg:items-center lg:justify-end">
             <CoverDeck covers={covers} />
           </div>
-          <div className="mt-8 min-w-0 sm:mt-10 lg:col-start-1 lg:row-start-2 lg:self-end">
+          {/* Across the column, as wide as the page under it. */}
+          <div className="mt-8 min-w-0 sm:mt-10 lg:col-span-2 lg:col-start-1 lg:row-start-2 lg:self-end">
             {tabs}
           </div>
         </div>
@@ -106,7 +113,7 @@ interface MyFundingWelcomeHeroProps {
 export function MyFundingWelcomeHero({ line, actions }: MyFundingWelcomeHeroProps) {
   return (
     <section aria-label="My Funding" className="border-b border-gray-200 bg-gray-50">
-      <div className="mx-auto max-w-[1012px] px-4 py-10 tablet:!px-8 sm:py-12">
+      <div className={cn(COLUMN_CONTAINER, 'py-10 sm:py-12')}>
         {/* From lg, as tall as the Journal and Peer Review heroes. */}
         <div className="flex flex-col gap-8 lg:min-h-[254px] lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 max-w-2xl">

@@ -46,15 +46,14 @@ export function ClientProviders({ children, session }: ClientProvidersProps) {
                       <VerificationProvider>
                         <ExchangeRateProvider>
                           <CurrencyPreferenceProvider>
-                            {/* Above the layouts because the left sidebar
-                                carries the funding power card and mounts
-                                outside PageLayout on some routes. */}
+                            {/* Above the layouts: the top bar's account
+                                menu shows the funding power on every page. */}
                             <FundingPowerProvider>
                               <NotificationProvider>
                                 <OrganizationProvider>
-                                  {/* Above the layouts: every page's left
-                                      sidebar lists these documents, and
-                                      navigating must not fetch them again. */}
+                                  {/* Above the layouts: every page's ☰ menu
+                                      lists the drafts, and navigating must
+                                      not fetch them again. */}
                                   <FundingNotesProvider>
                                     <UserListsProvider>
                                       <DismissedFeaturesProvider>

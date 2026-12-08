@@ -4,13 +4,30 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { LogIn, Menu } from 'lucide-react';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { MENU_ROW } from '../components/HelpMenuItems';
-import { HelpSection, MenuSeparator, SiteLinks } from './TopNavMenuParts';
+import {
+  CurrencyRow,
+  DraftsSubmenu,
+  HelpSection,
+  MenuSeparator,
+  PublishSubmenu,
+  SiteLinks,
+  SocialAndLegalRow,
+} from './TopNavMenuParts';
 
 /**
- * The signed-out visitor's ☰ at the top bar's left: the sidebar's public places and
- * help. On a phone it also holds Log in, which the bar drops.
+ * The ☰ at the top bar's left, for visitors and signed-in users alike: the
+ * site's places, help, the currency money is shown in, and the socials and
+ * legal links. A signed-in user's starts with Publish, which opens Request
+ * for Proposal and Proposal beside it, and their drafts. A visitor's also
+ * holds Log in on a phone, which the bar drops there (`onLogIn`).
  */
-export function TopNavSiteMenu({ onLogIn }: { readonly onLogIn: () => void }) {
+export function TopNavSiteMenu({
+  signedIn,
+  onLogIn,
+}: {
+  readonly signedIn: boolean;
+  readonly onLogIn?: () => void;
+}) {
   return (
     <BaseMenu
       align="start"
@@ -26,16 +43,29 @@ export function TopNavSiteMenu({ onLogIn }: { readonly onLogIn: () => void }) {
         </button>
       }
     >
-      <SiteLinks signedIn={false} />
+      {signedIn && (
+        <>
+          <PublishSubmenu />
+          <DraftsSubmenu />
+          <MenuSeparator />
+        </>
+      )}
+      <SiteLinks />
       <MenuSeparator />
       <HelpSection />
-      <div className="tablet:!hidden">
-        <MenuSeparator />
-        <DropdownMenu.Item className={MENU_ROW} onSelect={onLogIn}>
-          <LogIn className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-          <span className="flex-1">Log in</span>
-        </DropdownMenu.Item>
-      </div>
+      <MenuSeparator />
+      <CurrencyRow />
+      <MenuSeparator />
+      <SocialAndLegalRow />
+      {onLogIn && (
+        <div className="tablet:!hidden">
+          <MenuSeparator />
+          <DropdownMenu.Item className={MENU_ROW} onSelect={onLogIn}>
+            <LogIn className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+            <span className="flex-1">Log in</span>
+          </DropdownMenu.Item>
+        </div>
+      )}
     </BaseMenu>
   );
 }

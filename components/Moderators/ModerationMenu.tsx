@@ -12,7 +12,7 @@ import {
   Landmark,
   UserRoundSearch,
 } from 'lucide-react';
-import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
+import { SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
 
 const PENDING_MODERATION_HREF = '/moderators/pending-works';
@@ -78,12 +78,6 @@ const getNavigationItems = (pendingCount: number) =>
   navigationItems.map((item) =>
     item.href === PENDING_MODERATION_HREF ? { ...item, badgeCount: pendingCount } : item
   );
-
-export const ModerationSidebar: FC = () => {
-  const { totalCount } = usePendingCounts();
-
-  return <SidebarNav items={getNavigationItems(totalCount)} />;
-};
 
 export const ModerationMenu: FC = () => {
   const { totalCount } = usePendingCounts();

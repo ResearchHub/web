@@ -6,7 +6,7 @@ import { themeVars, parseSet } from '../theme';
 import { OrchActionsProvider } from './OrchActions';
 
 /**
- * A full-screen page of its own, without the app's sidebar or top bar: the
+ * A full-screen page of its own, without the app's top bar: the
  * ResearchHub logo at the hero's top left is the way home.
  */
 export function OrchShell({

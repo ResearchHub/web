@@ -11,7 +11,7 @@ interface CatalystDesktopOfferProps {
 
 export function CatalystDesktopOffer({ onClaim }: Readonly<CatalystDesktopOfferProps>) {
   return (
-    <PageLayout rightSidebar={false}>
+    <PageLayout>
       <div className="mx-auto max-w-lg px-4 py-12 sm:py-16">
         <div className="offer-card">
           <CatalystVioletBackdrop />

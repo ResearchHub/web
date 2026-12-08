@@ -67,7 +67,7 @@ export function ProfileHeroBanner({ author, refetchAuthorInfo, tabBar }: Profile
 
   return (
     <>
-      <HeroHeader tabBar={tabBar} contentWidth="narrow">
+      <HeroHeader tabBar={tabBar}>
         <div className="flex flex-col sm:!flex-row gap-6">
           {/* Left column - Avatar */}
           <div className="flex-shrink-0">
@@ -169,7 +169,7 @@ export function ProfileHeroBannerSkeleton({
   tabCount?: number;
 }) {
   return (
-    <HeroHeader tabBar={tabBar ?? <ProfileTabsSkeleton count={tabCount} />} contentWidth="narrow">
+    <HeroHeader tabBar={tabBar ?? <ProfileTabsSkeleton count={tabCount} />}>
       <div className="animate-pulse flex flex-col sm:!flex-row gap-6">
         <div className="flex-shrink-0">
           <div className="w-32 h-32 bg-gray-200 rounded-full ring-4 ring-white" />

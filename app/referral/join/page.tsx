@@ -10,7 +10,7 @@ export const metadata = getReferralMetadata({
 
 export default function JoinPage() {
   return (
-    <PageLayout rightSidebar={false}>
+    <PageLayout>
       <JoinPageContent />
     </PageLayout>
   );

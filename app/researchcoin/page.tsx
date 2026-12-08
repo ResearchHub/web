@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
 import { PageLayout } from '../layouts/PageLayout';
-import { ResearchCoinRightSidebar } from '@/components/ResearchCoin/ResearchCoinRightSidebar';
 import { WalletOverview } from '@/components/ResearchCoin/WalletOverview';
 import { StakingOverview } from '@/components/ResearchCoin/StakingOverview';
 import { TransactionFeed } from '@/components/ResearchCoin/TransactionFeed';
@@ -18,6 +17,7 @@ import { useUser } from '@/contexts/UserContext';
 import { useVerification } from '@/contexts/VerificationContext';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { CalloutBanner } from '@/components/banners/CalloutBanner';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { AuthService } from '@/services/auth.service';
 import './researchcoin-wallet.css';
 
@@ -64,11 +64,11 @@ export default function ResearchCoinPage() {
   };
 
   return (
-    <PageLayout contentWidth="narrow" rightSidebar={<ResearchCoinRightSidebar />}>
+    <PageLayout contentWidth="narrow">
       <div className="w-full min-w-0">
         <div className="min-w-0">
           <div className="min-w-0">
-            <h1 className="sr-only">My Wallet</h1>
+            <PageHeader title="My Wallet" className="mb-6" />
           </div>
           <div className="flex min-w-0">
             <div className="flex-1 min-w-0">

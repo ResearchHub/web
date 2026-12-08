@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { PageLayout } from '@/app/layouts/PageLayout';
+import { COLUMN_CONTAINER } from '@/app/layouts/pageWidth';
 import { DashboardSection, SeeAllButton } from '@/components/Funding/dashboard/DashboardSection';
 import { DISPLAY_FONT } from '@/components/Funding/dashboard/MyFundingHero';
 import { Tabs } from '@/components/ui/Tabs';
@@ -15,7 +16,7 @@ const MCP_DOCS_URL = 'https://docs.researchhub.com/researchhub/product-features/
 function AgentsHero({ tabs }: { readonly tabs: ReactNode }) {
   return (
     <section aria-label="Connect your AI agent" className="border-b border-gray-200 bg-gray-50">
-      <div className="mx-auto max-w-[1012px] px-4 pt-10 tablet:!px-8 sm:pt-12">
+      <div className={`${COLUMN_CONTAINER} pt-10 sm:pt-12`}>
         <div className="max-w-2xl">
           <h1
             className="text-4xl font-bold leading-[1.05] tracking-[-0.032em] text-navy sm:text-5xl"
@@ -50,7 +51,7 @@ export function ConnectAgent() {
   );
 
   return (
-    <PageLayout contentWidth="narrow" rightSidebar={false} topBanner={<AgentsHero tabs={tabs} />}>
+    <PageLayout contentWidth="narrow" topBanner={<AgentsHero tabs={tabs} />}>
       <div className="space-y-12 pb-6 pt-4">
         <DashboardSection
           title={`Connect ResearchHub to ${client.name ?? client.label}`}

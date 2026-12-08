@@ -410,22 +410,6 @@ export function lastOwnUpdates(
   return updates;
 }
 
-/** The people backing the user's own proposals, with how many proposals each backed. */
-export function buildOwnFunders(
-  proposals: readonly OwnProposalModel[],
-  /** The proposals' author, who may have given to their own proposal but is not their own funder. */
-  selfAuthorId?: number
-): AuthorProfile[] {
-  const seen = new Map<number, AuthorProfile>();
-  for (const proposal of proposals) {
-    for (const funder of proposal.funders) {
-      if (funder.id === selfAuthorId) continue;
-      if (!seen.has(funder.id)) seen.set(funder.id, funder);
-    }
-  }
-  return Array.from(seen.values());
-}
-
 /** Something on the page that needs the user, at most two at a time. */
 export interface UpNextItem {
   readonly key: string;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CircleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
 import { useHomeAnalytics } from './homeAnalytics';
@@ -15,11 +15,15 @@ const BOX =
 /** One example, so the one-line prompt's placeholder stands still. */
 const MEMBER_EXAMPLES = [HOME_MEMBER_PROMPT_EXAMPLE];
 
+const FIELD_ID = 'home-prompt';
+const ASK_ID = 'home-prompt-ask';
+
 /**
  * The homepage's prompt, which opens an RFP drafted from the words: a
  * two-line box with Draft it under it, its placeholder typing out one example
  * after another, or, `compact` (the members' homepage), one line with Draft it
- * at its end and one example standing still.
+ * at its end and one example standing still. Draft it with nothing typed asks
+ * for a question under the box instead.
  */
 export function HomePromptBox({
   label,
@@ -29,8 +33,11 @@ export function HomePromptBox({
   readonly compact?: boolean;
 }) {
   const [value, setValue] = useState('');
+  const [askingForPrompt, setAskingForPrompt] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { sending, submit } = useDraftItSubmit();
-  const { placeholder, example, stop } = useRotatingExample(
+  const { placeholder, stop } = useRotatingExample(
     compact ? MEMBER_EXAMPLES : HOME_PROMPT_EXAMPLES
   );
   const started = useRef(false);
@@ -38,6 +45,7 @@ export function HomePromptBox({
 
   const onChange = (text: string) => {
     setValue(text);
+    if (text.trim()) setAskingForPrompt(false);
     if (!started.current && text.trim()) {
       started.current = true;
       analytics.promptStarted();
@@ -48,8 +56,14 @@ export function HomePromptBox({
     event?.preventDefault();
     if (sending) return;
     const typed = value.trim();
-    analytics.promptSubmitted(!typed, (typed || example).length);
-    submit(typed || example);
+    if (!typed) {
+      setAskingForPrompt(true);
+      analytics.promptEmpty();
+      (compact ? inputRef : textareaRef).current?.focus();
+      return;
+    }
+    analytics.promptSubmitted(typed.length);
+    submit(typed);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -60,9 +74,30 @@ export function HomePromptBox({
   };
 
   const labelElement = (
-    <label htmlFor="home-prompt" className="sr-only">
+    <label htmlFor={FIELD_ID} className="sr-only">
       {label}
     </label>
+  );
+
+  // Read out when it appears, and tied to the box as what is wrong with it.
+  const field = {
+    id: FIELD_ID,
+    value,
+    onFocus: stop,
+    placeholder,
+    autoComplete: 'off',
+    'aria-invalid': askingForPrompt || undefined,
+    'aria-describedby': askingForPrompt ? ASK_ID : undefined,
+  } as const;
+  const ask = askingForPrompt && (
+    <p
+      id={ASK_ID}
+      role="alert"
+      className="mt-2 flex items-center gap-1.5 pl-1 text-sm font-medium text-red-600"
+    >
+      <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+      Describe a question first.
+    </p>
   );
 
   const draftIt = (
@@ -78,40 +113,40 @@ export function HomePromptBox({
 
   if (compact) {
     return (
-      <form onSubmit={onSubmit} className={cn(BOX, 'flex items-center gap-2 p-1.5 pl-4')}>
-        {labelElement}
-        {/* One line: a long question scrolls inside it. Enter sends. */}
-        <input
-          id="home-prompt"
-          type="text"
-          enterKeyHint="go"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onFocus={stop}
-          placeholder={placeholder}
-          autoComplete="off"
-          className="h-10 min-w-0 flex-1 text-ellipsis border-0 bg-transparent p-0 text-base text-gray-900 outline-none placeholder:text-gray-500 focus:ring-0 tablet:!text-[17px]"
-        />
-        {draftIt}
-      </form>
+      <>
+        <form onSubmit={onSubmit} className={cn(BOX, 'flex items-center gap-2 p-1.5 pl-4')}>
+          {labelElement}
+          {/* One line: a long question scrolls inside it. Enter sends. */}
+          <input
+            {...field}
+            ref={inputRef}
+            type="text"
+            enterKeyHint="go"
+            onChange={(event) => onChange(event.target.value)}
+            className="h-10 min-w-0 flex-1 text-ellipsis border-0 bg-transparent p-0 text-base text-gray-900 outline-none placeholder:text-gray-500 focus:ring-0 tablet:!text-[17px]"
+          />
+          {draftIt}
+        </form>
+        {ask}
+      </>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className={BOX}>
-      {labelElement}
-      <textarea
-        id="home-prompt"
-        rows={2}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onFocus={stop}
-        onKeyDown={onKeyDown}
-        placeholder={placeholder}
-        autoComplete="off"
-        className="block min-h-[58px] w-full resize-none border-0 bg-transparent px-4 pb-0.5 pt-3.5 text-base leading-[1.45] text-gray-900 outline-none placeholder:text-gray-500 focus:ring-0 tablet:!px-5 tablet:!pt-4 tablet:!text-[17px]"
-      />
-      <div className="flex justify-end p-2">{draftIt}</div>
-    </form>
+    <>
+      <form onSubmit={onSubmit} className={BOX}>
+        {labelElement}
+        <textarea
+          {...field}
+          ref={textareaRef}
+          rows={2}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={onKeyDown}
+          className="block min-h-[58px] w-full resize-none border-0 bg-transparent px-4 pb-0.5 pt-3.5 text-base leading-[1.45] text-gray-900 outline-none placeholder:text-gray-500 focus:ring-0 tablet:!px-5 tablet:!pt-4 tablet:!text-[17px]"
+        />
+        <div className="flex justify-end p-2">{draftIt}</div>
+      </form>
+      {ask}
+    </>
   );
 }

@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 import { Tabs } from '@/components/ui/Tabs';
-import { WORK_BOX_WIDTH_CLASS, WORK_ROW_CLASS } from '@/components/work/WorkCover';
+import { WORK_ROW_CLASS } from '@/components/work/WorkCover';
 import { cn } from '@/utils/styles';
 
 type WorkPageTabsProps = Omit<ComponentProps<typeof Tabs>, 'variant'> & {
@@ -12,7 +12,7 @@ type WorkPageTabsProps = Omit<ComponentProps<typeof Tabs>, 'variant'> & {
 
 /**
  * A work page's sections, right under its cover and as wide as it, across the
- * main column and the sidebar. They stick to the top as the page scrolls: on
+ * page. They stick to the top as the page scrolls: on
  * phones right under the top bar while it shows, and at the very top once it
  * slides away. Render them in PageLayout's `pageTabs`, which spans the page.
  */
@@ -41,7 +41,7 @@ export function WorkPageTabs({ id, className, ...tabsProps }: WorkPageTabsProps)
         )}
       >
         <div className={WORK_ROW_CLASS}>
-          <Tabs {...tabsProps} variant="page" className={WORK_BOX_WIDTH_CLASS} />
+          <Tabs {...tabsProps} variant="page" />
         </div>
       </div>
     </>

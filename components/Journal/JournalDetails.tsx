@@ -98,15 +98,6 @@ function SectionHeading({ children }: { children: ReactNode }) {
   return <h3 className="text-sm font-semibold text-gray-800">{children}</h3>;
 }
 
-export function AboutTheJournal({ className }: JournalSectionProps) {
-  return (
-    <div className={cn('space-y-2', className)}>
-      <SectionHeading>About the journal</SectionHeading>
-      <AboutTheJournalContent />
-    </div>
-  );
-}
-
 function EditorList() {
   return (
     <div className="space-y-3">
@@ -117,16 +108,7 @@ function EditorList() {
   );
 }
 
-export function EditorialBoardSection({ className }: JournalSectionProps) {
-  return (
-    <div className={cn('space-y-2', className)}>
-      <SectionHeading>Editorial Board</SectionHeading>
-      <EditorList />
-    </div>
-  );
-}
-
-/** Compact variant for mobile, where the avatar stack previews the editors while collapsed. */
+/** The editorial board, collapsed: the avatar stack previews the editors until it opens. */
 export function CollapsibleEditorialBoardSection({ className }: JournalSectionProps) {
   return (
     <JournalCollapsibleSection
@@ -194,16 +176,6 @@ export function JournalResources({ className }: JournalSectionProps) {
         <div>Address: ResearchHub, 548 Market Street PMB 26680, San Francisco, CA 94104, USA</div>
         <div>ISSN: 3070-3395</div>
       </div>
-    </div>
-  );
-}
-
-export function RHJRightSidebar() {
-  return (
-    <div className="space-y-3">
-      <EditorialBoardSection className="pt-3" />
-
-      <JournalResources className="border-t border-gray-200 pt-3" />
     </div>
   );
 }

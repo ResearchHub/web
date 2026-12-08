@@ -11,7 +11,7 @@ interface UseDocumentTitleOptions {
   readonly editor: Editor | null;
   /** The note's saved title. */
   readonly savedTitle: string;
-  /** Shows a new saved title at once (the sidebar, the top bar's fallback). */
+  /** Shows a new saved title at once (the ☰ menu's Drafts, the top bar's fallback). */
   readonly showSavedTitle: (title: string) => void;
   /** Reports the heading as it changes, for the top bar. */
   readonly reportHeading: (title: string | null) => void;

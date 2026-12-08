@@ -17,7 +17,7 @@ interface SidebarRowProps {
 }
 
 /**
- * One entry in a list in the left sidebar: a document, say. A title too long
+ * One entry in a list in a sidebar: a document, say. A title too long
  * for the row is cut short, and the whole of it shows beside the row on
  * hover.
  */

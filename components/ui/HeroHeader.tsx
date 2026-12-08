@@ -1,5 +1,6 @@
 'use client';
 
+import { COLUMN_CONTAINER } from '@/app/layouts/pageWidth';
 import { cn } from '@/utils/styles';
 
 interface HeroHeaderProps {
@@ -11,7 +12,6 @@ interface HeroHeaderProps {
   children?: React.ReactNode;
   tabBar?: React.ReactNode;
   className?: string;
-  contentWidth?: 'default' | 'narrow';
 }
 
 export function HeroHeader({
@@ -23,10 +23,8 @@ export function HeroHeader({
   children,
   tabBar,
   className,
-  contentWidth = 'default',
 }: HeroHeaderProps) {
   const hasHeader = title || eyebrow || preTitle || subtitle || actions;
-  const contentMaxWidth = contentWidth === 'narrow' ? 'max-w-[1012px]' : 'max-w-[1180px]';
 
   const heading = (
     <>
@@ -49,20 +47,14 @@ export function HeroHeader({
 
   return (
     <div className={cn('w-full bg-gray-50/80', !tabBar && 'border-b border-gray-200', className)}>
-      <div
-        className={cn(
-          contentMaxWidth,
-          'mx-auto px-4 tablet:!px-8',
-          children || tabBar ? 'pt-6' : 'py-6'
-        )}
-      >
+      <div className={cn(COLUMN_CONTAINER, children || tabBar ? 'pt-6' : 'py-6')}>
         {hasHeader && <div className="min-w-0">{heading}</div>}
         {children}
       </div>
 
       {tabBar && (
         <div className="w-full border-b border-gray-200 mt-6">
-          <div className={cn(contentMaxWidth, 'mx-auto px-4 tablet:!px-8')}>{tabBar}</div>
+          <div className={COLUMN_CONTAINER}>{tabBar}</div>
         </div>
       )}
     </div>

@@ -4,7 +4,7 @@ import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { RadiatingDot } from '@/components/ui/RadiatingDot';
 import { PeerReviewHero, PeerReviewHowItWorks } from './PeerReviewHero';
-import { MobilePeerReviewDetails, PeerReviewSidebar } from './PeerReviewSidebar';
+import { PeerReviewDetails } from './PeerReviewDetails';
 import { ReviewsPageContent } from './ReviewsPageContent';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
@@ -24,8 +24,6 @@ export default async function PeerReviewPage() {
           <PeerReviewHowItWorks />
         </>
       }
-      rightSidebar={<PeerReviewSidebar />}
-      rightSidebarTopOffset="aligned"
     >
       <section className="sr-only">
         <p>
@@ -58,7 +56,7 @@ export default async function PeerReviewPage() {
           ways it can improve.
         </p>
       </section>
-      <MobilePeerReviewDetails />
+      <PeerReviewDetails />
       <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
         <RadiatingDot ring color="bg-orange-500" />
         Open peer-review bounties

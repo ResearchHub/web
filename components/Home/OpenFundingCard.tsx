@@ -8,8 +8,10 @@ import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
+import { PeerReviewTooltip } from '@/components/tooltips/PeerReviewTooltip';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { CoverBadge } from '@/components/work/WorkCover';
-import type { FeedEntry, FeedGrantContent } from '@/types/feed';
+import type { FeedEntry, FeedGrantContent, Review } from '@/types/feed';
 import { getAvailableFundingUsd, isRaisingFunds } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { formatDeadline } from '@/utils/date';
@@ -124,14 +126,54 @@ export function CardFunders({
   return <CardPeople faces={faces} label={count(total, 'funder')} />;
 }
 
-/** A peer review score out of 5, as the rest of the site reads it: a star and up to two decimals. */
-export function CardReviewScore({ score }: { readonly score: number }) {
-  return (
-    <span className="flex shrink-0 items-center gap-1 text-gray-700">
+/**
+ * A peer review score out of 5, as the rest of the site reads it: a star and
+ * up to two decimals. Given the reviews (`reviews`, `reviewsHref`), it links
+ * to them above the card's stretched link, and hovering it lists the reviews
+ * the score averages, the AI's and people's, as Activity's covers do. Phones
+ * have no hover: a tap opens the reviews.
+ */
+export function CardReviewScore({
+  score,
+  reviews,
+  reviewsHref,
+  onOpen,
+}: {
+  readonly score: number;
+  readonly reviews?: readonly Review[];
+  readonly reviewsHref?: string;
+  /** Runs when the score's link is followed. */
+  readonly onOpen?: () => void;
+}) {
+  const figure = (
+    <>
       <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
       <span className="sr-only">Peer review score</span>
       <span className={cn(AMOUNT, 'font-semibold')}>{formatReviewScore(score)}</span>
-    </span>
+    </>
+  );
+  // The reviews the score averages: the assessed ones.
+  const averaged = reviews?.filter((review) => review.isAssessed) ?? [];
+  if (!reviewsHref || averaged.length === 0) {
+    return <span className="flex shrink-0 items-center gap-1 text-gray-700">{figure}</span>;
+  }
+  return (
+    <Tooltip
+      content={<PeerReviewTooltip reviews={averaged} averageScore={score} href={reviewsHref} />}
+      position="top"
+      width="w-[320px]"
+      wrapperClassName="relative z-[1] h-auto shrink-0"
+      disableTouchClick
+    >
+      {/* The padding and its negative margin light the score without moving it. */}
+      <Link
+        href={reviewsHref}
+        onClick={onOpen}
+        className="-mx-1 -my-0.5 flex items-center gap-1 rounded-md px-1 py-0.5 text-gray-700 outline-none transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-primary-500"
+      >
+        {figure}
+      </Link>
+    </Tooltip>
   );
 }
 

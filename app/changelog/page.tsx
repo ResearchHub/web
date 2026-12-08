@@ -55,7 +55,7 @@ export default async function ChangelogPage({ searchParams }: Readonly<Changelog
   const postsWithContent = await Promise.all(changelog.entries.map(withContent));
 
   return (
-    <PageLayout rightSidebar={false}>
+    <PageLayout>
       <div className="py-8">
         <div className="mb-12">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Changelog</h1>

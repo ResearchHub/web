@@ -8,6 +8,7 @@ import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { useScrollContainer } from '@/contexts/ScrollContainerContext';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
+import { COLUMN_CONTAINER } from '@/app/layouts/pageWidth';
 
 // Reveal after a nudge of scrolling and hide again near the top. The gap between
 // the two thresholds stops the banner from flickering around the boundary.
@@ -101,7 +102,7 @@ export const JoinResearchHubBanner = () => {
             shadow and inset highlight bevel the top edge so the banner reads as
             a layer sitting above the feed. */}
         <div className="relative bg-gradient-to-t from-white/95 via-white/85 to-white/40 pb-[env(safe-area-inset-bottom,_0px)] shadow-[0_-6px_24px_-4px_rgba(15,23,42,0.13),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm tablet:!pb-0">
-          <div className="mx-auto max-w-[1180px] px-4 py-4 text-center tablet:!px-8 tablet:!py-5">
+          <div className={cn(COLUMN_CONTAINER, 'py-4 text-center tablet:!py-5')}>
             <p className="text-lg font-bold leading-snug text-gray-900 tablet:!text-2xl">
               <span className="lg:!hidden">Fund the next breakthrough</span>
               <span className="hidden lg:!inline">Fund the next scientific breakthrough</span>

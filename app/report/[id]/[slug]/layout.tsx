@@ -3,6 +3,7 @@ import { buildArticleMetadata } from '@/lib/metadata';
 import { stripHtml } from '@/utils/stringUtils';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { RegisteredReportSidebar } from '@/components/work/RegisteredReportSidebar';
+import { WorkInsightsDrawer } from '@/components/work/WorkInsightsDrawer';
 import { RegisteredReportRouteTracker } from '@/components/work/RegisteredReportRouteTracker';
 import { RegisteredReportTabs } from '@/components/work/RegisteredReportTabs';
 import { WorkHeader, WorkTabProvider } from '@/components/work/WorkHeader';
@@ -64,6 +65,7 @@ export default async function RegisteredReportLayout({ params, children }: Reado
   return (
     <WorkTabProvider>
       <PageLayout
+        contentWidth="narrow"
         topBanner={
           <WorkHeader
             work={payload.work}
@@ -87,15 +89,15 @@ export default async function RegisteredReportLayout({ params, children }: Reado
             }
           />
         }
-        rightSidebar={
+      >
+        {children}
+        <WorkInsightsDrawer>
           <RegisteredReportSidebar
             proposal={payload.proposal}
             reportDoi={payload.work.doi}
             reviewsUrl={reviewsTabUrl}
           />
-        }
-      >
-        {children}
+        </WorkInsightsDrawer>
       </PageLayout>
     </WorkTabProvider>
   );

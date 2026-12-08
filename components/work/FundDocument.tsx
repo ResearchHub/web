@@ -261,9 +261,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
   return (
     <div className="mt-2">
       {/* Outside the tab's content, so it stays put across tabs on a phone. */}
-      {showNewKeyInsights && (
-        <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="main" />
-      )}
+      {showNewKeyInsights && <ProposalKeyInsights work={work} bounties={metadata.bounties || []} />}
       {renderTabContent}
       <NewlyCreatedProposalModal
         isOpen={isProposalVideoModalOpen}

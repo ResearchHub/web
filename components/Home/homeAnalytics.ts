@@ -42,8 +42,9 @@ function homeEvents(audience: HomeAudience, signedIn: boolean) {
     heroClosed: () => log(LogEvent.HOME_HERO_CLOSED),
     promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
     /** Sent on Draft it, before a visitor is asked to sign in; a member goes straight to the draft. */
-    promptSubmitted: (usedExample: boolean, length: number) =>
-      log(LogEvent.HOME_PROMPT_SUBMITTED, { used_example: usedExample, length }),
+    promptSubmitted: (length: number) => log(LogEvent.HOME_PROMPT_SUBMITTED, { length }),
+    /** Draft it with nothing typed: the box asks for a question instead. */
+    promptEmpty: () => log(LogEvent.HOME_PROMPT_EMPTY),
     ctaClicked: (cta: HomeCta) => log(LogEvent.HOME_CTA_CLICKED, { cta }),
     sectionViewed: (section: HomeSection) => log(LogEvent.HOME_SECTION_VIEWED, { section }),
     /** `id`: the post's, as on the page it opens; `position`: from 0, in the order shown. */

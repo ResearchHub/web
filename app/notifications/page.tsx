@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { PageLayout } from '@/app/layouts/PageLayout';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { useNotifications } from '@/contexts/NotificationContext';
 import { NotificationList } from '@/components/Notification/NotificationList';
 
@@ -35,8 +36,8 @@ export default function NotificationsPage() {
   });
 
   return (
-    <PageLayout rightSidebar={true} contentWidth="narrow" className="lg:mt-4">
-      <h1 className="sr-only">Notifications</h1>
+    <PageLayout contentWidth="narrow">
+      <PageHeader title="Notifications" className="mb-6" />
       <NotificationList
         notifications={notificationData.results}
         loading={loading}
