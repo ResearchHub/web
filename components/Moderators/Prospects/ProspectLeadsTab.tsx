@@ -7,19 +7,19 @@ import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import { ChoicePills } from '@/components/ui/ChoicePills';
 import { Input } from '@/components/ui/form/Input';
-import { useProspectLeads } from '@/hooks/useProspectLeads';
+import { useProspectPeople } from '@/hooks/useProspectPeople';
 import { useProspectRuns } from '@/hooks/useProspectRuns';
 import type {
-  ProspectLead,
   ProspectLeadFilters,
   ProspectLeadSort,
   ProspectLeadStatus,
+  ProspectPerson,
   ProspectRun,
   ProspectSignal,
   ProspectSource,
 } from '@/types/prospect';
 import { formatTimeAgo } from '@/utils/date';
-import { ProspectLeadCard } from './ProspectLeadCard';
+import { ProspectPersonCard } from './ProspectPersonCard';
 import { SIGNAL_LABEL, SOURCE_LABEL } from './prospectLabels';
 
 const SEARCH_DEBOUNCE_MS = 400;
@@ -74,14 +74,17 @@ function RunSummary({ run }: Readonly<{ run: ProspectRun }>) {
   );
 }
 
-/** Leads found on X, filtered from the URL, with a button that checks X again. */
+/**
+ * Leads found on X, by the person who posted them, filtered from the URL, with
+ * a button that checks X again.
+ */
 export function ProspectLeadsTab() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = filtersFromParams(searchParams);
-  const { leads, count, pageCount, isLoading, error, reload, setLeadStatus, savingIds } =
-    useProspectLeads(filters);
+  const { people, count, pageCount, isLoading, error, reload, setPersonStatus, savingKeys } =
+    useProspectPeople(filters);
   const onRunFinished = useCallback(() => void reload(), [reload]);
   const runs = useProspectRuns(onRunFinished);
   const [searchText, setSearchText] = useState(filters.query ?? '');
@@ -116,11 +119,11 @@ export function ProspectLeadsTab() {
     }
   };
 
-  const handleStatusChange = async (lead: ProspectLead, status: ProspectLeadStatus) => {
+  const handleStatusChange = async (person: ProspectPerson, status: ProspectLeadStatus) => {
     try {
-      await setLeadStatus(lead, status);
+      await setPersonStatus(person, status);
     } catch {
-      toast.error('Could not update the lead. Try again.');
+      toast.error(`Could not update @${person.username}. Try again.`);
     }
   };
 
@@ -194,7 +197,7 @@ export function ProspectLeadsTab() {
       </div>
 
       <div className="mt-4 text-sm text-gray-600">
-        {!isLoading && !error && `${count} ${count === 1 ? 'lead' : 'leads'}`}
+        {!isLoading && !error && `${count} ${count === 1 ? 'person' : 'people'}`}
       </div>
 
       {error && !isLoading && (
@@ -214,7 +217,7 @@ export function ProspectLeadsTab() {
         </div>
       )}
 
-      {!isLoading && !error && leads.length === 0 && (
+      {!isLoading && !error && people.length === 0 && (
         <div className="flex flex-col items-center py-12">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
             <Inbox className="h-8 w-8 text-gray-400" />
@@ -233,13 +236,13 @@ export function ProspectLeadsTab() {
         </div>
       )}
 
-      {!isLoading && !error && leads.length > 0 && (
+      {!isLoading && !error && people.length > 0 && (
         <div className="mt-2 space-y-3">
-          {leads.map((lead) => (
-            <ProspectLeadCard
-              key={lead.id}
-              lead={lead}
-              isSaving={savingIds.has(lead.id)}
+          {people.map((person) => (
+            <ProspectPersonCard
+              key={person.username.toLowerCase()}
+              person={person}
+              isSaving={savingKeys.has(person.username.toLowerCase())}
               onStatusChange={handleStatusChange}
             />
           ))}

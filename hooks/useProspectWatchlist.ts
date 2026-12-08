@@ -1,15 +1,26 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ProspectService } from '@/services/prospect.service';
 import type { ProspectWatchlistAccount } from '@/types/prospect';
+
+/** How often, and how many times, to ask whether X has been asked about new accounts. */
+const LOOKUP_POLL_MS = 3000;
+const LOOKUP_POLL_TRIES = 10;
 
 const byHandle = (a: ProspectWatchlistAccount, b: ProspectWatchlistAccount) =>
   a.handle.localeCompare(b.handle, undefined, { sensitivity: 'base' });
 
-/** The accounts whose X posts the prospect job reads, with adding and removing. */
+/**
+ * The accounts whose X posts the prospect job reads, with adding and removing.
+ * Accounts just added are looked up on X in the background; the list is
+ * fetched again every few seconds until they have been, for half a minute.
+ */
 export function useProspectWatchlist() {
   const [accounts, setAccounts] = useState<ProspectWatchlistAccount[]>([]);
+  // Accounts added here and not yet looked up on X.
+  const [checking, setChecking] = useState<ReadonlySet<number>>(new Set());
+  const pollTries = useRef(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -29,6 +40,26 @@ export function useProspectWatchlist() {
     void reload();
   }, [reload]);
 
+  useEffect(() => {
+    if (checking.size === 0) return;
+    const timeout = window.setTimeout(async () => {
+      pollTries.current += 1;
+      try {
+        const rows = await ProspectService.getWatchlist();
+        setAccounts(rows);
+        const unchecked = new Set(
+          rows.filter((row) => row.xStatus === 'unchecked').map((row) => row.id)
+        );
+        const still = [...checking].filter((id) => unchecked.has(id));
+        setChecking(pollTries.current >= LOOKUP_POLL_TRIES ? new Set() : new Set(still));
+      } catch {
+        // The next add or reload shows where things stand.
+        setChecking(new Set());
+      }
+    }, LOOKUP_POLL_MS);
+    return () => window.clearTimeout(timeout);
+  }, [checking]);
+
   /** Adds the handles it can; the result says which were left out and why. */
   const add = async (handles: string[], note?: string) => {
     const result = await ProspectService.addToWatchlist(handles, note);
@@ -36,6 +67,11 @@ export function useProspectWatchlist() {
     setAccounts((rows) =>
       [...rows.filter((row) => !addedIds.has(row.id)), ...result.added].sort(byHandle)
     );
+    const unchecked = result.added.filter((account) => account.xStatus === 'unchecked');
+    if (unchecked.length > 0) {
+      pollTries.current = 0;
+      setChecking((ids) => new Set([...ids, ...unchecked.map((account) => account.id)]));
+    }
     return result;
   };
 
@@ -44,5 +80,5 @@ export function useProspectWatchlist() {
     setAccounts((rows) => rows.filter((row) => row.id !== accountId));
   };
 
-  return { accounts, isLoading, error, reload, add, remove };
+  return { accounts, checking, isLoading, error, reload, add, remove };
 }
