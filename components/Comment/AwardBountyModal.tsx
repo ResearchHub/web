@@ -11,6 +11,7 @@ import {
   suggestedOutcomes,
 } from '@/components/work/KeyInsights/keyInsights';
 import { outcomesError } from '@/services/aiPeerReview.service';
+import { ApiError } from '@/services/types/api';
 import { Modal } from '@/components/ui/form/Modal';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
@@ -708,6 +709,8 @@ export const AwardBountyModal = ({
       console.error('Failed to submit awards:', error);
       if (error instanceof Error && error.message.includes('No valid awards found')) {
         toast.error('Please ensure at least one award has an amount greater than 0');
+      } else if (error instanceof ApiError && error.status === 402) {
+        toast.error('Not enough RSC in the account paying this bounty. Top it up and try again.');
       } else {
         toast.error(outcomesError(error) ?? 'Failed to submit awards. Please try again.');
       }

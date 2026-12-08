@@ -19,7 +19,6 @@ import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
 import {
   EditableFact,
   EditorError,
-  EditorOnlyNote,
   FixSuggestion,
   RemoveButton,
   RestoreButton,
@@ -76,8 +75,8 @@ export function KeyInsightsSummary({
   const pointCount = view.strengths.length + view.inReview.length + view.weaknesses.length;
   const counts = `${plural(view.strengths.length, 'strength', 'strengths')} and ${plural(
     view.weaknesses.length,
-    'weakness',
-    'weaknesses'
+    'concern',
+    'concerns'
   )}`;
 
   return (
@@ -139,7 +138,7 @@ export function KeyInsightsSummary({
             <span className="inline-flex items-center gap-1.5">
               <span>
                 <span className="font-semibold text-gray-900">{view.weaknesses.length}</span>{' '}
-                {view.weaknesses.length === 1 ? 'weakness' : 'weaknesses'}
+                {view.weaknesses.length === 1 ? 'concern' : 'concerns'}
               </span>
               <ArrowDownRight
                 aria-hidden="true"
@@ -188,7 +187,6 @@ export function KeyInsightsDetails({
   const rowProps = { onShowTab, editor: editsPoints };
   return (
     <div id={id} hidden={hidden}>
-      {editsPoints && <EditorOnlyNote />}
       {editor && <EditorError message={editor.error} />}
       <div className="flex flex-col gap-4 border-t border-gray-100 px-4 pb-0.5">
         {facts.length > 0 && (
@@ -214,7 +212,7 @@ export function KeyInsightsDetails({
 
         <div className={cn('flex flex-col', facts.length === 0 && !showStrip && 'mt-4')}>
           <InsightGroup title="Strengths" items={view.strengths} {...rowProps} />
-          <InsightGroup title="Weaknesses" items={view.weaknesses} {...rowProps} />
+          <InsightGroup title="Concerns" items={view.weaknesses} {...rowProps} />
           <InsightGroup title="In review" items={view.inReview} {...rowProps} />
         </div>
 
@@ -364,7 +362,7 @@ function InsightRow({
               inactive ? 'text-gray-600' : 'text-gray-900'
             )}
           >
-            <span className="sr-only">{isStrength ? 'Strength: ' : 'Weakness: '}</span>
+            <span className="sr-only">{isStrength ? 'Strength: ' : 'Concern: '}</span>
             {label || description}
           </span>
           {chip && (

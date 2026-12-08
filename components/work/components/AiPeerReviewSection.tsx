@@ -94,7 +94,7 @@ export const AiPeerReviewSection: FC<AiPeerReviewSectionProps> = ({ aiPeerReview
             </section>
           )}
           <InsightList heading="Strengths" items={strengths} />
-          <InsightList heading="Weaknesses" items={weaknesses} />
+          <InsightList heading="Concerns" items={weaknesses} />
         </div>
       </SidePanel>
     </SidebarCard>
@@ -124,7 +124,7 @@ function InsightIcon({
   return (
     <Icon
       role="img"
-      aria-label={isStrength ? 'Strength' : 'Weakness'}
+      aria-label={isStrength ? 'Strength' : 'Concern'}
       size={size}
       className={cn('shrink-0', isStrength ? 'text-green-600' : 'text-red-600', className)}
     />

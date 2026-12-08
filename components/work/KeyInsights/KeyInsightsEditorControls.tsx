@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Lock, PencilLine } from 'lucide-react';
+import { Loader2, PencilLine } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
@@ -10,15 +10,6 @@ import { cn } from '@/utils/styles';
 
 /** Small outlined and filled buttons in the editor controls: 13px text, a little gap for an icon. */
 const SMALL = 'gap-1.5 px-2.5 text-[13px]';
-
-export function EditorOnlyNote() {
-  return (
-    <div className="flex items-center gap-2 border-y border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800">
-      <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-      Only editors see these controls.
-    </div>
-  );
-}
 
 export function EditorError({ message }: { message: string | null }) {
   if (!message) return null;
