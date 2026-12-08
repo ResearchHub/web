@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { getSearchHistory, clearSearchHistory } from '@/utils/searchHistory';
 import { buildWorkUrl } from '@/utils/url';
@@ -93,20 +93,31 @@ function visitsToPages(visits: VisitRecord[]): RecentPage[] {
   return collected;
 }
 
+const subscribeToNothing = () => () => {};
+const onClient = () => true;
+const onServerOrHydrating = () => false;
+
 /**
  * The viewer's recent pages plus the ability to forget them. Lifted out of the
  * card so the surrounding column can drop the section entirely once it's
  * cleared, rather than leaving an empty panel behind.
  *
+ * Not hydrated while the server's HTML is being hydrated: history is read
+ * after mount, and the skeleton stands in until then. A section first mounted
+ * on the client (after a navigation) reads history on its first render, so it
+ * never shows the skeleton, which `RecentlyVisitedScript` sized for the
+ * history this browser had when the page was loaded.
+ *
  * Same localStorage + event pattern as useSearchSuggestions.
  */
 export function useRecentlyVisited(): RecentlyVisited {
-  const [visits, setVisits] = useState<VisitRecord[]>([]);
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isClientRender = useSyncExternalStore(subscribeToNothing, onClient, onServerOrHydrating);
+  const [visits, setVisits] = useState<VisitRecord[] | null>(() =>
+    isClientRender ? getSearchHistory() : null
+  );
 
   useEffect(() => {
     setVisits(getSearchHistory());
-    setIsHydrated(true);
 
     const handleStorageChange = () => {
       setVisits(getSearchHistory());
@@ -118,14 +129,14 @@ export function useRecentlyVisited(): RecentlyVisited {
     };
   }, []);
 
-  const pages = useMemo(() => visitsToPages(visits), [visits]);
+  const pages = useMemo(() => visitsToPages(visits ?? []), [visits]);
 
   const clear = useCallback(() => {
     clearSearchHistory();
     setVisits([]);
   }, []);
 
-  return { pages, clear, isHydrated };
+  return { pages, clear, isHydrated: visits !== null };
 }
 
 interface RecentlyVisitedCardProps extends Omit<RecentlyVisited, 'isHydrated'> {
@@ -182,7 +193,11 @@ export function RecentlyVisitedCard({ pages, clear, className }: RecentlyVisited
   );
 }
 
-/** Placeholder shown until localStorage history is readable after hydration. */
+/**
+ * Placeholder shown until localStorage history is readable after hydration.
+ * From the first paint it is hidden when this browser has no history to list,
+ * and draws only as many rows as there are visits: see `RecentlyVisitedScript`.
+ */
 export function RecentlyVisitedCardSkeleton({
   rows,
   className,
@@ -192,8 +207,13 @@ export function RecentlyVisitedCardSkeleton({
   className?: string;
 }) {
   return (
-    <aside className={cn('w-[250px] animate-pulse', className)} aria-hidden>
-      <div className="flex items-center justify-between gap-2">
+    <aside
+      className={cn('w-[250px] animate-pulse', className)}
+      aria-hidden
+      data-recently-visited-skeleton
+    >
+      {/* As tall as the card's title line, so the rows start where its rows do. */}
+      <div className="flex h-5 items-center justify-between gap-2">
         <div className="h-3.5 w-28 rounded bg-gray-200" />
         <div className="h-3 w-10 rounded bg-gray-200" />
       </div>

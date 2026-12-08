@@ -246,3 +246,19 @@ mark {
   border-radius: 0.125rem;
   font-weight: 500;
 }
+
+/*
+ * The Recently visited skeleton is server-rendered and replaced after
+ * hydration. RecentlyVisitedScript marks <html> with how many visits this
+ * browser can list before the page is painted: with none the skeleton stays
+ * hidden, with fewer than its rows only that many are drawn, so the column
+ * below does not move when the real section (or nothing) takes its place.
+ */
+html:not([data-recently-visited]) [data-recently-visited-skeleton],
+html[data-recently-visited='1'] [data-recently-visited-skeleton] li:nth-child(n + 2),
+html[data-recently-visited='2'] [data-recently-visited-skeleton] li:nth-child(n + 3),
+html[data-recently-visited='3'] [data-recently-visited-skeleton] li:nth-child(n + 4),
+html[data-recently-visited='4'] [data-recently-visited-skeleton] li:nth-child(n + 5),
+html[data-recently-visited='5'] [data-recently-visited-skeleton] li:nth-child(n + 6) {
+  display: none;
+}
