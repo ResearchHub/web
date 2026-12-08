@@ -4,9 +4,7 @@ import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/Button';
 import { AlertCircle, Check, Clock, Wrench, type LucideIcon } from 'lucide-react';
 import type { KeyInsightData } from '@/types/aiPeerReview';
-import { formatDate } from '@/utils/date';
 import { cn } from '@/utils/styles';
-import { plural } from './keyInsights';
 
 type Tone = 'hint' | 'wait' | 'done' | 'warn';
 
@@ -18,8 +16,8 @@ const TONES: Record<Tone, { row: string; Icon: LucideIcon }> = {
 };
 
 /**
- * What the author's line says: how to fix a weakness before any re-check,
- * that one is running, or how the last one ended with the counts.
+ * What the author's line says: how to fix a concern,
+ * that a re-check is running, or that all concerns are resolved.
  */
 export function authorLine(
   keyInsight: KeyInsightData,
@@ -36,7 +34,6 @@ export function authorLine(
     };
   }
 
-  const when = keyInsight.recheckedAt ? formatDate(keyInsight.recheckedAt, 'MMM D') : null;
   if (keyInsight.recheckStatus === 'skipped_limit') {
     return {
       tone: 'warn',
@@ -51,33 +48,18 @@ export function authorLine(
       canEdit: true,
     };
   }
-  if (keyInsight.recheckStatus === 'done' && when) {
-    if (counts.open === 0) {
-      return {
-        tone: 'done',
-        text: `Re-checked ${when}. ${counts.resolved === 1 ? 'The concern is' : `All ${counts.resolved} concerns are`} resolved.`,
-        canEdit: false,
-      };
-    }
-    const resolved =
-      counts.resolved > 0
-        ? `${plural(counts.resolved, 'concern', 'concerns')} resolved`
-        : 'An editor confirms each fix. 0 resolved';
-    return {
-      tone: 'done',
-      text: `Re-checked ${when}. ${resolved}, ${counts.open} still open.`,
-      canEdit: true,
-    };
+  if (keyInsight.recheckStatus === 'done' && counts.open === 0) {
+    return { tone: 'done', text: 'All concerns are resolved.', canEdit: false };
   }
   return {
     tone: 'hint',
-    text: 'Addressed a concern? Update the proposal. It is re-checked after you publish.',
+    text: 'Addressed a concern? Edit the proposal and it will be checked again.',
     canEdit: true,
   };
 }
 
 /**
- * For the proposal's authors, at the top of the key insights: weaknesses are
+ * For the proposal's authors, at the top of the key insights: concerns are
  * fixed by updating the proposal, which re-runs the AI after it is published.
  */
 export function KeyInsightsAuthorLine({
