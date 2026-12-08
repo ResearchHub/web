@@ -16,6 +16,8 @@ import {
 
 interface ProspectLeadCardProps {
   lead: ProspectLead;
+  /** A status change is being saved: no second one until it is. */
+  isSaving: boolean;
   onStatusChange: (lead: ProspectLead, status: ProspectLeadStatus) => void;
 }
 
@@ -23,7 +25,11 @@ interface ProspectLeadCardProps {
  * One lead: who posted, what they want, and the words that show it. Everything
  * from X is strangers' text, so it is only ever rendered as plain text.
  */
-export function ProspectLeadCard({ lead, onStatusChange }: Readonly<ProspectLeadCardProps>) {
+export function ProspectLeadCard({
+  lead,
+  isSaving,
+  onStatusChange,
+}: Readonly<ProspectLeadCardProps>) {
   const { author, context } = lead;
   const kind = authorKindLabel(lead.authorKind);
 
@@ -101,16 +107,27 @@ export function ProspectLeadCard({ lead, onStatusChange }: Readonly<ProspectLead
               <Button
                 variant="outlined"
                 size="sm"
+                disabled={isSaving}
                 onClick={() => onStatusChange(lead, 'contacted')}
               >
                 Mark contacted
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => onStatusChange(lead, 'dismissed')}>
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={isSaving}
+                onClick={() => onStatusChange(lead, 'dismissed')}
+              >
                 Dismiss
               </Button>
             </>
           ) : (
-            <Button variant="ghost" size="sm" onClick={() => onStatusChange(lead, 'new')}>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={isSaving}
+              onClick={() => onStatusChange(lead, 'new')}
+            >
               Move back to new
             </Button>
           )}

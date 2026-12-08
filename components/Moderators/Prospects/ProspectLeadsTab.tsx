@@ -81,7 +81,7 @@ export function ProspectLeadsTab() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const filters = filtersFromParams(searchParams);
-  const { leads, count, pageCount, isLoading, error, reload, setLeadStatus } =
+  const { leads, count, pageCount, isLoading, error, reload, setLeadStatus, savingIds } =
     useProspectLeads(filters);
   const onRunFinished = useCallback(() => void reload(), [reload]);
   const runs = useProspectRuns(onRunFinished);
@@ -241,7 +241,12 @@ export function ProspectLeadsTab() {
       {!isLoading && !error && leads.length > 0 && (
         <div className="mt-2 space-y-3">
           {leads.map((lead) => (
-            <ProspectLeadCard key={lead.id} lead={lead} onStatusChange={handleStatusChange} />
+            <ProspectLeadCard
+              key={lead.id}
+              lead={lead}
+              isSaving={savingIds.has(lead.id)}
+              onStatusChange={handleStatusChange}
+            />
           ))}
         </div>
       )}
