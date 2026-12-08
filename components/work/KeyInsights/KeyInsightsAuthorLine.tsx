@@ -55,13 +55,13 @@ export function authorLine(
     if (counts.open === 0) {
       return {
         tone: 'done',
-        text: `Re-checked ${when}. ${counts.resolved === 1 ? 'The weakness is' : `All ${counts.resolved} weaknesses are`} resolved.`,
+        text: `Re-checked ${when}. ${counts.resolved === 1 ? 'The concern is' : `All ${counts.resolved} concerns are`} resolved.`,
         canEdit: false,
       };
     }
     const resolved =
       counts.resolved > 0
-        ? `${plural(counts.resolved, 'weakness', 'weaknesses')} resolved`
+        ? `${plural(counts.resolved, 'concern', 'concerns')} resolved`
         : 'An editor confirms each fix. 0 resolved';
     return {
       tone: 'done',
@@ -71,7 +71,7 @@ export function authorLine(
   }
   return {
     tone: 'hint',
-    text: 'Fixed a weakness? Update the proposal. It is re-checked after you publish.',
+    text: 'Addressed a concern? Update the proposal. It is re-checked after you publish.',
     canEdit: true,
   };
 }
