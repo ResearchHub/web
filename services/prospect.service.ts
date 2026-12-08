@@ -5,6 +5,7 @@ import {
   transformProspectRun,
   transformProspectRunsState,
   transformProspectWatchlistAccount,
+  transformProspectWatchlistAddResult,
   type ProspectLead,
   type ProspectLeadFilters,
   type ProspectLeadStatus,
@@ -12,6 +13,7 @@ import {
   type ProspectRun,
   type ProspectRunsState,
   type ProspectWatchlistAccount,
+  type ProspectWatchlistAddResult,
 } from '@/types/prospect';
 
 const BASE_PATH = '/api/research_ai/prospects';
@@ -41,13 +43,17 @@ export class ProspectService {
   }
 
   /**
-   * Adds an X account by handle (without `@`). Throws `ApiError` 400 for an
-   * invalid handle and 409 when the account is already on the watchlist.
+   * Adds X accounts by handle, with or without `@`. One request adds what it
+   * can: the result names the handles already on the watchlist and the entries
+   * that are not handles.
    */
-  static async addToWatchlist(handle: string, note?: string): Promise<ProspectWatchlistAccount> {
-    const body = note ? { handle, note } : { handle };
+  static async addToWatchlist(
+    handles: string[],
+    note?: string
+  ): Promise<ProspectWatchlistAddResult> {
+    const body = note ? { handles, note } : { handles };
     const raw = await ApiClient.post<any>(`${BASE_PATH}/watchlist/`, body);
-    return transformProspectWatchlistAccount(raw);
+    return transformProspectWatchlistAddResult(raw);
   }
 
   static async removeFromWatchlist(accountId: number): Promise<void> {

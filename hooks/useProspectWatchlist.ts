@@ -29,11 +29,14 @@ export function useProspectWatchlist() {
     void reload();
   }, [reload]);
 
-  /** Throws `ApiError` 400 for an invalid handle and 409 when it is already listed. */
-  const add = async (handle: string, note?: string) => {
-    const account = await ProspectService.addToWatchlist(handle, note);
-    setAccounts((rows) => [...rows.filter((row) => row.id !== account.id), account].sort(byHandle));
-    return account;
+  /** Adds the handles it can; the result says which were left out and why. */
+  const add = async (handles: string[], note?: string) => {
+    const result = await ProspectService.addToWatchlist(handles, note);
+    const addedIds = new Set(result.added.map((account) => account.id));
+    setAccounts((rows) =>
+      [...rows.filter((row) => !addedIds.has(row.id)), ...result.added].sort(byHandle)
+    );
+    return result;
   };
 
   const remove = async (accountId: number) => {

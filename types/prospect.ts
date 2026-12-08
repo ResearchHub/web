@@ -81,9 +81,9 @@ export interface ProspectLeadFilters {
 }
 
 /**
- * An account whose posts the job reads. `listed` came with the starting list,
- * `manual` was added by a moderator, `found` was added after one of its posts
- * became a lead (`foundBy` says which search found it).
+ * An account whose posts the job reads. `manual` was added by a moderator,
+ * `found` was added after one of its posts became a lead (`foundBy` says which
+ * search found it).
  */
 export interface ProspectWatchlistAccount {
   id: number;
@@ -92,11 +92,20 @@ export interface ProspectWatchlistAccount {
   followers: number;
   /** A `ProspectAuthorKind`, or empty when not known. */
   kind: ProspectAuthorKind | '';
-  source: 'listed' | 'found' | 'manual';
+  source: 'found' | 'manual';
   foundBy: 'intent' | 'grok' | '';
   why: string;
   postUrl: string;
   addedAt: string;
+}
+
+/** What adding a list of handles did. */
+export interface ProspectWatchlistAddResult {
+  added: ProspectWatchlistAccount[];
+  /** Handles that were on the watchlist already. */
+  alreadyListed: string[];
+  /** Entries that are not X handles. */
+  invalid: string[];
 }
 
 /** One run of the job that reads X. */
@@ -175,6 +184,12 @@ export const transformProspectWatchlistAccount = createTransformer<any, Prospect
     addedAt: raw.added_at,
   })
 );
+
+export const transformProspectWatchlistAddResult = (raw: any): ProspectWatchlistAddResult => ({
+  added: (raw?.added ?? []).map(transformProspectWatchlistAccount),
+  alreadyListed: raw?.already_listed ?? [],
+  invalid: raw?.invalid ?? [],
+});
 
 export const transformProspectRun = createTransformer<any, ProspectRun>((raw) => ({
   id: raw.id,

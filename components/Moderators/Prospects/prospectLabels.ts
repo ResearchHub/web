@@ -36,7 +36,6 @@ export const authorKindLabel = (kind: string): string | null =>
   AUTHOR_KIND_LABEL[kind as keyof typeof AUTHOR_KIND_LABEL] ?? null;
 
 export const watchlistOriginLabel = (account: ProspectWatchlistAccount): string => {
-  if (account.source === 'listed') return 'Starting list';
   if (account.source === 'manual') return 'Added by a moderator';
   if (account.foundBy === 'intent') return 'Found by phrase search';
   if (account.foundBy === 'grok') return 'Found by Grok search';

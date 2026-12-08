@@ -1,13 +1,13 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { AtSign, Search, Users } from 'lucide-react';
+import { Search, Users } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
 import { ConfirmationModal } from '@/components/ui/form/ConfirmationModal';
+import { Textarea } from '@/components/ui/form/Textarea';
 import { useProspectWatchlist } from '@/hooks/useProspectWatchlist';
-import { ApiError } from '@/services/types/api';
 import type { ProspectWatchlistAccount } from '@/types/prospect';
 import { formatTimestamp } from '@/utils/date';
 import {
@@ -18,14 +18,22 @@ import {
   xProfileUrl,
 } from './prospectLabels';
 
-const HANDLE_PATTERN = /^\w{1,15}$/;
+/** The most handles one request adds. */
+const MAX_HANDLES = 500;
 
-/** The accounts whose every post the job reads: add one by handle, or remove one. */
+/** The handles in a pasted list: split on commas, semicolons and white space. */
+const pastedHandles = (text: string): string[] =>
+  text
+    .split(/[\s,;]+/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+/** The accounts whose every post the job reads: paste handles to add them, or remove one. */
 export function ProspectWatchlistTab() {
   const { accounts, isLoading, error, reload, add, remove } = useProspectWatchlist();
-  const [handle, setHandle] = useState('');
+  const [pasted, setPasted] = useState('');
   const [note, setNote] = useState('');
-  const [handleError, setHandleError] = useState<string | undefined>();
+  const [pastedError, setPastedError] = useState<string | undefined>();
   const [isAdding, setIsAdding] = useState(false);
   const [filter, setFilter] = useState('');
   const [toRemove, setToRemove] = useState<ProspectWatchlistAccount | null>(null);
@@ -43,24 +51,34 @@ export function ProspectWatchlistTab() {
 
   const handleAdd = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const cleaned = handle.trim().replace(/^@/, '');
-    if (!HANDLE_PATTERN.test(cleaned)) {
-      setHandleError('An X handle is 1 to 15 letters, digits or underscores.');
+    const handles = pastedHandles(pasted);
+    if (handles.length === 0) return;
+    if (handles.length > MAX_HANDLES) {
+      setPastedError(`Add up to ${MAX_HANDLES} handles at a time.`);
       return;
     }
-    setHandleError(undefined);
+    setPastedError(undefined);
     setIsAdding(true);
     try {
-      const account = await add(cleaned, note.trim() || undefined);
-      toast.success(`Added @${account.handle} to the watchlist.`);
-      setHandle('');
-      setNote('');
-    } catch (err) {
-      const status = err instanceof ApiError ? err.status : undefined;
-      let message = 'Could not add the account. Try again.';
-      if (status === 409) message = `@${cleaned} is already on the watchlist.`;
-      else if (status === 400) message = `@${cleaned} is not a valid X handle.`;
-      toast.error(message);
+      const { added, alreadyListed, invalid } = await add(handles, note.trim() || undefined);
+      const skipped =
+        alreadyListed.length > 0 ? ` ${alreadyListed.length} already on the watchlist.` : '';
+      if (added.length > 0) {
+        const accounts = added.length === 1 ? `@${added[0].handle}` : `${added.length} accounts`;
+        toast.success(`Added ${accounts}.${skipped}`);
+      } else if (alreadyListed.length > 0) {
+        toast('Every handle is already on the watchlist.');
+      }
+      // What could not be added stays in the box to be corrected.
+      setPasted(invalid.join(', '));
+      if (invalid.length > 0) {
+        const what = invalid.length === 1 ? 'This is not an X handle' : 'These are not X handles';
+        setPastedError(`${what}: 1 to 15 letters, digits or underscores.`);
+      } else {
+        setNote('');
+      }
+    } catch {
+      toast.error('Could not add the accounts. Try again.');
     } finally {
       setIsAdding(false);
     }
@@ -82,37 +100,36 @@ export function ProspectWatchlistTab() {
   return (
     <div>
       <section className="rounded-lg border border-gray-200 bg-white p-4">
-        <h2 className="text-base font-semibold text-gray-900">Add an account</h2>
+        <h2 className="text-base font-semibold text-gray-900">Add accounts</h2>
         <p className="mt-1 text-sm text-gray-600">
-          Every post by an account on the watchlist is read. Authors of leads found by search are
-          added on their own.
+          Every post by an account on the watchlist is read. Paste one X handle or a list of them.
+          Authors of leads found by search are added on their own.
         </p>
-        <form
-          onSubmit={handleAdd}
-          className="mt-3 flex flex-col gap-2 tablet:!flex-row tablet:!items-start"
-        >
-          <Input
-            value={handle}
+        <form onSubmit={handleAdd} className="mt-3 flex flex-col gap-2">
+          <Textarea
+            value={pasted}
             onChange={(event) => {
-              setHandle(event.target.value);
-              setHandleError(undefined);
+              setPasted(event.target.value);
+              setPastedError(undefined);
             }}
-            placeholder="example_handle"
-            aria-label="X handle"
-            icon={<AtSign className="h-4 w-4 text-gray-400" />}
-            error={handleError}
-            wrapperClassName="tablet:!w-64"
+            placeholder="example_handle, another_handle"
+            aria-label="X handles"
+            helperText="Separate handles with commas, spaces or new lines. The @ is optional."
+            error={pastedError}
+            rows={3}
           />
-          <Input
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="Why watch them (optional)"
-            aria-label="Note"
-            wrapperClassName="tablet:!w-96"
-          />
-          <Button type="submit" disabled={isAdding || !handle.trim()}>
-            {isAdding ? 'Adding…' : 'Add'}
-          </Button>
+          <div className="flex flex-col gap-2 tablet:!flex-row tablet:!items-start">
+            <Input
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder="Why watch them (optional)"
+              aria-label="Note"
+              wrapperClassName="tablet:!w-96"
+            />
+            <Button type="submit" disabled={isAdding || pastedHandles(pasted).length === 0}>
+              {isAdding ? 'Adding…' : 'Add'}
+            </Button>
+          </div>
         </form>
       </section>
 
