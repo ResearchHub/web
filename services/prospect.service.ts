@@ -66,10 +66,7 @@ export class ProspectService {
     return transformProspectRunsState(raw);
   }
 
-  /**
-   * Starts a run, or returns the one already running. Throws `ApiError` 503
-   * when X is not configured in this environment.
-   */
+  /** Starts a run, or returns the one already running. */
   static async startRun(): Promise<ProspectRun> {
     const raw = await ApiClient.post<any>(`${BASE_PATH}/runs/`);
     return transformProspectRun(raw.run);

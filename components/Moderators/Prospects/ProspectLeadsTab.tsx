@@ -9,7 +9,6 @@ import { ChoicePills } from '@/components/ui/ChoicePills';
 import { Input } from '@/components/ui/form/Input';
 import { useProspectLeads } from '@/hooks/useProspectLeads';
 import { useProspectRuns } from '@/hooks/useProspectRuns';
-import { ApiError } from '@/services/types/api';
 import type {
   ProspectLead,
   ProspectLeadFilters,
@@ -112,12 +111,8 @@ export function ProspectLeadsTab() {
   const handleRefresh = async () => {
     try {
       await runs.start();
-    } catch (err) {
-      toast.error(
-        err instanceof ApiError && err.status === 503
-          ? 'A refresh is not available here.'
-          : 'Could not start a check. Try again.'
-      );
+    } catch {
+      toast.error('Could not start a check. Try again.');
     }
   };
 

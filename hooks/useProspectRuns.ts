@@ -91,7 +91,7 @@ export function useProspectRuns(onFinished: () => void) {
     };
   }, [runningId]);
 
-  /** Starts a run, or follows the one already running. Throws `ApiError` 503 when X is not set up here. */
+  /** Starts a run, or follows the one already running. */
   const start = async () => {
     setIsStarting(true);
     try {
