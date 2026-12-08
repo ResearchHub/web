@@ -19,7 +19,6 @@ import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
 import {
   EditableFact,
   EditorError,
-  EditorOnlyNote,
   FixSuggestion,
   RemoveButton,
   RestoreButton,
@@ -188,7 +187,6 @@ export function KeyInsightsDetails({
   const rowProps = { onShowTab, editor: editsPoints };
   return (
     <div id={id} hidden={hidden}>
-      {editsPoints && <EditorOnlyNote />}
       {editor && <EditorError message={editor.error} />}
       <div className="flex flex-col gap-4 border-t border-gray-100 px-4 pb-0.5">
         {facts.length > 0 && (
