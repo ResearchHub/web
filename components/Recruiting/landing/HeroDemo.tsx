@@ -13,7 +13,7 @@ const FADE_OUT = 258;
 export const DEMO_STEPS = 268;
 /** A step at which everything is showing, for a reader who asked for less motion. */
 export const DEMO_DONE = 220;
-export const DEMO_STEP_MS = 70;
+export const DEMO_STEP_MS = 28;
 
 const BARS = Array.from({ length: 18 }, (_, i) => i);
 
@@ -25,7 +25,7 @@ const barHeight = (t: number, i: number) =>
 
 const BUBBLE =
   'max-w-[88%] self-end rounded-[14px] rounded-br-[4px] bg-gray-100 px-[13px] py-[9px] text-sm leading-[1.45] text-gray-900';
-const FADE = 'transition-opacity duration-[400ms] ease-out';
+const FADE = 'transition-opacity duration-[160ms] ease-out';
 
 /**
  * The example search playing through: a role said out loud, a typed

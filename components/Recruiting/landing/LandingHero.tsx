@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Pause, Play, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
 import { CellBackdrop } from './CellBackdrop';
@@ -19,7 +19,6 @@ const POINTS: readonly string[] = [
 /** The hero: what the tool does in words, and beside them the tool doing it. */
 export function LandingHero({ trialNote }: { readonly trialNote: string }) {
   const still = useMediaQuery('(prefers-reduced-motion: reduce)') ?? false;
-  const [paused, setPaused] = useState(false);
   const [step, setStep] = useState(0);
   const demoRef = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
@@ -32,18 +31,16 @@ export function LandingHero({ trialNote }: { readonly trialNote: string }) {
     return () => observer.disconnect();
   }, []);
 
-  const playing = !still && !paused && onScreen;
+  const playing = !still && onScreen;
   useEffect(() => {
     if (!playing) return;
     const clock = setInterval(() => setStep((t) => (t + 1) % DEMO_STEPS), DEMO_STEP_MS);
     return () => clearInterval(clock);
   }, [playing]);
 
-  const PauseIcon = paused ? Play : Pause;
-
   return (
     <section className="relative isolate px-4 pt-12 tablet:px-6 tablet:pt-[72px]">
-      <CellBackdrop still={still} paused={paused} />
+      <CellBackdrop still={still} />
       <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10 lg:flex-row lg:items-center">
         <div className="flex min-w-0 flex-col items-start gap-4 lg:flex-[1_1_0%]">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-[5px] text-xs font-semibold text-gray-900">
@@ -77,18 +74,8 @@ export function LandingHero({ trialNote }: { readonly trialNote: string }) {
           </ul>
         </div>
 
-        <div ref={demoRef} className="relative min-w-0 lg:flex-[1.5_1_0%]">
+        <div ref={demoRef} className="min-w-0 lg:flex-[1.5_1_0%]">
           <HeroDemo step={still ? DEMO_DONE : step} />
-          {!still && (
-            <button
-              type="button"
-              onClick={() => setPaused((was) => !was)}
-              className="absolute right-0 top-full mt-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-            >
-              <PauseIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              {paused ? 'Play animation' : 'Pause animation'}
-            </button>
-          )}
         </div>
       </div>
     </section>

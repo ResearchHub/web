@@ -30,7 +30,6 @@ import {
 } from 'three';
 
 export interface CellScene {
-  readonly setPaused: (paused: boolean) => void;
   readonly setVisible: (visible: boolean) => void;
   readonly stop: () => void;
 }
@@ -568,7 +567,6 @@ export function startCellScene(canvas: HTMLCanvasElement, still: boolean): CellS
 
   let frame = 0;
   let last = 0;
-  let paused = false;
   let visible = true;
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
@@ -578,7 +576,7 @@ export function startCellScene(canvas: HTMLCanvasElement, still: boolean): CellS
     draw();
   };
   const follow = () => {
-    const run = !still && !paused && visible;
+    const run = !still && visible;
     if (run && frame === 0) {
       last = 0;
       frame = requestAnimationFrame(tick);
@@ -594,10 +592,6 @@ export function startCellScene(canvas: HTMLCanvasElement, still: boolean): CellS
   follow();
 
   return {
-    setPaused(next) {
-      paused = next;
-      follow();
-    },
     setVisible(next) {
       visible = next;
       follow();

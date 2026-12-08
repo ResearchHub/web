@@ -7,7 +7,6 @@ import type { CellScene } from './cellBackdropScene';
 interface CellBackdropProps {
   /** One still frame, for a reader who asked for less motion. */
   readonly still: boolean;
-  readonly paused: boolean;
 }
 
 /**
@@ -16,16 +15,9 @@ interface CellBackdropProps {
  * the 3D library loads after the page, on screens wide enough to show it, and
  * without WebGL the page keeps its plain ground.
  */
-export function CellBackdrop({ still, paused }: CellBackdropProps) {
+export function CellBackdrop({ still }: CellBackdropProps) {
   const wide = useMediaQuery('(min-width: 768px)') ?? false;
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const sceneRef = useRef<CellScene | null>(null);
-  const pausedRef = useRef(paused);
-
-  useEffect(() => {
-    pausedRef.current = paused;
-    sceneRef.current?.setPaused(paused);
-  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -39,8 +31,6 @@ export function CellBackdrop({ still, paused }: CellBackdropProps) {
         const { startCellScene } = await import('./cellBackdropScene');
         if (cancelled) return;
         scene = startCellScene(canvas, still);
-        scene.setPaused(pausedRef.current);
-        sceneRef.current = scene;
         observer = new IntersectionObserver(([entry]) => scene?.setVisible(entry.isIntersecting));
         observer.observe(canvas);
       } catch {
@@ -53,7 +43,6 @@ export function CellBackdrop({ still, paused }: CellBackdropProps) {
       cancelled = true;
       observer?.disconnect();
       scene?.stop();
-      sceneRef.current = null;
     };
   }, [wide, still]);
 
