@@ -22,7 +22,8 @@ export default function ModerationClientLayout({ children }: ModerationClientLay
   const isFullWidthTablePage =
     pathname === '/moderators/referral' ||
     pathname === '/moderators/editors' ||
-    pathname === '/moderators/scientist-finder';
+    pathname === '/moderators/scientist-finder' ||
+    pathname === '/moderators/prospects';
 
   const isModerator = !!user?.isModerator;
 

@@ -11,6 +11,7 @@ import {
   EyeOff,
   Landmark,
   UserRoundSearch,
+  Radar,
 } from 'lucide-react';
 import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
@@ -71,6 +72,12 @@ const navigationItems: SidebarNavItem[] = [
     href: '/moderators/scientist-finder',
     icon: UserRoundSearch,
     description: 'See sign-ups and grant passes',
+  },
+  {
+    name: 'Prospects',
+    href: '/moderators/prospects',
+    icon: Radar,
+    description: 'People on X who want research done',
   },
 ];
 
