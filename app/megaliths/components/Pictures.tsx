@@ -80,9 +80,9 @@ export const shake = (amp: number, at: [number, number]) => ({
 });
 
 /** An item's picture: wide, to sit beside a few lines of text. */
-function Frame({ children }: { children: ReactNode }) {
+function Frame({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <svg viewBox="0 0 280 124" className="block h-auto w-full" aria-hidden>
+    <svg viewBox="0 0 280 124" className={cn('block h-auto w-full', className)} aria-hidden>
       {children}
     </svg>
   );
@@ -204,72 +204,115 @@ function Lens({ x, y, r }: { x: number; y: number; r: number }) {
 /* A list picture is one idea, acted out, large in its frame. Each is drawn
    as it ends up; its loop starts from how things were before. */
 
-/* 1. Samples beyond doubt: a chip from a known block goes into a bag, which
-   is sealed, and its tag is ticked: a sample whose origin is not in doubt. */
+/* 1. Samples of known origin: a chisel takes a chip from the corner of a
+   known block, the chip drops into a sample jar, and the jar's lid goes on. */
 function ItemSamples() {
+  const later = (from: string, at: [number, number], delay: number) => {
+    const a = act(from, at);
+    return { ...a, style: { ...a.style, animationDelay: `${delay}s` } };
+  };
   return (
     <Frame>
-      <Floor x={140} w={232} />
-      <Ashlar x={20} y={50} w={62} h={56} d={16} fill={GREY} top={PAPER} />
+      <Floor x={140} w={236} />
+      <Ashlar x={36} y={48} w={70} h={58} d={16} fill={GREY} top={PAPER} />
       {/* Where the chip came from. */}
-      <path {...AFTER} d="M68 50L82 50L82 64L72 60Z" fill={SLATE} />
-      <g {...act('translate(-82px, -24px) rotate(-24deg)', [156, 80])}>
-        <path d="M140 74L155 66L170 71L172 87L157 95L142 88Z" fill={GREY} />
-        <path d="M157 95L172 87L170 71L163 82Z" fill={SHADE} />
-        <path d="M140 74L155 66L170 71L172 87L157 95L142 88Z" {...OUT} />
+      <path {...AFTER} d="M92 48L106 48L106 62L96 58Z" fill={SLATE} />
+      {/* The chisel, its edge at the cut. */}
+      <g {...act('translate(16px, -12px) rotate(6deg)', [130, 30])}>
+        <g transform="translate(102 46)">
+          <Chisel />
+        </g>
       </g>
-      {/* The bag, clear, over the chip. */}
-      <rect x={116} y={30} width={80} height={76} rx={9} fill={PAPER} fillOpacity={0.45} />
-      <rect x={116} y={30} width={80} height={76} rx={9} {...OUT} />
-      <rect x={116} y={30} width={80} height={12} rx={4} {...OUT} fill={TINT} />
-      <rect {...AFTER} x={116} y={30} width={80} height={12} rx={4} fill={LIT} />
-      <path d="M194 38Q206 40 214 58" {...FINE} strokeOpacity={0.7} />
-      <g transform="rotate(10 232 70)">
-        <rect x={208} y={52} width={50} height={36} rx={5} {...OUT} fill={PAPER} />
-        <circle cx={216} cy={60} r={3} {...OUT} strokeWidth={1.8} />
-        <path d="M226 62H250M216 72H232" {...FINE} />
-        <path {...AFTER} d="M232 76L238 82L252 68" {...OUT} stroke={LIT} strokeWidth={3.4} />
+      {/* The chip, from the corner into the jar. */}
+      <g {...later('translate(-106px, -38px) rotate(-24deg)', [206, 94], 0.5)}>
+        <path d="M196 91L206 85L216 89L217 99L207 104L197 99Z" fill={GREY} />
+        <path d="M207 104L217 99L216 89L210 97Z" fill={SHADE} />
+        <path d="M196 91L206 85L216 89L217 99L207 104L197 99Z" {...OUT} />
+      </g>
+      {/* The sample jar, clear, with its label. */}
+      <path
+        d="M180 46H232V100Q232 106 226 106H186Q180 106 180 100Z"
+        fill={PAPER}
+        fillOpacity={0.45}
+      />
+      <path d="M180 46H232V100Q232 106 226 106H186Q180 106 180 100Z" {...OUT} />
+      <rect x={188} y={56} width={36} height={18} rx={2} {...OUT} strokeWidth={1.8} fill={PAPER} />
+      <path d="M193 62H218M193 68H210" {...FINE} />
+      {/* Its lid, put on once the chip is in. */}
+      <g {...later('translate(22px, -18px) rotate(20deg)', [206, 40], 0.9)}>
+        <rect x={176} y={34} width={60} height={13} rx={3} {...OUT} fill={LIT} />
+        <path d="M186 38V43M196 38V43M206 38V43M216 38V43M226 38V43" {...FINE} stroke={PAPER} />
       </g>
     </Frame>
   );
 }
 
-/* 2. Written or rebuilt: a lens travels back from a modern book, past an old
-   codex, to the oldest source, a papyrus, which lights up. */
+/* 2. Trace each claim to its source: on a page, three claims are
+   highlighted one by one, and a line runs from each to the paper it came
+   from. */
 function ItemTrace() {
+  const lines = [38, 46, 54, 62, 70, 78, 86, 94, 102];
+  const papers = [
+    { y: 12, fill: TINT },
+    { y: 49, fill: TONE },
+    { y: 86, fill: GREY },
+  ];
+  // Each highlighted line (its y) and the paper it maps to.
+  const claims: [number, number][] = [
+    [46, 0],
+    [70, 2],
+    [94, 1],
+  ];
   return (
     <Frame>
-      <Floor x={140} w={240} />
-      <g {...AFTER}>
-        <g className="mg-pic-pulse">
-          <Glow x={52} y={62} r={40} />
+      <Floor x={140} w={248} y={114} />
+      {/* The page that makes the claims. */}
+      <rect x={22} y={14} width={96} height={96} rx={4} {...OUT} fill={PAPER} />
+      <rect x={22} y={14} width={96} height={14} rx={4} fill={TONE} />
+      <path d="M22 28H118" {...OUT} strokeWidth={2} />
+      <rect x={22} y={14} width={96} height={96} rx={4} {...OUT} />
+      {claims.map(([y], i) => (
+        <path
+          key={`h${y}`}
+          d={`M30 ${y}H108`}
+          fill="none"
+          stroke={SECOND}
+          strokeOpacity={0.5}
+          strokeWidth={7}
+          pathLength={1}
+          className="mg-pic-draw"
+          style={turn(i * 2)}
+        />
+      ))}
+      {lines.map((y) => (
+        <path key={y} d={`M32 ${y}H${y % 16 === 6 ? 92 : 106}`} {...FINE} />
+      ))}
+      {/* The sources: three papers. */}
+      {papers.map(({ y, fill }) => (
+        <g key={y}>
+          <rect x={184} y={y} width={76} height={26} rx={3} {...OUT} strokeWidth={2} fill={PAPER} />
+          <rect x={190} y={y + 6} width={13} height={14} rx={1.5} fill={fill} />
+          <rect x={190} y={y + 6} width={13} height={14} rx={1.5} {...OUT} strokeWidth={1.5} />
+          <path d={`M209 ${y + 9}H252M209 ${y + 17}H240`} {...FINE} />
+          <circle cx={184} cy={y + 13} r={3.4} fill={LIT} />
         </g>
-      </g>
-      {/* The oldest: a papyrus between its rolls. */}
-      <rect x={28} y={30} width={50} height={70} fill={TINT} />
-      <path d="M28 30H78M28 100H78" {...OUT} />
-      <path d="M36 44H70M36 54H66M36 64H70M36 74H60M36 84H68" {...FINE} />
-      <path
-        {...AFTER}
-        d="M36 44H70M36 54H66M36 64H70M36 74H60M36 84H68"
-        {...OUT}
-        stroke={LIT}
-        strokeWidth={2.4}
-      />
-      <rect x={18} y={24} width={12} height={82} rx={6} {...OUT} fill={TONE} />
-      <rect x={76} y={24} width={12} height={82} rx={6} {...OUT} fill={TONE} />
-      {/* An old codex, leather bound. */}
-      <rect x={108} y={34} width={50} height={72} rx={4} {...OUT} fill={SECOND} />
-      <path d="M116 34V106" {...OUT} strokeWidth={2} />
-      <path d="M124 52H150M124 60H146" {...FINE} stroke={PAPER} strokeOpacity={0.8} />
-      <rect x={152} y={64} width={10} height={12} rx={2} {...OUT} strokeWidth={2} fill={TONE} />
-      {/* A modern book. */}
-      <rect x={190} y={46} width={62} height={60} rx={3} {...OUT} fill={PAPER} />
-      <rect x={190} y={46} width={62} height={16} rx={3} {...OUT} fill={TONE} />
-      <path d="M200 74H242M200 84H236" {...FINE} />
-      <g {...act('translate(160px, 6px)')}>
-        <Lens x={52} y={58} r={24} />
-      </g>
+      ))}
+      {/* Each claim, mapped to its paper. */}
+      {claims.map(([y, k], i) => {
+        const py = papers[k].y + 13;
+        return (
+          <path
+            key={`c${y}`}
+            d={`M112 ${y}C150 ${y} 146 ${py} 181 ${py}`}
+            {...OUT}
+            stroke={LIT}
+            strokeWidth={2.2}
+            pathLength={1}
+            className="mg-pic-draw"
+            style={turn(i * 2 + 1)}
+          />
+        );
+      })}
     </Frame>
   );
 }
@@ -393,29 +436,45 @@ function ItemLogbook() {
   );
 }
 
-/* 5. The two faces of a joint: two fitted blocks part, and the faces that met
-   inside the joint show the same profile, in green. */
+/* 5. Neighbouring blocks' imprint: the joint between two blocks opened
+   out like a book, each face seen flat. The left face carries its marks (a
+   groove, pits, a crack); on the right face their mirror image appears,
+   mark by mark: the negative copy a block cast against it would carry. */
 function ItemJoint() {
-  const joint = 'M140 24L146 42L136 58L148 76L138 92L142 106';
+  const pit = (x: number, y: number) => `M${x - 2.6} ${y}a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0`;
+  const left = [
+    'M38 46Q60 36 80 48T116 42',
+    `${pit(52, 76)}${pit(61, 85)}${pit(47, 89)}`,
+    'M94 64L104 80L96 96',
+  ];
+  const right = [
+    'M242 46Q220 36 200 48T164 42',
+    `${pit(228, 76)}${pit(219, 85)}${pit(233, 89)}`,
+    'M186 64L176 80L184 96',
+  ];
   return (
     <Frame>
-      <Floor x={140} w={240} />
-      <g {...act('translate(15px, 0px)')}>
-        <g transform="translate(-15 0)">
-          <Stone
-            d={`M30 30Q80 18 140 24L146 42L136 58L148 76L138 92L142 106L40 106Q24 68 30 30Z`}
-          />
-          <path {...AFTER} d={joint} {...OUT} stroke={LIT} strokeWidth={4} />
-          <path d="M48 58H96M58 74H108" {...FINE} />
-        </g>
-      </g>
-      <g {...act('translate(-15px, 0px)')}>
-        <g transform="translate(15 0)">
-          <Stone d={`M140 24Q200 20 248 30Q258 70 244 106L142 106L138 92L148 76L136 58L146 42Z`} />
-          <path {...AFTER} d={joint} {...OUT} stroke={LIT} strokeWidth={4} />
-          <path d="M172 52H226M178 80H232" {...FINE} />
-        </g>
-      </g>
+      <Floor x={140} w={248} />
+      {/* Opened out: the two faces swing apart. */}
+      <path d="M116 13Q140 1 164 13" {...FINE} strokeOpacity={0.7} />
+      <path d="M121 8L116 13L123 15M159 8L164 13L157 15" {...FINE} strokeOpacity={0.7} />
+      <Stone d="M22 28L72 18L124 24L128 104L30 108L16 66Z" />
+      <Stone d="M258 28L208 18L156 24L152 104L250 108L264 66Z" />
+      {left.map((d) => (
+        <path key={d} d={d} {...OUT} strokeWidth={2.2} />
+      ))}
+      {right.map((d, i) => (
+        <path
+          key={d}
+          d={d}
+          {...OUT}
+          stroke={LIT}
+          strokeWidth={2.6}
+          pathLength={1}
+          className="mg-pic-draw"
+          style={turn(i)}
+        />
+      ))}
     </Frame>
   );
 }
@@ -501,7 +560,8 @@ function ItemBedding() {
 
 /* 8. The magnetism of the volcanic blocks: a magnetometer's probe held to
    an andesite block, and on its read-out the needles swing, then all point
-   one way, as a block that cooled where it stands would make them. */
+   one way, as a block that cooled where it stands would make them. Its loop
+   is the quick one (`mg-pic-quick`): the swing is the point, not the hold. */
 function ItemMagnet() {
   const needles: [number, number, number][] = [
     [192, 45, 70],
@@ -512,7 +572,7 @@ function ItemMagnet() {
     [248, 73, -160],
   ];
   return (
-    <Frame>
+    <Frame className="mg-pic-quick">
       <Floor x={140} w={252} />
       {/* The block: andesite, grey, with the pits of a volcanic stone. */}
       <Ashlar x={16} y={46} w={96} h={60} d={18} fill={GREY} top={PAPER} />
@@ -557,8 +617,9 @@ function ItemMagnet() {
   );
 }
 
-/* 9. What the quarry matches can show: under a microscope, a slice of the
-   stone shows its structure, the layers and a fossil shell in place. */
+/* 9. Chemistry or structure: under a microscope, a slice of the stone shows
+   its structure, the layers and a coiled fossil shell lying flat along
+   them, as it settled: what a chemical match alone cannot show. */
 function ItemSection() {
   return (
     <Frame>
@@ -603,12 +664,22 @@ function ItemSection() {
             strokeWidth={1.8}
             stroke={SECOND}
           />
+          {/* The shell: a coiled fossil, ribbed, bedded along a layer. */}
+          <ellipse cx={196} cy={64} rx={17} ry={12} fill={LIT} fillOpacity={0.22} />
           <path
-            d="M184 62a10 10 0 1 1 16 6a6 6 0 1 1 -8 -6a3 3 0 1 1 3 3"
+            d="M196 64m-2 0a2.5 2 0 1 1 4.5 1a5.5 4.2 0 1 1 -10 -2a9 7 0 1 1 17 3a13.5 10 0 1 1 -24.5 -4"
             {...OUT}
             stroke={LIT}
-            strokeWidth={3}
+            strokeWidth={2.4}
           />
+          <path
+            d="M196 52.5V57M207 56L203.5 59M211.5 64H206.5M207 72L203.5 69M196 75.5V71M185 72L188.5 69M180.5 64H185.5M185 56L188.5 59"
+            {...OUT}
+            stroke={LIT}
+            strokeWidth={1.4}
+            strokeOpacity={0.7}
+          />
+          <ellipse cx={196} cy={64} rx={17} ry={12} {...OUT} strokeWidth={2.2} />
         </g>
         <circle cx={196} cy={60} r={44} {...OUT} strokeWidth={3} />
       </g>
