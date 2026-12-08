@@ -23,10 +23,14 @@ const TOAST_EXIT_MS = 300;
 /**
  * Whether the promo is running: null until mounted, then true before it ends
  * and false after. Checked after mount, not during render, so a page built
- * ahead of time never ships a stale answer.
+ * ahead of time never ships a stale answer. Once the promo has ended the
+ * answer cannot change, so it is false from the first render: the card that
+ * replaces it is then server-rendered rather than popping in above the feed.
  */
 export function usePromoIsLive(): boolean | null {
-  const [isLive, setIsLive] = useState<boolean | null>(null);
+  const [isLive, setIsLive] = useState<boolean | null>(() =>
+    Date.now() >= PROMO_ENDS_AT ? false : null
+  );
   useEffect(() => {
     const remaining = PROMO_ENDS_AT - Date.now();
     if (remaining <= 0) {
