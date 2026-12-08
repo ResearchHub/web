@@ -18,7 +18,7 @@ import {
   xProfileUrl,
 } from './prospectLabels';
 
-const HANDLE_PATTERN = /^[A-Za-z0-9_]{1,15}$/;
+const HANDLE_PATTERN = /^\w{1,15}$/;
 
 /** The accounts whose every post the job reads: add one by handle, or remove one. */
 export function ProspectWatchlistTab() {
@@ -57,13 +57,10 @@ export function ProspectWatchlistTab() {
       setNote('');
     } catch (err) {
       const status = err instanceof ApiError ? err.status : undefined;
-      toast.error(
-        status === 409
-          ? `@${cleaned} is already on the watchlist.`
-          : status === 400
-            ? `@${cleaned} is not a valid X handle.`
-            : 'Could not add the account. Try again.'
-      );
+      let message = 'Could not add the account. Try again.';
+      if (status === 409) message = `@${cleaned} is already on the watchlist.`;
+      else if (status === 400) message = `@${cleaned} is not a valid X handle.`;
+      toast.error(message);
     } finally {
       setIsAdding(false);
     }

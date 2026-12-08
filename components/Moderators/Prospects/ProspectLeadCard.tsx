@@ -23,7 +23,7 @@ interface ProspectLeadCardProps {
  * One lead: who posted, what they want, and the words that show it. Everything
  * from X is strangers' text, so it is only ever rendered as plain text.
  */
-export function ProspectLeadCard({ lead, onStatusChange }: ProspectLeadCardProps) {
+export function ProspectLeadCard({ lead, onStatusChange }: Readonly<ProspectLeadCardProps>) {
   const { author, context } = lead;
   const kind = authorKindLabel(lead.authorKind);
 
@@ -66,7 +66,7 @@ export function ProspectLeadCard({ lead, onStatusChange }: ProspectLeadCardProps
           {lead.evidenceQuote}
         </blockquote>
       )}
-      {context && context.text && (
+      {context?.text && (
         <div className="mt-3 rounded-md bg-gray-50 p-3 text-sm">
           <div className="text-xs font-medium text-gray-500">
             {context.kind === 'quote' ? 'Quoting' : 'Replying to'}{' '}

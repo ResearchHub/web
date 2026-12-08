@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Inbox, Loader2, RefreshCw, Search } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -61,15 +61,13 @@ function filtersFromParams(params: URLSearchParams): ProspectLeadFilters {
   };
 }
 
-function RunSummary({ run }: { run: ProspectRun }) {
+function RunSummary({ run }: Readonly<{ run: ProspectRun }>) {
   const when = formatTimeAgo(run.finishedAt ?? run.startedAt);
   if (run.status === 'failed') {
     return <span className="text-red-600">The last check failed {when}.</span>;
   }
-  const found =
-    run.leadsFound === 0
-      ? 'no new leads'
-      : `${run.leadsFound} new ${run.leadsFound === 1 ? 'lead' : 'leads'}`;
+  const noun = run.leadsFound === 1 ? 'lead' : 'leads';
+  const found = run.leadsFound === 0 ? 'no new leads' : `${run.leadsFound} new ${noun}`;
   return (
     <span>
       Updated {when} · {found}
@@ -133,18 +131,19 @@ export function ProspectLeadsTab() {
 
   const hasFilters = filters.status !== 'new' || filters.signal || filters.source || filters.query;
 
+  let runLine: ReactNode = null;
+  if (runs.running) runLine = 'Checking X for new posts…';
+  else if (runs.lastFinished) runLine = <RunSummary run={runs.lastFinished} />;
+  else if (runs.isLoaded) runLine = 'X has not been checked yet.';
+
+  let emptyMessage = 'No new leads. Refresh to check X now.';
+  if (filters.page > 1) emptyMessage = 'No leads on this page.';
+  else if (hasFilters) emptyMessage = 'No leads match these filters.';
+
   return (
     <div>
       <div className="flex flex-col gap-2 tablet:!flex-row tablet:!items-center tablet:!justify-between">
-        <p className="text-sm text-gray-600">
-          {runs.running ? (
-            'Checking X for new posts…'
-          ) : runs.lastFinished ? (
-            <RunSummary run={runs.lastFinished} />
-          ) : runs.isLoaded ? (
-            'X has not been checked yet.'
-          ) : null}
-        </p>
+        <p className="text-sm text-gray-600">{runLine}</p>
         <Button
           variant="outlined"
           size="sm"
@@ -225,13 +224,7 @@ export function ProspectLeadsTab() {
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
             <Inbox className="h-8 w-8 text-gray-400" />
           </div>
-          <p className="text-gray-600">
-            {filters.page > 1
-              ? 'No leads on this page.'
-              : hasFilters
-                ? 'No leads match these filters.'
-                : 'No new leads. Refresh to check X now.'}
-          </p>
+          <p className="text-gray-600">{emptyMessage}</p>
           {filters.page > 1 && (
             <Button
               variant="outlined"
