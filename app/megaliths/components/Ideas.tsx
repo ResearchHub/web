@@ -9,8 +9,9 @@ const afterColon = (sentence: string) => sentence.charAt(0).toLowerCase() + sent
 
 /**
  * A handful of ideas side by side in one row, scrolled sideways where they
- * do not fit: each an animated picture in its own tile, a numbered plain
- * name, one or two sentences and, at most, one labelled line. The headline is the
+ * do not fit: each an animated picture in its own tile, a lettered plain
+ * name (letters, not numbers: they are rival accounts, not steps), one or
+ * two sentences and, at most, one labelled line. The headline is the
  * section's only title; nothing sits under the row. On phones a short line
  * says the row swipes: it belongs to the control, and is the only hint on
  * the page.

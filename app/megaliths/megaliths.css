@@ -345,6 +345,13 @@
   .megaliths .mg-pic-after {
     animation: mg-pic-after 7s ease-in-out infinite both;
   }
+  /* A picture whose change is the point, not the state it ends in: the
+     same acts on a shorter loop, so it holds the result for less long. */
+  .megaliths .mg-pic-quick .mg-pic-act,
+  .megaliths .mg-pic-quick .mg-pic-before,
+  .megaliths .mg-pic-quick .mg-pic-after {
+    animation-duration: 3s;
+  }
   /* A part grows out from its left end, holds, and draws back. */
   .megaliths .mg-pic-grow {
     transform-box: fill-box;
