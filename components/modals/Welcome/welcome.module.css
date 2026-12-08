@@ -192,6 +192,26 @@
     transform: scaleY(0);
   }
 }
+/* the phone's row of steps: a bar under each, and the current step's words below */
+.bar,
+.caption {
+  display: none;
+}
+.bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--blue);
+  transform-origin: 0 50%;
+}
+.bar .filling {
+  animation-name: fillX;
+}
+@keyframes fillX {
+  from {
+    transform: scaleX(0);
+  }
+}
 .grow {
   flex: 1;
 }
@@ -777,10 +797,9 @@
 }
 .split {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  margin-top: 9px;
+  gap: 8px;
+  margin-top: 12px;
   font-size: 13px;
   font-weight: 500;
 }
@@ -788,6 +807,7 @@
 .sPpl,
 .plus {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
@@ -823,6 +843,10 @@
 }
 .sFaces {
   display: flex;
+  flex: none;
+}
+.sFaces > * {
+  flex: none;
 }
 .sFaces .av {
   width: 22px;
@@ -898,10 +922,16 @@
 .done {
   display: none;
 }
+/* funded is a quiet, settled state: an outline in grey, so it doesn't compete with the
+   community's green beside it */
 .story[data-f~='done1'] .pfold[data-row='1'] .fundBtn,
 .story[data-f~='done2'] .pfold[data-row='2'] .fundBtn {
-  background: #dcfce7;
-  color: #16a34a;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e5e7eb;
+  color: #4b5563;
+}
+.done svg {
+  color: var(--navy);
 }
 .story[data-f~='done1'] .pfold[data-row='1'] .go,
 .story[data-f~='done2'] .pfold[data-row='2'] .go {
@@ -950,8 +980,9 @@
   height: 24px;
   padding: 0 10px;
   border-radius: 999px;
-  background: #dcfce7;
-  color: #16a34a;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e5e7eb;
+  color: #4b5563;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
@@ -961,6 +992,9 @@
 }
 .story[data-f~='glow'] .total {
   opacity: 1;
+}
+.total svg {
+  color: var(--navy);
 }
 
 /* the soft cursor */
@@ -1100,16 +1134,31 @@
     font-size: 15px;
   }
   .split {
-    gap: 4px 8px;
-    font-size: 12.5px;
+    gap: 5px;
+    font-size: 12px;
   }
+  .sOrg,
+  .sPpl {
+    gap: 4px;
+    height: 26px;
+    padding-right: 8px;
+  }
+  .sOrg .logo,
   .sFaces .av {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
+  }
+  .sOrg .logo {
+    border-radius: 6px;
+  }
+  .sFaces > * + * {
+    margin-left: -7px;
   }
   .more {
-    min-width: 20px;
-    height: 20px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 3px;
+    font-size: 9.5px;
   }
   .fundBtn {
     height: 30px;
@@ -1122,6 +1171,19 @@
   }
   .nb b {
     font-size: 13px;
+  }
+}
+
+/* on narrow screens the funder's logo stands for its name (it heads the card), and on the
+   narrowest the amounts and colours carry both chips alone, so they stay on one line */
+@container (max-width: 400px) {
+  .sOrg .sLabel {
+    display: none;
+  }
+}
+@container (max-width: 360px) {
+  .sLabel {
+    display: none;
   }
 }
 
@@ -1152,53 +1214,83 @@
   .screen {
     order: 2;
     flex: none;
-    height: clamp(300px, 50dvh, 440px);
+    /* whatever the steps, their words and the button leave */
+    height: clamp(300px, calc(100dvh - 312px), 560px);
     margin: 10px 12px 0;
   }
   .steps {
     order: 3;
-    gap: 4px;
-    margin: 10px 12px 0;
+    flex-direction: row;
+    gap: 6px;
+    margin: 12px 12px 0;
+  }
+  .steps li {
+    flex: 1;
+    min-width: 0;
+  }
+  .steps li[data-s='on'],
+  .steps li:not([data-s='on']):hover {
+    background: none;
   }
   .steps button {
-    gap: 12px;
-    padding: 8px 12px;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 2px 9px;
   }
   .num {
-    width: 26px;
-    height: 26px;
-    font-size: 13px;
+    width: 22px;
+    height: 22px;
+    border-width: 1.5px;
+    font-size: 12px;
+  }
+  .num svg {
+    width: 13px;
+    height: 13px;
   }
   .stepText {
-    padding-top: 3px;
+    padding-top: 0;
   }
   .stepName {
-    font-size: 17px;
+    font-size: 15px;
     line-height: 20px;
   }
-  .steps li:not([data-s='on']) .stepLine {
+  .stepLine,
+  .subFold,
+  .rail {
     display: none;
   }
-  .steps li[data-s='on'] .stepLine {
-    font-size: 15.5px;
+  .bar {
+    display: block;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #e5e7eb;
+  }
+  .caption {
+    order: 4;
+    display: block;
+    margin: 12px 16px 0;
+    animation: fadeIn 0.4s var(--soft) both;
+  }
+  .caption b {
+    display: block;
+    font-size: 16px;
     font-weight: 600;
+    line-height: 1.35;
     color: var(--navy);
   }
-  .stepSub {
-    padding-top: 4px;
+  .caption span {
+    display: block;
+    margin-top: 4px;
     font-size: 14px;
     line-height: 1.45;
-  }
-  .rail {
-    top: 38px;
-    bottom: -8px;
-    left: 24px;
+    color: #6b7280;
   }
   .grow {
-    order: 4;
+    order: 5;
   }
   .foot {
-    order: 5;
+    order: 6;
     margin: 12px 16px max(18px, env(safe-area-inset-bottom));
   }
 }
@@ -1208,7 +1300,7 @@
   .eyebrow {
     display: none;
   }
-  .subFold {
+  .caption span {
     display: none;
   }
 }

@@ -102,7 +102,7 @@ function FundLine({ proposal, n }: { proposal: StoryProposal; n: number }) {
       <div className={styles.split}>
         <span className={styles.sOrg}>
           <FunderLogo />
-          Funder
+          <span className={styles.sLabel}>Funder</span>
           <b>{formatDollars(funder)}</b>
         </span>
         <span className={styles.plus}>+</span>
@@ -117,7 +117,7 @@ function FundLine({ proposal, n }: { proposal: StoryProposal; n: number }) {
               <span className={styles.more}>+{people - faces.length}</span>
             </span>
           </span>
-          Community
+          <span className={styles.sLabel}>Community</span>
           <b>+{formatDollars(community)}</b>
         </span>
       </div>

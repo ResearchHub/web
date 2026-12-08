@@ -31,7 +31,8 @@ interface PlayState {
  * How ResearchHub works, told through one real request for proposals. The replay screen
  * plays Ask, Propose and Fund by itself beside the three steps, which show where it is and
  * jump to a step when pressed; Replay starts again once it has finished. Side by side from
- * `md` up; on a phone the screen sits on top and the steps and button stack under it.
+ * `md` up; on a phone the screen sits on top, with the steps in one row under it and the
+ * current step's words below them.
  */
 export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -70,6 +71,20 @@ export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
   }, [reducedMotion]);
 
   const { step, playing, ended, turn, durations } = state;
+  const current = STORY_STEPS[step];
+
+  /** A step's progress: full once played, filling while it plays, empty before. */
+  const progress = (i: number) => {
+    if (i < step || (i === step && !playing)) return <i />;
+    if (i !== step) return null;
+    return (
+      <i
+        key={turn}
+        className={styles.filling}
+        style={{ animationDuration: `${durations[i]}ms` } as CSSProperties}
+      />
+    );
+  };
 
   return (
     <div ref={rootRef} className={styles.story}>
@@ -87,7 +102,7 @@ export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
           <X className="h-[18px] w-[18px]" />
         </Button>
 
-        <p className={styles.eyebrow}>The research process</p>
+        <p className={styles.eyebrow}>The ResearchHub process</p>
 
         <ol className={styles.steps}>
           {STORY_STEPS.map((s, i) => {
@@ -120,20 +135,22 @@ export function WelcomeStory({ reducedMotion, onClose }: WelcomeStoryProps) {
                 {/* The rail to the next step fills while this step plays. */}
                 {i < STORY_STEPS.length - 1 && (
                   <span className={styles.rail} aria-hidden="true">
-                    {(i < step || (i === step && !playing)) && <i />}
-                    {i === step && playing && (
-                      <i
-                        key={turn}
-                        className={styles.filling}
-                        style={{ animationDuration: `${durations[i]}ms` } as CSSProperties}
-                      />
-                    )}
+                    {progress(i)}
                   </span>
                 )}
+                {/* On a phone the steps sit in a row, each over a bar that fills as it plays. */}
+                <span className={styles.bar} aria-hidden="true">
+                  {progress(i)}
+                </span>
               </li>
             );
           })}
         </ol>
+        {/* On a phone the current step's words sit under the row of steps. */}
+        <div key={step} className={styles.caption} aria-hidden="true">
+          <b>{current.line}</b>
+          <span>{current.sub}</span>
+        </div>
         <div className={styles.grow} />
 
         <div className={styles.foot}>
