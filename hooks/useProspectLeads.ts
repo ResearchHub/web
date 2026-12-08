@@ -72,6 +72,21 @@ export function useProspectLeads(filters: ProspectLeadFilters) {
     void load(false);
   }, [load]);
 
+  /** Undo a change that failed: the lead returns to its place, as it was. */
+  const putBack = (lead: ProspectLead, index: number, left: boolean) => {
+    if (!left) {
+      setLeads((rows) => rows.map((row) => (row.id === lead.id ? lead : row)));
+      return;
+    }
+    setLeads((rows) => {
+      if (rows.some((row) => row.id === lead.id)) return rows;
+      const restored = [...rows];
+      restored.splice(Math.min(Math.max(index, 0), restored.length), 0, lead);
+      return restored;
+    });
+    setCount((value) => value + 1);
+  };
+
   /** Throws when the change fails, after putting the lead back as it was. */
   const setLeadStatus = async (lead: ProspectLead, next: ProspectLeadStatus) => {
     // A second change before the first is saved could be answered out of order.
@@ -99,19 +114,7 @@ export function useProspectLeads(filters: ProspectLeadFilters) {
         setLeads((rows) => rows.map((row) => (row.id === saved.id ? saved : row)));
       }
     } catch (err) {
-      if (sameList()) {
-        if (leaves) {
-          setLeads((rows) => {
-            if (rows.some((row) => row.id === lead.id)) return rows;
-            const restored = [...rows];
-            restored.splice(Math.min(Math.max(index, 0), restored.length), 0, lead);
-            return restored;
-          });
-          setCount((value) => value + 1);
-        } else {
-          setLeads((rows) => rows.map((row) => (row.id === lead.id ? lead : row)));
-        }
-      }
+      if (sameList()) putBack(lead, index, leaves);
       throw err;
     } finally {
       saving.current.delete(lead.id);
