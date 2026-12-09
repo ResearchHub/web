@@ -13,7 +13,7 @@ import {
   UserRoundSearch,
   Radar,
 } from 'lucide-react';
-import { SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
+import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
 
 const PENDING_MODERATION_HREF = '/moderators/pending-works';
@@ -86,6 +86,14 @@ const getNavigationItems = (pendingCount: number) =>
     item.href === PENDING_MODERATION_HREF ? { ...item, badgeCount: pendingCount } : item
   );
 
+/** The moderation pages down the right sidebar, from 1024px up. */
+export const ModerationSidebar: FC = () => {
+  const { totalCount } = usePendingCounts();
+
+  return <SidebarNav items={getNavigationItems(totalCount)} />;
+};
+
+/** The same pages as a dropdown over the page, below 1024px. */
 export const ModerationMenu: FC = () => {
   const { totalCount } = usePendingCounts();
 

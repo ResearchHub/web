@@ -1,7 +1,6 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { FUNDING_KIND_ICON } from './fundingKind';
@@ -44,7 +43,7 @@ export const FUNDING_DRAFT_OPTIONS: readonly FundingDraftOption[] = [
 /** One option's face: its icon in a tile, its name and what it is for. */
 export function FundingDraftOptionContent({ option }: { readonly option: FundingDraftOption }) {
   return (
-    <div className="relative flex w-full items-center gap-3 pr-6">
+    <div className="flex w-full items-center gap-3">
       <div className="flex-shrink-0">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-100 transition-colors duration-150 group-hover:bg-gray-50">
           {option.icon}
@@ -54,7 +53,6 @@ export function FundingDraftOptionContent({ option }: { readonly option: Funding
         <div className="text-sm font-semibold tracking-[0.01em] text-gray-900">{option.title}</div>
         <div className="text-xs text-gray-600">{option.description}</div>
       </div>
-      <ChevronRight className="absolute right-0 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-900 opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
     </div>
   );
 }

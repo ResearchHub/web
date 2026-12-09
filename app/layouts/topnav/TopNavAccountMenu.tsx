@@ -5,17 +5,20 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   BadgeCheck,
   Bell,
+  FileText,
   HandCoins,
   LogOut,
   Settings,
   Shield,
   UserSearch,
-  Wallet,
 } from 'lucide-react';
+import { SHOW_DRAFTS_EVENT } from '@/components/Funding/dashboard/DraftsCarousel';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
 import { Avatar } from '@/components/ui/Avatar';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
+import { Icon } from '@/components/ui/icons';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { useFundingNotes } from '@/contexts/FundingNotesContext';
 import { useNotifications } from '@/contexts/NotificationContext';
 import { useVerification } from '@/contexts/VerificationContext';
 import type { User } from '@/types/user';
@@ -31,7 +34,8 @@ const COUNT_PILL =
 /**
  * The avatar's menu in the top bar. It opens with who is signed in (avatar,
  * name with the verified check, and email, as the site's menu had them), which
- * goes to their profile; then My funding, notifications and settings;
+ * goes to their profile; then My funding, Drafts (in My funding), notifications
+ * and settings;
  * moderation and Expert Finder for those who have them; Verify account for
  * those who haven't; then signing out. On a phone, where the bar has no wallet
  * or notification icon, it lists My wallet and the avatar carries the unread
@@ -53,6 +57,9 @@ export function TopNavAccountMenu({
   const { unreadCount } = useNotifications();
   const { totalCount: pendingModerationCount } = usePendingCounts();
   const { openVerificationModal } = useVerification();
+  const { drafts, status: draftsStatus } = useFundingNotes();
+  // No row without an organization to draft in, or with nothing drafted yet.
+  const hasDrafts = draftsStatus !== 'off' && !(draftsStatus === 'ready' && drafts.length === 0);
   const isModerator = Boolean(user.isModerator);
   const canFindExperts = isModerator || Boolean(user.authorProfile?.isHubEditor);
 
@@ -113,10 +120,31 @@ export function TopNavAccountMenu({
       <MenuLink href="/my-funding" icon={HandCoins}>
         My funding
       </MenuLink>
+      {hasDrafts && (
+        <DropdownMenu.Item
+          asChild
+          onSelect={() => {
+            // Already on My funding, a client navigation does not remount the
+            // section; elsewhere the hash scrolls to it.
+            if (window.location.pathname === '/my-funding') {
+              window.dispatchEvent(new Event(SHOW_DRAFTS_EVENT));
+            }
+          }}
+        >
+          <Link href="/my-funding#drafts" className={MENU_ROW}>
+            <FileText className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">Drafts</span>
+            {draftsStatus === 'ready' && (
+              <span className="text-xs tabular-nums text-gray-400">{drafts.length}</span>
+            )}
+          </Link>
+        </DropdownMenu.Item>
+      )}
       {/* From tablet up the bar's wallet icon goes there instead. */}
       <DropdownMenu.Item asChild onSelect={onOpenWallet}>
         <Link href="/wallet" className={cn(MENU_ROW, 'tablet:!hidden')}>
-          <Wallet className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+          {/* The ResearchCoin mark, as on the bar's wallet icon from tablet up. */}
+          <Icon name="rscThin" size={16} className="shrink-0" />
           <span className="min-w-0 flex-1 truncate">My wallet</span>
           {rscDelta > 0 && (
             <span className="rounded-full bg-green-100 px-1.5 text-[11px] font-semibold leading-4 text-green-700">

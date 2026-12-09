@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
+import { DraftSwitcher } from '@/components/AIMode/shell/DraftSwitcher';
 import { WORKSPACE_PATH } from '@/components/AIMode/workspaceUrl';
 import { SearchModal } from '@/components/Search/SearchModal';
 import { Button } from '@/components/ui/Button';
@@ -161,7 +162,10 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
   );
 }
 
-/** What the page has open, after a hairline beside the logo; '' while it loads. */
+/**
+ * What the page has open, after a hairline beside the logo, as a menu of the
+ * user's drafts to switch to; '' while it loads.
+ */
 function OpenTitle({ title }: { readonly title: string }) {
   return (
     <div className="flex min-w-0 flex-1 items-center">
@@ -173,12 +177,7 @@ function OpenTitle({ title }: { readonly title: string }) {
           className="block h-5 w-32 animate-pulse rounded bg-gray-100 tablet:!w-56"
         />
       ) : (
-        <span
-          className="min-w-0 truncate text-[17px] font-semibold tracking-[-0.2px] text-gray-900"
-          title={title}
-        >
-          {title}
-        </span>
+        <DraftSwitcher title={title} />
       )}
     </div>
   );
