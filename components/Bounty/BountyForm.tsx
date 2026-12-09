@@ -116,7 +116,7 @@ function BountyPointsField({
                 >
                   {point.kind && (
                     <span className="sr-only">
-                      {point.kind === 'strength' ? 'Strength: ' : 'Weakness: '}
+                      {point.kind === 'strength' ? 'Strength: ' : 'Concern: '}
                     </span>
                   )}
                   {point.label}

@@ -243,8 +243,8 @@ export const CommentItem = ({
               return item ? { ...point, kind: item.itemType } : point;
             })}
             initialAnswers={pointAnswers.answers}
-            initialRating={comment.reviewScore}
-            onSubmit={handleEdit}
+            savedScore={comment.reviewScore}
+            onSubmit={({ content }) => handleEdit({ content })}
             onCancel={() => setEditingCommentId(null)}
             editing
           />

@@ -109,7 +109,8 @@ export const FeedItemComment: FC<FeedItemCommentProps> = ({
   const author = commentEntry.createdBy;
   const isReview = comment.commentType === 'REVIEW';
   const isLegacyComment = comment.contentFormat === 'QUILL_EDITOR';
-  const reviewScore = comment.reviewScore || commentEntry.review?.score || comment.score || 0;
+  const reviewScore =
+    comment.reviewScore || (commentEntry.review ? commentEntry.review.score : comment.score) || 0;
   const isRemoved = commentEntry.isRemoved;
   const relatedWork = entry.relatedWork;
   const commentPageUrl = href;

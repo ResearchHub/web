@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Lock, PencilLine } from 'lucide-react';
+import { Loader2, PencilLine } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
@@ -10,15 +10,6 @@ import { cn } from '@/utils/styles';
 
 /** Small outlined and filled buttons in the editor controls: 13px text, a little gap for an icon. */
 const SMALL = 'gap-1.5 px-2.5 text-[13px]';
-
-export function EditorOnlyNote() {
-  return (
-    <div className="flex items-center gap-2 border-y border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800">
-      <Lock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-      Only editors see these controls.
-    </div>
-  );
-}
 
 export function EditorError({ message }: { message: string | null }) {
   if (!message) return null;
@@ -75,12 +66,14 @@ export function FixSuggestion({
           {item.fixNote}
         </p>
       )}
+      {item.state === 'in_review' && (
+        <p className="text-xs text-amber-900">Accepting takes this point off the review bounty.</p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           size="sm"
-          disabled={busy || item.state === 'in_review'}
-          tooltip={item.state === 'in_review' ? 'Award or close the bounty first.' : undefined}
+          disabled={busy}
           onClick={() => editor.changePoint(item.id, { fix: 'accept' })}
           className={cn(SMALL, 'bg-amber-700 hover:bg-amber-800 focus-visible:ring-amber-700')}
         >

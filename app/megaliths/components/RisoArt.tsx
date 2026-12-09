@@ -15,8 +15,20 @@ const PAPER = '#f6f1ea';
 /** The print is 1600×1000: the sun and a Giza pyramid on the right, a wall of fitted stones along the bottom. */
 const WALL_TOP = 830;
 const WIDE_VIEW = '0 0 1600 1000';
-/** On a phone, frame the pyramid and the sun. */
-const TALL_VIEW = '560 0 1040 1000';
+/**
+ * On a phone, frame the pyramid and the sun: the whole height from just
+ * above the apex and the birds (`TALL_TOP`) to the wall's foot, so the
+ * apex is never cut, as wide as the box's shape allows, centred on the
+ * pyramid and kept inside the print.
+ */
+const TALL_TOP = 100;
+const TALL_CENTRE = 1100;
+const tallView = (width: number, height: number) => {
+  const h = 1000 - TALL_TOP;
+  const w = Math.min(1600, (h * width) / Math.max(1, height));
+  const x = Math.min(1600 - w, Math.max(0, TALL_CENTRE - w / 2));
+  return `${x.toFixed(1)} ${TALL_TOP} ${w.toFixed(1)} ${h}`;
+};
 
 /** Paper tooth, as a tiled noise image. */
 const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent(
@@ -76,8 +88,10 @@ export function RisoArt() {
 
     const frame = () => {
       const tall = host.clientWidth < 768;
-      svg.setAttribute('viewBox', tall ? TALL_VIEW : WIDE_VIEW);
-      svg.setAttribute('preserveAspectRatio', tall ? 'xMidYMax slice' : 'xMaxYMax slice');
+      svg.setAttribute('viewBox', tall ? tallView(host.clientWidth, host.clientHeight) : WIDE_VIEW);
+      // On a phone, if the box is wider than the print allows, crop the
+      // wall's foot rather than the apex.
+      svg.setAttribute('preserveAspectRatio', tall ? 'xMidYMin slice' : 'xMaxYMax slice');
     };
     frame();
     const sizes = new ResizeObserver(frame);

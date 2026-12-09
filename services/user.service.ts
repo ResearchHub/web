@@ -167,6 +167,14 @@ export class UserService {
   }
 
   /**
+   * Record that the signed-in user has been shown the welcome (onboarding) card,
+   * so it is not shown again.
+   */
+  static async completeOnboarding(): Promise<void> {
+    await ApiClient.post<void>(`/api/user/complete_onboarding/`);
+  }
+
+  /**
    * Notify the backend that the user has clicked the RSC icon,
    * resetting the balance_history delta to 0.
    */

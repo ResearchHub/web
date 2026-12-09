@@ -375,6 +375,16 @@ export const FeedItemBountyComment: FC<FeedItemBountyCommentProps> = ({
               maxLength={maxLength}
             />
           </div>
+          {bounty.resolvedKeyInsightPoints && bounty.resolvedKeyInsightPoints.length > 0 && (
+            <ul className="mt-2 space-y-0.5 text-xs text-gray-500">
+              {bounty.resolvedKeyInsightPoints.map((point) => (
+                <li key={point.id}>
+                  <span className="font-medium">{point.label}</span>: resolved by the author&apos;s
+                  update
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         {!isOpen && hasSolutions && showSolutions && (

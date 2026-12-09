@@ -61,28 +61,33 @@ export interface Idea {
   line?: string;
 }
 
-export const IDEAS_HEAD: Headline = { text: 'Four accounts of the same', emphasis: 'stones.' };
+/** Competing accounts, not steps: lettered, and the headline asks which holds. */
+export const IDEAS_HEAD: Headline = { text: 'Which theory is', emphasis: 'true?' };
 
 export const IDEA_LINE_LABEL: string | null = null;
 
 export const IDEAS: Idea[] = [
   {
     id: 'carved',
-    name: 'Quarried, carved, moved',
+    figure: 'A',
+    name: 'Stone quarried, carved, moved',
     says: 'The established account. Quarries with tool marks and abandoned pieces, records of stone being shipped, and experiments by hand all support it.',
   },
   {
     id: 'cast',
-    name: 'Cast in place',
+    figure: 'B',
+    name: 'Stone was cast in place',
     says: 'A minority view: some stone was made on site from processed minerals and a binder, with chemistry within the builders’ reach, later forgotten. It is argued for Giza, Pumapunku and Cusco.',
   },
   {
     id: 'both',
+    figure: 'C',
     name: 'Both, in places',
     says: 'Carved blocks with cast or plastered surfaces, joints or repairs; or casting at one site and not at another.',
   },
   {
     id: 'rebuilt',
+    figure: 'D',
     name: 'Rebuilt last century',
     says: 'Features made by twentieth-century restorers, and later taken for ancient work.',
   },
@@ -105,24 +110,24 @@ export const ITEMS_LEAD: string | null =
 export const ITEMS: Item[] = [
   {
     n: 1,
-    title: 'Samples beyond doubt',
-    text: 'Several samples the debate rests on have uncertain origins. With written permission, find and acquire fragments already held by museums and site stores, restoration debris and, where allowed, small cores, with matched controls from the presumed quarries, each with a full chain of custody.',
+    title: 'Samples of known origin',
+    text: 'Key samples have uncertain origins. With written permission, acquire fragments from museums, site stores and restoration debris, or small cores, with controls from presumed quarries and a full chain of custody.',
     lines: [
       {
         label: 'Might show',
-        text: 'In blind laboratory tests, whether the stone holds radiocarbon from the air of its day, or grains whose luminescence was reset when it was made.',
+        text: 'Blind lab tests for radiocarbon from the air of its day, or luminescence reset when the stone was made.',
       },
       { label: 'Likely needs', text: 'Archaeology, museum and archival research, heritage law.' },
     ],
   },
   {
     n: 2,
-    title: 'Written or rebuilt: where the evidence comes from',
-    text: 'Both sides cite a few old reports (chambers coated in salt, a recipe for stone on the Famine Stela, buildings that appeared in a night) and features restorers may have made. Trace each report to its earliest source, in the original language, and compile what was restored at a few key sites.',
+    title: 'Trace each claim to its source',
+    text: 'Both sides cite old reports (salt-coated chambers, a stone recipe on the Famine Stela) and features restorers may have made. Trace each to its earliest source in the original language, and list what was restored at key sites.',
     lines: [
       {
         label: 'Might show',
-        text: 'Which claims and features survive the tracing, whichever side cited them: a source audit of the whole debate.',
+        text: 'Which claims survive, on either side: a source audit of the debate.',
       },
       {
         label: 'Likely needs',
@@ -133,11 +138,11 @@ export const ITEMS: Item[] = [
   {
     n: 3,
     title: 'What the first witnesses in the Andes recorded',
-    text: 'Gather what the early chroniclers wrote about how stone was quarried, moved, dressed and fitted at Tiwanaku and Cusco, read with the stoneworking words of the first Quechua and Aymara dictionaries, including any for softening or moulding stone.',
+    text: 'Gather early chroniclers’ accounts of how stone was quarried, moved and fitted at Tiwanaku and Cusco, and early Quechua and Aymara dictionaries’ words for shaping or softening stone.',
     lines: [
       {
         label: 'Might show',
-        text: 'A corpus of the earliest testimony and terms, useful whatever it shows about casting.',
+        text: 'Earliest testimony and terms in one corpus, useful either way.',
       },
       { label: 'Likely needs', text: 'Colonial Andean history, Quechua and Aymara philology.' },
     ],
@@ -145,23 +150,23 @@ export const ITEMS: Item[] = [
   {
     n: 4,
     title: 'What Merer’s logbooks record',
-    text: 'Papyri found in 2013 on the Red Sea include the logbook of Merer, whose crew shipped limestone from the Tura quarries to Giza in Khufu’s reign. What do its entries allow to be estimated: trips, loads, crews, time?',
+    text: 'Papyri found in 2013 include the logbook of Merer, whose crew shipped limestone from the Tura quarries to Giza under Khufu. What can its entries estimate: trips, loads, crews, time?',
     lines: [
       {
         label: 'Might show',
-        text: 'Whether the logbooks bear out the reading that this stone went to the Great Pyramid’s casing, whose blocks some argue were cast.',
+        text: 'Whether this stone went to the Great Pyramid’s casing, which some argue was cast.',
       },
       { label: 'Likely needs', text: 'Egyptology, economic history.' },
     ],
   },
   {
     n: 5,
-    title: 'The two faces of a joint',
-    text: 'In Cusco the visible edges of neighbouring blocks follow each other closely, which some read as casting. Where blocks have fallen, shifted or been taken apart, scan at high resolution both faces that meet inside the joint, and compare them.',
+    title: 'Do neighbouring blocks carry each other’s imprint?',
+    text: 'In Cusco, neighbouring blocks’ edges match closely, which some read as casting. Where blocks have fallen or been taken apart, scan and compare both faces that met inside the joint.',
     lines: [
       {
         label: 'Might show',
-        text: 'A block cast against its neighbour would carry a negative copy of its face, down to the fine marks; a carved one, its own tool marks.',
+        text: 'A cast block would carry a negative copy of its neighbour’s face; a carved one, its own tool marks.',
       },
       { label: 'Likely needs', text: 'Archaeology, photogrammetry, conservation.' },
     ],
@@ -169,11 +174,11 @@ export const ITEMS: Item[] = [
   {
     n: 6,
     title: 'Do casting’s signs appear on carved stone?',
-    text: 'Bulging faces, knobs at the base of blocks and ultraviolet glow on them are read in Cusco as signs of soft material in forms. Apply the same measures, blind, to stone of known origin: blocks cut by modern masons, natural outcrops, experimental surfaces, laboratory casts.',
+    text: 'In Cusco, bulging faces, base knobs and ultraviolet glow are read as signs of casting. Apply the same measures, blind, to stone of known origin: modern masons’ blocks, outcrops, lab casts.',
     lines: [
       {
         label: 'Might show',
-        text: 'Either a cheap field test, checked against known-carved and known-cast stone, or a line of evidence closed.',
+        text: 'A cheap field test, checked against known stone, or a line of evidence closed.',
       },
       { label: 'Likely needs', text: 'Archaeology, conservation, photogrammetry.' },
     ],
@@ -181,51 +186,51 @@ export const ITEMS: Item[] = [
   {
     n: 7,
     title: 'Bedding, layering and shells in the Giza blocks',
-    text: 'The two sides report opposite things about the same blocks: shells lying jumbled, or layering that runs through them. No one has counted. Photograph block faces and the bedrock of their quarries, and have observers who do not know which is which classify each.',
+    text: 'Each side sees the opposite in the same blocks: jumbled shells, or layering running through them. No one has counted. Photograph block faces and their quarries’ bedrock, and have blind observers classify each.',
     lines: [
       {
         label: 'Might show',
-        text: 'Blocks that match their quarry’s bedding count against casting; jumbled shells without bedding are what casting predicts.',
+        text: 'Bedding that matches the quarry counts against casting; jumbled shells without bedding fit it.',
       },
       { label: 'Likely needs', text: 'Archaeology, with a sedimentologist.' },
     ],
   },
   {
     n: 8,
-    title: 'The magnetism of the volcanic blocks',
-    text: 'Lava records the Earth’s magnetic field as it cools, and crushing scrambles that record. A hand-held magnetometer mapped over a block can tell a strong, uniform magnetisation from a weak one without touching the stone.',
+    title: 'Is the volcanic stone’s magnetism intact?',
+    text: 'Cooling lava records the Earth’s magnetic field; crushing scrambles it. A hand-held magnetometer tells a strong, uniform record from a weak one, without touching the stone.',
     lines: [
       {
         label: 'Might show',
-        text: 'Whether andesite blocks are natural or crushed, and in standing walls whether they point every way or agree. As far as is known, untried in the Andes.',
+        text: 'Whether andesite blocks are natural or crushed, and whether a wall’s blocks agree. Untried in the Andes, as far as is known.',
       },
       { label: 'Likely needs', text: 'Archaeological geophysics.' },
     ],
   },
   {
     n: 9,
-    title: 'What the quarry matches can and cannot show',
-    text: 'Stone cast from crushed local rock would share that rock’s chemical fingerprint, so a chemical match alone cannot tell quarried from cast. A match that rests on structure (bedding, crystal texture, fossils in place) can. Review the attributions both sides cite, and record which kind each is.',
+    title: 'Matched to a quarry by chemistry, or by structure?',
+    text: 'Stone cast from crushed local rock keeps its chemistry, so a chemical match alone can’t tell quarried from cast; a structural one (bedding, crystal texture, fossils in place) can. Sort the matches both sides cite by kind.',
     lines: [
       {
         label: 'Might show',
-        text: 'Which quarry matches count against casting at a site, and which count neither way.',
+        text: 'Which quarry matches count against casting, and which don’t.',
       },
       { label: 'Likely needs', text: 'Archaeometry, history of science.' },
     ],
   },
   {
     n: 10,
-    title: 'The andesite’s road, and a finish by hand',
-    text: 'Both sides trace Pumapunku’s andesite to Cerro Khapia, across Lake Titicaca; what separates them is whether dressed blocks or raw material left the mountain. Check the excavation records of the lakeshore port, survey the quarry, and repeat the monument’s precision by hand, on real andesite.',
+    title: 'Did the andesite leave its quarry dressed or raw?',
+    text: 'Both sides trace Pumapunku’s andesite to Cerro Khapia, across Lake Titicaca. Did it leave dressed or raw? Check the port’s excavations, survey the quarry, and match the monument’s precision by hand in andesite.',
     lines: [
       {
         label: 'Might show',
-        text: 'Whether stone left the mountain dressed or raw, and how close stone tools come to the monument’s flattest surfaces.',
+        text: 'Whether stone left dressed or raw, and how close stone tools get to the flattest surfaces.',
       },
       {
         label: 'Likely needs',
-        text: 'Andean archaeology, experimental archaeology with a skilled stoneworker.',
+        text: 'Andean and experimental archaeology, with a skilled stoneworker.',
       },
     ],
   },

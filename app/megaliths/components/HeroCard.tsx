@@ -97,10 +97,10 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
         {children}
       </div>
       {TAX_LINE && (
-        <p className="flex items-center gap-2 border-t border-[color:var(--mg-line)] bg-[rgb(var(--mg-mark-rgb)/0.08)] px-5 py-3 text-[12.5px] leading-snug text-[var(--mg-soft)] tablet:px-6">
+        <p className="flex items-center gap-2 border-t border-[color:var(--mg-line)] bg-[rgb(var(--mg-accent-rgb)/0.07)] px-5 py-3 text-[12.5px] leading-snug text-[var(--mg-soft)] tablet:px-6">
           <BadgeCheck
             aria-hidden
-            className="h-4 w-4 shrink-0 text-[var(--mg-mark)]"
+            className="h-4 w-4 shrink-0 text-[var(--mg-accent)]"
             strokeWidth={2}
           />
           {TAX_LINE}
