@@ -8,7 +8,6 @@ import { NotificationProvider } from '@/contexts/NotificationContext';
 import { ExchangeRateProvider } from '@/contexts/ExchangeRateContext';
 import { CurrencyPreferenceProvider } from '@/contexts/CurrencyPreferenceContext';
 import { AuthModalProvider } from '@/contexts/AuthModalContext';
-import { FundingPowerProvider } from '@/contexts/FundingPowerContext';
 import { UserProvider } from '@/contexts/UserContext';
 import { OrganizationProvider } from '@/contexts/OrganizationContext';
 import { OnchainProvider } from '@/contexts/OnchainContext';
@@ -48,24 +47,22 @@ export function ClientProviders({ children, session }: ClientProvidersProps) {
                           <CurrencyPreferenceProvider>
                             {/* Above the layouts: the top bar's account
                                 menu shows the funding power on every page. */}
-                            <FundingPowerProvider>
-                              <NotificationProvider>
-                                <OrganizationProvider>
-                                  {/* Above the layouts: every page's ☰ menu
+                            <NotificationProvider>
+                              <OrganizationProvider>
+                                {/* Above the layouts: every page's ☰ menu
                                       lists the drafts, and navigating must
                                       not fetch them again. */}
-                                  <FundingNotesProvider>
-                                    <DismissedFeaturesProvider>
-                                      {/* Inside the user providers: the share
+                                <FundingNotesProvider>
+                                  <DismissedFeaturesProvider>
+                                    {/* Inside the user providers: the share
                                           modal's post preview shows the sharer. */}
-                                      <ShareModalProvider>{children}</ShareModalProvider>
-                                      <FeatureNotifications />
-                                      <WelcomeModalContainer />
-                                    </DismissedFeaturesProvider>
-                                  </FundingNotesProvider>
-                                </OrganizationProvider>
-                              </NotificationProvider>
-                            </FundingPowerProvider>
+                                    <ShareModalProvider>{children}</ShareModalProvider>
+                                    <FeatureNotifications />
+                                    <WelcomeModalContainer />
+                                  </DismissedFeaturesProvider>
+                                </FundingNotesProvider>
+                              </OrganizationProvider>
+                            </NotificationProvider>
                           </CurrencyPreferenceProvider>
                         </ExchangeRateProvider>
                       </VerificationProvider>

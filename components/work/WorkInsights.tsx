@@ -21,7 +21,6 @@ export const WorkInsights = ({ work, metadata }: WorkInsightsProps) => {
   const hasResearchHubJournalVersions = useMemo(() => {
     return (work.versions || []).some((version) => version.isResearchHubJournal);
   }, [work.versions]);
-  console.log('work.peerReviews', work.peerReviews);
   return (
     <div className="space-y-8">
       {hasResearchHubJournalVersions && (

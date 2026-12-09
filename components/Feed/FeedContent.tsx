@@ -8,7 +8,6 @@ import { FeedEntry } from '@/types/feed';
 import { FeedEntryItem } from './FeedEntryItem';
 import { useFeedScrollTracking } from '@/hooks/useFeedScrollTracking';
 import { useFeedImpressionTracking } from '@/hooks/useFeedImpressionTracking';
-import { useContentTabsVisibilitySentinel } from '@/hooks/useContentTabsVisibilitySentinel';
 import { useFeedStateRestoration } from '@/hooks/useFeedStateRestoration';
 
 /** The entries in the feed's grid when it has one, as a plain list otherwise. */
@@ -111,8 +110,6 @@ export const FeedContent: FC<FeedContentProps> = ({
   skeletonVariant,
   grid,
 }) => {
-  const tabsSentinelRef = useContentTabsVisibilitySentinel(!!tabs);
-
   const { ref: loadMoreRef, inView } = useInView({
     threshold: 0,
     rootMargin: '100px',
@@ -152,7 +149,7 @@ export const FeedContent: FC<FeedContentProps> = ({
       {header}
 
       <div className={wideContent ? undefined : 'max-w-4xl mx-auto'}>
-        {tabs && <div ref={tabsSentinelRef}>{tabs}</div>}
+        {tabs && <div>{tabs}</div>}
 
         {filters && <div>{filters}</div>}
 

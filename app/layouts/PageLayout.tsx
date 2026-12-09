@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 import { ScrollContainerProvider } from '@/contexts/ScrollContainerContext';
 import { GrantProvider } from '@/contexts/GrantContext';
 import { FundraiseProvider } from '@/contexts/FundraiseContext';
-import { FeedTabsVisibilityProvider } from '@/contexts/FeedTabsVisibilityContext';
 import { TopBarSlotProvider } from '@/contexts/TopBarSlotContext';
 import { usePageLayoutState } from './hooks/usePageLayoutState';
 import { TopNavContainer } from './components/TopNavContainer';
@@ -224,11 +223,9 @@ export function PageLayout({ fundraiseGrantId, ...props }: PageLayoutProps) {
   return (
     <GrantProvider>
       <FundraiseProvider grantId={fundraiseGrantId}>
-        <FeedTabsVisibilityProvider>
-          <TopBarSlotProvider>
-            <PageLayoutInner {...props} />
-          </TopBarSlotProvider>
-        </FeedTabsVisibilityProvider>
+        <TopBarSlotProvider>
+          <PageLayoutInner {...props} />
+        </TopBarSlotProvider>
       </FundraiseProvider>
     </GrantProvider>
   );
