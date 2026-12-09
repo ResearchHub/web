@@ -11,7 +11,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import { Analytics } from '@vercel/analytics/react';
 import Clarity from '@/components/Clarity';
 import WebMcpTools from '@/components/WebMcpTools';
-import { ClientProviders } from '@/components/providers/ClientProviders';
+import SiteBoundary from '@/components/providers/SiteBoundary';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -91,12 +91,21 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <ClientProviders session={session}>{children}</ClientProviders>
-        {process.env.GA_MEASUREMENT_ID && <GoogleAnalytics gaId={process.env.GA_MEASUREMENT_ID} />}
-        <Analytics />
-        <Clarity />
-        {/* Registers site tools for in-browser AI agents; renders nothing. */}
-        <WebMcpTools />
+        <SiteBoundary
+          session={session}
+          extras={
+            <>
+              {process.env.GA_MEASUREMENT_ID && (
+                <GoogleAnalytics gaId={process.env.GA_MEASUREMENT_ID} />
+              )}
+              <Analytics />
+              <Clarity />
+              <WebMcpTools />
+            </>
+          }
+        >
+          {children}
+        </SiteBoundary>
       </body>
     </html>
   );

@@ -1,0 +1,58 @@
+.impression {
+  animation: print 2.45s cubic-bezier(0.17, 0.62, 0.2, 1) both;
+}
+
+.gild {
+  animation: gild 1.15s ease-out both;
+}
+
+.reflection {
+  opacity: 0;
+  stroke-dasharray: 16 103;
+  animation: reflect 2.65s 0.25s cubic-bezier(0.45, 0.05, 0.24, 1) both;
+}
+
+@keyframes print {
+  from {
+    opacity: 0;
+    transform: translate(-7px, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes gild {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes reflect {
+  from {
+    stroke-dashoffset: 16;
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.9;
+  }
+  71% {
+    opacity: 0.65;
+  }
+  to {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .impression,
+  .gild,
+  .reflection {
+    animation: none;
+  }
+}

@@ -1,0 +1,57 @@
+.north,
+.west {
+  position: absolute;
+  pointer-events: none;
+}
+.north {
+  width: clamp(125px, 13vw, 220px);
+  right: 3%;
+  top: 12%;
+  transform: rotate(12deg);
+}
+.west {
+  width: clamp(100px, 9vw, 160px);
+  left: 47%;
+  bottom: 19%;
+  opacity: 0.72;
+  transform: rotate(-17deg);
+}
+.thread {
+  stroke: #87a8e8;
+  stroke-opacity: 0.27;
+  stroke-width: 0.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .beacon {
+    animation: twinkle 5.4s ease-in-out infinite alternate;
+  }
+  .north > g:last-child .beacon {
+    animation-delay: -3.1s;
+  }
+  .west .beacon {
+    animation-duration: 7.3s;
+    animation-delay: -1.6s;
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .north {
+    width: 84px;
+    top: calc(67px + env(safe-area-inset-top));
+    right: 4%;
+  }
+  .west {
+    width: 69px;
+    top: calc(130px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 2%;
+    opacity: 0.58;
+  }
+}
