@@ -61,11 +61,15 @@ export const LogEvent = {
   RFP_APPLY_MESSAGE_SENT: 'rfp_apply_message_sent',
   RFP_APPLY_DRAFT_CREATED: 'rfp_apply_draft_created',
   RFP_APPLICATION_SUBMITTED: 'rfp_application_submitted',
-  // Homepage: what people do on /, from the hero down. components/Home/homeAnalytics.ts
-  // sends them and says what each carries.
+  // Homepage: what people do on /, from the hero down, on the visitor's landing page and
+  // the member's homepage alike. components/Home/homeAnalytics.ts sends them and says
+  // what each carries.
   HOME_LANDING_PAGE_VIEWED: 'home_landing_page_viewed',
+  HOME_MEMBER_PAGE_VIEWED: 'home_member_page_viewed',
+  HOME_HERO_CLOSED: 'home_hero_closed',
   HOME_PROMPT_STARTED: 'home_prompt_started',
   HOME_PROMPT_SUBMITTED: 'home_prompt_submitted',
+  HOME_PROMPT_EMPTY: 'home_prompt_empty',
   HOME_CTA_CLICKED: 'home_cta_clicked',
   HOME_SECTION_VIEWED: 'home_section_viewed',
   HOME_CARD_OPENED: 'home_card_opened',

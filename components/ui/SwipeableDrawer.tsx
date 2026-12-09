@@ -25,6 +25,12 @@ interface SwipeableDrawerProps {
   height?: string;
 
   /**
+   * The most it grows to, for a drawer as tall as its content (`height="auto"`):
+   * past it the content scrolls.
+   */
+  maxHeight?: string;
+
+  /**
    * Content to display inside the drawer
    */
   children: React.ReactNode;
@@ -61,6 +67,7 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
   isOpen,
   onClose,
   height = '50vh',
+  maxHeight,
   children,
   header,
   showCloseButton = true,
@@ -167,7 +174,7 @@ export const SwipeableDrawer: React.FC<SwipeableDrawerProps> = ({
         className={`fixed bottom-0 left-0 right-0 z-[1001] bg-white shadow-xl rounded-t-2xl transition-transform duration-[400ms] ease-[cubic-bezier(0.32,0.72,0,1)] flex flex-col ${
           isShown ? 'translate-y-0' : 'translate-y-full'
         } ${className}`}
-        style={{ height }}
+        style={{ height, maxHeight }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

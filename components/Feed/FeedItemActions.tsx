@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useState, ReactNode, useEffect, useContext } from 'react';
+import { FC, useState, ReactNode, useEffect } from 'react';
 import React from 'react';
 import { FeedContentType, Review } from '@/types/feed';
 import {
@@ -9,15 +9,10 @@ import {
   MoreHorizontal,
   ArrowUp,
   ArrowDown,
-  Bookmark,
   Maximize2,
   Share,
-  Trash2,
   EyeOff,
 } from 'lucide-react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBookmark } from '@fortawesome/free-regular-svg-icons';
-import { faBookmark as faBookmarkSolid } from '@fortawesome/free-solid-svg-icons';
 import { Icon } from '@/components/ui/icons/Icon';
 import { Button } from '@/components/ui/Button';
 import { useVote } from '@/hooks/useVote';
@@ -28,9 +23,6 @@ import { FlagContentModal } from '@/components/modals/FlagContentModal';
 import { ContentType } from '@/types/work';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { useRouter } from 'next/navigation';
-import { AddToListModal } from '@/components/UserList/AddToListModal';
-import { useIsInList } from '@/components/UserList/lib/hooks/useIsInList';
-import { useAddToList } from '@/components/UserList/lib/UserListsContext';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
@@ -39,9 +31,7 @@ import { Topic } from '@/types/topic';
 import { TipTooltip } from '@/components/tooltips/TipTooltip';
 import { Tip } from '@/types/tip';
 import { formatCurrency } from '@/utils/currency';
-import { ListDetailContext } from '@/components/UserList/lib/user-list';
 import { toast } from 'react-hot-toast';
-import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 import { useUser } from '@/contexts/UserContext';
 import { useHideFromFeed } from '@/hooks/useHideFromFeed';
 import { ConfirmationModal } from '@/components/ui/form/ConfirmationModal';
@@ -183,7 +173,7 @@ interface FeedItemActionsProps {
   }>;
   rightSideActionButton?: ReactNode; // New property for a custom action button on the right side
   /**
-   * Keep share, save and the menu beside the votes on the left, leaving the right
+   * Keep share and the menu on the left with the other actions, leaving the right
    * side to `rightSideActionButton` alone.
    */
   groupUtilityActions?: boolean;
@@ -194,19 +184,18 @@ interface FeedItemActionsProps {
   awardedBountyAmount?: number; // Add awarded bounty amount
   tips?: Tip[]; // Tips received on this content
   relatedDocumentTopics?: Topic[];
-  relatedDocumentUnifiedDocumentId?: string;
   /** Feed entries that can be hidden from this row (one → confirm, many → picker). */
   hideableEntries?: FeedEntry[];
-  showPeerReviews?: boolean;
   onFeedItemClick?: () => void;
   onExpand?: (e?: React.MouseEvent) => void;
   isExpanded?: boolean;
   className?: string;
   /**
    * `default` — flat icon row used by feed cards.
-   * `inline` — for comment rows: bare votes, no share or save.
-   * `card` — for activity cards: bare votes with share and save kept beside them, every
-   * icon in the same round button and drawn to the same size.
+   * `inline` — for comment rows: bare votes, no share.
+   * `card` — for activity cards: share in a small round button.
+   *
+   * Only comments carry votes; documents (papers, posts, proposals, RFPs) don't.
    */
   variant?: 'default' | 'inline' | 'card';
   /** Leave the ⋯ menu out, for cards that put their own elsewhere. */
@@ -244,9 +233,7 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
   awardedBountyAmount,
   tips = [],
   relatedDocumentTopics,
-  relatedDocumentUnifiedDocumentId,
   hideableEntries,
-  showPeerReviews = true,
   onFeedItemClick,
   onExpand,
   isExpanded = false,
@@ -259,7 +246,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
   const { hideFromFeed, isHiding } = useHideFromFeed();
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const listDetailContext = useContext(ListDetailContext);
   const [isHideFromFeedModalOpen, setIsHideFromFeedModalOpen] = useState(false);
   const [localVoteCount, setLocalVoteCount] = useState(
     metrics?.adjustedScore ?? metrics?.votes ?? 0
@@ -268,14 +254,7 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
   const router = useRouter();
   // State for dropdown menu
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAddToListModalOpen, setIsAddToListModalOpen] = useState(false);
-  const { isInList: isDocumentInList } = useIsInList(relatedDocumentUnifiedDocumentId);
-
-  const { isTogglingDefaultList, handleAddToList } = useAddToList({
-    unifiedDocumentId: relatedDocumentUnifiedDocumentId,
-    isInList: isDocumentInList,
-    onOpenModal: () => setIsAddToListModalOpen(true),
-  });
+  const canVote = feedContentType === 'COMMENT' || feedContentType === 'BOUNTY';
 
   const { vote, isVoting } = useVote({
     votableEntityId,
@@ -376,25 +355,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
     }
   };
 
-  const handleCloseAddToListModal = () => {
-    setIsAddToListModalOpen(false);
-  };
-
-  const handleRemoveFromList = async (e?: React.MouseEvent) => {
-    if (e) {
-      e.stopPropagation();
-    }
-    if (!listDetailContext || !relatedDocumentUnifiedDocumentId) {
-      return;
-    }
-    setIsMenuOpen(false);
-    try {
-      await listDetailContext.onRemoveItem(Number.parseInt(relatedDocumentUnifiedDocumentId));
-    } catch (error) {
-      toast.error(extractApiErrorMessage(error, 'Failed to remove from list'));
-    }
-  };
-
   const handleReport = (e?: React.MouseEvent) => {
     if (e) {
       e.stopPropagation();
@@ -482,26 +442,15 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
   const tipAmount = tips.reduce((total, tip) => total + (tip.amount || 0), 0);
   const totalAwarded = tipAmount + (awardedBountyAmount || 0);
 
-  const canSave =
-    !!relatedDocumentUnifiedDocumentId &&
-    feedContentType !== 'COMMENT' &&
-    feedContentType !== 'BOUNTY' &&
-    feedContentType !== 'APPLICATION' &&
-    showPeerReviews;
-
   const showShare = variant !== 'inline';
   const showMoreMenu =
-    !hideMoreMenu &&
-    (!!(listDetailContext && relatedDocumentUnifiedDocumentId) ||
-      menuItems.length > 0 ||
-      !hideReportButton ||
-      canHideFromFeed);
+    !hideMoreMenu && (menuItems.length > 0 || !hideReportButton || canHideFromFeed);
   const isFlat = variant === 'default';
   const isCard = variant === 'card';
-  // Activity cards size each icon by the glyph it draws rather than by its box, so the
-  // arrows, share and save all come out about 15px tall at one stroke weight.
+  // Activity cards size each icon by the glyph it draws rather than by its box, at one
+  // stroke weight.
   const cardIcon = { absoluteStrokeWidth: true, strokeWidth: 1.75 } as const;
-  // Comment rows draw the same bare arrows as activity cards.
+  // Comment rows draw their bare arrows at the activity cards' stroke.
   const arrowIconProps = isFlat ? { className: 'h-4 w-4' } : { ...cardIcon, size: 22 };
   const cardIconButtonClass = 'text-gray-500 hover:bg-gray-100 hover:text-gray-900';
 
@@ -577,61 +526,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
     </Button>
   );
 
-  const saveButton = canSave ? (
-    isFlat ? (
-      <button
-        type="button"
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={handleAddToList}
-        disabled={isTogglingDefaultList}
-        className={cn(
-          'flex h-6 w-6 items-center justify-center transition-colors',
-          isDocumentInList ? 'text-green-600' : 'text-gray-500 hover:text-gray-800',
-          isTogglingDefaultList && 'opacity-50 cursor-not-allowed'
-        )}
-        aria-label={isDocumentInList ? 'Remove from list' : 'Save'}
-        title={showTooltips ? 'Save' : undefined}
-      >
-        <FontAwesomeIcon
-          icon={isDocumentInList ? faBookmarkSolid : faBookmark}
-          className="h-3.5 w-3.5"
-        />
-      </button>
-    ) : (
-      <Button
-        variant="ghost"
-        size="sm"
-        tooltip={showTooltips ? 'Save' : undefined}
-        onMouseDown={(e) => {
-          e.stopPropagation();
-        }}
-        onClick={handleAddToList}
-        disabled={isTogglingDefaultList}
-        className={cn(
-          'flex !p-0 items-center justify-center rounded-full transition-colors',
-          isCard ? 'h-7 w-7' : 'h-8 w-8',
-          isDocumentInList
-            ? isCard
-              ? 'text-green-600 hover:bg-green-50 hover:text-green-700'
-              : 'text-green-600 hover:bg-white hover:text-green-700 hover:shadow-sm'
-            : isCard
-              ? cardIconButtonClass
-              : 'text-gray-700 hover:bg-white hover:text-gray-900 hover:shadow-sm'
-        )}
-      >
-        {isCard ? (
-          // Drawn with the same set as the arrows and share; Font Awesome's fills its box.
-          <Bookmark {...cardIcon} size={18} fill={isDocumentInList ? 'currentColor' : 'none'} />
-        ) : (
-          <FontAwesomeIcon
-            icon={isDocumentInList ? faBookmarkSolid : faBookmark}
-            className="h-[18px] w-[18px]"
-          />
-        )}
-      </Button>
-    )
-  ) : null;
-
   const moreMenu = showMoreMenu ? (
     <BaseMenu
       trigger={moreMenuTrigger}
@@ -639,13 +533,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
       open={isMenuOpen}
       onOpenChange={setIsMenuOpen}
     >
-      {listDetailContext && relatedDocumentUnifiedDocumentId && (
-        <BaseMenuItem onClick={handleRemoveFromList} className="flex items-center gap-2">
-          <Trash2 className="w-4 h-4" />
-          <span>Remove from list</span>
-        </BaseMenuItem>
-      )}
-
       {canHideFromFeed && (
         <BaseMenuItem onClick={handleOpenHideFromFeed} className="flex items-center gap-2">
           <EyeOff className="w-4 h-4" />
@@ -688,72 +575,74 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
             className
           )}
         >
-          <div
-            className={cn(
-              'flex items-center transition-all',
-              isFlat && 'gap-2',
-              isVoting && 'opacity-50'
-            )}
-          >
-            <button
-              onClick={(e) => handleVote(e, 'up')}
-              disabled={isVoting}
+          {canVote && (
+            <div
               className={cn(
-                'flex items-center justify-center transition-colors',
-                isFlat
-                  ? cn(
-                      'h-6 w-6',
-                      localUserVote === 'UPVOTE'
-                        ? 'text-green-600'
-                        : 'text-gray-500 hover:text-gray-800'
-                    )
-                  : cn(
-                      'h-7 w-7 rounded-full',
-                      localUserVote === 'UPVOTE'
-                        ? 'bg-green-50 text-green-600'
-                        : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
-                    ),
-                isVoting ? 'cursor-not-allowed' : 'cursor-pointer'
-              )}
-              aria-label="Upvote"
-            >
-              <ArrowUp {...arrowIconProps} />
-            </button>
-            <span
-              className={cn(
-                'text-center text-xs font-medium',
-                isFlat
-                  ? 'min-w-[1.1rem] text-gray-700'
-                  : 'min-w-[1.75rem] px-1 font-semibold text-gray-900'
+                'flex items-center transition-all',
+                isFlat && 'gap-2',
+                isVoting && 'opacity-50'
               )}
             >
-              {localVoteCount}
-            </span>
-            <button
-              onClick={(e) => handleVote(e, 'down')}
-              disabled={isVoting}
-              className={cn(
-                'flex items-center justify-center transition-colors',
-                isFlat
-                  ? cn(
-                      'h-6 w-6',
-                      localUserVote === 'DOWNVOTE'
-                        ? 'text-red-600'
-                        : 'text-gray-500 hover:text-gray-800'
-                    )
-                  : cn(
-                      'h-7 w-7 rounded-full',
-                      localUserVote === 'DOWNVOTE'
-                        ? 'bg-red-50 text-red-600'
-                        : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
-                    ),
-                isVoting ? 'cursor-not-allowed' : 'cursor-pointer'
-              )}
-              aria-label="Downvote"
-            >
-              <ArrowDown {...arrowIconProps} />
-            </button>
-          </div>
+              <button
+                onClick={(e) => handleVote(e, 'up')}
+                disabled={isVoting}
+                className={cn(
+                  'flex items-center justify-center transition-colors',
+                  isFlat
+                    ? cn(
+                        'h-6 w-6',
+                        localUserVote === 'UPVOTE'
+                          ? 'text-green-600'
+                          : 'text-gray-500 hover:text-gray-800'
+                      )
+                    : cn(
+                        'h-7 w-7 rounded-full',
+                        localUserVote === 'UPVOTE'
+                          ? 'bg-green-50 text-green-600'
+                          : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
+                      ),
+                  isVoting ? 'cursor-not-allowed' : 'cursor-pointer'
+                )}
+                aria-label="Upvote"
+              >
+                <ArrowUp {...arrowIconProps} />
+              </button>
+              <span
+                className={cn(
+                  'text-center text-xs font-medium',
+                  isFlat
+                    ? 'min-w-[1.1rem] text-gray-700'
+                    : 'min-w-[1.75rem] px-1 font-semibold text-gray-900'
+                )}
+              >
+                {localVoteCount}
+              </span>
+              <button
+                onClick={(e) => handleVote(e, 'down')}
+                disabled={isVoting}
+                className={cn(
+                  'flex items-center justify-center transition-colors',
+                  isFlat
+                    ? cn(
+                        'h-6 w-6',
+                        localUserVote === 'DOWNVOTE'
+                          ? 'text-red-600'
+                          : 'text-gray-500 hover:text-gray-800'
+                      )
+                    : cn(
+                        'h-7 w-7 rounded-full',
+                        localUserVote === 'DOWNVOTE'
+                          ? 'bg-red-50 text-red-600'
+                          : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
+                      ),
+                  isVoting ? 'cursor-not-allowed' : 'cursor-pointer'
+                )}
+                aria-label="Downvote"
+              >
+                <ArrowDown {...arrowIconProps} />
+              </button>
+            </div>
+          )}
           {!hideCommentButton && (
             <ActionButton
               icon={MessageCircle}
@@ -879,7 +768,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
           )}
           {children}
           {groupUtilityActions && shareButton}
-          {groupUtilityActions && saveButton}
           {groupUtilityActions && moreMenu}
         </div>
 
@@ -893,7 +781,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
           >
             {rightSideActionButton}
             {!groupUtilityActions && shareButton}
-            {!groupUtilityActions && saveButton}
             {!groupUtilityActions && moreMenu}
           </div>
         )}
@@ -923,14 +810,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
           confirmVariant="destructive"
           isConfirming={isHiding}
           onConfirm={handleConfirmHideFromFeed}
-        />
-      )}
-
-      {relatedDocumentUnifiedDocumentId && isAddToListModalOpen && (
-        <AddToListModal
-          isOpen={isAddToListModalOpen}
-          onClose={handleCloseAddToListModal}
-          unifiedDocumentId={Number.parseInt(relatedDocumentUnifiedDocumentId)}
         />
       )}
     </>

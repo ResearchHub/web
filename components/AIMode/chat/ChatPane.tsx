@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { FileText, MessagesSquare, Sparkles } from 'lucide-react';
 import { ChatComposer } from '@/components/AgentChat/ChatComposer';
@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { ChatTranscriptSkeleton } from '@/components/skeletons/AIModeSkeleton';
 import { canSelectAIModel } from '@/types/researchAI';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
-import type { ChatExecution } from '@/types/agentChat';
+import type { AgentChat, ChatExecution } from '@/types/agentChat';
 import { cn } from '@/utils/styles';
 import type { AIModeChatState } from '../useAIModeChat';
 import { AI_MODE_GREETING } from '../copy';
@@ -49,6 +49,12 @@ interface ChatPaneProps {
    */
   readonly guideInline?: boolean;
 }
+
+/**
+ * The chat a prompt handed over from the homepage shows in until its own
+ * has it: nothing yet but that prompt, on its way.
+ */
+const HANDOFF_CHAT: AgentChat = { conversation_id: 0, title: null, messages: [], executions: [] };
 
 /** What the chat pane's body shows. */
 export type ChatPaneContent =
@@ -96,7 +102,9 @@ function openChatContent(chat: AIModeChatState['chat']): ChatPaneContent {
  * The chat: on a document, its header (the chat's menu and History), the
  * transcript and the composer; on the screen that starts a new draft, the
  * composer in the middle of the page, and at its foot a way to write the
- * draft without the assistant.
+ * draft without the assistant. A prompt handed over from the homepage skips
+ * that screen: it shows as sent, in the chat's own layout, until the chat
+ * it starts has it.
  */
 export function ChatPane({
   state,
@@ -120,6 +128,12 @@ export function ChatPane({
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = useRef<HTMLDivElement>(null);
   const onStart = state.target.kind === 'new';
+  const handOff = state.handOffPrompt;
+  const startScreen = onStart && handOff == null;
+  const handOffSend = useMemo(
+    () => (handOff == null ? null : { text: handOff, attachments: [], executionId: null }),
+    [handOff]
+  );
   const resolving = state.resolvingChat;
 
   // ---- transcript auto-scroll ----
@@ -130,18 +144,18 @@ export function ChatPane({
   const { scrollRef, handleScroll, isAtBottom, jumpToLatest, follow } =
     useJumpToLatest<HTMLDivElement>({ resetKey: chatId });
   useEffect(() => {
-    if (!onStart) follow();
-  }, [chat.chat, chat.pendingSend, follow, onStart]);
+    if (!startScreen) follow();
+  }, [chat.chat, chat.pendingSend, follow, startScreen]);
   // Text types out over many frames without the chat changing, so follow the
   // content's own growth too.
   const contentRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = contentRef.current;
-    if (onStart || !el || typeof ResizeObserver === 'undefined') return;
+    if (startScreen || !el || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(() => follow());
     observer.observe(el);
     return () => observer.disconnect();
-  }, [follow, chatId, onStart]);
+  }, [follow, chatId, startScreen]);
 
   // ---- title: inline rename from the header menu ----
   const [renaming, setRenaming] = useState(false);
@@ -152,8 +166,8 @@ export function ChatPane({
   // The start screen is there to be typed into: the caret is in the box the
   // moment it opens, whichever door it opened from.
   useEffect(() => {
-    if (onStart) composerRef.current?.focus();
-  }, [onStart]);
+    if (startScreen) composerRef.current?.focus();
+  }, [startScreen]);
 
   /**
    * Loads the composer rather than sending: a suggestion is a starting point
@@ -271,14 +285,16 @@ export function ChatPane({
   const composer = (
     <ChatComposer
       textareaRef={composerRef}
-      value={draft}
+      // A handed-over prompt is on its way: it shows above, sent, and the box
+      // waits for it to be answered.
+      value={handOff == null ? draft : ''}
       onChange={setDraft}
       // Not the handler itself: the button would hand it its click event as the text.
       onSend={send}
       onStop={state.stop}
       busy={composerBusy}
       canStop={canStop}
-      disabled={composerDisabled}
+      disabled={composerDisabled || handOff != null}
       sendDisabled={state.sendBlocked}
       notice={notice}
       // Files upload as they are picked, which needs an account.
@@ -286,14 +302,14 @@ export function ChatPane({
       // So does transcribing.
       voiceSessionKey={state.signedOut ? undefined : state.sessionKey}
       dropTargetRef={paneRef}
-      className={cn('border-t-0', onStart ? 'bg-white pt-0' : 'bg-gray-50')}
-      boxClassName={onStart ? startComposerBoxClass(state.intent) : undefined}
-      minRows={onStart ? START_COMPOSER_MIN_ROWS : 1}
-      sendClassName={onStart ? startComposerSendClass(state.intent) : undefined}
-      placeholder={onStart ? startComposerPlaceholder(state.intent) : undefined}
+      className={cn('border-t-0', startScreen ? 'bg-white pt-0' : 'bg-gray-50')}
+      boxClassName={startScreen ? startComposerBoxClass(state.intent) : undefined}
+      minRows={startScreen ? START_COMPOSER_MIN_ROWS : 1}
+      sendClassName={startScreen ? startComposerSendClass(state.intent) : undefined}
+      placeholder={startScreen ? startComposerPlaceholder(state.intent) : undefined}
       toolbar={
         // A researcher's context rides with the first message, like attachments.
-        onStart && state.intent === 'need_funding' ? (
+        startScreen && state.intent === 'need_funding' ? (
           <StartContextChips
             selectedGrant={state.selectedGrant}
             onSelectGrant={state.setSelectedGrant}
@@ -312,6 +328,10 @@ export function ChatPane({
 
   const content = chatPaneContent(state, documentMissing);
   const body = (): ReactNode => {
+    // Until the chat it starts has it (and while that chat opens).
+    if (handOffSend && (content === 'start' || content === 'loading' || content === 'empty')) {
+      return <ChatTranscript chat={HANDOFF_CHAT} pendingSend={handOffSend} />;
+    }
     switch (content) {
       case 'blocked':
         return <AccessBlocked detail={null} />;
@@ -384,11 +404,12 @@ export function ChatPane({
   };
 
   return (
-    <div ref={paneRef} className={cn('flex h-full min-h-0 flex-col', onStart && 'bg-white')}>
+    <div ref={paneRef} className={cn('flex h-full min-h-0 flex-col', startScreen && 'bg-white')}>
       {/* No border or fill: the controls float over the pane, at its right.
           No title: the top bar already names the document, and History
-          names the chats. The start screen has no chat yet, so no header. */}
-      {!onStart && !documentMissing && (
+          names the chats. The start screen has no chat yet, so no header;
+          a handed-over prompt on its way has the header's room, empty. */}
+      {!startScreen && !documentMissing && (
         <header className="flex h-12 shrink-0 items-center gap-1 pl-5 pr-2">
           {renaming && chatId != null ? (
             <ChatTitleField
@@ -406,14 +427,14 @@ export function ChatPane({
           )}
 
           {/* This chat's menu, then History of the document's chats. */}
-          {chatId != null && !renaming && (
+          {!onStart && chatId != null && !renaming && (
             <ChatMenu
               title={title}
               onRename={() => setRenaming(true)}
               onDelete={() => void state.deleteChat(chatId)}
             />
           )}
-          {!listBlocked && (
+          {!onStart && !listBlocked && (
             <ChatPicker
               chats={listReady ? list.chats : []}
               activeChatId={chatId}
@@ -455,7 +476,7 @@ export function ChatPane({
 
       {/* A document's chat keeps the composer docked at the bottom; the start
           screen seats it in the middle. */}
-      {!onStart && !documentMissing && (
+      {!startScreen && !documentMissing && (
         <div className="shrink-0 border-t border-gray-200 bg-gray-50">
           <div className="mx-auto w-full max-w-[760px] px-3 py-3 tablet:!px-5">{composer}</div>
         </div>
@@ -463,7 +484,7 @@ export function ChatPane({
 
       {/* Quiet, at the foot of the page: the assistant is the way in, but
           not the only one. Also there for those the assistant is closed to. */}
-      {onStart && (
+      {startScreen && (
         <p className="flex shrink-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-4 pb-6 pt-2 text-sm text-gray-600">
           Prefer to write without the assistant?
           <button

@@ -6,10 +6,13 @@ import { CLOSING_GROUND } from './HomeClosingBand';
 
 const SITE = 'https://www.researchhub.com';
 
-// The pages the sidebar's Help & resources menu links to. The site's own (AI
-// Agents, About, Terms, Privacy) open in the app, Docs and Support in a new tab.
+// The pages the ☰ menu's Help & resources links to, in its order, then the
+// legal ones. The site's own
+// open in the app, Docs and Support in a new tab.
 const FOOTER_LINKS = [
+  { label: 'What’s new', href: '/changelog' },
   { label: 'AI Agents', href: '/agents' },
+  { label: 'Endowment', href: '/endowment' },
   ...RESOURCE_LINKS,
   ...LEGAL_LINKS,
 ].map(({ label, href }) => ({
@@ -22,9 +25,9 @@ const LINK_CLASS =
 
 /**
  * The homepage's last row, on the closing band's dark ground and as wide as
- * the page's content: AI Agents, Docs, Support, About, Terms and Privacy (in
- * two rows of three on phones), then ResearchHub's social accounts and the
- * copyright.
+ * the page's content: Help & resources (What’s new, AI Agents, Endowment,
+ * Docs, Support, About), Terms and Privacy, three to a row on phones, then
+ * ResearchHub's social accounts and the copyright.
  */
 export function HomeFooter() {
   return (

@@ -2,21 +2,18 @@ import { PageLayout } from '@/app/layouts/PageLayout';
 import DocumentSkeleton from '@/components/skeletons/DocumentSkeleton';
 import { SidebarCardSkeleton } from '@/components/ui/SidebarCard';
 import { BYLINE_BOX_CLASS } from '@/components/work/lib/bylineChip';
-import {
-  WORK_BOX_WIDTH_CLASS,
-  WORK_ROW_CLASS,
-  WorkCoverSkeleton,
-} from '@/components/work/WorkCover';
+import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
+import { WorkCoverSkeleton } from '@/components/work/WorkCover';
 import { cn } from '@/utils/styles';
 
 /** The page tabs' place: as tall as the real strip (48px tabs on phones, 54px from tablet, and the rule). */
 function PageTabsSkeleton() {
   return (
-    <div className={WORK_ROW_CLASS}>
+    <div className={COVER_ROW}>
       <div
         className={cn(
           'flex h-[49px] items-center gap-8 border-b border-gray-200 px-4 tablet:!h-[55px] tablet:!px-0',
-          WORK_BOX_WIDTH_CLASS
+          COVER_ROW_BOX
         )}
       >
         {['w-16', 'w-20', 'w-[72px]'].map((width) => (
@@ -56,11 +53,10 @@ function BylineSkeleton() {
 export function FundingPageSkeleton() {
   return (
     <PageLayout
-      contentWidth="narrow"
-      rightSidebarTopOffset="aligned"
-      rightSidebarBare
+      contentWidth="cover"
       topBanner={<WorkCoverSkeleton />}
       pageTabs={<PageTabsSkeleton />}
+      rightSidebarBare
       rightSidebar={
         <div className="flex flex-col gap-3">
           <div className="animate-pulse space-y-3 rounded-lg bg-navy p-4">
@@ -75,7 +71,7 @@ export function FundingPageSkeleton() {
       }
     >
       <BylineSkeleton />
-      <DocumentSkeleton className="max-w-[860px] !px-0 !pt-0" lines={12} />
+      <DocumentSkeleton className="max-w-none !px-0 !pt-0" lines={12} />
     </PageLayout>
   );
 }

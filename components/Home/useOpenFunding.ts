@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { isUnderfundedFoundationRfp } from '@/components/Funding/lib/underfundedFoundationRfp';
 import { FeedService } from '@/services/feed.service';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
@@ -8,9 +8,9 @@ import { isGrantActive } from '@/types/grant';
 
 /**
  * The newest 20 open RFPs: the grant feed filters them on the server, and
- * caches that page by its status. Completed RFPs are never on the homepage;
- * /fund has them, one click away. The Foundation's unfunded placeholders are
- * left out, as on /fund.
+ * caches that page by its status. Closed RFPs are never on the homepage;
+ * /fund has them under its open ones, one click away. The Foundation's
+ * unfunded placeholders are left out.
  */
 const FIRST_PAGE = {
   page: 1,
@@ -21,12 +21,11 @@ const FIRST_PAGE = {
   ordering: 'newest',
 } as const;
 
-function isListedRfp(entry: FeedEntry): boolean {
+/** An open RFP: still taking proposals, checked again here, since a deadline can pass after the server cached the page. */
+function isOpenRfp(entry: FeedEntry): boolean {
   if (entry.contentType !== 'GRANT') return false;
   const { grant } = entry.content as FeedGrantContent;
-  // Still taking proposals, checked again here: a deadline can pass after the
-  // server cached the page.
-  return grant != null && isGrantActive(grant) && !isUnderfundedFoundationRfp(entry);
+  return grant != null && isGrantActive(grant);
 }
 
 export interface OpenFunding {
@@ -35,23 +34,36 @@ export interface OpenFunding {
   readonly isLoading: boolean;
 }
 
-/** RFPs for the homepage: one request, once. */
-export function useOpenFunding(): OpenFunding {
-  const [state, setState] = useState<OpenFunding>({ entries: [], isLoading: true });
+/**
+ * RFPs for the homepage and /fund: one request, once. `showAll` keeps the
+ * Foundation's unfunded placeholders, for a moderator who asked to see them.
+ */
+export function useOpenFunding({
+  showAll = false,
+}: { readonly showAll?: boolean } = {}): OpenFunding {
+  const [loaded, setLoaded] = useState<readonly FeedEntry[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void FeedService.getFeed(FIRST_PAGE).then((result) => {
-      if (cancelled) return;
-      setState({
-        entries: result.entries.filter(isListedRfp),
-        isLoading: false,
-      });
-    });
+    void FeedService.getFeed(FIRST_PAGE).then(
+      (result) => {
+        if (!cancelled) setLoaded(result.entries.filter(isOpenRfp));
+      },
+      () => {
+        if (!cancelled) setLoaded([]);
+      }
+    );
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return state;
+  const entries = useMemo(
+    () =>
+      showAll
+        ? (loaded ?? [])
+        : (loaded ?? []).filter((entry) => !isUnderfundedFoundationRfp(entry)),
+    [loaded, showAll]
+  );
+  return { entries, isLoading: loaded == null };
 }

@@ -7,21 +7,19 @@ import { FeedSource } from '@/types/analytics';
  * Custom hook that extracts feed source and tab information from the current URL.
  *
  * This hook analyzes the URL pathname and search parameters to determine:
- * 1. The feed source (home, peer-review, fund, journal, topic, author, list, or unknown)
+ * 1. The feed source (home, peer-review, fund, journal, topic, author, or unknown)
  * 2. The specific tab or section within that source
  *
  * Tab extraction follows this priority order:
  * 1. Query parameter 'tab' (e.g., ?tab=active)
  * 2. Third path segment for topic pages (e.g., /topic/ai/popular → tab: 'popular')
- * 3. Second path segment for list pages (e.g., /list/123 → tab: '123')
- * 4. Second path segment for other pages (e.g., /topic/ai/popular)
- * 5. For author pages: default to 'contributions' when no query param
- * 6. Default to 'unknown'
+ * 3. Second path segment for other pages (e.g., /topic/ai/popular)
+ * 4. For author pages: default to 'contributions' when no query param
+ * 5. Default to 'unknown'
  *
  * Special handling:
  * - Root path (/) is treated as 'home' source
  * - Topic pages (/topic/slug/tab) use the third path segment as tab
- * - List pages (/list/[id]) use the second path segment (list ID) as tab
  * - Author pages (/author/[id]) default to 'contributions' tab when no query param
  *
  * URL Structure Examples:
@@ -31,7 +29,6 @@ import { FeedSource } from '@/types/analytics';
  * - /journal?tab=all → source: 'journal', tab: 'all'
  * - /fund/needs-funding → source: 'fund', tab: 'needs-funding'
  * - /author/153397 → source: 'author', tab: 'contributions'
- * - /list/123 → source: 'list', tab: '123'
  */
 
 export interface FeedSourceInfo {
@@ -45,15 +42,7 @@ export interface FeedSourceInfo {
  * @returns true if the source is a valid FeedSource, false otherwise
  */
 function isValidFeedSource(source: string): source is FeedSource {
-  const validSources: FeedSource[] = [
-    'home',
-    'earn',
-    'peer-review',
-    'fund',
-    'journal',
-    'author',
-    'list',
-  ];
+  const validSources: FeedSource[] = ['home', 'earn', 'peer-review', 'fund', 'journal', 'author'];
   return validSources.includes(source as FeedSource);
 }
 
@@ -80,7 +69,6 @@ export function useFeedSource(): FeedSourceInfo {
   const source = pathSegments[0] || 'home';
 
   const isAuthorTab = source === 'author';
-  const isListTab = source === 'list';
 
   const feedSource = toFeedSource(source);
 
@@ -92,13 +80,10 @@ export function useFeedSource(): FeedSourceInfo {
 
   if (queryTab) {
     tab = queryTab;
-  } else if (isListTab && pathTab) {
-    // For list pages, use the list ID (second path segment) as tab
-    tab = pathTab;
   } else if (isAuthorTab) {
     // For author pages, default to 'contributions' when no query param
     tab = 'contributions';
-  } else if (pathTab && !isAuthorTab && !isListTab) {
+  } else if (pathTab) {
     tab = pathTab;
   } else {
     tab = 'unknown';

@@ -60,7 +60,6 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
         work={work}
         metadata={metadata}
         preTitle={preTitle}
-        hideVoteWidget
         // The top bar already says it's an RFP; the cover names who funds it.
         cover={{
           imageUrl: work.image,
@@ -72,7 +71,7 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
         }}
         // Its phone page has the pool (byline, action bar) and the activity
         // (Activity tab) already.
-        hideSidebarButton
+        hideInsightsButton
       />
 
       {fundingPool?.status === 'OPEN' && (

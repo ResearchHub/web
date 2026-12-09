@@ -3,20 +3,16 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 
 interface TopBarSlotContextValue {
-  /** Custom node rendered in the TopBar's top-left, replacing the breadcrumb. */
+  /** Stands in for the title beside the logo: the workspace's view switch on a phone. */
   leftSlot: ReactNode;
   setLeftSlot: (node: ReactNode) => void;
   /**
-   * Shown in place of the page's own title, beside the back arrow, which
-   * stays: a page that names what is open rather than itself. Null leaves
-   * the page's own title; '' means the page is still loading what it names,
-   * and the bar shows a placeholder (and no back arrow) until it does.
+   * What the page has open, named beside the logo. Null names nothing; ''
+   * means the page is still loading what it names, and the bar shows a
+   * placeholder until it does.
    */
   title: string | null;
   setTitle: (title: string | null) => void;
-  /** Controls right after that title, such as the open document's ⋯ menu. */
-  titleActions: ReactNode;
-  setTitleActions: (node: ReactNode) => void;
   /** Controls at the bar's right end, before the user's own, such as the workspace's view switch. */
   trailing: ReactNode;
   setTrailing: (node: ReactNode) => void;
@@ -25,15 +21,13 @@ interface TopBarSlotContextValue {
 const TopBarSlotContext = createContext<TopBarSlotContextValue | null>(null);
 
 /**
- * Lets a page inject a custom element into the shared TopBar's left area (where
- * the breadcrumb normally renders). Used by the workspace to put the open
- * document's title there. Pages that don't set anything fall back to the
- * default breadcrumb.
+ * Lets a page put what it has open, and its own controls, in the app's top
+ * bar (see TopNav). Used by the workspace for the open document's title and
+ * its view switch. Pages that set nothing get the bar's search instead.
  */
 export function TopBarSlotProvider({ children }: { children: ReactNode }) {
   const [leftSlot, setLeftSlot] = useState<ReactNode>(null);
   const [title, setTitle] = useState<string | null>(null);
-  const [titleActions, setTitleActions] = useState<ReactNode>(null);
   const [trailing, setTrailing] = useState<ReactNode>(null);
   const value = useMemo(
     () => ({
@@ -41,12 +35,10 @@ export function TopBarSlotProvider({ children }: { children: ReactNode }) {
       setLeftSlot,
       title,
       setTitle,
-      titleActions,
-      setTitleActions,
       trailing,
       setTrailing,
     }),
-    [leftSlot, title, titleActions, trailing]
+    [leftSlot, title, trailing]
   );
   return <TopBarSlotContext.Provider value={value}>{children}</TopBarSlotContext.Provider>;
 }

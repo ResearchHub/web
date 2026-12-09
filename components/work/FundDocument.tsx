@@ -161,6 +161,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
               content={work.previewContent || content}
               emptyText="No content available"
               isOpenByDefault={showNewKeyInsights ? openAbstract : undefined}
+              openOnDesktop
             />
           </div>
         );

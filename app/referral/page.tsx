@@ -10,7 +10,7 @@ export const metadata = getReferralMetadata({
 
 const ReferralPage = () => {
   return (
-    <PageLayout rightSidebar={false}>
+    <PageLayout>
       <ReferralDashboard />
     </PageLayout>
   );

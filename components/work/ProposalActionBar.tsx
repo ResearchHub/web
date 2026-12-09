@@ -40,7 +40,7 @@ export function ProposalActionBar({
   if (isAward) {
     if (isWorkAuthor(work.authors, user?.authorProfile?.id)) {
       return (
-        <StickyActionBar>
+        <StickyActionBar besideSidebar>
           <Button
             variant="default"
             size="lg"
@@ -65,7 +65,7 @@ export function ProposalActionBar({
       return null;
     }
     return (
-      <StickyActionBar>
+      <StickyActionBar besideSidebar>
         <FundButton size="lg" icon={Trophy} className="w-full px-6">
           {awardActionLabel(fundraise)}
         </FundButton>
@@ -76,7 +76,7 @@ export function ProposalActionBar({
   if (!summary.isActive) return null;
 
   return (
-    <StickyActionBar>
+    <StickyActionBar besideSidebar>
       <div className="min-w-0 flex-1">
         <div
           role="img"

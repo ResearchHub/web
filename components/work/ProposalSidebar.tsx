@@ -22,10 +22,10 @@ interface ProposalSidebarProps {
 }
 
 /**
- * The proposal page's right sidebar, in the RFP sidebar's style: the funding
- * card, the RFP it answers, who reviewed it, then the AI's key insights and the
- * nonprofit the money goes to, where it has them. With the new key insights, the
- * Proposal tab has them at the top instead of here.
+ * The proposal page's right sidebar, from 1024px up: the funding card, the RFP
+ * it answers, who reviewed it, then the AI's key insights and the nonprofit the
+ * money goes to, where it has them. With the new key insights, the Proposal tab
+ * has them at the top instead of here.
  */
 export function ProposalSidebar({
   work,

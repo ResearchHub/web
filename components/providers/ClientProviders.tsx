@@ -8,7 +8,6 @@ import { NotificationProvider } from '@/contexts/NotificationContext';
 import { ExchangeRateProvider } from '@/contexts/ExchangeRateContext';
 import { CurrencyPreferenceProvider } from '@/contexts/CurrencyPreferenceContext';
 import { AuthModalProvider } from '@/contexts/AuthModalContext';
-import { FundingPowerProvider } from '@/contexts/FundingPowerContext';
 import { UserProvider } from '@/contexts/UserContext';
 import { OrganizationProvider } from '@/contexts/OrganizationContext';
 import { OnchainProvider } from '@/contexts/OnchainContext';
@@ -21,7 +20,6 @@ import { ShareModalProvider } from '@/contexts/ShareContext';
 import ApmProvider from '@/components/ApmProvider';
 import { ReferralProvider } from '@/contexts/ReferralContext';
 import { FeatureNotifications } from '@/components/FeatureNotifications';
-import { UserListsProvider } from '@/components/UserList/lib/UserListsContext';
 import { DismissedFeaturesProvider } from '@/contexts/DismissedFeaturesContext';
 import { PendingCountsProvider } from '@/components/Moderators/PendingCountsContext';
 import { FundingNotesProvider } from '@/contexts/FundingNotesContext';
@@ -47,29 +45,24 @@ export function ClientProviders({ children, session }: ClientProvidersProps) {
                       <VerificationProvider>
                         <ExchangeRateProvider>
                           <CurrencyPreferenceProvider>
-                            {/* Above the layouts because the left sidebar
-                                carries the funding power card and mounts
-                                outside PageLayout on some routes. */}
-                            <FundingPowerProvider>
-                              <NotificationProvider>
-                                <OrganizationProvider>
-                                  {/* Above the layouts: every page's left
-                                      sidebar lists these documents, and
-                                      navigating must not fetch them again. */}
-                                  <FundingNotesProvider>
-                                    <UserListsProvider>
-                                      <DismissedFeaturesProvider>
-                                        {/* Inside the user providers: the share
-                                            modal's post preview shows the sharer. */}
-                                        <ShareModalProvider>{children}</ShareModalProvider>
-                                        <FeatureNotifications />
-                                        <WelcomeModalContainer />
-                                      </DismissedFeaturesProvider>
-                                    </UserListsProvider>
-                                  </FundingNotesProvider>
-                                </OrganizationProvider>
-                              </NotificationProvider>
-                            </FundingPowerProvider>
+                            {/* Above the layouts: the top bar's account
+                                menu shows the funding power on every page. */}
+                            <NotificationProvider>
+                              <OrganizationProvider>
+                                {/* Above the layouts: every page's ☰ menu
+                                      lists the drafts, and navigating must
+                                      not fetch them again. */}
+                                <FundingNotesProvider>
+                                  <DismissedFeaturesProvider>
+                                    {/* Inside the user providers: the share
+                                          modal's post preview shows the sharer. */}
+                                    <ShareModalProvider>{children}</ShareModalProvider>
+                                    <FeatureNotifications />
+                                    <WelcomeModalContainer />
+                                  </DismissedFeaturesProvider>
+                                </FundingNotesProvider>
+                              </OrganizationProvider>
+                            </NotificationProvider>
                           </CurrencyPreferenceProvider>
                         </ExchangeRateProvider>
                       </VerificationProvider>

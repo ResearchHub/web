@@ -89,7 +89,7 @@ export default function ResetPasswordForm({ uid, token }: Props) {
 
   if (status === 'SUCCESS') {
     return (
-      <PageLayout rightSidebar={null}>
+      <PageLayout>
         <div className="w-full flex justify-center items-center min-h-[60vh]">
           <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl border border-gray-100">
             <FontAwesomeIcon icon={faCheckCircle} className="text-green-600 text-4xl mb-4" />
@@ -108,7 +108,7 @@ export default function ResetPasswordForm({ uid, token }: Props) {
   }
 
   return (
-    <PageLayout rightSidebar={null}>
+    <PageLayout>
       <div className="w-full flex justify-center items-center min-h-[60vh]">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl border border-gray-100">
           <h1 className="text-xl font-semibold mb-6 text-center">Reset Your Password</h1>

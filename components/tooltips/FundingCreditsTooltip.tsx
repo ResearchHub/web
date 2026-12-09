@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -32,16 +31,7 @@ export function FundingCreditsTooltip({
         </li>
         <li className="flex items-start gap-2 text-xs text-gray-200">
           <Check className="h-3 w-3 text-emerald-400 mt-0.5 shrink-0" />
-          <span className="flex flex-wrap items-baseline gap-x-1.5">
-            Referring funders
-            <Link
-              href="/referral"
-              className="text-primary-400 hover:text-primary-300 font-semibold inline-flex items-center gap-0.5"
-            >
-              Learn more
-              <span className="text-[10px]">→</span>
-            </Link>
-          </span>
+          <span>Referring funders</span>
         </li>
       </ul>
     </div>

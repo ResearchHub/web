@@ -2,19 +2,10 @@
 
 import { ReactNode, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LayoutWithRightSidebar } from '../layouts/LayoutWithRightSidebar';
-import {
-  ExpertFinderSidebar,
-  ExpertFinderMenu,
-} from '@/components/ExpertFinder/ExpertFinderSidebar';
-import {
-  ExpertFinderSidebarSkeleton,
-  ExpertFinderMenuSkeleton,
-} from '@/components/ExpertFinder/ExpertFinderSidebarSkeleton';
+import { PageLayout } from '../layouts/PageLayout';
+import { ExpertFinderMenu } from '@/components/ExpertFinder/ExpertFinderMenu';
+import { ExpertFinderMenuSkeleton } from '@/components/ExpertFinder/ExpertFinderMenuSkeleton';
 import { useUser } from '@/contexts/UserContext';
-
-const FULL_WIDTH_CLASS =
-  'tablet:!max-w-full content-md:!max-w-full content-lg:!max-w-full content-xl:!max-w-full';
 
 interface ExpertFinderClientLayoutProps {
   readonly children: ReactNode;
@@ -35,17 +26,14 @@ export default function ExpertFinderClientLayout({ children }: ExpertFinderClien
 
   if (isLoading) {
     return (
-      <LayoutWithRightSidebar
-        rightSidebar={<ExpertFinderSidebarSkeleton />}
-        mobileMenu={<ExpertFinderMenuSkeleton />}
-        className={FULL_WIDTH_CLASS}
-      >
+      <PageLayout>
+        <ExpertFinderMenuSkeleton />
         <div className="w-full max-w-5xl mx-auto px-4 py-8 animate-pulse">
           <div className="h-8 w-1/3 bg-gray-200 rounded mb-4" />
           <div className="h-4 w-2/3 bg-gray-200 rounded mb-8" />
           <div className="h-32 bg-gray-200 rounded" />
         </div>
-      </LayoutWithRightSidebar>
+      </PageLayout>
     );
   }
 
@@ -54,12 +42,9 @@ export default function ExpertFinderClientLayout({ children }: ExpertFinderClien
   }
 
   return (
-    <LayoutWithRightSidebar
-      rightSidebar={<ExpertFinderSidebar />}
-      mobileMenu={<ExpertFinderMenu />}
-      className={FULL_WIDTH_CLASS}
-    >
+    <PageLayout>
+      <ExpertFinderMenu />
       {children}
-    </LayoutWithRightSidebar>
+    </PageLayout>
   );
 }

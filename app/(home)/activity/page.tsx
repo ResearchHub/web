@@ -11,8 +11,9 @@ export const metadata: Metadata = buildOpenGraphMetadata({
 });
 
 /**
- * The activity feed members get at `/`, at an address anyone can open:
- * visitors get the landing page at `/`, and its "See all activity" leads here.
+ * The activity feed, at an address anyone can open. `/` is the homepage (the
+ * landing page for visitors, the members' homepage for members), and its
+ * "See all activity" leads here.
  */
 export default function ActivityFeedPage() {
   return (

@@ -15,7 +15,7 @@ export function GrantActionBar() {
   if (!canApply) return null;
 
   return (
-    <StickyActionBar>
+    <StickyActionBar besideSidebar>
       <Button variant="outlined" size="lg" onClick={applyToRfp} className="flex-1 gap-2">
         <FileUp className="h-4 w-4" />
         Apply

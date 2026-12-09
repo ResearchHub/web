@@ -86,8 +86,6 @@ function Menu({
         isTipModalOpen={false}
         onCloseTipModal={() => {}}
         onTipSuccess={() => {}}
-        isAddToListModalOpen={false}
-        onCloseAddToListModal={() => {}}
         showFundraiseActionModal={menu.showFundraiseActionModal}
         onCloseFundraiseModal={menu.closeFundraiseModal}
         onConfirmFundraise={menu.confirmFundraiseAction}

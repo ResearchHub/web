@@ -2,7 +2,7 @@ import { PageLayout } from '@/app/layouts/PageLayout';
 
 export default function ChangelogLoading() {
   return (
-    <PageLayout rightSidebar={false}>
+    <PageLayout>
       <div className="py-8 animate-pulse">
         <div className="mb-12">
           <div className="h-10 w-52 bg-gray-200 rounded mb-2" />

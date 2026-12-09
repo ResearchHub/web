@@ -52,7 +52,7 @@ export default function VerifyEmailPage() {
   }, [params.key, router]);
 
   return (
-    <PageLayout rightSidebar={null}>
+    <PageLayout>
       <div className="w-full flex justify-center items-center min-h-[60vh]">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl border border-gray-100">
           {status === 'FETCHING' && (

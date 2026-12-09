@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Sprout } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Logo } from '@/components/ui/Logo';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { EndowmentTree } from './EndowmentTree';
 import { EndowmentGround } from './EndowmentGround';
@@ -16,7 +14,7 @@ export function EndowmentHero() {
 
   const handleStartEarning = () => {
     executeAuthenticatedAction(() => {
-      router.push('/researchcoin');
+      router.push('/wallet');
     });
   };
 
@@ -36,24 +34,6 @@ export function EndowmentHero() {
     <section className="endowment-hero">
       <PixelBackdrop />
       <div className="endowment-hero-blob" aria-hidden="true" />
-      <Link
-        href="/"
-        aria-label="ResearchHub home"
-        style={{
-          position: 'absolute',
-          top: 28,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 3,
-          display: 'inline-flex',
-          alignItems: 'center',
-          padding: '6px 10px',
-          borderRadius: 10,
-        }}
-        className="endowment-hero-logo"
-      >
-        <Logo size={32} />
-      </Link>
       <div className="endowment-hero-inner">
         <div>
           <div className="endowment-hero-eyebrow">
@@ -116,19 +96,6 @@ export function EndowmentHero() {
           display: flex;
           flex-direction: column;
           justify-content: center;
-        }
-        /* Logo positioning + base layout is set via inline style on the Link itself
-           because styled-jsx's selector wasn't applying to the Next <Link>. These
-           hover/focus rules still work because the className IS forwarded. */
-        .endowment-hero-logo {
-          transition: background-color 0.15s ease;
-        }
-        .endowment-hero-logo:hover {
-          background: rgba(15, 23, 42, 0.04);
-        }
-        .endowment-hero-logo:focus-visible {
-          outline: 2px solid #3971ff;
-          outline-offset: 2px;
         }
         .endowment-hero::before {
           content: '';

@@ -14,7 +14,6 @@ import { ApiClient } from './client';
 import {
   transformFlag,
   transformVote,
-  transformVotes,
   Vote,
   VoteTypeString,
   Flag,
@@ -31,11 +30,6 @@ export interface VoteOptions {
   documentType: DocumentType;
   documentId: ID; // ID of the document to vote on
   voteType: VoteTypeString;
-}
-
-export interface GetVotesOptions {
-  paperIds: (string | number)[]; // IDs of papers to check votes for
-  postIds: (string | number)[]; // IDs of posts to check votes for
 }
 
 export interface FlagOptions {
@@ -58,26 +52,6 @@ export interface VoteOnCommentOptions {
 
 export class ReactionService {
   private static readonly BASE_PATH = '/api';
-
-  static async getVotes(options: GetVotesOptions): Promise<{
-    papers: Record<string | number, Vote>;
-    posts: Record<string | number, Vote>;
-  }> {
-    const queryParams = new URLSearchParams();
-
-    if (options.paperIds?.length) {
-      queryParams.append('paper_ids', options.paperIds.join(','));
-    }
-
-    if (options.postIds?.length) {
-      queryParams.append('post_ids', options.postIds.join(','));
-    }
-
-    const url = `${this.BASE_PATH}/researchhub_unified_document/check_user_vote/?${queryParams.toString()}`;
-    const response = await ApiClient.get<any>(url);
-
-    return transformVotes(response);
-  }
 
   static async voteOnDocument({ documentType, documentId, voteType }: VoteOptions): Promise<Vote> {
     if (!documentType || !documentId) {

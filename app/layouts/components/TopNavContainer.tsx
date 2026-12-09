@@ -4,10 +4,10 @@ import { cn } from '@/utils/styles';
 import { TopNav } from '../topnav/TopNav';
 
 /**
- * Holds TopNav at the top of the window, full width since there is no left
- * column beside it. On phones it slides away on scroll like the usual top bar.
+ * Holds TopNav at the top of the window, full width. On phones it slides
+ * away on scroll and comes back on the way up.
  */
-export function TopNavContainer() {
+export function TopNavContainer({ variant }: { readonly variant: 'page' | 'home' }) {
   return (
     <div
       data-top-bar-container
@@ -17,7 +17,7 @@ export function TopNavContainer() {
         'group-data-[top-bar-hidden]/shell:-translate-y-full'
       )}
     >
-      <TopNav />
+      <TopNav variant={variant} />
     </div>
   );
 }

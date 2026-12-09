@@ -185,7 +185,7 @@ export default function AuthorProfilePage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <PageLayout rightSidebar={false} topBanner={topBanner} contentWidth="narrow">
+    <PageLayout topBanner={topBanner} contentWidth="narrow">
       {renderMain()}
     </PageLayout>
   );

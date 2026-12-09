@@ -2,36 +2,76 @@
 
 import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Bell, LogOut, Plus, Settings, Wallet } from 'lucide-react';
+import {
+  BadgeCheck,
+  Bell,
+  HandCoins,
+  LogOut,
+  Settings,
+  Shield,
+  UserSearch,
+  Wallet,
+} from 'lucide-react';
+import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
 import { Avatar } from '@/components/ui/Avatar';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
-import { useFundingPowerControls } from '@/contexts/FundingPowerContext';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { useNotifications } from '@/contexts/NotificationContext';
-import { useFundingPower } from '@/hooks/useFundingPower';
+import { useVerification } from '@/contexts/VerificationContext';
 import type { User } from '@/types/user';
 import { signOutUser } from '@/utils/auth';
-import { formatBadgeCount } from '@/utils/number';
+import { formatBadgeCount, formatRSC } from '@/utils/number';
+import { cn } from '@/utils/styles';
 import { MENU_ROW } from '../components/HelpMenuItems';
-import {
-  HelpSection,
-  MenuLink,
-  MenuSeparator,
-  PhonePublishSection,
-  SiteLinks,
-} from './TopNavMenuParts';
+import { MenuLink, MenuSeparator } from './TopNavMenuParts';
+
+const COUNT_PILL =
+  'rounded-full bg-primary-600 px-1.5 text-[10px] font-medium leading-4 text-white';
 
 /**
- * The avatar's menu in the top bar, where it stands in for the left sidebar:
- * the profile, funding power and Add funds, the sidebar's places, help, then
- * signing out. On a phone it also holds Publish.
+ * The avatar's menu in the top bar. It opens with who is signed in (avatar,
+ * name with the verified check, and email, as the site's menu had them), which
+ * goes to their profile; then My funding, notifications and settings;
+ * moderation and Expert Finder for those who have them; Verify account for
+ * those who haven't; then signing out. On a phone, where the bar has no wallet
+ * or notification icon, it lists My wallet and the avatar carries the unread
+ * count. The site's places, Publish and help are in the ☰ menu at the bar's
+ * left.
  */
-export function TopNavAccountMenu({ user }: { readonly user: User }) {
+export function TopNavAccountMenu({
+  user,
+  rscDelta,
+  onOpenWallet,
+}: {
+  readonly user: User;
+  /** ResearchCoin earned since the wallet was last opened (see useRscDelta). */
+  readonly rscDelta: number;
+  readonly onOpenWallet: () => void;
+}) {
   const name = user.authorProfile?.fullName ?? user.fullName;
   const authorId = user.authorProfile?.id;
   const { unreadCount } = useNotifications();
-  const { isReady, total, format } = useFundingPower();
-  const { isAmountHidden, isPrivacyReady, openAddFunds } = useFundingPowerControls();
-  const balance = !isReady || !isPrivacyReady ? '—' : isAmountHidden ? '••••' : format(total);
+  const { totalCount: pendingModerationCount } = usePendingCounts();
+  const { openVerificationModal } = useVerification();
+  const isModerator = Boolean(user.isModerator);
+  const canFindExperts = isModerator || Boolean(user.authorProfile?.isHubEditor);
+
+  const signedInAs = (
+    <>
+      <Avatar src={user.authorProfile?.profileImage} alt={name} size={40} />
+      <span className="min-w-0 flex-1">
+        <span className="flex min-w-0 items-center gap-1">
+          <span className="truncate text-[15px] font-medium leading-tight text-gray-900">
+            {name}
+          </span>
+          {user.isVerified && <VerifiedBadge size="sm" className="shrink-0" />}
+        </span>
+        {user.email && (
+          <span className="mt-0.5 block truncate text-xs text-gray-500">{user.email}</span>
+        )}
+      </span>
+    </>
+  );
 
   return (
     <BaseMenu
@@ -41,48 +81,56 @@ export function TopNavAccountMenu({ user }: { readonly user: User }) {
       trigger={
         <button
           type="button"
-          aria-label="Your account"
+          aria-label={
+            unreadCount > 0 ? `Your account, ${unreadCount} unread notifications` : 'Your account'
+          }
           data-testid="user-menu-button"
-          className="ml-0.5 shrink-0 rounded-full p-0.5 outline-none transition-shadow hover:ring-2 hover:ring-gray-200 focus-visible:ring-2 focus-visible:ring-primary-500"
+          className="relative ml-0.5 shrink-0 rounded-full p-0.5 outline-none transition-shadow hover:ring-2 hover:ring-gray-200 focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <Avatar src={user.authorProfile?.profileImage} alt={name} size={32} />
+          {unreadCount > 0 && (
+            <span
+              aria-hidden
+              className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-primary-600 px-1 text-center text-[10px] font-semibold leading-[18px] text-white ring-2 ring-white tablet:!hidden"
+            >
+              {formatBadgeCount(unreadCount)}
+            </span>
+          )}
         </button>
       }
     >
-      {authorId != null && (
+      {authorId != null ? (
         <DropdownMenu.Item asChild>
-          <Link href={`/author/${authorId}`} className={MENU_ROW}>
-            <Avatar src={user.authorProfile?.profileImage} alt={name} size={28} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium text-gray-900">{name}</span>
-              <span className="block text-xs text-gray-500">Your profile</span>
-            </span>
+          <Link href={`/author/${authorId}`} className={cn(MENU_ROW, 'gap-3 py-2.5')}>
+            {signedInAs}
           </Link>
         </DropdownMenu.Item>
+      ) : (
+        <div className="flex items-center gap-3 px-2.5 py-2.5">{signedInAs}</div>
       )}
-      <MenuLink
-        href="/researchcoin"
-        icon={Wallet}
-        trailing={<span className="font-mono text-xs text-gray-500">{balance}</span>}
-      >
-        Balance
-      </MenuLink>
-      <DropdownMenu.Item className={MENU_ROW} onSelect={openAddFunds}>
-        <Plus className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-        <span className="flex-1">Add funds</span>
-      </DropdownMenu.Item>
 
       <MenuSeparator />
-      <PhonePublishSection />
-      <SiteLinks signedIn />
+      <MenuLink href="/my-funding" icon={HandCoins}>
+        My funding
+      </MenuLink>
+      {/* From tablet up the bar's wallet icon goes there instead. */}
+      <DropdownMenu.Item asChild onSelect={onOpenWallet}>
+        <Link href="/wallet" className={cn(MENU_ROW, 'tablet:!hidden')}>
+          <Wallet className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">My wallet</span>
+          {rscDelta > 0 && (
+            <span className="rounded-full bg-green-100 px-1.5 text-[11px] font-semibold leading-4 text-green-700">
+              +{formatRSC({ amount: Math.round(rscDelta * 100) / 100, shorten: true })} RSC
+            </span>
+          )}
+        </Link>
+      </DropdownMenu.Item>
       <MenuLink
         href="/notifications"
         icon={Bell}
         trailing={
           unreadCount > 0 ? (
-            <span className="rounded-full bg-primary-600 px-1.5 text-[10px] font-medium leading-4 text-white">
-              {formatBadgeCount(unreadCount)}
-            </span>
+            <span className={COUNT_PILL}>{formatBadgeCount(unreadCount)}</span>
           ) : undefined
         }
       >
@@ -92,8 +140,37 @@ export function TopNavAccountMenu({ user }: { readonly user: User }) {
         Settings
       </MenuLink>
 
-      <MenuSeparator />
-      <HelpSection />
+      {canFindExperts && (
+        <>
+          <MenuSeparator />
+          {isModerator && (
+            <MenuLink
+              href="/moderators"
+              icon={Shield}
+              trailing={
+                pendingModerationCount > 0 ? (
+                  <span className={COUNT_PILL}>{formatBadgeCount(pendingModerationCount)}</span>
+                ) : undefined
+              }
+            >
+              Moderation
+            </MenuLink>
+          )}
+          <MenuLink href="/expert-finder" icon={UserSearch}>
+            Expert Finder
+          </MenuLink>
+        </>
+      )}
+
+      {!user.isVerified && (
+        <>
+          <MenuSeparator />
+          <DropdownMenu.Item className={MENU_ROW} onSelect={() => openVerificationModal()}>
+            <BadgeCheck className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+            <span className="flex-1">Verify account</span>
+          </DropdownMenu.Item>
+        </>
+      )}
 
       <MenuSeparator />
       <DropdownMenu.Item

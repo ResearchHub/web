@@ -65,9 +65,9 @@ export default async function GrantSlugLayout({ params, children }: Props) {
 
   const metadata = await MetadataService.get(work.unifiedDocumentId?.toString() || '');
 
-  // Laid out as the proposal page is: the cover with the tabs across the
-  // page under it, then the byline over each tab's content, with the pool card
-  // in the sidebar and an Apply and Fund bar where the sidebar is hidden.
+  // A cover page: the cover with the tabs across the page under it, then the
+  // byline over each tab's content, with the pool card in the sidebar and an
+  // Apply and Fund bar where the sidebar is hidden.
   return (
     <FundPanelProvider>
       <GrantPageProvider
@@ -77,9 +77,7 @@ export default async function GrantSlugLayout({ params, children }: Props) {
         imageUrl={work.image}
       >
         <PageLayout
-          contentWidth="narrow"
-          // The pool card's top lines up with the byline's.
-          rightSidebarTopOffset="aligned"
+          contentWidth="cover"
           fundraiseGrantId={grantId ? Number(grantId) : undefined}
           topBanner={
             <WorkHeaderGrant

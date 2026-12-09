@@ -1,55 +1,15 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
-import { cn } from '@/utils/styles';
 import { type HomeSection, useHomeAnalytics } from './homeAnalytics';
+import { ListHeading, SortButtons } from './ListControls';
 import { OpenFundingGrid, RFP_SORTS, type RfpSort } from './OpenFundingGrid';
 import type { OpenFunding } from './useOpenFunding';
 import { useSeenOnce } from './useSeenOnce';
 import { ProposalGrid } from './proposals/ProposalGrid';
 import { PROPOSAL_SORTS, type ProposalSort, useOpenProposals } from './proposals/useOpenProposals';
 
-/** A quiet row of sort buttons, the picked one on a grey chip. */
-function SortButtons<K extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  readonly label: string;
-  readonly options: readonly { readonly key: K; readonly label: string }[];
-  readonly value: K;
-  readonly onChange: (key: K) => void;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="-ml-2 flex flex-wrap items-center gap-0.5 tablet:!ml-0"
-    >
-      {options.map(({ key, label: optionLabel }) => (
-        <button
-          key={key}
-          type="button"
-          aria-pressed={value === key}
-          onClick={() => onChange(key)}
-          className={cn(
-            'rounded-md px-2 py-1 text-[13px] font-medium transition-colors',
-            value === key ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:text-gray-900'
-          )}
-        >
-          {optionLabel}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/**
- * A list's heading: a bold title on a black rule as wide as the list, and the
- * list's sort buttons on the right (under the title on phones). Reports the
- * section seen once the title is wholly on screen.
- */
+/** A homepage list's heading, reporting the section seen once the title is wholly on screen. */
 function SectionHeading({
   id,
   title,
@@ -63,18 +23,7 @@ function SectionHeading({
 }) {
   const analytics = useHomeAnalytics();
   const ref = useSeenOnce<HTMLHeadingElement>(() => analytics.sectionViewed(section));
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-gray-900 pb-4">
-      <h2
-        ref={ref}
-        id={id}
-        className="min-w-0 text-[26px] font-semibold leading-tight tracking-[-0.025em] text-gray-900 tablet:!text-[30px]"
-      >
-        {title}
-      </h2>
-      {sorts}
-    </div>
-  );
+  return <ListHeading id={id} title={title} sorts={sorts} headingRef={ref} />;
 }
 
 /**

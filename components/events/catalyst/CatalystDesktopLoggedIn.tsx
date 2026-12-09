@@ -10,7 +10,7 @@ interface CatalystDesktopLoggedInProps {
 
 export function CatalystDesktopLoggedIn({ email }: Readonly<CatalystDesktopLoggedInProps>) {
   return (
-    <PageLayout rightSidebar={false}>
+    <PageLayout>
       <div className="mx-auto max-w-lg px-4 py-12 sm:py-16">
         <div className="card">
           <CatalystLockup theme="onLight" />

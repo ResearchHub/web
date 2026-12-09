@@ -4,7 +4,9 @@ import { PostService } from '@/services/post.service';
 import { MetadataService } from '@/services/metadata.service';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { WorkHeader, WorkTabProvider } from '@/components/work/WorkHeader/index';
-import { WorkRightSidebar } from '@/components/work/WorkRightSidebar';
+import { WorkInsights } from '@/components/work/WorkInsights';
+import { WorkInsightsDrawer } from '@/components/work/WorkInsightsDrawer';
+import { hasWorkInsights } from '@/components/work/lib/workInsights';
 
 interface Props {
   params: Promise<{
@@ -30,13 +32,22 @@ export default async function PostSlugLayout({ params, children }: Props) {
 
   const metadata = await MetadataService.get(work.unifiedDocumentId?.toString() || '');
 
+  const showInsights = hasWorkInsights(work);
+
   return (
     <WorkTabProvider>
       <PageLayout
-        topBanner={<WorkHeader work={work} metadata={metadata} />}
-        rightSidebar={<WorkRightSidebar work={work} metadata={metadata} />}
+        contentWidth="narrow"
+        topBanner={
+          <WorkHeader work={work} metadata={metadata} hideInsightsButton={!showInsights} />
+        }
       >
         <Suspense>{children}</Suspense>
+        {showInsights && (
+          <WorkInsightsDrawer>
+            <WorkInsights work={work} metadata={metadata} />
+          </WorkInsightsDrawer>
+        )}
       </PageLayout>
     </WorkTabProvider>
   );

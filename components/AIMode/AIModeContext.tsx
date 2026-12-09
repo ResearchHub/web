@@ -26,8 +26,8 @@ export interface AIModeContextValue {
   /** Open a document, on its most recent chat unless another is named. */
   selectDocument: (noteId: number, chat?: DocumentChat) => void;
   /**
-   * The open document while the assistant works on it, for the sidebar's
-   * row. Only the open one is known without asking the server, so only it
+   * The open document while the assistant works on it, for its row in the
+   * ☰ menu's Drafts. Only the open one is known without asking the server, so only it
    * is marked.
    */
   readonly workingNoteId: number | null;

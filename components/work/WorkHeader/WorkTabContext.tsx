@@ -8,15 +8,15 @@ export type TabType = 'paper' | 'updates' | 'reviews' | 'bounties' | 'conversati
 interface WorkTabContextValue {
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
-  mobileSidebarOpen: boolean;
-  setMobileSidebarOpen: (open: boolean) => void;
+  insightsOpen: boolean;
+  setInsightsOpen: (open: boolean) => void;
 }
 
 const NOOP_TAB_CONTEXT: WorkTabContextValue = {
   activeTab: 'paper',
   setActiveTab: () => {},
-  mobileSidebarOpen: false,
-  setMobileSidebarOpen: () => {},
+  insightsOpen: false,
+  setInsightsOpen: () => {},
 };
 
 const WorkTabContext = createContext<WorkTabContextValue | null>(null);
@@ -41,7 +41,7 @@ function getTabFromPath(path: string): TabType {
 export function WorkTabProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<TabType>(() => getTabFromPath(pathname));
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [insightsOpen, setInsightsOpen] = useState(false);
 
   // A link to another of the work's tabs keeps this layout mounted: follow it.
   const [tabPath, setTabPath] = useState(pathname);
@@ -51,9 +51,7 @@ export function WorkTabProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <WorkTabContext.Provider
-      value={{ activeTab, setActiveTab, mobileSidebarOpen, setMobileSidebarOpen }}
-    >
+    <WorkTabContext.Provider value={{ activeTab, setActiveTab, insightsOpen, setInsightsOpen }}>
       {children}
     </WorkTabContext.Provider>
   );

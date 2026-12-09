@@ -133,6 +133,31 @@ const nextConfig = {
       destination: '/',
       permanent: false,
     },
+    // Lists were removed: anyone with a saved list, or a link to one, lands on home.
+    ...['/lists', '/list/:path*'].map((source) => ({
+      source,
+      destination: '/',
+      permanent: false,
+    })),
+    // Refer-a-friend is off the menus for now. Only its own page goes home:
+    // invite links already shared (/referral/join) still work.
+    {
+      source: '/referral',
+      destination: '/',
+      permanent: false,
+    },
+    // The ResearchCoin page is the wallet ("My Wallet") now.
+    {
+      source: '/researchcoin',
+      destination: '/wallet',
+      permanent: false,
+    },
+    // Proposals have their own list now; /fund is the RFPs.
+    {
+      source: '/fund/proposals',
+      destination: '/proposals',
+      permanent: false,
+    },
     {
       source: '/popular',
       destination: '/',

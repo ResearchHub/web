@@ -4,7 +4,6 @@ import { Work } from '@/types/work';
 import { FlagContentModal } from '@/components/modals/FlagContentModal';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { TipContentModal } from '@/components/modals/TipContentModal';
-import { AddToListModal } from '@/components/UserList/AddToListModal';
 import { ReopenFundraiseModal } from '@/components/modals/ReopenFundraiseModal';
 import { InviteExpertsModal } from '@/components/modals/InviteExpertsModal';
 import { ID } from '@/types/root';
@@ -24,8 +23,6 @@ export interface WorkHeaderModalsProps {
   isTipModalOpen: boolean;
   onCloseTipModal: () => void;
   onTipSuccess: (amount: number) => void;
-  isAddToListModalOpen: boolean;
-  onCloseAddToListModal: () => void;
   showFundraiseActionModal: boolean;
   onCloseFundraiseModal: () => void;
   onConfirmFundraise: () => void;
@@ -50,8 +47,6 @@ export function WorkHeaderModals({
   isTipModalOpen,
   onCloseTipModal,
   onTipSuccess,
-  isAddToListModalOpen,
-  onCloseAddToListModal,
   showFundraiseActionModal,
   onCloseFundraiseModal,
   onConfirmFundraise,
@@ -83,13 +78,6 @@ export function WorkHeaderModals({
         feedContentType={work.contentType === 'paper' ? 'PAPER' : 'POST'}
         onTipSuccess={onTipSuccess}
       />
-      {work.unifiedDocumentId && (
-        <AddToListModal
-          isOpen={isAddToListModalOpen}
-          onClose={onCloseAddToListModal}
-          unifiedDocumentId={work.unifiedDocumentId}
-        />
-      )}
       <ConfirmModal
         isOpen={showFundraiseActionModal}
         onClose={onCloseFundraiseModal}

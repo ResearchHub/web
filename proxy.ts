@@ -40,15 +40,22 @@ const isProposalRoute = (pathname: string) =>
 const isWorkspaceStart = (request: NextRequest) =>
   request.nextUrl.pathname === '/workspace' && !request.nextUrl.searchParams.has('note');
 
-// Signed-out visitors get the landing page at `/`; signed-in users keep the
-// feed. The landing page is only ever served under `/`, so its own path goes
-// back there.
+// Signed-out visitors get the landing page at `/`; signed-in members get
+// their homepage (app/page.tsx), and the feed is at `/activity`. The landing
+// page is only ever served under `/`, so its own path goes back there.
 const LANDING_PAGE = '/landing';
+
+// In development `/?member` shows the members' homepage signed out, so it can
+// be checked against an API that can't sign anyone in.
+const previewsMemberHome = (request: NextRequest) =>
+  process.env.NODE_ENV === 'development' && request.nextUrl.searchParams.has('member');
 
 async function routeHome(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (pathname === LANDING_PAGE) return NextResponse.redirect(new URL(`/${search}`, request.url));
-  if (await getToken({ req: request })) return NextResponse.next();
+  if (previewsMemberHome(request) || (await getToken({ req: request }))) {
+    return NextResponse.next();
+  }
   return NextResponse.rewrite(new URL(`${LANDING_PAGE}${search}`, request.url));
 }
 
@@ -73,9 +80,6 @@ export const config = {
     '/workspace',
     '/recruiting/start',
     '/recruiting/search/:path*',
-    '/referral',
-    '/lists',
-    '/list/:path*',
     '/proposal/:path*',
     '/oauth/authorize',
   ],

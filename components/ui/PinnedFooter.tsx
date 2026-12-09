@@ -19,7 +19,9 @@ const EDGE_TO_EDGE: Record<PinnedFooterContainer, string> = {
 
 /**
  * A drawer's or side panel's actions, stuck to its bottom edge while the rest
- * scrolls. It sits last in a full-height flex column and pushes itself down.
+ * scrolls. It sits last in a flex column and pushes itself down. A drawer as
+ * tall as its content leaves it nothing to push into, so a spacer keeps at
+ * least 24px between it and what is above.
  */
 export function PinnedFooter({
   container,
@@ -31,14 +33,17 @@ export function PinnedFooter({
   children: ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        'sticky z-10 mt-auto border-t border-gray-100 bg-white pt-4',
-        EDGE_TO_EDGE[container],
-        className
-      )}
-    >
-      {children}
-    </div>
+    <>
+      <div aria-hidden="true" className="h-6 shrink-0" />
+      <div
+        className={cn(
+          'sticky z-10 mt-auto border-t border-gray-100 bg-white pt-4',
+          EDGE_TO_EDGE[container],
+          className
+        )}
+      >
+        {children}
+      </div>
+    </>
   );
 }

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { OrchActionsProvider } from '@/app/consciousness/components/OrchActions';
 
 /**
- * A full-screen page of its own, without the app's sidebar or top bar, as
+ * A full-screen page of its own, without the app's top bar, as
  * /consciousness is. Until the RFP is loaded its two buttons only say that
  * the call opens soon (`OrchActionsProvider`); `AuditRfpActions` then wires
  * them to the live RFP.

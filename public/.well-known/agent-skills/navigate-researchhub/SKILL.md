@@ -10,10 +10,10 @@ ResearchHub is an open science platform where researchers publish, peer review, 
 ## Pages
 
 - `https://researchhub.com/fund`: open Requests for Proposals (RFPs) and grants
-- `https://researchhub.com/fund/proposals`: community research proposals seeking funding
+- `https://researchhub.com/proposals`: community research proposals seeking funding
 - `https://researchhub.com/peer-review`: preprints and proposals open for paid peer review
 - `https://researchhub.com/journal`: the ResearchHub Journal
-- `https://researchhub.com/researchcoin`: ResearchCoin (RSC)
+- `https://researchhub.com/wallet`: your ResearchCoin (RSC) wallet
 - `https://researchhub.com/endowment`: the ResearchHub Endowment and Funding Credits
 
 ## URL patterns

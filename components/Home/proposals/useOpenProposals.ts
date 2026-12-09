@@ -7,7 +7,7 @@ import type { FeedEntry } from '@/types/feed';
 /** As many as the homepage shows: three rows of two. */
 export const PROPOSALS_SHOWN = 6;
 
-/** The orders the funding feed sorts proposals in, as /fund/proposals offers them. */
+/** The orders the funding feed sorts proposals in, as /proposals offers them. */
 export type ProposalSort = 'best' | 'newest' | 'amount_raised' | 'most_applicants';
 
 export const PROPOSAL_SORTS: readonly { readonly key: ProposalSort; readonly label: string }[] = [
