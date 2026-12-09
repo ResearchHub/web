@@ -1,20 +1,23 @@
 import { useId } from 'react';
 import css from './LandscapeArt.module.css';
 
-type Props = { step: number; complete: boolean };
+export type LandscapePhase = { step: number; complete: boolean };
 type Pool = readonly [x: number, y: number, rx: number, ry: number];
-type Scene = {
+export type LandscapeScene = {
   image: string;
+  // Keep high skyline landmarks in frame when the painted area gets wide and shallow.
+  anchorTop?: boolean;
   // Each example illuminates one district and traces a feature in the painting.
   districts: readonly { pool: Pool; trace: string }[];
   // The missing piece, its reflection, and its halo are in painting coordinates.
   opening: string;
   reflection: string;
+  castLight?: string;
   joinery: string;
   halo: Pool;
 };
 
-const harbor: Scene = {
+const harbor: LandscapeScene = {
   image: '/future-cloud-harbor.webp',
   districts: [
     { pool: [187, 435, 235, 190], trace: 'M86 437Q167 440 250 435 M101 412Q158 455 241 407' },
@@ -30,7 +33,7 @@ const harbor: Scene = {
   halo: [667, 486, 104, 49],
 };
 
-const garden: Scene = {
+const garden: LandscapeScene = {
   image: '/future-pelagic-garden.webp',
   districts: [
     { pool: [299, 565, 248, 192], trace: 'M191 599Q173 459 284 414 M254 598Q292 516 402 492' },
@@ -49,7 +52,7 @@ const garden: Scene = {
   halo: [486, 363, 103, 87],
 };
 
-const lift: Scene = {
+const lift: LandscapeScene = {
   image: '/future-orbital-lift.webp',
   districts: [
     { pool: [451, 699, 221, 312], trace: 'M407 939L487 539 M430 846L504 538' },
@@ -70,7 +73,7 @@ const lift: Scene = {
   halo: [625, 448, 165, 61],
 };
 
-function Landscape({ scene, step, complete }: Props & { scene: Scene }) {
+export function Landscape({ scene, step, complete }: LandscapePhase & { scene: LandscapeScene }) {
   const id = useId();
   const ref = (name: string) => `url(#${id}-${name})`;
   const [x, y, rx, ry] = scene.halo;
@@ -78,8 +81,9 @@ function Landscape({ scene, step, complete }: Props & { scene: Scene }) {
 
   return (
     <svg
+      data-landscape=""
       viewBox="0 75 1024 850"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio={scene.anchorTop ? 'xMidYMin slice' : 'xMidYMid slice'}
       aria-hidden="true"
       focusable="false"
     >
@@ -147,6 +151,7 @@ function Landscape({ scene, step, complete }: Props & { scene: Scene }) {
         {complete ? (
           <g className={css.reveal}>
             <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={ref('glow')} />
+            {scene.castLight && <path d={scene.castLight} fill={ref('spill')} opacity=".23" />}
             <path
               d={scene.reflection}
               fill="none"
@@ -174,6 +179,6 @@ function Landscape({ scene, step, complete }: Props & { scene: Scene }) {
   );
 }
 
-export const CloudHarbor = (props: Props) => <Landscape scene={harbor} {...props} />;
-export const PelagicGarden = (props: Props) => <Landscape scene={garden} {...props} />;
-export const OrbitalLift = (props: Props) => <Landscape scene={lift} {...props} />;
+export const CloudHarbor = (props: LandscapePhase) => <Landscape scene={harbor} {...props} />;
+export const PelagicGarden = (props: LandscapePhase) => <Landscape scene={garden} {...props} />;
+export const OrbitalLift = (props: LandscapePhase) => <Landscape scene={lift} {...props} />;

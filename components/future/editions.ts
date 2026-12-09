@@ -166,6 +166,37 @@ export const plates = {
       'Your idea opens a golden observation gallery on the orbital station, high above Earth.',
     examples: landscapeExamples,
   },
+  earthport: {
+    number: '12',
+    title: 'Earthport',
+    path: '/future/earthport',
+    medium: 'Elevator terminus',
+    opening: 'Every ascent starts in a neighborhood.',
+    art: 'A waterfront city gathers around the twin pylons of a space elevator. Three districts light up below an unlit glass lobby.',
+    reveal: 'Your idea fills the glass lobby with gold above the waterfront.',
+    examples: landscapeExamples,
+  },
+  rimlight: {
+    number: '13',
+    title: 'Rimlight',
+    path: '/future/rimlight',
+    medium: 'Lunar settlement',
+    opening: 'A whole city built into the curve of a crater.',
+    art: 'Blue galleries step down the walls of a lunar crater. A single tilted mirror waits above the terraces.',
+    reveal: 'Your idea tips sunlight into the crater, lighting its civic mirror in gold.',
+    examples: landscapeExamples,
+  },
+  inward: {
+    number: '14',
+    title: 'Inward Sky',
+    path: '/future/inward',
+    medium: 'Cylinder habitat',
+    opening: 'Across the river, the city becomes the sky.',
+    art: 'Riverfront neighborhoods curve overhead inside an orbital habitat. Blue light reaches a missing panel in the daylight strip.',
+    reveal:
+      'Your idea lights the overhead panel in gold and casts morning light over the river city.',
+    examples: landscapeExamples,
+  },
 } as const satisfies Record<string, Plate>;
 
 export type Edition = keyof typeof plates;

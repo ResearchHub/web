@@ -14,6 +14,9 @@ Other artwork remains available at:
 - `/future/harbor` — Cloud Harbor (a crescent terrace and waterfall above the clouds) · [QR artwork](./future-qr/harbor.svg)
 - `/future/garden` — Pelagic Garden (a shell-shaped ocean conservatory) · [QR artwork](./future-qr/garden.svg)
 - `/future/lift` — Orbital Lift (an observation gallery above Earth) · [QR artwork](./future-qr/lift.svg)
+- `/future/earthport` — Earthport (the elevator’s waterfront terminus) · [QR artwork](./future-qr/earthport.svg)
+- `/future/rimlight` — Rimlight (a terraced lunar crater city) · [QR artwork](./future-qr/rimlight.svg)
+- `/future/inward` — Inward Sky (a river city inside a rotating habitat) · [QR artwork](./future-qr/inward.svg)
 
 For design review, add `?preview=1` to any URL. This runs the interaction without sending anything and enables **Browse editions** in the footer. Every other visit, including local development, sends to the live form. Preview and live sessions are separate.
 

@@ -208,7 +208,7 @@
   height: 100%;
   overflow: visible;
 }
-.field:is([data-edition='harbor'], [data-edition='garden'], [data-edition='lift']) .illustration {
+.field .illustration:has(> svg[data-landscape]) {
   inset: 0 calc(-1 * var(--rim)) 0 -33%;
   overflow: hidden;
   mask-image:
@@ -221,6 +221,12 @@
 }
 .field[data-edition='harbor'] {
   --accent: #b7d5ff;
+}
+.field[data-edition='rimlight'] {
+  --accent: #c9caff;
+}
+.field[data-edition='inward'] {
+  --accent: #a9e3df;
 }
 .caption {
   position: absolute;
@@ -629,7 +635,7 @@
   .field[data-complete='true'] .illustration {
     top: var(--completed-art-top, -12%);
   }
-  .field:is([data-edition='harbor'], [data-edition='garden'], [data-edition='lift']) .illustration {
+  .field .illustration:has(> svg[data-landscape]) {
     inset: 0 calc(-1 * var(--rim));
     mask-image: linear-gradient(0deg, transparent, black 22%);
   }
