@@ -10,7 +10,10 @@ Other artwork remains available at:
 - `/future/keystone` — Keystone (architectural blueprint) · [QR artwork](./future-qr/keystone.svg)
 - `/future/tide` — Turning tide (ocean woodcut) · [QR artwork](./future-qr/tide.svg)
 - `/future/city` — Blue Hour (a sci-fi city with a rooftop beacon) · [QR artwork](./future-qr/city.svg)
-- `/future/neon` — Neon Skyway (two flying cars above a neon city) · [QR artwork](./future-qr/neon.svg)
+- `/future/neon` — Neon Skyway (an illuminated span across a neon skyline) · [QR artwork](./future-qr/neon.svg)
+- `/future/harbor` — Cloud Harbor (a crescent terrace and waterfall above the clouds) · [QR artwork](./future-qr/harbor.svg)
+- `/future/garden` — Pelagic Garden (a shell-shaped ocean conservatory) · [QR artwork](./future-qr/garden.svg)
+- `/future/lift` — Orbital Lift (an observation gallery above Earth) · [QR artwork](./future-qr/lift.svg)
 
 For design review, add `?preview=1` to any URL. This runs the interaction without sending anything and enables **Browse editions** in the footer. Every other visit, including local development, sends to the live form. Preview and live sessions are separate.
 

@@ -4,6 +4,14 @@ const originalExamples = [
   'An ocean that can heal itself.',
 ] as const;
 
+const landscapeExamples = [
+  'Clean water wherever we live.',
+  'More room for nature.',
+  'Places where anyone can discover something new.',
+  'Clean energy for every community.',
+  'A chance to explore beyond Earth.',
+] as const;
+
 interface Plate {
   number: string;
   title: string;
@@ -117,8 +125,8 @@ export const plates = {
     path: '/future/neon',
     medium: 'Night flight',
     opening: 'Above the rooftops, the night is wide open.',
-    art: 'Two flying cars hover above a winding blue skyway between neon towers. The nearer car has an empty drive core.',
-    reveal: 'Your idea ignites the lead flying car’s drive core in gold above the neon city.',
+    art: 'A blue arch spans a neon city. Tiny cars drift between the towers below its unfinished crest.',
+    reveal: 'Your idea completes the arch with a gold span high above the neon city.',
     examples: [
       'A better way to get across town.',
       'More time with the people we love.',
@@ -126,6 +134,37 @@ export const plates = {
       'A quieter city at night.',
       'A chance to see more of the world.',
     ],
+  },
+  harbor: {
+    number: '09',
+    title: 'Cloud Harbor',
+    path: '/future/harbor',
+    medium: 'Alpine architecture',
+    opening: 'A harbor above the weather.',
+    art: 'A crescent-shaped terrace reaches out over a sea of clouds. Blue light travels from its bridge to an open spillway.',
+    reveal: 'Your idea opens a golden spillway, sending light down a waterfall into the clouds.',
+    examples: landscapeExamples,
+  },
+  garden: {
+    number: '10',
+    title: 'Pelagic Garden',
+    path: '/future/garden',
+    medium: 'Tidal conservatory',
+    opening: 'A garden where the land gives way to sea.',
+    art: 'Blue light follows the glass ribs of a spiral greenhouse above the ocean toward one empty pane at its heart.',
+    reveal: 'Your idea lights the central glass pane of the ocean garden in gold.',
+    examples: landscapeExamples,
+  },
+  lift: {
+    number: '11',
+    title: 'Orbital Lift',
+    path: '/future/lift',
+    medium: 'Orbital architecture',
+    opening: 'One long ascent from the clouds.',
+    art: 'A silver station circles a tether above the curve of Earth. Blue light follows the cable to a dark observation gallery.',
+    reveal:
+      'Your idea opens a golden observation gallery on the orbital station, high above Earth.',
+    examples: landscapeExamples,
   },
 } as const satisfies Record<string, Plate>;
 

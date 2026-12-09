@@ -2,13 +2,11 @@
   opacity: 0;
   transition: opacity 1.8s ease-in-out;
 }
-.arrival[data-lit='true'],
-.lead[data-lit='true'] {
+.arrival[data-lit='true'] {
   opacity: 1;
 }
-.lead {
-  opacity: 0.74;
-  transition: opacity 1.8s ease-in-out;
+.traffic {
+  opacity: 0.64;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -20,6 +18,7 @@
   }
   .ignition {
     animation: ignite 1.4s ease-out both;
+    transform-origin: 500px 246px;
   }
   @keyframes hover {
     from {
@@ -31,10 +30,10 @@
   }
   @keyframes cruise {
     from {
-      transform: translate(66px, -7px);
+      transform: translate(18px, -3px);
     }
     to {
-      transform: translate(-52px, 12px);
+      transform: translate(-18px, 3px);
     }
   }
   @keyframes ignite {

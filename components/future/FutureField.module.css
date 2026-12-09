@@ -208,6 +208,20 @@
   height: 100%;
   overflow: visible;
 }
+.field:is([data-edition='harbor'], [data-edition='garden'], [data-edition='lift']) .illustration {
+  inset: 0 calc(-1 * var(--rim)) 0 -33%;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(90deg, transparent 4%, rgb(0 0 0 / 18%) 22%, black 47%),
+    linear-gradient(0deg, transparent, black 22%, black 91%, transparent);
+  mask-composite: intersect;
+}
+.field[data-edition='garden'] {
+  --accent: #a4e7e1;
+}
+.field[data-edition='harbor'] {
+  --accent: #b7d5ff;
+}
 .caption {
   position: absolute;
   left: 16%;
@@ -614,6 +628,10 @@
   }
   .field[data-complete='true'] .illustration {
     top: var(--completed-art-top, -12%);
+  }
+  .field:is([data-edition='harbor'], [data-edition='garden'], [data-edition='lift']) .illustration {
+    inset: 0 calc(-1 * var(--rim));
+    mask-image: linear-gradient(0deg, transparent, black 22%);
   }
 }
 @media (max-width: 350px) {

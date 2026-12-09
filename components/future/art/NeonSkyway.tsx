@@ -6,6 +6,20 @@ const rails =
   'M70 1010Q187 955 331 909C490 856 532 817 475 786S426 739 489 725S630 696 584 677S439 650 551 631 ' +
   'M170 1009Q243 949 365 912C514 856 550 817 495 784S452 741 510 723S644 694 598 674S468 650 569 631';
 
+const west = 'M166 466C242 340 333 272 450 250';
+const crest = 'M450 250Q500 240 551 240';
+const east = 'M551 240C673 240 771 281 843 347';
+
+function Span({ d, lit }: { d: string; lit: boolean }) {
+  return (
+    <g className={css.arrival} data-lit={lit} fill="none">
+      <path d={d} stroke="#143459" strokeWidth="13" />
+      <path d={d} stroke="#59c6ff" strokeWidth="4" />
+      <path d={d} transform="translate(0 7)" stroke="#92bbff" strokeWidth="1.5" />
+    </g>
+  );
+}
+
 export default function NeonSkyway({ step, complete }: { step: number; complete: boolean }) {
   const id = `skyway-${useId()}`;
   const ref = (name: string) => `url(#${id}-${name})`;
@@ -21,26 +35,12 @@ export default function NeonSkyway({ step, complete }: { step: number; complete:
           <stop offset=".8" stopColor="#c0f6ff" />
           <stop offset="1" stopColor="#85a6ff" stopOpacity=".4" />
         </linearGradient>
-        <linearGradient id={`${id}-wake`}>
-          <stop stopColor="#7a90ff" stopOpacity="0" />
-          <stop offset=".7" stopColor="#5bc5ff" stopOpacity=".34" />
-          <stop offset="1" stopColor="#cbf9ff" stopOpacity=".78" />
-        </linearGradient>
         {complete && (
-          <>
-            <radialGradient id={`${id}-halo`}>
-              <stop stopColor="#fff5c3" stopOpacity=".95" />
-              <stop offset=".28" stopColor="#ffce69" stopOpacity=".67" />
-              <stop offset=".61" stopColor="#ffae49" stopOpacity=".22" />
-              <stop offset="1" stopColor="#ffa145" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id={`${id}-core`} cx=".4" cy=".35" r=".72">
-              <stop stopColor="#fffbe0" />
-              <stop offset=".42" stopColor="#ffebaa" />
-              <stop offset=".78" stopColor="#ffc163" />
-              <stop offset="1" stopColor="#a75c25" />
-            </radialGradient>
-          </>
+          <radialGradient id={`${id}-halo`}>
+            <stop stopColor="#ffe7a5" stopOpacity=".78" />
+            <stop offset=".5" stopColor="#ffc268" stopOpacity=".26" />
+            <stop offset="1" stopColor="#ffae49" stopOpacity="0" />
+          </radialGradient>
         )}
       </defs>
       <g transform="translate(0 -38) scale(1 .88)">
@@ -57,46 +57,34 @@ export default function NeonSkyway({ step, complete }: { step: number; complete:
         </g>
       </g>
 
-      <g className={css.arrival} data-lit={lit(2)}>
-        <g className={css.cruiser}>
-          <g transform="translate(716 419) scale(-.20 .20) rotate(-5 500 290)" opacity=".86">
-            <path d="M-311 261Q-91 295 102 274L99 287Q-116 316-311 267Z" fill={ref('wake')} />
-            <use href={`#${id}-car`} />
+      <Span d={west} lit={lit(2)} />
+      <Span d={east} lit={lit(3)} />
+      <g className={css.arrival} data-lit={lit(3)} fill="none">
+        {complete ? (
+          <g className={css.ignition}>
+            <ellipse
+              cx="500"
+              cy="246"
+              rx="131"
+              ry="53"
+              transform="rotate(-6 500 246)"
+              fill={ref('halo')}
+            />
+            <path d={crest} stroke="#d58d41" strokeWidth="15" />
+            <path d={crest} stroke="#fff1bc" strokeWidth="5" />
+            <path d={crest} transform="translate(0 7)" stroke="#ffd785" strokeWidth="2" />
           </g>
-        </g>
+        ) : (
+          <path d={crest} stroke="#bce9ff" strokeWidth="2" strokeDasharray="4 8" />
+        )}
       </g>
 
-      <g transform="translate(141 42) rotate(-8 390 260) scale(.80)">
+      <g className={css.traffic}>
+        <g className={css.cruiser}>
+          <use href={`#${id}-car`} transform="translate(640 412) scale(-.055 .055)" />
+        </g>
         <g className={css.hover}>
-          <g className={css.arrival} data-lit={lit(3)} fill={ref('wake')}>
-            <path d="M-220 236Q-81 278 96 261L108 279Q-49 290-220 245Z" />
-            <path d="M-162 289Q-53 302 108 283L122 288Q-36 313-162 292Z" />
-          </g>
-          <use href={`#${id}-car`} className={css.lead} data-lit={lit(3)} />
-          {/* This socket is registered to the near-side hover engine, not the page. */}
-          <g transform="translate(426 320) rotate(-4)">
-            {complete ? (
-              <g className={css.ignition}>
-                <ellipse rx="119" ry="101" fill={ref('halo')} />
-                <ellipse rx="152" ry="9" fill={ref('halo')} />
-                <ellipse rx="32" ry="53" fill="#613849" stroke="#ffe0a1" strokeWidth="4" />
-                <ellipse rx="25" ry="43" fill={ref('core')} />
-                <ellipse rx="12" ry="28" fill="none" stroke="#fff5d4" strokeWidth="2.5" />
-              </g>
-            ) : (
-              <g className={css.arrival} data-lit={lit(3)}>
-                <ellipse rx="25" ry="43" fill="#080f2b" stroke="#88e8ff" strokeWidth="3" />
-                <ellipse
-                  rx="19"
-                  ry="34"
-                  fill="none"
-                  stroke="#417ea9"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 7"
-                />
-              </g>
-            )}
-          </g>
+          <use href={`#${id}-car`} transform="translate(348 365) scale(.096)" />
         </g>
       </g>
     </svg>
