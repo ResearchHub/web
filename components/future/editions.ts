@@ -111,6 +111,22 @@ export const plates = {
       'More room for discovery.',
     ],
   },
+  neon: {
+    number: '08',
+    title: 'Neon Skyway',
+    path: '/future/neon',
+    medium: 'Night flight',
+    opening: 'Above the rooftops, the night is wide open.',
+    art: 'Two flying cars hover above a winding blue skyway between neon towers. The nearer car has an empty drive core.',
+    reveal: 'Your idea ignites the lead flying car’s drive core in gold above the neon city.',
+    examples: [
+      'A better way to get across town.',
+      'More time with the people we love.',
+      'Clean energy everywhere.',
+      'A quieter city at night.',
+      'A chance to see more of the world.',
+    ],
+  },
 } as const satisfies Record<string, Plate>;
 
 export type Edition = keyof typeof plates;
