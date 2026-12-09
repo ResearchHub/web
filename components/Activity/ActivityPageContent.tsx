@@ -2,11 +2,14 @@
 
 import { useEffect, useMemo } from 'react';
 import { ActivityFeedList } from './ActivityFeedList';
-import { ActivityRow } from './ActivityRow';
-import { groupActivityRows } from './lib/activityGrouping.utils';
+import { ActivityPostRow } from './ActivityPostRow';
+import { groupActivityRows, type ActivityGroupKind } from './lib/activityGrouping.utils';
 import { useActivityFeeds } from '@/contexts/ActivityFeedContext';
 import { useScrollContainer } from '@/contexts/ScrollContainerContext';
 import { useFeedScrollTracking } from '@/hooks/useFeedScrollTracking';
+
+/** Only money is folded: reviews and comments stay one post each, even back to back. */
+const GROUPED_KINDS: readonly ActivityGroupKind[] = ['funding'];
 
 export function ActivityPageContent() {
   const scrollContainerRef = useScrollContainer();
@@ -36,7 +39,7 @@ export function ActivityPageContent() {
     }
   }, [hasSavedScrollPosition, scrollContainerRef]);
 
-  const rows = useMemo(() => groupActivityRows(entries), [entries]);
+  const rows = useMemo(() => groupActivityRows(entries, { kinds: GROUPED_KINDS }), [entries]);
 
   // Tracking stays on the raw entries so the persisted state is grouping-agnostic.
   useFeedScrollTracking({
@@ -55,9 +58,10 @@ export function ActivityPageContent() {
       hasMore={hasMore}
       loadMore={loadMore}
       isEmpty={entries.length === 0}
+      compactSkeleton
     >
       {rows.map((row) => (
-        <ActivityRow key={row.key} row={row} />
+        <ActivityPostRow key={row.key} row={row} />
       ))}
     </ActivityFeedList>
   );

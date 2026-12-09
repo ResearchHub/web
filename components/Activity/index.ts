@@ -1,6 +1,6 @@
 // Cards
 export { ActivityCard } from './cards/ActivityCard';
-export { ActivityCardSkeleton } from './cards/ActivityCardSkeleton';
+export { ActivityCardSkeleton, ActivityPostSkeleton } from './cards/ActivityCardSkeleton';
 
 // Work card primitives, shared with the funding feeds
 export { ActivityTimestamp } from './cards/ActivityTimestamp';

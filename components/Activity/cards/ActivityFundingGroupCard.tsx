@@ -11,24 +11,11 @@ import { ActivityCardFooter } from '../work/ActivityCardFooter';
 import { ActivityWorkCover } from '../work/ActivityWorkCover';
 import { getActivityActionLine } from '../lib/activityDisplay.utils';
 import { getActivityCta, getWorkCoverPresentation } from '../lib/activityWork.utils';
-import type { ActivityFundingGroupRow, ActivityFundingTotals } from '../lib/activityGrouping.utils';
-import type { CurrencyAmount } from '@/utils/currency';
+import { toPreferredTotal } from '../lib/activityAmounts.utils';
+import type { ActivityFundingGroupRow } from '../lib/activityGrouping.utils';
 
 interface ActivityFundingGroupCardProps {
   row: ActivityFundingGroupRow;
-}
-
-/** Fold both buckets into the currency the reader has selected. */
-function toPreferredTotal(
-  totals: ActivityFundingTotals,
-  showUSD: boolean,
-  exchangeRate: number
-): CurrencyAmount {
-  if (showUSD) {
-    return { amount: totals.usd + totals.rsc * exchangeRate, currency: 'USD' };
-  }
-  const usdAsRsc = exchangeRate > 0 ? totals.usd / exchangeRate : 0;
-  return { amount: totals.rsc + usdAsRsc, currency: 'RSC' };
 }
 
 /**
