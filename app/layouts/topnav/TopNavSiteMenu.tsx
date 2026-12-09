@@ -6,7 +6,6 @@ import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { MENU_ROW } from '../components/HelpMenuItems';
 import {
   CurrencyRow,
-  DraftsSubmenu,
   HelpSection,
   MenuSeparator,
   PublishSubmenu,
@@ -18,7 +17,8 @@ import {
  * The ☰ at the top bar's left, for visitors and signed-in users alike: the
  * site's places, help, the currency money is shown in, and the socials and
  * legal links. A signed-in user's starts with Publish, which opens Request
- * for Proposal and Proposal beside it, and their drafts. A visitor's also
+ * for Proposal and Proposal beside it; their drafts are a switch from the
+ * workspace's title (DraftSwitcher) and in My funding. A visitor's also
  * holds Log in on a phone, which the bar drops there (`onLogIn`).
  */
 export function TopNavSiteMenu({
@@ -46,7 +46,6 @@ export function TopNavSiteMenu({
       {signedIn && (
         <>
           <PublishSubmenu />
-          <DraftsSubmenu />
           <MenuSeparator />
         </>
       )}

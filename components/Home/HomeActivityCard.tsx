@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { ActivityCardCompact } from '@/components/Activity/cards/ActivityCardCompact';
 import { collapseRepeats } from '@/components/Activity/lib/collapseRepeats';
 import { buttonVariants } from '@/components/ui/Button';
@@ -50,12 +51,16 @@ export function HomeActivityCard() {
           </div>
         )}
       </div>
-      <Link
-        href="/activity"
-        className={cn(buttonVariants({ variant: 'outlined', size: 'sm' }), 'mt-3 w-full shrink-0')}
-      >
-        See all activity
-      </Link>
+      {/* As the proposals' See all proposals is. */}
+      <div className="mt-3 flex shrink-0 justify-center">
+        <Link
+          href="/activity"
+          className={cn(buttonVariants({ variant: 'ghost', size: 'md' }), 'gap-1.5')}
+        >
+          See all activity
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </div>
     </SidebarCard>
   );
 }
