@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FutureFormService, futureFormReady } from '@/services/future-form.service';
+import { FutureFormService, futureFormId } from '@/services/future-form.service';
 
 type Stage = 'idea' | 'contact' | 'done';
 type RecordState = { id: string; idea: string; stage: Stage };
@@ -27,7 +27,7 @@ function write(key: string, data: RecordState) {
 }
 
 export function useFutureResponse(edition: string) {
-  const [mode, setMode] = useState<'event' | 'review' | 'local'>('event');
+  const [mode, setMode] = useState<'event' | 'review'>('event');
   const [ready, setReady] = useState(false);
   const [stage, setStage] = useState<Stage>('idea');
   const [idea, setIdea] = useState('');
@@ -39,16 +39,12 @@ export function useFutureResponse(edition: string) {
 
   useEffect(() => {
     const review = new URLSearchParams(location.search).get('preview') === '1';
-    const local = process.env.NODE_ENV === 'development' && !futureFormReady;
-    key.current =
-      review || local
-        ? `rh:future:preview:${edition}`
-        : `rh:future:${process.env.NEXT_PUBLIC_FUTURE_FORM_ID}`;
+    key.current = review ? `rh:future:preview:${edition}` : `rh:future:${futureFormId}`;
     const saved = read(key.current);
     id.current = saved?.id || '';
     setStage(saved?.stage || 'idea');
     setIdea(saved?.idea || '');
-    setMode(review ? 'review' : local ? 'local' : 'event');
+    setMode(review ? 'review' : 'event');
     setReady(true);
   }, [edition]);
 
@@ -58,10 +54,6 @@ export function useFutureResponse(edition: string) {
     if ((isIdea && stage !== 'idea') || (!isIdea && stage !== 'contact')) return;
     const text = idea.trim();
     if ((isIdea && !text) || (!isIdea && !data.name && !data.email)) return;
-    if (mode === 'event' && !futureFormReady) {
-      setError('Ideas aren’t being collected yet. Please try again later.');
-      return;
-    }
     locked.current = true;
     setBusy(true);
     setError('');

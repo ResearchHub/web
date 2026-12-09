@@ -11,14 +11,17 @@ Other artwork remains available at:
 - `/future/tide` — Turning tide (ocean woodcut) · [QR artwork](./future-qr/tide.svg)
 - `/future/city` — Blue Hour (a sci-fi city with a rooftop beacon) · [QR artwork](./future-qr/city.svg)
 
-For design review, add `?preview=1` to any URL. This runs the interaction without sending anything and enables **Browse editions** in the footer. Local development without a configured form also runs the interaction without sending. In production, the event URL needs a configured form to accept an answer; without one, the answer stays in the input. Preview and live sessions are separate.
+For design review, add `?preview=1` to any URL. This runs the interaction without sending anything and enables **Browse editions** in the footer. Every other visit, including local development, sends to the live form. Preview and live sessions are separate.
 
-## Connect a Google Form
+## The Google Form
 
-1. Make a published, single-page Google Form accepting responses from anyone with the link. Turn off automatic email collection, the one-response limit, and sign-in restrictions.
-2. Add a required short-answer **Response ID**, a **Paragraph** field for **Idea** with no custom length validation, and short-answer **Name** and **Email** fields. The last three must be optional in Google: the idea and contact details arrive at different times. The event page itself requires a nonblank idea for the first submission, and a name or valid email for an optional second submission.
-3. Use **Pre-fill form** to put distinguishable sample values in all four fields, then get the prefilled link. From `https://docs.google.com/forms/d/e/FORM_ID/viewform?...&entry.123=example`, copy `FORM_ID` and each field's numeric `entry` ID into the `NEXT_PUBLIC_FUTURE_*` variables in `.env.example` (use `.env.local` locally or the deployment environment). The responder ID is not the editor ID. Rebuild after setting these public values.
-4. Open the deployed URL **without** `?preview=1`. Submit one identifiable test idea and check that its row appears in Responses **before** entering contact details. Send one optional field and verify a second row with the same Response ID. The event QR should point to this non-preview URL.
+The page posts to the published form [Scicon 2026 Registration](https://docs.google.com/forms/d/e/1FAIpQLSfTYMyFE4_oJt_vt4X_FxBuIFyKt0o5FEFFr1YLsjrewBZS1g/viewform). Its responder ID and entry IDs are constants in `services/future-form.service.ts`; they are public, so they live in code rather than environment variables.
+
+The form has four short questions, all optional in Google: **Response ID**, **Idea** (paragraph, no length validation), **Full Name** and **Email Address**. The idea and contact details arrive at different times, so none can be required. Keep it accepting responses from anyone with the link: no sign-in or organization restriction, no email collection, no one-response limit. Any of these makes every submission fail silently.
+
+To use another form, use **Pre-fill form** with sample values in all four fields, get the prefilled link, and copy `FORM_ID` from `https://docs.google.com/forms/d/e/FORM_ID/viewform?...` and each numeric `entry.` ID into the service. The responder ID is not the editor ID.
+
+Before the event, open the deployed URL **without** `?preview=1`, submit one identifiable test idea and check that its row appears in Responses, then send a name or email and check for a second row with the same Response ID.
 
 ## What is stored
 
