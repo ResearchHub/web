@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 import Image from 'next/image';
+import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
+import { PageBackButton, usePageBack } from '@/app/layouts/components/PageBack';
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/utils/styles';
 
@@ -20,7 +22,7 @@ interface WorkCoverProps {
   imageUrl?: string;
   /** Badges pinned to the cover's top-left corner (pending review, closed). */
   badges?: ReactNode;
-  /** Save, share and the menu, pinned to the top-right corner. */
+  /** Share and the menu, pinned to the top-right corner. */
   actions?: ReactNode;
   /** Above the cover, e.g. the registered-report stage tracker. */
   preTitle?: ReactNode;
@@ -61,11 +63,9 @@ export function CoverEyebrow({ children, className }: { children: ReactNode; cla
   );
 }
 
-// Edge to edge on phones. From tablet, the page's column (COLUMN_CONTAINER in
-// app/layouts/pageWidth.ts): 900px at most, inside its 32px gutters. The page
-// tabs under the cover share it.
-export const WORK_ROW_CLASS = 'mx-auto w-full max-w-[964px] tablet:!px-8';
-const COVER_ROW_CLASS = cn(WORK_ROW_CLASS, 'tablet:!pt-6');
+// Edge to edge on phones. From tablet, a cover page's row (COVER_ROW in
+// app/layouts/pageWidth.ts): the main column and the sidebar together from
+// lg, 860px at most below that. The page tabs under the cover share it.
 const COVER_BOX_CLASS = 'tablet:!min-h-[280px] tablet:!rounded-lg lg:!min-h-[300px]';
 
 /**
@@ -88,8 +88,12 @@ export function WorkCover({
   preTitle,
   className,
 }: WorkCoverProps) {
+  // The page's way back sits on the corner wherever the margin beside the
+  // page has no room for it (PageBack).
+  const pageBack = usePageBack();
+
   return (
-    <div className={cn(COVER_ROW_CLASS, className)}>
+    <div className={cn(COVER_ROW, 'tablet:!pt-6', className)}>
       {/* The tracker renders nothing for most works; empty:hidden drops its spacing then. */}
       {preTitle && (
         <div className="mb-3 px-4 pt-4 empty:hidden tablet:!px-0 tablet:!pt-0">{preTitle}</div>
@@ -99,7 +103,8 @@ export function WorkCover({
           'relative isolate overflow-hidden bg-navy',
           // The bar sits at the bottom; the top keeps clear of the actions.
           'tablet:flex tablet:flex-col tablet:justify-end tablet:pt-16',
-          COVER_BOX_CLASS
+          COVER_BOX_CLASS,
+          COVER_ROW_BOX
         )}
       >
         {imageUrl && (
@@ -113,7 +118,7 @@ export function WorkCover({
             height={630}
             priority
             className="block h-auto w-full tablet:absolute tablet:inset-0 tablet:!h-full tablet:object-cover"
-            sizes="(min-width: 964px) 900px, 100vw"
+            sizes="(min-width: 1012px) 980px, 100vw"
           />
         )}
 
@@ -122,7 +127,7 @@ export function WorkCover({
             Above the title band, which comes later and would otherwise take
             their taps. A phone's cover without an image has the row in the
             flow, over the band. */}
-        {(badges || actions) && (
+        {(badges || actions || pageBack) && (
           <div
             className={cn(
               'pointer-events-none z-10 flex flex-wrap-reverse items-end gap-2',
@@ -131,7 +136,18 @@ export function WorkCover({
                 : 'relative px-3 pt-3 tablet:absolute tablet:inset-x-3 tablet:top-3 tablet:p-0'
             )}
           >
-            {badges && <div className="pointer-events-auto flex gap-1.5">{badges}</div>}
+            {(badges || pageBack) && (
+              <div className="pointer-events-auto flex items-center gap-1.5">
+                {pageBack && (
+                  <PageBackButton
+                    onClick={pageBack.goBack}
+                    onImage
+                    className={pageBack.headerClass}
+                  />
+                )}
+                {badges}
+              </div>
+            )}
             {actions && (
               <div className="pointer-events-auto ml-auto rounded-xl bg-white/90 p-1 shadow-sm backdrop-blur">
                 {actions}
@@ -172,8 +188,8 @@ export function WorkCover({
 /** The cover's place while the page loads; on phones, about a wide image's height. */
 export function WorkCoverSkeleton() {
   return (
-    <div className={COVER_ROW_CLASS}>
-      <div className={cn('h-[280px] animate-pulse bg-gray-100', COVER_BOX_CLASS)} />
+    <div className={cn(COVER_ROW, 'tablet:!pt-6')}>
+      <div className={cn('h-[280px] animate-pulse bg-gray-100', COVER_BOX_CLASS, COVER_ROW_BOX)} />
     </div>
   );
 }

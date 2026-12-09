@@ -9,7 +9,7 @@ interface SidebarCardProps {
   className?: string;
 }
 
-/** One titled card beside a page's main column, e.g. the homepage's latest activity. */
+/** One titled card beside a page's main column, e.g. the homepage's latest activity or a proposal's reviews. */
 export function SidebarCard({ title, action, children, className }: SidebarCardProps) {
   return (
     <section

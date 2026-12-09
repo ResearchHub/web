@@ -16,7 +16,7 @@ import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { CONCIERGE } from '@/constants/concierge';
 
-const PROPOSALS_URL = '/fund/proposals';
+const PROPOSALS_URL = '/proposals';
 
 type FundingMethodId = 'cash' | 'crypto' | 'daf';
 type View = 'picker' | FundingMethodId;

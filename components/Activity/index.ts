@@ -12,3 +12,7 @@ export { WorkPreviewCard } from './work/WorkPreviewCard';
 export { ActivityFeedList } from './ActivityFeedList';
 export { ActivityRow } from './ActivityRow';
 export { ActivityPageContent } from './ActivityPageContent';
+
+// Sidebar
+export { ActivitySidebarServer } from './sidebar/ActivitySidebarServer';
+export { ActivitySidebarSkeleton } from './sidebar/ActivitySidebarSkeleton';

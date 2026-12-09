@@ -52,7 +52,8 @@ export const SkeletonDescriptionLines: FC = () => (
 );
 
 /**
- * Matches a `FeedItemActions` row: bare icons on cards, pill chrome on comment rows.
+ * Matches a `FeedItemActions` row: comments, share and the menu on document cards;
+ * votes and reply in pill chrome on comment rows.
  */
 export const SkeletonFeedItemActionsFooter: FC<{ pill?: boolean }> = ({ pill = false }) =>
   pill ? (
@@ -65,12 +66,8 @@ export const SkeletonFeedItemActionsFooter: FC<{ pill?: boolean }> = ({ pill = f
     </div>
   ) : (
     <div className="flex items-center justify-between gap-3 border-t border-gray-100 px-4 py-2.5">
-      <div className="flex items-center gap-4">
-        <div className="h-6 w-16 rounded bg-gray-200 flex-shrink-0" />
-        <div className="h-6 w-10 rounded bg-gray-200 flex-shrink-0" />
-      </div>
+      <div className="h-6 w-10 rounded bg-gray-200 flex-shrink-0" />
       <div className="flex items-center gap-3 flex-shrink-0">
-        <div className="h-6 w-6 rounded-full bg-gray-200" />
         <div className="h-6 w-6 rounded-full bg-gray-200" />
         <div className="h-6 w-6 rounded-full bg-gray-200" />
       </div>

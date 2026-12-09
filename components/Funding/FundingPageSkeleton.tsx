@@ -1,14 +1,21 @@
 import { PageLayout } from '@/app/layouts/PageLayout';
 import DocumentSkeleton from '@/components/skeletons/DocumentSkeleton';
+import { SidebarCardSkeleton } from '@/components/ui/SidebarCard';
 import { BYLINE_BOX_CLASS } from '@/components/work/lib/bylineChip';
-import { WORK_ROW_CLASS, WorkCoverSkeleton } from '@/components/work/WorkCover';
+import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
+import { WorkCoverSkeleton } from '@/components/work/WorkCover';
 import { cn } from '@/utils/styles';
 
 /** The page tabs' place: as tall as the real strip (48px tabs on phones, 54px from tablet, and the rule). */
 function PageTabsSkeleton() {
   return (
-    <div className={WORK_ROW_CLASS}>
-      <div className="flex h-[49px] items-center gap-8 border-b border-gray-200 px-4 tablet:!h-[55px] tablet:!px-0">
+    <div className={COVER_ROW}>
+      <div
+        className={cn(
+          'flex h-[49px] items-center gap-8 border-b border-gray-200 px-4 tablet:!h-[55px] tablet:!px-0',
+          COVER_ROW_BOX
+        )}
+      >
         {['w-16', 'w-20', 'w-[72px]'].map((width) => (
           <div key={width} className={cn('h-4 animate-pulse rounded bg-gray-200', width)} />
         ))}
@@ -39,15 +46,29 @@ function BylineSkeleton() {
 
 /**
  * An RFP or a proposal page while it loads: the cover, the tabs, the byline
- * and the body. Each part holds the real one's place, so nothing moves when
- * the page arrives.
+ * and the body, and a sidebar of the navy funding card over a card of rows
+ * (activity or reviews). Each part holds the real one's place, so nothing
+ * moves when the page arrives.
  */
 export function FundingPageSkeleton() {
   return (
     <PageLayout
-      contentWidth="narrow"
+      contentWidth="cover"
       topBanner={<WorkCoverSkeleton />}
       pageTabs={<PageTabsSkeleton />}
+      rightSidebarBare
+      rightSidebar={
+        <div className="flex flex-col gap-3">
+          <div className="animate-pulse space-y-3 rounded-lg bg-navy p-4">
+            <div className="h-3 w-16 rounded bg-white/15" />
+            <div className="h-7 w-40 rounded bg-white/15" />
+            <div className="h-2 w-full rounded-full bg-white/15" />
+            <div className="h-4 w-28 rounded bg-white/15" />
+            <div className="h-10 w-full rounded-lg bg-white/15" />
+          </div>
+          <SidebarCardSkeleton />
+        </div>
+      }
     >
       <BylineSkeleton />
       <DocumentSkeleton className="max-w-none !px-0 !pt-0" lines={12} />

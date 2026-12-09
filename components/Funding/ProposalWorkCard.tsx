@@ -134,7 +134,7 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
   // from the fundraise rather than inferred from `activityAction` the way an
   // activity row has to.
   const base = getWorkCardPresentation(entry, work, { showUSD, exchangeRate });
-  // On an award RFP's page the RFP says so; elsewhere (`/fund/proposals`) the
+  // On an award RFP's page the RFP says so; elsewhere (`/proposals`) the
   // entry names the RFP it answers. Either way it shows no ask.
   const isAward = isAwardMechanism(grantAllocate?.fundingMechanism) || isAwardFeedEntry(entry);
   const awardStat =

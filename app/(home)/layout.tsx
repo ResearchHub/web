@@ -1,22 +1,16 @@
 import { ReactNode } from 'react';
 import { PageLayout } from '@/app/layouts/PageLayout';
-import { HomeTabs } from '@/components/Funding/HomeTabs';
-import { HomeFeedsProvider } from '@/components/Funding/HomeFeedsProvider';
-import {
-  HomeAnnouncementCard,
-  HomeAnnouncementToast,
-} from '@/components/ResearchCoin/HomeAnnouncement';
+import { ActivityPageHeader } from '@/components/Activity/ActivityPageHeader';
+import { ActivityFeedProvider } from '@/contexts/ActivityFeedContext';
 
+/** /activity, where the homepage's See all activity leads: the feed under its name. */
 export default function HomeLayout({ children }: { children: ReactNode }) {
   return (
     <PageLayout contentWidth="narrow">
-      <HomeFeedsProvider>
-        <HomeTabs />
-        {/* Phones; from the tablet breakpoint up it is the toast instead. */}
-        <HomeAnnouncementCard className="mb-6 tablet:!hidden" />
-        <HomeAnnouncementToast />
+      <ActivityFeedProvider>
+        <ActivityPageHeader />
         {children}
-      </HomeFeedsProvider>
+      </ActivityFeedProvider>
     </PageLayout>
   );
 }

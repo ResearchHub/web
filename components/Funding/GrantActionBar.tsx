@@ -7,10 +7,7 @@ import { FundButton } from '@/components/Funding/FundButton';
 import { useGrantPage } from '@/components/Funding/GrantPageContext';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 
-/**
- * Apply and Fund, along the bottom of the RFP page: across a phone, sized to
- * their labels at the bar's right end from tablet up.
- */
+/** Apply and Fund, for the RFP page wherever its pool card is hidden. */
 export function GrantActionBar() {
   const { canApply, isPoolOpen, applyToRfp, fundingMechanism } = useGrantPage();
 
@@ -18,18 +15,13 @@ export function GrantActionBar() {
   if (!canApply) return null;
 
   return (
-    <StickyActionBar>
-      <Button
-        variant="outlined"
-        size="lg"
-        onClick={applyToRfp}
-        className="flex-1 gap-2 tablet:!ml-auto tablet:!min-w-[160px] tablet:!flex-none"
-      >
+    <StickyActionBar besideSidebar>
+      <Button variant="outlined" size="lg" onClick={applyToRfp} className="flex-1 gap-2">
         <FileUp className="h-4 w-4" />
         Apply
       </Button>
       {isPoolOpen && (
-        <FundButton size="lg" className="flex-1 tablet:!min-w-[160px] tablet:!flex-none">
+        <FundButton size="lg" className="flex-1">
           {isAwardMechanism(fundingMechanism) ? 'Add to prize' : 'Fund'}
         </FundButton>
       )}

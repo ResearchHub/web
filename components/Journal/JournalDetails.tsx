@@ -108,6 +108,26 @@ function EditorList() {
   );
 }
 
+/** The journal's description and facts under a heading, open, as the sidebar has them. */
+export function AboutTheJournal({ className }: JournalSectionProps) {
+  return (
+    <div className={cn('space-y-2', className)}>
+      <SectionHeading>About the journal</SectionHeading>
+      <AboutTheJournalContent />
+    </div>
+  );
+}
+
+/** The editorial board under a heading, open, as the sidebar has it. */
+export function EditorialBoardSection({ className }: JournalSectionProps) {
+  return (
+    <div className={cn('space-y-2', className)}>
+      <SectionHeading>Editorial Board</SectionHeading>
+      <EditorList />
+    </div>
+  );
+}
+
 /** The editorial board, collapsed: the avatar stack previews the editors until it opens. */
 export function CollapsibleEditorialBoardSection({ className }: JournalSectionProps) {
   return (
@@ -176,6 +196,21 @@ export function JournalResources({ className }: JournalSectionProps) {
         <div>Address: ResearchHub, 548 Market Street PMB 26680, San Francisco, CA 94104, USA</div>
         <div>ISSN: 3070-3395</div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The journal page's right sidebar from 1024px up, as the site had it: about
+ * the journal, its editorial board, then resources. Narrower screens get the
+ * same in collapsed sections over the reports.
+ */
+export function JournalSidebar() {
+  return (
+    <div className="space-y-3">
+      <AboutTheJournal />
+      <EditorialBoardSection className="pt-3" />
+      <JournalResources className="border-t border-gray-200 pt-3" />
     </div>
   );
 }

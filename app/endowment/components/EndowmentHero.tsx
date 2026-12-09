@@ -14,7 +14,7 @@ export function EndowmentHero() {
 
   const handleStartEarning = () => {
     executeAuthenticatedAction(() => {
-      router.push('/researchcoin');
+      router.push('/wallet');
     });
   };
 

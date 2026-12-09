@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PostService } from '@/services/post.service';
@@ -5,11 +6,13 @@ import { MetadataService } from '@/services/metadata.service';
 import { buildArticleMetadata } from '@/lib/metadata';
 import { stripHtml } from '@/utils/stringUtils';
 import { PageLayout } from '@/app/layouts/PageLayout';
+import { ActivitySidebarServer, ActivitySidebarSkeleton } from '@/components/Activity';
 import { GrantPageProvider } from '@/components/Funding/GrantPageContext';
 import { FundPanelProvider } from '@/components/Funding/FundPanelContext';
 import { WorkHeaderGrant } from '@/components/work/WorkHeader/index';
 import { RegisteredReportRouteTrackerLoader } from '@/components/work/RegisteredReportRouteTrackerLoader';
 import { SearchHistoryTracker } from '@/components/work/SearchHistoryTracker';
+import { GrantSidebar } from '@/components/Funding/GrantSidebar';
 import { GrantByline } from '@/components/Funding/GrantByline';
 import { GrantTabs } from '@/components/Funding/GrantTabs';
 import { GrantActionBar } from '@/components/Funding/GrantActionBar';
@@ -62,9 +65,9 @@ export default async function GrantSlugLayout({ params, children }: Props) {
 
   const metadata = await MetadataService.get(work.unifiedDocumentId?.toString() || '');
 
-  // Laid out as the proposal page is: the cover with the tabs across the
-  // page under it, then the byline over each tab's content, and an Apply and
-  // Fund bar along the bottom.
+  // A cover page: the cover with the tabs across the page under it, then the
+  // byline over each tab's content, with the pool card in the sidebar and an
+  // Apply and Fund bar where the sidebar is hidden.
   return (
     <FundPanelProvider>
       <GrantPageProvider
@@ -74,7 +77,7 @@ export default async function GrantSlugLayout({ params, children }: Props) {
         imageUrl={work.image}
       >
         <PageLayout
-          contentWidth="narrow"
+          contentWidth="cover"
           fundraiseGrantId={grantId ? Number(grantId) : undefined}
           topBanner={
             <WorkHeaderGrant
@@ -90,6 +93,22 @@ export default async function GrantSlugLayout({ params, children }: Props) {
             />
           }
           pageTabs={<GrantTabs />}
+          // The sidebar brings its own cards: the pool over the activity. A post
+          // without a grant keeps the plain activity list.
+          rightSidebarBare={Boolean(grant)}
+          rightSidebar={
+            grant ? (
+              <GrantSidebar currentDocumentId={work.id} />
+            ) : (
+              <Suspense fallback={<ActivitySidebarSkeleton />}>
+                <ActivitySidebarServer
+                  grantId={grantId}
+                  grantTitle={grantTitle}
+                  currentDocumentId={work.id}
+                />
+              </Suspense>
+            )
+          }
         >
           <GrantByline openedDate={grant?.startDate || work.publishedDate || work.createdDate} />
           {children}

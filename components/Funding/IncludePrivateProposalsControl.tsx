@@ -6,19 +6,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover
 import { Shield } from 'lucide-react';
 import { Switch } from '@/components/ui/Switch';
 import { cn } from '@/utils/styles';
-
-const INCLUDE_PRIVATE_PARAM = 'include_private';
-/** Reveals the Foundation RFPs that /fund hides for being under the funding minimum. */
-export const SHOW_ALL_RFPS_PARAM = 'show_all_rfps';
-
-export function isTrueParam(value: string | null): boolean {
-  return value === 'true' || value === '1';
-}
+import { INCLUDE_PRIVATE_PARAM, SHOW_ALL_RFPS_PARAM, isTrueParam } from './lib/adminFeedParams';
 
 interface IncludePrivateProposalsControlProps {
   className?: string;
   locked?: boolean;
-  /** Adds the "Show all RFPs" switch, for the RFPs tab. */
+  /** Adds the "Show all RFPs" switch, for /fund. */
   showAllRfpsToggle?: boolean;
 }
 

@@ -5,12 +5,13 @@ import { Landmark } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { PageLayout } from '@/app/layouts/PageLayout';
-import { COLUMN_CONTAINER, PAGE_COLUMNS } from '@/app/layouts/pageWidth';
+import { PAGE_COLUMNS, PAGE_CONTAINER } from '@/app/layouts/pageWidth';
 import { Icon } from '@/components/ui/icons/Icon';
 import {
   AboutTheJournalContent,
   CollapsibleEditorialBoardSection,
   JournalResources,
+  JournalSidebar,
 } from '@/components/Journal/JournalDetails';
 import { JournalCollapsibleSection } from '@/components/Journal/JournalCollapsibleSection';
 import { JournalPageContent } from './JournalPageContent';
@@ -146,11 +147,12 @@ const JournalTimeline = () => (
 const SECTION_CLASS = 'rounded-xl border-t-0 bg-gray-50 px-4 py-3';
 
 /**
- * The journal's details and editorial board over the reports, both collapsed
- * to keep the reports themselves above the fold.
+ * Below 1024px, where there is no sidebar, the journal's details and
+ * editorial board over the reports, both collapsed to keep the reports
+ * themselves above the fold. Wider, they are the sidebar (JournalSidebar).
  */
 const JournalDetails = () => (
-  <div className="my-4 space-y-2">
+  <div className="my-4 space-y-2 lg:!hidden">
     <JournalCollapsibleSection
       title="Journal details"
       icon={<Landmark size={16} />}
@@ -166,7 +168,7 @@ const JournalDetails = () => (
 
 const JournalHero = () => (
   <div className="relative border-b border-gray-200 bg-gray-50">
-    <div className={cn(COLUMN_CONTAINER, 'relative z-10 py-10 sm:py-12')}>
+    <div className={cn(PAGE_CONTAINER, 'relative z-10 py-10 sm:py-12')}>
       <div className={cn('flex flex-col gap-10 lg:grid lg:items-center lg:gap-x-9', PAGE_COLUMNS)}>
         <div className="min-w-0">
           <h1
@@ -194,9 +196,14 @@ const JournalHero = () => (
   </div>
 );
 
+/**
+ * The journal, as wide as the homepage: the reports in its 900px main column
+ * and the journal's details in the 320px column beside them, the hero's
+ * headline and issue cards over the same two columns.
+ */
 export default function JournalNewPage() {
   return (
-    <PageLayout contentWidth="narrow" topBanner={<JournalHero />}>
+    <PageLayout topBanner={<JournalHero />} rightSidebar={<JournalSidebar />}>
       <JournalDetails />
       <JournalPageContent />
     </PageLayout>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -8,7 +8,9 @@ import { buttonVariants } from '@/components/ui/Button';
 import type { FeedEntry, FeedPostContent } from '@/types/feed';
 import { cn } from '@/utils/styles';
 import { CARD_GRID, CardGridSkeleton } from '../OpenFundingCard';
+import type { CardGridPage } from '../OpenFundingGrid';
 import { useHomeAnalytics } from '../homeAnalytics';
+import { PAGE_CARDS } from '../useFeedPages';
 import { OpenProposalCard } from './OpenProposalCard';
 import { type OpenProposals, PROPOSALS_SHOWN } from './useOpenProposals';
 
@@ -20,16 +22,28 @@ const ProposalContributePanel = dynamic(
 
 /**
  * The proposals section: scientists' own plans raising money now, funded
- * directly. While a new order loads, the last one stays, dimmed.
+ * directly. While a new order loads, the last one stays, dimmed. Off the
+ * homepage (`page`), it sends none of the homepage's events and leaves the
+ * link to all proposals to the section around it.
  */
-export function ProposalGrid({ proposals }: { readonly proposals: OpenProposals }) {
-  const analytics = useHomeAnalytics();
+export function ProposalGrid({
+  proposals,
+  page = 'home',
+  empty = 'No proposals raising money right now.',
+}: {
+  readonly proposals: OpenProposals;
+  readonly page?: CardGridPage;
+  /** What an empty grid says. */
+  readonly empty?: ReactNode;
+}) {
+  const homeAnalytics = useHomeAnalytics();
+  const analytics = page === 'home' ? homeAnalytics : null;
   // Kept after the panel closes, so it can animate out with its content.
   const [contributeTo, setContributeTo] = useState<FeedPostContent | null>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
 
   const openContribute = (entry: FeedEntry, position: number) => {
-    analytics.contributeClicked('proposal', entry.content.id, position);
+    analytics?.contributeClicked('proposal', entry.content.id, position);
     setContributeTo(entry.content as FeedPostContent);
     setIsPanelOpen(true);
   };
@@ -37,10 +51,10 @@ export function ProposalGrid({ proposals }: { readonly proposals: OpenProposals 
   return (
     <div>
       {proposals.isLoading ? (
-        <CardGridSkeleton count={PROPOSALS_SHOWN} />
+        <CardGridSkeleton count={page === 'fund' ? PAGE_CARDS : PROPOSALS_SHOWN} />
       ) : proposals.entries.length === 0 ? (
         <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
-          No proposals raising money right now.
+          {empty}
         </p>
       ) : (
         <div
@@ -55,7 +69,7 @@ export function ProposalGrid({ proposals }: { readonly proposals: OpenProposals 
             <OpenProposalCard
               key={entry.id}
               entry={entry}
-              onOpen={() => analytics.cardOpened('proposal', entry.content.id, index)}
+              onOpen={() => analytics?.cardOpened('proposal', entry.content.id, index)}
               onContribute={
                 (entry.content as FeedPostContent).fundraise?.status === 'OPEN'
                   ? () => openContribute(entry, index)
@@ -66,16 +80,18 @@ export function ProposalGrid({ proposals }: { readonly proposals: OpenProposals 
         </div>
       )}
 
-      <div className="mt-[18px] flex justify-center">
-        <Link
-          href="/fund/proposals"
-          onClick={() => analytics.ctaClicked('see_all_proposals')}
-          className={cn(buttonVariants({ variant: 'ghost', size: 'md' }), 'gap-1.5')}
-        >
-          See all proposals
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
-      </div>
+      {analytics && (
+        <div className="mt-[18px] flex justify-center">
+          <Link
+            href="/proposals"
+            onClick={() => analytics.ctaClicked('see_all_proposals')}
+            className={cn(buttonVariants({ variant: 'ghost', size: 'md' }), 'gap-1.5')}
+          >
+            See all proposals
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      )}
 
       {contributeTo?.fundraise && (
         <ProposalContributePanel

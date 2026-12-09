@@ -15,7 +15,11 @@ import { KeyInsightsAuthorLine } from './KeyInsightsAuthorLine';
 import type { KeyInsightFact } from '@/types/aiPeerReview';
 import type { Bounty } from '@/types/bounty';
 import type { Work } from '@/types/work';
-import { KeyInsightsOnTheirWay, KeyInsightsSection } from './KeyInsightsCards';
+import {
+  KeyInsightsOnTheirWay,
+  KeyInsightsSection,
+  KeyInsightsSidebarCard,
+} from './KeyInsightsCards';
 import type { KeyInsightsBounty } from './KeyInsightsContent';
 import { buildKeyInsightsView, keyInsightsStamp, plural } from './keyInsights';
 
@@ -64,10 +68,16 @@ export function keyInsightsFacts(
 interface ProposalKeyInsightsProps {
   work: Work;
   bounties: Bounty[];
+  /**
+   * `main`: at the top of the tab's content. On the Proposal tab at every width;
+   * on the others only below `lg`, where the sidebar is hidden.
+   * `sidebar`: the sidebar card, on every tab but Proposal.
+   */
+  place: 'main' | 'sidebar';
 }
 
-/** The AI's key insights on a proposal page, at the top of every tab's content. */
-export function ProposalKeyInsights({ work, bounties }: ProposalKeyInsightsProps) {
+/** The AI's key insights on a proposal page, in the place the open tab calls for. */
+export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsightsProps) {
   const { activeTab } = useWorkTab();
   const { user } = useUser();
   const showTab = useShowProposalTab(work);
@@ -83,7 +93,9 @@ export function ProposalKeyInsights({ work, bounties }: ProposalKeyInsightsProps
     !!user &&
     (isWorkAuthor(work.authors, user.authorProfile?.id) || work.createdByUserId === user.id);
 
-  const className = activeTab === 'paper' ? 'mb-4' : 'mb-6';
+  const isProposalTab = activeTab === 'paper';
+  if (place === 'sidebar' && isProposalTab) return null;
+  const className = place === 'sidebar' ? undefined : isProposalTab ? 'mb-4' : 'mb-6 lg:hidden';
 
   if (!review) return null;
   if (!view) {
@@ -104,6 +116,8 @@ export function ProposalKeyInsights({ work, bounties }: ProposalKeyInsightsProps
     onShowTab: showTab,
     badge: <AiPeerReviewVerdictBadge rating={review.overallRating} />,
   };
+
+  if (place === 'sidebar') return <KeyInsightsSidebarCard {...props} />;
 
   // The authors learn how to fix a weakness, and how the last re-check went.
   const authorLine =

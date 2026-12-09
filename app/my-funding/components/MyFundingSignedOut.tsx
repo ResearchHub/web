@@ -30,7 +30,7 @@ export function MyFundingSignedOut() {
                 Sign in
               </button>
               <Link
-                href="/fund/proposals"
+                href="/proposals"
                 className="inline-flex h-11 flex-[1.4] items-center justify-center rounded-lg border border-gray-300 sm:flex-none bg-white px-5 text-[15px] font-semibold text-gray-700 hover:bg-gray-50"
               >
                 Browse proposals

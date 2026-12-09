@@ -24,11 +24,19 @@ export default async function PaperSlugLayout({ params, children }: Props) {
 
   return (
     <WorkTabProvider>
+      {/* The details in the sidebar from 1024px up, in a sheet from the
+          header's Insights button below that. */}
       <PageLayout
         contentWidth="narrow"
         topBanner={
-          <WorkHeader work={work} metadata={metadata} hideInsightsButton={!showInsights} />
+          <WorkHeader
+            work={work}
+            metadata={metadata}
+            hideInsightsButton={!showInsights}
+            insightsInSidebar
+          />
         }
+        rightSidebar={showInsights ? <WorkInsights work={work} metadata={metadata} /> : undefined}
       >
         <Suspense>{children}</Suspense>
         {showInsights && (

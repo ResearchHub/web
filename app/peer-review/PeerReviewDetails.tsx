@@ -1,5 +1,8 @@
 import { ExternalLink, Feather, Info } from 'lucide-react';
-import { CollapsibleEditorialBoardSection } from '@/components/Journal/JournalDetails';
+import {
+  CollapsibleEditorialBoardSection,
+  EditorialBoardSection,
+} from '@/components/Journal/JournalDetails';
 import { JournalCollapsibleSection } from '@/components/Journal/JournalCollapsibleSection';
 import { cn } from '@/utils/styles';
 
@@ -39,6 +42,15 @@ function PeerReviewFactList() {
   );
 }
 
+function PeerReviewFacts({ className }: SectionProps) {
+  return (
+    <div className={cn('space-y-2', className)}>
+      <SectionHeading>At a glance</SectionHeading>
+      <PeerReviewFactList />
+    </div>
+  );
+}
+
 function PeerReviewResources({ className }: SectionProps) {
   return (
     <div className={cn('space-y-2', className)}>
@@ -73,12 +85,27 @@ function PeerReviewResources({ className }: SectionProps) {
 const SECTION_CLASS = 'rounded-xl border-t-0 bg-gray-50 px-4 py-3';
 
 /**
- * The program's facts, resources and editorial board over the bounties, each
- * collapsed so the bounties stay near the top. Mirrors the journal page.
+ * The peer review page's right sidebar from 1024px up, as the site had it: the
+ * program at a glance, the editorial board, then resources. Mirrors the
+ * journal page.
+ */
+export function PeerReviewSidebar() {
+  return (
+    <div className="space-y-3">
+      <PeerReviewFacts />
+      <EditorialBoardSection className="pt-3" />
+      <PeerReviewResources className="border-t border-gray-200 pt-3" />
+    </div>
+  );
+}
+
+/**
+ * Below 1024px, where there is no sidebar, the same over the bounties, each
+ * part collapsed so the bounties stay near the top.
  */
 export function PeerReviewDetails() {
   return (
-    <div className="my-4 space-y-2">
+    <div className="my-4 space-y-2 lg:!hidden">
       <JournalCollapsibleSection
         title="Peer review details"
         icon={<Info size={16} />}

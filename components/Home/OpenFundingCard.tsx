@@ -12,7 +12,7 @@ import { PeerReviewTooltip } from '@/components/tooltips/PeerReviewTooltip';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { CoverBadge } from '@/components/work/WorkCover';
 import type { FeedEntry, FeedGrantContent, Review } from '@/types/feed';
-import { getAvailableFundingUsd, isRaisingFunds } from '@/types/grant';
+import { getAvailableFundingUsd, isGrantActive, isRaisingFunds } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { formatDeadline } from '@/utils/date';
 import { formatReviewScore } from '@/utils/number';
@@ -263,18 +263,23 @@ export interface RfpAmount {
   /**
    * `available`: what the RFP can deploy now. `goal`: what a raising RFP aims
    * to raise, which is not money yet. `raised`: what a raising RFP has, when
-   * its goal is not known.
+   * its goal is not known. `funding`: all a closed RFP had, its award and
+   * what was added to its pool.
    */
-  readonly word: 'available' | 'goal' | 'raised';
+  readonly word: 'available' | 'goal' | 'raised' | 'funding';
 }
 
 /**
- * The amount an RFP card leads with: a raising RFP's goal, or the funding any
- * other RFP can deploy now. Most funding sorts by it, so the order matches
- * what a visitor reads.
+ * The amount an RFP card leads with: a raising RFP's goal, the funding any
+ * other open RFP can deploy now, or all a closed one had. Most funding sorts
+ * by it, so the order matches what a visitor reads.
  */
 export function rfpAmount(content: FeedGrantContent): RfpAmount {
   const { grant } = content;
+  if (!isGrantActive(grant)) {
+    const award = isRaisingFunds(grant) ? 0 : (grant.amount.usd ?? 0);
+    return { usd: award + (grant.fundingPool?.amountRaised.usd ?? 0), word: 'funding' };
+  }
   if (!isRaisingFunds(grant)) return { usd: getAvailableFundingUsd(grant), word: 'available' };
   const goal = getRaisingGoalUsd(content.id);
   return goal != null
@@ -333,12 +338,13 @@ interface OpenFundingCardProps {
 }
 
 /**
- * One open RFP, the same parts on every card: its cover, badged Raising funds
- * while it raises its money; its organization with the faces of everyone who
- * added to its pool; its title; how many proposals it has, once it has any;
- * and under a hairline its one amount, beside Contribute and Apply. The
- * title's link stretches over the whole card, so the card opens the RFP's
- * page while the two buttons stay buttons of their own.
+ * One RFP, the same parts on every card: its cover, badged Raising funds
+ * while it raises its money, or Closed once it no longer takes proposals; its
+ * organization with the faces of everyone who added to its pool; its title;
+ * how many proposals it has, once it has any; and under a hairline its one
+ * amount, beside Contribute and Apply. The title's link stretches over the
+ * whole card, so the card opens the RFP's page while the two buttons stay
+ * buttons of their own.
  */
 export function OpenFundingCard({
   entry,
@@ -351,15 +357,17 @@ export function OpenFundingCard({
   const { grant } = content;
   const href = buildWorkUrl({ id: content.id, slug: content.slug, contentType: 'funding_request' });
   const organization = grant.organization || content.organization;
-  // Most open RFPs have no deadline; only one that does says so.
-  const deadline = grant.endDate ? formatDeadline(grant.endDate) : null;
+  const isOpen = isGrantActive(grant);
+  // Most open RFPs have no deadline; only one that does says so. A closed
+  // one's badge says it is closed.
+  const deadline = isOpen && grant.endDate ? formatDeadline(grant.endDate) : null;
   const proposals = grant.applicants?.length ?? 0;
   // The grant feed ships each pool's count of funders and its top three.
   const funders = grant.fundingPool?.contributors;
   const fundersTotal = funders?.total ?? 0;
 
   return (
-    <article className={CARD_SHELL}>
+    <article data-testid="rfp-card" className={CARD_SHELL}>
       <div
         className={cn(
           CARD_COVER,
@@ -376,13 +384,19 @@ export function OpenFundingCard({
             className="object-cover transition-transform duration-500 group-hover/card:scale-[1.025] motion-reduce:group-hover/card:scale-100"
           />
         )}
-        {isRaisingFunds(grant) && (
+        {!isOpen ? (
           <span className="absolute left-2.5 top-2.5">
-            <CoverBadge>
-              <RaisingDot />
-              Raising funds
-            </CoverBadge>
+            <CoverBadge>{grant.status === 'COMPLETED' ? 'Completed' : 'Closed'}</CoverBadge>
           </span>
+        ) : (
+          isRaisingFunds(grant) && (
+            <span className="absolute left-2.5 top-2.5">
+              <CoverBadge>
+                <RaisingDot />
+                Raising funds
+              </CoverBadge>
+            </span>
+          )
         )}
       </div>
 

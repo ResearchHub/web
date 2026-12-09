@@ -2,13 +2,13 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Coins, PenLine, ShieldCheck, Star, Target } from 'lucide-react';
 import { cn } from '@/utils/styles';
-import { COLUMN_CONTAINER, PAGE_COLUMNS } from '@/app/layouts/pageWidth';
+import { PAGE_COLUMNS, PAGE_CONTAINER } from '@/app/layouts/pageWidth';
 
 const PIPELINE_STEPS = [
   {
     label: 'Submitted proposal',
     description: 'Researchers ask for funding',
-    href: '/fund/proposals',
+    href: '/proposals',
     current: false,
   },
   {
@@ -179,7 +179,7 @@ const PeerReviewTimeline = () => (
 
 export const PeerReviewHero = () => (
   <div className="relative border-b border-gray-200 bg-gray-50">
-    <div className={cn(COLUMN_CONTAINER, 'relative z-10 py-10 sm:py-12')}>
+    <div className={cn(PAGE_CONTAINER, 'relative z-10 py-10 sm:py-12')}>
       <div className={cn('flex flex-col gap-10 lg:grid lg:items-center lg:gap-x-9', PAGE_COLUMNS)}>
         <div className="min-w-0">
           <h1
@@ -207,9 +207,9 @@ export const PeerReviewHero = () => (
   </div>
 );
 
-/** Sits under the hero, in the column the content below shares. */
+/** Sits under the hero, as wide as the two columns below it. */
 export const PeerReviewHowItWorks = () => (
-  <section aria-labelledby="peer-review-how-it-works" className={cn(COLUMN_CONTAINER, 'pt-6')}>
+  <section aria-labelledby="peer-review-how-it-works" className={cn(PAGE_CONTAINER, 'pt-6')}>
     <h2 id="peer-review-how-it-works" className="text-sm font-semibold text-gray-700">
       How it works
     </h2>

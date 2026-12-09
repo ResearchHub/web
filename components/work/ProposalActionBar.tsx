@@ -17,10 +17,11 @@ import type { Fundraise } from '@/types/funding';
 import type { LinkedGrant, Work } from '@/types/work';
 
 /**
- * Fund, along the bottom of the proposal page: a bar as wide as the page for
- * how far the fundraise has come, then raised of the goal, the funders and the
- * time left beside the button. On a prize proposal it is a single button
- * instead: Post update for an author, Award prize for the grant creator.
+ * Fund, for the proposal page wherever its funding card is hidden: a bar as
+ * wide as the page for how far the fundraise has come, then raised of the
+ * goal, the funders and the time left beside the button. On a prize proposal
+ * it is the prize card's button instead: Post update for an author, Award
+ * prize for the grant creator.
  */
 export function ProposalActionBar({
   work,
@@ -39,12 +40,12 @@ export function ProposalActionBar({
   if (isAward) {
     if (isWorkAuthor(work.authors, user?.authorProfile?.id)) {
       return (
-        <StickyActionBar>
+        <StickyActionBar besideSidebar>
           <Button
             variant="default"
             size="lg"
             onClick={() => showTab('updates')}
-            className="w-full gap-2 px-6 tablet:!ml-auto tablet:!w-auto"
+            className="w-full gap-2 px-6"
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
             Post update
@@ -64,8 +65,8 @@ export function ProposalActionBar({
       return null;
     }
     return (
-      <StickyActionBar>
-        <FundButton size="lg" icon={Trophy} className="w-full px-6 tablet:!ml-auto tablet:!w-auto">
+      <StickyActionBar besideSidebar>
+        <FundButton size="lg" icon={Trophy} className="w-full px-6">
           {awardActionLabel(fundraise)}
         </FundButton>
       </StickyActionBar>
@@ -75,7 +76,7 @@ export function ProposalActionBar({
   if (!summary.isActive) return null;
 
   return (
-    <StickyActionBar>
+    <StickyActionBar besideSidebar>
       <div className="min-w-0 flex-1">
         <div
           role="img"

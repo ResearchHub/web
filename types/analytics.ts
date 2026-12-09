@@ -33,7 +33,6 @@ export type FeedSource =
   | 'fund'
   | 'journal'
   | 'author'
-  | 'list'
   | 'unknown';
 
 /**

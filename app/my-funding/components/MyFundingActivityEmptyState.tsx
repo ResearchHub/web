@@ -84,7 +84,7 @@ export function MyFundingActivityEmptyState({
 
       <div className="mt-7 flex flex-wrap justify-center gap-2.5">
         <Link
-          href="/fund/proposals"
+          href="/proposals"
           className="inline-flex h-10 items-center rounded-lg bg-primary-500 px-4 text-sm font-semibold text-white hover:bg-primary-600"
         >
           Back a proposal

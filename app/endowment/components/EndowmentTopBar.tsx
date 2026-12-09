@@ -37,7 +37,7 @@ export function EndowmentTopBar() {
 
   const handleStartEarning = () => {
     executeAuthenticatedAction(() => {
-      router.push('/researchcoin');
+      router.push('/wallet');
     });
   };
 

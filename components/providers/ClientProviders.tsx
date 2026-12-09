@@ -20,7 +20,6 @@ import { ShareModalProvider } from '@/contexts/ShareContext';
 import ApmProvider from '@/components/ApmProvider';
 import { ReferralProvider } from '@/contexts/ReferralContext';
 import { FeatureNotifications } from '@/components/FeatureNotifications';
-import { UserListsProvider } from '@/components/UserList/lib/UserListsContext';
 import { DismissedFeaturesProvider } from '@/contexts/DismissedFeaturesContext';
 import { PendingCountsProvider } from '@/components/Moderators/PendingCountsContext';
 import { FundingNotesProvider } from '@/contexts/FundingNotesContext';
@@ -55,14 +54,12 @@ export function ClientProviders({ children, session }: ClientProvidersProps) {
                                       lists the drafts, and navigating must
                                       not fetch them again. */}
                                   <FundingNotesProvider>
-                                    <UserListsProvider>
-                                      <DismissedFeaturesProvider>
-                                        {/* Inside the user providers: the share
-                                            modal's post preview shows the sharer. */}
-                                        <ShareModalProvider>{children}</ShareModalProvider>
-                                        <FeatureNotifications />
-                                      </DismissedFeaturesProvider>
-                                    </UserListsProvider>
+                                    <DismissedFeaturesProvider>
+                                      {/* Inside the user providers: the share
+                                          modal's post preview shows the sharer. */}
+                                      <ShareModalProvider>{children}</ShareModalProvider>
+                                      <FeatureNotifications />
+                                    </DismissedFeaturesProvider>
                                   </FundingNotesProvider>
                                 </OrganizationProvider>
                               </NotificationProvider>

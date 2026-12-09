@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react';
 import { Tabs } from '@/components/ui/Tabs';
-import { WORK_ROW_CLASS } from '@/components/work/WorkCover';
+import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
 import { cn } from '@/utils/styles';
 
 type WorkPageTabsProps = Omit<ComponentProps<typeof Tabs>, 'variant'> & {
@@ -40,8 +40,8 @@ export function WorkPageTabs({ id, className, ...tabsProps }: WorkPageTabsProps)
           className
         )}
       >
-        <div className={WORK_ROW_CLASS}>
-          <Tabs {...tabsProps} variant="page" />
+        <div className={COVER_ROW}>
+          <Tabs {...tabsProps} variant="page" className={COVER_ROW_BOX} />
         </div>
       </div>
     </>

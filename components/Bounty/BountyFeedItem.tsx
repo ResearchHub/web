@@ -58,8 +58,9 @@ export const BountyFeedItem: FC<BountyFeedItemProps> = ({
     impression: getImpressions(),
   });
 
+  // A cell of the page's grid, stretching the card to its row's height.
   return (
-    <div ref={ref} className={index === 0 ? undefined : 'mt-6'}>
+    <div ref={ref} className="grid">
       <BountyWorkCard entry={entry} onNavigate={handleFeedItemClick} />
     </div>
   );

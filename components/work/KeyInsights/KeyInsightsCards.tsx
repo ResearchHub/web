@@ -1,7 +1,8 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
+import { SidePanel } from '@/components/ui/SidePanel';
 import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
@@ -64,6 +65,59 @@ export function KeyInsightsSection({ className, badge, notice, ...props }: KeyIn
       <KeyInsightsSummary view={props.view} />
       {/* Kept in the page while closed, so "Show all" has something to point at. */}
       <KeyInsightsDetails {...props} id={detailsId} hidden={!isOpen} />
+    </section>
+  );
+}
+
+/**
+ * The key insights in the sidebar, on the tabs other than Proposal: the same
+ * summary, and "Open" for the rest in a side panel.
+ */
+export function KeyInsightsSidebarCard({
+  className,
+  badge,
+  onShowTab,
+  ...props
+}: KeyInsightsCardProps) {
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+
+  // A link in the panel opens a tab behind it, so the panel steps aside.
+  const showTab = (tab: KeyInsightsTab) => {
+    setIsPanelOpen(false);
+    onShowTab(tab);
+  };
+
+  return (
+    <section aria-label="Key insights" className={cn(CARD, className)}>
+      <KeyInsightsHeader
+        badge={badge}
+        isUpdating={props.view.isUpdating}
+        action={
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={isPanelOpen}
+            onClick={() => setIsPanelOpen(true)}
+            className={HEADER_BUTTON}
+          >
+            Open
+            <ChevronRight aria-hidden="true" className="h-4 w-4" />
+          </button>
+        }
+      />
+      <KeyInsightsSummary view={props.view} size="side" />
+
+      <SidePanel
+        isOpen={isPanelOpen}
+        onClose={() => setIsPanelOpen(false)}
+        title={<span className="flex min-w-0 items-center gap-2">Key insights{badge}</span>}
+        widthClassName="w-full tablet:max-w-[440px]"
+      >
+        <div className="pt-1">
+          <KeyInsightsSummary view={props.view} />
+          <KeyInsightsDetails {...props} onShowTab={showTab} />
+        </div>
+      </SidePanel>
     </section>
   );
 }

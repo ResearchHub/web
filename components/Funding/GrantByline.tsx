@@ -79,7 +79,8 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
           </li>
         ) : null}
         {fundingPool && backerCount > 0 && (
-          <li className={cn(BYLINE_CHIP_CLASS, 'gap-1.5')}>
+          // From lg up the sidebar's pool card shows the funders.
+          <li className={cn(BYLINE_CHIP_CLASS, 'gap-1.5 lg:hidden')}>
             <FaceStack
               faces={toBackers(fundingPool.contributors.top, true)}
               ringClassName="ring-gray-100"

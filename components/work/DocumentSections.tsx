@@ -7,6 +7,7 @@ import { PostBlockEditor } from '@/components/work/PostBlockEditor';
 import { removeTitleFromHTML } from '@/components/Editor/lib/utils/documentTitle';
 import { decodeHtmlEntities, stripHtml } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 interface Section {
   title: string;
@@ -51,6 +52,11 @@ interface DocumentSectionsProps {
   emptyText: string;
   /** Which sections start open; the first, unless the page says otherwise. */
   isOpenByDefault?: (title: string, index: number) => boolean;
+  /**
+   * From desktop width (1024px) up, every section stays open and its heading
+   * no longer folds it; narrower screens keep the toggles.
+   */
+  openOnDesktop?: boolean;
 }
 
 /**
@@ -62,6 +68,7 @@ export function DocumentSections({
   content,
   emptyText,
   isOpenByDefault = openFirstSection,
+  openOnDesktop = false,
 }: DocumentSectionsProps) {
   const idPrefix = useId();
   const { body, intro, sections } = useMemo(() => splitSections(content ?? ''), [content]);
@@ -69,6 +76,10 @@ export function DocumentSections({
     () => new Set(sections.flatMap((s, i) => (isOpenByDefault(s.title, i) ? [i] : [])))
   );
   const [rendered, setRendered] = useState<Set<number>>(() => new Set(open));
+  // Unknown until hydration, so the server's HTML already lays the sections
+  // out open on desktop (the `lg:` classes below) and the text fills in after.
+  const isDesktop = useMediaQuery('(min-width: 1024px)') === true;
+  const allOpen = openOnDesktop && isDesktop;
 
   if (!content) {
     return <p className="text-gray-500 py-12 text-center">{emptyText}</p>;
@@ -100,30 +111,39 @@ export function DocumentSections({
         </div>
       )}
       {sections.map((section, index) => {
-        const isOpen = open.has(index);
+        const isOpen = allOpen || open.has(index);
         const bodyId = `${idPrefix}-section-${index}`;
         return (
           <section key={index} className="border-b border-gray-200">
             <h2>
+              {/* Inert while every section is open: there is nothing to fold. */}
               <button
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
+                disabled={allOpen}
                 onClick={() => toggle(index)}
-                className="flex h-14 w-full items-center justify-between gap-3 text-left text-[17px] font-semibold text-gray-900"
+                className={cn(
+                  'flex h-14 w-full items-center justify-between gap-3 text-left text-[17px] font-semibold text-gray-900',
+                  openOnDesktop && 'lg:cursor-default'
+                )}
               >
                 {section.title}
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
                     'h-5 w-5 shrink-0 text-gray-500 transition-transform',
-                    isOpen && 'rotate-180'
+                    isOpen && 'rotate-180',
+                    openOnDesktop && 'lg:hidden'
                   )}
                 />
               </button>
             </h2>
-            <div id={bodyId} className={cn('pb-4', !isOpen && 'hidden')}>
-              {rendered.has(index) && (
+            <div
+              id={bodyId}
+              className={cn('pb-4', !isOpen && (openOnDesktop ? 'hidden lg:block' : 'hidden'))}
+            >
+              {(allOpen || rendered.has(index)) && (
                 <PostBlockEditor content={section.html} className={BODY_CLASS} />
               )}
             </div>

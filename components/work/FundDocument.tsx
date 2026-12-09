@@ -161,6 +161,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
               content={work.previewContent || content}
               emptyText="No content available"
               isOpenByDefault={showNewKeyInsights ? openAbstract : undefined}
+              openOnDesktop
             />
           </div>
         );
@@ -261,7 +262,9 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
   return (
     <div className="mt-2">
       {/* Outside the tab's content, so it stays put across tabs on a phone. */}
-      {showNewKeyInsights && <ProposalKeyInsights work={work} bounties={metadata.bounties || []} />}
+      {showNewKeyInsights && (
+        <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="main" />
+      )}
       {renderTabContent}
       <NewlyCreatedProposalModal
         isOpen={isProposalVideoModalOpen}

@@ -1,6 +1,7 @@
 'use client';
 
-import { COLUMN_CONTAINER } from '@/app/layouts/pageWidth';
+import { COLUMN_CONTAINER, DOCUMENT_CONTAINER } from '@/app/layouts/pageWidth';
+import { PageBackButton, usePageBack } from '@/app/layouts/components/PageBack';
 import { cn } from '@/utils/styles';
 
 interface HeroHeaderProps {
@@ -12,6 +13,8 @@ interface HeroHeaderProps {
   children?: React.ReactNode;
   tabBar?: React.ReactNode;
   className?: string;
+  /** The page's box, as PageLayout's `contentWidth`: one column's, or a document page's. */
+  contentWidth?: 'narrow' | 'document';
 }
 
 export function HeroHeader({
@@ -23,8 +26,13 @@ export function HeroHeader({
   children,
   tabBar,
   className,
+  contentWidth = 'narrow',
 }: HeroHeaderProps) {
   const hasHeader = title || eyebrow || preTitle || subtitle || actions;
+  const box = contentWidth === 'document' ? DOCUMENT_CONTAINER : COLUMN_CONTAINER;
+  // A detail page's way back, at the top, wherever the margin beside the
+  // page has no room for it (PageBack).
+  const pageBack = usePageBack();
 
   const heading = (
     <>
@@ -47,14 +55,17 @@ export function HeroHeader({
 
   return (
     <div className={cn('w-full bg-gray-50/80', !tabBar && 'border-b border-gray-200', className)}>
-      <div className={cn(COLUMN_CONTAINER, children || tabBar ? 'pt-6' : 'py-6')}>
+      <div className={cn(box, children || tabBar ? 'pt-6' : 'py-6')}>
+        {pageBack && (
+          <PageBackButton onClick={pageBack.goBack} className={cn('mb-4', pageBack.headerClass)} />
+        )}
         {hasHeader && <div className="min-w-0">{heading}</div>}
         {children}
       </div>
 
       {tabBar && (
         <div className="w-full border-b border-gray-200 mt-6">
-          <div className={COLUMN_CONTAINER}>{tabBar}</div>
+          <div className={box}>{tabBar}</div>
         </div>
       )}
     </div>

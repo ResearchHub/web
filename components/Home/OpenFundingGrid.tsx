@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -10,7 +10,7 @@ import { buttonVariants } from '@/components/ui/Button';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { buildWorkUrl } from '@/utils/url';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
-import type { FundingPool } from '@/types/grant';
+import { type FundingPool, isGrantActive } from '@/types/grant';
 import { cn } from '@/utils/styles';
 import { CARD_GRID, CardGridSkeleton, OpenFundingCard, rfpAmount } from './OpenFundingCard';
 import { useHomeAnalytics } from './homeAnalytics';
@@ -48,8 +48,15 @@ const funderOf = (entry: FeedEntry) => {
   return content.grant.organization || content.organization || '';
 };
 
+/** Where a grid of cards is: the homepage, My funding before the user has any, or /fund and /proposals. */
+export type CardGridPage = 'home' | 'my_funding' | 'fund';
+
 /** Apply, as the RFP page's: a new proposal in the workspace with this RFP picked. */
-async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void) {
+async function applyFromCard(
+  entry: FeedEntry,
+  page: CardGridPage,
+  navigate: (href: string) => void
+) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
   const { applyToRfp } = await import('@/components/Funding/lib/applyToRfp');
@@ -69,19 +76,33 @@ async function applyFromCard(entry: FeedEntry, navigate: (href: string) => void)
         contentType: 'funding_request',
       }),
     },
-    page: 'home',
+    page,
     open: true,
     navigate,
   });
 }
 
-/** The open RFPs: a grid of cards in the order picked above it, then a link to all of them on /fund. */
+/**
+ * A grid of RFP cards in the order picked above it, then on the homepage a
+ * link to all of them on /fund. Off the homepage (`page`), the grid sends
+ * none of the homepage's events, only the RFP funnel's, and leaves links to
+ * the section around it. Only an RFP still taking proposals gets Apply and
+ * Contribute.
+ */
 export function OpenFundingGrid({
   openFunding,
   sort,
+  page = 'home',
+  empty = 'No open RFPs right now.',
+  coversFirst = true,
 }: {
   readonly openFunding: OpenFunding;
   readonly sort: RfpSort;
+  readonly page?: CardGridPage;
+  /** What an empty grid says. */
+  readonly empty?: ReactNode;
+  /** Loads the first covers straight away: false for a grid below the fold. */
+  readonly coversFirst?: boolean;
 }) {
   const { entries, isLoading } = openFunding;
   // Pools a contribution here just changed, by grant: the cards show the new
@@ -100,7 +121,8 @@ export function OpenFundingGrid({
   );
   const shown = useMemo(() => sortEntries(withPools, sort), [withPools, sort]);
   const router = useRouter();
-  const analytics = useHomeAnalytics();
+  const homeAnalytics = useHomeAnalytics();
+  const analytics = page === 'home' ? homeAnalytics : null;
   // The card whose pool the Contribute panel is adding to. Kept after the
   // panel closes, so it can animate out with its content.
   const [contributeTo, setContributeTo] = useState<FeedEntry | null>(null);
@@ -109,9 +131,9 @@ export function OpenFundingGrid({
   const contributingFunder = contributeTo ? funderOf(contributeTo) : '';
 
   const openContribute = (entry: FeedEntry, position: number) => {
-    analytics.contributeClicked('rfp', entry.content.id, position);
+    analytics?.contributeClicked('rfp', entry.content.id, position);
     AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, {
-      page: 'home',
+      page,
       grant_id: String(grantOf(entry).id),
       open: true,
     });
@@ -125,10 +147,15 @@ export function OpenFundingGrid({
         <CardGridSkeleton />
       ) : shown.length === 0 ? (
         <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
-          No open RFPs right now.{' '}
-          <Link href="/fund" className="font-medium text-primary-600 hover:underline">
-            See all RFPs
-          </Link>
+          {empty}
+          {page !== 'fund' && (
+            <>
+              {' '}
+              <Link href="/fund" className="font-medium text-primary-600 hover:underline">
+                See all RFPs
+              </Link>
+            </>
+          )}
         </p>
       ) : (
         <div className={CARD_GRID}>
@@ -136,21 +163,25 @@ export function OpenFundingGrid({
             <OpenFundingCard
               key={entry.id}
               entry={entry}
-              priority={index < 3}
-              onOpen={() => analytics.cardOpened('rfp', entry.content.id, index)}
+              priority={coversFirst && index < 3}
+              onOpen={() => analytics?.cardOpened('rfp', entry.content.id, index)}
               onContribute={
-                grantOf(entry).fundingPool?.status === 'OPEN'
+                isGrantActive(grantOf(entry)) && grantOf(entry).fundingPool?.status === 'OPEN'
                   ? () => openContribute(entry, index)
                   : undefined
               }
-              onApply={() => void applyFromCard(entry, (href) => router.push(href))}
+              onApply={
+                isGrantActive(grantOf(entry))
+                  ? () => void applyFromCard(entry, page, (href) => router.push(href))
+                  : undefined
+              }
             />
           ))}
         </div>
       )}
 
       {/* Always there: completed RFPs are one click away on /fund, never on the homepage. */}
-      {!isLoading && shown.length > 0 && (
+      {analytics && !isLoading && shown.length > 0 && (
         <div className="mt-[18px] flex justify-center">
           <Link
             href="/fund"

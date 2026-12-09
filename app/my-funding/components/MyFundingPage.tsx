@@ -247,7 +247,7 @@ export function MyFundingPage() {
   const welcomeActions = (
     <>
       <Link
-        href="/fund/proposals"
+        href="/proposals"
         className="inline-flex h-11 items-center rounded-lg bg-primary-500 px-5 text-[15px] font-semibold text-white hover:bg-primary-600"
       >
         Back a proposal

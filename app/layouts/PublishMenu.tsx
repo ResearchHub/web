@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import {
@@ -8,11 +8,14 @@ import {
   type FundingDraftOption,
 } from '@/components/Funding/fundingDraftOptions';
 import { useFundingDrafting } from '@/components/Funding/useFundingDrafting';
+import { cn } from '@/utils/styles';
+import { BAR_ICON_BUTTON } from './topnav/TopNavIcons';
 
 /**
- * The top bar's Publish button: a Request for Proposal or a Proposal, either
- * of which leads straight to a new draft in the workspace for that side of
- * the money. On a phone the ☰ menu offers the same (see PublishMenuItems).
+ * The top bar's + beside its other icons, to publish: a Request for Proposal
+ * or a Proposal, either of which leads straight to a new draft in the
+ * workspace for that side of the money. The ☰ menu offers the same (see
+ * PublishMenuItems).
  */
 export function PublishMenu() {
   return (
@@ -20,11 +23,11 @@ export function PublishMenu() {
       trigger={
         <button
           type="button"
-          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 data-[state=open]:bg-gray-50"
+          aria-label="Publish"
+          title="Publish"
+          className={cn(BAR_ICON_BUTTON, 'data-[state=open]:bg-gray-100')}
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Publish
-          <ChevronDown className="h-3.5 w-3.5 text-gray-500" aria-hidden="true" />
+          <Plus className="h-[22px] w-[22px]" aria-hidden="true" />
         </button>
       }
       align="end"

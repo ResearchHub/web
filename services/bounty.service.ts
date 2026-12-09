@@ -40,6 +40,10 @@ interface RawBountyDocument {
   renderable_text?: string;
   slug: string;
   image_url?: string | null;
+  /** Who posted the document, usually its first author; unlike `authors`, it carries a face. */
+  created_by?: {
+    author_profile?: { id: number; profile_image?: string | null };
+  };
 }
 
 // Raw bounty response from the API
@@ -258,6 +262,14 @@ export class BountyService {
         const rawDocument = Array.isArray(rawDocuments) ? rawDocuments[0] : rawDocuments;
         const imageUrl = rawDocument?.image_url || undefined;
         const fundraise = rawBounty.unified_document?.fundraise;
+        // A document's authors come without faces, but its creator, usually
+        // its first author, comes with one.
+        const creator = rawDocument?.created_by?.author_profile;
+        const authors = (transformedDoc?.document.authors ?? []).map((author) =>
+          creator?.profile_image && author?.id === creator.id && !author.profile_image
+            ? { ...author, profile_image: creator.profile_image }
+            : author
+        );
 
         // Create the bounty object to attach to the paper/post
         const bountyData = {
@@ -304,7 +316,7 @@ export class BountyService {
             // For posts without abstract, use renderable_text as fallback
             abstract: transformedDoc?.document.abstract || renderableText,
             slug: transformedDoc?.document.slug || '',
-            authors: transformedDoc?.document.authors || [],
+            authors,
             created_date: rawBounty.created_date,
             unified_document_id: getUnifiedDocumentId(rawBounty),
             // Include hub for topics
@@ -333,7 +345,7 @@ export class BountyService {
           action_date: rawBounty.created_date,
           // Map the author data (use first paper author if available, otherwise bounty creator)
           author:
-            transformedDoc?.document.authors?.[0] ||
+            authors[0] ||
             ({
               id: rawBounty.created_by.author_profile.id,
               first_name: rawBounty.created_by.author_profile.first_name,

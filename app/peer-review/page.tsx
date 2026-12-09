@@ -4,7 +4,7 @@ import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { RadiatingDot } from '@/components/ui/RadiatingDot';
 import { PeerReviewHero, PeerReviewHowItWorks } from './PeerReviewHero';
-import { PeerReviewDetails } from './PeerReviewDetails';
+import { PeerReviewDetails, PeerReviewSidebar } from './PeerReviewDetails';
 import { ReviewsPageContent } from './ReviewsPageContent';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
@@ -14,10 +14,15 @@ export const metadata: Metadata = buildOpenGraphMetadata({
   url: '/peer-review',
 });
 
+/**
+ * Peer review, as wide as the homepage: the open bounties in its 900px main
+ * column and the program's details in the 320px column beside them, under a
+ * hero and How it works that span both.
+ */
 export default async function PeerReviewPage() {
   return (
     <PageLayout
-      contentWidth="narrow"
+      rightSidebar={<PeerReviewSidebar />}
       topBanner={
         <>
           <PeerReviewHero />

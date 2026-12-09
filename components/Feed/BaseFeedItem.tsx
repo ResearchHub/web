@@ -30,7 +30,6 @@ export interface BaseFeedItemProps {
   customActionText?: string;
   children?: ReactNode;
   onFeedItemClick?: () => void;
-  showPeerReviews?: boolean;
   showBountyInfo?: boolean;
   hideReportButton?: boolean;
   badges?: ReactNode;
@@ -152,7 +151,6 @@ export const BaseFeedItem: FC<BaseFeedItemProps> = ({
   customActionText,
   children,
   onFeedItemClick,
-  showPeerReviews = true,
   showBountyInfo,
   hideReportButton = false,
   badges,
@@ -325,11 +323,7 @@ export const BaseFeedItem: FC<BaseFeedItemProps> = ({
               href={href}
               reviews={content.reviews}
               relatedDocumentTopics={'topics' in content ? content.topics : undefined}
-              relatedDocumentUnifiedDocumentId={
-                'unifiedDocumentId' in content ? content.unifiedDocumentId : undefined
-              }
               hideableEntries={[entry]}
-              showPeerReviews={showPeerReviews}
               onFeedItemClick={onFeedItemClick}
               hideReportButton={hideReportButton}
               menuItems={menuItems}
