@@ -375,8 +375,13 @@ export interface WorkCoverStat {
   /** Label for narrow screens, when the full one would crowd the title. */
   shortLabel?: string;
   value: string;
-  /** `rating` draws a star before the value; everything else is an amount. */
-  tone?: 'amount' | 'rating';
+  /** The label where the figure runs in a line of text: "Available $124K". */
+  inlineLabel?: string;
+  /**
+   * `rating` draws a star before the value; everything else is an amount: money on
+   * hand (`amount`) or money asked for (`ask`), which the funding pages set apart.
+   */
+  tone?: 'amount' | 'ask' | 'rating';
 }
 
 /** What the frosted bar on an activity card's cover shows. */
@@ -388,6 +393,8 @@ export interface WorkCoverPresentation {
    * an author, the kind and its owner: "RFP · Athanatos Foundation".
    */
   eyebrow: string;
+  /** Whose work it is, without its kind: "Darren Wang", "Athanatos Foundation". */
+  owner?: string;
   /** The author whose avatar leads the eyebrow. */
   eyebrowAuthor?: WorkCardAuthor;
   /** Who reviewed the work, behind its rating: the first few assessed reviews. */
@@ -450,13 +457,20 @@ function getSlotStat(
     }
     const goal = (showUSD ? goalAmount?.usd : goalAmount?.rsc) ?? 0;
     return goal > 0
-      ? { label: 'Raising', value: formatAmount(goal, showUSD, exchangeRate, true) }
+      ? { label: 'Raising', value: formatAmount(goal, showUSD, exchangeRate, true), tone: 'ask' }
       : null;
   }
 
   if (slot === 'grant' && work.grant) {
     const budget = resolveGrantBudget(work.grant, showUSD, exchangeRate);
-    return budget ? { label: 'Available funding', shortLabel: 'Funding', value: budget } : null;
+    return budget
+      ? {
+          label: 'Available funding',
+          shortLabel: 'Funding',
+          inlineLabel: 'Available',
+          value: budget,
+        }
+      : null;
   }
 
   if (slot === 'bounty' && work.bounty) {
@@ -505,8 +519,11 @@ export function getWorkCoverPresentation(
   const kind = getWorkKindLabel(work);
   const rating = resolveCoverRating(work);
 
+  const authorName = author && (base.institution || author.name);
+
   return {
-    eyebrow: author ? base.institution || author.name : owner ? `${kind} · ${owner}` : kind,
+    eyebrow: authorName || (owner ? `${kind} · ${owner}` : kind),
+    owner: authorName || owner || undefined,
     eyebrowAuthor: author,
     reviewPreview:
       rating != null && work.assessedReviews?.length
@@ -541,14 +558,22 @@ export function getWorkHrefForComment(work: ActivityWork, kind: ActivityCommentK
 }
 
 /**
- * The one button on an activity card. Funding opens the contribution modal in place;
- * everything else is a link to where the activity happened.
+ * The one button on an activity card. Funding opens the contribution side panel in
+ * place; everything else is a link to where the activity happened.
  */
 export type ActivityCta =
   /** Opens the card's side panel on its words: a review or an author update. */
   | { kind: 'panel'; label: string }
   | { kind: 'fund-proposal'; label: string; shortLabel: string; fundraise: Fundraise }
-  | { kind: 'fund-pool'; label: string; fundingPool: FundingPool }
+  | {
+      kind: 'fund-pool';
+      label: string;
+      fundingPool: FundingPool;
+      /** Who funds the RFP, for the panel's cover. */
+      organization?: string;
+      /** A prize RFP: its pool is the prize. */
+      isPrize: boolean;
+    }
   | { kind: 'link'; label: string; href: string };
 
 function readLabel(work: ActivityWork): string {
@@ -589,7 +614,13 @@ export function getActivityCta(entry: FeedEntry, work: ActivityWork): ActivityCt
   if (isFundingPoolContribution(entry)) {
     const pool = work.grant?.fundingPool;
     return pool?.status === 'OPEN'
-      ? { kind: 'fund-pool', label: 'Add to pool', fundingPool: pool }
+      ? {
+          kind: 'fund-pool',
+          label: 'Add to pool',
+          fundingPool: pool,
+          organization: work.grant?.organization || undefined,
+          isPrize: isAwardFeedEntry(entry),
+        }
       : link('View RFP');
   }
 

@@ -11,6 +11,8 @@ interface ContributionAmountProps {
   className?: string;
   showSign?: boolean;
   size?: 'sm' | 'md';
+  /** "$1K" rather than "$1,375"; on by default. */
+  shorten?: boolean;
 }
 
 export const ContributionAmount: FC<ContributionAmountProps> = ({
@@ -18,10 +20,11 @@ export const ContributionAmount: FC<ContributionAmountProps> = ({
   className,
   showSign = true,
   size,
+  shorten = true,
 }) => {
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const formatted = formatCurrencyAmount({ ...contribution, showUSD, exchangeRate, shorten: true });
+  const formatted = formatCurrencyAmount({ ...contribution, showUSD, exchangeRate, shorten });
 
   return (
     <AmountBadge className={className} size={size}>

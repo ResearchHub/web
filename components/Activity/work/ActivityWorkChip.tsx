@@ -1,0 +1,139 @@
+'use client';
+
+import { FC } from 'react';
+import Link from 'next/link';
+import { Star } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import { cn } from '@/utils/styles';
+import { ActivityCtaButton } from './ActivityCtaButton';
+import { WorkCoverArt } from './WorkCoverArt';
+import type {
+  ActivityCta,
+  ActivityWork,
+  WorkCoverPresentation,
+  WorkCoverStat,
+} from '../lib/activityWork.utils';
+
+/** Money set like the funding pages: monospaced, green when on hand, dark when asked for. */
+function ChipStat({ stat }: Readonly<{ stat: WorkCoverStat }>) {
+  if (stat.tone === 'rating') {
+    return (
+      <span className="text-gray-600">
+        <Star
+          className="mr-0.5 inline h-3 w-3 fill-amber-400 align-[-1px] text-amber-400"
+          aria-hidden
+        />
+        {stat.value}
+      </span>
+    );
+  }
+  return (
+    <span>
+      {stat.inlineLabel ?? stat.label}{' '}
+      <span
+        className={cn(
+          'font-mono font-bold tabular-nums',
+          stat.tone === 'ask' ? 'text-gray-900' : 'text-emerald-600'
+        )}
+      >
+        {stat.value}
+      </span>
+    </span>
+  );
+}
+
+interface ActivityWorkChipProps {
+  work: ActivityWork;
+  cover: WorkCoverPresentation;
+  cta: ActivityCta;
+  /** Opens the post's side panel, for a "Read review" or "Read update" action. */
+  onOpenComment?: () => void;
+  /** Fired when the reader follows the chip to the work. */
+  onNavigate?: () => void;
+  className?: string;
+}
+
+/** Whose work it is, with the author's photo, then its rating and money, joined by dots. */
+function MetaLine({
+  cover,
+  className,
+}: Readonly<{ cover: WorkCoverPresentation; className?: string }>) {
+  const photo = cover.eyebrowAuthor?.profileImage;
+  return (
+    <div
+      className={cn('flex min-w-0 items-center gap-1.5 text-xs leading-4 text-gray-500', className)}
+    >
+      {photo && <Avatar src={photo} alt={cover.owner || 'Author'} size={16} disableTooltip />}
+      <span className="min-w-0 truncate">
+        {cover.owner}
+        {cover.stats.map((stat, index) => (
+          <span key={stat.label}>
+            {(cover.owner || index > 0) && ' · '}
+            <ChipStat stat={stat} />
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** The cover, cropped to whatever box its parent gives it. */
+function Thumb({
+  work,
+  cover,
+  className,
+  sizes,
+}: Readonly<{
+  work: ActivityWork;
+  cover: WorkCoverPresentation;
+  className: string;
+  sizes: string;
+}>) {
+  return (
+    <div className={cn('relative isolate flex-shrink-0 overflow-hidden bg-gray-100', className)}>
+      <WorkCoverArt imageUrl={work.imageUrl} title={work.title} brand={cover.brand} sizes={sizes} />
+    </div>
+  );
+}
+
+/**
+ * The work a post is about, in a soft gray tile: its cover across the top as a 4:1
+ * strip, the crop the /fund cards and the homepage use, then its title, and under it
+ * whose it is (with the author's photo), its rating and money, and the post's one
+ * action as text at the right.
+ */
+export const ActivityWorkChip: FC<ActivityWorkChipProps> = ({
+  work,
+  cover,
+  cta,
+  onOpenComment,
+  onNavigate,
+  className,
+}) => {
+  return (
+    <div
+      className={cn(
+        'overflow-hidden rounded-xl bg-gray-50 transition-colors hover:bg-gray-100',
+        className
+      )}
+    >
+      <Link href={work.href} onClick={onNavigate} className="group block">
+        <Thumb
+          work={work}
+          cover={cover}
+          className="aspect-[4/1] w-full"
+          sizes="(max-width: 640px) 100vw, 640px"
+        />
+        <div className="px-3 pt-2.5">
+          <div className="line-clamp-2 text-[14.5px] font-semibold leading-5 text-gray-900 group-hover:underline">
+            {work.title}
+          </div>
+        </div>
+      </Link>
+      <div className="flex items-center justify-between gap-3 pb-1.5 pl-3 pr-1.5 pt-1">
+        <MetaLine cover={cover} />
+        <ActivityCtaButton cta={cta} work={work} onOpenComment={onOpenComment} appearance="text" />
+      </div>
+    </div>
+  );
+};

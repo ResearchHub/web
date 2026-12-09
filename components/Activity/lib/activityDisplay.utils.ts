@@ -473,7 +473,8 @@ export function getCommentPreview(entry: FeedEntry): ActivityCommentPreview | nu
  * renderer, since bounties and grants convert currency differently.
  */
 export type ActivityActionValue =
-  | { kind: 'contribution'; amount: CurrencyAmount }
+  /** `exact` spells the amount out, "$1,375", rather than shortening it to "$1K". */
+  | { kind: 'contribution'; amount: CurrencyAmount; exact?: boolean }
   | { kind: 'grant'; amount: ActivityGrantAmount }
   | { kind: 'bounty'; bounty: Bounty }
   | { kind: 'score'; score: number };
@@ -566,11 +567,16 @@ function getCommentActionLine(entry: FeedEntry, noun: string): ActivityActionLin
     case 'ANSWER':
       return { label: 'Answered a question' };
     default: {
+      // Named rather than quoted: whose words the reply answers fits in the byline.
       const parent = commentContent.parentComment;
       if (parent) {
+        const isReview = parent.commentType === 'REVIEW';
+        if (!parent.createdBy?.fullName) {
+          return { label: isReview ? 'Replied to a peer review' : 'Replied to a comment' };
+        }
         return {
-          label:
-            parent.commentType === 'REVIEW' ? 'Replied to a peer review' : 'Replied to a comment',
+          label: isReview ? 'Replied to a peer review by' : 'Replied to',
+          target: parent.createdBy,
         };
       }
       return { label: `Commented on ${noun}` };
@@ -607,14 +613,12 @@ export function getActivityActionLine(
   if (entry.contentType === 'USDFUNDRAISECONTRIBUTION' || entry.contentType === 'PURCHASE') {
     const awardedProposal =
       !isFundingPoolContribution(entry) && isAwardMechanism(entry.relatedWork?.fundingMechanism);
-    return {
-      label: isFundingPoolContribution(entry)
-        ? 'Added to an RFP’s funding pool'
-        : awardedProposal
-          ? 'Awarded a prize'
-          : 'Funded a proposal',
-      value: contributionValue(getContribution(entry)),
-    };
+    const value = contributionValue(getContribution(entry));
+    // Worded so the amount reads inside the sentence: "Added $27 to an RFP’s funding pool".
+    if (isFundingPoolContribution(entry)) {
+      return { label: 'Added', value, trailing: 'to an RFP’s funding pool' };
+    }
+    return { label: awardedProposal ? 'Awarded a prize of' : 'Funded a proposal with', value };
   }
   if (isProposalFullyFunded(entry)) {
     return {
@@ -657,6 +661,22 @@ function nodeText(node: TipTapNode | TipTapTextNode): string {
 
 /** "Overall impact", "1. Overall assessment (3.0/5.0)", "OVERALL IMPACT (4/5)". */
 const VERDICT_HEADING = /^\s*(\d+[.)]\s*)?overall\b/i;
+
+/**
+ * The score a verdict heading opens with: "1. Overall Impact — Score: 3 / 5 (Good)",
+ * "OVERALL IMPACT: 4 out of 5 stars", "Overall assessment (3.0/5.0)".
+ */
+const VERDICT_SCORE_LEAD =
+  /^\s*(\d+[.)]\s*)?overall\s+[a-z]+\s*[.:—–-]*\s*(?:score\s*:?\s*)?\(?\s*\d+(?:\.\d+)?\s*(?:\/|out of)\s*5(?:\.0)?\s*\)?\s*(?:stars?\b)?\s*(?:\([^)]*\))?\s*[.:—–-]?\s*/i;
+
+/**
+ * A review's excerpt without the score its verdict heading opens with, for where
+ * the score already shows as stars beside it.
+ */
+export function withoutVerdictScore(excerpt: string): string {
+  const rest = excerpt.replace(VERDICT_SCORE_LEAD, '');
+  return rest || excerpt;
+}
 
 /** TipTap arrives either as an object or as the JSON string the API stores. */
 function parseTipTap(content: CommentContent): Exclude<CommentContent, string> | null {
