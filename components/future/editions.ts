@@ -95,6 +95,22 @@ export const plates = {
       'A river my kids can swim in.',
     ],
   },
+  city: {
+    number: '07',
+    title: 'Blue Hour',
+    path: '/future/city',
+    medium: 'City of light',
+    opening: 'A city on the edge of morning.',
+    art: 'Blue light spreads across a waterfront city, from its skybridges and terraces to a tower with an empty beacon.',
+    reveal: 'Your idea lights the rooftop beacon in gold above the blue city.',
+    examples: [
+      'A city everyone can get around.',
+      'Green space in every neighborhood.',
+      'Clean energy for every home.',
+      'Clear air in every city.',
+      'More room for discovery.',
+    ],
+  },
 } as const satisfies Record<string, Plate>;
 
 export type Edition = keyof typeof plates;

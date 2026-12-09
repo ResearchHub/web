@@ -52,6 +52,10 @@
 .field[data-edition='tide'] {
   --accent: #a6dfea;
 }
+.field[data-edition='city'] {
+  --accent: #a9d8ff;
+  --completed-art-top: -3%;
+}
 .field:is([data-edition='bloom'], [data-edition='keystone'], [data-edition='tide']) {
   --completed-art-top: -6%;
 }
@@ -79,6 +83,12 @@
 }
 .field[data-edition='tide'] .sky {
   background: radial-gradient(ellipse at 74% 40%, #203948, #132737 35%, transparent 67%), #0a1622;
+}
+.field[data-edition='city'] .sky {
+  background: radial-gradient(ellipse at 74% 52%, #152c56, #0b1930 36%, transparent 68%), #070e20;
+}
+.field[data-edition='city'] .sky::before {
+  background: none;
 }
 .sky::before,
 .sky::after {

@@ -9,6 +9,7 @@ Other artwork remains available at:
 - `/future/bloom` — Night bloom (botanical cyanotype) · [QR artwork](./future-qr/bloom.svg)
 - `/future/keystone` — Keystone (architectural blueprint) · [QR artwork](./future-qr/keystone.svg)
 - `/future/tide` — Turning tide (ocean woodcut) · [QR artwork](./future-qr/tide.svg)
+- `/future/city` — Blue Hour (a sci-fi city with a rooftop beacon) · [QR artwork](./future-qr/city.svg)
 
 For design review, add `?preview=1` to any URL. This runs the interaction without sending anything and enables **Browse editions** in the footer. Local development without a configured form also runs the interaction without sending. In production, the event URL needs a configured form to accept an answer; without one, the answer stays in the input. Preview and live sessions are separate.
 
