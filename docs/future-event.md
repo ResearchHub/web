@@ -1,11 +1,12 @@
 # Possible Worlds · event setup
 
-The event page is **Star Sail at `/future`**. Its [print-ready QR](./future-qr/constellation.svg) points to `https://researchhub.com/future`. The former `/future/constellation` address redirects there, including its query string.
+The event page is **Orbital Lift at `/future`**. Its [print-ready event QR](./future-qr/event.svg) still points to `https://researchhub.com/future`; already-printed event codes do not need replacing. The [edition-specific QR](./future-qr/lift.svg) and existing `/future/lift` links open the same experience. The legacy `/future/constellation` event address still redirects to `/future`, including its query string.
 
 Other artwork remains available at:
 
 - `/future/orbit` — Outer orbit (ringed planet) · [QR artwork](./future-qr/orbit.svg)
 - `/future/atlas` — Terra incognita (polar atlas) · [QR artwork](./future-qr/atlas.svg)
+- `/future/star-sail` — Star Sail (a vessel drawn as a constellation) · [QR artwork](./future-qr/constellation.svg)
 - `/future/bloom` — Night bloom (botanical cyanotype) · [QR artwork](./future-qr/bloom.svg)
 - `/future/keystone` — Keystone (architectural blueprint) · [QR artwork](./future-qr/keystone.svg)
 - `/future/tide` — Turning tide (ocean woodcut) · [QR artwork](./future-qr/tide.svg)
@@ -13,7 +14,6 @@ Other artwork remains available at:
 - `/future/neon` — Neon Skyway (an illuminated span across a neon skyline) · [QR artwork](./future-qr/neon.svg)
 - `/future/harbor` — Cloud Harbor (a crescent terrace and waterfall above the clouds) · [QR artwork](./future-qr/harbor.svg)
 - `/future/garden` — Pelagic Garden (a shell-shaped ocean conservatory) · [QR artwork](./future-qr/garden.svg)
-- `/future/lift` — Orbital Lift (an observation gallery above Earth) · [QR artwork](./future-qr/lift.svg)
 - `/future/earthport` — Earthport (the elevator’s waterfront terminus) · [QR artwork](./future-qr/earthport.svg)
 - `/future/rimlight` — Rimlight (a terraced lunar crater city) · [QR artwork](./future-qr/rimlight.svg)
 - `/future/inward` — Inward Sky (a river city inside a rotating habitat) · [QR artwork](./future-qr/inward.svg)

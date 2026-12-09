@@ -48,7 +48,7 @@ export const plates = {
   constellation: {
     number: '03',
     title: 'Star sail',
-    path: '/future',
+    path: '/future/star-sail',
     medium: 'Celestial chart',
     opening: 'An unfinished world, waiting.',
     art: 'Blue sails unfold on a vessel drawn as a constellation.',
@@ -158,7 +158,7 @@ export const plates = {
   lift: {
     number: '11',
     title: 'Orbital Lift',
-    path: '/future/lift',
+    path: '/future',
     medium: 'Orbital architecture',
     opening: 'One long ascent from the clouds.',
     art: 'A silver station circles a tether above the curve of Earth. Blue light follows the cable to a dark observation gallery.',
