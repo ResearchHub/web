@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useState, useTransition } from 'react';
+import { use, useEffect, useMemo, useState, useTransition } from 'react';
 import { useAuthorInfo } from '@/hooks/useAuthor';
 import { useUser } from '@/contexts/UserContext';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,8 +10,8 @@ import {
   RadiatingDotTabIcon,
   RadiatingDotTabIconActive,
 } from '@/components/ui/RadiatingDotTabIcon';
-import { ActivityFeedList, ActivityRow } from '@/components/Activity';
-import { groupActivityRows } from '@/components/Activity/lib/activityGrouping.utils';
+import { ActivityFeedList, ActivityPostRow } from '@/components/Activity';
+import { groupActivityPosts } from '@/components/Activity/lib/activityGrouping.utils';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
 import { useFeedScrollTracking } from '@/hooks/useFeedScrollTracking';
 import { ModerationTab } from '@/components/profile/ModerationTab';
@@ -83,7 +83,7 @@ function AuthorActivityFeed({ author }: { author: AuthorProfile }) {
     lastClickedEntryId: lastClickedEntryId ?? undefined,
   });
 
-  const rows = groupActivityRows(entries);
+  const rows = useMemo(() => groupActivityPosts(entries), [entries]);
 
   return (
     <ActivityFeedList
@@ -92,9 +92,10 @@ function AuthorActivityFeed({ author }: { author: AuthorProfile }) {
       hasMore={hasMore}
       loadMore={loadMore}
       isEmpty={entries.length === 0}
+      compactSkeleton
     >
       {rows.map((row) => (
-        <ActivityRow key={row.key} row={row} profileAuthor={author} />
+        <ActivityPostRow key={row.key} row={row} profileAuthor={author} />
       ))}
     </ActivityFeedList>
   );

@@ -11,6 +11,7 @@ export { WorkPreviewCard } from './work/WorkPreviewCard';
 // Feed
 export { ActivityFeedList } from './ActivityFeedList';
 export { ActivityRow } from './ActivityRow';
+export { ActivityPostRow } from './ActivityPostRow';
 export { ActivityPageContent } from './ActivityPageContent';
 
 // Sidebar
