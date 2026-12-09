@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { HOME_STEPS, HOME_STEPS_TITLE } from '../homeCopy';
 import { HOME_COLUMN_LABEL } from '../homeLayout';
+import { LearnMoreButton } from './LearnMoreButton';
 import { STEP_ART } from './StepArt';
 
 /**
@@ -10,7 +11,8 @@ import { STEP_ART } from './StepArt';
  * It sits on the hero's pale blue band, so each drawing is on a white plate.
  * `stack` keeps them one under another, beside the prompt, spaced out to keep
  * the band's height; `row` lays them across from 768px up (one under another
- * on phones). They rise in one after another, once.
+ * on phones). They rise in one after another, once. Learn more, beside the
+ * heading, plays the welcome card's walkthrough.
  */
 export function HomeHowItWorks({
   layout,
@@ -24,9 +26,12 @@ export function HomeHowItWorks({
 
   return (
     <section aria-labelledby={headingId} className={className}>
-      <h2 id={headingId} className={HOME_COLUMN_LABEL}>
-        {HOME_STEPS_TITLE}
-      </h2>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id={headingId} className={HOME_COLUMN_LABEL}>
+          {HOME_STEPS_TITLE}
+        </h2>
+        <LearnMoreButton />
+      </div>
       <ol
         className={cn(
           // Rows as tall as the tallest step, so the lines between them match.

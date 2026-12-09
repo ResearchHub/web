@@ -4,21 +4,8 @@ import { useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  ChevronRight,
-  FileText,
-  MoveRight,
-  Newspaper,
-  Plus,
-  Star,
-  type LucideIcon,
-} from 'lucide-react';
-import { useOptionalAIMode } from '@/components/AIMode/AIModeContext';
-import { AssistantActivityDot } from '@/components/AgentChat/AssistantActivityDot';
-import { SHOW_DRAFTS_EVENT } from '@/components/Funding/dashboard/DraftsCarousel';
-import { useFundingDrafting } from '@/components/Funding/useFundingDrafting';
+import { ChevronRight, Newspaper, Plus, Star, type LucideIcon } from 'lucide-react';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
-import { useFundingNotes } from '@/contexts/FundingNotesContext';
 import { cn } from '@/utils/styles';
 import { HelpMenuItems, MENU_ROW, MENU_SEPARATOR } from '../components/HelpMenuItems';
 import { CURRENCIES, LEGAL_LINKS, SOCIAL_LINKS } from '../components/helpLinks';
@@ -158,103 +145,6 @@ export function PublishSubmenu() {
   return (
     <SideSubmenu icon={Plus} label="Publish" width={320}>
       <PublishMenuItems />
-    </SideSubmenu>
-  );
-}
-
-/** The signed-in user's drafts in the ☰ menu; the rest are in My funding. */
-const DRAFTS_SHOWN = 8;
-
-/**
- * The user's drafts, as a row that opens the most recent eight: each opens in
- * the workspace, where the one open is marked, with a dot on the one the
- * assistant is writing; then all of them in My funding. No row without an
- * organization to draft in or with nothing drafted: Publish, just above,
- * starts one. The documents are the ones the app has loaded for the user.
- */
-export function DraftsSubmenu() {
-  const { drafts, status, refresh } = useFundingNotes();
-  const { openDraft } = useFundingDrafting();
-  const aiMode = useOptionalAIMode();
-  const target = aiMode?.target;
-  const workingNoteId = aiMode?.workingNoteId ?? null;
-  const activeNoteId = target?.kind === 'document' ? target.noteId : null;
-
-  if (status === 'off' || (status === 'ready' && drafts.length === 0)) return null;
-  // The open document keeps its row, even when it is older than the rest.
-  const shown = drafts.filter((note, index) => index < DRAFTS_SHOWN || note.id === activeNoteId);
-
-  return (
-    <SideSubmenu
-      icon={FileText}
-      label="Drafts"
-      width={320}
-      trailing={
-        status === 'ready' ? (
-          <span className="text-xs tabular-nums text-gray-400">{drafts.length}</span>
-        ) : undefined
-      }
-    >
-      {status === 'loading' ? (
-        <div aria-busy="true" aria-label="Loading your drafts">
-          {['w-[70%]', 'w-[55%]'].map((rowWidth) => (
-            <div key={rowWidth} className="flex items-center gap-2.5 px-2.5 py-2.5">
-              <div className="h-4 w-4 shrink-0 animate-pulse rounded bg-gray-100" />
-              <div className={cn('h-3 animate-pulse rounded bg-gray-100', rowWidth)} />
-            </div>
-          ))}
-        </div>
-      ) : status === 'error' ? (
-        <>
-          <p className="px-2.5 py-2 text-[13px] text-gray-500">Couldn’t load your drafts.</p>
-          <DropdownMenu.Item
-            className={cn(MENU_ROW, 'font-medium text-primary-600')}
-            // Stays open, to show them once they load.
-            onSelect={(event) => {
-              event.preventDefault();
-              void refresh();
-            }}
-          >
-            Try again
-          </DropdownMenu.Item>
-        </>
-      ) : (
-        <>
-          {shown.map((note) => {
-            const active = note.id === activeNoteId;
-            return (
-              <DropdownMenu.Item
-                key={note.id}
-                className={cn(MENU_ROW, active && 'bg-gray-50 font-medium text-gray-900')}
-                // The open document stays on the chat it is on.
-                onSelect={() => !active && openDraft(note)}
-              >
-                <FileText className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate">{note.title?.trim() || 'Untitled'}</span>
-                {note.id === workingNoteId && (
-                  <AssistantActivityDot state="working" className="shrink-0" />
-                )}
-              </DropdownMenu.Item>
-            );
-          })}
-          <MenuSeparator />
-          <DropdownMenu.Item
-            asChild
-            onSelect={() => {
-              // Already on My funding, a client navigation does not remount
-              // the section; elsewhere the hash scrolls to it.
-              if (window.location.pathname === '/my-funding') {
-                window.dispatchEvent(new Event(SHOW_DRAFTS_EVENT));
-              }
-            }}
-          >
-            <Link href="/my-funding#drafts" className={cn(MENU_ROW, 'text-gray-600')}>
-              <span className="flex-1">All drafts in My funding</span>
-              <MoveRight className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
-            </Link>
-          </DropdownMenu.Item>
-        </>
-      )}
     </SideSubmenu>
   );
 }
