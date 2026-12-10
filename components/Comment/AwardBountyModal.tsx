@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback, FC } from 'react';
 import { Comment, CommentFilter } from '@/types/comment';
 import type { ContentType, Work } from '@/types/work';
-import type { KeyInsightOutcome } from '@/types/aiPeerReview';
+import type { KeyInsightItem, KeyInsightOutcome } from '@/types/aiPeerReview';
 import { useRouter } from 'next/navigation';
 import { PointDecisions } from '@/components/work/KeyInsights/PointDecisions';
 import {
@@ -24,6 +24,7 @@ import { toast } from 'react-hot-toast';
 import { hasBounties } from '@/components/Bounty/lib/bountyUtil';
 import { useComments } from '@/contexts/CommentContext';
 import { CommentItem } from './CommentItem';
+import { answersOfReview, ReviewerAnswers } from './ReviewerAnswers';
 
 interface AwardBountyModalProps {
   isOpen: boolean;
@@ -140,6 +141,8 @@ const AwardableCommentCard: FC<{
   totalBountyAmount: number;
   onPercentageClick: (commentId: number, percentage: number) => void;
   onAwardChange: (commentId: number, amount: number) => void;
+  /** The bounty's key insight points; a review that answered them shows its answers. */
+  points: KeyInsightItem[];
 }> = ({
   comment,
   contentType,
@@ -149,9 +152,11 @@ const AwardableCommentCard: FC<{
   totalBountyAmount,
   onPercentageClick,
   onAwardChange,
+  points,
 }) => {
   const percentageOfTotal = (awardAmount / totalBountyAmount) * 100;
   const isReply = !!comment.parentId;
+  const answers = useMemo(() => answersOfReview(points, comment.id), [points, comment.id]);
 
   // Memoize CommentItem to prevent unnecessary re-renders
   const MemoizedCommentItem = useMemo(
@@ -176,7 +181,13 @@ const AwardableCommentCard: FC<{
       {isReply && (
         <div className="text-xs text-gray-500 mb-2">Reply to comment #{comment.parentId}</div>
       )}
-      <div className="flex-grow mb-4">{MemoizedCommentItem}</div>
+      <div className="flex-grow mb-4">
+        {answers.size > 0 ? (
+          <ReviewerAnswers points={points} answers={answers} />
+        ) : (
+          MemoizedCommentItem
+        )}
+      </div>
 
       {/* Award allocation UI */}
       <div className="mt-4 pt-3 border-t border-gray-100">
@@ -329,7 +340,9 @@ const FilteredCommentFeed = ({
   onLoadingChange,
   excludeAiReview = false,
   excludeCommentIds,
+  points,
 }: {
+  points: KeyInsightItem[];
   /** Leave the AI review out: it can't be awarded a bounty with key insight points. */
   excludeAiReview?: boolean;
   excludeCommentIds?: Set<number>;
@@ -504,6 +517,7 @@ const FilteredCommentFeed = ({
             totalBountyAmount={totalBountyAmount}
             onPercentageClick={onPercentageClick}
             onAwardChange={onAwardChange}
+            points={points}
           />
         );
       })}
@@ -576,7 +590,12 @@ export const AwardBountyModal = ({
     () => ({ ...suggestedOutcomes(shownPoints), ...picked }),
     [shownPoints, picked]
   );
-  const pointsLeft = points.filter((p) => !outcomes[p.id]).length;
+  // Only points with answers need a decision; the rest go back to the editor.
+  const unansweredIds = useMemo(
+    () => new Set(points.filter((p) => p.checks.length === 0).map((p) => p.id)),
+    [points]
+  );
+  const pointsLeft = points.filter((p) => !unansweredIds.has(p.id) && !outcomes[p.id]).length;
   const otherBountyReviews = useMemo(
     () => reviewsOfOtherBounties(work?.aiPeerReview, activeBounty?.id),
     [work?.aiPeerReview, activeBounty?.id]
@@ -682,7 +701,7 @@ export const AwardBountyModal = ({
       await BountyService.awardBounty(
         activeBounty.id,
         awards,
-        points.map((p) => ({ itemId: p.id, outcome: outcomes[p.id] }))
+        points.filter((p) => outcomes[p.id]).map((p) => ({ itemId: p.id, outcome: outcomes[p.id] }))
       );
       toast.success(
         points.length > 0
@@ -755,6 +774,7 @@ export const AwardBountyModal = ({
             onLoadingChange={handleLoadingChange}
             excludeAiReview={points.length > 0}
             excludeCommentIds={otherBountyReviews}
+            points={points}
           />
         </div>
       </div>
@@ -766,6 +786,7 @@ export const AwardBountyModal = ({
             outcomes={outcomes}
             onChange={handleOutcome}
             mode="award"
+            unansweredIds={unansweredIds}
             emptyNote={
               paidKey
                 ? 'None of the reviews you award answered this point.'

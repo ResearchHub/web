@@ -28,6 +28,11 @@ interface PointDecisionsProps {
   mode: 'award' | 'tip';
   /** Shown under a point with no answers. */
   emptyNote?: string;
+  /**
+   * Award: points nobody answered. They need no decision and go back to the
+   * editor after the award.
+   */
+  unansweredIds?: Set<number>;
 }
 
 /**
@@ -41,12 +46,13 @@ export function PointDecisions({
   onChange,
   mode,
   emptyNote = 'No reviewer answered this point.',
+  unansweredIds,
 }: PointDecisionsProps) {
   const headingId = useId();
   const undecided = points.filter((p) => !outcomes[p.id]).length;
   const hint =
     mode === 'award'
-      ? 'Answers from the reviews you award. Every point needs your decision.'
+      ? 'Every answered point needs your decision.'
       : undecided > 0
         ? `Optional. ${undecided} undecided.`
         : 'Optional.';
@@ -74,6 +80,8 @@ export function PointDecisions({
             onChange={(outcome) => onChange(point.id, outcome)}
             canClear={mode === 'tip'}
             emptyNote={emptyNote}
+            showAnswers={mode === 'tip'}
+            isUnanswered={!!unansweredIds?.has(point.id)}
           />
         ))}
       </ul>
@@ -87,12 +95,18 @@ function PointDecision({
   onChange,
   canClear,
   emptyNote,
+  showAnswers,
+  isUnanswered,
 }: {
   point: KeyInsightItem;
   outcome: KeyInsightOutcome | null;
   onChange: (outcome: KeyInsightOutcome | null) => void;
   canClear: boolean;
   emptyNote: string;
+  /** In the award, the answers are under each reviewer instead. */
+  showAnswers: boolean;
+  /** Nobody answered: no decision, it stays open for the editor. */
+  isUnanswered: boolean;
 }) {
   const labelId = useId();
   const title = point.label.trim() || point.description;
@@ -107,21 +121,29 @@ function PointDecision({
           {title}
         </span>
         <span className="shrink-0 pt-0.5 text-[13px] font-medium leading-[22px] text-gray-700">
-          {point.checks.length > 0 ? verdictCounts(point.checks) : 'No answers'}
+          {point.checks.length > 0 ? verdictCounts(point.checks) : showAnswers ? 'No answers' : ''}
         </span>
       </div>
 
-      {point.checks.length > 0 ? (
-        <ul className="flex flex-col gap-3 rounded-lg bg-gray-50 px-3 py-2.5">
-          {point.checks.map((check, i) => (
-            <Answer key={check.commentId ?? i} check={check} />
-          ))}
-        </ul>
+      {isUnanswered ? (
+        <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">
+          No answers. It stays open for you.
+        </p>
+      ) : point.checks.length === 0 ? (
+        showAnswers && (
+          <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">{emptyNote}</p>
+        )
       ) : (
-        <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">{emptyNote}</p>
+        showAnswers && (
+          <ul className="flex flex-col gap-3 rounded-lg bg-gray-50 px-3 py-2.5">
+            {point.checks.map((check, i) => (
+              <Answer key={check.commentId ?? i} check={check} />
+            ))}
+          </ul>
+        )
       )}
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', isUnanswered && 'hidden')}>
         <span id={labelId} className="text-[13px] font-semibold text-gray-900">
           Your decision
         </span>

@@ -5,7 +5,8 @@ import { Comment, CommentType } from '@/types/comment';
 import { ContentType } from '@/types/work';
 import { CommentEditor } from './CommentEditor';
 import { PointAnswersEditor } from './PointAnswersEditor';
-import { pointAnswersError, readPointAnswers } from './lib/pointAnswers';
+import { pointAnswersError, readPointAnswers, type PointAnswers } from './lib/pointAnswers';
+import { requestedReviewPoints } from '@/components/work/KeyInsights/keyInsights';
 import 'highlight.js/styles/atom-one-dark.css';
 import { useSession } from 'next-auth/react';
 import { toast } from 'react-hot-toast';
@@ -236,13 +237,23 @@ export const CommentItem = ({
       const pointAnswers =
         comment.commentType === 'REVIEW' ? readPointAnswers(comment.content) : null;
       if (pointAnswers) {
+        // Points still in review that the review skipped open as skipped, so they can be answered.
+        const saved = new Set(pointAnswers.points.map((p) => p.id));
+        const skipped = requestedReviewPoints(work?.aiPeerReview).filter((p) => !saved.has(p.id));
+        const answers: PointAnswers = { ...pointAnswers.answers };
+        skipped.forEach((p) => {
+          answers[p.id] = { verdict: null, note: '', skipped: true };
+        });
         return (
           <PointAnswersEditor
-            points={pointAnswers.points.map((point) => {
-              const item = work?.aiPeerReview?.keyInsight?.items.find((i) => i.id === point.id);
-              return item ? { ...point, kind: item.itemType } : point;
-            })}
-            initialAnswers={pointAnswers.answers}
+            points={[
+              ...pointAnswers.points.map((point) => {
+                const item = work?.aiPeerReview?.keyInsight?.items.find((i) => i.id === point.id);
+                return item ? { ...point, kind: item.itemType } : point;
+              }),
+              ...skipped,
+            ]}
+            initialAnswers={answers}
             savedScore={comment.reviewScore}
             onSubmit={({ content }) => handleEdit({ content })}
             onCancel={() => setEditingCommentId(null)}
