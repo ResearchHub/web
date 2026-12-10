@@ -20,7 +20,6 @@ import { Button } from '@/components/ui/Button';
 import { CoverBadge } from '@/components/work/WorkCover';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { formatCurrency } from '@/utils/currency';
 import { getRemainingDays, isDeadlineInFuture } from '@/utils/date';
 import { cn } from '@/utils/styles';
@@ -81,7 +80,6 @@ export const BountyWorkCard: FC<BountyWorkCardProps> = ({ entry, onNavigate }) =
   const router = useRouter();
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   const work = getActivityWork(entry);
@@ -116,7 +114,6 @@ export const BountyWorkCard: FC<BountyWorkCardProps> = ({ entry, onNavigate }) =
   const ctaLabel = isQuestion ? 'Answer' : isReviewBounty ? 'Add Review' : 'Solve';
 
   const handleNavigate = () => {
-    updateLastClickedEntryId(entryId);
     onNavigate?.();
   };
 

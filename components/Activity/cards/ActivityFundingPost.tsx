@@ -3,7 +3,6 @@
 import { FC } from 'react';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { formatCurrencyAmount, type CurrencyAmount } from '@/utils/currency';
 import { ActivityActionText } from './ActivityActionText';
 import { ActivityAuthorSummary } from './ActivityAuthorSummary';
@@ -59,7 +58,6 @@ export const ActivityFundingPost: FC<ActivityFundingPostProps> = ({ row }) => {
   const { entries, latestEntry, work, totals } = row;
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
 
   const latestEntryId = String(latestEntry.id);
   const cover = getWorkCoverPresentation(latestEntry, work, { showUSD, exchangeRate });
@@ -126,7 +124,6 @@ export const ActivityFundingPost: FC<ActivityFundingPostProps> = ({ row }) => {
           work={work}
           cover={cover}
           cta={getActivityCta(latestEntry, work)}
-          onNavigate={() => updateLastClickedEntryId(latestEntryId)}
           className="mt-2"
         />
       </ActivityPostLayout>

@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useCachedState } from '@/hooks/useCachedState';
+import { FEED_FRESH_FOR_MS } from '@/lib/navigationCache';
 import { FeedService } from '@/services/feed.service';
 import type { FeedEntry } from '@/types/feed';
 
@@ -46,13 +48,24 @@ export interface OpenProposals {
 /**
  * The first few proposals raising now, sorted by the server: one request per
  * order the first time it is picked, and none until `enabled` (the
- * section nears the screen). An order already loaded shows again at once.
+ * section nears the screen). An order already loaded shows again at once, as
+ * do all of them for a few minutes after leaving the page, and always on Back.
  */
 export function useOpenProposals(sort: ProposalSort, enabled: boolean): OpenProposals {
-  const [pages, setPages] = useState<Pages>({});
+  const [pages, setPages] = useCachedState<Pages>(
+    'home:proposals',
+    {},
+    {
+      freshFor: FEED_FRESH_FOR_MS,
+    }
+  );
   // The order last on screen, shown while another loads so the grid does not
   // flash back to skeletons.
-  const [shownSort, setShownSort] = useState<ProposalSort | null>(null);
+  const [shownSort, setShownSort] = useCachedState<ProposalSort | null>(
+    'home:proposals:shown',
+    null,
+    { freshFor: FEED_FRESH_FOR_MS }
+  );
   const page = pages[sort];
 
   useEffect(() => {
@@ -66,12 +79,12 @@ export function useOpenProposals(sort: ProposalSort, enabled: boolean): OpenProp
     return () => {
       cancelled = true;
     };
-  }, [enabled, sort, page]);
+  }, [enabled, sort, page, setPages, setShownSort]);
 
   // Totals moved, so every other order loaded is stale too: drop them.
   const refresh = useCallback(() => {
     void loadPage(sort).then((entries) => setPages({ [sort]: entries }));
-  }, [sort]);
+  }, [sort, setPages]);
 
   const fallback = shownSort ? pages[shownSort] : undefined;
   return {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useCachedState } from '@/hooks/useCachedState';
 import {
   createContext,
   useCallback,
@@ -82,9 +83,6 @@ interface GrantActivity {
   count: number;
   page: number;
   loadMore: () => void;
-  feedKey: string;
-  restoredScrollPosition: number | null;
-  lastClickedEntryId: string | null;
 }
 
 const normalizeName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -137,7 +135,11 @@ export function GrantPageProvider({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState<GrantBannerTab>(defaultTab);
+  // Back to the RFP opens the tab that was open.
+  const [activeTab, setActiveTab] = useCachedState<GrantBannerTab>(
+    `rfp-tab:${pathname}`,
+    defaultTab
+  );
   const [fundingPool, setFundingPool] = useState<FundingPool | null>(grant?.fundingPool ?? null);
 
   // A refresh brings the server's pool, which wins over the one kept here.
@@ -147,10 +149,15 @@ export function GrantPageProvider({
 
   const grantId = grant?.id != null ? String(grant.id) : undefined;
 
-  const showTab = useCallback((tab: GrantBannerTab) => {
-    setActiveTab(tab);
-    document.getElementById(GRANT_TABS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+  const showTab = useCallback(
+    (tab: GrantBannerTab) => {
+      setActiveTab(tab);
+      document
+        .getElementById(GRANT_TABS_ID)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [setActiveTab]
+  );
 
   // An RFP that names no organization is funded by whoever opened it.
   const organizationName = grant?.organization?.trim() || undefined;
@@ -234,9 +241,6 @@ export function GrantPageProvider({
     count,
     page: feedPage,
     loadMore,
-    feedKey,
-    restoredScrollPosition,
-    lastClickedEntryId,
   } = useActivityFeed({ scope: 'grants', grantId });
 
   // Kept apart from the page's state, so the feed's updates as it loads
@@ -250,22 +254,8 @@ export function GrantPageProvider({
       count,
       page: feedPage,
       loadMore,
-      feedKey,
-      restoredScrollPosition,
-      lastClickedEntryId,
     }),
-    [
-      entries,
-      isLoading,
-      isLoadingMore,
-      hasMore,
-      count,
-      feedPage,
-      loadMore,
-      feedKey,
-      restoredScrollPosition,
-      lastClickedEntryId,
-    ]
+    [entries, isLoading, isLoadingMore, hasMore, count, feedPage, loadMore]
   );
 
   return (

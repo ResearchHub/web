@@ -6,9 +6,7 @@ import { FeedItemSkeleton, FeedSkeletonVariant } from './FeedItemSkeleton';
 import { useInView } from 'react-intersection-observer';
 import { FeedEntry } from '@/types/feed';
 import { FeedEntryItem } from './FeedEntryItem';
-import { useFeedScrollTracking } from '@/hooks/useFeedScrollTracking';
 import { useFeedImpressionTracking } from '@/hooks/useFeedImpressionTracking';
-import { useFeedStateRestoration } from '@/hooks/useFeedStateRestoration';
 
 /** The entries in the feed's grid when it has one, as a plain list otherwise. */
 function EntriesLayout({
@@ -35,7 +33,6 @@ interface FeedContentProps {
   tabs?: ReactNode;
   filters?: ReactNode;
   banner?: ReactNode;
-  activeTab?: string;
   showBountyFooter?: boolean;
   hideActions?: boolean;
   isLoadingMore?: boolean;
@@ -47,10 +44,6 @@ interface FeedContentProps {
   showReadMoreCTA?: boolean;
   showGrantApplyCta?: boolean;
   ordering?: string;
-  restoredScrollPosition?: number | null;
-  page?: number;
-  lastClickedEntryId?: string;
-  persistedFilters?: Record<string, string>;
   insertContent?: InsertContentItem[];
   shouldRenderBountyAsComment?: boolean;
   showBountyInfo?: boolean;
@@ -85,7 +78,6 @@ export const FeedContent: FC<FeedContentProps> = ({
   tabs,
   filters,
   banner,
-  activeTab,
   showBountyFooter = true,
   hideActions = false,
   isLoadingMore = false,
@@ -97,10 +89,6 @@ export const FeedContent: FC<FeedContentProps> = ({
   showReadMoreCTA = false,
   showGrantApplyCta = true,
   ordering,
-  restoredScrollPosition,
-  page,
-  lastClickedEntryId,
-  persistedFilters,
   insertContent,
   shouldRenderBountyAsComment,
   showBountyInfo = false,
@@ -113,21 +101,6 @@ export const FeedContent: FC<FeedContentProps> = ({
   const { ref: loadMoreRef, inView } = useInView({
     threshold: 0,
     rootMargin: '100px',
-  });
-
-  const { feedKey } = useFeedStateRestoration({
-    activeTab,
-    shouldRestore: () => false,
-  });
-
-  useFeedScrollTracking({
-    feedKey,
-    entries,
-    hasMore,
-    page,
-    restoredScrollPosition,
-    lastClickedEntryId,
-    filters: persistedFilters,
   });
 
   const { registerVisibleItem, unregisterVisibleItem, getVisibleItems } =

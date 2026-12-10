@@ -3,6 +3,7 @@
 import { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useMobileNavScroll } from '@/hooks/useMobileNavScroll';
+import { useScrollRestoration } from '@/hooks/useScrollRestoration';
 import { cn } from '@/lib/utils';
 import { ScrollContainerProvider } from '@/contexts/ScrollContainerContext';
 import { GrantProvider } from '@/contexts/GrantContext';
@@ -115,6 +116,8 @@ function PageLayoutInner({
   const backFallback = backFallbackAt(usePathname());
 
   useMobileNavScroll({ scrollContainerRef, shellRef });
+  // Back to this page lands where the reader left it.
+  useScrollRestoration(scrollContainerRef);
 
   const main = (
     <main className={cn('min-w-0 pb-4', topBanner ? 'py-3 sm:py-6' : 'py-6')}>

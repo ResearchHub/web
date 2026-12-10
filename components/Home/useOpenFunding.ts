@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { isUnderfundedFoundationRfp } from '@/components/Funding/lib/underfundedFoundationRfp';
+import { useCachedState } from '@/hooks/useCachedState';
+import { FEED_FRESH_FOR_MS } from '@/lib/navigationCache';
 import { FeedService } from '@/services/feed.service';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { isGrantActive } from '@/types/grant';
@@ -35,15 +37,20 @@ export interface OpenFunding {
 }
 
 /**
- * RFPs for the homepage and /fund: one request, once. `showAll` keeps the
+ * RFPs for the homepage and /fund: one request, then reused for a few minutes
+ * (and always on Back) across both pages. `showAll` keeps the
  * Foundation's unfunded placeholders, for a moderator who asked to see them.
  */
 export function useOpenFunding({
   showAll = false,
 }: { readonly showAll?: boolean } = {}): OpenFunding {
-  const [loaded, setLoaded] = useState<readonly FeedEntry[] | null>(null);
+  const [loaded, setLoaded] = useCachedState<readonly FeedEntry[] | null>('open-rfps', null, {
+    freshFor: FEED_FRESH_FOR_MS,
+  });
+  const hasLoaded = loaded != null;
 
   useEffect(() => {
+    if (hasLoaded) return;
     let cancelled = false;
     void FeedService.getFeed(FIRST_PAGE).then(
       (result) => {
@@ -56,7 +63,7 @@ export function useOpenFunding({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hasLoaded, setLoaded]);
 
   const entries = useMemo(
     () =>

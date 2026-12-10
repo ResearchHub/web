@@ -10,7 +10,7 @@ import {
   useRef,
   ReactNode,
 } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { FeedEntry } from '@/types/feed';
 import { FeedService } from '@/services/feed.service';
 import {
@@ -19,7 +19,7 @@ import {
   type ProposalStatusFilter,
   type ProposalSortOption,
 } from '@/components/Funding/lib/proposalSortAndFilterConfig';
-import { useFeedStateRestoration } from '@/hooks/useFeedStateRestoration';
+import { useKeep, useRestored } from '@/hooks/useCachedState';
 
 function isTruthyQueryParam(value: string | null): boolean {
   return value === 'true' || value === '1';
@@ -46,10 +46,16 @@ interface FundraiseContextValue {
   activate: () => void;
   /** Refetch the current proposals page (e.g. after pool allocate updates raised). */
   refresh: () => Promise<void>;
+}
 
-  restoredScrollPosition: number | null;
-  lastClickedEntryId: string | null;
-  restorationTab: string;
+/** What the list had loaded and how it was filtered, kept for Back to the page. */
+interface Snapshot {
+  readonly entries: FeedEntry[];
+  readonly totalCount: number;
+  readonly hasMore: boolean;
+  readonly page: number;
+  readonly statusFilter: ProposalStatusFilter;
+  readonly sortBy: ProposalSortOption;
 }
 
 const PAGE_SIZE = 20;
@@ -81,25 +87,18 @@ export function FundraiseProvider({ children, grantId }: FundraiseProviderProps)
   const isGrantScoped = grantId != null;
   const includePrivate = isGrantScoped || isTruthyQueryParam(searchParams.get('include_private'));
 
-  const restorationTab = useMemo(() => {
-    const parts = ['proposals'];
-    if (grantId != null) parts.push(`grant-${grantId}`);
-    return parts.join('-');
-  }, [grantId]);
+  const snapshotKey = `fundraises:${usePathname()}:${grantId ?? ''}`;
+  const restoredState = useRestored<Snapshot>(snapshotKey);
 
-  const { restoredState, restoredScrollPosition, lastClickedEntryId } = useFeedStateRestoration({
-    activeTab: restorationTab,
-  });
-
-  const hasRestoredEntries = restoredState !== null && (restoredState.entries?.length ?? 0) > 0;
+  const hasRestoredEntries = restoredState !== null && restoredState.entries.length > 0;
   const initialEntries = restoredState?.entries ?? [];
   const initialHasMore = restoredState?.hasMore ?? false;
   const initialPage = restoredState?.page ?? 1;
-  const initialStatusFilter = resolveRestoredStatus(restoredState?.filters?.statusFilter);
-  const initialSortBy = resolveRestoredSort(restoredState?.filters?.sortBy);
+  const initialStatusFilter = resolveRestoredStatus(restoredState?.statusFilter);
+  const initialSortBy = resolveRestoredSort(restoredState?.sortBy);
 
   const [entries, setEntries] = useState<FeedEntry[]>(initialEntries);
-  const [totalCount, setTotalCount] = useState(initialEntries.length);
+  const [totalCount, setTotalCount] = useState(restoredState?.totalCount ?? initialEntries.length);
   const [isLoading, setIsLoading] = useState(!hasRestoredEntries);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -197,6 +196,15 @@ export function FundraiseProvider({ children, grantId }: FundraiseProviderProps)
     }
   }, [isLoading, isLoadingMore, hasMore, grantId, feedParams, includePrivate]);
 
+  const snapshot = useMemo<Snapshot | null>(
+    () =>
+      entries.length > 0 && !isLoading
+        ? { entries, totalCount, hasMore, page, statusFilter, sortBy }
+        : null,
+    [entries, totalCount, hasMore, page, statusFilter, sortBy, isLoading]
+  );
+  useKeep(snapshotKey, snapshot);
+
   const value = useMemo<FundraiseContextValue>(
     () => ({
       entries,
@@ -215,9 +223,6 @@ export function FundraiseProvider({ children, grantId }: FundraiseProviderProps)
       isGrantScoped,
       activate,
       refresh: fetchProposals,
-      restoredScrollPosition,
-      lastClickedEntryId,
-      restorationTab,
     }),
     [
       entries,
@@ -234,9 +239,6 @@ export function FundraiseProvider({ children, grantId }: FundraiseProviderProps)
       isGrantScoped,
       activate,
       fetchProposals,
-      restoredScrollPosition,
-      lastClickedEntryId,
-      restorationTab,
     ]
   );
 

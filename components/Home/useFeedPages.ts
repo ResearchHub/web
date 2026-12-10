@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useCachedState } from '@/hooks/useCachedState';
 import { FeedService } from '@/services/feed.service';
 import type { FeedEntry } from '@/types/feed';
 
@@ -54,11 +55,14 @@ export interface FeedPages {
  * One list of a feed, a page at a time: the first page once `enabled`, the
  * next each time `loadMore` is called, up to 96 cards. A new query (another
  * sort) starts again from its first page, keeping the cards shown until it
- * comes back.
+ * comes back. Back to the page shows the cards loaded before, Show more
+ * pages included, without a request.
  */
 export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
   const key = JSON.stringify(query);
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  // One slot per list, named by the query it started with.
+  const [cacheKey] = useState(() => `feed-pages:${key}`);
+  const [loaded, setLoaded] = useCachedState<Loaded | null>(cacheKey, null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadedKey = loaded?.key;
 
@@ -78,7 +82,7 @@ export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
     return () => {
       cancelled = true;
     };
-  }, [enabled, key, loadedKey]);
+  }, [enabled, key, loadedKey, setLoaded]);
 
   const loadMore = useCallback(() => {
     if (!loaded || loaded.key !== key || !loaded.hasMore || isLoadingMore) return;
@@ -100,7 +104,7 @@ export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
         () => toast.error("Couldn't load more. Please try again.")
       )
       .finally(() => setIsLoadingMore(false));
-  }, [loaded, key, isLoadingMore]);
+  }, [loaded, key, isLoadingMore, setLoaded]);
 
   const refresh = useCallback(() => {
     if (!loaded) return;
@@ -120,7 +124,7 @@ export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
       // The old totals stay; the next load has the new ones.
       () => undefined
     );
-  }, [loaded]);
+  }, [loaded, setLoaded]);
 
   const isSorting = loaded != null && loaded.key !== key;
   return {

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { FeedEntry } from '@/types/feed';
 import { ActivityService, ActivityCommentType, ActivityScope } from '@/services/activity.service';
-import { useFeedStateRestoration } from '@/hooks/useFeedStateRestoration';
+import { useCachedState } from '@/hooks/useCachedState';
+import { FEED_FRESH_FOR_MS } from '@/lib/navigationCache';
 
 export type ActivityTab = 'all' | 'peer_reviews' | 'financial';
 
@@ -21,6 +22,19 @@ interface UseActivityFeedOptions {
   pageSize?: number;
 }
 
+/** What the feed had loaded, kept so coming back to the page shows it again. */
+interface Loaded {
+  readonly entries: FeedEntry[];
+  readonly hasMore: boolean;
+  readonly page: number;
+  readonly count: number;
+}
+
+/**
+ * One activity feed, a page at a time. Back to its page shows the pages
+ * already loaded, without a request; the site-wide feed (the homepage's panel
+ * and /activity) is also reused on any visit for a few minutes.
+ */
 export function useActivityFeed({
   authorId,
   contentType,
@@ -31,34 +45,27 @@ export function useActivityFeed({
   enabled = true,
   pageSize,
 }: UseActivityFeedOptions = {}) {
-  const restorationTab = useMemo(() => {
-    const parts = ['activity'];
-    if (grantId != null) parts.push(`grant-${grantId}`);
-    if (scope) parts.push(scope);
-    return parts.join('-');
-  }, [grantId, scope]);
+  const cacheKey = [
+    'activity',
+    authorId ?? '',
+    contentType ?? '',
+    commentTypes?.join(',') ?? '',
+    scope ?? '',
+    grantId ?? '',
+    pageSize ?? '',
+  ].join(':');
+  const siteWide = authorId == null && grantId == null;
+  const [loaded, setLoaded] = useCachedState<Loaded | null>(cacheKey, null, {
+    freshFor: siteWide && !disableCache ? FEED_FRESH_FOR_MS : 0,
+  });
 
-  const { feedKey, restoredState, restoredScrollPosition, lastClickedEntryId } =
-    useFeedStateRestoration({
-      activeTab: restorationTab,
-    });
-
-  const hasRestoredEntries = restoredState !== null;
-  const initialEntries = restoredState?.entries ?? [];
-  const initialHasMore = restoredState?.hasMore ?? false;
-  const initialPage = restoredState?.page ?? 1;
-
-  const [entries, setEntries] = useState<FeedEntry[]>(initialEntries);
-  const [isLoading, setIsLoading] = useState(!hasRestoredEntries);
+  const [isLoading, setIsLoading] = useState(loaded == null);
   const [error, setError] = useState<Error | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasMore, setHasMore] = useState(initialHasMore);
-  const [count, setCount] = useState(initialEntries.length);
-  const [page, setPage] = useState(initialPage);
-  const pageRef = useRef(initialPage);
-  // Skip the first fetch when we restored; subsequent fetchInitial identity
-  // changes (scope / grantId) still refetch.
-  const skipNextFetchRef = useRef(hasRestoredEntries);
+  const pageRef = useRef(loaded?.page ?? 1);
+  // Skip the first fetch when the feed came back from memory; a later change
+  // of what to fetch (scope, grant) still fetches.
+  const skipNextFetchRef = useRef(loaded != null);
 
   const fetchPage = useCallback(
     (pageNumber: number) =>
@@ -75,17 +82,14 @@ export function useActivityFeed({
   );
 
   const fetchInitial = useCallback(async () => {
-    setEntries([]);
+    setLoaded(null);
     setIsLoading(true);
     setError(null);
     pageRef.current = 1;
-    setPage(1);
 
     try {
       const result = await fetchPage(1);
-      setEntries(result.entries);
-      setHasMore(result.hasMore);
-      setCount(result.count);
+      setLoaded({ entries: result.entries, hasMore: result.hasMore, page: 1, count: result.count });
     } catch (error) {
       const nextError = error instanceof Error ? error : new Error('Failed to fetch activity feed');
       console.error('Error fetching activity feed:', nextError);
@@ -93,7 +97,7 @@ export function useActivityFeed({
     } finally {
       setIsLoading(false);
     }
-  }, [fetchPage]);
+  }, [fetchPage, setLoaded]);
 
   useEffect(() => {
     if (enabled === false) return;
@@ -104,6 +108,8 @@ export function useActivityFeed({
     fetchInitial();
   }, [enabled, fetchInitial]);
 
+  const hasMore = loaded?.hasMore ?? false;
+
   const loadMore = useCallback(async () => {
     if (isLoading || isLoadingMore || !hasMore) return;
 
@@ -113,14 +119,11 @@ export function useActivityFeed({
 
     try {
       const result = await fetchPage(nextPage);
-      setEntries((prev) => {
-        const next = [...prev, ...result.entries];
-        setCount(next.length);
-        return next;
+      setLoaded((prev) => {
+        const entries = [...(prev?.entries ?? []), ...result.entries];
+        return { entries, hasMore: result.hasMore, page: nextPage, count: entries.length };
       });
-      setHasMore(result.hasMore);
       pageRef.current = nextPage;
-      setPage(nextPage);
     } catch (error) {
       const nextError = error instanceof Error ? error : new Error('Failed to load more activity');
       console.error('Error loading more activity:', nextError);
@@ -128,21 +131,19 @@ export function useActivityFeed({
     } finally {
       setIsLoadingMore(false);
     }
-  }, [isLoading, isLoadingMore, hasMore, fetchPage]);
+  }, [isLoading, isLoadingMore, hasMore, fetchPage, setLoaded]);
 
   return {
-    entries,
-    // While deferred, keep the loading UI unless we already restored entries.
-    isLoading: enabled === false ? !hasRestoredEntries : isLoading,
+    entries: loaded?.entries ?? EMPTY,
+    // While deferred, keep the loading UI unless the feed came back from memory.
+    isLoading: enabled === false ? loaded == null : isLoading,
     error,
     isLoadingMore,
     hasMore,
-    count,
-    page,
+    count: loaded?.count ?? 0,
+    page: loaded?.page ?? 1,
     loadMore,
-    feedKey,
-    restoredScrollPosition,
-    lastClickedEntryId,
-    restorationTab,
   };
 }
+
+const EMPTY: FeedEntry[] = [];
