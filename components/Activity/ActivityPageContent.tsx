@@ -3,13 +3,10 @@
 import { useEffect, useMemo } from 'react';
 import { ActivityFeedList } from './ActivityFeedList';
 import { ActivityPostRow } from './ActivityPostRow';
-import { groupActivityRows, type ActivityGroupKind } from './lib/activityGrouping.utils';
+import { groupActivityPosts } from './lib/activityGrouping.utils';
 import { useActivityFeeds } from '@/contexts/ActivityFeedContext';
 import { useScrollContainer } from '@/contexts/ScrollContainerContext';
 import { isHistoryNavigationTo } from '@/lib/navigationCache';
-
-/** Only money is folded: reviews and comments stay one post each, even back to back. */
-const GROUPED_KINDS: readonly ActivityGroupKind[] = ['funding'];
 
 export function ActivityPageContent() {
   const scrollContainerRef = useScrollContainer();
@@ -28,7 +25,7 @@ export function ActivityPageContent() {
     }
   }, [scrollContainerRef]);
 
-  const rows = useMemo(() => groupActivityRows(entries, { kinds: GROUPED_KINDS }), [entries]);
+  const rows = useMemo(() => groupActivityPosts(entries), [entries]);
 
   return (
     <ActivityFeedList

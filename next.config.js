@@ -60,6 +60,7 @@ const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(({ slug, envVar, productionPos
 const nextConfig = {
   reactStrictMode: false,
   redirects: async () => [
+    { source: '/future/constellation', destination: '/future', permanent: true },
     // The consciousness RFP's own page sends visitors to its landing page.
     // `?view=rfp` still opens the RFP page, for its author and moderators.
     ...(CONSCIOUSNESS_RFP_POST_ID

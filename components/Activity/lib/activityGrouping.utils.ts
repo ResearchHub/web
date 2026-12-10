@@ -424,3 +424,11 @@ export function groupActivityRows(
 
   return rows;
 }
+
+/** The compact post feed folds only money: reviews and comments stay one post each. */
+const POST_GROUPED_KINDS: readonly ActivityGroupKind[] = ['funding'];
+
+/** Rows for the compact post feed (`ActivityPostRow`): contributions to one fundraise folded, nothing else. */
+export function groupActivityPosts(entries: FeedEntry[]): ActivityRow[] {
+  return groupActivityRows(entries, { kinds: POST_GROUPED_KINDS });
+}
