@@ -13,7 +13,9 @@ function useArtworkStep(complete: boolean) {
   useEffect(() => {
     if (complete) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const timers = [650, 3950, 7250].map((ms, i) => window.setTimeout(() => setStep(i + 1), ms));
+    const timers = [650, 3950, 7250].map((ms, i) =>
+      window.setTimeout(() => setStep((s) => Math.max(s, i + 1)), ms)
+    );
     function settle() {
       if (motion.matches) {
         timers.forEach(window.clearTimeout);
@@ -66,7 +68,7 @@ export default function FutureField({
 }) {
   const plate = plates[edition];
   const router = useRouter();
-  const { review, ready, stage, busy, error, idea, setIdea, submit, skip } =
+  const { review, ready, stage, busy, error, idea, setIdea, submit, skip, another } =
     useFutureResponse(edition);
   const complete = stage !== 'idea';
   const step = useArtworkStep(complete);
@@ -118,12 +120,36 @@ export default function FutureField({
 
         <section className={css.copy} aria-labelledby="future-heading">
           <h1 id="future-heading" tabIndex={-1} ref={heading} className={css.headline}>
-            What future<em>would you build?</em>
+            {complete ? (
+              <>
+                Thank you<em>for your idea.</em>
+              </>
+            ) : (
+              <>
+                What future<em>would you build?</em>
+              </>
+            )}
           </h1>
           <p className={css.intro}>
-            Imagine one thing science could make possible.
-            <br />
-            What would it be?
+            {!complete ? (
+              <>
+                Imagine one thing science could make possible.
+                <br />
+                What would it be?
+              </>
+            ) : stage === 'contact' ? (
+              <>
+                Want to hear where it leads? We’ll share
+                <br />
+                what everyone imagined after the event.
+              </>
+            ) : (
+              <>
+                It’s part of the picture now.
+                <br />
+                Have another?
+              </>
+            )}
           </p>
           {!complete ? (
             <form
@@ -146,10 +172,6 @@ export default function FutureField({
           ) : stage === 'contact' ? (
             <form className={css.ideaForm} onSubmit={sendContact}>
               <div className={`${css.paper} ${css.contact}`}>
-                <p>
-                  <b>Your idea is in.</b> Want to hear where it leads? We’ll share what everyone
-                  imagined after the event.
-                </p>
                 <div className={css.inputs}>
                   <input
                     name="name"
@@ -180,11 +202,16 @@ export default function FutureField({
               </div>
             </form>
           ) : (
-            <div className={css.receipt}>
-              <span className={css.micro}>
-                <Check size={14} /> Your idea
-              </span>
-              <blockquote>“{idea.trim()}”</blockquote>
+            <div className={css.ideaForm}>
+              <div className={css.receipt}>
+                <span className={css.micro}>
+                  <Check size={14} /> Your idea
+                </span>
+                <blockquote>“{idea.trim()}”</blockquote>
+              </div>
+              <button className={css.cta} type="button" onClick={another}>
+                Add another idea <ArrowUpRight size={17} />
+              </button>
             </div>
           )}
           {error && (

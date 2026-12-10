@@ -266,8 +266,7 @@
   font-size: clamp(15px, 1.1vw, 19px);
   line-height: 1.55;
 }
-.ideaForm,
-.receipt {
+.ideaForm {
   max-width: 445px;
   margin-top: clamp(23px, 3.8vh, 42px);
 }
@@ -325,18 +324,9 @@
 .cta:disabled {
   opacity: 0.76;
 }
-.contact {
+.contact,
+.receipt {
   width: 100%;
-}
-.contact p {
-  color: #c2cadd;
-  font-size: 15px;
-  line-height: 1.45;
-  margin: 0 0 14px;
-}
-.contact b {
-  color: #f0f3ff;
-  font-weight: 600;
 }
 .inputs {
   display: grid;
@@ -495,8 +485,7 @@
     font-size: 14px;
     line-height: 1.45;
   }
-  .ideaForm,
-  .receipt {
+  .ideaForm {
     max-width: none;
     margin-top: 16px;
   }

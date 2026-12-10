@@ -2,28 +2,33 @@ import { useEffect, useRef, useState } from 'react';
 import { FutureFormService, futureFormId } from '@/services/future-form.service';
 
 type Stage = 'idea' | 'contact' | 'done';
-type RecordState = { id: string; idea: string; stage: Stage };
+// Only the response ID (and whether contact details were sent) survives a
+// refresh, so every idea and contact row from one tab shares an ID. The page
+// itself always reopens on a blank idea.
+type Visitor = { id: string; contacted: boolean };
 
-function read(key: string): RecordState | null {
+function read(key: string): Visitor | null {
   try {
     const data = JSON.parse(sessionStorage.getItem(key) || 'null');
-    return data &&
-      typeof data.id === 'string' &&
-      typeof data.idea === 'string' &&
-      ['idea', 'contact', 'done'].includes(data.stage)
-      ? data
+    return data && typeof data.id === 'string'
+      ? { id: data.id, contacted: !!data.contacted }
       : null;
   } catch {
     return null;
   }
 }
 
-function write(key: string, data: RecordState) {
+function write(key: string, data: Visitor) {
   try {
     sessionStorage.setItem(key, JSON.stringify(data));
   } catch {
     // Private browsing/storage restrictions must not prevent a submission.
   }
+}
+
+function newId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 export function useFutureResponse(edition: string) {
@@ -34,16 +39,14 @@ export function useFutureResponse(edition: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const locked = useRef(false);
-  const id = useRef('');
+  const visitor = useRef<Visitor>({ id: '', contacted: false });
   const key = useRef('');
 
   useEffect(() => {
     const review = new URLSearchParams(location.search).get('preview') === '1';
     key.current = review ? `rh:future:preview:${edition}` : `rh:future:${futureFormId}`;
-    const saved = read(key.current);
-    id.current = saved?.id || '';
-    setStage(saved?.stage || 'idea');
-    setIdea(saved?.idea || '');
+    visitor.current = read(key.current) || { id: newId(), contacted: false };
+    write(key.current, visitor.current);
     setMode(review ? 'review' : 'event');
     setReady(true);
   }, [edition]);
@@ -58,18 +61,14 @@ export function useFutureResponse(edition: string) {
     setBusy(true);
     setError('');
     try {
-      if (!id.current) {
-        const bytes = crypto.getRandomValues(new Uint8Array(16));
-        id.current = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-      }
-      // Stash the answer under a stable ID before dispatch, so a failed
-      // request (including a reload) can be retried without losing the text.
-      if (isIdea) write(key.current, { id: id.current, idea: text, stage: 'idea' });
       if (mode === 'event')
-        await FutureFormService.send(id.current, isIdea ? { idea: text } : data);
-      const next = isIdea ? 'contact' : 'done';
-      write(key.current, { id: id.current, idea: text, stage: next });
-      setStage(next);
+        await FutureFormService.send(visitor.current.id, isIdea ? { idea: text } : data);
+      if (!isIdea) {
+        visitor.current = { ...visitor.current, contacted: true };
+        write(key.current, visitor.current);
+      }
+      // Someone who already left details goes straight to the thank-you.
+      setStage(isIdea && !visitor.current.contacted ? 'contact' : 'done');
     } catch {
       setError(
         isIdea
@@ -84,10 +83,27 @@ export function useFutureResponse(edition: string) {
 
   function skip() {
     if (locked.current || stage !== 'contact') return;
-    write(key.current, { id: id.current, idea: idea.trim(), stage: 'done' });
     setError('');
     setStage('done');
   }
 
-  return { review: mode === 'review', ready, stage, busy, error, idea, setIdea, submit, skip };
+  function another() {
+    if (locked.current || stage !== 'done') return;
+    setIdea('');
+    setError('');
+    setStage('idea');
+  }
+
+  return {
+    review: mode === 'review',
+    ready,
+    stage,
+    busy,
+    error,
+    idea,
+    setIdea,
+    submit,
+    skip,
+    another,
+  };
 }
