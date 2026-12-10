@@ -4,12 +4,13 @@ const originalExamples = [
   'An ocean that can heal itself.',
 ] as const;
 
-const landscapeExamples = [
-  'Clean water wherever we live.',
-  'More room for nature.',
-  'Places where anyone can discover something new.',
-  'Clean energy for every community.',
-  'A chance to explore beyond Earth.',
+const medicineExamples = [
+  'A cure for Alzheimer’s.',
+  'Cancer caught years before it spreads.',
+  'A treatment for every rare disease.',
+  'New organs grown from your own cells.',
+  'Antibiotics that outsmart resistance.',
+  'Healthy lives well past 100.',
 ] as const;
 
 interface Plate {
@@ -143,7 +144,7 @@ export const plates = {
     opening: 'A harbor above the weather.',
     art: 'A crescent-shaped terrace reaches out over a sea of clouds. Blue light travels from its bridge to an open spillway.',
     reveal: 'Your idea opens a golden spillway, sending light down a waterfall into the clouds.',
-    examples: landscapeExamples,
+    examples: medicineExamples,
   },
   garden: {
     number: '10',
@@ -153,7 +154,7 @@ export const plates = {
     opening: 'A garden where the land gives way to sea.',
     art: 'Blue light follows the glass ribs of a spiral greenhouse above the ocean toward one empty pane at its heart.',
     reveal: 'Your idea lights the central glass pane of the ocean garden in gold.',
-    examples: landscapeExamples,
+    examples: medicineExamples,
   },
   lift: {
     number: '11',
@@ -164,7 +165,7 @@ export const plates = {
     art: 'A silver station circles a tether above the curve of Earth. Blue light follows the cable to a dark observation gallery.',
     reveal:
       'Your idea opens a golden observation gallery on the orbital station, high above Earth.',
-    examples: landscapeExamples,
+    examples: medicineExamples,
   },
   earthport: {
     number: '12',
@@ -174,7 +175,7 @@ export const plates = {
     opening: 'Every ascent starts in a neighborhood.',
     art: 'A waterfront city gathers around the twin pylons of a space elevator. Three districts light up below an unlit glass lobby.',
     reveal: 'Your idea fills the glass lobby with gold above the waterfront.',
-    examples: landscapeExamples,
+    examples: medicineExamples,
   },
   rimlight: {
     number: '13',
@@ -184,7 +185,7 @@ export const plates = {
     opening: 'A whole city built into the curve of a crater.',
     art: 'Blue galleries step down the walls of a lunar crater. A single tilted mirror waits above the terraces.',
     reveal: 'Your idea tips sunlight into the crater, lighting its civic mirror in gold.',
-    examples: landscapeExamples,
+    examples: medicineExamples,
   },
   inward: {
     number: '14',
@@ -195,7 +196,7 @@ export const plates = {
     art: 'Riverfront neighborhoods curve overhead inside an orbital habitat. Blue light reaches a missing panel in the daylight strip.',
     reveal:
       'Your idea lights the overhead panel in gold and casts morning light over the river city.',
-    examples: landscapeExamples,
+    examples: medicineExamples,
   },
 } as const satisfies Record<string, Plate>;
 
