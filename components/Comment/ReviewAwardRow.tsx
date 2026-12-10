@@ -60,7 +60,7 @@ export function ReviewAwardRow({
           className="flex min-h-[30px] min-w-[220px] flex-1 items-center gap-2.5 text-left"
         >
           <span aria-hidden="true" className="shrink-0">
-            <Avatar src={image || undefined} alt="" size="xs" disableTooltip />
+            <Avatar src={image || undefined} alt={name} size="xs" disableTooltip />
           </span>
           <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-gray-900">
             {name}
