@@ -193,7 +193,7 @@ export function PointAnswersEditor({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800">
-        <span>Answer the points you can review. Skip the rest.</span>
+        <span>Answer the points you know well. Skip any you're not confident about.</span>
         <span className="font-semibold" aria-live="polite">
           {counts}
         </span>
