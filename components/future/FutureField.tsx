@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Check, ChevronDown, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { useRotatingExample } from '@/components/Home/useRotatingExample';
 import { useFutureResponse } from '@/hooks/useFutureResponse';
@@ -114,30 +114,6 @@ export default function FutureField({
           >
             {illustration}
           </div>
-          <figcaption className={css.caption}>
-            <div className={css.pips} aria-hidden="true">
-              {[1, 2, 3].map((i) => (
-                <i key={i} data-lit={step >= i} />
-              ))}
-              <i className={css.finalPip} data-lit={complete} />
-            </div>
-            <div key={complete ? 'final' : step} className={css.plateNote}>
-              <span className={css.micro}>
-                {complete
-                  ? 'Final piece  /  Your idea'
-                  : step
-                    ? `Example idea  /  0${step}`
-                    : 'A study in possibility'}
-              </span>
-              <span className={css.quotation}>
-                {complete
-                  ? `“${idea.trim()}”`
-                  : step
-                    ? `“${plate.examples[step - 1]}”`
-                    : plate.opening}
-              </span>
-            </div>
-          </figcaption>
         </figure>
 
         <section className={css.copy} aria-labelledby="future-heading">
@@ -219,12 +195,8 @@ export default function FutureField({
         </section>
       </div>
 
-      <footer className={css.footer}>
-        <span className={css.plateLabel}>
-          <Plus size={14} strokeWidth={1.4} /> Plate {plate.number} <b>/</b>{' '}
-          <span>{plate.title}</span>
-        </span>
-        {review ? (
+      {review && (
+        <footer className={css.footer}>
           <label className={css.editions}>
             Browse editions <ChevronDown size={13} aria-hidden="true" />
             <select
@@ -243,12 +215,8 @@ export default function FutureField({
               ))}
             </select>
           </label>
-        ) : (
-          <span className={css.medium}>
-            {plate.medium} <Plus size={14} strokeWidth={1.4} />
-          </span>
-        )}
-      </footer>
+        </footer>
+      )}
     </main>
   );
 }

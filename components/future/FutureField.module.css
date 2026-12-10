@@ -142,8 +142,6 @@
   border-bottom: 1px solid var(--rule);
 }
 .masthead,
-.plateLabel,
-.medium,
 .editions,
 .receipt .micro {
   display: flex;
@@ -227,60 +225,11 @@
 .field[data-edition='inward'] {
   --accent: #a9e3df;
 }
-.caption {
-  position: absolute;
-  left: 16%;
-  bottom: 5%;
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 42px;
-}
-.pips {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
-}
-.pips i {
-  height: 12px;
-  width: 3px;
-  background: #293650;
-  transform: skew(-18deg);
-}
-.pips i[data-lit='true'] {
-  background: var(--accent);
-}
-.pips .finalPip {
-  outline: 1px solid var(--accent);
-  outline-offset: -1px;
-  background: transparent;
-}
-.pips .finalPip[data-lit='true'] {
-  outline: 0;
-  background: #ffce75;
-}
-.plateNote {
-  display: grid;
-  min-width: 0;
-  gap: 5px;
-  animation: appear 0.7s ease-out both;
-}
 .micro {
   color: #a7b6d2;
   letter-spacing: 0.15em;
   font-size: 10px;
   line-height: 1.4;
-}
-.quotation {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font:
-    italic clamp(15px, 1.35vw, 21px)/1.22 Georgia,
-    serif;
-  color: #e0e6f4;
 }
 .copy {
   grid-column: 1;
@@ -440,19 +389,9 @@
   min-height: 66px;
   border-top: 1px solid var(--rule);
   color: #b6c2da;
+  justify-content: flex-end;
   font-size: 10px;
   letter-spacing: 0.11em;
-}
-.plateLabel,
-.medium {
-  gap: 12px;
-}
-.plateLabel b {
-  color: #6b7896;
-  font-weight: 400;
-}
-.plateLabel > span {
-  color: #e3e9f8;
 }
 .editions {
   position: relative;
@@ -504,13 +443,11 @@
   .illustration {
     inset: -5% -17% 5% -9%;
   }
-  .caption {
-    left: 9%;
-  }
 }
 @media (max-width: 760px) {
   .field {
     --rim: clamp(20px, 5.2vw, 34px);
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .header {
     min-height: calc(58px + env(safe-area-inset-top));
@@ -546,29 +483,6 @@
   .illustration {
     inset: -6% calc(-1 * var(--rim) - 5%) 23px;
   }
-  .caption {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    min-height: 28px;
-    gap: 10px;
-  }
-  .pips {
-    gap: 3px;
-  }
-  .pips i {
-    height: 10px;
-    width: 2px;
-  }
-  .plateNote {
-    gap: 2px;
-  }
-  .caption .micro {
-    font-size: 8px;
-  }
-  .quotation {
-    font-size: 14px;
-  }
   .copy {
     padding: 24px 0 23px;
   }
@@ -599,10 +513,6 @@
     padding-bottom: env(safe-area-inset-bottom);
     font-size: 9px;
     letter-spacing: 0.08em;
-  }
-  .plateLabel,
-  .medium {
-    gap: 7px;
   }
   .editions {
     min-height: 32px;
