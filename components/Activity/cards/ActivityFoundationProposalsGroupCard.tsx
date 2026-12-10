@@ -3,7 +3,6 @@
 import { FC, useState } from 'react';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { ActivityActor } from './ActivityActor';
 import { ActivityCardMenu } from './ActivityCardMenu';
 import { ACTIVITY_CONTENT_DIVIDER, ActivityCardShell } from './ActivityCardShell';
@@ -31,7 +30,6 @@ export const ActivityFoundationProposalsGroupCard: FC<
   const { entries, latestEntry, work, works, author } = row;
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
 
   const latestEntryId = String(latestEntry.id);
   const cover = getWorkCoverPresentation(latestEntry, work, { showUSD, exchangeRate });
@@ -52,12 +50,7 @@ export const ActivityFoundationProposalsGroupCard: FC<
         timestamp={latestEntry.timestamp}
         menu={<ActivityCardMenu work={work} hideableEntries={entries} />}
       >
-        <ActivityWorkCover
-          work={work}
-          cover={cover}
-          onNavigate={() => updateLastClickedEntryId(latestEntryId)}
-          className="mt-3"
-        />
+        <ActivityWorkCover work={work} cover={cover} className="mt-3" />
 
         {otherWorks.length > 0 && (
           <div className={ACTIVITY_CONTENT_DIVIDER}>
@@ -72,7 +65,6 @@ export const ActivityFoundationProposalsGroupCard: FC<
                     <ActivityWorkLink
                       work={other}
                       trailing={goalUsd ? `${formatCompactAmount(goalUsd)} goal` : undefined}
-                      onNavigate={() => updateLastClickedEntryId(latestEntryId)}
                     />
                   </li>
                 );

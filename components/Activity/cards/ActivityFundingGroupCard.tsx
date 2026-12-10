@@ -3,7 +3,6 @@
 import { FC } from 'react';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { ActivityActor } from './ActivityActor';
 import { ActivityCardMenu } from './ActivityCardMenu';
 import { ActivityCardShell } from './ActivityCardShell';
@@ -26,7 +25,6 @@ export const ActivityFundingGroupCard: FC<ActivityFundingGroupCardProps> = ({ ro
   const { entries, latestEntry, work, funders, totals } = row;
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
 
   const latestEntryId = String(latestEntry.id);
   const cover = getWorkCoverPresentation(latestEntry, work, { showUSD, exchangeRate });
@@ -50,12 +48,7 @@ export const ActivityFundingGroupCard: FC<ActivityFundingGroupCardProps> = ({ ro
         timestamp={latestEntry.timestamp}
         menu={<ActivityCardMenu work={work} hideableEntries={entries} />}
       >
-        <ActivityWorkCover
-          work={work}
-          cover={cover}
-          onNavigate={() => updateLastClickedEntryId(latestEntryId)}
-          className="mt-3"
-        />
+        <ActivityWorkCover work={work} cover={cover} className="mt-3" />
 
         <ActivityCardFooter
           entry={latestEntry}

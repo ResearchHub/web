@@ -12,7 +12,6 @@ import { FeedItemActions } from '@/components/Feed/FeedItemActions';
 import { CardWrapper } from './CardWrapper';
 import { cn } from '@/utils/styles';
 import { stripHtml } from '@/utils/stringUtils';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { BountyInfoSummary } from '@/components/Bounty/BountyInfoSummary';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -162,19 +161,12 @@ export const BaseFeedItem: FC<BaseFeedItemProps> = ({
   const content = entry.content;
   const author = content.createdBy;
   const isClickable = !!href;
-  const { updateLastClickedEntryId } = useNavigation();
   const router = useRouter();
 
   const entryIdKey = `${entry.contentType}:${entry.id}`;
 
   const handleClick = () => {
-    if (onFeedItemClick) {
-      onFeedItemClick();
-    }
-
-    if (entry.id) {
-      updateLastClickedEntryId(entryIdKey);
-    }
+    onFeedItemClick?.();
   };
 
   // Handler for bounty details click

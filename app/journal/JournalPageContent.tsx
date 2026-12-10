@@ -35,15 +35,7 @@ export function JournalPageContent() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
 
-  const {
-    entries,
-    isLoading,
-    hasMore,
-    loadMore,
-    restoredScrollPosition,
-    page,
-    lastClickedEntryId,
-  } = useFeed('journal', {
+  const { entries, isLoading, hasMore, loadMore } = useFeed('journal', {
     endpoint: 'journal_v2_feed',
     ordering: journalSort,
   });
@@ -65,10 +57,6 @@ export function JournalPageContent() {
       }
       ordering={journalSort}
       skeletonVariant="registeredReport"
-      activeTab="journal"
-      restoredScrollPosition={restoredScrollPosition}
-      page={page}
-      lastClickedEntryId={lastClickedEntryId ?? undefined}
       noEntriesElement={
         <div className="py-12 text-center">
           <p className="text-gray-400 text-sm">No Registered Reports yet</p>

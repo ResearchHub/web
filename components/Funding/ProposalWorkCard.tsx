@@ -30,7 +30,6 @@ import {
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { useFundraises } from '@/contexts/FundraiseContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { useUser } from '@/contexts/UserContext';
 import { findGrantApplicationIdForPost, type FundingPool } from '@/types/grant';
 import { formatCurrency } from '@/utils/currency';
@@ -77,7 +76,6 @@ function buildFundraiseStats(
 export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate }) => {
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
   const { user } = useUser();
   const router = useRouter();
   const { isGrantScoped, refresh: refreshProposals } = useFundraises();
@@ -153,7 +151,6 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
       : base;
 
   const handleNavigate = () => {
-    updateLastClickedEntryId(entryId);
     onNavigate?.();
   };
 

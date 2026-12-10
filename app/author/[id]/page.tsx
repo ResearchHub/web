@@ -13,7 +13,6 @@ import {
 import { ActivityFeedList, ActivityPostRow } from '@/components/Activity';
 import { groupActivityPosts } from '@/components/Activity/lib/activityGrouping.utils';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
-import { useFeedScrollTracking } from '@/hooks/useFeedScrollTracking';
 import { ModerationTab } from '@/components/profile/ModerationTab';
 import { useOrcidCallback } from '@/components/Orcid/lib/hooks/useOrcidCallback';
 import { useXConnectCallback } from '@/hooks/useXConnectCallback';
@@ -62,25 +61,8 @@ function resolveAuthorTab(tab: string): AuthorTab {
 }
 
 function AuthorActivityFeed({ author }: { author: AuthorProfile }) {
-  const {
-    entries,
-    isLoading,
-    isLoadingMore,
-    hasMore,
-    page,
-    loadMore,
-    feedKey,
-    restoredScrollPosition,
-    lastClickedEntryId,
-  } = useActivityFeed({ authorId: author.id });
-
-  useFeedScrollTracking({
-    feedKey,
-    entries,
-    hasMore,
-    page,
-    restoredScrollPosition,
-    lastClickedEntryId: lastClickedEntryId ?? undefined,
+  const { entries, isLoading, isLoadingMore, hasMore, loadMore } = useActivityFeed({
+    authorId: author.id,
   });
 
   const rows = useMemo(() => groupActivityPosts(entries), [entries]);

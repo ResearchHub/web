@@ -5,7 +5,6 @@ import { CommentReadOnly } from '@/components/Comment/CommentReadOnly';
 import { ActivityCommentPanel } from '@/components/modals/ActivityCommentPanel';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { ActivityActor } from './ActivityActor';
 import { ActivityCardMenu } from './ActivityCardMenu';
 import { ACTIVITY_CONTENT_DIVIDER, ActivityCardShell } from './ActivityCardShell';
@@ -48,7 +47,6 @@ export const ActivityCard: FC<ActivityCardProps> = ({
   const work = getActivityWork(entry);
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   // The panel shows the card's own words, or the comment they reply to.
   const [panelShowsParent, setPanelShowsParent] = useState(false);
@@ -111,12 +109,7 @@ export const ActivityCard: FC<ActivityCardProps> = ({
           </div>
         )}
 
-        <ActivityWorkCover
-          work={work}
-          cover={cover}
-          onNavigate={() => updateLastClickedEntryId(entryId)}
-          className="mt-3"
-        />
+        <ActivityWorkCover work={work} cover={cover} className="mt-3" />
 
         {!hideActions && (
           <ActivityCardFooter

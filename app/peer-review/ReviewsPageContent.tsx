@@ -14,17 +14,7 @@ const SORT_OPTIONS = [
 
 /** The open bounties, two cards across from tablets up, as the homepage lists proposals. */
 export function ReviewsPageContent() {
-  const {
-    entries,
-    isLoading,
-    hasMore,
-    loadMore,
-    sort,
-    handleSortChange,
-    restoredScrollPosition,
-    page,
-    lastClickedEntryId,
-  } = useBounties();
+  const { entries, isLoading, hasMore, loadMore, sort, handleSortChange } = useBounties();
 
   return (
     <FeedContent
@@ -40,9 +30,6 @@ export function ReviewsPageContent() {
           <SortMenu options={SORT_OPTIONS} value={sort} onChange={handleSortChange} />
         </div>
       }
-      restoredScrollPosition={restoredScrollPosition}
-      page={page}
-      lastClickedEntryId={lastClickedEntryId ?? undefined}
       renderEntry={({
         entry,
         index,

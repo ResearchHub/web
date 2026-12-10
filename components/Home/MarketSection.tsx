@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
+import { useCachedState } from '@/hooks/useCachedState';
 import { type HomeSection, useHomeAnalytics } from './homeAnalytics';
 import { ListHeading, SortButtons } from './ListControls';
 import { OpenFundingGrid, RFP_SORTS, type RfpSort } from './OpenFundingGrid';
@@ -35,8 +36,12 @@ function SectionHeading({
  */
 export function MarketSection({ openFunding }: { readonly openFunding: OpenFunding }) {
   const analytics = useHomeAnalytics();
-  const [rfpSort, setRfpSort] = useState<RfpSort>('newest');
-  const [proposalSort, setProposalSort] = useState<ProposalSort>('best');
+  // Back to the homepage keeps the orders picked.
+  const [rfpSort, setRfpSort] = useCachedState<RfpSort>('home:rfp-sort', 'newest');
+  const [proposalSort, setProposalSort] = useCachedState<ProposalSort>(
+    'home:proposal-sort',
+    'best'
+  );
   const [proposalsNear, setProposalsNear] = useState(false);
   const proposalsRef = useSeenOnce<HTMLElement>(() => setProposalsNear(true), '400px 0px');
   const proposals = useOpenProposals(proposalSort, proposalsNear);

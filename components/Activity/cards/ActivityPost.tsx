@@ -6,7 +6,6 @@ import { ActivityCommentPanel } from '@/components/modals/ActivityCommentPanel';
 import { AuthorBadge } from '@/components/ui/AuthorBadge';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { ActivityActionText } from './ActivityActionText';
 import { ActivityAuthorSummary } from './ActivityAuthorSummary';
 import { ActivityCardMenu } from './ActivityCardMenu';
@@ -51,7 +50,6 @@ export const ActivityPost: FC<ActivityPostProps> = ({ entry, profileAuthor }) =>
   const work = getActivityWork(entry);
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   // The panel shows the post's own words, or the comment they reply to.
   const [panelShowsParent, setPanelShowsParent] = useState(false);
@@ -87,7 +85,6 @@ export const ActivityPost: FC<ActivityPostProps> = ({ entry, profileAuthor }) =>
   const openComment = comment ? () => openPanel(false) : undefined;
   const openParent = comment?.parent ? () => openPanel(true) : undefined;
   const panelComment = panelShowsParent && comment?.parent ? comment.parent : comment;
-  const onNavigate = () => updateLastClickedEntryId(entryId);
 
   const words = excerpt && (
     <>
@@ -125,7 +122,6 @@ export const ActivityPost: FC<ActivityPostProps> = ({ entry, profileAuthor }) =>
           ) : (
             <Link
               href={getWorkHrefForComment(work, comment?.kind ?? 'comment')}
-              onClick={onNavigate}
               className={WORDS_CLASS}
             >
               {words}
@@ -137,7 +133,6 @@ export const ActivityPost: FC<ActivityPostProps> = ({ entry, profileAuthor }) =>
           cover={cover}
           cta={cta}
           onOpenComment={openComment}
-          onNavigate={onNavigate}
           className={words ? 'mt-2' : 'mt-1.5'}
         />
       </ActivityPostLayout>
