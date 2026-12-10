@@ -170,6 +170,7 @@ export function PointAnswersEditor({
       : answeredCount === 0
         ? 'Answer at least one point'
         : 'Ready to submit';
+  const COOLDOWN = 'You reviewed recently. You can submit once the wait ends.';
   const counts = [
     `${answeredCount} answered`,
     skippedCount > 0 ? `${skippedCount} skipped` : null,
@@ -232,7 +233,11 @@ export function PointAnswersEditor({
       <div className="flex flex-col-reverse items-start justify-between gap-2 border-t border-gray-200 px-4 py-2.5 mobile:!flex-row mobile:!items-center">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
           {isDraftSaved && <span>Draft saved</span>}
-          <span className={cn(isComplete && 'font-medium text-teal-700')}>{status}</span>
+          {isComplete && !editing && !canReview ? (
+            <span className="font-medium text-amber-700">{COOLDOWN}</span>
+          ) : (
+            <span className={cn(isComplete && 'font-medium text-teal-700')}>{status}</span>
+          )}
         </div>
         <div className="flex gap-2">
           {onCancel ? (
@@ -253,7 +258,7 @@ export function PointAnswersEditor({
             size="sm"
             onClick={submit}
             disabled={!isComplete || isSubmitting || (!editing && !canReview)}
-            tooltip={!isComplete ? status : undefined}
+            tooltip={!isComplete ? status : !editing && !canReview ? COOLDOWN : undefined}
           >
             {isSubmitting ? 'Submitting…' : editing ? 'Save' : 'Submit'}
           </Button>
