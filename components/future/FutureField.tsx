@@ -141,96 +141,74 @@ export default function FutureField({
         </figure>
 
         <section className={css.copy} aria-labelledby="future-heading">
-          {complete && (
-            <div className={`${css.eyebrow} ${css.micro}`}>
-              <span /> A note from you
-            </div>
-          )}
           <h1 id="future-heading" tabIndex={-1} ref={heading} className={css.headline}>
-            {complete ? (
-              <>
-                The future has<em>your mark.</em>
-              </>
-            ) : (
-              <>
-                What future<em>would you build?</em>
-              </>
-            )}
+            What future<em>would you build?</em>
           </h1>
+          <p className={css.intro}>
+            Imagine one thing science could make possible.
+            <br />
+            What would it be?
+          </p>
           {!complete ? (
-            <>
-              <p className={css.intro}>
-                Imagine one thing science could make possible.
-                <br />
-                What would it be?
-              </p>
-              <form
-                className={css.ideaForm}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void submit({ idea });
-                }}
-              >
-                <IdeaInput
-                  examples={plate.examples}
-                  value={idea}
-                  onChange={setIdea}
-                  disabled={!ready || busy}
-                />
-                <button className={css.cta} disabled={!ready || busy || !idea.trim()}>
-                  {busy ? 'Sending…' : 'Add my idea'} <ArrowUpRight size={17} />
-                </button>
-              </form>
-            </>
+            <form
+              className={css.ideaForm}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submit({ idea });
+              }}
+            >
+              <IdeaInput
+                examples={plate.examples}
+                value={idea}
+                onChange={setIdea}
+                disabled={!ready || busy}
+              />
+              <button className={css.cta} disabled={!ready || busy || !idea.trim()}>
+                {busy ? 'Sending…' : 'Add my idea'} <ArrowUpRight size={17} />
+              </button>
+            </form>
           ) : stage === 'contact' ? (
-            <>
-              <p className={css.intro}>Thank you for adding the last piece.</p>
-              <form className={`${css.paper} ${css.contact}`} onSubmit={sendContact}>
-                <div className={css.formBar}>
-                  <h2>Stay in touch?</h2>
-                  <span className={css.micro}>Optional</span>
-                </div>
-                <p>Leave a name, an email, or both for a follow-up after the event.</p>
+            <form className={css.ideaForm} onSubmit={sendContact}>
+              <div className={`${css.paper} ${css.contact}`}>
+                <p>
+                  <b>Your idea is in.</b> Want to hear where it leads? We’ll share what everyone
+                  imagined after the event.
+                </p>
                 <div className={css.inputs}>
-                  <label>
-                    Name
-                    <input
-                      name="name"
-                      autoComplete="name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Email
-                    <input
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </label>
+                  <input
+                    name="name"
+                    aria-label="Name"
+                    placeholder="Name"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                  <input
+                    name="email"
+                    type="email"
+                    aria-label="Email"
+                    placeholder="Email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
-                <div className={css.actions}>
-                  <button className={css.skip} type="button" disabled={busy} onClick={skip}>
-                    Skip for now
-                  </button>
-                  <button className={css.cta} disabled={busy || (!name.trim() && !email.trim())}>
-                    {busy ? 'Sending…' : 'Send details'} <ArrowUpRight size={17} />
-                  </button>
-                </div>
-              </form>
-            </>
-          ) : (
-            <div className={css.finished}>
-              <p className={css.intro}>Thank you for imagining what comes next with us.</p>
-              <div className={css.receipt}>
-                <span className={css.micro}>
-                  <Check size={14} /> Your field note
-                </span>
-                <blockquote>“{idea.trim()}”</blockquote>
               </div>
+              <div className={css.actions}>
+                <button className={css.skip} type="button" disabled={busy} onClick={skip}>
+                  No thanks
+                </button>
+                <button className={css.cta} disabled={busy || (!name.trim() && !email.trim())}>
+                  {busy ? 'Sending…' : 'Keep me posted'} <ArrowUpRight size={17} />
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className={css.receipt}>
+              <span className={css.micro}>
+                <Check size={14} /> Your idea
+              </span>
+              <blockquote>“{idea.trim()}”</blockquote>
             </div>
           )}
           {error && (

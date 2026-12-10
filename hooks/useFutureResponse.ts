@@ -74,7 +74,7 @@ export function useFutureResponse(edition: string) {
       setError(
         isIdea
           ? 'Couldn’t send your idea. Check your connection and try again.'
-          : 'Couldn’t send your details. Your earlier idea is unaffected. Try again or skip.'
+          : 'Couldn’t send your details. Your idea is already in. Try again, or choose No thanks.'
       );
     } finally {
       locked.current = false;

@@ -142,7 +142,6 @@
   border-bottom: 1px solid var(--rule);
 }
 .masthead,
-.eyebrow,
 .plateLabel,
 .medium,
 .editions,
@@ -290,15 +289,6 @@
   padding: clamp(45px, 6.5vh, 100px) 0;
   min-width: 0;
 }
-.eyebrow {
-  gap: 12px;
-  color: var(--accent);
-}
-.eyebrow > span {
-  width: 31px;
-  height: 1px;
-  background: currentColor;
-}
 .headline {
   margin: clamp(20px, 3.2vh, 38px) 0 20px;
   font:
@@ -328,7 +318,6 @@
   line-height: 1.55;
 }
 .ideaForm,
-.contact,
 .receipt {
   max-width: 445px;
   margin-top: clamp(23px, 3.8vh, 42px);
@@ -344,8 +333,8 @@
 .paper:focus-within {
   border-color: rgb(171 195 249 / 62%);
 }
-.formBar,
 .actions {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -387,34 +376,32 @@
 .cta:disabled {
   opacity: 0.76;
 }
-.contact h2 {
-  font:
-    normal 24px/1.1 Georgia,
-    serif;
-  margin: 0;
+.contact {
+  width: 100%;
 }
 .contact p {
   color: #c2cadd;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
-  margin: 9px 0 14px;
+  margin: 0 0 14px;
+}
+.contact b {
+  color: #f0f3ff;
+  font-weight: 600;
 }
 .inputs {
   display: grid;
   grid-template-columns: 1fr 1.35fr;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 10px;
 }
-.inputs label {
-  color: #e5e9f3;
-  font-size: 13px;
+.inputs input::placeholder {
+  color: #a0adc6;
 }
 .inputs input {
   display: block;
   width: 100%;
   min-width: 0;
   min-height: 40px;
-  margin-top: 5px;
   padding: 6px 9px;
   border: 1px solid var(--rule);
   border-radius: 3px;
@@ -585,13 +572,6 @@
   .copy {
     padding: 24px 0 23px;
   }
-  .eyebrow {
-    font-size: 9px;
-    gap: 8px;
-  }
-  .eyebrow > span {
-    width: 22px;
-  }
   .headline {
     font-size: clamp(45px, 11vw, 75px);
     margin: 12px 0;
@@ -602,7 +582,6 @@
     line-height: 1.45;
   }
   .ideaForm,
-  .contact,
   .receipt {
     max-width: none;
     margin-top: 16px;
