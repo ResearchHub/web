@@ -49,13 +49,18 @@ export function PointDecisions({
   unansweredIds,
 }: PointDecisionsProps) {
   const headingId = useId();
+  if (mode === 'award') {
+    return (
+      <AwardDecisions
+        points={points}
+        outcomes={outcomes}
+        onChange={onChange}
+        unansweredIds={unansweredIds}
+      />
+    );
+  }
   const undecided = points.filter((p) => !outcomes[p.id]).length;
-  const hint =
-    mode === 'award'
-      ? 'Every answered point needs your decision.'
-      : undecided > 0
-        ? `Optional. ${undecided} undecided.`
-        : 'Optional.';
+  const hint = undecided > 0 ? `Optional. ${undecided} undecided.` : 'Optional.';
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
@@ -64,9 +69,7 @@ export function PointDecisions({
           id={headingId}
           className="flex items-center gap-1.5 text-[15px] font-semibold text-gray-900"
         >
-          {mode === 'award'
-            ? 'Key insights this bounty asked about'
-            : 'Key insights the reviewers answered'}
+          Key insights the reviewers answered
           <CountBadge count={points.length} />
         </h3>
         <span className="text-[13px] text-gray-600">{hint}</span>
@@ -78,14 +81,146 @@ export function PointDecisions({
             point={point}
             outcome={outcomes[point.id] ?? null}
             onChange={(outcome) => onChange(point.id, outcome)}
-            canClear={mode === 'tip'}
+            canClear
             emptyNote={emptyNote}
-            showAnswers={mode === 'tip'}
-            isUnanswered={!!unansweredIds?.has(point.id)}
           />
         ))}
       </ul>
     </section>
+  );
+}
+
+const TALLY: { verdict: KeyInsightCheck['verdict']; dot: string; label: string }[] = [
+  { verdict: 'agree', dot: 'bg-teal-500', label: 'valid' },
+  { verdict: 'partly', dot: 'bg-amber-400', label: 'partly valid' },
+  { verdict: 'disagree', dot: 'bg-red-500', label: 'not valid' },
+];
+
+/**
+ * The award's decisions as a compact table: one line per point with the
+ * awarded reviewers' tally and the two choices. The answers themselves are
+ * under each reviewer, above.
+ */
+function AwardDecisions({
+  points,
+  outcomes,
+  onChange,
+  unansweredIds,
+}: Pick<PointDecisionsProps, 'points' | 'outcomes' | 'onChange' | 'unansweredIds'>) {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h3 id={headingId} className="text-[15px] font-semibold text-gray-900">
+          Your decisions
+        </h3>
+        <span className="text-xs text-gray-600">Pre-set from the reviewers you award.</span>
+      </div>
+      <table className="w-full table-fixed border-collapse text-[13px]">
+        <colgroup>
+          <col />
+          <col className="w-[104px]" />
+          <col className="w-[214px]" />
+        </colgroup>
+        <thead className="sr-only">
+          <tr>
+            <th>Point</th>
+            <th>Reviewers</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {points.map((point) => (
+            <AwardDecisionRow
+              key={point.id}
+              point={point}
+              outcome={outcomes[point.id] ?? null}
+              onChange={(outcome) => onChange(point.id, outcome)}
+              isUnanswered={!!unansweredIds?.has(point.id)}
+            />
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function AwardDecisionRow({
+  point,
+  outcome,
+  onChange,
+  isUnanswered,
+}: {
+  point: KeyInsightItem;
+  outcome: KeyInsightOutcome | null;
+  onChange: (outcome: KeyInsightOutcome) => void;
+  /** Nobody answered: no decision, it stays open for the editor. */
+  isUnanswered: boolean;
+}) {
+  const title = point.label.trim() || point.description;
+  const isSplit = point.checks.length > 0 && !point.suggestedOutcome && !outcome;
+
+  return (
+    <tr className="border-t border-gray-100">
+      <td
+        className={cn('py-2 pr-3 align-middle', isUnanswered ? 'text-gray-500' : 'text-gray-900')}
+      >
+        <span className="line-clamp-2" title={title}>
+          {title}
+        </span>
+      </td>
+      <td className="w-[92px] py-2 pr-3 align-middle">
+        {isUnanswered ? (
+          <span className="text-gray-500">No answers</span>
+        ) : point.checks.length === 0 ? (
+          <span className="text-gray-400">–</span>
+        ) : (
+          <span className="flex items-center gap-2" aria-label={verdictCounts(point.checks)}>
+            {TALLY.map(({ verdict, dot, label }) => {
+              const count = point.checks.filter((c) => c.verdict === verdict).length;
+              if (count === 0) return null;
+              return (
+                <span key={verdict} title={`${count} ${label}`} className="flex items-center gap-1">
+                  <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', dot)} />
+                  <span className="font-medium text-gray-700">{count}</span>
+                </span>
+              );
+            })}
+            {isSplit && <span className="text-xs font-medium text-amber-700">Split</span>}
+          </span>
+        )}
+      </td>
+      <td className="w-[214px] py-2 text-right align-middle">
+        {isUnanswered ? (
+          <span className="text-gray-500">Stays open</span>
+        ) : (
+          <div
+            role="radiogroup"
+            aria-label={`Decision on ${title}`}
+            className="inline-flex overflow-hidden rounded-lg border border-gray-300"
+          >
+            {OUTCOMES.map((option) => {
+              const isOn = outcome === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={isOn}
+                  onClick={() => onChange(option.value)}
+                  className={cn(
+                    'h-7 border-l border-gray-300 px-2.5 text-xs font-medium transition-colors first:border-l-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500',
+                    isOn ? 'bg-gray-900 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                  )}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </td>
+    </tr>
   );
 }
 
@@ -95,18 +230,12 @@ function PointDecision({
   onChange,
   canClear,
   emptyNote,
-  showAnswers,
-  isUnanswered,
 }: {
   point: KeyInsightItem;
   outcome: KeyInsightOutcome | null;
   onChange: (outcome: KeyInsightOutcome | null) => void;
   canClear: boolean;
   emptyNote: string;
-  /** In the award, the answers are under each reviewer instead. */
-  showAnswers: boolean;
-  /** Nobody answered: no decision, it stays open for the editor. */
-  isUnanswered: boolean;
 }) {
   const labelId = useId();
   const title = point.label.trim() || point.description;
@@ -121,29 +250,21 @@ function PointDecision({
           {title}
         </span>
         <span className="shrink-0 pt-0.5 text-[13px] font-medium leading-[22px] text-gray-700">
-          {point.checks.length > 0 ? verdictCounts(point.checks) : showAnswers ? 'No answers' : ''}
+          {point.checks.length > 0 ? verdictCounts(point.checks) : 'No answers'}
         </span>
       </div>
 
-      {isUnanswered ? (
-        <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">
-          No answers. It stays open for you.
-        </p>
-      ) : point.checks.length === 0 ? (
-        showAnswers && (
-          <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">{emptyNote}</p>
-        )
+      {point.checks.length > 0 ? (
+        <ul className="flex flex-col gap-3 rounded-lg bg-gray-50 px-3 py-2.5">
+          {point.checks.map((check, i) => (
+            <Answer key={check.commentId ?? i} check={check} />
+          ))}
+        </ul>
       ) : (
-        showAnswers && (
-          <ul className="flex flex-col gap-3 rounded-lg bg-gray-50 px-3 py-2.5">
-            {point.checks.map((check, i) => (
-              <Answer key={check.commentId ?? i} check={check} />
-            ))}
-          </ul>
-        )
+        <p className="rounded-lg bg-gray-50 px-3 py-2.5 text-[13px] text-gray-600">{emptyNote}</p>
       )}
 
-      <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', isUnanswered && 'hidden')}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span id={labelId} className="text-[13px] font-semibold text-gray-900">
           Your decision
         </span>

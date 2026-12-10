@@ -787,11 +787,6 @@ export const AwardBountyModal = ({
             onChange={handleOutcome}
             mode="award"
             unansweredIds={unansweredIds}
-            emptyNote={
-              paidKey
-                ? 'None of the reviews you award answered this point.'
-                : 'Award a review above to see its answer here.'
-            }
           />
         </div>
       )}
