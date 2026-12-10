@@ -1,9 +1,9 @@
 'use client';
 
 import { Fragment, type ReactNode, useMemo } from 'react';
-import { ActivityFeedList, ActivityRow } from '@/components/Activity';
+import { ActivityFeedList, ActivityPostRow } from '@/components/Activity';
 import {
-  groupActivityRows,
+  groupActivityPosts,
   type ActivityRow as ActivityRowModel,
 } from '@/components/Activity/lib/activityGrouping.utils';
 import type { MyFundingActivity } from '@/components/Funding/dashboard/hooks/useMyFundingActivity';
@@ -22,7 +22,7 @@ interface MyFundingActivityFeedProps {
 }
 
 /**
- * The Activity tab: everything around the user's funding in Home's own cards,
+ * The Activity tab: everything around the user's funding as /activity's compact posts,
  * newest first, with what arrived since the last visit set apart on top.
  */
 export function MyFundingActivityFeed({
@@ -32,7 +32,7 @@ export function MyFundingActivityFeed({
 }: MyFundingActivityFeedProps) {
   // Headed only when there is something new to set apart from the rest.
   const groups = useMemo(() => {
-    const rows = groupActivityRows(activity.entries);
+    const rows = groupActivityPosts(activity.entries);
     const fresh = seenAt == null ? [] : rows.filter((row) => rowTime(row) > seenAt);
     if (fresh.length === 0) return rows.length ? [{ label: null, rows }] : [];
     const earlier = rows.filter((row) => !fresh.includes(row));
@@ -53,6 +53,7 @@ export function MyFundingActivityFeed({
         loadMore={activity.loadMore}
         isEmpty={isEmpty}
         emptyState={emptyState}
+        compactSkeleton
       >
         {groups.map((group) => (
           <Fragment key={group.label ?? 'all'}>
@@ -70,7 +71,7 @@ export function MyFundingActivityFeed({
               </h3>
             )}
             {group.rows.map((row) => (
-              <ActivityRow key={row.key} row={row} />
+              <ActivityPostRow key={row.key} row={row} />
             ))}
           </Fragment>
         ))}

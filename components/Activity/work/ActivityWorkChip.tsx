@@ -64,14 +64,20 @@ function MetaLine({
       className={cn('flex min-w-0 items-center gap-1.5 text-xs leading-4 text-gray-500', className)}
     >
       {photo && <Avatar src={photo} alt={cover.owner || 'Author'} size={16} disableTooltip />}
-      <span className="min-w-0 truncate">
-        {cover.owner}
-        {cover.stats.map((stat, index) => (
-          <span key={stat.label}>
-            {(cover.owner || index > 0) && ' · '}
-            <ChipStat stat={stat} />
+      {/* Only the name shortens when space runs out, never past a few letters; the
+          rating and money stay whole. */}
+      <span className="flex min-w-0 items-center">
+        {cover.owner && <span className="min-w-[2.5rem] truncate">{cover.owner}</span>}
+        {cover.stats.length > 0 && (
+          <span className="flex-shrink-0 whitespace-pre">
+            {cover.stats.map((stat, index) => (
+              <span key={stat.label}>
+                {(cover.owner || index > 0) && ' · '}
+                <ChipStat stat={stat} />
+              </span>
+            ))}
           </span>
-        ))}
+        )}
       </span>
     </div>
   );
@@ -130,9 +136,18 @@ export const ActivityWorkChip: FC<ActivityWorkChipProps> = ({
           </div>
         </div>
       </Link>
-      <div className="flex items-center justify-between gap-3 pb-1.5 pl-3 pr-1.5 pt-1">
-        <MetaLine cover={cover} />
-        <ActivityCtaButton cta={cta} work={work} onOpenComment={onOpenComment} appearance="text" />
+      {/* On a phone the meta line gets the tile's width and the action the line
+          under it; from tablet up they share a line and the name shortens first. */}
+      <div className="flex flex-col gap-x-3 pb-1.5 pl-3 pr-1.5 pt-1 tablet:flex-row tablet:items-center">
+        <MetaLine cover={cover} className="pr-1.5 tablet:flex-1 tablet:pr-0" />
+        <div className="self-end tablet:ml-auto tablet:self-auto">
+          <ActivityCtaButton
+            cta={cta}
+            work={work}
+            onOpenComment={onOpenComment}
+            appearance="text"
+          />
+        </div>
       </div>
     </div>
   );
