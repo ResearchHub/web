@@ -714,6 +714,10 @@ export const AwardBountyModal = ({
     >;
   }, [shownPoints, picked]);
   // Every answered point needs a decision; one nobody answered may stay in review.
+  const answeredIds = useMemo(
+    () => new Set(points.filter((p) => p.checks.length > 0).map((p) => p.id)),
+    [points]
+  );
   const pointsLeft = points.filter((p) => p.checks.length > 0 && !outcomes[p.id]).length;
   const pointsStaying = points.filter((p) => p.checks.length === 0 && !outcomes[p.id]).length;
   const otherBountyReviews = useMemo(
@@ -941,7 +945,12 @@ export const AwardBountyModal = ({
         </div>
 
         <div className="-mx-6 border-t border-gray-200 px-6 py-4">
-          <AwardDecisions points={shownPoints} outcomes={outcomes} onChange={handleOutcome} />
+          <AwardDecisions
+            points={shownPoints}
+            outcomes={outcomes}
+            onChange={handleOutcome}
+            answeredIds={answeredIds}
+          />
         </div>
 
         <div className="-mx-6 -mb-6 border-t border-gray-200 bg-gray-50 px-6 pb-5 pt-3.5">

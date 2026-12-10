@@ -27,7 +27,15 @@ interface DecisionsProps {
  * reviewers' verdicts, and Confirmed or Not confirmed, pre-set where they
  * agree. A point nobody answered may be left; it stays in review.
  */
-export function AwardDecisions({ points, outcomes, onChange }: DecisionsProps) {
+export function AwardDecisions({
+  points,
+  outcomes,
+  onChange,
+  answeredIds,
+}: DecisionsProps & {
+  /** Points any reviewer answered; `points` carry only the awarded reviews' answers. */
+  answeredIds: Set<number>;
+}) {
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-1">
@@ -41,7 +49,7 @@ export function AwardDecisions({ points, outcomes, onChange }: DecisionsProps) {
             point={point}
             outcome={outcomes[point.id] ?? null}
             onChange={(outcome) => onChange(point.id, outcome)}
-            middle={<Tally checks={point.checks} />}
+            middle={<Tally checks={point.checks} isAnswered={answeredIds.has(point.id)} />}
           />
         ))}
       </ul>
@@ -168,8 +176,10 @@ function DecisionRow({
   );
 }
 
-function Tally({ checks }: { checks: KeyInsightCheck[] }) {
-  if (checks.length === 0) return <span className="text-gray-500">No answers</span>;
+function Tally({ checks, isAnswered }: { checks: KeyInsightCheck[]; isAnswered: boolean }) {
+  if (!isAnswered) return <span className="text-gray-500">No answers</span>;
+  // Answered, but not by a review being awarded yet.
+  if (checks.length === 0) return <span className="text-gray-400">–</span>;
   return (
     <span className="flex items-center gap-2" aria-label={verdictCounts(checks)}>
       {TALLY.map((verdict) => {
