@@ -24,7 +24,8 @@ interface StartContextChipsProps {
  */
 export function StartContextChips({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    // One row: the RFP chip shortens its title rather than dropping to a line of its own.
+    <div className="flex min-w-0 items-center gap-1.5">
       <ProfileChip />
       <RfpChip selectedGrant={selectedGrant} onSelectGrant={onSelectGrant} />
     </div>
@@ -49,6 +50,7 @@ function ProfileChip() {
   return (
     <>
       <Chip
+        className="shrink-0"
         set={connected.length > 0}
         leading={
           connected.length > 0 ? (
@@ -153,6 +155,7 @@ function Chip({
   removeLabel,
   disabled = false,
   testId,
+  className,
 }: {
   /** A lucide glyph before the label, coloured with the chip. */
   readonly icon?: LucideIcon;
@@ -167,6 +170,7 @@ function Chip({
   readonly removeLabel?: string;
   readonly disabled?: boolean;
   readonly testId?: string;
+  readonly className?: string;
 }) {
   return (
     <span
@@ -177,7 +181,8 @@ function Chip({
         set
           ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
           : 'border-dashed border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:bg-gray-50',
-        disabled && 'opacity-60'
+        disabled && 'opacity-60',
+        className
       )}
     >
       <button

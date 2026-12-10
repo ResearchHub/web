@@ -4,6 +4,7 @@ import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
 import { Avatar } from '@/components/ui/Avatar';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
+import { buildAuthorUrl } from '@/utils/url';
 import {
   deadlinePhrase,
   formatDate,
@@ -190,14 +191,36 @@ export function PoolPanel({ rfp }: { rfp: RfpView }) {
       {topBackers.length > 0 && (
         <div className="o-rule mt-8 border-t pt-5">
           <p className="text-[13px] text-[var(--o-mute)]">Top backers</p>
-          <ul className="mt-3 space-y-3">
-            {topBackers.map((b) => (
-              <li key={b.id} className="flex items-center gap-3 text-[15px]">
-                <Avatar src={b.avatarUrl} alt={b.name} size={30} authorId={b.authorId} />
-                <span className="min-w-0 flex-1 truncate">{b.name}</span>
-                <span className="tabular-nums text-[var(--o-soft)]">{formatUsd(b.amountUsd)}</span>
-              </li>
-            ))}
+          <ul className="mt-2 space-y-1">
+            {topBackers.map((b) => {
+              const row = (
+                <>
+                  <Avatar src={b.avatarUrl} alt={b.name} size={30} />
+                  <span className="min-w-0 flex-1 truncate underline-offset-4 group-hover:underline">
+                    {b.name}
+                  </span>
+                  <span className="tabular-nums text-[var(--o-soft)]">
+                    {formatUsd(b.amountUsd)}
+                  </span>
+                </>
+              );
+              return (
+                <li key={b.id} className="text-[15px]">
+                  {/* The whole row goes to the backer's profile, not only the face. */}
+                  {b.authorId ? (
+                    <Link
+                      href={buildAuthorUrl(b.authorId)}
+                      prefetch={false}
+                      className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-[rgb(var(--o-text-rgb)/0.06)]"
+                    >
+                      {row}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-3 py-1">{row}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           {more > 0 && (
             <p className="mt-3 text-[13.5px] text-[var(--o-mute)]">

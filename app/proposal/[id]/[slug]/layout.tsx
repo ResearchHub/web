@@ -134,6 +134,7 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
               work={work}
               fundraise={metadata.fundraising}
               linkedGrant={work.linkedGrant}
+              bounties={metadata.bounties}
             />
           )}
         </PageLayout>
