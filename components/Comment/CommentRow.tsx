@@ -340,6 +340,7 @@ export const CommentRow: FC<CommentRowProps> = ({
           contentId={comment.id}
           feedContentType="COMMENT"
           recipientName={createdBy.fullName}
+          recipientImage={createdBy.authorProfile?.profileImage}
           pointDecisions={tipDecisions}
         />
       )}
