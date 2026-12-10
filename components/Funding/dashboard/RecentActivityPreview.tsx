@@ -2,8 +2,8 @@
 
 import { useMemo } from 'react';
 import { Activity } from 'lucide-react';
-import { ActivityCardSkeleton, ActivityRow } from '@/components/Activity';
-import { groupActivityRows } from '@/components/Activity/lib/activityGrouping.utils';
+import { ActivityPostRow, ActivityPostSkeleton } from '@/components/Activity';
+import { groupActivityPosts } from '@/components/Activity/lib/activityGrouping.utils';
 import { DashboardSection, SeeAllButton } from '@/components/Funding/dashboard/DashboardSection';
 import type { MyFundingActivity } from '@/components/Funding/dashboard/hooks/useMyFundingActivity';
 
@@ -38,7 +38,7 @@ export function RecentActivityPreview({
   onSeeAll,
 }: RecentActivityPreviewProps) {
   const rows = useMemo(
-    () => groupActivityRows(activity.entries).slice(0, PREVIEW_ROWS),
+    () => groupActivityPosts(activity.entries).slice(0, PREVIEW_ROWS),
     [activity.entries]
   );
 
@@ -63,9 +63,9 @@ export function RecentActivityPreview({
   return (
     <DashboardSection title="Recent activity" action={seeAll}>
       {activity.isLoading ? (
-        <ActivityCardSkeleton />
+        <ActivityPostSkeleton />
       ) : (
-        rows.map((row) => <ActivityRow key={row.key} row={row} />)
+        rows.map((row) => <ActivityPostRow key={row.key} row={row} />)
       )}
     </DashboardSection>
   );
