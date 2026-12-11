@@ -11,6 +11,7 @@ import {
 } from '@/components/Funding/lib/fundingAmounts';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { BYLINE_BOX_CLASS, BYLINE_CHIP_CLASS } from '@/components/work/lib/bylineChip';
+import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useFundraises } from '@/contexts/FundraiseContext';
 import { formatCurrency } from '@/utils/currency';
 import { formatTimestamp } from '@/utils/date';
@@ -36,6 +37,7 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
     isPending,
     fundingMechanism,
   } = useGrantPage();
+  const { showUSD } = useCurrencyPreference();
   const isPrize = isAwardMechanism(fundingMechanism);
 
   // One face per applicant, however many proposals they sent.
@@ -88,19 +90,19 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
           // From lg up the sidebar's pool card shows the funders.
           <li className={cn(BYLINE_CHIP_CLASS, 'gap-1.5 lg:hidden')}>
             <FaceStack
-              faces={toBackers(fundingPool.contributors.top, true)}
+              faces={toBackers(fundingPool.contributors.top, showUSD)}
               ringClassName="ring-gray-100"
             />
             {backerCount} funder{pluralizeSuffix(backerCount)} ·{' '}
             <span className="font-mono font-semibold">
-              {formatFundingAmount(fundingPool.amountRaised, true)}
+              {formatFundingAmount(fundingPool.amountRaised, showUSD)}
             </span>
           </li>
         )}
         {fundingPool && donateGg && (
           <li className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
-            {formatFundingAmount(getRfpRaised(fundingPool), true, true)} raised ·{' '}
-            {formatFundingAmount(donateGg, true, true)} via Donate.gg
+            {formatFundingAmount(getRfpRaised(fundingPool), showUSD, true)} raised ·{' '}
+            {formatFundingAmount(donateGg, showUSD, true)} via Donate.gg
           </li>
         )}
         <li className={cn(BYLINE_CHIP_CLASS, applicants.length > 0 && 'gap-1.5')}>
