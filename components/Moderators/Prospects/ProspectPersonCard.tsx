@@ -1,10 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { BadgeCheck, ChevronDown, ChevronUp, ExternalLink, Heart } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import type { ProspectLead, ProspectLeadStatus, ProspectPerson } from '@/types/prospect';
+import type {
+  ProspectLead,
+  ProspectLeadContext,
+  ProspectLeadStatus,
+  ProspectPerson,
+} from '@/types/prospect';
 import { formatTimestamp } from '@/utils/date';
 import {
   FOUND_BY_LABEL,
@@ -27,9 +33,94 @@ interface ProspectPersonCardProps {
   onStatusChange: (person: ProspectPerson, status: ProspectLeadStatus) => void;
 }
 
-/** One post of a person's: what they want, the words that show it, and what it answers. */
-function LeadBody({ lead, showStatus }: Readonly<{ lead: ProspectLead; showStatus: boolean }>) {
-  const { context } = lead;
+/** X's verification types that earn a check mark. */
+function isVerified(verified: string): boolean {
+  return Boolean(verified) && verified !== 'none';
+}
+
+function initial(name: string): string {
+  return (name.trim()[0] ?? '?').toUpperCase();
+}
+
+/**
+ * `text` split around the first run of `quote`'s words, ignoring case and
+ * spacing, so the words that made the post a lead can be marked in it; null
+ * when the post does not contain them.
+ */
+function splitOnQuote(text: string, quote: string): [string, string, string] | null {
+  const words = quote.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return null;
+  const escaped = words.map((word) => word.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const match = new RegExp(escaped.join('\\s+'), 'i').exec(text);
+  if (!match) return null;
+  const end = match.index + match[0].length;
+  return [text.slice(0, match.index), match[0], text.slice(end)];
+}
+
+/** Name, check mark, handle and date, as a post's first line on X. */
+function PostByline({
+  name,
+  username,
+  verified = '',
+  postedAt,
+}: Readonly<{ name: string; username: string; verified?: string; postedAt?: string }>) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm leading-5">
+      <span className="truncate font-semibold text-gray-900">
+        {name || (username ? `@${username}` : 'Unknown author')}
+      </span>
+      {isVerified(verified) && (
+        <BadgeCheck className="h-4 w-4 flex-shrink-0 text-primary-500" aria-label="Verified on X" />
+      )}
+      {name && username && <span className="truncate text-gray-500">@{username}</span>}
+      {postedAt && <span className="text-gray-500">· {formatTimestamp(postedAt)}</span>}
+    </div>
+  );
+}
+
+/** The post a lead quotes, nested in it as on X. */
+function QuotedPost({ context }: Readonly<{ context: ProspectLeadContext }>) {
+  const name = context.authorName || context.author;
+  return (
+    <div className="mt-3 rounded-xl border border-gray-200 p-3">
+      <div className="flex items-center gap-2">
+        <Avatar size={20} alt={name || 'Quoted post'} label={initial(name)} />
+        <PostByline name={context.authorName} username={context.author} />
+      </div>
+      <p className="mt-1 line-clamp-6 whitespace-pre-line break-words text-sm text-gray-800">
+        {context.text}
+      </p>
+    </div>
+  );
+}
+
+/** The post a lead replies to, above it with a thread line, as on X. */
+function ParentPost({ context }: Readonly<{ context: ProspectLeadContext }>) {
+  const name = context.authorName || context.author;
+  return (
+    <div className="flex gap-3">
+      <div className="flex flex-col items-center">
+        <Avatar size={36} alt={name || 'Parent post'} label={initial(name)} />
+        <div className="mt-1 w-0.5 flex-1 bg-gray-200" />
+      </div>
+      <div className="min-w-0 flex-1 pb-4">
+        <PostByline name={context.authorName} username={context.author} />
+        <p className="mt-1 line-clamp-6 whitespace-pre-line break-words text-sm text-gray-700">
+          {context.text}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * One of a person's leads: Claude's read of it, then the post as it looks on
+ * X, with the words that made it a lead marked.
+ */
+function LeadPost({ lead, showStatus }: Readonly<{ lead: ProspectLead; showStatus: boolean }>) {
+  const { author, context } = lead;
+  const marked = lead.evidenceQuote ? splitOnQuote(lead.text, lead.evidenceQuote) : null;
+  const name = author.name || author.username;
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -41,39 +132,66 @@ function LeadBody({ lead, showStatus }: Readonly<{ lead: ProspectLead; showStatu
           </Badge>
         </div>
       </div>
-      {lead.summary && <p className="mt-1 text-sm text-gray-700">{lead.summary}</p>}
-      {lead.evidenceQuote && (
-        <blockquote className="mt-3 whitespace-pre-line border-l-2 border-primary-300 pl-3 text-sm italic text-gray-700">
+      {lead.summary && <p className="mt-1 text-sm text-gray-600">{lead.summary}</p>}
+      {lead.evidenceQuote && !marked && (
+        <blockquote className="mt-2 whitespace-pre-line border-l-2 border-amber-300 pl-3 text-sm italic text-gray-700">
           {lead.evidenceQuote}
         </blockquote>
       )}
-      {context?.text && (
-        <div className="mt-3 rounded-md bg-gray-50 p-3 text-sm">
-          <div className="text-xs font-medium text-gray-500">
-            {context.kind === 'quote' ? 'Quoting' : 'Replying to'}{' '}
-            {context.author ? `@${context.author}` : 'another post'}
+
+      <div className="mt-3 rounded-xl border border-gray-200 p-4">
+        {context?.kind === 'reply' && context.text && <ParentPost context={context} />}
+        <div className="flex gap-3">
+          <Avatar
+            size={36}
+            src={author.avatarUrl || undefined}
+            alt={name}
+            label={author.avatarUrl ? undefined : initial(name)}
+          />
+          <div className="min-w-0 flex-1">
+            <PostByline
+              name={author.name}
+              username={author.username}
+              verified={author.verified}
+              postedAt={lead.postedAt}
+            />
+            {context?.kind === 'reply' && context.author && (
+              <p className="text-xs text-gray-500">Replying to @{context.author}</p>
+            )}
+            <p className="mt-1 whitespace-pre-line break-words text-base text-gray-900">
+              {marked ? (
+                <>
+                  {marked[0]}
+                  <mark className="rounded-sm bg-amber-100 px-0.5 text-inherit">{marked[1]}</mark>
+                  {marked[2]}
+                </>
+              ) : (
+                lead.text
+              )}
+            </p>
+            {context?.kind === 'quote' && context.text && <QuotedPost context={context} />}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+              <span className="inline-flex items-center gap-1">
+                <Heart className="h-3.5 w-3.5" aria-hidden />
+                {formatFollowers(lead.likes)}
+                <span className="sr-only">likes</span>
+              </span>
+              {isXUrl(lead.url) && (
+                <a
+                  href={lead.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-primary-600 hover:underline"
+                >
+                  View on X
+                  <ExternalLink className="h-3 w-3" aria-hidden />
+                </a>
+              )}
+            </div>
           </div>
-          <p className="mt-1 whitespace-pre-line text-gray-700">{context.text}</p>
         </div>
-      )}
-      <div className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
-        <span>Posted {formatTimestamp(lead.postedAt)}</span>
-        <span>· {FOUND_BY_LABEL[lead.source]}</span>
-        {isXUrl(lead.url) && (
-          <>
-            <span>·</span>
-            <a
-              href={lead.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary-600 hover:underline"
-            >
-              Open post
-              <ExternalLink className="h-3 w-3" aria-hidden />
-            </a>
-          </>
-        )}
       </div>
+      <p className="mt-2 text-xs text-gray-500">{FOUND_BY_LABEL[lead.source]}</p>
     </div>
   );
 }
@@ -105,6 +223,12 @@ export function ProspectPersonCard({
   return (
     <article className="rounded-lg border border-gray-200 bg-white p-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
+        <Avatar
+          size={48}
+          src={author.avatarUrl || undefined}
+          alt={author.name || author.username}
+          label={author.avatarUrl ? undefined : initial(author.name || author.username)}
+        />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="font-semibold text-gray-900">{author.name || author.username}</span>
@@ -133,9 +257,9 @@ export function ProspectPersonCard({
         </div>
       </header>
 
-      <div className="mt-3 space-y-4 divide-y divide-gray-100 [&>*+*]:pt-4">
+      <div className="mt-4 space-y-6">
         {shown.map((lead) => (
-          <LeadBody key={lead.id} lead={lead} showStatus={mixed} />
+          <LeadPost key={lead.id} lead={lead} showStatus={mixed} />
         ))}
       </div>
 

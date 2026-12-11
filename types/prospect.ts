@@ -34,6 +34,8 @@ export interface ProspectLeadAuthor {
   followers: number;
   /** X's verification type, such as `blue`, or `none`. */
   verified: string;
+  /** X profile picture; empty for leads saved before it was kept. */
+  avatarUrl: string;
 }
 
 /** The post a lead quotes or replies to. */
@@ -41,6 +43,8 @@ export interface ProspectLeadContext {
   kind: 'quote' | 'reply';
   /** Handle of that post's author, without `@`; empty when unknown. */
   author: string;
+  /** Their display name; empty when unknown or saved before it was kept. */
+  authorName: string;
   text: string;
 }
 
@@ -161,6 +165,7 @@ export const transformProspectLead = createTransformer<any, ProspectLead>((raw) 
     ? {
         kind: raw.context.kind,
         author: raw.context.author ?? '',
+        authorName: raw.context.author_name ?? '',
         text: raw.context.text ?? '',
       }
     : null,
@@ -182,6 +187,7 @@ export const transformProspectLead = createTransformer<any, ProspectLead>((raw) 
     bio: raw.author?.bio ?? '',
     followers: raw.author?.followers ?? 0,
     verified: raw.author?.verified ?? 'none',
+    avatarUrl: raw.author?.avatar_url ?? '',
   },
 }));
 
