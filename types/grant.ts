@@ -48,6 +48,8 @@ export interface FundingPool {
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
+  /** Partner-reported donations, outside the pool's allocatable balances. */
+  donateGg?: (FundingPoolAmount & { live: boolean }) | null;
   acceptsDaf: boolean;
   dafAmountRaised: FundingPoolUsdAmount;
   dafAmountHolding: FundingPoolUsdAmount;
@@ -96,6 +98,9 @@ export function transformFundingPool(raw: any): FundingPool {
     amountHolding: parseFundingPoolAmount(raw.amount_holding),
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
+    donateGg: raw.donate_gg
+      ? { ...parseFundingPoolAmount(raw.donate_gg), live: raw.donate_gg.live === true }
+      : null,
     acceptsDaf: Boolean(raw.accepts_daf),
     dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
     dafAmountHolding: parseFundingPoolUsdAmount(raw.daf_amount_holding),
