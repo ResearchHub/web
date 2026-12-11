@@ -14,7 +14,8 @@ interface AvatarStackProps {
     tooltip?: string;
     authorId?: number;
   }[];
-  size?: 'xxxs' | 'xxs' | 'xs' | 'sm' | 'md';
+  /** A named size, or a diameter in pixels. */
+  size?: 'xxxs' | 'xxs' | 'xs' | 'sm' | 'md' | number;
   maxItems?: number;
   /** Spacing in pixels between avatars. Negative values create overlap. */
   spacing?: number;

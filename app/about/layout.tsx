@@ -29,7 +29,12 @@ const faqItems = [
   {
     question: 'How can I fund research on ResearchHub?',
     answer:
-      'Funders can contribute via RSC, donor-advised funds (DAF) through our partner Endaoment (a 501(c)(3) nonprofit), credit card, or Apple Pay. Donations through Endaoment are tax-deductible.',
+      'Funders can contribute via RSC, credit card, Apple Pay, or a donor-advised fund (DAF) at any US provider, through our partner Endaoment (a 501(c)(3) nonprofit). Donations through Endaoment are tax-deductible.',
+  },
+  {
+    question: 'Can I give from my Fidelity Charitable, Schwab, or Vanguard donor-advised fund?',
+    answer:
+      'Yes. ResearchHub accepts grants from any US donor-advised fund, including Fidelity Charitable, Schwab DAFgiving360, Vanguard Charitable, National Philanthropic Trust, and community foundations. Choose "Another donor-advised fund" when funding a proposal or RFP, then recommend a grant to Endaoment (EIN 84-4661797) for the ResearchHub Charitable Fund with the grant purpose shown. Donors with a DAF at Endaoment can give directly in checkout.',
   },
 ];
 

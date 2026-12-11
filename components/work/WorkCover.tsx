@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 import Image from 'next/image';
+import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
+import { PageBackButton, usePageBack } from '@/app/layouts/components/PageBack';
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/utils/styles';
 
@@ -20,17 +22,33 @@ interface WorkCoverProps {
   imageUrl?: string;
   /** Badges pinned to the cover's top-left corner (pending review, closed). */
   badges?: ReactNode;
-  /** Save, share and the menu, pinned to the top-right corner. */
+  /** Share and the menu, pinned to the top-right corner. */
   actions?: ReactNode;
   /** Above the cover, e.g. the registered-report stage tracker. */
   preTitle?: ReactNode;
   className?: string;
 }
 
-/** A chip for a cover's corner, e.g. "Closed". */
-export function CoverBadge({ children }: { children: ReactNode }) {
+const COVER_BADGE_TONES = {
+  light: 'bg-white/95 text-gray-700',
+  dark: 'bg-gray-900/85 text-white',
+} as const;
+
+/** A chip for a cover's corner, e.g. "Closed"; dark to stand out on a washed-out cover, e.g. "Completed". */
+export function CoverBadge({
+  children,
+  tone = 'light',
+}: {
+  children: ReactNode;
+  tone?: keyof typeof COVER_BADGE_TONES;
+}) {
   return (
-    <span className="inline-flex items-center rounded-md bg-white/95 px-2 py-0.5 text-xs font-semibold text-gray-700 shadow-sm">
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold shadow-sm',
+        COVER_BADGE_TONES[tone]
+      )}
+    >
       {children}
     </span>
   );
@@ -45,19 +63,10 @@ export function CoverEyebrow({ children, className }: { children: ReactNode; cla
   );
 }
 
-// Edge to edge on phones. From tablet, the same box as the narrow page row
-// below (PageLayout's contentWidth="narrow"): its 1012px container, the main
-// column's left padding, and from lg, where the sidebar shows, no right padding
-// so the cover ends on the sidebar's edge. Between tablet and lg there is no
-// sidebar and the main column stops at 860px, so the cover does too. The page
-// tabs under the cover share these widths.
-export const WORK_ROW_CLASS = 'mx-auto w-full max-w-[1012px] tablet:!px-8 lg:!pr-0';
-export const WORK_BOX_WIDTH_CLASS = 'tablet:!max-w-[860px] lg:!max-w-none';
-const COVER_ROW_CLASS = cn(WORK_ROW_CLASS, 'tablet:!pt-6');
-const COVER_BOX_CLASS = cn(
-  WORK_BOX_WIDTH_CLASS,
-  'tablet:!min-h-[280px] tablet:!rounded-lg lg:!min-h-[300px]'
-);
+// Edge to edge on phones. From tablet, a cover page's row (COVER_ROW in
+// app/layouts/pageWidth.ts): the main column and the sidebar together from
+// lg, 860px at most below that. The page tabs under the cover share it.
+const COVER_BOX_CLASS = 'tablet:!min-h-[280px] tablet:!rounded-lg lg:!min-h-[300px]';
 
 /**
  * A work's large cover, for the RFP and proposal pages: its image with the
@@ -79,8 +88,12 @@ export function WorkCover({
   preTitle,
   className,
 }: WorkCoverProps) {
+  // The page's way back sits on the corner wherever the margin beside the
+  // page has no room for it (PageBack).
+  const pageBack = usePageBack();
+
   return (
-    <div className={cn(COVER_ROW_CLASS, className)}>
+    <div className={cn(COVER_ROW, 'tablet:!pt-6', className)}>
       {/* The tracker renders nothing for most works; empty:hidden drops its spacing then. */}
       {preTitle && (
         <div className="mb-3 px-4 pt-4 empty:hidden tablet:!px-0 tablet:!pt-0">{preTitle}</div>
@@ -90,7 +103,8 @@ export function WorkCover({
           'relative isolate overflow-hidden bg-navy',
           // The bar sits at the bottom; the top keeps clear of the actions.
           'tablet:flex tablet:flex-col tablet:justify-end tablet:pt-16',
-          COVER_BOX_CLASS
+          COVER_BOX_CLASS,
+          COVER_ROW_BOX
         )}
       >
         {imageUrl && (
@@ -113,7 +127,7 @@ export function WorkCover({
             Above the title band, which comes later and would otherwise take
             their taps. A phone's cover without an image has the row in the
             flow, over the band. */}
-        {(badges || actions) && (
+        {(badges || actions || pageBack) && (
           <div
             className={cn(
               'pointer-events-none z-10 flex flex-wrap-reverse items-end gap-2',
@@ -122,7 +136,18 @@ export function WorkCover({
                 : 'relative px-3 pt-3 tablet:absolute tablet:inset-x-3 tablet:top-3 tablet:p-0'
             )}
           >
-            {badges && <div className="pointer-events-auto flex gap-1.5">{badges}</div>}
+            {(badges || pageBack) && (
+              <div className="pointer-events-auto flex items-center gap-1.5">
+                {pageBack && (
+                  <PageBackButton
+                    onClick={pageBack.goBack}
+                    onImage
+                    className={pageBack.headerClass}
+                  />
+                )}
+                {badges}
+              </div>
+            )}
             {actions && (
               <div className="pointer-events-auto ml-auto rounded-xl bg-white/90 p-1 shadow-sm backdrop-blur">
                 {actions}
@@ -151,7 +176,7 @@ export function WorkCover({
               <CoverEyebrow className="text-[10.5px] sm:text-xs">{eyebrow}</CoverEyebrow>
             </div>
           )}
-          <h1 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
             {title}
           </h1>
         </div>
@@ -163,8 +188,8 @@ export function WorkCover({
 /** The cover's place while the page loads; on phones, about a wide image's height. */
 export function WorkCoverSkeleton() {
   return (
-    <div className={COVER_ROW_CLASS}>
-      <div className={cn('h-[280px] animate-pulse bg-gray-100', COVER_BOX_CLASS)} />
+    <div className={cn(COVER_ROW, 'tablet:!pt-6')}>
+      <div className={cn('h-[280px] animate-pulse bg-gray-100', COVER_BOX_CLASS, COVER_ROW_BOX)} />
     </div>
   );
 }

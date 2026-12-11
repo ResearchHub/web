@@ -4,12 +4,11 @@ import { type ReactNode, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Work } from '@/types/work';
 import { WorkMetadata } from '@/services/metadata.service';
-import { ContributeToFundraiseModal } from '@/components/modals/ContributeToFundraiseModal';
 import { useGrantPage } from '@/components/Funding/GrantPageContext';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { useFundPanel } from '@/components/Funding/FundPanelContext';
+import { RfpPoolContributePanel } from '@/components/Funding/RfpPoolContributePanel';
 import { CoverBadge } from '@/components/work/WorkCover';
-import { WorkCoverCard } from '@/components/work/WorkCoverCard';
 import type { FundingPool } from '@/types/grant';
 import { WorkHeader } from './WorkHeader';
 import { PendingReviewBadge } from './PendingReviewBadge';
@@ -36,7 +35,7 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
     setFundingPool,
     fundingMechanism,
   } = useGrantPage();
-  const { isFundPanelOpen, closeFundPanel } = useFundPanel();
+  const { isFundPanelOpen, resume, closeFundPanel } = useFundPanel();
   const isPrize = isAwardMechanism(fundingMechanism);
 
   // The panel stays open on its "Added to the pool" screen; the page behind it
@@ -48,10 +47,6 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
     },
     [router, setFundingPool]
   );
-
-  const eyebrow = organization ? `RFP · ${organization}` : 'RFP';
-  // The Add to pool panel opens on the RFP's cover, small.
-  const coverCard = <WorkCoverCard title={work.title} eyebrow={eyebrow} imageUrl={work.image} />;
 
   const badges = isPending ? (
     <PendingReviewBadge />
@@ -65,7 +60,6 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
         work={work}
         metadata={metadata}
         preTitle={preTitle}
-        hideVoteWidget
         // The top bar already says it's an RFP; the cover names who funds it.
         cover={{
           imageUrl: work.image,
@@ -77,23 +71,20 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
         }}
         // Its phone page has the pool (byline, action bar) and the activity
         // (Activity tab) already.
-        hideSidebarButton
+        hideInsightsButton
       />
 
       {fundingPool?.status === 'OPEN' && (
-        <ContributeToFundraiseModal
-          mode="fundingPool"
+        <RfpPoolContributePanel
           isOpen={isFundPanelOpen}
+          resume={resume}
           onClose={closeFundPanel}
           onContributeSuccess={handleContributeSuccess}
           fundingPool={fundingPool}
-          proposalTitle={work.title}
-          variant="panel"
-          topContent={coverCard}
-          isAward={isPrize}
-          successText={`Every dollar in the pool goes to the proposals ${
-            organization || 'the funder'
-          } ${isPrize ? 'awards' : 'picks'}.`}
+          title={work.title}
+          imageUrl={work.image}
+          organization={organization}
+          isPrize={isPrize}
         />
       )}
     </>

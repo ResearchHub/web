@@ -80,7 +80,6 @@ export const FeedItemPost: FC<FeedItemPostProps> = ({
       customActionText={post.postType === 'QUESTION' ? 'asked a question' : 'published an article'}
       maxLength={maxLength}
       onFeedItemClick={onFeedItemClick}
-      showPeerReviews={post.postType !== 'QUESTION'}
       showBountyInfo={showBountyInfo}
       hideReportButton={false}
       footer={footer}

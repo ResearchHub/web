@@ -355,11 +355,11 @@ export function formatNavigationUrl(notification: Notification): string | undefi
   }
 
   if (notification.type === 'RSC_YIELD_OPT_IN') {
-    return '/researchcoin';
+    return '/wallet';
   }
 
   if (notification.type === 'FUNDING_CREDITS_REMINDER') {
-    return '/fund/proposals';
+    return '/proposals';
   }
 
   if (notification.type === 'GRANT_APPROVED' && notification.work) {

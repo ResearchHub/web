@@ -43,7 +43,7 @@ function proposerLabel(work: Work): string | undefined {
  * own menu actions (share link, make public).
  */
 export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderProposalProps) {
-  const { isFundPanelOpen, closeFundPanel } = useFundPanel();
+  const { isFundPanelOpen, resume, closeFundPanel } = useFundPanel();
   // Funding ends on the panel's thank-you screen; the share prompt waits for it to close.
   const hasJustFundedRef = useRef(false);
   const [isMakePublicModalOpen, setIsMakePublicModalOpen] = useState(false);
@@ -149,11 +149,13 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
           eyebrowFace: lead && { name: lead.fullName, image: lead.profileImage },
           badges: closedBadge,
         }}
+        hideInsightsButton
       />
 
       {fundraise && isActive && (
         <ContributeToFundraiseModal
           isOpen={isFundPanelOpen}
+          resume={resume}
           onClose={handleFundPanelClose}
           onContributeSuccess={handleContributeSuccess}
           fundraise={fundraise}

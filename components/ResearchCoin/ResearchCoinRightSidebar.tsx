@@ -21,7 +21,7 @@ const useItems: SidebarItem[] = [
     title: 'Fund research',
     description: 'Support open research proposals on the platform.',
     icon: <Icon name="fund" size={16} color="#4b5563" />,
-    href: '/fund/proposals',
+    href: '/proposals',
   },
   {
     title: 'Open Request for Proposal',
@@ -48,7 +48,7 @@ const earnItems: SidebarItem[] = [
     title: 'Create proposal',
     description: 'Submit a research proposal for community funding.',
     icon: <FundingIcon size={16} color="#4b5563" />,
-    href: '/fund/proposals',
+    href: '/proposals',
   },
   {
     title: 'Complete Peer Reviews',
@@ -60,7 +60,7 @@ const earnItems: SidebarItem[] = [
     title: 'Create endowment',
     description: 'Lock RSC in an endowment and earn yield in the form of funding credits.',
     icon: <Sprout className="w-4 h-4 text-gray-600" />,
-    href: '/researchcoin',
+    href: '/wallet',
   },
 ];
 

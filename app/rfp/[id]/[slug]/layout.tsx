@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       image: work.image,
       publishedTime: work.publishedDate || work.createdDate,
       modifiedTime: work.updatedDate,
-      expirationTime: work.note?.post?.grant?.endDate,
+      expirationTime: work.grant?.endDate,
       authors: work.authors.map((a) => a.authorProfile.fullName),
     });
   } catch {
@@ -59,15 +59,15 @@ export default async function GrantSlugLayout({ params, children }: Props) {
     notFound();
   }
 
-  const grant = work.note?.post?.grant;
+  const grant = work.grant;
   const grantId = grant?.id ?? undefined;
   const grantTitle = grant?.shortTitle || work.title;
 
   const metadata = await MetadataService.get(work.unifiedDocumentId?.toString() || '');
 
-  // Laid out as the proposal page is: the cover with the tabs across the
-  // page under it, then the byline over each tab's content, with the pool card
-  // in the sidebar and an Apply and Fund bar where the sidebar is hidden.
+  // A cover page: the cover with the tabs across the page under it, then the
+  // byline over each tab's content, with the pool card in the sidebar and an
+  // Apply and Fund bar where the sidebar is hidden.
   return (
     <FundPanelProvider>
       <GrantPageProvider
@@ -77,9 +77,7 @@ export default async function GrantSlugLayout({ params, children }: Props) {
         imageUrl={work.image}
       >
         <PageLayout
-          contentWidth="narrow"
-          // The pool card's top lines up with the byline's.
-          rightSidebarTopOffset="aligned"
+          contentWidth="cover"
           fundraiseGrantId={grantId ? Number(grantId) : undefined}
           topBanner={
             <WorkHeaderGrant

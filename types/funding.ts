@@ -116,8 +116,9 @@ export function transformApplicationFundraise(raw: any): ApplicationFundraise {
   const goalRate = computeGoalRate(raw.status, goalUsd, raisedRsc);
 
   const topContributors = (raw.contributors?.top ?? []).map((c: any) => {
-    const firstName = c.first_name ?? c.author_profile?.first_name ?? '';
-    const lastName = c.last_name ?? c.author_profile?.last_name ?? '';
+    // The author profile holds the name the contributor chose to show.
+    const firstName = c.author_profile?.first_name ?? c.first_name ?? '';
+    const lastName = c.author_profile?.last_name ?? c.last_name ?? '';
 
     return {
       id: c.id,
@@ -158,6 +159,7 @@ export interface Application {
   id: number;
   profile: AuthorProfile;
   preregistrationPostId?: number;
+  preregistrationPostSlug?: string;
   fundraise?: ApplicationFundraise;
   reviews?: Review[];
   keyInsight?: KeyInsightData | null;
@@ -168,6 +170,7 @@ export function transformApplication(raw: any): Application {
     id: raw.id,
     profile: transformAuthorProfile(raw.applicant),
     preregistrationPostId: raw.preregistration_post_id ?? undefined,
+    preregistrationPostSlug: raw.preregistration_post_slug || undefined,
     keyInsight: transformKeyInsight(raw.key_insight),
     fundraise: raw.fundraise ? transformApplicationFundraise(raw.fundraise) : undefined,
     reviews: Array.isArray(raw.fundraise?.reviews)

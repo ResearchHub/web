@@ -2,7 +2,7 @@
 
 import { type ReactNode } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { ActivityCardSkeleton } from './cards/ActivityCardSkeleton';
+import { ActivityCardSkeleton, ActivityPostSkeleton } from './cards/ActivityCardSkeleton';
 
 interface ActivityFeedListProps {
   isLoading: boolean;
@@ -11,6 +11,8 @@ interface ActivityFeedListProps {
   loadMore: () => void | Promise<void>;
   isEmpty: boolean;
   skeletonCount?: number;
+  /** Placeholders shaped like compact posts rather than full cards. */
+  compactSkeleton?: boolean;
   emptyState?: ReactNode;
   children: ReactNode;
 }
@@ -26,6 +28,7 @@ export function ActivityFeedList({
   loadMore,
   isEmpty,
   skeletonCount = 6,
+  compactSkeleton = false,
   emptyState,
   children,
 }: ActivityFeedListProps) {
@@ -44,7 +47,9 @@ export function ActivityFeedList({
       {children}
 
       {(isLoading || isLoadingMore) &&
-        [...Array(skeletonCount)].map((_, i) => <ActivityCardSkeleton key={i} />)}
+        [...Array(skeletonCount)].map((_, i) =>
+          compactSkeleton ? <ActivityPostSkeleton key={i} /> : <ActivityCardSkeleton key={i} />
+        )}
 
       {!isLoading &&
         !isLoadingMore &&

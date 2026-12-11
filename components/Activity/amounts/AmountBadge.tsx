@@ -9,11 +9,11 @@ interface AmountBadgeProps {
   size?: 'sm' | 'md';
 }
 
-/** An amount of money in a line of text: green and monospaced, like the cover's figures. */
+/** An amount of money in a line of text: green and monospaced, as on the funding pages. */
 export const AmountBadge: FC<AmountBadgeProps> = ({ className, children, size = 'md' }) => (
   <span
     className={cn(
-      'font-mono text-[length:calc(1em+1px)] font-medium text-green-700',
+      'font-mono text-[length:calc(1em+1px)] font-semibold tabular-nums text-emerald-600',
       size === 'sm' && '!text-xs',
       className
     )}

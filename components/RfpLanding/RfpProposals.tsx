@@ -1,0 +1,331 @@
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
+import { cn } from '@/utils/styles';
+import { formatUsd, formatUsdShort, type LiveRfpView, type RfpProposal } from './liveRfp';
+import { PROPOSALS_ANCHOR, themeStyle, type ProposalsTheme } from './proposalsTheme';
+
+/**
+ * The RFP's proposals on its landing page, in two places: a line in the
+ * hero's box (`ProposalsPreview`) that links down to a section further down
+ * (`RfpProposalsSection`), where the proposals are listed beside what has
+ * been raised and the top backers, as /consciousness does. Everything comes
+ * from the RFP post the page has already loaded, so none of it makes a
+ * request of its own.
+ */
+
+export interface Noun {
+  one: string;
+  many: string;
+}
+
+const plural = (n: number, noun: Noun) => `${n} ${n === 1 ? noun.one : noun.many}`;
+
+/**
+ * The line in the hero's box: the applicants' faces, the count and the
+ * newest title, linking down to the list. Nothing while there are none.
+ */
+export function ProposalsPreview({
+  proposals,
+  count,
+  noun,
+  theme,
+  className,
+}: {
+  proposals: RfpProposal[];
+  count: number;
+  noun: Noun;
+  theme: string | ProposalsTheme;
+  className?: string;
+}) {
+  if (count === 0) return null;
+  const newest = proposals[0];
+  return (
+    <a
+      href={`#${PROPOSALS_ANCHOR}`}
+      style={themeStyle(theme)}
+      className={cn(
+        'group mt-4 flex items-center gap-3 border-t border-[color:var(--rp-line)] pt-4 text-left',
+        className
+      )}
+    >
+      {proposals.length > 0 && (
+        <span className="flex shrink-0 -space-x-2">
+          {proposals.slice(0, 3).map((p) => (
+            <span
+              key={p.id}
+              className="flex rounded-full ring-2 ring-[rgb(var(--rp-text-rgb)/0.12)]"
+            >
+              <Avatar src={p.applicant.avatarUrl} alt={p.applicant.name} size={28} disableTooltip />
+            </span>
+          ))}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-semibold text-[var(--rp-text)] underline decoration-[color:var(--rp-line-2)] underline-offset-4 group-hover:decoration-current">
+          {plural(count, noun)} so far
+        </span>
+        {newest && (
+          <span className="mt-0.5 block truncate text-[13px] text-[var(--rp-mute)]">
+            Newest: {newest.title}
+          </span>
+        )}
+      </span>
+      <ArrowDown
+        aria-hidden
+        className="h-4 w-4 shrink-0 text-[var(--rp-soft)] transition-transform group-hover:translate-y-0.5"
+      />
+    </a>
+  );
+}
+
+/** One proposal: who sent it, its title and, when it raises money, how far it has come. */
+function ProposalRow({ p }: { p: RfpProposal }) {
+  const share = p.raisedUsd != null && p.goalUsd ? Math.min(1, p.raisedUsd / p.goalUsd) : null;
+  return (
+    <li>
+      <Link href={p.href} className="group flex items-start gap-4 py-4">
+        <Avatar src={p.applicant.avatarUrl} alt={p.applicant.name} size={40} disableTooltip />
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 text-[16px] leading-snug text-[var(--rp-text)] group-hover:underline group-hover:decoration-[color:var(--rp-line-2)] group-hover:underline-offset-4">
+            {p.title}
+          </p>
+          <p className="mt-1 truncate text-[13px] text-[var(--rp-mute)]">{p.applicant.name}</p>
+          {p.raisedUsd != null && (
+            <div className="mt-2 flex items-center gap-3 text-[12.5px] tabular-nums text-[var(--rp-soft)]">
+              {share != null && (
+                <span
+                  aria-hidden
+                  className="h-1 w-24 overflow-hidden rounded-full bg-[rgb(var(--rp-text-rgb)/0.1)]"
+                >
+                  <span
+                    className="block h-full rounded-full bg-[var(--rp-accent)]"
+                    style={{ width: `${Math.max(share * 100, 2)}%` }}
+                  />
+                </span>
+              )}
+              {formatUsdShort(p.raisedUsd)}
+              {p.goalUsd ? ` of ${formatUsdShort(p.goalUsd)}` : ''}
+              {p.funded && ' · funded'}
+            </div>
+          )}
+        </div>
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * The proposals as a list: the count as the headline, the newest six, "See
+ * all" on the RFP's page past six, and `action` (the page's apply button)
+ * under them. With none yet, the headline invites the first.
+ */
+export function ProposalList({
+  proposals,
+  count,
+  noun,
+  rfpHref,
+  theme,
+  headingClass,
+  action,
+  shown = 6,
+}: {
+  proposals: RfpProposal[];
+  count: number;
+  noun: Noun;
+  rfpHref: string | null;
+  theme: string | ProposalsTheme;
+  /** The headline's classes: the page's display face and size. */
+  headingClass: string;
+  action?: ReactNode;
+  shown?: number;
+}) {
+  return (
+    <div style={themeStyle(theme)}>
+      <h2 id="proposals-title" className={cn('max-w-[14em] text-[var(--rp-text)]', headingClass)}>
+        {count === 0 ? (
+          <>
+            No {noun.many} yet. <em>The first one sets the bar.</em>
+          </>
+        ) : (
+          <>
+            {plural(count, noun)} <em>so far.</em>
+          </>
+        )}
+      </h2>
+      {proposals.length > 0 && (
+        <ul className="mt-8 divide-y divide-[color:var(--rp-line)] border-y border-[color:var(--rp-line)]">
+          {proposals.slice(0, shown).map((p) => (
+            <ProposalRow key={p.id} p={p} />
+          ))}
+        </ul>
+      )}
+      {rfpHref && count > shown && (
+        <Link
+          href={rfpHref}
+          className="group mt-5 inline-flex items-center gap-2 text-[15px] font-medium text-[var(--rp-text)] underline decoration-[color:var(--rp-line-2)] underline-offset-4 hover:decoration-current"
+        >
+          See all {plural(count, noun)} on the RFP page
+          <ArrowRight
+            aria-hidden
+            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+          />
+        </Link>
+      )}
+      {action && <div className="mt-8">{action}</div>}
+    </div>
+  );
+}
+
+/**
+ * Beside the list: what has been raised for the call, who put it up, the
+ * top backers with what each gave, `action` (the page's fund button) and a
+ * link to the RFP's own page.
+ */
+export function BackersPanel({
+  rfp,
+  theme,
+  amountClass,
+  action,
+}: {
+  rfp: Pick<LiveRfpView, 'totalUsd' | 'funder' | 'backers' | 'backerCount' | 'rfpHref'>;
+  theme: string | ProposalsTheme;
+  /** The big amount's classes: the page's display face. */
+  amountClass: string;
+  action?: ReactNode;
+}) {
+  const top = rfp.backers.slice(0, 8);
+  const more = rfp.backerCount - top.length;
+  return (
+    <aside
+      aria-label="Funding"
+      style={themeStyle(theme)}
+      className="rounded-[20px] border border-[color:var(--rp-line)] bg-[var(--rp-ground-2)] p-6 tablet:p-7"
+    >
+      <p className="text-[14px] text-[var(--rp-mute)]">Raised so far</p>
+      <p
+        className={cn(
+          'mt-1 text-[48px] leading-none tabular-nums text-[var(--rp-text)]',
+          amountClass
+        )}
+      >
+        {formatUsd(rfp.totalUsd)}
+      </p>
+      {rfp.funder && (
+        <p className="mt-3 text-[14.5px] text-[var(--rp-soft)]">
+          Funded by{' '}
+          {rfp.funder.profileHref ? (
+            <Link
+              href={rfp.funder.profileHref}
+              className="font-semibold text-[var(--rp-text)] underline decoration-[color:var(--rp-line-2)] underline-offset-4 hover:decoration-current"
+            >
+              {rfp.funder.name}
+            </Link>
+          ) : (
+            <span className="font-semibold text-[var(--rp-text)]">{rfp.funder.name}</span>
+          )}
+          {rfp.backerCount > 0 &&
+            ` and ${rfp.backerCount} ${rfp.backerCount === 1 ? 'backer' : 'backers'}`}
+        </p>
+      )}
+
+      {action && <div className="mt-6">{action}</div>}
+
+      {top.length > 0 && (
+        <div className="mt-7 border-t border-[color:var(--rp-line)] pt-5">
+          <p className="text-[13px] text-[var(--rp-mute)]">Top backers</p>
+          <ul className="mt-3 space-y-3">
+            {top.map((b) => (
+              <li key={b.id} className="flex items-center gap-3 text-[15px] text-[var(--rp-text)]">
+                <Avatar src={b.avatarUrl} alt={b.name} size={30} authorId={b.authorId} />
+                <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                <span className="tabular-nums text-[var(--rp-soft)]">{formatUsd(b.amountUsd)}</span>
+              </li>
+            ))}
+          </ul>
+          {more > 0 && (
+            <p className="mt-3 text-[13.5px] text-[var(--rp-mute)]">
+              and {more} more {more === 1 ? 'backer' : 'backers'}
+            </p>
+          )}
+        </div>
+      )}
+
+      {rfp.rfpHref && (
+        <Link
+          href={rfp.rfpHref}
+          className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--rp-soft)] hover:text-[var(--rp-text)]"
+        >
+          View the RFP page
+          <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+        </Link>
+      )}
+    </aside>
+  );
+}
+
+/**
+ * The proposals section: the list on the left, the money and the top
+ * backers on the right (stacked on phones). It renders once the RFP is
+ * loaded, with an invitation in place of the list while there are no
+ * proposals. `pool={false}` leaves the panel out, for a call with one funder
+ * and nothing to add (then the section waits for its first proposal).
+ */
+export function RfpProposalsSection({
+  rfp,
+  noun,
+  theme,
+  displayClass,
+  apply,
+  fund,
+  pool = true,
+}: {
+  rfp: Pick<
+    LiveRfpView,
+    | 'grantId'
+    | 'proposals'
+    | 'proposalCount'
+    | 'rfpHref'
+    | 'totalUsd'
+    | 'funder'
+    | 'backers'
+    | 'backerCount'
+  >;
+  noun: Noun;
+  theme: string | ProposalsTheme;
+  /** The page's display face. */
+  displayClass: string;
+  apply?: ReactNode;
+  fund?: ReactNode;
+  pool?: boolean;
+}) {
+  if (rfp.grantId == null) return null;
+  if (!pool && rfp.proposalCount === 0) return null;
+  return (
+    <section
+      id={PROPOSALS_ANCHOR}
+      aria-labelledby="proposals-title"
+      className="scroll-mt-10 py-16 tablet:py-28"
+    >
+      <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-12 px-5 tablet:px-10 content-md:grid-cols-12 content-md:gap-16 content-lg:px-12">
+        <div className={pool ? 'content-md:col-span-7' : 'content-md:col-span-12'}>
+          <ProposalList
+            proposals={rfp.proposals}
+            count={rfp.proposalCount}
+            noun={noun}
+            rfpHref={rfp.rfpHref}
+            theme={theme}
+            headingClass={cn(displayClass, 'text-[clamp(32px,4vw,52px)] leading-[1.04]')}
+            action={apply}
+          />
+        </div>
+        {pool && (
+          <div className="content-md:col-span-5">
+            <BackersPanel rfp={rfp} theme={theme} amountClass={displayClass} action={fund} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

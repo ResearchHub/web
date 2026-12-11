@@ -199,3 +199,46 @@ export const updateReplyDeep = (comments: Comment[], updatedComment: Comment): C
     return comment;
   });
 };
+
+/**
+ * One line of a comment's thread: a reply, or the "show more replies" control for
+ * the comment whose replies aren't all loaded yet. A flattened reply to another reply
+ * names that reply's author in `replyingTo`, since it no longer sits under it.
+ */
+export type ThreadEntry =
+  | { kind: 'reply'; comment: Comment; replyingTo?: string }
+  | { kind: 'more'; parentId: number; remaining: number };
+
+/**
+ * Lists the "show more replies" entry when not all of a comment's replies are loaded.
+ * With none loaded, the count covers every reply below, since loading brings them all.
+ */
+const listMoreReplies = (parent: Comment): ThreadEntry[] => {
+  const loaded = parent.replies?.length ?? 0;
+  const remaining = loaded ? parent.childrenCount - loaded : parent.hiddenRepliesCount;
+  return parent.childrenCount > loaded ? [{ kind: 'more', parentId: parent.id, remaining }] : [];
+};
+
+/** Lists a comment's direct replies, each to draw its own thread beneath it. */
+export const listReplies = (parent: Comment): ThreadEntry[] => [
+  ...(parent.replies ?? []).map(
+    (reply): ThreadEntry => ({ kind: 'reply', comment: { ...reply, parentId: parent.id } })
+  ),
+  ...listMoreReplies(parent),
+];
+
+/**
+ * Flattens a comment's replies, and replies to those replies, into one column in
+ * reading order, so the thread shows only one level deep under its comment.
+ * `replyingTo` is the author of `parent` when `parent` is itself a reply.
+ */
+export const flattenThread = (parent: Comment, replyingTo?: string): ThreadEntry[] => {
+  const entries: ThreadEntry[] = [];
+  for (const reply of parent.replies ?? []) {
+    entries.push(
+      { kind: 'reply', comment: { ...reply, parentId: parent.id }, replyingTo },
+      ...flattenThread(reply, reply.createdBy.fullName)
+    );
+  }
+  return [...entries, ...listMoreReplies(parent)];
+};

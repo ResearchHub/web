@@ -2,6 +2,7 @@
 
 import { BountyFeedItem } from '@/components/Bounty/BountyFeedItem';
 import { FeedContent } from '@/components/Feed/FeedContent';
+import { CARD_GRID, CardGridSkeleton } from '@/components/Home/OpenFundingCard';
 import { SortMenu } from '@/components/ui/SortMenu';
 import { useBounties } from '@/hooks/useBounties';
 
@@ -11,18 +12,9 @@ const SORT_OPTIONS = [
   { label: 'RSC amount', value: '-total_amount' },
 ];
 
+/** The open bounties, two cards across from tablets up, as the homepage lists proposals. */
 export function ReviewsPageContent() {
-  const {
-    entries,
-    isLoading,
-    hasMore,
-    loadMore,
-    sort,
-    handleSortChange,
-    restoredScrollPosition,
-    page,
-    lastClickedEntryId,
-  } = useBounties();
+  const { entries, isLoading, hasMore, loadMore, sort, handleSortChange } = useBounties();
 
   return (
     <FeedContent
@@ -31,15 +23,13 @@ export function ReviewsPageContent() {
       hasMore={hasMore}
       loadMore={loadMore}
       ordering={sort}
+      wideContent
+      grid={{ className: CARD_GRID, skeleton: <CardGridSkeleton count={4} /> }}
       filters={
         <div className="mb-2 mt-2 flex items-center justify-end sm:mt-4">
           <SortMenu options={SORT_OPTIONS} value={sort} onChange={handleSortChange} />
         </div>
       }
-      skeletonVariant="proposalWork"
-      restoredScrollPosition={restoredScrollPosition}
-      page={page}
-      lastClickedEntryId={lastClickedEntryId ?? undefined}
       renderEntry={({
         entry,
         index,
@@ -58,9 +48,9 @@ export function ReviewsPageContent() {
         />
       )}
       noEntriesElement={
-        <div className="py-12 text-center">
-          <p className="text-gray-500">No open peer-review bounties</p>
-        </div>
+        <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
+          No open peer-review bounties right now.
+        </p>
       }
     />
   );

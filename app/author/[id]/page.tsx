@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useState, useTransition } from 'react';
+import { use, useEffect, useMemo, useState, useTransition } from 'react';
 import { useAuthorInfo } from '@/hooks/useAuthor';
 import { useUser } from '@/contexts/UserContext';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,10 +10,9 @@ import {
   RadiatingDotTabIcon,
   RadiatingDotTabIconActive,
 } from '@/components/ui/RadiatingDotTabIcon';
-import { ActivityFeedList, ActivityRow } from '@/components/Activity';
-import { groupActivityRows } from '@/components/Activity/lib/activityGrouping.utils';
+import { ActivityFeedList, ActivityPostRow } from '@/components/Activity';
+import { groupActivityPosts } from '@/components/Activity/lib/activityGrouping.utils';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
-import { useFeedScrollTracking } from '@/hooks/useFeedScrollTracking';
 import { ModerationTab } from '@/components/profile/ModerationTab';
 import { useOrcidCallback } from '@/components/Orcid/lib/hooks/useOrcidCallback';
 import { useXConnectCallback } from '@/hooks/useXConnectCallback';
@@ -62,28 +61,11 @@ function resolveAuthorTab(tab: string): AuthorTab {
 }
 
 function AuthorActivityFeed({ author }: { author: AuthorProfile }) {
-  const {
-    entries,
-    isLoading,
-    isLoadingMore,
-    hasMore,
-    page,
-    loadMore,
-    feedKey,
-    restoredScrollPosition,
-    lastClickedEntryId,
-  } = useActivityFeed({ authorId: author.id });
-
-  useFeedScrollTracking({
-    feedKey,
-    entries,
-    hasMore,
-    page,
-    restoredScrollPosition,
-    lastClickedEntryId: lastClickedEntryId ?? undefined,
+  const { entries, isLoading, isLoadingMore, hasMore, loadMore } = useActivityFeed({
+    authorId: author.id,
   });
 
-  const rows = groupActivityRows(entries);
+  const rows = useMemo(() => groupActivityPosts(entries), [entries]);
 
   return (
     <ActivityFeedList
@@ -92,9 +74,10 @@ function AuthorActivityFeed({ author }: { author: AuthorProfile }) {
       hasMore={hasMore}
       loadMore={loadMore}
       isEmpty={entries.length === 0}
+      compactSkeleton
     >
       {rows.map((row) => (
-        <ActivityRow key={row.key} row={row} profileAuthor={author} />
+        <ActivityPostRow key={row.key} row={row} profileAuthor={author} />
       ))}
     </ActivityFeedList>
   );
@@ -185,7 +168,7 @@ export default function AuthorProfilePage({ params }: { params: Promise<{ id: st
   };
 
   return (
-    <PageLayout rightSidebar={false} topBanner={topBanner} contentWidth="narrow">
+    <PageLayout topBanner={topBanner} contentWidth="narrow">
       {renderMain()}
     </PageLayout>
   );

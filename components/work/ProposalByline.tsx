@@ -17,14 +17,15 @@ import { toAuthorListAuthors } from '@/components/work/lib/workAuthors';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 import { formatTimestamp } from '@/utils/date';
+import { formatReviewScore } from '@/utils/number';
 import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
 
 /**
  * Over a proposal's Proposal tab: who proposes it, with the lead author's
  * face, then chips for its review score, when it was posted, the RFP it
- * answers, whether it went in privately, and its DOI. The other tabs open
- * straight on their content.
+ * answers (below lg, where the sidebar is hidden), whether it went in
+ * privately, and its DOI. The other tabs open straight on their content.
  */
 export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkMetadata }) {
   const showTab = useShowProposalTab(work);
@@ -43,7 +44,11 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
     <div className={BYLINE_BOX_CLASS}>
       {lead && (
         <div className="flex items-center gap-3">
-          <Avatar src={lead.profileImage} alt={lead.fullName} size="md" authorId={lead.id} />
+          {/* The tooltip and link around the avatar are the flex item, and they
+              shrink under a long headline unless held to the avatar's width. */}
+          <div className="shrink-0">
+            <Avatar src={lead.profileImage} alt={lead.fullName} size="md" authorId={lead.id} />
+          </div>
           <div className="min-w-0">
             <AuthorList
               authors={toAuthorListAuthors(work.authors)}
@@ -73,7 +78,7 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
             )}
           >
             <Star className="h-3 w-3 fill-current" aria-hidden="true" />
-            {reviewScore.toFixed(1)}
+            {formatReviewScore(reviewScore)}
             {reviewCount > 0 && ` · ${reviewCount} review${pluralizeSuffix(reviewCount)}`}
           </button>
         )}
@@ -83,13 +88,14 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
             Posted {formatTimestamp(postedDate, false)}
           </span>
         )}
+        {/* From lg up the sidebar's RFP card names it; below, the sidebar is hidden. */}
         {grantTitle &&
           (grantHref ? (
-            <Link href={grantHref} className={BYLINE_LINK_CHIP_CLASS}>
+            <Link href={grantHref} className={cn(BYLINE_LINK_CHIP_CLASS, 'lg:hidden')}>
               <span className="truncate">{grantTitle}</span>
             </Link>
           ) : (
-            <span className={BYLINE_CHIP_CLASS}>
+            <span className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
               <span className="truncate">{grantTitle}</span>
             </span>
           ))}

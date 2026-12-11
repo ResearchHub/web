@@ -6,10 +6,18 @@ import { FeedItemSkeleton, FeedSkeletonVariant } from './FeedItemSkeleton';
 import { useInView } from 'react-intersection-observer';
 import { FeedEntry } from '@/types/feed';
 import { FeedEntryItem } from './FeedEntryItem';
-import { useFeedScrollTracking } from '@/hooks/useFeedScrollTracking';
 import { useFeedImpressionTracking } from '@/hooks/useFeedImpressionTracking';
-import { useContentTabsVisibilitySentinel } from '@/hooks/useContentTabsVisibilitySentinel';
-import { useFeedStateRestoration } from '@/hooks/useFeedStateRestoration';
+
+/** The entries in the feed's grid when it has one, as a plain list otherwise. */
+function EntriesLayout({
+  grid,
+  children,
+}: {
+  readonly grid?: { readonly className: string };
+  readonly children: ReactNode;
+}) {
+  return grid ? <div className={grid.className}>{children}</div> : <>{children}</>;
+}
 
 interface InsertContentItem {
   index: number;
@@ -25,7 +33,6 @@ interface FeedContentProps {
   tabs?: ReactNode;
   filters?: ReactNode;
   banner?: ReactNode;
-  activeTab?: string;
   showBountyFooter?: boolean;
   hideActions?: boolean;
   isLoadingMore?: boolean;
@@ -37,10 +44,6 @@ interface FeedContentProps {
   showReadMoreCTA?: boolean;
   showGrantApplyCta?: boolean;
   ordering?: string;
-  restoredScrollPosition?: number | null;
-  page?: number;
-  lastClickedEntryId?: string;
-  persistedFilters?: Record<string, string>;
   insertContent?: InsertContentItem[];
   shouldRenderBountyAsComment?: boolean;
   showBountyInfo?: boolean;
@@ -59,6 +62,11 @@ interface FeedContentProps {
    */
   wideContent?: boolean;
   skeletonVariant?: FeedSkeletonVariant;
+  /**
+   * Lays the entries out in a grid (`className`, e.g. two cards across) in
+   * place of a list, with `skeleton` while they load.
+   */
+  grid?: { readonly className: string; readonly skeleton: ReactNode };
 }
 
 export const FeedContent: FC<FeedContentProps> = ({
@@ -70,7 +78,6 @@ export const FeedContent: FC<FeedContentProps> = ({
   tabs,
   filters,
   banner,
-  activeTab,
   showBountyFooter = true,
   hideActions = false,
   isLoadingMore = false,
@@ -82,10 +89,6 @@ export const FeedContent: FC<FeedContentProps> = ({
   showReadMoreCTA = false,
   showGrantApplyCta = true,
   ordering,
-  restoredScrollPosition,
-  page,
-  lastClickedEntryId,
-  persistedFilters,
   insertContent,
   shouldRenderBountyAsComment,
   showBountyInfo = false,
@@ -93,27 +96,11 @@ export const FeedContent: FC<FeedContentProps> = ({
   renderEntry,
   wideContent = false,
   skeletonVariant,
+  grid,
 }) => {
-  const tabsSentinelRef = useContentTabsVisibilitySentinel(!!tabs);
-
   const { ref: loadMoreRef, inView } = useInView({
     threshold: 0,
     rootMargin: '100px',
-  });
-
-  const { feedKey } = useFeedStateRestoration({
-    activeTab,
-    shouldRestore: () => false,
-  });
-
-  useFeedScrollTracking({
-    feedKey,
-    entries,
-    hasMore,
-    page,
-    restoredScrollPosition,
-    lastClickedEntryId,
-    filters: persistedFilters,
   });
 
   const { registerVisibleItem, unregisterVisibleItem, getVisibleItems } =
@@ -135,75 +122,81 @@ export const FeedContent: FC<FeedContentProps> = ({
       {header}
 
       <div className={wideContent ? undefined : 'max-w-4xl mx-auto'}>
-        {tabs && <div ref={tabsSentinelRef}>{tabs}</div>}
+        {tabs && <div>{tabs}</div>}
 
         {filters && <div>{filters}</div>}
 
         {banner && <div className="pt-3 pb-0">{banner}</div>}
 
         <div className="mt-4">
-          {displayEntries.length > 0 &&
-            displayEntries.map((entry, index) => {
-              const contentToInsert = insertContent?.find((item) => item.index === index);
+          {displayEntries.length > 0 && (
+            <EntriesLayout grid={grid}>
+              {displayEntries.map((entry, index) => {
+                const contentToInsert = insertContent?.find((item) => item.index === index);
 
-              const feedItem = renderEntry ? (
-                renderEntry({
-                  entry,
-                  index,
-                  ordering,
-                  registerVisibleItem,
-                  unregisterVisibleItem,
-                  getVisibleItems,
-                })
-              ) : (
-                <FeedEntryItem
-                  showPostHeaders={showPostHeaders}
-                  showBountyInfo={showBountyInfo}
-                  shouldRenderBountyAsComment={shouldRenderBountyAsComment}
-                  entry={entry}
-                  index={index}
-                  showBountyFooter={showBountyFooter}
-                  hideActions={hideActions}
-                  maxLength={maxLength}
-                  showGrantHeaders={showGrantHeaders}
-                  showFundraiseHeaders={showFundraiseHeaders}
-                  showReadMoreCTA={showReadMoreCTA}
-                  showGrantApplyCta={showGrantApplyCta}
-                  feedOrdering={ordering}
-                  registerVisibleItem={registerVisibleItem}
-                  unregisterVisibleItem={unregisterVisibleItem}
-                  getVisibleItems={getVisibleItems}
-                  abstractCollapsedByDefault={abstractCollapsedByDefault}
-                />
-              );
-
-              return (
-                <React.Fragment key={`${entry.id}-${index}`}>
-                  {feedItem}
-                  {contentToInsert && (
-                    <div key={`insert-content-${index}`} className="mt-8">
-                      {contentToInsert.content}
-                    </div>
-                  )}
-                </React.Fragment>
-              );
-            })}
-
-          {showLoadingSkeletons && (
-            <div className={displayEntries.length > 0 ? 'mt-8' : ''}>
-              <div className="space-y-8">
-                {[...Array(skeletonCount)].map((_, index) => (
-                  <FeedItemSkeleton
-                    key={`skeleton-${index}`}
-                    variant={resolvedSkeletonVariant}
+                const feedItem = renderEntry ? (
+                  renderEntry({
+                    entry,
+                    index,
+                    ordering,
+                    registerVisibleItem,
+                    unregisterVisibleItem,
+                    getVisibleItems,
+                  })
+                ) : (
+                  <FeedEntryItem
+                    showPostHeaders={showPostHeaders}
+                    showBountyInfo={showBountyInfo}
+                    shouldRenderBountyAsComment={shouldRenderBountyAsComment}
+                    entry={entry}
+                    index={index}
+                    showBountyFooter={showBountyFooter}
                     hideActions={hideActions}
-                    showHeader={showPostHeaders}
+                    maxLength={maxLength}
+                    showGrantHeaders={showGrantHeaders}
+                    showFundraiseHeaders={showFundraiseHeaders}
+                    showReadMoreCTA={showReadMoreCTA}
                     showGrantApplyCta={showGrantApplyCta}
+                    feedOrdering={ordering}
+                    registerVisibleItem={registerVisibleItem}
+                    unregisterVisibleItem={unregisterVisibleItem}
+                    getVisibleItems={getVisibleItems}
+                    abstractCollapsedByDefault={abstractCollapsedByDefault}
                   />
-                ))}
-              </div>
-            </div>
+                );
+
+                return (
+                  <React.Fragment key={`${entry.id}-${index}`}>
+                    {feedItem}
+                    {contentToInsert && (
+                      <div key={`insert-content-${index}`} className="mt-8">
+                        {contentToInsert.content}
+                      </div>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </EntriesLayout>
           )}
+
+          {showLoadingSkeletons &&
+            (grid ? (
+              <div className={displayEntries.length > 0 ? 'mt-4' : ''}>{grid.skeleton}</div>
+            ) : (
+              <div className={displayEntries.length > 0 ? 'mt-8' : ''}>
+                <div className="space-y-8">
+                  {[...Array(skeletonCount)].map((_, index) => (
+                    <FeedItemSkeleton
+                      key={`skeleton-${index}`}
+                      variant={resolvedSkeletonVariant}
+                      hideActions={hideActions}
+                      showHeader={showPostHeaders}
+                      showGrantApplyCta={showGrantApplyCta}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
 
           {!isLoading &&
             !isLoadingMore &&

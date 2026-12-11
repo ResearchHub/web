@@ -48,11 +48,24 @@ export interface FundingPool {
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
+  acceptsDaf: boolean;
+  dafAmountRaised: FundingPoolUsdAmount;
+  dafAmountHolding: FundingPoolUsdAmount;
+  dafAmountDistributed: FundingPoolUsdAmount;
   /** Top contributors plus the count of everyone who contributed. */
   contributors: {
     total: number;
     top: FundingPoolContributor[];
   };
+}
+
+export interface FundingPoolUsdAmount {
+  usd: number;
+}
+
+function parseFundingPoolUsdAmount(raw: unknown): FundingPoolUsdAmount {
+  const amount = raw as { usd?: unknown } | null | undefined;
+  return { usd: Number(amount?.usd ?? 0) || 0 };
 }
 
 function parseFundingPoolAmount(raw: unknown): FundingPoolAmount {
@@ -65,8 +78,8 @@ function parseFundingPoolAmount(raw: unknown): FundingPoolAmount {
 
 function transformFundingPoolContributor(raw: any): FundingPoolContributor {
   const profile = raw.author_profile ?? {};
-  const firstName = raw.first_name ?? profile.first_name ?? '';
-  const lastName = raw.last_name ?? profile.last_name ?? '';
+  const firstName = profile.first_name ?? raw.first_name ?? '';
+  const lastName = profile.last_name ?? raw.last_name ?? '';
   return {
     id: raw.id,
     authorProfileId: profile.id ?? undefined,
@@ -83,7 +96,12 @@ export function transformFundingPool(raw: any): FundingPool {
     amountHolding: parseFundingPoolAmount(raw.amount_holding),
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
-    // Feeds ship the pool without contributors; only the RFP page asks for them.
+    acceptsDaf: Boolean(raw.accepts_daf),
+    dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
+    dafAmountHolding: parseFundingPoolUsdAmount(raw.daf_amount_holding),
+    dafAmountDistributed: parseFundingPoolUsdAmount(raw.daf_amount_distributed),
+    // The RFP page ships every contributor and the grant feed each pool's top
+    // three; other feeds leave them out.
     contributors: {
       total: raw.contributors?.total ?? 0,
       top: (raw.contributors?.top ?? []).map(transformFundingPoolContributor),
@@ -91,9 +109,17 @@ export function transformFundingPool(raw: any): FundingPool {
   };
 }
 
-/** Whether a grant takes proposals: open, and before its end date if it has one. */
-export function isGrantActive(grant: { status?: string; endDate?: string | null }): boolean {
-  return isOpenBeforeDeadline(grant);
+/**
+ * Whether a grant takes proposals: open, and before its end date if it has
+ * one. Feed entries carry no end date, only the server's `isExpired`, so that
+ * counts too.
+ */
+export function isGrantActive(grant: {
+  status?: string;
+  endDate?: string | null;
+  isExpired?: boolean;
+}): boolean {
+  return !grant.isExpired && isOpenBeforeDeadline(grant);
 }
 
 /**
@@ -108,6 +134,34 @@ export function getGrantBadgeAmount(grant: {
     usd: (grant.amount.usd ?? 0) + (raised?.usd ?? 0),
     rsc: (grant.amount.rsc ?? 0) + (raised?.rsc ?? 0),
   };
+}
+
+/** The award an RFP is listed with when its backers, not its funder, put up the money. */
+const PLACEHOLDER_AWARD_USD = 1;
+
+/**
+ * Whether an RFP raises its money from backers rather than holding a funder's
+ * award. No field says so: such an RFP is listed with a placeholder award.
+ */
+export function isRaisingFunds(grant: { amount: Pick<GrantAmount, 'usd'> }): boolean {
+  return (grant.amount.usd ?? 0) <= PLACEHOLDER_AWARD_USD;
+}
+
+/**
+ * The money an open RFP can still deploy, in dollars: its award, plus what
+ * was contributed to its pool, less what the pool has already allocated to
+ * proposals. A raising RFP's placeholder award is not money, so its
+ * contributions are all it has. Feeds don't say how much of a pool's DAF
+ * dollars were allocated, so those count as still there.
+ */
+export function getAvailableFundingUsd(grant: {
+  amount: Pick<GrantAmount, 'usd'>;
+  fundingPool?: FundingPool | null;
+}): number {
+  const pool = grant.fundingPool;
+  const contributed = (pool?.amountRaised.usd ?? 0) - (pool?.amountDistributed.usd ?? 0);
+  const award = isRaisingFunds(grant) ? 0 : (grant.amount.usd ?? 0);
+  return award + Math.max(0, contributed);
 }
 
 export function findGrantApplicationIdForPost(
@@ -128,6 +182,8 @@ export interface SelectedGrantDetails {
   organization: string;
   applicationVisibility?: GrantApplicationVisibility;
   fundingMechanism: FundingMechanism;
+  /** The RFP's own page (`/rfp/<post id>/<slug>`), when whoever picked it knows it. */
+  pageHref?: string;
 }
 
 export const transformSelectedGrant = createTransformer<any, SelectedGrantDetails>((raw) => ({
@@ -159,6 +215,7 @@ export interface Grant {
   contacts: Contact[];
   applicationVisibility: GrantApplicationVisibility;
   fundingMechanism: FundingMechanism;
+  acceptsDaf: boolean;
   fundingPool: FundingPool | null;
   applicants?: AuthorProfile[];
   applications?: Application[];
@@ -202,6 +259,7 @@ export const transformGrant = createTransformer<any, Grant>((raw) => {
       : undefined,
     applicationVisibility: (raw.application_visibility as GrantApplicationVisibility) ?? 'OPTIONAL',
     fundingMechanism: parseFundingMechanism(raw.funding_mechanism),
+    acceptsDaf: Boolean(raw.accepts_daf),
     fundingPool: raw.funding_pool ? transformFundingPool(raw.funding_pool) : null,
     applications,
     applicants: applications?.map((application) => application.profile),

@@ -1,4 +1,5 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
+import { getToken } from 'next-auth/jwt';
 import { withAuth, type NextRequestWithAuth } from 'next-auth/middleware';
 
 import { SHARE_TOKEN_HEADER, SHARE_TOKEN_PARAM } from '@/lib/shareToken/constants';
@@ -39,7 +40,28 @@ const isProposalRoute = (pathname: string) =>
 const isWorkspaceStart = (request: NextRequest) =>
   request.nextUrl.pathname === '/workspace' && !request.nextUrl.searchParams.has('note');
 
+// Signed-out visitors get the landing page at `/`; signed-in members get
+// their homepage (app/page.tsx), and the feed is at `/activity`. The landing
+// page is only ever served under `/`, so its own path goes back there.
+const LANDING_PAGE = '/landing';
+
+// In development `/?member` shows the members' homepage signed out, so it can
+// be checked against an API that can't sign anyone in.
+const previewsMemberHome = (request: NextRequest) =>
+  process.env.NODE_ENV === 'development' && request.nextUrl.searchParams.has('member');
+
+async function routeHome(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (pathname === LANDING_PAGE) return NextResponse.redirect(new URL(`/${search}`, request.url));
+  if (previewsMemberHome(request) || (await getToken({ req: request }))) {
+    return NextResponse.next();
+  }
+  return NextResponse.rewrite(new URL(`${LANDING_PAGE}${search}`, request.url));
+}
+
 export function proxy(request: NextRequest, event: NextFetchEvent) {
+  const { pathname } = request.nextUrl;
+  if (pathname === '/' || pathname === LANDING_PAGE) return routeHome(request);
   // Proposal pages are public and matched only to forward the share token. Every
   // other route in the matcher is auth-gated, so a new public route needs a
   // branch here too.
@@ -53,10 +75,11 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
+    '/',
+    '/landing',
     '/workspace',
-    '/referral',
-    '/lists',
-    '/list/:path*',
+    '/recruiting/start',
+    '/recruiting/search/:path*',
     '/proposal/:path*',
     '/oauth/authorize',
   ],

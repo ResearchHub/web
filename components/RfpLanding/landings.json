@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "knots",
+    "envVar": "KNOTS_RFP_POST_ID",
+    "productionPostId": 33889
+  },
+  {
+    "slug": "lostlight",
+    "envVar": "LOSTLIGHT_RFP_POST_ID",
+    "productionPostId": 32931
+  },
+  {
+    "slug": "bpc157",
+    "envVar": "BPC157_RFP_POST_ID",
+    "productionPostId": 33941
+  },
+  {
+    "slug": "epothilone",
+    "envVar": "EPOTHILONE_RFP_POST_ID",
+    "productionPostId": 32943
+  },
+  {
+    "slug": "generics",
+    "envVar": "GENERICS_RFP_POST_ID",
+    "productionPostId": null
+  },
+  {
+    "slug": "connectome",
+    "envVar": "CONNECTOME_RFP_POST_ID",
+    "productionPostId": null
+  },
+  {
+    "slug": "longevity",
+    "envVar": "LONGEVITY_RFP_POST_ID",
+    "productionPostId": null
+  },
+  {
+    "slug": "megaliths",
+    "envVar": "MEGALITHS_RFP_POST_ID",
+    "productionPostId": null
+  }
+]

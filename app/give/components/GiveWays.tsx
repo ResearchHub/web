@@ -43,7 +43,7 @@ const WAYS: ReadonlyArray<Way> = [
     ),
     tag: 'Tax-advantaged',
     title: 'Give through your DAF',
-    body: 'Recommend a grant from your donor-advised fund in a few clicks through our Endaoment integration.',
+    body: 'Recommend a grant from any donor-advised fund, including Fidelity, Schwab, and Vanguard, through our partner Endaoment.',
   },
   {
     icon: <Sprout size={26} strokeWidth={1.75} />,

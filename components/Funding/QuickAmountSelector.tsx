@@ -1,6 +1,7 @@
 'use client';
 
 import { FC, useCallback, useMemo } from 'react';
+import { Check } from 'lucide-react';
 import { cn } from '@/utils/styles';
 
 const QUICK_AMOUNTS_USD = [100, 1000, 5000, 10000];
@@ -27,7 +28,7 @@ interface QuickAmountSelectorProps {
 }
 
 /**
- * Quick amount selector with preset USD amounts and a "Remaining" button.
+ * Quick amount selector with preset USD amounts and a button for the rest of the goal.
  * Presets above the remaining goal are hidden so quick selections stay valid.
  */
 export const QuickAmountSelector: FC<QuickAmountSelectorProps> = ({
@@ -61,38 +62,60 @@ export const QuickAmountSelector: FC<QuickAmountSelectorProps> = ({
     return null;
   }
 
-  // Narrower on phones, so four amounts and Remaining still fit on one row.
-  const chipClass = (isSelected: boolean) =>
-    cn(
-      'px-2.5 sm:px-3 py-2 text-sm font-medium rounded-full border transition-all',
-      'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-1',
-      isSelected
-        ? 'bg-primary-600 text-white border-primary-600'
-        : 'bg-white text-gray-700 border-gray-300 hover:border-primary-400 hover:bg-primary-50'
-    );
+  const remaining = Math.round(remainingGoalUsd);
 
   return (
-    <div className={cn('flex flex-nowrap items-center gap-2', className)}>
-      {/* Quick amount buttons */}
-      {visibleAmounts.map((amount) => (
-        <button
-          key={amount}
-          type="button"
-          onClick={() => handleAmountClick(amount)}
-          className={chipClass(isQuickAmountSelected(amount))}
+    <div className={cn('space-y-3', className)}>
+      {/* Equal widths, so $100 and $10K read as choices of one kind. */}
+      {visibleAmounts.length > 0 && (
+        <div
+          className="grid gap-2"
+          style={{ gridTemplateColumns: `repeat(${visibleAmounts.length}, minmax(0, 1fr))` }}
         >
-          {formatQuickAmountLabel(amount)}
-        </button>
-      ))}
+          {visibleAmounts.map((amount) => {
+            const isSelected = isQuickAmountSelected(amount);
+            return (
+              <button
+                key={amount}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => handleAmountClick(amount)}
+                className={cn(
+                  'h-11 rounded-lg border text-sm font-semibold transition-colors',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+                  isSelected
+                    ? 'border-primary-500 bg-primary-50/50 text-primary-700 ring-1 ring-primary-500'
+                    : 'border-gray-200 text-gray-800 hover:border-gray-300 hover:bg-gray-50'
+                )}
+              >
+                {formatQuickAmountLabel(amount)}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Remaining button */}
-      {showRemaining && remainingGoalUsd > 0 && (
+      {/* The gap to the goal, as its real number rather than a word on a chip. */}
+      {showRemaining && remaining > 0 && (
         <button
           type="button"
+          aria-pressed={isRemainingSelected}
           onClick={handleFundRemaining}
-          className={chipClass(isRemainingSelected)}
+          className={cn(
+            'flex items-center gap-1.5 rounded text-sm font-medium transition-colors',
+            'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+            isRemainingSelected ? 'text-primary-700' : 'text-primary-600 hover:text-primary-700'
+          )}
         >
-          Remaining
+          {isRemainingSelected && (
+            <Check className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+          )}
+          Fund the remaining{' '}
+          {remaining.toLocaleString('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            maximumFractionDigits: 0,
+          })}
         </button>
       )}
     </div>

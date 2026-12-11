@@ -17,7 +17,16 @@ Dynamic content follows these URL patterns: authors at `/author/{id}`, posts at 
 
 - [Requests for Proposals](https://researchhub.com/fund): Browse open funding opportunities and apply for research funding
 - [Proposals](https://researchhub.com/fund/proposals): Community research proposals seeking funding
+- Each public RFP page includes MonetaryGrant structured data (amount, funder, deadline, status)
+- RFP and proposal URLs return that page as markdown when the request sends `Accept: text/markdown`
+- Ways to give: RSC, credit card, Apple Pay, or a donor-advised fund (DAF). Grants from any US DAF provider (Fidelity Charitable, Schwab DAFgiving360, Vanguard Charitable, National Philanthropic Trust, community foundations) go to Endaoment (EIN 84-4661797, a 501(c)(3)) for the ResearchHub Charitable Fund, and fund proposals and RFPs. Donors with a DAF at Endaoment can give directly in checkout.
 - [Endowment](https://researchhub.com/endowment): Hold RSC on the platform to earn Funding Credits — yield distributed daily that can only be spent on funding preregistered research proposals. No lockups, principal is always revocable.
+
+## AI agents
+
+- MCP server: https://mcp.researchhub.com/v1/mcp. Streamable HTTP. Lists open RFPs without an account; after OAuth sign-in, also the user's funding overview and recent activity on their work
+- [Connect your AI agent](https://researchhub.com/agents): Setup for Claude, ChatGPT, Claude Code, Codex, Cursor and VS Code
+- [MCP server docs](https://docs.researchhub.com/researchhub/product-features/mcp-server): Tools, sign-in, data handling and troubleshooting
 
 ## Peer Review & Publishing
 

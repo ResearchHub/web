@@ -1,8 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { usePathname } from 'next/navigation';
 import { FeedEntry } from '@/types/feed';
 import { FeedService } from '@/services/feed.service';
 import { useSession } from 'next-auth/react';
-import { useFeedStateRestoration } from './useFeedStateRestoration';
+import { useKeep, useRestored } from './useCachedState';
+
+/** What the feed had loaded, kept for Back to the page. */
+interface Snapshot {
+  readonly entries: FeedEntry[];
+  readonly hasMore: boolean;
+  readonly page: number;
+}
 
 export type FeedTab = 'following' | 'latest' | 'popular' | 'journal';
 export type FundingTab = 'all' | 'open' | 'closed';
@@ -35,9 +43,12 @@ interface UseFeedOptions {
 
 export const useFeed = (activeTab: FeedTab | FundingTab, options: UseFeedOptions = {}) => {
   const { status } = useSession();
-  const { restoredState, restoredScrollPosition, lastClickedEntryId } = useFeedStateRestoration({
-    activeTab,
-  });
+  // Two feeds on one page (My Funding has two) are told apart by what they ask for.
+  const query = JSON.stringify(options, (key, value) =>
+    key === 'initialData' || key === 'enabled' ? undefined : value
+  );
+  const snapshotKey = `feed:${usePathname()}:${activeTab}:${query}`;
+  const restoredState = useRestored<Snapshot>(snapshotKey);
 
   const initialEntries = restoredState?.entries || options.initialData?.entries || [];
   const initialHasMore = restoredState?.hasMore ?? options.initialData?.hasMore ?? false;
@@ -203,6 +214,12 @@ export const useFeed = (activeTab: FeedTab | FundingTab, options: UseFeedOptions
     }
   };
 
+  const snapshot = useMemo<Snapshot | null>(
+    () => (entries.length > 0 && !isLoading ? { entries, hasMore, page } : null),
+    [entries, hasMore, page, isLoading]
+  );
+  useKeep(snapshotKey, snapshot);
+
   return {
     entries,
     isLoading,
@@ -210,8 +227,6 @@ export const useFeed = (activeTab: FeedTab | FundingTab, options: UseFeedOptions
     hasMore,
     loadMore,
     refresh: loadFeed,
-    restoredScrollPosition,
     page,
-    lastClickedEntryId,
   };
 };

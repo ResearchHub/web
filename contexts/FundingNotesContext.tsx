@@ -89,8 +89,8 @@ async function loadDocuments(
 
 /**
  * The user's RFPs and proposals, drafts and published, loaded once for the
- * whole app: the sidebar shows them on every page and My Funding lists the
- * drafts, and moving between pages never fetches them again. Reloads when the
+ * whole app: the top bar's ☰ menu lists the drafts on every page, as My
+ * Funding does, and moving between pages never fetches them again. Reloads when the
  * user or the organization changes, and when asked to.
  */
 export function FundingNotesProvider({ children }: { readonly children: ReactNode }) {

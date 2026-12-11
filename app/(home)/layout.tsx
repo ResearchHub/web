@@ -1,23 +1,21 @@
 import { ReactNode } from 'react';
 import { PageLayout } from '@/app/layouts/PageLayout';
-import { HomeTabs } from '@/components/Funding/HomeTabs';
-import { HomeFeedsProvider } from '@/components/Funding/HomeFeedsProvider';
-import { HomeSidebar } from '@/components/Funding/HomeSidebar';
-import {
-  HomeAnnouncementCard,
-  HomeAnnouncementToast,
-} from '@/components/ResearchCoin/HomeAnnouncement';
+import { ActivityPageHeader } from '@/components/Activity/ActivityPageHeader';
+import { ActivityFeedProvider } from '@/contexts/ActivityFeedContext';
 
+/**
+ * /activity, where the homepage's See all activity leads: the feed under its name,
+ * in a column about as wide as a photo feed's (700px) inside the narrow page.
+ */
 export default function HomeLayout({ children }: { children: ReactNode }) {
   return (
-    <PageLayout contentWidth="narrow" rightSidebar={<HomeSidebar />}>
-      <HomeFeedsProvider>
-        <HomeTabs />
-        {/* Phones; from the tablet breakpoint up it is the toast instead. */}
-        <HomeAnnouncementCard className="mb-6 tablet:!hidden" />
-        <HomeAnnouncementToast />
-        {children}
-      </HomeFeedsProvider>
+    <PageLayout contentWidth="narrow">
+      <ActivityFeedProvider>
+        <div className="mx-auto w-full max-w-[700px]">
+          <ActivityPageHeader />
+          {children}
+        </div>
+      </ActivityFeedProvider>
     </PageLayout>
   );
 }

@@ -10,7 +10,7 @@ interface ActivityWorkActionsProps {
   entry: FeedEntry;
   work: ActivityWork;
   hideableEntries?: FeedEntry[];
-  /** Share, save and the menu beside the votes, rather than on the right. */
+  /** Share and the menu on the left, rather than on the right. */
   groupUtilityActions?: boolean;
   /** Classes for the left-hand group of actions. */
   className?: string;
@@ -28,8 +28,8 @@ function getFeedContentTypeForWork(work: ActivityWork): FeedContentType {
 }
 
 /**
- * Footer actions for an activity work card: votes on the left, utility actions and
- * the flag menu on the right, matching the action bar on the rest of the feed cards.
+ * Footer actions for an activity work card: share and the flag menu, matching the
+ * action bar on the rest of the feed cards. Works carry no votes or Save.
  */
 export const ActivityWorkActions: FC<ActivityWorkActionsProps> = ({
   entry,
@@ -40,19 +40,15 @@ export const ActivityWorkActions: FC<ActivityWorkActionsProps> = ({
   variant,
   hideMoreMenu,
 }) => {
-  const voteCount = entry.metrics?.adjustedScore ?? entry.metrics?.votes ?? 0;
   const shareBlockReason = getPublicShareBlockReason({ grantSummary: work.grant });
 
   return (
     <FeedItemActions
-      metrics={{ votes: voteCount, adjustedScore: voteCount }}
       feedContentType={getFeedContentTypeForWork(work)}
       votableEntityId={work.id}
       relatedDocumentId={work.id.toString()}
       relatedDocumentContentType={work.documentType}
-      relatedDocumentUnifiedDocumentId={work.unifiedDocumentId?.toString()}
       hideableEntries={hideableEntries ?? [entry]}
-      userVote={entry.userVote}
       href={work.href}
       shareBlockReason={shareBlockReason}
       actionLabels={{ report: 'Flag Content' }}

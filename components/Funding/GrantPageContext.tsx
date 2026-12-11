@@ -1,5 +1,6 @@
 'use client';
 
+import { useCachedState } from '@/hooks/useCachedState';
 import {
   createContext,
   useCallback,
@@ -9,10 +10,10 @@ import {
   useState,
   ReactNode,
 } from 'react';
-import { useRouter } from 'next/navigation';
-import { handOffRfp } from '@/components/AIMode/rfpHandoff';
-import { newDraftTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
+import { usePathname, useRouter } from 'next/navigation';
+import { applyToRfp as applyRfp } from '@/components/Funding/lib/applyToRfp';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
+import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { FeedEntry } from '@/types/feed';
 import type { Application } from '@/types/funding';
 import {
@@ -69,6 +70,8 @@ interface GrantPageContextValue {
    * new-proposal screen, with this RFP already picked.
    */
   applyToRfp: () => void;
+  /** Logs a Fund click for the funnel; the button opens the panel itself. */
+  logFundClicked: () => void;
 }
 
 /** The RFP's activity feed, which the Activity tab, its count and the sidebar card show. */
@@ -80,9 +83,6 @@ interface GrantActivity {
   count: number;
   page: number;
   loadMore: () => void;
-  feedKey: string;
-  restoredScrollPosition: number | null;
-  lastClickedEntryId: string | null;
 }
 
 const normalizeName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -134,7 +134,12 @@ export function GrantPageProvider({
   imageUrl?: string | null;
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<GrantBannerTab>(defaultTab);
+  const pathname = usePathname();
+  // Back to the RFP opens the tab that was open.
+  const [activeTab, setActiveTab] = useCachedState<GrantBannerTab>(
+    `rfp-tab:${pathname}`,
+    defaultTab
+  );
   const [fundingPool, setFundingPool] = useState<FundingPool | null>(grant?.fundingPool ?? null);
 
   // A refresh brings the server's pool, which wins over the one kept here.
@@ -144,10 +149,15 @@ export function GrantPageProvider({
 
   const grantId = grant?.id != null ? String(grant.id) : undefined;
 
-  const showTab = useCallback((tab: GrantBannerTab) => {
-    setActiveTab(tab);
-    document.getElementById(GRANT_TABS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+  const showTab = useCallback(
+    (tab: GrantBannerTab) => {
+      setActiveTab(tab);
+      document
+        .getElementById(GRANT_TABS_ID)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [setActiveTab]
+  );
 
   // An RFP that names no organization is funded by whoever opened it.
   const organizationName = grant?.organization?.trim() || undefined;
@@ -163,17 +173,30 @@ export function GrantPageProvider({
   // here, so the workspace need not ask the server for what this page has.
   const applyToRfp = useCallback(() => {
     if (!grant || !grantId) return;
-    handOffRfp({
-      id: grantId,
-      shortTitle: grant.shortTitle || title || '',
-      imageUrl: imageUrl ?? '',
-      fundingAmount: grant.amount.usd ?? 0,
-      organization: organization ?? '',
-      applicationVisibility: grant.applicationVisibility,
-      fundingMechanism: grant.fundingMechanism ?? 'FUNDING',
+    applyRfp({
+      rfp: {
+        id: grantId,
+        shortTitle: grant.shortTitle || title || '',
+        imageUrl: imageUrl ?? '',
+        fundingAmount: grant.amount.usd ?? 0,
+        organization: organization ?? '',
+        applicationVisibility: grant.applicationVisibility,
+        fundingMechanism: grant.fundingMechanism ?? 'FUNDING',
+        pageHref: pathname,
+      },
+      page: 'rfp',
+      open: isGrantActive(grant),
+      navigate: (href) => router.push(href),
     });
-    router.push(workspaceHref(newDraftTarget('need_funding', grantId)));
-  }, [grant, grantId, title, imageUrl, organization, router]);
+  }, [grant, grantId, title, imageUrl, organization, pathname, router]);
+
+  const logFundClicked = useCallback(() => {
+    AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, {
+      page: 'rfp',
+      grant_id: grantId,
+      open: fundingPool?.status === 'OPEN',
+    });
+  }, [grantId, fundingPool?.status]);
 
   const page = useMemo((): GrantPageContextValue => {
     const isActive = grant ? isGrantActive(grant) : false;
@@ -196,6 +219,7 @@ export function GrantPageProvider({
       applications: grant?.applications ?? [],
       grantCreatedByUserId: grant?.createdBy?.id ?? null,
       applyToRfp,
+      logFundClicked,
     };
   }, [
     activeTab,
@@ -206,6 +230,7 @@ export function GrantPageProvider({
     organization,
     organizationProfile,
     applyToRfp,
+    logFundClicked,
   ]);
 
   const {
@@ -216,9 +241,6 @@ export function GrantPageProvider({
     count,
     page: feedPage,
     loadMore,
-    feedKey,
-    restoredScrollPosition,
-    lastClickedEntryId,
   } = useActivityFeed({ scope: 'grants', grantId });
 
   // Kept apart from the page's state, so the feed's updates as it loads
@@ -232,22 +254,8 @@ export function GrantPageProvider({
       count,
       page: feedPage,
       loadMore,
-      feedKey,
-      restoredScrollPosition,
-      lastClickedEntryId,
     }),
-    [
-      entries,
-      isLoading,
-      isLoadingMore,
-      hasMore,
-      count,
-      feedPage,
-      loadMore,
-      feedKey,
-      restoredScrollPosition,
-      lastClickedEntryId,
-    ]
+    [entries, isLoading, isLoadingMore, hasMore, count, feedPage, loadMore]
   );
 
   return (

@@ -14,11 +14,22 @@ import CommentList from './CommentList';
 import { toast } from 'react-hot-toast';
 import { CommentContent } from './lib/types';
 import { CommentService } from '@/services/comment.service';
-import { Plus, PenLine, User as UserIcon, Star } from 'lucide-react';
+import { Plus, ChevronDown } from 'lucide-react';
+import { CollapsedCommentEditor } from './CollapsedCommentEditor';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { useUser } from '@/contexts/UserContext';
 import { CommentEmptyState } from './CommentEmptyState';
 import { CreateBountyModal } from '@/components/modals/CreateBountyModal';
+import {
+  requestedReviewPoints,
+  reviewBountyPoints,
+} from '@/components/work/KeyInsights/keyInsights';
+import { isWorkAuthor } from '@/components/work/lib/workAuthors';
+import { useShowProposalTab } from '@/components/work/lib/workTabs';
+import { PointAnswersEditor } from './PointAnswersEditor';
+import { ReviewsWaitingForEditor } from './ReviewsWaitingForEditor';
+import { pointAnswersError, type RequestedPoint } from './lib/pointAnswers';
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { canManageBounties } from '@/components/Bounty/lib/bountyUtil';
 import { useShareModalContext } from '@/contexts/ShareContext';
 import { isPubliclyShareable } from '@/utils/share';
@@ -71,6 +82,17 @@ function CommentFeed({
   const { user } = useUser();
   const canCreateBounty = canManageBounties(user);
   const [isBountyModalOpen, setIsBountyModalOpen] = useState(false);
+  const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
+  // A review on a bounty with key insight points answers those points.
+  const requestedPoints = useMemo(
+    () =>
+      commentType === 'REVIEW' && showNewKeyInsights
+        ? requestedReviewPoints(work?.aiPeerReview)
+        : [],
+    [commentType, showNewKeyInsights, work?.aiPeerReview]
+  );
+
+  const groupsWaitingReviews = commentType === 'REVIEW' && showNewKeyInsights;
 
   const handleCreateBounty = useCallback(() => {
     setIsBountyModalOpen(true);
@@ -102,6 +124,8 @@ function CommentFeed({
           unifiedDocumentId={unifiedDocumentId}
           work={work}
           workAuthors={workAuthors}
+          requestedPoints={requestedPoints}
+          groupsWaitingReviews={groupsWaitingReviews}
           belowEditor={belowEditor}
           readOnly={readOnly}
           onlyAssessedReviews={onlyAssessedReviews}
@@ -112,6 +136,7 @@ function CommentFeed({
           isOpen={isBountyModalOpen}
           onClose={handleCloseBountyModal}
           workId={documentId.toString()}
+          keyInsightPoints={showNewKeyInsights ? reviewBountyPoints(work?.aiPeerReview) : []}
         />
       )}
     </CommentProvider>
@@ -135,9 +160,13 @@ function CommentFeedContent({
   belowEditor,
   readOnly = false,
   onlyAssessedReviews = false,
+  requestedPoints = [],
+  groupsWaitingReviews = false,
 }: Omit<CommentFeedProps, 'documentId'> & {
   onCreateBounty: () => void;
   canCreateBounty?: boolean;
+  requestedPoints?: RequestedPoint[];
+  groupsWaitingReviews?: boolean;
 }) {
   // Add debugging for content component if debug is enabled
   useEffect(() => {
@@ -155,7 +184,17 @@ function CommentFeedContent({
   const displayedComments = onlyAssessedReviews
     ? filteredComments.filter((comment) => comment.isAssessed)
     : filteredComments;
+  const listedComments = groupsWaitingReviews
+    ? displayedComments.filter(isAwardedReview)
+    : displayedComments;
+  const waitingReviews = groupsWaitingReviews
+    ? displayedComments.filter((comment) => !isAwardedReview(comment))
+    : [];
   const hasMoreComments = filteredComments.length < count;
+  const remainingComments = count - filteredComments.length;
+  const noun = groupsWaitingReviews ? 'review' : 'comment';
+  const moreCommentsLabel = `See ${remainingComments} more ${noun}${remainingComments === 1 ? '' : 's'}`;
+  const moreInsideGroup = hasMoreComments && waitingReviews.length > 0;
   const shouldShowEmptyState =
     displayedComments.length === 0 && (!onlyAssessedReviews || !hasMoreComments);
   const shouldLoadAssessedReviews =
@@ -176,13 +215,28 @@ function CommentFeedContent({
       (authorship) => authorship.authorProfile.id === user?.authorProfile?.id
     );
   }, [user?.id, user?.authorProfile?.id, workAuthors]);
+  // The proposal's authors cannot answer its points; they write an ordinary review.
+  const answersPoints =
+    !!user &&
+    requestedPoints.length > 0 &&
+    !isCurrentUserAuthor &&
+    !(
+      work &&
+      (isWorkAuthor(work.authors, user.authorProfile?.id) || work.createdByUserId === user.id)
+    );
 
   const handleSubmit = useCallback(
-    async ({ content, rating: overallRating }: { content: CommentContent; rating?: number }) => {
+    async ({
+      content,
+      rating: overallRating,
+    }: {
+      content: CommentContent;
+      rating?: number | null;
+    }) => {
       const toastId = toast.loading('Submitting comment...');
 
       try {
-        const result = await createComment(content, overallRating);
+        const result = await createComment(content, overallRating ?? undefined);
 
         if (!result) {
           toast.error('Failed to submit comment. Please try again.', { id: toastId });
@@ -197,8 +251,10 @@ function CommentFeedContent({
               score: overallRating,
             });
 
-            result.score = overallRating;
-            result.reviewScore = overallRating;
+            if (overallRating !== null) {
+              result.score = overallRating;
+              result.reviewScore = overallRating;
+            }
             toast.success('Review submitted successfully!', { id: toastId });
             if (work && isPubliclyShareable(work)) {
               showShareModal({
@@ -225,7 +281,9 @@ function CommentFeedContent({
         return true;
       } catch (error) {
         console.error('Error creating comment:', error);
-        toast.error('Failed to submit comment. Please try again.', { id: toastId });
+        toast.error(pointAnswersError(error) ?? 'Failed to submit comment. Please try again.', {
+          id: toastId,
+        });
         return false;
       }
     },
@@ -239,6 +297,20 @@ function CommentFeedContent({
       console.error('Error loading more comments:', error);
     }
   }, [loadMore]);
+
+  const loadMoreButton = (
+    <button
+      type="button"
+      onClick={handleLoadMore}
+      disabled={loading}
+      className="group mt-4 flex items-center gap-3 rounded-full pr-3 text-[13px] font-semibold text-gray-700 hover:text-gray-900 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 group-hover:bg-gray-200">
+        <ChevronDown className="h-4 w-4" />
+      </span>
+      {loading ? 'Loading...' : moreCommentsLabel}
+    </button>
+  );
 
   useEffect(() => {
     if (
@@ -303,32 +375,10 @@ function CommentFeedContent({
       }
 
       return (
-        <button
-          type="button"
-          onClick={() => executeAuthenticatedAction(() => {})}
-          className="group w-full flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50/40 px-4 py-3 text-left transition-colors hover:border-blue-400 hover:bg-blue-50"
-        >
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 shrink-0">
-            <UserIcon className="h-4 w-4 text-gray-500" />
-          </div>
-          <div className="flex flex-1 items-center gap-3 min-w-0">
-            <span className="text-sm text-gray-600 group-hover:text-gray-800 truncate">
-              {commentType === 'REVIEW'
-                ? 'Sign in to write a peer review…'
-                : commentType === 'AUTHOR_UPDATE'
-                  ? 'Sign in to post an update…'
-                  : 'Sign in to write a comment…'}
-            </span>
-            {commentType === 'REVIEW' && (
-              <div className="flex items-center gap-0.5">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="h-3.5 w-3.5 text-gray-300" />
-                ))}
-              </div>
-            )}
-          </div>
-          <PenLine className="h-4 w-4 text-blue-500" />
-        </button>
+        <CollapsedCommentEditor
+          commentType={commentType}
+          onExpand={() => executeAuthenticatedAction(() => {})}
+        />
       );
     },
     [executeAuthenticatedAction, isCurrentUserAuthor]
@@ -338,7 +388,15 @@ function CommentFeedContent({
     <div className={cn('space-y-6', className)}>
       {!hideEditor && (
         <div className="mt-4 mb-6">
-          {!readOnly && (
+          {!readOnly && answersPoints && work && (
+            <RequestedPointsReview
+              work={work}
+              points={requestedPoints}
+              onSubmit={handleSubmit}
+              storageKey={storageKey}
+            />
+          )}
+          {!readOnly && !answersPoints && (
             <AuthenticatedCommentEditor
               onSubmit={handleSubmit}
               placeholder="Add a comment..."
@@ -348,12 +406,11 @@ function CommentFeedContent({
             />
           )}
           {belowEditor && <div className="mt-6">{belowEditor}</div>}
-          <div className="mt-12 mb-2">
+          <div className="mt-4">
             {commentType !== 'BOUNTY' && (
               <CommentSortAndFilters commentType={commentType} commentCount={count} />
             )}
           </div>
-          <div className="h-px bg-gray-200 my-4"></div>
         </div>
       )}
 
@@ -392,28 +449,51 @@ function CommentFeedContent({
           <>
             <CommentList
               commentType={commentType}
-              comments={displayedComments}
+              comments={listedComments}
               isRootList={true}
               contentType={contentType}
               readOnly={readOnly}
             />
+            <ReviewsWaitingForEditor
+              comments={waitingReviews}
+              contentType={contentType}
+              readOnly={readOnly}
+              loadMore={moreInsideGroup ? loadMoreButton : null}
+            />
 
-            {hasMoreComments && (
-              <div className="flex justify-center mt-4">
-                <Button
-                  variant="outlined"
-                  onClick={handleLoadMore}
-                  disabled={loading}
-                  className="w-full md:w-auto"
-                >
-                  {loading ? 'Loading...' : `Load More`}
-                </Button>
-              </div>
-            )}
+            {hasMoreComments && !moreInsideGroup && <div className="mt-2">{loadMoreButton}</div>}
           </>
         )}
       </div>
     </div>
+  );
+}
+
+/** A moderator's bounty award does not set `isAssessed`, so a bounty payout counts too. */
+function isAwardedReview(comment: Comment): boolean {
+  return !!comment.isAssessed || (comment.awardedBountyAmount ?? 0) > 0;
+}
+
+/** The review form for a bounty with key insight points, on a proposal's Reviews tab. */
+function RequestedPointsReview({
+  work,
+  points,
+  onSubmit,
+  storageKey,
+}: {
+  work: Work;
+  points: RequestedPoint[];
+  onSubmit: (params: { content: CommentContent; rating?: number | null }) => Promise<boolean>;
+  storageKey: string;
+}) {
+  const showTab = useShowProposalTab(work);
+  return (
+    <PointAnswersEditor
+      points={points}
+      onSubmit={onSubmit}
+      storageKey={storageKey}
+      onOpenConversation={() => showTab('conversation')}
+    />
   );
 }
 

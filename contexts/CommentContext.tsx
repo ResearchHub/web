@@ -4,7 +4,8 @@ import { createContext, useContext, useReducer, useEffect, useCallback, useMemo 
 import { Comment, CommentFilter, CommentSort, CommentType, QuillContent } from '@/types/comment';
 import { UserVoteType } from '@/types/reaction';
 import { ContentType, Work } from '@/types/work';
-import { CommentService } from '@/services/comment.service';
+import { CommentService, type BountyPointSelection } from '@/services/comment.service';
+import { pointAnswersError } from '@/components/Comment/lib/pointAnswers';
 import { extractUserMentions, findCommentById } from '@/components/Comment/lib/commentUtils/index';
 import { useSession } from 'next-auth/react';
 import { CommentContent } from '@/components/Comment/lib/types';
@@ -42,7 +43,8 @@ interface CommentContextType {
     bountyAmount: number,
     bountyType: CommentType,
     expirationDate: string,
-    customWorkId?: string
+    customWorkId?: string,
+    keyInsightPoints?: BountyPointSelection
   ) => Promise<Comment | null>;
   createReply: (parentId: number, content: CommentContent) => Promise<Comment | null>;
   updateComment: (
@@ -383,10 +385,9 @@ export const CommentProvider = ({
           type: CommentActionType.DELETE_COMMENT_SUCCESS,
           payload: { comment: data.comment },
         });
-        dispatch({ type: CommentActionType.SET_COUNT, payload: state.count - 1 });
       }
     },
-    [documentId, contentType, state.count]
+    [documentId, contentType]
   );
 
   // Function to emit comment events
@@ -457,6 +458,7 @@ export const CommentProvider = ({
       } catch (err) {
         console.error('Error creating comment:', err);
         dispatch({ type: CommentActionType.SET_ERROR, payload: 'Failed to create comment' });
+        if (pointAnswersError(err)) throw err;
         return null;
       }
     },
@@ -470,7 +472,8 @@ export const CommentProvider = ({
       bountyAmount: number,
       bountyType: CommentType,
       expirationDate: string,
-      customWorkId?: string
+      customWorkId?: string,
+      keyInsightPoints?: BountyPointSelection
     ): Promise<Comment | null> => {
       dispatch({ type: CommentActionType.CREATE_COMMENT_START });
       dispatch({ type: CommentActionType.SET_ERROR, payload: null });
@@ -498,6 +501,7 @@ export const CommentProvider = ({
           expirationDate,
           privacyType: 'PUBLIC',
           mentions: mentions || [],
+          keyInsightPoints,
         });
 
         // Only update the UI after successful API response
@@ -680,6 +684,7 @@ export const CommentProvider = ({
           payload: commentId,
         });
 
+        if (pointAnswersError(error)) throw error;
         return null;
       }
     },
@@ -729,9 +734,6 @@ export const CommentProvider = ({
               payload: { comment: commentToDelete },
             });
           }
-
-          // Update the total count
-          dispatch({ type: CommentActionType.SET_COUNT, payload: state.count - 1 });
 
           // Emit the event for backward compatibility
           emitCommentEvent('comment_deleted', {

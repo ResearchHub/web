@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { PageLayout } from '@/app/layouts/PageLayout';
-import { RHJRightSidebar } from '@/components/Journal/RHJRightSidebar';
 import { PioneersFeed } from './PioneersFeed';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
@@ -15,7 +14,7 @@ export const metadata: Metadata = buildOpenGraphMetadata({
 
 export default function PioneersPage() {
   return (
-    <PageLayout rightSidebar={<RHJRightSidebar />}>
+    <PageLayout contentWidth="narrow">
       <div className="mb-6">
         <Link
           href="/journal"

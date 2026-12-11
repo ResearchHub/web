@@ -1,6 +1,3 @@
-// Authentication token key used in cookies - it matches the old app's token name (rh-web/config/constants.js)
-export const AUTH_TOKEN = 'researchhub.auth.token';
-
 // ResearchHub Foundation account user ID - bounties created by this account display a flat $150 USD amount
 // Set via NEXT_PUBLIC_FOUNDATION_USER_ID environment variable
 export const FOUNDATION_USER_ID = process.env.NEXT_PUBLIC_FOUNDATION_USER_ID
@@ -19,3 +16,7 @@ export const FOUNDATION_RFP_MIN_USD = 1000;
 
 // Cloudflare Turnstile sitekey
 export const TURNSTILE_SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY || null;
+
+// ResearchHub's MCP server.
+export const MCP_SERVER_URL =
+  process.env.NEXT_PUBLIC_MCP_SERVER_URL || 'https://mcp.researchhub.com/v1/mcp';

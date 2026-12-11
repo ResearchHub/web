@@ -46,7 +46,7 @@ const useCases: ResearchCoinUseCase[] = [
     title: 'Fund your own research with what you earn',
     body: 'Earn RSC from community contributions, then put it back into your own proposals and bounties.',
     cta: 'Start a proposal',
-    href: '/fund/proposals',
+    href: '/proposals',
   },
 ];
 
@@ -92,7 +92,7 @@ const UseCaseCard = ({ useCase }: { useCase: ResearchCoinUseCase }) => (
 
 const EndowmentDepositCard = () => (
   <Link
-    href="/researchcoin"
+    href="/wallet"
     className="group relative overflow-hidden rounded-xl sm:rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-4 sm:p-7 md:p-8 flex flex-col shadow-sm transition-all hover:shadow-md hover:border-emerald-300"
   >
     <div

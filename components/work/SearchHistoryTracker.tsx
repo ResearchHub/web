@@ -32,10 +32,6 @@ export function SearchHistoryTracker({ work }: SearchHistoryTrackerProps) {
       slug: work.slug,
       contentType: work.contentType,
       lastVisited: new Date().toISOString(),
-      imageUrl: work.image || work.figures?.[0]?.url || undefined,
-      authorImage:
-        work.authors.find((a) => a.authorProfile?.profileImage)?.authorProfile.profileImage ||
-        undefined,
     };
 
     const existingIndex = history.findIndex((item) => isSameWork(item, work));

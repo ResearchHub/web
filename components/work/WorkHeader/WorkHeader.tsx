@@ -2,9 +2,6 @@
 
 import { ReactNode, useState } from 'react';
 import { Share, MoreHorizontal, Lightbulb } from 'lucide-react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBookmark } from '@fortawesome/free-regular-svg-icons';
-import { faBookmark as faBookmarkSolid } from '@fortawesome/free-solid-svg-icons';
 import { HeroHeader } from '@/components/ui/HeroHeader';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { WorkCover, type CoverEyebrowFace } from '@/components/work/WorkCover';
@@ -12,8 +9,6 @@ import { Work } from '@/types/work';
 import { getWorkShareImageUrl } from '@/lib/metadata-helpers';
 import { WorkMetadata } from '@/services/metadata.service';
 import { useShareModalContext } from '@/contexts/ShareContext';
-import { useIsInList } from '@/components/UserList/lib/hooks/useIsInList';
-import { useAddToList } from '@/components/UserList/lib/UserListsContext';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { buildWorkUrl } from '@/utils/url';
@@ -28,9 +23,8 @@ import { useShareToken } from '@/hooks/useShareToken';
 import { cn } from '@/utils/styles';
 import toast from 'react-hot-toast';
 
-import { useWorkVote, useWorkPermissions } from './WorkHeaderHooks';
+import { useWorkPermissions } from './WorkHeaderHooks';
 import { useWorkHeaderMenuItems } from './useWorkHeaderMenu';
-import { WorkHeaderVoteWidget } from './WorkHeaderVoteWidget';
 import { WorkHeaderSubtitle } from './WorkHeaderSubtitle';
 import { WorkHeaderBountyEyebrow } from './WorkHeaderBountyEyebrow';
 import { PendingReviewBadge } from './PendingReviewBadge';
@@ -47,7 +41,6 @@ interface WorkHeaderProps {
   additionalMenuItems?: ReactNode;
   tabs?: ReactNode;
   reviewsTabUrl?: string;
-  hideVoteWidget?: boolean;
   /**
    * Show the work as a large image cover with its title on it, instead of the
    * hero header. Tabs, subtitle and primary action are left to the page.
@@ -62,10 +55,20 @@ interface WorkHeaderProps {
     badges?: ReactNode;
   };
   /**
-   * Below lg the sidebar opens in a drawer from the header. A page that shows
-   * everything its sidebar holds on phones anyway leaves the button out.
+   * The work's details open in a sheet from the header (WorkInsightsDrawer).
+   * A page that has no such sheet leaves the button out.
    */
-  hideSidebarButton?: boolean;
+  hideInsightsButton?: boolean;
+  /**
+   * The page shows the work's details in its right sidebar from 1024px up, so
+   * the Insights button is only for narrower screens.
+   */
+  insightsInSidebar?: boolean;
+  /**
+   * The page's box, as PageLayout's `contentWidth`, for the hero header to
+   * span. A cover always spans a cover page's (see WorkCover).
+   */
+  contentWidth?: 'narrow' | 'document';
 }
 
 export function WorkHeader({
@@ -77,27 +80,20 @@ export function WorkHeader({
   additionalMenuItems,
   tabs: tabsOverride,
   reviewsTabUrl: reviewsTabUrlOverride,
-  hideVoteWidget = false,
   cover,
-  hideSidebarButton = false,
+  hideInsightsButton = false,
+  insightsInSidebar = false,
+  contentWidth = 'narrow',
 }: WorkHeaderProps) {
   const [isTipModalOpen, setIsTipModalOpen] = useState(false);
-  const [isAddToListModalOpen, setIsAddToListModalOpen] = useState(false);
   const [isFlagModalOpen, setIsFlagModalOpen] = useState(false);
 
   const { showShareModal } = useShareModalContext();
   const shareToken = useShareToken();
-  const { isInList } = useIsInList(work.unifiedDocumentId);
-  const { isTogglingDefaultList, handleAddToList } = useAddToList({
-    unifiedDocumentId: work.unifiedDocumentId,
-    isInList,
-    onOpenModal: () => setIsAddToListModalOpen(true),
-  });
 
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
 
-  const voteState = useWorkVote(work);
   const permissions = useWorkPermissions(work);
 
   const {
@@ -152,7 +148,7 @@ export function WorkHeader({
           shareToken,
         }));
 
-  const { setMobileSidebarOpen } = useWorkTab();
+  const { setInsightsOpen } = useWorkTab();
 
   const shareBlockReason = getPublicShareBlockReason(work);
   const canPublicShare = shareBlockReason === null;
@@ -220,27 +216,10 @@ export function WorkHeader({
 
   const actionBar = (
     <div className={cn('flex items-center', cover ? 'gap-0.5' : 'gap-3')}>
-      {!hideVoteWidget && (
-        <div className="flex items-center rounded-lg bg-gray-100">
-          <WorkHeaderVoteWidget {...voteState} onVote={voteState.handleVote} size="sm" />
-        </div>
-      )}
-      <button
-        onClick={handleAddToList}
-        disabled={isTogglingDefaultList}
-        className={cn(
-          btnClass,
-          isInList && 'text-green-600',
-          isTogglingDefaultList && 'opacity-50 cursor-not-allowed'
-        )}
-        aria-label="Save"
-      >
-        <FontAwesomeIcon icon={isInList ? faBookmarkSolid : faBookmark} className="h-5 w-5" />
-      </button>
-      {!hideSidebarButton && (
+      {!hideInsightsButton && (
         <button
-          onClick={() => setMobileSidebarOpen(true)}
-          className={cn(btnClass, 'lg:hidden')}
+          onClick={() => setInsightsOpen(true)}
+          className={cn(btnClass, insightsInSidebar && 'lg:!hidden')}
           aria-label="Show insights"
         >
           <Lightbulb className="h-5 w-5" />
@@ -306,6 +285,7 @@ export function WorkHeader({
           subtitle={resolvedSubtitle}
           actions={actionBar}
           className={className}
+          contentWidth={contentWidth}
         >
           <div className="mt-3 sm:mt-4">
             <div className="min-w-0">{resolvedTabs}</div>
@@ -323,8 +303,6 @@ export function WorkHeader({
           toast.success(`Successfully tipped ${amount} RSC`);
           setIsTipModalOpen(false);
         }}
-        isAddToListModalOpen={isAddToListModalOpen}
-        onCloseAddToListModal={() => setIsAddToListModalOpen(false)}
         showFundraiseActionModal={showFundraiseActionModal}
         onCloseFundraiseModal={closeFundraiseModal}
         onConfirmFundraise={confirmFundraiseAction}

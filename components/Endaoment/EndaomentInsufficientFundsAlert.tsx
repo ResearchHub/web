@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle } from 'lucide-react';
+import { PAYMENT_FEES } from '@/components/Funding/lib/constants';
 import { cn } from '@/utils/styles';
 
 interface EndaomentInsufficientFundsAlertProps {
@@ -8,7 +9,7 @@ interface EndaomentInsufficientFundsAlertProps {
 }
 
 /**
- * Alert displayed when selected DAF account has insufficient balance.
+ * Alert displayed when the selected DAF account can't cover the amount plus the platform fee.
  * Prompts user to select a different account or add funds via Endaoment.
  */
 export function EndaomentInsufficientFundsAlert({
@@ -23,8 +24,8 @@ export function EndaomentInsufficientFundsAlert({
     >
       <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0" />
       <p className="flex-1 text-sm text-amber-800">
-        This DAF account has insufficient funds. Select a different account or add funds via
-        Endaoment.
+        This fund doesn't cover the amount plus the {PAYMENT_FEES.endaoment}% fee. Select a
+        different fund or add funds via Endaoment.
       </p>
     </div>
   );

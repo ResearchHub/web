@@ -3,10 +3,100 @@
 // hence the surrounding `.*`.
 const MARKDOWN_ACCEPT = { type: 'header', key: 'accept', value: '.*text/markdown.*' };
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- next.config.js is CommonJS
+const consciousnessRfp = require('./app/consciousness/data/rfp.config.json');
+
+/**
+ * The RFP post that the /consciousness landing page stands in for: the one in
+ * `rfp.config.json` on production deploys, `CONSCIOUSNESS_RFP_POST_ID`
+ * anywhere else (post ids differ between environments). Must match
+ * `rfpPostId` in `app/consciousness/data/rfp.ts`.
+ */
+const CONSCIOUSNESS_RFP_POST_ID =
+  process.env.CONSCIOUSNESS_RFP_POST_ID ||
+  (process.env.VERCEL_ENV === 'production' ? String(consciousnessRfp.productionPostId) : null);
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- next.config.js is CommonJS
+const auditRfp = require('./app/audit/data/rfp.config.json');
+
+/**
+ * The RFP post that the /audit landing page stands in for, picked the same
+ * way: `rfp.config.json` on production deploys, `AUDIT_RFP_POST_ID` anywhere
+ * else. Must match `rfpPostId` in `app/audit/data/rfp.ts`.
+ */
+const AUDIT_RFP_POST_ID =
+  process.env.AUDIT_RFP_POST_ID ||
+  (process.env.VERCEL_ENV === 'production' && auditRfp.productionPostId != null
+    ? String(auditRfp.productionPostId)
+    : null);
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- next.config.js is CommonJS
+const rfpLandings = require('./components/RfpLanding/landings.json');
+
+/**
+ * Landing pages registered in `components/RfpLanding/landings.json` (/knots
+ * and any built since): each RFP's own page sends visitors to its landing
+ * page, as above. The post is picked the same way, and by the same file, as
+ * `landingRfpPostId` in `components/RfpLanding/liveRfp.ts`.
+ */
+const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(({ slug, envVar, productionPostId }) => {
+  const postId =
+    process.env[envVar] ||
+    (process.env.VERCEL_ENV === 'production' && productionPostId != null
+      ? String(productionPostId)
+      : null);
+  if (!postId) return [];
+  return [
+    {
+      source: `/rfp/${postId}/:path*`,
+      missing: [{ type: 'query', key: 'view' }],
+      destination: `/${slug}`,
+      permanent: false,
+    },
+  ];
+});
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
   redirects: async () => [
+    { source: '/future/constellation', destination: '/future', permanent: true },
+    // The consciousness RFP's own page sends visitors to its landing page.
+    // `?view=rfp` still opens the RFP page, for its author and moderators.
+    ...(CONSCIOUSNESS_RFP_POST_ID
+      ? [
+          {
+            source: `/rfp/${CONSCIOUSNESS_RFP_POST_ID}/:path*`,
+            missing: [{ type: 'query', key: 'view' }],
+            destination: '/consciousness',
+            permanent: false,
+          },
+        ]
+      : []),
+    // The audit RFP's own page sends visitors to its landing page, the same way.
+    ...(AUDIT_RFP_POST_ID
+      ? [
+          {
+            source: `/rfp/${AUDIT_RFP_POST_ID}/:path*`,
+            missing: [{ type: 'query', key: 'view' }],
+            destination: '/audit',
+            permanent: false,
+          },
+        ]
+      : []),
+    // Every registered RFP landing page, the same way.
+    ...RFP_LANDING_REDIRECTS,
+    // The page's first address, from its preview (PR #1298).
+    {
+      source: '/orch-or/figures',
+      destination: '/consciousness/figures',
+      permanent: true,
+    },
+    {
+      source: '/orch-or/:path*',
+      destination: '/consciousness',
+      permanent: true,
+    },
     {
       source: '/funding',
       destination: '/fund',
@@ -42,6 +132,31 @@ const nextConfig = {
     {
       source: '/leaderboard/:path*',
       destination: '/',
+      permanent: false,
+    },
+    // Lists were removed: anyone with a saved list, or a link to one, lands on home.
+    ...['/lists', '/list/:path*'].map((source) => ({
+      source,
+      destination: '/',
+      permanent: false,
+    })),
+    // Refer-a-friend is off the menus for now. Only its own page goes home:
+    // invite links already shared (/referral/join) still work.
+    {
+      source: '/referral',
+      destination: '/',
+      permanent: false,
+    },
+    // The ResearchCoin page is the wallet ("My Wallet") now.
+    {
+      source: '/researchcoin',
+      destination: '/wallet',
+      permanent: false,
+    },
+    // Proposals have their own list now; /fund is the RFPs.
+    {
+      source: '/fund/proposals',
+      destination: '/proposals',
       permanent: false,
     },
     {
@@ -216,6 +331,28 @@ const nextConfig = {
         has: [MARKDOWN_ACCEPT],
         destination: '/llms.txt',
       },
+      // The page and a markdown response cannot share a segment, so the same
+      // Accept header used for the homepage is rewritten to a route handler.
+      {
+        source: '/rfp/:id/:slug',
+        has: [MARKDOWN_ACCEPT],
+        destination: '/md/rfp/:id',
+      },
+      {
+        source: '/rfp/:id(\\d+)',
+        has: [MARKDOWN_ACCEPT],
+        destination: '/md/rfp/:id',
+      },
+      {
+        source: '/proposal/:id/:slug',
+        has: [MARKDOWN_ACCEPT],
+        destination: '/md/proposal/:id',
+      },
+      {
+        source: '/proposal/:id(\\d+)',
+        has: [MARKDOWN_ACCEPT],
+        destination: '/md/proposal/:id',
+      },
     ],
     // app/sitemap.ts uses generateSitemaps, which serves only /sitemap/<id>.xml,
     // and Next still reserves app/sitemap.xml for it, so the index lives at
@@ -239,6 +376,26 @@ const nextConfig = {
     // match the original request path, so this targets `/`, not `/llms.txt`.
     {
       source: '/',
+      has: [MARKDOWN_ACCEPT],
+      headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }],
+    },
+    {
+      source: '/rfp/:id/:slug',
+      has: [MARKDOWN_ACCEPT],
+      headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }],
+    },
+    {
+      source: '/rfp/:id(\\d+)',
+      has: [MARKDOWN_ACCEPT],
+      headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }],
+    },
+    {
+      source: '/proposal/:id/:slug',
+      has: [MARKDOWN_ACCEPT],
+      headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }],
+    },
+    {
+      source: '/proposal/:id(\\d+)',
       has: [MARKDOWN_ACCEPT],
       headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }],
     },
@@ -273,6 +430,10 @@ const nextConfig = {
           value: 'index, follow',
         },
       ],
+    },
+    {
+      source: '/md/:path*',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
     },
     {
       // The OAuth consent page must never be framed or indexed

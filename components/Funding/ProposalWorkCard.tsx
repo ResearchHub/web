@@ -30,7 +30,6 @@ import {
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { useFundraises } from '@/contexts/FundraiseContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { useUser } from '@/contexts/UserContext';
 import { findGrantApplicationIdForPost, type FundingPool } from '@/types/grant';
 import { formatCurrency } from '@/utils/currency';
@@ -77,7 +76,6 @@ function buildFundraiseStats(
 export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate }) => {
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
   const { user } = useUser();
   const router = useRouter();
   const { isGrantScoped, refresh: refreshProposals } = useFundraises();
@@ -134,7 +132,7 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
   // from the fundraise rather than inferred from `activityAction` the way an
   // activity row has to.
   const base = getWorkCardPresentation(entry, work, { showUSD, exchangeRate });
-  // On an award RFP's page the RFP says so; elsewhere (`/fund/proposals`) the
+  // On an award RFP's page the RFP says so; elsewhere (`/proposals`) the
   // entry names the RFP it answers. Either way it shows no ask.
   const isAward = isAwardMechanism(grantAllocate?.fundingMechanism) || isAwardFeedEntry(entry);
   const awardStat =
@@ -153,7 +151,6 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
       : base;
 
   const handleNavigate = () => {
-    updateLastClickedEntryId(entryId);
     onNavigate?.();
   };
 
@@ -237,6 +234,7 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
           fundingPool={fundingPool}
           applicationId={applicationId}
           proposalTitle={work.title}
+          proposalHasNonprofit={isNonprofit}
           onSuccess={handleAllocateSuccess}
         />
       )}

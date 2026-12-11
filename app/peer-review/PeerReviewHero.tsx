@@ -2,12 +2,13 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Coins, PenLine, ShieldCheck, Star, Target } from 'lucide-react';
 import { cn } from '@/utils/styles';
+import { PAGE_COLUMNS, PAGE_CONTAINER } from '@/app/layouts/pageWidth';
 
 const PIPELINE_STEPS = [
   {
     label: 'Submitted proposal',
     description: 'Researchers ask for funding',
-    href: '/fund/proposals',
+    href: '/proposals',
     current: false,
   },
   {
@@ -178,9 +179,9 @@ const PeerReviewTimeline = () => (
 
 export const PeerReviewHero = () => (
   <div className="relative border-b border-gray-200 bg-gray-50">
-    <div className="relative z-10 mx-auto max-w-[1180px] px-4 py-10 tablet:!px-8 sm:py-12">
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-2xl">
+    <div className={cn(PAGE_CONTAINER, 'relative z-10 py-10 sm:py-12')}>
+      <div className={cn('flex flex-col gap-10 lg:grid lg:items-center lg:gap-x-9', PAGE_COLUMNS)}>
+        <div className="min-w-0">
           <h1
             className="text-4xl font-bold leading-[1.05] tracking-[-0.032em] text-[#0b1530] sm:text-5xl"
             style={{
@@ -190,15 +191,15 @@ export const PeerReviewHero = () => (
           >
             Where <span className="text-orange-600">peer review</span> finally pays.
           </h1>
-          <p className="mt-4 text-lg text-gray-600">
+          <p className="mt-4 text-base text-gray-600">
             Expert, public reviews of submitted proposals. $150 for every accepted review.
           </p>
 
           <PeerReviewTimeline />
         </div>
 
-        {/* Wide screens only, and no taller than the text beside it, as on My Funding. */}
-        <div className="hidden lg:flex lg:justify-end lg:pr-6">
+        {/* Wide screens only, beside the headline. */}
+        <div className="hidden lg:flex lg:justify-center">
           <PeerReviewCards />
         </div>
       </div>
@@ -206,16 +207,9 @@ export const PeerReviewHero = () => (
   </div>
 );
 
-/**
- * Sits under the hero, across the feed and the sidebar: the container matches
- * the layout's row, and from `lg` (where the sidebar shows) it drops the right
- * padding so it ends flush with the sidebar's edge.
- */
+/** Sits under the hero, as wide as the two columns below it. */
 export const PeerReviewHowItWorks = () => (
-  <section
-    aria-labelledby="peer-review-how-it-works"
-    className="mx-auto max-w-[1180px] px-4 pt-6 tablet:!px-8 lg:!pr-0"
-  >
+  <section aria-labelledby="peer-review-how-it-works" className={cn(PAGE_CONTAINER, 'pt-6')}>
     <h2 id="peer-review-how-it-works" className="text-sm font-semibold text-gray-700">
       How it works
     </h2>

@@ -13,6 +13,7 @@ import { useAIMode } from './AIModeContext';
 import { ChatPane, chatPaneContent } from './chat/ChatPane';
 import { DocumentCard } from './chat/DocumentCard';
 import { newDraftTitle } from './copy';
+import { RfpGuidePanel } from './start/RfpGuidePanel';
 import { DocumentPane } from './document/DocumentPane';
 import {
   PublishAction,
@@ -29,6 +30,12 @@ import { useAIModeChat } from './useAIModeChat';
 import type { WorkspaceTarget } from './workspaceUrl';
 
 const CHAT_MIN_WIDTH = 360;
+/**
+ * Width from which the start screen has room for the RFP's guide beside the
+ * chat (its 420px column next to the composer's 680px); below it, the guide
+ * goes under the composer.
+ */
+const GUIDE_BESIDE_MIN_WIDTH = 1100;
 const DOCUMENT_MIN_WIDTH = 420;
 /** Share of the viewport the document opens at before the user drags it. */
 const DOCUMENT_DEFAULT_SHARE = 0.55;
@@ -84,6 +91,7 @@ function documentCardExecutionId(
  */
 function topBarTitle({
   startingIntent,
+  documentName,
   doc,
   arrived,
   listed,
@@ -91,6 +99,8 @@ function topBarTitle({
   isWide,
 }: {
   readonly startingIntent: FundingIntent | null;
+  /** What the picked RFP asks for, when that is not a proposal. */
+  readonly documentName: string | undefined;
   readonly doc: AIModeDocument;
   /** The document has loaded and shows in its panes. */
   readonly arrived: boolean;
@@ -99,7 +109,7 @@ function topBarTitle({
   readonly shownTitle: string | undefined;
   readonly isWide: boolean;
 }): string {
-  if (startingIntent) return newDraftTitle(startingIntent);
+  if (startingIntent) return newDraftTitle(startingIntent, documentName);
   const loadedNote = doc.details ?? doc.content;
   if (doc.missing || (doc.error != null && loadedNote == null)) return 'Untitled';
   if (loadedNote == null || !arrived) return titleWhileOpening(listed, shownTitle, isWide);
@@ -109,7 +119,7 @@ function topBarTitle({
 
 /**
  * The bar's title while a document opens. Below the width for a title,
- * whether it is out yet, which its row in the sidebar's listing says. Wider,
+ * whether it is out yet, which its row in the documents listing says. Wider,
  * the title it showed when the document was last open here: not the row's
  * own title, which is the saved one and can differ from the heading the bar
  * names it by (the assistant may have named the note apart from the heading
@@ -139,7 +149,7 @@ function useShownTitle(noteId: number | null, title: string | null, arrived: boo
   return noteId == null ? undefined : shownTitles.get(noteId);
 }
 
-/** The open document's row in the sidebar's listing, and which of its sections it is in. */
+/** The open document's row in the user's documents listing, and whether it is a draft. */
 interface ListedDocument {
   readonly note: Note;
   readonly isDraft: boolean;
@@ -160,7 +170,7 @@ function listedDocument(
 /**
  * Whether the open document has chats, or null while nothing says. Its chat
  * listing, once loaded; until then, a chat the address names is one it has,
- * and its row in the sidebar's listing says whether it has any.
+ * and its row in the documents listing says whether it has any.
  */
 function documentHasChats({
   list,
@@ -182,19 +192,19 @@ function documentHasChats({
 }
 
 /**
- * The `/workspace` page's area beside the app's sidebar: the chat and,
+ * The `/workspace` page, under the app's top bar: the chat and,
  * beside it on the right, the document it is about, or either one alone, as
- * the top bar's view switch says. The user's documents are in the sidebar,
- * as on every page. What it is open on lives in the URL, read by the
+ * the top bar's view switch says. The user's drafts are in the top bar's ☰
+ * menu, as on every page. What it is open on lives in the URL, read by the
  * `AIModeProvider` the page puts above its shell.
  */
 export function WorkspacePage() {
   const state = useAIModeChat();
   const { target, note } = state;
 
-  // From Tailwind's `sidebar-compact` up the app's left column is there and
-  // the top bar has room for a document's title.
-  const isWide = useMediaQuery('(min-width: 1240px)') === true;
+  // From Tailwind's `lg` up the top bar has room for a document's title
+  // beside the workspace's controls; narrower, it says Draft or Published.
+  const isWide = useMediaQuery('(min-width: 1024px)') === true;
   // Tailwind's `tablet` breakpoint; the side-by-side panes only exist from it up.
   const phoneQuery = useMediaQuery('(max-width: 767px)');
   const isBelowTablet = phoneQuery === true;
@@ -209,8 +219,8 @@ export function WorkspacePage() {
     messagePending: state.messagePending,
   });
 
-  // The sidebar marks the open document's row while the assistant works on
-  // it, as the document's own dot does.
+  // The ☰ menu's Drafts marks the open document's row while the assistant
+  // works on it, as the document's own dot does.
   const { setWorkingNoteId } = useAIMode();
   const workingNoteId =
     note != null && (doc.status === 'drafting' || doc.status === 'working' || state.anyTurnActive)
@@ -225,6 +235,12 @@ export function WorkspacePage() {
   const [panesEl, setPanesEl] = useState<HTMLDivElement | null>(null);
   const panesWidth = useElementWidth(panesEl);
   const documentMaxWidth = Math.max(DOCUMENT_MIN_WIDTH, panesWidth - CHAT_MIN_WIDTH);
+  const guideGrant = state.selectedGrant;
+  const rfpGuide =
+    target.kind === 'new' && state.intent === 'need_funding' && guideGrant != null
+      ? state.rfpGuide
+      : null;
+  const guideBeside = rfpGuide != null && panesWidth >= GUIDE_BESIDE_MIN_WIDTH;
   const documentWidth = useResizableWidth({
     storageKey: 'ai-mode:document-width',
     min: DOCUMENT_MIN_WIDTH,
@@ -233,8 +249,8 @@ export function WorkspacePage() {
     anchor: 'right',
   });
 
-  // The open document's row in the sidebar's listing, which has what the
-  // page needs to know about it before the document itself has loaded.
+  // The open document's row in the user's documents listing, which has what
+  // the page needs to know about it before the document itself has loaded.
   const noteId = note?.id ?? null;
   const { patch, drafts, published: publishedNotes } = useFundingNotes();
   const listed = listedDocument(noteId, drafts, publishedNotes);
@@ -294,7 +310,7 @@ export function WorkspacePage() {
     chatReady: chatPaneContent(state, doc.missing) !== 'loading',
   });
 
-  // The sidebar's row follows the open document's saved title (its heading
+  // Its row in the listing follows the open document's saved title (its heading
   // once that has saved, or a name the assistant gave it) and latest edit.
   const { title: docTitle, updatedDate: docUpdatedDate } = doc;
   useEffect(() => {
@@ -382,6 +398,7 @@ export function WorkspacePage() {
   const shownTitle = useShownTitle(noteId, doc.displayTitle, panes.revealed);
   const headerTitle = topBarTitle({
     startingIntent: target.kind === 'new' ? state.intent : null,
+    documentName: state.selectedGrant ? state.rfpGuide?.documentName : undefined,
     doc,
     arrived: panes.revealed,
     listed,
@@ -424,9 +441,15 @@ export function WorkspacePage() {
           <ChatPane
             state={state}
             documentMissing={doc.missing}
-            held={!panes.revealed}
+            // A draft a handed-over prompt started opens with its chat already
+            // showing that prompt: only the document waits for its editor.
+            held={!panes.revealed && noteId !== state.handOffNoteId}
             renderExecutionExtra={renderDocumentCard}
+            guideInline={rfpGuide != null && !guideBeside}
           />
+        }
+        aside={
+          guideBeside && guideGrant ? <RfpGuidePanel guide={rfpGuide} grant={guideGrant} /> : null
         }
         document={
           showSwitch ? (

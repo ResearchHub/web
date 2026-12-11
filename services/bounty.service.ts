@@ -1,4 +1,5 @@
 import { ApiClient } from './client';
+import { outcomesBody, type PointOutcome } from './aiPeerReview.service';
 import { ID, transformUnifiedDocument } from '@/types/root';
 import { BountyType } from '@/types/bounty';
 import { FeedEntry, getUnifiedDocumentId, RawApiFeedEntry, transformFeedEntry } from '@/types/feed';
@@ -39,6 +40,10 @@ interface RawBountyDocument {
   renderable_text?: string;
   slug: string;
   image_url?: string | null;
+  /** Who posted the document, usually its first author; unlike `authors`, it carries a face. */
+  created_by?: {
+    author_profile?: { id: number; profile_image?: string | null };
+  };
 }
 
 // Raw bounty response from the API
@@ -125,7 +130,15 @@ interface FetchBountiesResponse {
 export class BountyService {
   private static readonly BASE_PATH = '/api';
 
-  static async awardBounty(bountyId: ID, awards: BountyAward[]): Promise<void> {
+  /**
+   * Pays the bounty. With key insight points in review on it (editor flow),
+   * each point's outcome goes with the awards.
+   */
+  static async awardBounty(
+    bountyId: ID,
+    awards: BountyAward[],
+    pointOutcomes: PointOutcome[] = []
+  ): Promise<void> {
     // Filter out any awards with zero or negative amounts
     const validAwards = awards.filter((award) => award.amount > 0);
 
@@ -140,7 +153,11 @@ export class BountyService {
     }));
 
     const path = `${this.BASE_PATH}/bounty/${bountyId}/approve_bounty/`;
-    await ApiClient.post<void>(path, payload);
+    const body =
+      pointOutcomes.length > 0
+        ? { solutions: payload, key_insight_outcomes: outcomesBody(pointOutcomes) }
+        : payload;
+    await ApiClient.post<void>(path, body);
   }
 
   static async contributeToBounty(
@@ -245,6 +262,14 @@ export class BountyService {
         const rawDocument = Array.isArray(rawDocuments) ? rawDocuments[0] : rawDocuments;
         const imageUrl = rawDocument?.image_url || undefined;
         const fundraise = rawBounty.unified_document?.fundraise;
+        // A document's authors come without faces, but its creator, usually
+        // its first author, comes with one.
+        const creator = rawDocument?.created_by?.author_profile;
+        const authors = (transformedDoc?.document.authors ?? []).map((author) =>
+          creator?.profile_image && author?.id === creator.id && !author.profile_image
+            ? { ...author, profile_image: creator.profile_image }
+            : author
+        );
 
         // Create the bounty object to attach to the paper/post
         const bountyData = {
@@ -291,7 +316,7 @@ export class BountyService {
             // For posts without abstract, use renderable_text as fallback
             abstract: transformedDoc?.document.abstract || renderableText,
             slug: transformedDoc?.document.slug || '',
-            authors: transformedDoc?.document.authors || [],
+            authors,
             created_date: rawBounty.created_date,
             unified_document_id: getUnifiedDocumentId(rawBounty),
             // Include hub for topics
@@ -320,7 +345,7 @@ export class BountyService {
           action_date: rawBounty.created_date,
           // Map the author data (use first paper author if available, otherwise bounty creator)
           author:
-            transformedDoc?.document.authors?.[0] ||
+            authors[0] ||
             ({
               id: rawBounty.created_by.author_profile.id,
               first_name: rawBounty.created_by.author_profile.first_name,

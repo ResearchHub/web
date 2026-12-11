@@ -1435,6 +1435,8 @@ const encodeBmp = (pixels: Uint8Array, colors: string[]) => {
     bytes[entry] = blue;
     bytes[entry + 1] = green;
     bytes[entry + 2] = red;
+    // The shared buffer keeps the last avatar's pixels here, so the same seed encoded differently.
+    bytes[entry + 3] = 0;
   });
   bytes.set(pixels, pixelOffset);
   return toBase64(bytes.subarray(0, length));

@@ -7,10 +7,11 @@ import { stripHtml } from '@/utils/stringUtils';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { WorkHeaderProposal, WorkTabProvider } from '@/components/work/WorkHeader/index';
 import { FundPanelProvider } from '@/components/Funding/FundPanelContext';
-import { ProposalSidebar } from '@/components/work/ProposalSidebar';
+import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants';
 import { ProposalByline } from '@/components/work/ProposalByline';
 import { ProposalTabs } from '@/components/work/ProposalTabs';
 import { ProposalActionBar } from '@/components/work/ProposalActionBar';
+import { ProposalSidebar } from '@/components/work/ProposalSidebar';
 import { getProposalMetadata, getProposalOrNotFound } from '@/components/work/proposalRouteServer';
 import { RegisteredReportRouteTrackerLoader } from '@/components/work/RegisteredReportRouteTrackerLoader';
 import type { RegisteredReportTrackerStep } from '@/types/registeredReport';
@@ -87,16 +88,14 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
         ]
       : undefined;
 
-  // Laid out as the RFP page is: the cover with the tabs across the page under
-  // it, then the byline over each tab's content, with the funding card in the
-  // sidebar and a Fund bar where the sidebar is hidden.
+  // A cover page, as the RFP page is: the cover with the tabs across the page
+  // under it, then the byline over each tab's content, with the funding card
+  // in the sidebar from 1024px up and a Fund bar along the bottom below that.
   return (
     <WorkTabProvider>
       <FundPanelProvider>
         <PageLayout
-          contentWidth="narrow"
-          // The funding card's top lines up with the byline's.
-          rightSidebarTopOffset="aligned"
+          contentWidth="cover"
           rightSidebarBare
           topBanner={
             <WorkHeaderProposal
@@ -126,6 +125,9 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
           }
         >
           <ProposalByline work={work} metadata={metadata} />
+          {metadata.fundraising && (
+            <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />
+          )}
           <Suspense>{children}</Suspense>
           {metadata.fundraising && (
             <ProposalActionBar

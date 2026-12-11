@@ -5,7 +5,6 @@ import { CommentReadOnly } from '@/components/Comment/CommentReadOnly';
 import { ActivityCommentPanel } from '@/components/modals/ActivityCommentPanel';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { ActivityActor } from './ActivityActor';
 import { ActivityCardMenu } from './ActivityCardMenu';
 import { ACTIVITY_CONTENT_DIVIDER, ActivityCardShell } from './ActivityCardShell';
@@ -54,7 +53,6 @@ export const ActivityCommentGroupCard: FC<ActivityCommentGroupCardProps> = ({ ro
   const [isExpanded, setIsExpanded] = useState(false);
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
-  const { updateLastClickedEntryId } = useNavigation();
   // Which comment the side panel shows, kept after closing so it can slide out.
   const [activeEntryId, setActiveEntryId] = useState<string | null>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -115,13 +113,7 @@ export const ActivityCommentGroupCard: FC<ActivityCommentGroupCardProps> = ({ ro
         <div className={cn(ACTIVITY_CONTENT_DIVIDER, 'divide-y divide-gray-100')}>
           {visibleComments.map(({ entryId, preview, comment, commentWork, score }) => (
             <div key={entryId} className="py-2.5 first:pt-0 last:pb-0">
-              {spansWorks && (
-                <ActivityWorkLink
-                  work={commentWork}
-                  onNavigate={() => updateLastClickedEntryId(entryId)}
-                  className="mb-1 pt-0"
-                />
-              )}
+              {spansWorks && <ActivityWorkLink work={commentWork} className="mb-1 pt-0" />}
               {comment?.parent && (
                 <ActivityQuotedComment
                   comment={comment.parent}
@@ -156,12 +148,7 @@ export const ActivityCommentGroupCard: FC<ActivityCommentGroupCardProps> = ({ ro
         {/* Across several works there is no one work to show or act on. */}
         {!spansWorks && (
           <>
-            <ActivityWorkCover
-              work={work}
-              cover={cover}
-              onNavigate={() => updateLastClickedEntryId(latestEntryId)}
-              className="mt-3"
-            />
+            <ActivityWorkCover work={work} cover={cover} className="mt-3" />
 
             <ActivityCardFooter
               entry={latestEntry}

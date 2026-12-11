@@ -3,6 +3,7 @@ import { buildArticleMetadata } from '@/lib/metadata';
 import { stripHtml } from '@/utils/stringUtils';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { RegisteredReportSidebar } from '@/components/work/RegisteredReportSidebar';
+import { WorkInsightsDrawer } from '@/components/work/WorkInsightsDrawer';
 import { RegisteredReportRouteTracker } from '@/components/work/RegisteredReportRouteTracker';
 import { RegisteredReportTabs } from '@/components/work/RegisteredReportTabs';
 import { WorkHeader, WorkTabProvider } from '@/components/work/WorkHeader';
@@ -61,14 +62,28 @@ export default async function RegisteredReportLayout({ params, children }: Reado
     ? `${buildRegisteredReportUrl(payload.work.id, slug)}/reviews`
     : undefined;
 
+  const details = (
+    <RegisteredReportSidebar
+      proposal={payload.proposal}
+      reportDoi={payload.work.doi}
+      reviewsUrl={reviewsTabUrl}
+    />
+  );
+
+  // A document page: the report takes what the details' 320px sidebar leaves
+  // of the 1180px box from 1024px up; below that the details open in a sheet
+  // from the header's Insights button.
   return (
     <WorkTabProvider>
       <PageLayout
+        contentWidth="document"
         topBanner={
           <WorkHeader
             work={payload.work}
             metadata={metadata}
             reviewsTabUrl={reviewsTabUrl}
+            insightsInSidebar
+            contentWidth="document"
             preTitle={
               <RegisteredReportRouteTracker
                 tracker={tracker}
@@ -87,15 +102,10 @@ export default async function RegisteredReportLayout({ params, children }: Reado
             }
           />
         }
-        rightSidebar={
-          <RegisteredReportSidebar
-            proposal={payload.proposal}
-            reportDoi={payload.work.doi}
-            reviewsUrl={reviewsTabUrl}
-          />
-        }
+        rightSidebar={details}
       >
         {children}
+        <WorkInsightsDrawer>{details}</WorkInsightsDrawer>
       </PageLayout>
     </WorkTabProvider>
   );

@@ -405,8 +405,10 @@ const PDFViewer = ({ url, onReady, onError }: PDFViewerProps) => {
               const containerWidth = containerRef.current?.clientWidth || viewport.width;
               let fitScale = containerWidth / viewport.width;
 
-              // On mobile, enforce a minimum scale so text remains readable
-              const isMobile = containerWidth < 640;
+              // On a phone, enforce a minimum scale so text remains readable.
+              // Judged by the screen, not the container: beside a paper's
+              // sidebar the column is narrow too, and there the page fits it.
+              const isMobile = window.innerWidth < 640;
               const MIN_MOBILE_SCALE = 1.0;
               if (isMobile && fitScale < MIN_MOBILE_SCALE) {
                 fitScale = MIN_MOBILE_SCALE;

@@ -1,0 +1,65 @@
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.texture {
+  mix-blend-mode: soft-light;
+  opacity: 0.79;
+}
+
+.accrete {
+  transform-origin: 0 0;
+  animation: accrete 2.2s cubic-bezier(0.16, 0.65, 0.22, 1) both;
+}
+
+.develop {
+  animation: develop 1.65s ease-out both;
+}
+
+.ignite {
+  transform-origin: 0 0;
+  animation: ignite 2s cubic-bezier(0.19, 0.86, 0.32, 1) both;
+}
+
+@keyframes accrete {
+  from {
+    opacity: 0;
+    transform: scale(0.944);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ignite {
+  from {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accrete,
+  .develop,
+  .ignite {
+    animation: none;
+  }
+}

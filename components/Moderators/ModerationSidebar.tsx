@@ -1,7 +1,18 @@
 'use client';
 
 import { FC } from 'react';
-import { Flag, UserRoundPen, Users, DollarSign, FileCheck, BookOpen, EyeOff } from 'lucide-react';
+import {
+  Flag,
+  UserRoundPen,
+  Users,
+  DollarSign,
+  FileCheck,
+  BookOpen,
+  EyeOff,
+  Landmark,
+  UserRoundSearch,
+  Radar,
+} from 'lucide-react';
 import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
 
@@ -50,6 +61,24 @@ const navigationItems: SidebarNavItem[] = [
     icon: DollarSign,
     description: 'Audit automated payments',
   },
+  {
+    name: 'DAF grants',
+    href: '/moderators/daf-grants',
+    icon: Landmark,
+    description: 'Mark DAF grants received',
+  },
+  {
+    name: 'Scientist Finder',
+    href: '/moderators/scientist-finder',
+    icon: UserRoundSearch,
+    description: 'See sign-ups and grant passes',
+  },
+  {
+    name: 'Prospects',
+    href: '/moderators/prospects',
+    icon: Radar,
+    description: 'People on X who want research done',
+  },
 ];
 
 const getNavigationItems = (pendingCount: number) =>
@@ -57,12 +86,14 @@ const getNavigationItems = (pendingCount: number) =>
     item.href === PENDING_MODERATION_HREF ? { ...item, badgeCount: pendingCount } : item
   );
 
+/** The moderation pages down the right sidebar, from 1024px up. */
 export const ModerationSidebar: FC = () => {
   const { totalCount } = usePendingCounts();
 
   return <SidebarNav items={getNavigationItems(totalCount)} />;
 };
 
+/** The same pages as a dropdown over the page, below 1024px. */
 export const ModerationMenu: FC = () => {
   const { totalCount } = usePendingCounts();
 

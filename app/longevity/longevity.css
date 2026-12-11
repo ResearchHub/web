@@ -1,0 +1,510 @@
+/* The /longevity page. Everything is scoped under .longevity.
+
+   The look is an engineer's blueprint: a cyanotype's deep blue
+   ground, fine white line, a high-contrast serif for the title block
+   (Playfair Display) and a draughtsman's monospace for labels (Space Mono).
+
+   The accent is a warm coral-gold, and it means one thing: repaired or
+   renewed. It appears on the part of a picture that has been renewed, and
+   in the format's own three places (the filled button, the headline's last
+   word, "Open"). Numerals, the timeline and link underlines take the
+   quieter pale blue of a blueprint's lighter line (`--lv-mark`), so they
+   never claim that. */
+
+.longevity {
+  /* Ground: the print, and the slightly deeper blue plates and boxes sit on. */
+  --lv-ground: #133e8e;
+  --lv-ground-rgb: 19 62 142;
+  --lv-ground-2: #103679;
+  /* Text: the white line, body, small notes. */
+  --lv-text: #f3f7ff;
+  --lv-text-rgb: 243 247 255;
+  --lv-soft: #cfdcf6;
+  --lv-mute: #a6bbe8;
+  /* The accent: repaired or renewed. A second, cooler ink for pictures. */
+  --lv-accent: #ffad66;
+  --lv-accent-rgb: 255 173 102;
+  --lv-on-accent: #0b2458;
+  --lv-ink-2: #7cbcf7;
+  /* What the format colours that is not the accent's: numerals, link
+     underlines and hovers, the timeline, the tax line, the selection. */
+  --lv-mark: #a8d3ff;
+  --lv-mark-rgb: 168 211 255;
+  /* The sheet of drafting paper in "How to apply", and what is written on it. */
+  --lv-sheet: #f4f7fc;
+  --lv-sheet-ink: #0f2a63;
+  --lv-line: rgb(var(--lv-text-rgb) / 0.14);
+  --lv-line-2: rgb(var(--lv-text-rgb) / 0.3);
+  /* The display face (headlines, numerals) and the label face. Body text
+     and controls stay in Geist. */
+  --lv-display: var(--font-longevity-display), 'Bodoni 72', Didot, Georgia, serif;
+  --lv-label: var(--font-longevity-label), ui-monospace, Menlo, monospace;
+  background: var(--lv-ground);
+  color: var(--lv-text);
+  color-scheme: dark;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* A plate a small picture sits on: the blueprint's own squared paper. */
+.longevity .lv-plate {
+  background-color: var(--lv-ground-2);
+  background-image:
+    linear-gradient(rgb(var(--lv-text-rgb) / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--lv-text-rgb) / 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+.longevity ::selection {
+  background: rgb(var(--lv-mark-rgb) / 0.3);
+}
+
+/* Headlines and numerals. */
+.longevity .lv-display {
+  font-family: var(--lv-display);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/* The one emphasised word of a headline takes the accent, in italic. Pick a
+   display face that has a true italic, or set `font-style: normal` here. */
+.longevity .lv-display em {
+  font-style: italic;
+  color: var(--lv-accent);
+}
+
+.longevity .lv-prose {
+  color: var(--lv-soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.longevity .lv-label {
+  font-family: var(--lv-label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* The two actions. */
+.longevity .lv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  /* A drawing's corners: a small radius, not a pill. */
+  border-radius: 9px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  user-select: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    filter 0.2s,
+    transform 0.15s;
+}
+.longevity .lv-btn:focus-visible {
+  outline: 2px solid var(--lv-text);
+  outline-offset: 3px;
+}
+.longevity .lv-btn:active {
+  transform: translateY(1px);
+}
+.longevity .lv-btn-main {
+  background: var(--lv-accent);
+  color: var(--lv-on-accent);
+}
+.longevity .lv-btn-main:hover {
+  filter: brightness(1.08);
+}
+.longevity .lv-btn-line {
+  border: 1px solid var(--lv-line-2);
+  background: rgb(var(--lv-ground-rgb) / 0.5);
+  color: var(--lv-text);
+}
+.longevity .lv-btn-line:hover {
+  border-color: rgb(var(--lv-text-rgb) / 0.55);
+  background: rgb(var(--lv-text-rgb) / 0.06);
+}
+
+.longevity .lv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--lv-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--lv-mark-rgb) / 0.7);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: color 0.2s;
+}
+.longevity .lv-link:hover {
+  color: var(--lv-mark);
+}
+
+/* The hero's arrival: headline, paragraph and box rise in turn (--i). */
+@media (prefers-reduced-motion: no-preference) {
+  .longevity .lv-rise {
+    animation: lv-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 0.09s + 0.1s);
+  }
+}
+@keyframes lv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Text rises into place as it scrolls in: CSS only, and only where
+   scroll-driven animation is supported and motion is welcome. Only a rise:
+   text is never dimmed on its way in, so nothing reads as greyed out just
+   above the fold. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .longevity .lv-reveal {
+      animation: lv-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+@keyframes lv-reveal {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.longevity details[open] .lv-plus {
+  transform: rotate(45deg);
+}
+.longevity summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .longevity .lv-btn,
+  .longevity .lv-btn:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* A row that scrolls sideways (SideScroller.tsx) --------------------------- */
+
+/* On phones it runs to both edges of the screen. Wider, it starts under the
+   headline and runs out to the window's right edge, where a cut-off item
+   shows there is more; its section is a size container so that edge can be
+   found (100cqw). Whichever edge has more to see fades. */
+.longevity section:has(.lv-side) {
+  container-type: inline-size;
+}
+.longevity .lv-side {
+  --lv-side-l: 20px;
+  --lv-side-r: 20px;
+  --lv-side-fade: 28px;
+  margin-inline: calc(-1 * var(--lv-side-l)) calc(-1 * var(--lv-side-r));
+  padding-inline: var(--lv-side-l) var(--lv-side-r);
+  scroll-padding-inline: var(--lv-side-l) var(--lv-side-r);
+  scrollbar-width: none;
+}
+.longevity .lv-side::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .longevity .lv-side {
+    --lv-side-l: 0px;
+    --lv-side-r: calc(max(0px, (100cqw - 1200px) / 2) + 40px);
+    --lv-side-fade: 64px;
+  }
+}
+@media (min-width: 1440px) {
+  .longevity .lv-side {
+    --lv-side-r: calc((100cqw - 1200px) / 2 + 48px);
+  }
+}
+.longevity .lv-side[data-fade-right] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2 * var(--lv-side-fade)), transparent);
+}
+.longevity .lv-side[data-fade-left] {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--lv-side-fade));
+}
+.longevity .lv-side[data-fade-left][data-fade-right] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--lv-side-fade),
+    #000 calc(100% - 2 * var(--lv-side-fade)),
+    transparent
+  );
+}
+.longevity .lv-side:focus-visible {
+  box-shadow: inset 0 0 0 2px rgb(var(--lv-text-rgb) / 0.25);
+}
+
+/* A raise's track (Track.tsx) ---------------------------------------------- */
+
+/* Two parts: the first fills as money comes in, the second (what the money
+   then pays for) waits, hatched. The dot beside the first phase radiates
+   where motion is welcome. */
+.longevity .lv-track-wait {
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(var(--lv-text-rgb) / 0.14) 0 4px,
+    transparent 4px 8px
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .longevity .lv-live-ring {
+    animation: lv-live-ring 2.4s ease-out infinite;
+  }
+}
+@keyframes lv-live-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* The small pictures (Pictures.tsx) ---------------------------------------- */
+
+/* Each is drawn complete, so the server, a reader without script and a
+   reader who asked for less motion all see a finished picture. Where motion
+   is welcome each runs one slow loop built from these parts. `--i` is a
+   part's turn in its picture's sequence; `--n` is the picture's place in a
+   row of icons, so the row plays from left to right; `--dx` and `--dy` are
+   how far a sliding part travels. Loops take five to eight seconds with a
+   rest in them, and animate opacity, transform and dash offset only, so
+   nothing around a picture ever moves. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Parts light one after another. */
+  .longevity .lv-pic-blink {
+    animation: lv-pic-blink 5.6s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 0.7s + var(--n, 0) * 0.45s);
+  }
+  /* A probe, a hand or a marker moves across, rests, and comes back. */
+  .longevity .lv-pic-slide {
+    animation: lv-pic-slide 7s ease-in-out infinite;
+    animation-delay: calc(var(--n, 0) * 0.45s);
+  }
+  /* A line draws itself, holds, and clears. Give the path pathLength={1}.
+     Butt ends while drawing: a round end shows as a dot before its line. */
+  .longevity .lv-pic-draw {
+    stroke-linecap: butt;
+    stroke-dasharray: 1;
+    animation: lv-pic-draw 6s ease-in-out infinite both;
+    animation-delay: calc(var(--i, 0) * 0.5s + var(--n, 0) * 0.45s);
+  }
+  /* Something sways a little: a figure breathing, a liquid, a leaf. */
+  .longevity .lv-pic-drift {
+    animation: lv-pic-drift 8s ease-in-out infinite alternate;
+  }
+  /* A hand on a dial turns back by --turn about its own centre, rests, and returns. */
+  .longevity .lv-pic-turn {
+    animation: lv-pic-turn 7s ease-in-out infinite;
+    animation-delay: calc(var(--n, 0) * 0.45s);
+  }
+  /* Something swells and settles: a glow, a pulse, a heartbeat. */
+  .longevity .lv-pic-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lv-pic-pulse 5s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.4s + var(--n, 0) * 0.45s);
+  }
+}
+@keyframes lv-pic-blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes lv-pic-slide {
+  0%,
+  38% {
+    transform: none;
+  }
+  50%,
+  88% {
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lv-pic-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  38%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes lv-pic-turn {
+  0%,
+  30% {
+    transform: none;
+  }
+  52%,
+  88% {
+    transform: rotate(var(--turn, -60deg));
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lv-pic-drift {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(6px);
+  }
+}
+@keyframes lv-pic-pulse {
+  0%,
+  55%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* How to apply: the sheet (HowToApply.tsx) --------------------------------- */
+
+/* The sheet writes itself, part by part, once it scrolls in. The server
+   renders it finished; the Sequence box only arms it where script runs and
+   motion is welcome. --p is the part, --l the line within it. */
+.longevity .lv-sheet-line {
+  transform-origin: left;
+}
+.longevity [data-seq='armed'] .lv-sheet-line {
+  transform: scaleX(0);
+}
+.longevity [data-seq='armed'] .lv-sheet-head {
+  opacity: 0;
+}
+.longevity [data-seq='run'] .lv-sheet-head {
+  animation: lv-fade 0.5s ease-out both;
+  animation-delay: calc(var(--p) * 0.85s);
+}
+.longevity [data-seq='run'] .lv-sheet-line {
+  animation: lv-write 0.5s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  animation-delay: calc(var(--p) * 0.85s + var(--l) * 0.13s + 0.15s);
+}
+@keyframes lv-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lv-write {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* What happens next: the timeline (HowToApply.tsx) ------------------------- */
+
+/* A track from the first step to the last: down the page until 1024px,
+   across it from there. A small light runs it where motion is welcome. */
+.longevity .lv-tl-track {
+  background: linear-gradient(180deg, var(--lv-ink-2), var(--lv-mark));
+}
+.longevity .lv-tl-light {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--lv-mark);
+  box-shadow: 0 0 12px 3px rgb(var(--lv-mark-rgb) / 0.6);
+  opacity: 0;
+}
+@media (min-width: 1024px) {
+  .longevity .lv-tl-track {
+    background: linear-gradient(90deg, var(--lv-ink-2), var(--lv-mark) 84%, transparent);
+  }
+  .longevity .lv-tl-light {
+    left: 0;
+    top: -3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .longevity .lv-tl-light {
+    animation: lv-tl-down 7s linear infinite;
+  }
+  @media (min-width: 1024px) {
+    .longevity .lv-tl-light {
+      animation-name: lv-tl-across;
+    }
+  }
+}
+@keyframes lv-tl-down {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  8%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+@keyframes lv-tl-across {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}

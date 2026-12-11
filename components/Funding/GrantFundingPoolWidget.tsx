@@ -15,6 +15,9 @@ import {
 } from '@/components/Funding/FundingCard';
 import {
   formatFundingAmount,
+  formatMoney,
+  getPoolDistributedTotal,
+  getPoolRscRaised,
   getPoolSplit,
   toBackers,
   visiblePercent,
@@ -36,6 +39,7 @@ interface GrantFundingPoolWidgetProps {
   isPrivate: boolean;
   /** Grant creators and moderators also see what is still waiting to be allocated. */
   canManagePool: boolean;
+  canSeeBreakdown?: boolean;
   /** A prize RFP: the pool is the prize, paid to the proposals the funder awards. */
   isPrize?: boolean;
   onApply: () => void;
@@ -45,7 +49,7 @@ interface GrantFundingPoolWidgetProps {
 /**
  * One card for both audiences of an RFP: researchers apply, funders add to the
  * pool. The total leads; the bar and its legend split it between the funder,
- * in green, and the backers, in indigo with their faces. The info tooltip
+ * in green, and the funders, in indigo with their faces. The info tooltip
  * explains what a funding pool is, with what has been allocated and, for
  * managers, what is left to allocate.
  */
@@ -57,6 +61,7 @@ export function GrantFundingPoolWidget({
   canApply,
   isPrivate,
   canManagePool,
+  canSeeBreakdown = false,
   isPrize = false,
   onApply,
   className,
@@ -72,11 +77,14 @@ export function GrantFundingPoolWidget({
 
   const funderLabel = organization || 'The funder';
   const backerCount = fundingPool.contributors.total;
-  const backersText = `${backerCount} backer${pluralizeSuffix(backerCount)}`;
+  const backersText = `${backerCount} funder${pluralizeSuffix(backerCount)}`;
   // Feeds ship the pool without contributors, so a pool can have money raised
   // and no faces to show for it.
   const backers = toBackers(fundingPool.contributors.top, showUSD);
   const hasFaces = backerCount > 0 && backers.length > 0;
+
+  const showDafBreakdown =
+    canSeeBreakdown && (fundingPool.acceptsDaf || fundingPool.dafAmountRaised.usd > 0);
 
   const breakdownRow = (label: ReactNode, value: string, emphasis = false) => (
     <div className="flex items-center justify-between gap-4">
@@ -102,7 +110,7 @@ export function GrantFundingPoolWidget({
   // What a funding pool is, then where its money has gone so far.
   const aboutTip = (
     <FundingPoolTip>
-      <p className="text-sm font-bold tracking-tight text-gray-900">One pool, many backers</p>
+      <p className="text-sm font-bold tracking-tight text-gray-900">One pool, many funders</p>
       <p className="mt-1 text-xs leading-[18px] text-gray-600">
         {funderLabel} put up the first {format(grantAmount)}. Anyone can add to it, and every dollar
         {isPrize ? ' goes to the proposals ' : ' funds the proposals '}
@@ -111,12 +119,28 @@ export function GrantFundingPoolWidget({
       <div className="mt-3 space-y-1 border-t border-gray-100 pt-2.5 text-xs">
         {breakdownRow(
           isPrize ? 'Awarded to proposals' : 'Allocated to proposals',
-          format(fundingPool.amountDistributed)
+          format(getPoolDistributedTotal(fundingPool))
         )}
         {canManagePool &&
           isOpen &&
+          !showDafBreakdown &&
           breakdownRow('Available to allocate', format(fundingPool.amountHolding), true)}
       </div>
+      {showDafBreakdown && (
+        <div
+          className="mt-2.5 space-y-1 border-t border-gray-100 pt-2.5 text-xs"
+          data-testid="grant-funding-pool-breakdown"
+        >
+          {breakdownRow('Raised in RSC', format(getPoolRscRaised(fundingPool)))}
+          {breakdownRow('Raised via DAF', formatMoney(fundingPool.dafAmountRaised.usd, true))}
+          {breakdownRow('Available (RSC)', format(fundingPool.amountHolding), true)}
+          {breakdownRow(
+            'Available (DAF)',
+            formatMoney(fundingPool.dafAmountHolding.usd, true),
+            true
+          )}
+        </div>
+      )}
     </FundingPoolTip>
   );
 
@@ -213,7 +237,7 @@ export function GrantFundingPoolWidget({
             data-testid="grant-funding-pool-backers"
           >
             <span className="truncate">
-              {backerCount > 0 ? backersText : isOpen ? 'Be the first backer' : 'No backers'}
+              {backerCount > 0 ? backersText : isOpen ? 'Be the first funder' : 'No funders'}
             </span>
             {hasFaces && <FaceStack faces={backers} ringClassName="ring-navy" />}
           </dt>

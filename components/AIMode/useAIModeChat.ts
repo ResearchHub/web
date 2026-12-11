@@ -1,10 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from 'react-hot-toast';
 import { useAIMode } from './AIModeContext';
 import { untitledDraftTitle } from './copy';
-import { readHandedOffRfp } from './rfpHandoff';
+import { genericRfpGuide, type RfpGuide } from './rfpGuide';
+import { clearHandedOffPrompt, readHandedOffPrompt } from './promptHandoff';
+import { readHandedOffRfp, readHandedOffRfpGuide } from './rfpHandoff';
 import { rememberWorkspaceView } from './shell/workspaceView';
 import { useFundingIntent } from './start/useFundingIntent';
 import { mostRecentChat, useWorkspaceTarget } from './useWorkspaceTarget';
@@ -15,6 +17,7 @@ import {
 } from '@/components/Funding/createFundingDraft';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
+import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { useFundingNotes } from '@/contexts/FundingNotesContext';
 import { useOrganizationContext } from '@/contexts/OrganizationContext';
 import { useUser } from '@/contexts/UserContext';
@@ -28,6 +31,29 @@ import { isCopilotKitChatEnabled } from '@/utils/featureFlags';
 
 /** Matches the chat hook's own poll cadence, so a background turn's dot clears as fast as the open one. */
 const LIST_POLL_INTERVAL_MS = 5000;
+/**
+ * How long a prompt handed over from the homepage shows as sent while it
+ * still waits to go out (for the organization, the allowance or the model
+ * catalog); after that the start screen comes back with it in the box.
+ */
+const HANDOFF_WAIT_MS = 10_000;
+
+/** A prompt handed over from the homepage that has gone out as a new draft's first message. */
+interface SentHandOff {
+  readonly text: string;
+  /** The draft it started, once created. */
+  readonly noteId: number | null;
+  /**
+   * `sending` until the page has opened its draft (the start screen is the
+   * target till then), `opened` once it has, `shown` once its chat has it.
+   */
+  readonly stage: 'sending' | 'opened' | 'shown';
+}
+
+// The handed-over prompt lives in session storage, which nothing announces
+// changes to: it is read again on every render. The server has none.
+const subscribeToNothing = () => () => {};
+const noPromptOnServer = () => null;
 
 /**
  * A document's chat transport. The CopilotKit chat sends through the chat's
@@ -66,6 +92,14 @@ export interface AIModeChatState extends ChatSession {
   /** The RFP the next proposal answers, chosen on the start screen. */
   readonly selectedGrant: SelectedGrantDetails | null;
   readonly setSelectedGrant: (grant: SelectedGrantDetails | null) => void;
+  /** What the picked RFP expects from a proposal, when its landing page handed that over. */
+  readonly rfpGuide: RfpGuide | null;
+  /**
+   * What the composer opens with on a proposal's start screen once an RFP
+   * is picked: the RFP's own starter, or a generic one naming it. Null
+   * with no RFP picked, and anywhere but the start screen.
+   */
+  readonly starterPrompt: string | null;
   /** Open one of the document's chats, or a new one. */
   readonly openChat: (chat: number | 'new') => void;
   /** Rename the open chat. */
@@ -75,7 +109,7 @@ export interface AIModeChatState extends ChatSession {
    * most recent, or a new chat. The document is never touched.
    */
   readonly deleteChat: (chatId: number) => Promise<boolean>;
-  /** The open document; titled from the sidebar's list until it has loaded. */
+  /** The open document; titled from the documents listing until it has loaded. */
   readonly note: ChatNoteRef | null;
   /** The open chat's title, a rename shown before the server confirms it; null for a new chat. */
   readonly chatTitle: string | null;
@@ -84,6 +118,18 @@ export interface AIModeChatState extends ChatSession {
    * sending, a suggestion or a blank page asks them to log in instead.
    */
   readonly signedOut: boolean;
+  /**
+   * A prompt handed over from the homepage, from the moment the page opens on
+   * it until the chat it starts has it: the pane shows it as sent, with the
+   * assistant at work, in place of the start screen. Null otherwise, and for
+   * a signed-out visitor, who logs in on the start screen first.
+   */
+  readonly handOffPrompt: string | null;
+  /**
+   * The draft a handed-over prompt started, while it is open: its chat
+   * already shows the prompt, so it is not held back for the document.
+   */
+  readonly handOffNoteId: number | null;
 }
 
 /**
@@ -129,11 +175,34 @@ export function useAIModeChat(): AIModeChatState {
   // screen, with no request for it. It can still be changed. Without the
   // handover (a link opened in another tab) nothing is picked.
   const urlGrantId = target.kind === 'new' ? (target.grantId ?? null) : null;
+  // A landing page may hand over what the RFP expects too; it holds only
+  // while that RFP stays picked.
+  const [handedOffGuide, setHandedOffGuide] = useState<{
+    grantId: string;
+    guide: RfpGuide;
+  } | null>(null);
   useEffect(() => {
     if (urlGrantId == null) return;
     const handedOff = readHandedOffRfp(urlGrantId);
-    if (handedOff) setSelectedGrant(handedOff);
+    if (!handedOff) return;
+    setSelectedGrant(handedOff);
+    const guide = readHandedOffRfpGuide(urlGrantId);
+    setHandedOffGuide(guide ? { grantId: urlGrantId, guide } : null);
+    AnalyticsService.logEvent(LogEvent.RFP_APPLY_STARTED, {
+      grant_id: urlGrantId,
+      has_guide: guide != null,
+    });
   }, [urlGrantId]);
+  // Any picked RFP gets a guide: the one its landing page wrote, or the generic one.
+  const rfpGuide = useMemo(() => {
+    if (selectedGrant == null) return null;
+    if (handedOffGuide?.grantId === selectedGrant.id) return handedOffGuide.guide;
+    return genericRfpGuide(selectedGrant);
+  }, [selectedGrant, handedOffGuide]);
+  const starterPrompt =
+    target.kind === 'new' && intent === 'need_funding' && rfpGuide != null
+      ? rfpGuide.starter
+      : null;
 
   // ---- the first message of a new draft ----
   // It creates the document, then a chat on it, then goes out there. A note
@@ -144,6 +213,8 @@ export function useAIModeChat(): AIModeChatState {
   const fundingNotes = useFundingNotes();
   const { addDraft } = fundingNotes;
   const pendingNoteRef = useRef<Note | null>(null);
+  // A prompt handed over from the homepage, once it has gone out (see below).
+  const [sentHandOff, setSentHandOff] = useState<SentHandOff | null>(null);
   const startScreenKey = target.kind === 'new' ? intent : null;
   useEffect(() => {
     pendingNoteRef.current = null;
@@ -199,8 +270,16 @@ export function useAIModeChat(): AIModeChatState {
       }
       const note = pendingNoteRef.current;
       if (note == null) return;
+      const grantId = draftInitRef.current.selectedGrant?.id;
+      if (grantId != null) {
+        AnalyticsService.logEvent(LogEvent.RFP_APPLY_DRAFT_CREATED, {
+          grant_id: grantId,
+          note_id: note.id,
+        });
+      }
       // The RFP went with the draft it was picked for.
       setSelectedGrant(null);
+      setSentHandOff((sent) => (sent && sent.noteId == null ? { ...sent, noteId: note.id } : sent));
       selectTarget(documentTarget(note.id, created.conversation_id));
     },
     [selectTarget]
@@ -229,8 +308,8 @@ export function useAIModeChat(): AIModeChatState {
     return () => clearInterval(timer);
   }, [anyTurnActive, refreshList]);
 
-  // The sidebar opens a document straight on the chat its row names as the
-  // most recent; keep that in step as chats are started, used and deleted here.
+  // The ☰ menu's Drafts opens a document straight on the chat its row names
+  // as the most recent; keep that in step as chats are started, used and deleted here.
   const { patch } = fundingNotes;
   const mostRecentChatId =
     listReady && list.access === 'ok' ? (mostRecentChat(list.chats)?.id ?? null) : undefined;
@@ -334,6 +413,112 @@ export function useAIModeChat(): AIModeChatState {
     [setDraft, showAuthModal]
   );
 
+  // ---- a prompt handed over from the homepage ----
+  // It goes in the box at once, so the visitor sees their words, and goes
+  // out as the first message once the composer could send it: the same send
+  // as typing it here, which creates the note and its chat. A signed-out
+  // visitor is asked to log in first; the prompt waits in the tab until they
+  // are back signed in, and is sent then.
+  const handOffRef = useRef<'idle' | 'shown' | 'asked' | 'sent'>('idle');
+  // Only the RFP start screen it was handed to: the homepage asks for funding.
+  const onRfpStartScreen = target.kind === 'new' && intent === 'fund';
+  const { send: sessionSend, sendBlocked, composerBusy, draft: composerDraft } = session;
+  useEffect(() => {
+    if (!onRfpStartScreen || userLoading || handOffRef.current === 'sent') return;
+    const prompt = readHandedOffPrompt();
+    if (prompt == null) return;
+    if (handOffRef.current === 'idle') {
+      setDraft(prompt);
+      handOffRef.current = 'shown';
+      return;
+    }
+    // Edited (or cleared) before it went out: the box is theirs now, and
+    // what they send is up to them.
+    if (composerDraft.trim() !== prompt) {
+      handOffRef.current = 'sent';
+      clearHandedOffPrompt();
+      return;
+    }
+    if (signedOut) {
+      if (handOffRef.current !== 'asked') {
+        handOffRef.current = 'asked';
+        showAuthModal();
+      }
+      return;
+    }
+    if (selectedOrg == null || sendBlocked || composerBusy) return;
+    handOffRef.current = 'sent';
+    clearHandedOffPrompt();
+    setSentHandOff({ text: prompt, noteId: null, stage: 'sending' });
+    void sessionSend(prompt);
+  }, [
+    onRfpStartScreen,
+    userLoading,
+    signedOut,
+    selectedOrg,
+    sendBlocked,
+    composerBusy,
+    composerDraft,
+    setDraft,
+    showAuthModal,
+    sessionSend,
+  ]);
+
+  // Until its chat has it, the prompt shows as sent, with the assistant at
+  // work, in the chat's own layout: what to draft has been said, so the
+  // start screen that asks is skipped. That screen comes back, with the
+  // prompt in its box, if the draft can't be started (its notice says why),
+  // if the day's allowance is spent, or if the prompt still waits to go out
+  // after HANDOFF_WAIT_MS.
+  const waitingPrompt = useSyncExternalStore(
+    subscribeToNothing,
+    readHandedOffPrompt,
+    noPromptOnServer
+  );
+  const { notice, researchAI } = session;
+  const allowanceSpent = researchAI.budget != null && researchAI.isSubmissionBlocked();
+  const waiting =
+    onRfpStartScreen &&
+    sentHandOff == null &&
+    waitingPrompt != null &&
+    !signedOut &&
+    !allowanceSpent;
+  const [handOffStalled, setHandOffStalled] = useState(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setHandOffStalled(true), HANDOFF_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waiting]);
+  const openChatHasIt =
+    chat.pendingSend != null ||
+    (chat.chat?.messages.length ?? 0) > 0 ||
+    (chat.chat?.executions.length ?? 0) > 0;
+  // The start screen stays the target until the page opens the new draft.
+  const onItsWay = sentHandOff?.stage === 'sending' && onRfpStartScreen;
+  const onItsDraft = sentHandOff?.noteId != null && sentHandOff.noteId === noteId;
+  let handOffPrompt: string | null = null;
+  if (notice == null && sentHandOff != null) {
+    if (onItsWay || (onItsDraft && sentHandOff.stage !== 'shown' && !openChatHasIt)) {
+      handOffPrompt = sentHandOff.text;
+    }
+  } else if (notice == null && waiting && !handOffStalled) {
+    handOffPrompt = waitingPrompt;
+  }
+  // Its draft opened, then its chat has it: kept while that draft is open.
+  // Not started, or not sent: forgotten, so the words back in the box with
+  // the notice go out as an ordinary send. Left for somewhere else: forgotten.
+  useEffect(() => {
+    if (sentHandOff == null) return;
+    const { stage } = sentHandOff;
+    if ((!onItsWay && !onItsDraft) || (stage !== 'shown' && notice != null)) {
+      setSentHandOff(null);
+      return;
+    }
+    if (!onItsDraft || stage === 'shown') return;
+    const next = openChatHasIt ? 'shown' : 'opened';
+    if (next !== stage) setSentHandOff({ ...sentHandOff, stage: next });
+  }, [sentHandOff, onItsWay, onItsDraft, notice, openChatHasIt]);
+
   return {
     ...session,
     // The catalog and the budget are the signed-in user's: without them the
@@ -351,11 +536,15 @@ export function useAIModeChat(): AIModeChatState {
     intent,
     selectedGrant,
     setSelectedGrant,
+    rfpGuide,
+    starterPrompt,
     openChat,
     rename,
     deleteChat,
     note,
     chatTitle,
     signedOut,
+    handOffPrompt,
+    handOffNoteId: sentHandOff?.noteId ?? null,
   };
 }

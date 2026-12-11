@@ -12,7 +12,7 @@ import {
   type ActivityCommentKind,
 } from './activityDisplay.utils';
 import { formatCurrency } from '@/utils/currency';
-import { toOptionalNumber } from '@/utils/number';
+import { formatReviewScore, toOptionalNumber } from '@/utils/number';
 import { awardRaisedLabel, isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
 import type {
@@ -21,6 +21,7 @@ import type {
   FeedEntry,
   FeedFundraiseContent,
   FeedGrantContent,
+  FeedPaperContent,
   FeedPostContent,
   Review,
 } from '@/types/feed';
@@ -172,7 +173,8 @@ export function getAwardCardStat(
   };
 }
 
-function resolveReviewScore(entry: FeedEntry): number | null {
+/** A work's average peer review score, or null until a review is scored. */
+export function resolveReviewScore(entry: FeedEntry): number | null {
   const entryScore = entry.metrics?.reviewScore;
   return entryScore && entryScore > 0 ? entryScore : null;
 }
@@ -373,8 +375,13 @@ export interface WorkCoverStat {
   /** Label for narrow screens, when the full one would crowd the title. */
   shortLabel?: string;
   value: string;
-  /** `rating` draws a star before the value; everything else is an amount. */
-  tone?: 'amount' | 'rating';
+  /** The label where the figure runs in a line of text: "Available $124K". */
+  inlineLabel?: string;
+  /**
+   * `rating` draws a star before the value; everything else is an amount: money on
+   * hand (`amount`) or money asked for (`ask`), which the funding pages set apart.
+   */
+  tone?: 'amount' | 'ask' | 'rating';
 }
 
 /** What the frosted bar on an activity card's cover shows. */
@@ -386,6 +393,8 @@ export interface WorkCoverPresentation {
    * an author, the kind and its owner: "RFP · Athanatos Foundation".
    */
   eyebrow: string;
+  /** Whose work it is, without its kind: "Darren Wang", "Athanatos Foundation". */
+  owner?: string;
   /** The author whose avatar leads the eyebrow. */
   eyebrowAuthor?: WorkCardAuthor;
   /** Who reviewed the work, behind its rating: the first few assessed reviews. */
@@ -448,13 +457,20 @@ function getSlotStat(
     }
     const goal = (showUSD ? goalAmount?.usd : goalAmount?.rsc) ?? 0;
     return goal > 0
-      ? { label: 'Raising', value: formatAmount(goal, showUSD, exchangeRate, true) }
+      ? { label: 'Raising', value: formatAmount(goal, showUSD, exchangeRate, true), tone: 'ask' }
       : null;
   }
 
   if (slot === 'grant' && work.grant) {
     const budget = resolveGrantBudget(work.grant, showUSD, exchangeRate);
-    return budget ? { label: 'Available funding', shortLabel: 'Funding', value: budget } : null;
+    return budget
+      ? {
+          label: 'Available funding',
+          shortLabel: 'Funding',
+          inlineLabel: 'Available',
+          value: budget,
+        }
+      : null;
   }
 
   if (slot === 'bounty' && work.bounty) {
@@ -478,7 +494,7 @@ function getCoverStats(
   const stats: WorkCoverStat[] = [];
   const rating = resolveCoverRating(work);
   if (rating != null) {
-    stats.push({ label: 'Rating', value: rating.toFixed(1), tone: 'rating' });
+    stats.push({ label: 'Rating', value: formatReviewScore(rating), tone: 'rating' });
   }
   const slotStat = getSlotStat(slot, work, showUSD, exchangeRate);
   if (slotStat) stats.push(slotStat);
@@ -503,8 +519,11 @@ export function getWorkCoverPresentation(
   const kind = getWorkKindLabel(work);
   const rating = resolveCoverRating(work);
 
+  const authorName = author && (base.institution || author.name);
+
   return {
-    eyebrow: author ? base.institution || author.name : owner ? `${kind} · ${owner}` : kind,
+    eyebrow: authorName || (owner ? `${kind} · ${owner}` : kind),
+    owner: authorName || owner || undefined,
     eyebrowAuthor: author,
     reviewPreview:
       rating != null && work.assessedReviews?.length
@@ -539,14 +558,22 @@ export function getWorkHrefForComment(work: ActivityWork, kind: ActivityCommentK
 }
 
 /**
- * The one button on an activity card. Funding opens the contribution modal in place;
- * everything else is a link to where the activity happened.
+ * The one button on an activity card. Funding opens the contribution side panel in
+ * place; everything else is a link to where the activity happened.
  */
 export type ActivityCta =
   /** Opens the card's side panel on its words: a review or an author update. */
   | { kind: 'panel'; label: string }
   | { kind: 'fund-proposal'; label: string; shortLabel: string; fundraise: Fundraise }
-  | { kind: 'fund-pool'; label: string; fundingPool: FundingPool }
+  | {
+      kind: 'fund-pool';
+      label: string;
+      fundingPool: FundingPool;
+      /** Who funds the RFP, for the panel's cover. */
+      organization?: string;
+      /** A prize RFP: its pool is the prize. */
+      isPrize: boolean;
+    }
   | { kind: 'link'; label: string; href: string };
 
 function readLabel(work: ActivityWork): string {
@@ -587,7 +614,13 @@ export function getActivityCta(entry: FeedEntry, work: ActivityWork): ActivityCt
   if (isFundingPoolContribution(entry)) {
     const pool = work.grant?.fundingPool;
     return pool?.status === 'OPEN'
-      ? { kind: 'fund-pool', label: 'Add to pool', fundingPool: pool }
+      ? {
+          kind: 'fund-pool',
+          label: 'Add to pool',
+          fundingPool: pool,
+          organization: work.grant?.organization || undefined,
+          isPrize: isAwardFeedEntry(entry),
+        }
       : link('View RFP');
   }
 
@@ -617,14 +650,34 @@ function grantSummaryFromFeedGrant(content: FeedGrantContent): WorkGrantSummary 
 }
 
 /**
+ * Only the journal's papers still have pages, so a paper gets a work card only
+ * when it has a bounty to review it.
+ */
+function getWorkFromPaper(paper: FeedPaperContent, bounty?: Bounty): ActivityWork | null {
+  if (!bounty || !paper.title) return null;
+  return {
+    id: paper.id,
+    slug: paper.slug,
+    title: paper.title,
+    href: buildWorkUrl({ id: paper.id, slug: paper.slug, contentType: 'paper' }),
+    imageUrl: paper.previewImage,
+    documentType: 'paper',
+    unifiedDocumentId: toOptionalNumber(paper.unifiedDocumentId),
+    bounty,
+    authors: paper.authors,
+  };
+}
+
+/**
  * Build work from a top-level document payload when `related_work` is
  * absent (PAPER / POST / GRANT / proposal / contribution events).
  */
 function getWorkFromContent(entry: FeedEntry): ActivityWork | null {
   const bounty = getActivityBounty(entry);
 
-  // Paper pages are retired, so a paper event has no work card to show.
-  if (entry.contentType === 'PAPER') return null;
+  if (entry.contentType === 'PAPER') {
+    return getWorkFromPaper(entry.content as FeedPaperContent, bounty);
+  }
 
   if (entry.contentType === 'GRANT') {
     const grantContent = entry.content as FeedGrantContent;

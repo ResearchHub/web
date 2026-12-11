@@ -103,16 +103,18 @@ export type ActivityRow =
   | ActivityCommentGroupRow
   | ActivityFoundationProposalsGroupRow;
 
-export interface GroupActivityRowsOptions {
-  lookahead?: number;
-  maxSpanMs?: number;
-}
-
 /**
  * Which kind of repetition an entry can take part in. Members only ever join an
  * anchor of their own kind, and the kind picks the row that gets built.
  */
-type ActivityGroupKind = 'funding' | 'comment' | 'review' | 'foundation-proposals';
+export type ActivityGroupKind = 'funding' | 'comment' | 'review' | 'foundation-proposals';
+
+export interface GroupActivityRowsOptions {
+  lookahead?: number;
+  maxSpanMs?: number;
+  /** The kinds of repetition to fold; every kind when left out. */
+  kinds?: readonly ActivityGroupKind[];
+}
 
 interface GroupCandidate {
   kind: ActivityGroupKind;
@@ -135,7 +137,7 @@ function toEntryRow(entry: FeedEntry): ActivityEntryRow {
   return { kind: 'entry', key: entry.id, entry };
 }
 
-function resolveWorkKey(work: ActivityWork): string {
+export function resolveWorkKey(work: ActivityWork): string {
   // The same document reaches us via `related_work` or the content object, which
   // use different id spaces, so prefer the unified id whenever it is present.
   return work.unifiedDocumentId != null
@@ -176,9 +178,12 @@ function toGroupKind(entry: FeedEntry): ActivityGroupKind | null {
  * it on `related_work`, and a group renders the same presentation an ungrouped card
  * would either way.
  */
-function toCandidate(entry: FeedEntry): GroupCandidate | null {
+function toCandidate(
+  entry: FeedEntry,
+  kinds?: readonly ActivityGroupKind[]
+): GroupCandidate | null {
   const kind = toGroupKind(entry);
-  if (!kind) return null;
+  if (!kind || (kinds && !kinds.includes(kind))) return null;
 
   const work = getActivityWork(entry);
   if (!work) return null;
@@ -350,7 +355,7 @@ function planGroupAt(
     groupAnchor.kind === 'foundation-proposals'
       ? Math.max(options.lookahead, FOUNDATION_PROPOSALS_LOOKAHEAD)
       : options.lookahead;
-  const lookaheadEnd = Math.min(candidates.length, anchorIndex + 1 + lookahead);
+  let lookaheadEnd = Math.min(candidates.length, anchorIndex + 1 + lookahead);
   const groupMembers = [groupAnchor];
   const memberIndexes: number[] = [];
 
@@ -363,6 +368,11 @@ function planGroupAt(
     if (candidate && canJoinGroup(groupAnchor, candidate, maxSpanMs)) {
       groupMembers.push(candidate);
       memberIndexes.push(index);
+      // A run of contributions keeps going as long as the next one is near the
+      // last, so one funder giving eight times in a row stays one row.
+      if (groupAnchor.kind === 'funding') {
+        lookaheadEnd = Math.min(candidates.length, index + 1 + lookahead);
+      }
     }
   }
 
@@ -392,7 +402,7 @@ export function groupActivityRows(
   const maxSpanMs = options?.maxSpanMs ?? DEFAULT_MAX_SPAN_MS;
 
   // One slot per entry, keeping positions aligned with `entries` for the lookahead.
-  const candidates = entries.map(toCandidate);
+  const candidates = entries.map((entry) => toCandidate(entry, options?.kinds));
 
   const rows: ActivityRow[] = [];
   const groupedIndexes = new Set<number>();
@@ -413,4 +423,12 @@ export function groupActivityRows(
   }
 
   return rows;
+}
+
+/** The compact post feed folds only money: reviews and comments stay one post each. */
+const POST_GROUPED_KINDS: readonly ActivityGroupKind[] = ['funding'];
+
+/** Rows for the compact post feed (`ActivityPostRow`): contributions to one fundraise folded, nothing else. */
+export function groupActivityPosts(entries: FeedEntry[]): ActivityRow[] {
+  return groupActivityRows(entries, { kinds: POST_GROUPED_KINDS });
 }

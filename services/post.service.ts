@@ -37,7 +37,7 @@ export const transformProposalForModal = (raw: any): ProposalForModal => {
     title: raw.title || '',
     createdDate: raw.created_date,
     doi: raw.doi,
-    postId: raw.note?.post?.id || raw.id, // Use note.post.id if available, fallback to raw.id
+    postId: raw.id,
     isPublic: raw.unified_document?.is_public ?? true,
   };
 };

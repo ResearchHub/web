@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { debounce, type DebouncedFunc } from 'lodash-es';
 import {
   chatErrorBody,
+  chatErrorCode,
   chatErrorDetail,
   chatErrorStatus,
   sendFailureOutcome,
@@ -30,7 +31,7 @@ import type { AgentFile } from '@/types/agentFile';
 import type { GenerationRequest } from '@/types/agentModels';
 
 /** Fallback poll cadence while a turn runs; the socket nudge usually wins. */
-const POLL_INTERVAL_MS = 5000;
+export const POLL_INTERVAL_MS = 5000;
 /** Lifecycle events and stream repair requests collapse into one refetch. */
 const NUDGE_DEBOUNCE_MS = 250;
 const MAX_STREAM_NARRATION_CHARS = 100_000;
@@ -272,7 +273,8 @@ export interface UseAgentChatResult {
   ) => Promise<SendOutcome>;
   cancel: () => Promise<void>;
   rename: (title: string) => Promise<boolean>;
-  refetch: () => void;
+  /** Resolves once the fetch settles; a failed one resolves too. */
+  refetch: () => Promise<void>;
 }
 
 /**
@@ -499,7 +501,7 @@ export function useAgentChat({
 
   const handleSendFailure = useCallback(
     (err: unknown, epoch: number): SendOutcome => {
-      const outcome = sendFailureOutcome(err);
+      const outcome = sendFailureOutcome(err, transport?.refusalCodes);
       if (outcome.reason === 'usage_limit') recordLimit(chatErrorBody(err));
       else void refreshBudget(true);
       if (outcome.reason === 'model_not_allowed') void refreshCatalog(true);
@@ -509,7 +511,15 @@ export function useAgentChat({
       if (epoch !== epochRef.current) return outcome;
       setPendingSend(null);
       // Raced an active turn — refetch so the busy state renders truthfully.
-      if (outcome.reason === 'busy' || outcome.reason === 'account_busy') fetchChat('live');
+      // Raced an active turn, or refused for a limit the chat on screen did
+      // not show yet: refetch so the chat renders what is true now.
+      if (
+        outcome.reason === 'busy' ||
+        outcome.reason === 'account_busy' ||
+        outcome.reason === 'refused'
+      ) {
+        fetchChat('live');
+      }
       if (outcome.reason === 'not_found') setAccess('not_found');
       // Session expired or permission revoked mid-chat: mirror a failed GET
       // so the access gate reacts instead of showing generic composer errors.
@@ -519,7 +529,7 @@ export function useAgentChat({
       }
       return outcome;
     },
-    [fetchChat, refreshBudget, refreshCatalog, recordLimit]
+    [transport, fetchChat, refreshBudget, refreshCatalog, recordLimit]
   );
 
   const send = useCallback(
@@ -583,9 +593,7 @@ export function useAgentChat({
     [transport, chatId]
   );
 
-  const refetch = useCallback(() => {
-    fetchChat('live');
-  }, [fetchChat]);
+  const refetch = useCallback(() => fetchChat('live'), [fetchChat]);
 
   return {
     chat,
@@ -616,6 +624,8 @@ export interface UseAgentChatListResult {
   scopeKey: string | null;
   /** The server's `detail` copy behind a `hidden` or `error` access state. */
   accessDetail: string | null;
+  /** The server's machine-readable `code` behind a `hidden` access state, if it sent one. */
+  accessCode: string | null;
   refresh: () => Promise<void>;
   createChat: (init?: ChatCreateInit) => Promise<AgentChat | null>;
 }
@@ -632,6 +642,7 @@ export function useAgentChatList(
   const [chats, setChats] = useState<AgentChatListItem[]>([]);
   const [access, setAccess] = useState<ChatListAccess>('loading');
   const [accessDetail, setAccessDetail] = useState<string | null>(null);
+  const [accessCode, setAccessCode] = useState<string | null>(null);
   const [scopeKey, setScopeKey] = useState<string | null>(null);
   const seqRef = useRef(0);
   // Same stale-continuation guard as the chat hook: a createChat bound to a
@@ -648,6 +659,7 @@ export function useAgentChatList(
       setScopeKey(transport.key);
       setAccess('ok');
       setAccessDetail(null);
+      setAccessCode(null);
     } catch (err) {
       if (seq !== seqRef.current) return;
       const status = chatErrorStatus(err);
@@ -657,6 +669,7 @@ export function useAgentChatList(
       setAccessDetail(chatErrorDetail(err) ?? null);
       if (status === 401 || status === 403 || status === 404) {
         setAccess('hidden');
+        setAccessCode(chatErrorCode(err) ?? null);
       } else {
         setAccess((prev) => (prev === 'ok' ? 'ok' : 'error'));
       }
@@ -670,6 +683,7 @@ export function useAgentChatList(
     setScopeKey(null);
     setAccess('loading');
     setAccessDetail(null);
+    setAccessCode(null);
     if (enabled && transport != null) {
       refresh();
     }
@@ -687,6 +701,7 @@ export function useAgentChatList(
         const status = chatErrorStatus(err);
         if ((status === 401 || status === 403) && epoch === epochRef.current) {
           setAccess('hidden');
+          setAccessCode(chatErrorCode(err) ?? null);
         }
         return null;
       }
@@ -694,5 +709,5 @@ export function useAgentChatList(
     [transport, refresh]
   );
 
-  return { chats, access, scopeKey, accessDetail, refresh, createChat };
+  return { chats, access, scopeKey, accessDetail, accessCode, refresh, createChat };
 }

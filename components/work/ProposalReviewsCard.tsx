@@ -59,7 +59,9 @@ export function ProposalReviewsCard({ work }: { work: Work }) {
                     </time>
                   </span>
                   <span className="mt-0.5 flex items-baseline gap-1.5 text-gray-600">
-                    <ReviewScoreStars score={review.score} compact className="shrink-0" />
+                    {review.score > 0 && (
+                      <ReviewScoreStars score={review.score} compact className="shrink-0" />
+                    )}
                     {review.contentPreview && (
                       <span className="line-clamp-2">“{review.contentPreview}”</span>
                     )}

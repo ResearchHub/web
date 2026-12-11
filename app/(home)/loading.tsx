@@ -1,10 +1,10 @@
-import { ActivityCardSkeleton } from '@/components/Activity';
+import { ActivityPostSkeleton } from '@/components/Activity';
 
 export default function HomeLoading() {
   return (
     <div>
       {[...Array(6)].map((_, i) => (
-        <ActivityCardSkeleton key={i} />
+        <ActivityPostSkeleton key={i} />
       ))}
     </div>
   );

@@ -38,7 +38,7 @@ interface CurrencyMenuItem {
 const formatUsd = (n: number) => formatUsdValue(n.toString(), 0, false);
 
 /**
- * Presentational My Wallet card — the balance summary shown on /researchcoin.
+ * Presentational My Wallet card — the balance summary shown on /wallet.
  */
 export function WalletOverviewCard({
   availableRsc,

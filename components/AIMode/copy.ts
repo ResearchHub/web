@@ -7,10 +7,11 @@ import type { FundingIntent } from '@/components/Funding/fundingDirection';
 
 /**
  * What the new-draft screen is called, in the app's top bar: named for what
- * it will produce, not for the chat.
+ * it will produce, not for the chat. `documentName` is what the picked RFP
+ * asks for when that is not a proposal (its guide's `documentName`).
  */
-export const newDraftTitle = (intent: FundingIntent): string =>
-  intent === 'fund' ? 'New RFP' : 'New proposal';
+export const newDraftTitle = (intent: FundingIntent, documentName?: string): string =>
+  intent === 'fund' ? 'New RFP' : `New ${documentName ?? 'proposal'}`;
 
 /** A new draft's title until the assistant (or the user) names it. */
 export const untitledDraftTitle = (intent: FundingIntent): string =>
@@ -30,6 +31,12 @@ export const INTENT_COPY: Record<FundingIntent, { tagline: string; placeholder: 
     placeholder: 'Describe the research you need funding for…',
   },
 };
+
+/** The line under the greeting; a researcher's names what the picked RFP asks for. */
+export const startTagline = (intent: FundingIntent, documentName?: string): string =>
+  intent === 'need_funding' && documentName
+    ? `Turn your ${documentName} into funded science.`
+    : INTENT_COPY[intent].tagline;
 
 /**
  * Examples under a new RFP's composer, to show a funder what the assistant

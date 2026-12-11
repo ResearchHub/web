@@ -18,6 +18,8 @@ interface AuthorTooltipProps {
   placement?: 'top' | 'bottom' | 'left' | 'right';
   className?: string;
   showDelay?: number; // Delay in ms before showing the tooltip
+  /** Shown below the profile, e.g. what this author gave. */
+  footer?: React.ReactNode;
 }
 
 // Create a custom tooltip wrapper that uses a portal
@@ -63,6 +65,13 @@ const CustomTooltipWrapper: React.FC<{
           break;
       }
 
+      // Centered on an anchor near the screen's edge, it would be cut off.
+      if (position === 'top' || position === 'bottom') {
+        const margin = 8;
+        const maxLeft = window.innerWidth - tooltipWidth - margin;
+        left = Math.max(margin, Math.min(left, maxLeft));
+      }
+
       setTooltipPosition({ top, left });
     }
   }, [isVisible, position, anchorRef]);
@@ -101,6 +110,7 @@ export const AuthorTooltip: React.FC<AuthorTooltipProps> = ({
   placement = 'bottom',
   className,
   showDelay = 500, // Default delay of 500ms
+  footer,
 }) => {
   const [userData, setUserData] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
@@ -388,7 +398,10 @@ export const AuthorTooltip: React.FC<AuthorTooltipProps> = ({
         onMouseLeave={handleMouseLeave}
         anchorRef={tooltipWrapperRef}
       >
-        <div ref={tooltipContentRef}>{tooltipContent}</div>
+        <div ref={tooltipContentRef}>
+          {tooltipContent}
+          {footer}
+        </div>
       </CustomTooltipWrapper>
     </div>
   );

@@ -1,0 +1,436 @@
+/* The /epothilone page. Everything is scoped under .epothilone.
+
+   The look is a journal's figure page: a bright, pale sage ground like lab
+   paper, text in a green-black ink, a fine book serif (Spectral) and
+   machine-set labels (JetBrains Mono).
+
+   The accent is isoflurane's violet, the colour its bottles and vaporizers
+   are coded with, and it means one thing: the anesthetic at work. It is on
+   the filled button, the headline's last word and "Open", and in a picture
+   on the anesthetic only. Marigold, the second ink, is epothilone B and
+   appears only in pictures. Everything else the format colours (numerals,
+   links, the timeline, the tax line) takes a quiet grey, --eb-mark. */
+
+.epothilone {
+  /* Ground: the page, and the raised surface pictures and boxes sit on. */
+  --eb-ground: #ecf0ea;
+  --eb-ground-rgb: 236 240 234;
+  --eb-ground-2: #f7f9f5;
+  /* Text: headlines and controls, body, small notes. */
+  --eb-text: #182219;
+  --eb-text-rgb: 24 34 25;
+  --eb-soft: #455046;
+  --eb-mute: #727e73;
+  /* The accent: the anesthetic. The second ink: epothilone B, pictures only. */
+  --eb-accent: #6a3fd6;
+  --eb-accent-rgb: 106 63 214;
+  --eb-on-accent: #ffffff;
+  --eb-ink-2: #dd8a14;
+  /* What the format colours that is not the anesthetic. */
+  --eb-mark: #566459;
+  --eb-mark-rgb: 86 100 89;
+  /* The sheet of paper in "How to apply", and what is written on it. */
+  --eb-sheet: #fdfefb;
+  --eb-sheet-ink: #1a231b;
+  --eb-line: rgb(var(--eb-text-rgb) / 0.12);
+  --eb-line-2: rgb(var(--eb-text-rgb) / 0.26);
+  /* The display face (headlines, numerals) and the label face (References,
+     marks inside pictures). Body text and controls stay in Geist. */
+  --eb-display: var(--font-epothilone-display), 'Iowan Old Style', Georgia, serif;
+  --eb-label: var(--font-epothilone-label), ui-monospace, Menlo, monospace;
+  background: var(--eb-ground);
+  color: var(--eb-text);
+  color-scheme: light;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.epothilone ::selection {
+  background: rgb(var(--eb-mark-rgb) / 0.3);
+}
+
+/* Headlines and numerals. */
+.epothilone .eb-display {
+  font-family: var(--eb-display);
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+/* The one emphasised word of a headline takes the accent, in italic. Pick a
+   display face that has a true italic, or set `font-style: normal` here. */
+.epothilone .eb-display em {
+  font-style: italic;
+  color: var(--eb-accent);
+}
+
+.epothilone .eb-prose {
+  color: var(--eb-soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.epothilone .eb-label {
+  font-family: var(--eb-label);
+  font-size: 0.6875rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* The two actions. */
+.epothilone .eb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  user-select: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    filter 0.2s,
+    transform 0.15s;
+}
+.epothilone .eb-btn:focus-visible {
+  outline: 2px solid var(--eb-text);
+  outline-offset: 3px;
+}
+.epothilone .eb-btn:active {
+  transform: translateY(1px);
+}
+.epothilone .eb-btn-main {
+  background: var(--eb-accent);
+  color: var(--eb-on-accent);
+}
+.epothilone .eb-btn-main:hover {
+  filter: brightness(1.08);
+}
+.epothilone .eb-btn-line {
+  border: 1px solid var(--eb-line-2);
+  background: rgb(var(--eb-ground-rgb) / 0.5);
+  color: var(--eb-text);
+}
+.epothilone .eb-btn-line:hover {
+  border-color: rgb(var(--eb-text-rgb) / 0.55);
+  background: rgb(var(--eb-text-rgb) / 0.06);
+}
+
+.epothilone .eb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--eb-text);
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--eb-mark-rgb) / 0.7);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: color 0.2s;
+}
+.epothilone .eb-link:hover {
+  color: var(--eb-mark);
+}
+
+/* The hero's arrival: headline, paragraph and box rise in turn (--i). */
+@media (prefers-reduced-motion: no-preference) {
+  .epothilone .eb-rise {
+    animation: eb-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 0.09s + 0.1s);
+  }
+}
+@keyframes eb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Text rises into place as it scrolls in: CSS only, and only where
+   scroll-driven animation is supported and motion is welcome. Only a rise:
+   text is never dimmed on its way in, so nothing reads as greyed out just
+   above the fold. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .epothilone .eb-reveal {
+      animation: eb-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+@keyframes eb-reveal {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.epothilone details[open] .eb-plus {
+  transform: rotate(45deg);
+}
+.epothilone summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epothilone .eb-btn,
+  .epothilone .eb-btn:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* A row that scrolls sideways (SideScroller.tsx) --------------------------- */
+
+/* On phones it runs to both edges of the screen. Wider, it starts under the
+   headline and runs out to the window's right edge, where a cut-off item
+   shows there is more; its section is a size container so that edge can be
+   found (100cqw). Whichever edge has more to see fades. */
+.epothilone section:has(.eb-side) {
+  container-type: inline-size;
+}
+.epothilone .eb-side {
+  --eb-side-l: 20px;
+  --eb-side-r: 20px;
+  --eb-side-fade: 28px;
+  margin-inline: calc(-1 * var(--eb-side-l)) calc(-1 * var(--eb-side-r));
+  padding-inline: var(--eb-side-l) var(--eb-side-r);
+  scroll-padding-inline: var(--eb-side-l) var(--eb-side-r);
+  scrollbar-width: none;
+}
+.epothilone .eb-side::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .epothilone .eb-side {
+    --eb-side-l: 0px;
+    --eb-side-r: calc(max(0px, (100cqw - 1200px) / 2) + 40px);
+    --eb-side-fade: 64px;
+  }
+}
+@media (min-width: 1440px) {
+  .epothilone .eb-side {
+    --eb-side-r: calc((100cqw - 1200px) / 2 + 48px);
+  }
+}
+.epothilone .eb-side[data-fade-right] {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2 * var(--eb-side-fade)), transparent);
+}
+.epothilone .eb-side[data-fade-left] {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--eb-side-fade));
+}
+.epothilone .eb-side[data-fade-left][data-fade-right] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--eb-side-fade),
+    #000 calc(100% - 2 * var(--eb-side-fade)),
+    transparent
+  );
+}
+.epothilone .eb-side:focus-visible {
+  box-shadow: inset 0 0 0 2px rgb(var(--eb-text-rgb) / 0.25);
+}
+
+/* A raise's track (Track.tsx) ---------------------------------------------- */
+
+/* Two parts: the first fills as money comes in, the second (what the money
+   then pays for) waits, hatched. The dot beside the first phase radiates
+   where motion is welcome. */
+.epothilone .eb-track-wait {
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(var(--eb-text-rgb) / 0.14) 0 4px,
+    transparent 4px 8px
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .epothilone .eb-live-ring {
+    animation: eb-live-ring 2.4s ease-out infinite;
+  }
+}
+@keyframes eb-live-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* The small pictures (Pictures.tsx) ---------------------------------------- */
+
+/* Each picture is a short story on one clock, --eb-t, which runs from 0 to
+   1. Its parts take their places from the clock in their own styles, so
+   nothing here is a keyframe. Drawn on the server a picture rests at its
+   telling moment: a reader without script, and one who asked for less
+   motion, see a finished picture. The card it sits in (PictureStage) runs
+   the clock, and marks itself data-hot while the pointer is on it. */
+.epothilone .eb-pic {
+  overflow: visible;
+}
+/* A part that nods, breathes or grows about the middle of its own foot, or
+   about its own middle. */
+.epothilone .eb-pic-foot {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.epothilone .eb-pic-centre {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+/* A mouse breathes: three breaths a story sitting up, two deeper ones asleep. */
+.epothilone .eb-pic-breath {
+  scale: 1 calc(1 + 0.02 * sin(var(--eb-t) * 1080deg));
+}
+.epothilone .eb-pic-sleep {
+  scale: 1 calc(1 + 0.05 * sin(var(--eb-t) * 720deg));
+}
+/* A swimming cell bobs as it goes. */
+.epothilone .eb-pic-bob {
+  translate: 0 calc(sin(var(--eb-t) * 3600deg) * 0.8px);
+}
+/* Under the pointer a jar lifts a little off the bench, as the hero's does,
+   and a mouse that is up looks up. */
+.epothilone .eb-pic-lift,
+.epothilone .eb-pic-look {
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.epothilone [data-hot] .eb-pic-lift {
+  transform: translateY(-2.5px);
+}
+.epothilone [data-hot] .eb-pic-look {
+  transform: translateY(-1px) scale(1.05);
+}
+@media (prefers-reduced-motion: reduce) {
+  .epothilone .eb-pic-lift,
+  .epothilone .eb-pic-look {
+    transition: none;
+  }
+}
+
+/* How to apply: the sheet (HowToApply.tsx) --------------------------------- */
+
+/* The sheet writes itself, part by part, once it scrolls in. The server
+   renders it finished; the Sequence box only arms it where script runs and
+   motion is welcome. --p is the part, --l the line within it. */
+.epothilone .eb-sheet-line {
+  transform-origin: left;
+}
+.epothilone [data-seq='armed'] .eb-sheet-line {
+  transform: scaleX(0);
+}
+.epothilone [data-seq='armed'] .eb-sheet-head {
+  opacity: 0;
+}
+.epothilone [data-seq='run'] .eb-sheet-head {
+  animation: eb-fade 0.5s ease-out both;
+  animation-delay: calc(var(--p) * 0.85s);
+}
+.epothilone [data-seq='run'] .eb-sheet-line {
+  animation: eb-write 0.5s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  animation-delay: calc(var(--p) * 0.85s + var(--l) * 0.13s + 0.15s);
+}
+@keyframes eb-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes eb-write {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* What happens next: the timeline (HowToApply.tsx) ------------------------- */
+
+/* A track from the first step to the last: down the page until 1024px,
+   across it from there. A small light runs it where motion is welcome. */
+.epothilone .eb-tl-track {
+  background: linear-gradient(180deg, rgb(var(--eb-mark-rgb) / 0.3), var(--eb-mark));
+}
+.epothilone .eb-tl-light {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--eb-mark);
+  box-shadow: 0 0 12px 3px rgb(var(--eb-mark-rgb) / 0.6);
+  opacity: 0;
+}
+@media (min-width: 1024px) {
+  .epothilone .eb-tl-track {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--eb-mark-rgb) / 0.3),
+      var(--eb-mark) 84%,
+      transparent
+    );
+  }
+  .epothilone .eb-tl-light {
+    left: 0;
+    top: -3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .epothilone .eb-tl-light {
+    animation: eb-tl-down 7s linear infinite;
+  }
+  @media (min-width: 1024px) {
+    .epothilone .eb-tl-light {
+      animation-name: eb-tl-across;
+    }
+  }
+}
+@keyframes eb-tl-down {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  8%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+@keyframes eb-tl-across {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}

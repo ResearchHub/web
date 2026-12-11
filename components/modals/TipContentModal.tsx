@@ -1,7 +1,12 @@
 'use client';
 
 import { Dialog, Transition } from '@headlessui/react';
-import { Fragment, useState, useEffect, useCallback } from 'react';
+import { Fragment, useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { PointDecisions } from '@/components/work/KeyInsights/PointDecisions';
+import { suggestedOutcomes } from '@/components/work/KeyInsights/keyInsights';
+import { AiPeerReviewService, outcomesError } from '@/services/aiPeerReview.service';
+import type { KeyInsightItem, KeyInsightOutcome } from '@/types/aiPeerReview';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
 import { Alert } from '@/components/ui/Alert';
@@ -22,6 +27,20 @@ interface TipContentModalProps {
   contentId: number; // ID of the content being tipped
   feedContentType: FeedContentType; // Type of content being tipped
   recipientName?: string; // Optional: Name of the recipient for display
+  /**
+   * Key insight points this review answered that are still open (editor
+   * flow): the tipper can decide them, saved after the tip goes through.
+   */
+  pointDecisions?: { reviewId: number; points: KeyInsightItem[] };
+}
+
+/** Under the points: how many the tip will decide; the rest stay open. */
+function decisionStatus(decided: number, total: number): string {
+  if (decided === 0) return 'No points decided. They stay open.';
+  if (decided === total)
+    return total === 1 ? 'The point is decided.' : `All ${total} points are decided.`;
+  const left = total - decided;
+  return `${decided} of ${total} points decided. ${left} ${left === 1 ? 'stays' : 'stay'} undecided.`;
 }
 
 // Currency Input Component (reusable, slightly modified label)
@@ -96,7 +115,48 @@ export function TipContentModal({
   contentId,
   feedContentType,
   recipientName, // Optional recipient name
+  pointDecisions,
 }: TipContentModalProps) {
+  const router = useRouter();
+  const points = pointDecisions?.points ?? [];
+  const [outcomes, setOutcomes] = useState<Record<number, KeyInsightOutcome>>({});
+  // Pre-set when the modal opens; the ids keep a fresh page object from undoing picks.
+  const pointKey = points.map((p) => p.id).join(',');
+  useEffect(() => {
+    if (isOpen) setOutcomes(suggestedOutcomes(points));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, pointKey]);
+  const decided = points.filter((p) => outcomes[p.id]);
+  // The tip's success callback reads the decisions made by then.
+  const outcomesRef = useRef(outcomes);
+  outcomesRef.current = outcomes;
+
+  const handleOutcome = useCallback((itemId: number, outcome: KeyInsightOutcome | null) => {
+    setOutcomes((prev) => {
+      const next = { ...prev };
+      if (outcome) next[itemId] = outcome;
+      else delete next[itemId];
+      return next;
+    });
+  }, []);
+
+  /** After the tip: save the decisions, if any. The tip stays sent either way. */
+  const saveDecisions = async () => {
+    const chosen = Object.entries(outcomesRef.current).map(([itemId, outcome]) => ({
+      itemId: Number(itemId),
+      outcome,
+    }));
+    if (!pointDecisions || chosen.length === 0) return;
+    try {
+      await AiPeerReviewService.decidePoints(pointDecisions.reviewId, chosen);
+      toast.success(chosen.length === 1 ? 'Decision saved' : 'Decisions saved');
+      router.refresh();
+    } catch (err) {
+      toast.error(
+        `The tip was sent, but the decisions were not saved. ${outcomesError(err) ?? 'Try again from the review.'}`
+      );
+    }
+  };
   const { user } = useUser();
   const { exchangeRate, isLoading: isExchangeRateLoading } = useExchangeRate();
   const [inputAmount, setInputAmount] = useState(10); // Default tip amount
@@ -109,11 +169,12 @@ export function TipContentModal({
   const { tip, isTipping } = useTip({
     contentId,
     feedContentType,
-    onTipSuccess: (response, tippedAmount) => {
+    onTipSuccess: async (response, tippedAmount) => {
       // Call the passed-in success handler
       if (onTipSuccess) {
         onTipSuccess(tippedAmount);
       }
+      await saveDecisions();
       // Close the modal on success
       onClose();
     },
@@ -212,7 +273,12 @@ export function TipContentModal({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-lg transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all">
+              <Dialog.Panel
+                className={cn(
+                  'w-full transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-xl transition-all',
+                  points.length > 0 ? 'max-w-2xl' : 'max-w-lg'
+                )}
+              >
                 <div className="p-6">
                   {/* Header */}
                   <ModalHeader title="Send a Tip" onClose={onClose} subtitle={modalSubtitle} />
@@ -235,8 +301,25 @@ export function TipContentModal({
                       <BalanceInfo amount={inputAmount} showWarning={insufficientBalance} />
                     </div>
 
+                    {points.length > 0 && (
+                      <div className="-mx-6 border-t border-gray-200 px-6 pt-4">
+                        <PointDecisions
+                          points={points}
+                          outcomes={outcomes}
+                          onChange={handleOutcome}
+                          mode="tip"
+                        />
+                      </div>
+                    )}
+
                     {/* Error Alert */}
                     {error && <Alert variant="error">{error}</Alert>}
+
+                    {points.length > 0 && (
+                      <p className="text-[13px] text-gray-700">
+                        {decisionStatus(decided.length, points.length)}
+                      </p>
+                    )}
 
                     {/* Tip Button */}
                     <Button
@@ -254,7 +337,7 @@ export function TipContentModal({
                     >
                       {isTipping
                         ? 'Sending Tip...'
-                        : `Send ${inputAmount > 0 ? inputAmount.toLocaleString() : ''} RSC Tip`}
+                        : `Send ${inputAmount > 0 ? inputAmount.toLocaleString() : ''} RSC Tip${decided.length > 0 ? ' and save decisions' : ''}`}
                     </Button>
                   </div>
                 </div>

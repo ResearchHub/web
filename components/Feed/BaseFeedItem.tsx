@@ -12,7 +12,6 @@ import { FeedItemActions } from '@/components/Feed/FeedItemActions';
 import { CardWrapper } from './CardWrapper';
 import { cn } from '@/utils/styles';
 import { stripHtml } from '@/utils/stringUtils';
-import { useNavigation } from '@/contexts/NavigationContext';
 import { BountyInfoSummary } from '@/components/Bounty/BountyInfoSummary';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -30,7 +29,6 @@ export interface BaseFeedItemProps {
   customActionText?: string;
   children?: ReactNode;
   onFeedItemClick?: () => void;
-  showPeerReviews?: boolean;
   showBountyInfo?: boolean;
   hideReportButton?: boolean;
   badges?: ReactNode;
@@ -152,7 +150,6 @@ export const BaseFeedItem: FC<BaseFeedItemProps> = ({
   customActionText,
   children,
   onFeedItemClick,
-  showPeerReviews = true,
   showBountyInfo,
   hideReportButton = false,
   badges,
@@ -164,19 +161,12 @@ export const BaseFeedItem: FC<BaseFeedItemProps> = ({
   const content = entry.content;
   const author = content.createdBy;
   const isClickable = !!href;
-  const { updateLastClickedEntryId } = useNavigation();
   const router = useRouter();
 
   const entryIdKey = `${entry.contentType}:${entry.id}`;
 
   const handleClick = () => {
-    if (onFeedItemClick) {
-      onFeedItemClick();
-    }
-
-    if (entry.id) {
-      updateLastClickedEntryId(entryIdKey);
-    }
+    onFeedItemClick?.();
   };
 
   // Handler for bounty details click
@@ -325,11 +315,7 @@ export const BaseFeedItem: FC<BaseFeedItemProps> = ({
               href={href}
               reviews={content.reviews}
               relatedDocumentTopics={'topics' in content ? content.topics : undefined}
-              relatedDocumentUnifiedDocumentId={
-                'unifiedDocumentId' in content ? content.unifiedDocumentId : undefined
-              }
               hideableEntries={[entry]}
-              showPeerReviews={showPeerReviews}
               onFeedItemClick={onFeedItemClick}
               hideReportButton={hideReportButton}
               menuItems={menuItems}

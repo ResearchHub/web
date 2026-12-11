@@ -32,7 +32,7 @@ const NavBadgeCount: FC<{ badgeCount?: number }> = ({ badgeCount }) => {
   );
 };
 
-/** Desktop sidebar: vertical list of links. */
+/** A section's pages as links down a sidebar, such as the moderators' pages from 1024px up. */
 export const SidebarNav: FC<SidebarNavProps> = ({ items }) => {
   const pathname = usePathname();
 
@@ -107,7 +107,7 @@ interface SidebarNavMenuProps {
   triggerFallbackLabel: string;
 }
 
-/** Mobile: dropdown menu with same items. */
+/** The same pages as a dropdown menu over the content, where there is no sidebar. */
 export const SidebarNavMenu: FC<SidebarNavMenuProps> = ({
   items,
   menuTitle,
@@ -122,7 +122,7 @@ export const SidebarNavMenu: FC<SidebarNavMenuProps> = ({
   const showActive = activeItem && !activeItem.disabled;
 
   return (
-    <div className="w-full p-4">
+    <div className="w-full pb-4 tablet:!max-w-sm">
       <p className="text-xs text-gray-500 mb-2">{menuTitle}</p>
 
       <BaseMenu
