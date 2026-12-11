@@ -19,6 +19,7 @@ import {
   getPoolDistributedTotal,
   getPoolRscRaised,
   getPoolSplit,
+  getShownDonateGg,
   toBackers,
   visiblePercent,
 } from '@/components/Funding/lib/fundingAmounts';
@@ -68,8 +69,8 @@ export function GrantFundingPoolWidget({
 }: GrantFundingPoolWidgetProps) {
   const poolName = isPrize ? 'Prize pool' : 'Funding pool';
   const { showUSD } = useCurrencyPreference();
-  const format = (amount: FundingPoolAmount) =>
-    formatFundingAmount(amount, showUSD, !!fundingPool.donateGg);
+  const donateGg = getShownDonateGg(fundingPool);
+  const format = (amount: FundingPoolAmount) => formatFundingAmount(amount, showUSD, !!donateGg);
 
   const raised = fundingPool.amountRaised;
   const { total, communityPercent, donatePercent } = getPoolSplit(
@@ -79,7 +80,10 @@ export function GrantFundingPoolWidget({
   );
   const communityWidth = donatePercent > 0 ? communityPercent : visiblePercent(communityPercent);
   const hasCommunityFunding = communityPercent > 0;
-  const funderPercent = Math.round(100 - communityPercent - donatePercent);
+  // Round the shares, then give the funder the rest, so the label adds up to 100.
+  const communityLabelPercent = Math.round(communityPercent);
+  const donateLabelPercent = Math.round(donatePercent);
+  const funderPercent = Math.max(0, 100 - communityLabelPercent - donateLabelPercent);
 
   const funderLabel = organization || 'The funder';
   const backerCount = fundingPool.contributors.total;
@@ -180,9 +184,9 @@ export function GrantFundingPoolWidget({
       <FundingTotal amount={format(total)} />
 
       <FundingBar
-        label={`${funderPercent}% from ${funderLabel}, ${Math.round(
-          communityPercent
-        )}% from the community${donatePercent > 0 ? `, ${Math.round(donatePercent)}% via Donate.gg` : ''}`}
+        label={`${funderPercent}% from ${funderLabel}, ${communityLabelPercent}% from the community${
+          donatePercent > 0 ? `, ${donateLabelPercent}% via Donate.gg` : ''
+        }`}
         parts={[
           {
             percent: Math.max(0, 100 - communityWidth - donatePercent),
@@ -216,7 +220,7 @@ export function GrantFundingPoolWidget({
           {
             percent: donatePercent,
             colorClassName: 'bg-sky-300',
-            tip: fundingPool.donateGg && `Via Donate.gg · ${format(fundingPool.donateGg)}`,
+            tip: donateGg && `Via Donate.gg · ${format(donateGg)}`,
           },
         ]}
       />
@@ -262,13 +266,13 @@ export function GrantFundingPoolWidget({
             {hasCommunityFunding ? format(raised) : '—'}
           </dd>
         </div>
-        {fundingPool.donateGg && (fundingPool.donateGg.live || fundingPool.donateGg.usd > 0) && (
+        {donateGg && (
           <div className="contents">
             <span className="flex w-5 justify-center" aria-hidden="true">
               <span className="h-2 w-2 rounded-sm bg-sky-300" />
             </span>
             <dt className="text-white/80">Via Donate.gg</dt>
-            <dd className="font-mono font-semibold tabular-nums">{format(fundingPool.donateGg)}</dd>
+            <dd className="font-mono font-semibold tabular-nums">{format(donateGg)}</dd>
           </div>
         )}
       </dl>

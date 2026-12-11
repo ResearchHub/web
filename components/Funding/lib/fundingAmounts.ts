@@ -64,6 +64,12 @@ export function visiblePercent(percent: number): number {
   return percent > 0 ? Math.max(MIN_VISIBLE_PERCENT, percent) : 0;
 }
 
+/** The pool's Donate.gg share, when the RFP is listed there or has raised money there. */
+export function getShownDonateGg(pool: FundingPool): FundingPool['donateGg'] {
+  const donateGg = pool.donateGg;
+  return donateGg && (donateGg.live || donateGg.usd > 0) ? donateGg : null;
+}
+
 /** Total contributions displayed on the RFP detail page. */
 export function getRfpRaised(pool: FundingPool): FundingPoolAmount {
   return {

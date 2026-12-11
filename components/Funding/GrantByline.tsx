@@ -6,6 +6,7 @@ import { useGrantPage } from '@/components/Funding/GrantPageContext';
 import {
   formatFundingAmount,
   getRfpRaised,
+  getShownDonateGg,
   toBackers,
 } from '@/components/Funding/lib/fundingAmounts';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
@@ -40,6 +41,7 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
   // One face per applicant, however many proposals they sent.
   const applicants = [...new Map(applications.map((a) => [a.profile.id, a.profile])).values()];
   const backerCount = fundingPool?.contributors.total ?? 0;
+  const donateGg = fundingPool ? getShownDonateGg(fundingPool) : null;
   const isClosed = !isActive && !isPending;
 
   if (activeTab !== 'details') return null;
@@ -95,10 +97,10 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
             </span>
           </li>
         )}
-        {fundingPool?.donateGg && (fundingPool.donateGg.live || fundingPool.donateGg.usd > 0) && (
+        {fundingPool && donateGg && (
           <li className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
             {formatFundingAmount(getRfpRaised(fundingPool), true, true)} raised ·{' '}
-            {formatFundingAmount(fundingPool.donateGg, true, true)} via Donate.gg
+            {formatFundingAmount(donateGg, true, true)} via Donate.gg
           </li>
         )}
         <li className={cn(BYLINE_CHIP_CLASS, applicants.length > 0 && 'gap-1.5')}>
