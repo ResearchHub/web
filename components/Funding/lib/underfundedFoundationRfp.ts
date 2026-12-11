@@ -10,7 +10,7 @@ import { getGrantBadgeAmount } from '@/types/grant';
 export function isUnderfundedFoundationRfp(entry: FeedEntry): boolean {
   if (entry.contentType !== 'GRANT') return false;
   const { grant } = entry.content as FeedGrantContent;
-  if (!grant) return false;
+  if (!grant || grant.fundingPool?.donateGg?.live) return false;
 
   const isFoundation =
     grant.organization?.trim() === FOUNDATION_ORGANIZATION_NAME ||

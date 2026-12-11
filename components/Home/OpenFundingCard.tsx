@@ -12,7 +12,12 @@ import { PeerReviewTooltip } from '@/components/tooltips/PeerReviewTooltip';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { CoverBadge } from '@/components/work/WorkCover';
 import type { FeedEntry, FeedGrantContent, Review } from '@/types/feed';
-import { getAvailableFundingUsd, isGrantActive, isRaisingFunds } from '@/types/grant';
+import {
+  getAvailableFundingUsd,
+  getPoolRaised,
+  isGrantActive,
+  isRaisingFunds,
+} from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { formatDeadline } from '@/utils/date';
 import { formatReviewScore } from '@/utils/number';
@@ -278,13 +283,13 @@ export function rfpAmount(content: FeedGrantContent): RfpAmount {
   const { grant } = content;
   if (!isGrantActive(grant)) {
     const award = isRaisingFunds(grant) ? 0 : (grant.amount.usd ?? 0);
-    return { usd: award + (grant.fundingPool?.amountRaised.usd ?? 0), word: 'funding' };
+    return { usd: award + getPoolRaised(grant.fundingPool).usd, word: 'funding' };
   }
   if (!isRaisingFunds(grant)) return { usd: getAvailableFundingUsd(grant), word: 'available' };
   const goal = getRaisingGoalUsd(content.id);
   return goal != null
     ? { usd: goal, word: 'goal' }
-    : { usd: grant.fundingPool?.amountRaised.usd ?? 0, word: 'raised' };
+    : { usd: getPoolRaised(grant.fundingPool).usd, word: 'raised' };
 }
 
 /** The green dot on Raising funds, pulsing while the money comes in; still under reduced motion. */

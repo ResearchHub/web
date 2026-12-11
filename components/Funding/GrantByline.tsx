@@ -7,6 +7,7 @@ import { formatFundingAmount, toBackers } from '@/components/Funding/lib/funding
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { BYLINE_BOX_CLASS, BYLINE_CHIP_CLASS } from '@/components/work/lib/bylineChip';
 import { useFundraises } from '@/contexts/FundraiseContext';
+import { getPoolRaised } from '@/types/grant';
 import { formatCurrency } from '@/utils/currency';
 import { formatTimestamp } from '@/utils/date';
 import { pluralizeSuffix } from '@/utils/stringUtils';
@@ -89,6 +90,12 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
             <span className="font-mono font-semibold">
               {formatFundingAmount(fundingPool.amountRaised, true)}
             </span>
+          </li>
+        )}
+        {fundingPool?.donateGg && (fundingPool.donateGg.live || fundingPool.donateGg.usd > 0) && (
+          <li className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
+            {formatFundingAmount(getPoolRaised(fundingPool), true, true)} raised ·{' '}
+            {formatFundingAmount(fundingPool.donateGg, true, true)} via Donate.gg
           </li>
         )}
         <li className={cn(BYLINE_CHIP_CLASS, applicants.length > 0 && 'gap-1.5')}>

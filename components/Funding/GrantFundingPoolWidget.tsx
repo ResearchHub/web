@@ -68,12 +68,18 @@ export function GrantFundingPoolWidget({
 }: GrantFundingPoolWidgetProps) {
   const poolName = isPrize ? 'Prize pool' : 'Funding pool';
   const { showUSD } = useCurrencyPreference();
-  const format = (amount: FundingPoolAmount) => formatFundingAmount(amount, showUSD);
+  const format = (amount: FundingPoolAmount) =>
+    formatFundingAmount(amount, showUSD, !!fundingPool.donateGg);
 
   const raised = fundingPool.amountRaised;
-  const { total, communityPercent } = getPoolSplit(grantAmount, fundingPool, showUSD);
+  const { total, communityPercent, donatePercent } = getPoolSplit(
+    grantAmount,
+    fundingPool,
+    showUSD
+  );
+  const communityWidth = donatePercent > 0 ? communityPercent : visiblePercent(communityPercent);
   const hasCommunityFunding = communityPercent > 0;
-  const funderPercent = Math.round(100 - communityPercent);
+  const funderPercent = Math.round(100 - communityPercent - donatePercent);
 
   const funderLabel = organization || 'The funder';
   const backerCount = fundingPool.contributors.total;
@@ -176,10 +182,10 @@ export function GrantFundingPoolWidget({
       <FundingBar
         label={`${funderPercent}% from ${funderLabel}, ${Math.round(
           communityPercent
-        )}% from the community`}
+        )}% from the community${donatePercent > 0 ? `, ${Math.round(donatePercent)}% via Donate.gg` : ''}`}
         parts={[
           {
-            percent: 100 - visiblePercent(communityPercent),
+            percent: Math.max(0, 100 - communityWidth - donatePercent),
             colorClassName: 'bg-emerald-400',
             tip: (
               <div className="space-y-0.5 text-left text-xs">
@@ -192,7 +198,7 @@ export function GrantFundingPoolWidget({
             ),
           },
           {
-            percent: visiblePercent(communityPercent),
+            percent: communityWidth,
             colorClassName: 'bg-indigo-300',
             tipWidth: 'w-64',
             tip: (
@@ -206,6 +212,11 @@ export function GrantFundingPoolWidget({
                 total={backerCount}
               />
             ),
+          },
+          {
+            percent: donatePercent,
+            colorClassName: 'bg-sky-300',
+            tip: fundingPool.donateGg && `Via Donate.gg · ${format(fundingPool.donateGg)}`,
           },
         ]}
       />
@@ -237,7 +248,13 @@ export function GrantFundingPoolWidget({
             data-testid="grant-funding-pool-backers"
           >
             <span className="truncate">
-              {backerCount > 0 ? backersText : isOpen ? 'Be the first funder' : 'No funders'}
+              {backerCount > 0
+                ? backersText
+                : donatePercent > 0
+                  ? 'ResearchHub funders'
+                  : isOpen
+                    ? 'Be the first funder'
+                    : 'No funders'}
             </span>
             {hasFaces && <FaceStack faces={backers} ringClassName="ring-navy" />}
           </dt>
@@ -245,6 +262,15 @@ export function GrantFundingPoolWidget({
             {hasCommunityFunding ? format(raised) : '—'}
           </dd>
         </div>
+        {fundingPool.donateGg && (fundingPool.donateGg.live || fundingPool.donateGg.usd > 0) && (
+          <div className="contents">
+            <span className="flex w-5 justify-center" aria-hidden="true">
+              <span className="h-2 w-2 rounded-sm bg-sky-300" />
+            </span>
+            <dt className="text-white/80">Via Donate.gg</dt>
+            <dd className="font-mono font-semibold tabular-nums">{format(fundingPool.donateGg)}</dd>
+          </div>
+        )}
       </dl>
 
       {/* Add to pool carries the card in the brand blue: these links get shared

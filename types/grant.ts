@@ -48,6 +48,8 @@ export interface FundingPool {
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
+  /** Partner-reported donations, outside the pool's allocatable balances. */
+  donateGg?: (FundingPoolAmount & { live: boolean }) | null;
   acceptsDaf: boolean;
   dafAmountRaised: FundingPoolUsdAmount;
   dafAmountHolding: FundingPoolUsdAmount;
@@ -96,6 +98,9 @@ export function transformFundingPool(raw: any): FundingPool {
     amountHolding: parseFundingPoolAmount(raw.amount_holding),
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
+    donateGg: raw.donate_gg
+      ? { ...parseFundingPoolAmount(raw.donate_gg), live: raw.donate_gg.live === true }
+      : null,
     acceptsDaf: Boolean(raw.accepts_daf),
     dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
     dafAmountHolding: parseFundingPoolUsdAmount(raw.daf_amount_holding),
@@ -122,17 +127,25 @@ export function isGrantActive(grant: {
   return !grant.isExpired && isOpenBeforeDeadline(grant);
 }
 
+/** All contributions displayed for an RFP, including gifts reported by Donate.gg. */
+export function getPoolRaised(pool?: FundingPool | null): FundingPoolAmount {
+  return {
+    usd: (pool?.amountRaised.usd ?? 0) + (pool?.donateGg?.usd ?? 0),
+    rsc: (pool?.amountRaised.rsc ?? 0) + (pool?.donateGg?.rsc ?? 0),
+  };
+}
+
 /**
- * Badge total = grant.amount + pool amount_raised when present.
+ * Badge total = grant.amount + all contributions.
  */
 export function getGrantBadgeAmount(grant: {
   amount: Pick<GrantAmount, 'usd' | 'rsc'>;
   fundingPool?: FundingPool | null;
 }): { usd: number; rsc: number } {
-  const raised = grant.fundingPool?.amountRaised;
+  const raised = getPoolRaised(grant.fundingPool);
   return {
-    usd: (grant.amount.usd ?? 0) + (raised?.usd ?? 0),
-    rsc: (grant.amount.rsc ?? 0) + (raised?.rsc ?? 0),
+    usd: (grant.amount.usd ?? 0) + raised.usd,
+    rsc: (grant.amount.rsc ?? 0) + raised.rsc,
   };
 }
 

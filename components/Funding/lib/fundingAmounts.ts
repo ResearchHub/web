@@ -20,7 +20,19 @@ export function formatMoney(value: number, showUSD: boolean): string {
 }
 
 /** An amount kept in both currencies, in whichever the reader prefers. */
-export function formatFundingAmount(amount: FundingPoolAmount, showUSD: boolean): string {
+export function formatFundingAmount(
+  amount: FundingPoolAmount,
+  showUSD: boolean,
+  showCents = false
+): string {
+  if (showUSD && showCents) {
+    return amount.usd.toLocaleString('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+  }
   return formatMoney(showUSD ? amount.usd : amount.rsc, showUSD);
 }
 
@@ -58,12 +70,17 @@ export function getPoolSplit(
   award: FundingPoolAmount,
   pool: FundingPool,
   showUSD: boolean
-): { total: FundingPoolAmount; communityPercent: number } {
+): { total: FundingPoolAmount; communityPercent: number; donatePercent: number } {
   const total = getGrantBadgeAmount({ amount: award, fundingPool: pool });
   const raised = pool.amountRaised;
   const totalShare = showUSD ? total.usd : total.rsc;
   const raisedShare = showUSD ? raised.usd : raised.rsc;
-  return { total, communityPercent: totalShare > 0 ? (raisedShare / totalShare) * 100 : 0 };
+  const donateShare = pool.donateGg?.[showUSD ? 'usd' : 'rsc'] ?? 0;
+  return {
+    total,
+    communityPercent: totalShare > 0 ? (raisedShare / totalShare) * 100 : 0,
+    donatePercent: totalShare > 0 ? (donateShare / totalShare) * 100 : 0,
+  };
 }
 
 /**
