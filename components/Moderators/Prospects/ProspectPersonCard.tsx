@@ -79,8 +79,8 @@ function LeadBody({ lead, showStatus }: Readonly<{ lead: ProspectLead; showStatu
 }
 
 /**
- * One person and their leads, best first: the best is shown, the rest fold
- * away. Marking them contacted or dismissed marks every lead of theirs.
+ * One person and their leads, in the list's order (best or newest first): the
+ * first is shown, the rest fold away. Marking them contacted or dismissed marks every lead of theirs.
  * Everything from X is strangers' text, so it is only ever rendered as plain
  * text.
  */
@@ -90,17 +90,17 @@ export function ProspectPersonCard({
   onStatusChange,
 }: Readonly<ProspectPersonCardProps>) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [best, ...rest] = person.leads;
+  const [first, ...rest] = person.leads;
   // Who they are now: as of their newest lead.
-  const latest = person.leads.reduce((a, b) => (b.foundAt > a.foundAt ? b : a), best);
-  if (!best) return null;
+  const latest = person.leads.reduce((a, b) => (b.foundAt > a.foundAt ? b : a), first);
+  if (!first) return null;
   const { author } = latest;
   const kind = authorKindLabel(latest.authorKind);
   const hasNew = person.leads.some((lead) => lead.status === 'new');
   const allDismissed = person.leads.every((lead) => lead.status === 'dismissed');
   // Mixed statuses only happen when the person has new leads since a change.
   const mixed = new Set(person.leads.map((lead) => lead.status)).size > 1;
-  const shown = isExpanded ? person.leads : [best];
+  const shown = isExpanded ? person.leads : [first];
 
   return (
     <article className="rounded-lg border border-gray-200 bg-white p-4">
@@ -151,7 +151,7 @@ export function ProspectPersonCard({
             >
               {isExpanded ? (
                 <>
-                  Show the best post only
+                  Show fewer posts
                   <ChevronUp className="h-4 w-4" aria-hidden />
                 </>
               ) : (

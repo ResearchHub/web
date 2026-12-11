@@ -66,7 +66,8 @@ export interface ProspectLead {
 }
 
 /**
- * One author's leads that match the filters, best first. Their status is
+ * One author's leads that match the filters, in the list's order: best first,
+ * or the post made last first when sorted by newest. Their status is
  * set for all their leads at once.
  */
 export interface ProspectPerson {
