@@ -11,7 +11,7 @@ import AnalyticsService, { LogEvent, type LogEventValue } from '@/services/analy
 import { useUser } from '@/contexts/UserContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { Fundraise } from '@/types/funding';
-import { getPoolRaised, type FundingPool } from '@/types/grant';
+import { FundingPool } from '@/types/grant';
 import type { DafGrant, DafSponsor } from '@/types/dafGrant';
 import { Work } from '@/types/work';
 import { ArrowLeft, Bell, FlaskConical, Mail, MoveRight, DollarSign, Coins } from 'lucide-react';
@@ -429,7 +429,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   };
 
   // Calculate amounts in USD for display.
-  const poolRaisedUsd = getPoolRaised(fundingPool).usd;
+  const poolRaisedUsd = fundingPool?.amountRaised.usd ?? 0;
   const currentAmountUsd = isPoolMode
     ? poolRaisedUsd
     : (progressOverride?.currentAmountUsd ?? fundraise?.amountRaised?.usd ?? 0);

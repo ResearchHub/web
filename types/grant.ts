@@ -127,25 +127,17 @@ export function isGrantActive(grant: {
   return !grant.isExpired && isOpenBeforeDeadline(grant);
 }
 
-/** All contributions displayed for an RFP, including gifts reported by Donate.gg. */
-export function getPoolRaised(pool?: FundingPool | null): FundingPoolAmount {
-  return {
-    usd: (pool?.amountRaised.usd ?? 0) + (pool?.donateGg?.usd ?? 0),
-    rsc: (pool?.amountRaised.rsc ?? 0) + (pool?.donateGg?.rsc ?? 0),
-  };
-}
-
 /**
- * Badge total = grant.amount + all contributions.
+ * Badge total = grant.amount + pool amount_raised when present.
  */
 export function getGrantBadgeAmount(grant: {
   amount: Pick<GrantAmount, 'usd' | 'rsc'>;
   fundingPool?: FundingPool | null;
 }): { usd: number; rsc: number } {
-  const raised = getPoolRaised(grant.fundingPool);
+  const raised = grant.fundingPool?.amountRaised;
   return {
-    usd: (grant.amount.usd ?? 0) + raised.usd,
-    rsc: (grant.amount.rsc ?? 0) + raised.rsc,
+    usd: (grant.amount.usd ?? 0) + (raised?.usd ?? 0),
+    rsc: (grant.amount.rsc ?? 0) + (raised?.rsc ?? 0),
   };
 }
 

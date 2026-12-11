@@ -1,5 +1,4 @@
 import {
-  getGrantBadgeAmount,
   type FundingPool,
   type FundingPoolAmount,
   type FundingPoolContributor,
@@ -65,13 +64,22 @@ export function visiblePercent(percent: number): number {
   return percent > 0 ? Math.max(MIN_VISIBLE_PERCENT, percent) : 0;
 }
 
+/** Total contributions displayed on the RFP detail page. */
+export function getRfpRaised(pool: FundingPool): FundingPoolAmount {
+  return {
+    usd: pool.amountRaised.usd + (pool.donateGg?.usd ?? 0),
+    rsc: pool.amountRaised.rsc + (pool.donateGg?.rsc ?? 0),
+  };
+}
+
 /** An RFP's pool: the funder's award plus what backers added, and the backers' share. */
 export function getPoolSplit(
   award: FundingPoolAmount,
   pool: FundingPool,
   showUSD: boolean
 ): { total: FundingPoolAmount; communityPercent: number; donatePercent: number } {
-  const total = getGrantBadgeAmount({ amount: award, fundingPool: pool });
+  const contributions = getRfpRaised(pool);
+  const total = { usd: award.usd + contributions.usd, rsc: award.rsc + contributions.rsc };
   const raised = pool.amountRaised;
   const totalShare = showUSD ? total.usd : total.rsc;
   const raisedShare = showUSD ? raised.usd : raised.rsc;

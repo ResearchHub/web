@@ -3,11 +3,14 @@
 import { Avatar } from '@/components/ui/Avatar';
 import { FaceStack } from '@/components/ui/FaceStack';
 import { useGrantPage } from '@/components/Funding/GrantPageContext';
-import { formatFundingAmount, toBackers } from '@/components/Funding/lib/fundingAmounts';
+import {
+  formatFundingAmount,
+  getRfpRaised,
+  toBackers,
+} from '@/components/Funding/lib/fundingAmounts';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { BYLINE_BOX_CLASS, BYLINE_CHIP_CLASS } from '@/components/work/lib/bylineChip';
 import { useFundraises } from '@/contexts/FundraiseContext';
-import { getPoolRaised } from '@/types/grant';
 import { formatCurrency } from '@/utils/currency';
 import { formatTimestamp } from '@/utils/date';
 import { pluralizeSuffix } from '@/utils/stringUtils';
@@ -94,7 +97,7 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
         )}
         {fundingPool?.donateGg && (fundingPool.donateGg.live || fundingPool.donateGg.usd > 0) && (
           <li className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
-            {formatFundingAmount(getPoolRaised(fundingPool), true, true)} raised ·{' '}
+            {formatFundingAmount(getRfpRaised(fundingPool), true, true)} raised ·{' '}
             {formatFundingAmount(fundingPool.donateGg, true, true)} via Donate.gg
           </li>
         )}
