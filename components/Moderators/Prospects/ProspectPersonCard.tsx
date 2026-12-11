@@ -50,8 +50,8 @@ function initial(name: string): string {
 function splitOnQuote(text: string, quote: string): [string, string, string] | null {
   const words = quote.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return null;
-  const escaped = words.map((word) => word.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const match = new RegExp(escaped.join('\\s+'), 'i').exec(text);
+  const escaped = words.map((word) => word.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`));
+  const match = new RegExp(escaped.join(String.raw`\s+`), 'i').exec(text);
   if (!match) return null;
   const end = match.index + match[0].length;
   return [text.slice(0, match.index), match[0], text.slice(end)];
