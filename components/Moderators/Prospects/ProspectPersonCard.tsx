@@ -158,7 +158,7 @@ function LeadPost({ lead, showStatus }: Readonly<{ lead: ProspectLead; showStatu
             {context?.kind === 'reply' && context.author && (
               <p className="text-xs text-gray-500">Replying to @{context.author}</p>
             )}
-            <p className="mt-1 whitespace-pre-line break-words text-base text-gray-900">
+            <p className="mt-1 whitespace-pre-line break-words text-sm text-gray-900">
               {marked ? (
                 <>
                   {marked[0]}
