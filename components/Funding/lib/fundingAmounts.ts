@@ -78,22 +78,44 @@ export function getRfpRaised(pool: FundingPool): FundingPoolAmount {
   };
 }
 
-/** An RFP's pool: the funder's award plus what backers added, and the backers' share. */
+/** Each source's share of a pool, in percent: exact for the bar, rounded for its label. */
+export interface PoolShares {
+  /** Bar widths. Backers keep a visible sliver unless Donate.gg also has a part. */
+  funderWidth: number;
+  communityWidth: number;
+  donateWidth: number;
+  /** Rounded shares; the funder takes the rest, so the three add up to 100. */
+  funderPercent: number;
+  communityPercent: number;
+  donatePercent: number;
+}
+
+/** An RFP's pool: the funder's award plus what backers added, and each source's share. */
 export function getPoolSplit(
   award: FundingPoolAmount,
   pool: FundingPool,
   showUSD: boolean
-): { total: FundingPoolAmount; communityPercent: number; donatePercent: number } {
+): { total: FundingPoolAmount; shares: PoolShares } {
   const contributions = getRfpRaised(pool);
   const total = { usd: award.usd + contributions.usd, rsc: award.rsc + contributions.rsc };
-  const raised = pool.amountRaised;
-  const totalShare = showUSD ? total.usd : total.rsc;
-  const raisedShare = showUSD ? raised.usd : raised.rsc;
-  const donateShare = pool.donateGg?.[showUSD ? 'usd' : 'rsc'] ?? 0;
+  const currency = showUSD ? 'usd' : 'rsc';
+  const totalShare = total[currency];
+  const percentOf = (amount: number) => (totalShare > 0 ? (amount / totalShare) * 100 : 0);
+  const community = percentOf(pool.amountRaised[currency]);
+  const donate = percentOf(pool.donateGg?.[currency] ?? 0);
+  const communityWidth = donate > 0 ? community : visiblePercent(community);
+  const communityPercent = Math.round(community);
+  const donatePercent = Math.round(donate);
   return {
     total,
-    communityPercent: totalShare > 0 ? (raisedShare / totalShare) * 100 : 0,
-    donatePercent: totalShare > 0 ? (donateShare / totalShare) * 100 : 0,
+    shares: {
+      funderWidth: Math.max(0, 100 - communityWidth - donate),
+      communityWidth,
+      donateWidth: donate,
+      funderPercent: Math.max(0, 100 - communityPercent - donatePercent),
+      communityPercent,
+      donatePercent,
+    },
   };
 }
 
