@@ -191,11 +191,11 @@ export const transformProspectLead = createTransformer<any, ProspectLead>((raw) 
   },
 }));
 
-export const transformProspectPerson = (raw: any): ProspectPerson => ({
+export const transformProspectPerson = createTransformer<any, ProspectPerson>((raw) => ({
   username: raw.username ?? '',
   contactedAt: raw.contacted_at ?? null,
   leads: (raw.leads ?? []).map(transformProspectLead),
-});
+}));
 
 export const transformProspectPeoplePage = (raw: any): ProspectPeoplePage => ({
   count: raw.count ?? 0,
