@@ -21,6 +21,8 @@ export function useProspectWatchlist() {
   // Accounts added here and not yet looked up on X.
   const [checking, setChecking] = useState<ReadonlySet<number>>(new Set());
   const pollTries = useRef(0);
+  // Bumped when an add or removal finishes, so a poll sent before it is ignored.
+  const changes = useRef(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -44,14 +46,23 @@ export function useProspectWatchlist() {
     if (checking.size === 0) return;
     const timeout = window.setTimeout(async () => {
       pollTries.current += 1;
+      const sentAt = changes.current;
       try {
         const rows = await ProspectService.getWatchlist();
+        if (changes.current !== sentAt) {
+          // The list changed while this was in flight: ask again.
+          setChecking((ids) => new Set(ids));
+          return;
+        }
         setAccounts(rows);
         const unchecked = new Set(
           rows.filter((row) => row.xStatus === 'unchecked').map((row) => row.id)
         );
-        const still = [...checking].filter((id) => unchecked.has(id));
-        setChecking(pollTries.current >= LOOKUP_POLL_TRIES ? new Set() : new Set(still));
+        setChecking((ids) =>
+          pollTries.current >= LOOKUP_POLL_TRIES
+            ? new Set()
+            : new Set([...ids].filter((id) => unchecked.has(id)))
+        );
       } catch {
         // The next add or reload shows where things stand.
         setChecking(new Set());
@@ -63,6 +74,7 @@ export function useProspectWatchlist() {
   /** Adds the handles it can; the result says which were left out and why. */
   const add = async (handles: string[], note?: string) => {
     const result = await ProspectService.addToWatchlist(handles, note);
+    changes.current += 1;
     const addedIds = new Set(result.added.map((account) => account.id));
     setAccounts((rows) =>
       [...rows.filter((row) => !addedIds.has(row.id)), ...result.added].sort(byHandle)
@@ -77,6 +89,7 @@ export function useProspectWatchlist() {
 
   const remove = async (accountId: number) => {
     await ProspectService.removeFromWatchlist(accountId);
+    changes.current += 1;
     setAccounts((rows) => rows.filter((row) => row.id !== accountId));
   };
 
