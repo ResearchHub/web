@@ -114,32 +114,35 @@ function ParentPost({ context }: Readonly<{ context: ProspectLeadContext }>) {
 }
 
 /**
- * One of a person's leads: Claude's read of it, then the post as it looks on
- * X, with the words that made it a lead marked.
+ * One of a person's leads as a white card: Claude's read of it across the
+ * top, then the post as it looks on X, with the words that made it a lead
+ * marked.
  */
 function LeadPost({ lead, showStatus }: Readonly<{ lead: ProspectLead; showStatus: boolean }>) {
   const { author, context } = lead;
   const marked = lead.evidenceQuote ? splitOnQuote(lead.text, lead.evidenceQuote) : null;
   const name = author.name || author.username;
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="min-w-0 flex-1 text-sm font-medium text-gray-900">{lead.researchArea}</p>
-        <div className="flex items-center gap-2">
-          {showStatus && lead.status !== 'new' && <Badge>{STATUS_LABEL[lead.status]}</Badge>}
-          <Badge variant={lead.signal === 'wish' ? 'primary' : 'default'}>
-            {SIGNAL_LABEL[lead.signal]}
-          </Badge>
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="border-b border-gray-100 bg-primary-50/50 px-4 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="min-w-0 flex-1 text-sm font-medium text-gray-900">{lead.researchArea}</p>
+          <div className="flex items-center gap-2">
+            {showStatus && lead.status !== 'new' && <Badge>{STATUS_LABEL[lead.status]}</Badge>}
+            <Badge variant={lead.signal === 'wish' ? 'primary' : 'default'}>
+              {SIGNAL_LABEL[lead.signal]}
+            </Badge>
+          </div>
         </div>
+        {lead.summary && <p className="mt-1 text-sm text-gray-600">{lead.summary}</p>}
+        {lead.evidenceQuote && !marked && (
+          <blockquote className="mt-2 whitespace-pre-line border-l-2 border-amber-300 pl-3 text-sm italic text-gray-700">
+            {lead.evidenceQuote}
+          </blockquote>
+        )}
       </div>
-      {lead.summary && <p className="mt-1 text-sm text-gray-600">{lead.summary}</p>}
-      {lead.evidenceQuote && !marked && (
-        <blockquote className="mt-2 whitespace-pre-line border-l-2 border-amber-300 pl-3 text-sm italic text-gray-700">
-          {lead.evidenceQuote}
-        </blockquote>
-      )}
 
-      <div className="mt-3 rounded-xl border border-gray-200 p-4">
+      <div className="p-4">
         {context?.kind === 'reply' && context.text && <ParentPost context={context} />}
         <div className="flex gap-3">
           <Avatar
@@ -187,20 +190,21 @@ function LeadPost({ lead, showStatus }: Readonly<{ lead: ProspectLead; showStatu
                   <ExternalLink className="h-3 w-3" aria-hidden />
                 </a>
               )}
+              <span className="ml-auto">{FOUND_BY_LABEL[lead.source]}</span>
             </div>
           </div>
         </div>
       </div>
-      <p className="mt-2 text-xs text-gray-500">{FOUND_BY_LABEL[lead.source]}</p>
     </div>
   );
 }
 
 /**
- * One person and their leads, in the list's order (best or newest first): the
- * first is shown, the rest fold away. Marking them contacted or dismissed marks every lead of theirs.
- * Everything from X is strangers' text, so it is only ever rendered as plain
- * text.
+ * One person and their leads on a grey panel: who they are and what to do
+ * about them along the top, then their posts as white cards, in the list's
+ * order (best or newest first). The first is shown, the rest fold away.
+ * Marking them contacted or dismissed marks every lead of theirs. Everything
+ * from X is strangers' text, so it is only ever rendered as plain text.
  */
 export function ProspectPersonCard({
   person,
@@ -213,6 +217,7 @@ export function ProspectPersonCard({
   const latest = person.leads.reduce((a, b) => (b.foundAt > a.foundAt ? b : a), first);
   if (!first) return null;
   const { author } = latest;
+  const name = author.name || author.username;
   const kind = authorKindLabel(latest.authorKind);
   const hasNew = person.leads.some((lead) => lead.status === 'new');
   const allDismissed = person.leads.every((lead) => lead.status === 'dismissed');
@@ -221,17 +226,18 @@ export function ProspectPersonCard({
   const shown = isExpanded ? person.leads : [first];
 
   return (
-    <article className="rounded-lg border border-gray-200 bg-white p-4">
-      <header className="flex flex-wrap items-start justify-between gap-2">
+    <article className="rounded-2xl bg-gray-100 p-4">
+      <header className="flex flex-wrap items-start gap-3">
         <Avatar
           size={48}
+          className="bg-white"
           src={author.avatarUrl || undefined}
-          alt={author.name || author.username}
-          label={author.avatarUrl ? undefined : initial(author.name || author.username)}
+          alt={name}
+          label={author.avatarUrl ? undefined : initial(name)}
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold text-gray-900">{author.name || author.username}</span>
+            <span className="text-base font-semibold text-gray-900">{name}</span>
             <a
               href={xProfileUrl(author.username)}
               target="_blank"
@@ -251,48 +257,15 @@ export function ProspectPersonCard({
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {person.contactedAt && <Badge>Contacted {formatTimestamp(person.contactedAt)}</Badge>}
           {allDismissed && <Badge>Dismissed</Badge>}
-        </div>
-      </header>
-
-      <div className="mt-4 space-y-6">
-        {shown.map((lead) => (
-          <LeadPost key={lead.id} lead={lead} showStatus={mixed} />
-        ))}
-      </div>
-
-      <footer className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          {rest.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="gap-1 px-0"
-              onClick={() => setIsExpanded((value) => !value)}
-              aria-expanded={isExpanded}
-            >
-              {isExpanded ? (
-                <>
-                  Show fewer posts
-                  <ChevronUp className="h-4 w-4" aria-hidden />
-                </>
-              ) : (
-                <>
-                  {rest.length} more {rest.length === 1 ? 'post' : 'posts'}
-                  <ChevronDown className="h-4 w-4" aria-hidden />
-                </>
-              )}
-            </Button>
-          )}
-        </div>
-        <div className="flex gap-2">
           {hasNew ? (
             <>
               <Button
                 variant="outlined"
                 size="sm"
+                className="bg-white"
                 disabled={isSaving}
                 onClick={() => onStatusChange(person, 'contacted')}
               >
@@ -318,7 +291,35 @@ export function ProspectPersonCard({
             </Button>
           )}
         </div>
-      </footer>
+      </header>
+
+      <div className="mt-4 space-y-3">
+        {shown.map((lead) => (
+          <LeadPost key={lead.id} lead={lead} showStatus={mixed} />
+        ))}
+      </div>
+
+      {rest.length > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-2 gap-1 px-0"
+          onClick={() => setIsExpanded((value) => !value)}
+          aria-expanded={isExpanded}
+        >
+          {isExpanded ? (
+            <>
+              Show fewer posts
+              <ChevronUp className="h-4 w-4" aria-hidden />
+            </>
+          ) : (
+            <>
+              {rest.length} more {rest.length === 1 ? 'post' : 'posts'}
+              <ChevronDown className="h-4 w-4" aria-hidden />
+            </>
+          )}
+        </Button>
+      )}
     </article>
   );
 }
