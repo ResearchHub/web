@@ -1,15 +1,13 @@
 import { ApiClient } from './client';
 import {
-  transformProspectLead,
-  transformProspectLeadsPage,
+  transformProspectPeoplePage,
   transformProspectRun,
   transformProspectRunsState,
   transformProspectWatchlistAccount,
   transformProspectWatchlistAddResult,
-  type ProspectLead,
   type ProspectLeadFilters,
   type ProspectLeadStatus,
-  type ProspectLeadsPage,
+  type ProspectPeoplePage,
   type ProspectRun,
   type ProspectRunsState,
   type ProspectWatchlistAccount,
@@ -20,20 +18,23 @@ const BASE_PATH = '/api/research_ai/prospects';
 
 /** Leads found on X, the watchlist of accounts read, and the job that reads X (moderators only). */
 export class ProspectService {
-  /** One page of leads matching `filters`; an unset filter is left out so it means all. */
-  static async getLeads(filters: ProspectLeadFilters): Promise<ProspectLeadsPage> {
+  /**
+   * One page of the people with leads matching `filters`, each with those
+   * leads; an unset filter is left out so it means all.
+   */
+  static async getPeople(filters: ProspectLeadFilters): Promise<ProspectPeoplePage> {
     const params = new URLSearchParams({ sort: filters.sort, page: String(filters.page) });
     if (filters.status) params.set('status', filters.status);
     if (filters.signal) params.set('signal', filters.signal);
     if (filters.source) params.set('source', filters.source);
     if (filters.query) params.set('q', filters.query);
-    const raw = await ApiClient.get<any>(`${BASE_PATH}/leads/?${params}`);
-    return transformProspectLeadsPage(raw);
+    const raw = await ApiClient.get<any>(`${BASE_PATH}/people/?${params}`);
+    return transformProspectPeoplePage(raw);
   }
 
-  static async updateLeadStatus(leadId: number, status: ProspectLeadStatus): Promise<ProspectLead> {
-    const raw = await ApiClient.patch<any>(`${BASE_PATH}/leads/${leadId}/`, { status });
-    return transformProspectLead(raw);
+  /** Gives every lead by this person the status. */
+  static async updatePersonStatus(username: string, status: ProspectLeadStatus): Promise<void> {
+    await ApiClient.patch<any>(`${BASE_PATH}/people/${encodeURIComponent(username)}/`, { status });
   }
 
   /** Every account on the watchlist, sorted by handle. */

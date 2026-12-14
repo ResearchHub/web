@@ -17,6 +17,9 @@ export type HomeCardKind = 'rfp' | 'proposal';
 /** The homepage's two lists of cards: open RFPs, and proposals raising now. */
 export type HomeTab = 'rfps' | 'proposals';
 
+/** Amplitude cuts a string property value at 1024 characters. */
+const PROMPT_MAX_CHARS = 1000;
+
 /** Which homepage its parts are on. HomePage sets it for everything under it. */
 export const HomeAudienceContext = createContext<HomeAudience>('visitor');
 
@@ -41,8 +44,16 @@ function homeEvents(audience: HomeAudience, signedIn: boolean) {
     /** A member closed the hero band with its X; it stays closed in that browser. */
     heroClosed: () => log(LogEvent.HOME_HERO_CLOSED),
     promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
-    /** Sent on Draft it, before a visitor is asked to sign in; a member goes straight to the draft. */
-    promptSubmitted: (length: number) => log(LogEvent.HOME_PROMPT_SUBMITTED, { length }),
+    /**
+     * Sent on Draft it, before a visitor is asked to sign in; a member goes
+     * straight to the draft. `prompt` is what they typed, cut to Amplitude's
+     * limit for a property value; `length` is the whole text's.
+     */
+    promptSubmitted: (prompt: string) =>
+      log(LogEvent.HOME_PROMPT_SUBMITTED, {
+        prompt: prompt.slice(0, PROMPT_MAX_CHARS),
+        length: prompt.length,
+      }),
     /** Draft it with nothing typed: the box asks for a question instead. */
     promptEmpty: () => log(LogEvent.HOME_PROMPT_EMPTY),
     ctaClicked: (cta: HomeCta) => log(LogEvent.HOME_CTA_CLICKED, { cta }),

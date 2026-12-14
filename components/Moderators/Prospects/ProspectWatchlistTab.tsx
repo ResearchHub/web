@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Search, Users } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
 import { ConfirmationModal } from '@/components/ui/form/ConfirmationModal';
@@ -28,9 +29,31 @@ const pastedHandles = (text: string): string[] =>
     .map((entry) => entry.trim())
     .filter(Boolean);
 
+/** What X said of the handle, when there is something to say. */
+function XStatusNote({
+  account,
+  isChecking,
+}: Readonly<{ account: ProspectWatchlistAccount; isChecking: boolean }>) {
+  if (account.xStatus === 'not_found') {
+    return (
+      <Badge variant="error" className="mt-1">
+        Not found on X: mistyped, renamed or suspended. Not read.
+      </Badge>
+    );
+  }
+  if (account.xStatus === 'unchecked') {
+    return (
+      <div className="mt-1 text-xs text-gray-400">
+        {isChecking ? 'Looking it up on X…' : 'Not looked up on X yet'}
+      </div>
+    );
+  }
+  return null;
+}
+
 /** The accounts whose every post the job reads: paste handles to add them, or remove one. */
 export function ProspectWatchlistTab() {
-  const { accounts, isLoading, error, reload, add, remove } = useProspectWatchlist();
+  const { accounts, checking, isLoading, error, reload, add, remove } = useProspectWatchlist();
   const [pasted, setPasted] = useState('');
   const [note, setNote] = useState('');
   const [pastedError, setPastedError] = useState<string | undefined>();
@@ -43,7 +66,7 @@ export function ProspectWatchlistTab() {
     const needle = filter.trim().toLowerCase().replace(/^@/, '');
     if (!needle) return accounts;
     return accounts.filter((account) =>
-      [account.handle, account.name, account.why].some((value) =>
+      [account.handle, account.name, account.bio, account.why].some((value) =>
         value.toLowerCase().includes(needle)
       )
     );
@@ -102,7 +125,8 @@ export function ProspectWatchlistTab() {
       <section className="rounded-lg border border-gray-200 bg-white p-4">
         <h2 className="text-base font-semibold text-gray-900">Add accounts</h2>
         <p className="mt-1 text-sm text-gray-600">
-          Every post by an account on the watchlist is read. Paste one X handle or a list of them.
+          Every post by an account on the watchlist is read. Paste one X handle or a list of them:
+          each is looked up on X, which fills in who it is and flags handles X does not know.
           Authors of leads found by search are added on their own.
         </p>
         <form onSubmit={handleAdd} className="mt-3 flex flex-col gap-2">
@@ -145,7 +169,7 @@ export function ProspectWatchlistTab() {
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             icon={<Search className="h-4 w-4 text-gray-400" />}
-            placeholder="Filter by handle, name or note"
+            placeholder="Filter by handle, name, bio or note"
             aria-label="Filter accounts"
             wrapperClassName="tablet:!w-80"
           />
@@ -197,9 +221,15 @@ export function ProspectWatchlistTab() {
                       <div className="text-xs text-gray-500">
                         {[account.name, authorKindLabel(account.kind)].filter(Boolean).join(' · ')}
                       </div>
+                      <XStatusNote account={account} isChecking={checking.has(account.id)} />
+                      {account.bio && (
+                        <p className="mt-1 line-clamp-2 max-w-md whitespace-pre-line text-xs text-gray-600">
+                          {account.bio}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums text-gray-900">
-                      {/* Unknown until a run has read one of the account's posts. */}
+                      {/* Unknown until the account is looked up on X. */}
                       {account.followers > 0 ? formatFollowers(account.followers) : '—'}
                     </td>
                     <td className="px-4 py-3 text-gray-600">

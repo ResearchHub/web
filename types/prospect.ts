@@ -25,6 +25,8 @@ export type ProspectAuthorKind =
 
 export type ProspectLeadSort = 'score' | 'newest';
 
+export type ProspectXStatus = 'unchecked' | 'found' | 'not_found';
+
 export interface ProspectLeadAuthor {
   username: string;
   name: string;
@@ -32,6 +34,8 @@ export interface ProspectLeadAuthor {
   followers: number;
   /** X's verification type, such as `blue`, or `none`. */
   verified: string;
+  /** X profile picture; empty for leads saved before it was kept. */
+  avatarUrl: string;
 }
 
 /** The post a lead quotes or replies to. */
@@ -39,6 +43,8 @@ export interface ProspectLeadContext {
   kind: 'quote' | 'reply';
   /** Handle of that post's author, without `@`; empty when unknown. */
   author: string;
+  /** Their display name; empty when unknown or saved before it was kept. */
+  authorName: string;
   text: string;
 }
 
@@ -63,14 +69,27 @@ export interface ProspectLead {
   author: ProspectLeadAuthor;
 }
 
-export interface ProspectLeadsPage {
+/**
+ * One author's leads that match the filters, in the list's order: best first,
+ * or the post made last first when sorted by newest. Their status is
+ * set for all their leads at once.
+ */
+export interface ProspectPerson {
+  /** X handle, without `@`, as their newest lead spells it. */
+  username: string;
+  /** When any of their leads, matching or not, was last marked contacted. */
+  contactedAt: string | null;
+  leads: ProspectLead[];
+}
+
+export interface ProspectPeoplePage {
   count: number;
   page: number;
   pageSize: number;
-  results: ProspectLead[];
+  results: ProspectPerson[];
 }
 
-/** Leads to list. An unset filter means all. */
+/** People to list, by their leads. An unset filter means all. */
 export interface ProspectLeadFilters {
   status?: ProspectLeadStatus;
   signal?: ProspectSignal;
@@ -92,6 +111,13 @@ export interface ProspectWatchlistAccount {
   followers: number;
   /** A `ProspectAuthorKind`, or empty when not known. */
   kind: ProspectAuthorKind | '';
+  bio: string;
+  /**
+   * Whether X knows the handle. `unchecked` until it is looked up, just
+   * after it is added; `not_found` when mistyped, renamed or suspended,
+   * and then it is not read.
+   */
+  xStatus: ProspectXStatus;
   source: 'found' | 'manual';
   foundBy: 'intent' | 'grok' | '';
   why: string;
@@ -139,6 +165,7 @@ export const transformProspectLead = createTransformer<any, ProspectLead>((raw) 
     ? {
         kind: raw.context.kind,
         author: raw.context.author ?? '',
+        authorName: raw.context.author_name ?? '',
         text: raw.context.text ?? '',
       }
     : null,
@@ -160,14 +187,21 @@ export const transformProspectLead = createTransformer<any, ProspectLead>((raw) 
     bio: raw.author?.bio ?? '',
     followers: raw.author?.followers ?? 0,
     verified: raw.author?.verified ?? 'none',
+    avatarUrl: raw.author?.avatar_url ?? '',
   },
 }));
 
-export const transformProspectLeadsPage = (raw: any): ProspectLeadsPage => ({
+export const transformProspectPerson = createTransformer<any, ProspectPerson>((raw) => ({
+  username: raw.username ?? '',
+  contactedAt: raw.contacted_at ?? null,
+  leads: (raw.leads ?? []).map(transformProspectLead),
+}));
+
+export const transformProspectPeoplePage = (raw: any): ProspectPeoplePage => ({
   count: raw.count ?? 0,
   page: raw.page ?? 1,
-  pageSize: raw.page_size ?? 50,
-  results: (raw.results ?? []).map(transformProspectLead),
+  pageSize: raw.page_size ?? 25,
+  results: (raw.results ?? []).map(transformProspectPerson),
 });
 
 export const transformProspectWatchlistAccount = createTransformer<any, ProspectWatchlistAccount>(
@@ -177,6 +211,8 @@ export const transformProspectWatchlistAccount = createTransformer<any, Prospect
     name: raw.name ?? '',
     followers: raw.followers ?? 0,
     kind: raw.kind ?? '',
+    bio: raw.bio ?? '',
+    xStatus: raw.x_status ?? 'unchecked',
     source: raw.source,
     foundBy: raw.found_by ?? '',
     why: raw.why ?? '',

@@ -62,7 +62,7 @@ export function HomePromptBox({
       (compact ? inputRef : textareaRef).current?.focus();
       return;
     }
-    analytics.promptSubmitted(typed.length);
+    analytics.promptSubmitted(typed);
     submit(typed);
   };
 
