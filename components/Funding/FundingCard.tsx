@@ -1,10 +1,12 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { Avatar } from '@/components/ui/Avatar';
 import { Tooltip } from '@/components/ui/Tooltip';
 import type { Backer } from '@/components/Funding/lib/fundingAmounts';
 import { cn } from '@/utils/styles';
+import { buildAuthorUrl } from '@/utils/url';
 
 interface FundingCardProps {
   label: string;
@@ -145,13 +147,33 @@ export function BackersTip({
       <div className="font-semibold text-gray-900">{heading}</div>
       {listed.length > 0 && (
         <ul className="mt-2 space-y-1.5">
-          {listed.map((backer) => (
-            <li key={backer.id} className="flex items-center gap-2">
-              <Avatar src={backer.image} alt={backer.name} size={20} />
-              <span className="min-w-0 flex-1 truncate text-gray-700">{backer.name}</span>
-              <span className="shrink-0 font-mono text-gray-900">{backer.amount}</span>
-            </li>
-          ))}
+          {listed.map((backer) => {
+            const row = (
+              <>
+                <Avatar src={backer.image} alt={backer.name} size={20} />
+                <span className="min-w-0 flex-1 truncate text-gray-700 group-hover:text-gray-900 group-hover:underline">
+                  {backer.name}
+                </span>
+                <span className="shrink-0 font-mono text-gray-900">{backer.amount}</span>
+              </>
+            );
+            return (
+              <li key={backer.id}>
+                {/* Each backer opens their profile. */}
+                {backer.authorId ? (
+                  <Link
+                    href={buildAuthorUrl(backer.authorId)}
+                    prefetch={false}
+                    className="group flex items-center gap-2"
+                  >
+                    {row}
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-2">{row}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {total > listed.length && (

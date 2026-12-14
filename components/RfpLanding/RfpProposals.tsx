@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/utils/styles';
+import { buildAuthorUrl } from '@/utils/url';
 import { formatUsd, formatUsdShort, type LiveRfpView, type RfpProposal } from './liveRfp';
 import { PROPOSALS_ANCHOR, themeStyle, type ProposalsTheme } from './proposalsTheme';
 
@@ -235,14 +236,36 @@ export function BackersPanel({
       {top.length > 0 && (
         <div className="mt-7 border-t border-[color:var(--rp-line)] pt-5">
           <p className="text-[13px] text-[var(--rp-mute)]">Top backers</p>
-          <ul className="mt-3 space-y-3">
-            {top.map((b) => (
-              <li key={b.id} className="flex items-center gap-3 text-[15px] text-[var(--rp-text)]">
-                <Avatar src={b.avatarUrl} alt={b.name} size={30} authorId={b.authorId} />
-                <span className="min-w-0 flex-1 truncate">{b.name}</span>
-                <span className="tabular-nums text-[var(--rp-soft)]">{formatUsd(b.amountUsd)}</span>
-              </li>
-            ))}
+          <ul className="mt-2 space-y-1">
+            {top.map((b) => {
+              const row = (
+                <>
+                  <Avatar src={b.avatarUrl} alt={b.name} size={30} />
+                  <span className="min-w-0 flex-1 truncate underline-offset-4 group-hover:underline">
+                    {b.name}
+                  </span>
+                  <span className="tabular-nums text-[var(--rp-soft)]">
+                    {formatUsd(b.amountUsd)}
+                  </span>
+                </>
+              );
+              return (
+                <li key={b.id} className="text-[15px] text-[var(--rp-text)]">
+                  {/* The whole row goes to the backer's profile, not only the face. */}
+                  {b.authorId ? (
+                    <Link
+                      href={buildAuthorUrl(b.authorId)}
+                      prefetch={false}
+                      className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-[var(--rp-line)]"
+                    >
+                      {row}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-3 py-1">{row}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           {more > 0 && (
             <p className="mt-3 text-[13.5px] text-[var(--rp-mute)]">

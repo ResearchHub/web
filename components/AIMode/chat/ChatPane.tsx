@@ -403,6 +403,29 @@ export function ChatPane({
     );
   };
 
+  // "Prefer to write without the assistant?", with the way to a blank page.
+  const blankPageLink = (className: string) => (
+    <p
+      className={cn(
+        'flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm text-gray-600',
+        className
+      )}
+    >
+      Prefer to write without the assistant?
+      <button
+        type="button"
+        onClick={() => void state.startBlank()}
+        disabled={!state.canStartBlank}
+        className="inline-flex items-center gap-1.5 font-medium text-gray-900 transition-colors hover:text-primary-700 disabled:cursor-wait disabled:opacity-60"
+      >
+        <FileText className="h-4 w-4 text-gray-500" aria-hidden="true" />
+        <span className="underline decoration-gray-400 underline-offset-[3px]">
+          {state.startingBlank ? 'Starting a blank page…' : 'Start with a blank page'}
+        </span>
+      </button>
+    </p>
+  );
+
   return (
     <div ref={paneRef} className={cn('flex h-full min-h-0 flex-col', startScreen && 'bg-white')}>
       {/* No border or fill: the controls float over the pane, at its right.
@@ -463,6 +486,7 @@ export function ChatPane({
         <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto">
           <div ref={contentRef} className="mx-auto w-full max-w-[760px] px-4 py-5 tablet:!px-6">
             {body()}
+            {startScreen && blankPageLink('flex pb-2 pt-6 tablet:!hidden')}
           </div>
         </div>
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
@@ -483,23 +507,10 @@ export function ChatPane({
       )}
 
       {/* Quiet, at the foot of the page: the assistant is the way in, but
-          not the only one. Also there for those the assistant is closed to. */}
-      {startScreen && (
-        <p className="flex shrink-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-4 pb-6 pt-2 text-sm text-gray-600">
-          Prefer to write without the assistant?
-          <button
-            type="button"
-            onClick={() => void state.startBlank()}
-            disabled={!state.canStartBlank}
-            className="inline-flex items-center gap-1.5 font-medium text-gray-900 transition-colors hover:text-primary-700 disabled:cursor-wait disabled:opacity-60"
-          >
-            <FileText className="h-4 w-4 text-gray-500" aria-hidden="true" />
-            <span className="underline decoration-gray-400 underline-offset-[3px]">
-              {state.startingBlank ? 'Starting a blank page…' : 'Start with a blank page'}
-            </span>
-          </button>
-        </p>
-      )}
+          not the only one. Also there for those the assistant is closed to.
+          On a phone it scrolls with the start screen instead (above), as
+          pinned it would take a strip of a small screen for good. */}
+      {startScreen && blankPageLink('hidden shrink-0 px-4 pb-6 pt-2 tablet:!flex')}
     </div>
   );
 }

@@ -154,7 +154,8 @@ export function CurrencyRow() {
   const { showUSD, toggleCurrency } = useCurrencyPreference();
   const currency = showUSD ? 'USD' : 'RSC';
   return (
-    <div className="flex items-center justify-between py-1 pl-2.5 pr-1">
+    // On a touch screen the row is a finger's height, not each pill in it.
+    <div className="flex items-center justify-between py-1 pl-2.5 pr-1 [@media(pointer:coarse)]:min-h-11">
       <span className="text-[13px] text-gray-600">Currency</span>
       <DropdownMenu.RadioGroup
         value={currency}
@@ -168,8 +169,9 @@ export function CurrencyRow() {
             key={option}
             value={option}
             onSelect={(event) => event.preventDefault()}
-            // Centered, as touch screens give every menu row a finger's height.
-            className="inline-flex cursor-pointer items-center justify-center rounded-md px-2.5 py-0.5 text-xs font-medium text-gray-500 outline-none transition-colors data-[highlighted]:text-gray-900 data-[state=checked]:bg-white data-[state=checked]:font-semibold data-[state=checked]:text-gray-900 data-[state=checked]:shadow-sm"
+            // The menu gives every menu row a finger's height on touch screens;
+            // these are pills inside one row, so they keep their own.
+            className="inline-flex cursor-pointer [@media(pointer:coarse)]:!min-h-0 items-center justify-center rounded-md px-2.5 py-0.5 text-xs font-medium text-gray-500 outline-none transition-colors data-[highlighted]:text-gray-900 data-[state=checked]:bg-white data-[state=checked]:font-semibold data-[state=checked]:text-gray-900 data-[state=checked]:shadow-sm"
           >
             {option}
           </DropdownMenu.RadioItem>
