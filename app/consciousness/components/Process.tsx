@@ -43,12 +43,23 @@ function OpenSlots() {
  * launch-day slots while it has none, beside the funding pool. The hero
  * box's proposals line links here.
  */
-export function Proposals({ rfp }: { rfp: RfpView }) {
+export function Proposals({
+  rfp,
+  asTab = false,
+}: {
+  rfp: RfpView;
+  /** On the Proposals tab, where it is the whole page and not a section among others. */
+  asTab?: boolean;
+}) {
   return (
     <section
-      id={PROPOSALS_ANCHOR}
+      id={asTab ? undefined : PROPOSALS_ANCHOR}
       aria-labelledby="proposals-title"
-      className="o-rule scroll-mt-10 border-t py-24 tablet:py-32"
+      className={
+        asTab
+          ? 'pb-6 pt-10 tablet:pb-32 tablet:pt-16'
+          : 'o-rule scroll-mt-10 border-t py-24 tablet:py-32'
+      }
     >
       <Wrap>
         <div className="grid grid-cols-1 gap-14 content-md:grid-cols-12 content-md:gap-16">
@@ -67,7 +78,7 @@ export function Proposals({ rfp }: { rfp: RfpView }) {
             </div>
           </div>
 
-          <PoolPanel rfp={rfp} />
+          <PoolPanel rfp={rfp} isTopCta={asTab} />
         </div>
       </Wrap>
     </section>
@@ -211,7 +222,10 @@ export function Faq() {
 
 export function Sources() {
   return (
-    <section aria-labelledby="sources-title" className="o-rule border-t py-16 tablet:py-20">
+    <section
+      aria-labelledby="sources-title"
+      className="o-rule border-t pb-10 pt-16 tablet:pb-32 tablet:pt-20"
+    >
       <Wrap>
         <h2 id="sources-title" className="o-serif text-[24px]">
           Sources
@@ -234,13 +248,5 @@ export function Sources() {
         <PhotoCredits />
       </Wrap>
     </section>
-  );
-}
-
-export function OrchFooter() {
-  return (
-    <footer className="o-rule border-t px-5 py-8 text-[12.5px] text-[var(--o-mute)] tablet:px-10">
-      A request for proposals, hosted on ResearchHub.
-    </footer>
   );
 }

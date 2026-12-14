@@ -35,7 +35,7 @@ export function OrchActionsProvider({ children }: { children: ReactNode }) {
   return <OrchActionsContext.Provider value={value}>{children}</OrchActionsContext.Provider>;
 }
 
-function useOrchActions() {
+export function useOrchActions() {
   const ctx = useContext(OrchActionsContext);
   if (!ctx) throw new Error('useOrchActions must be used within OrchActionsProvider');
   return ctx;

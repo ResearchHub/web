@@ -16,31 +16,38 @@ import { cn } from '@/utils/styles';
  * edit the RFP (`useWorkPermissions`: its authors, its grant's contacts, hub
  * editors and moderators), with the same items and modals as the RFP page
  * (edit, invite experts, close the RFP, find experts, ...), plus a link to
- * the RFP page itself. Everyone else sees nothing. `className` sets the
+ * the RFP page itself. Everyone else sees nothing, or with
+ * `forEveryone` just that link. `className` sets the
  * trigger's colours to the page's own.
  */
 export function AdminMenu({
   work,
   rfpHref,
   className,
+  forEveryone = false,
 }: {
   /** The RFP post, trimmed by `menuWork`. */
   work: Work | null;
   rfpHref: string | null;
   className?: string;
+  /** Everyone gets the menu, with only the link to the RFP page unless they may edit. */
+  forEveryone?: boolean;
 }) {
   if (!work) return null;
-  return <Menu work={work} rfpHref={rfpHref} className={className} />;
+  return <Menu work={work} rfpHref={rfpHref} className={className} forEveryone={forEveryone} />;
 }
 
 function Menu({
   work,
   rfpHref,
   className,
+  forEveryone = false,
 }: {
   work: Work;
   rfpHref: string | null;
   className?: string;
+  /** Everyone gets the menu, with only the link to the RFP page unless they may edit. */
+  forEveryone?: boolean;
 }) {
   const router = useRouter();
   const [isFlagModalOpen, setIsFlagModalOpen] = useState(false);
@@ -52,7 +59,7 @@ function Menu({
     onOpenFlagModal: () => setIsFlagModalOpen(true),
   });
 
-  if (!permissions.canEdit) return null;
+  if (!permissions.canEdit && !(forEveryone && rfpHref)) return null;
 
   return (
     <>
@@ -71,11 +78,11 @@ function Menu({
           </button>
         }
       >
-        {menu.menuItems}
+        {permissions.canEdit && menu.menuItems}
         {rfpHref && (
           <BaseMenuItem onSelect={() => router.push(rfpHref)}>
             <FileText className="mr-2 h-4 w-4" />
-            <span>Open the RFP page</span>
+            <span>{forEveryone ? 'View RFP page' : 'Open the RFP page'}</span>
           </BaseMenuItem>
         )}
       </BaseMenu>

@@ -14,10 +14,19 @@ function prefersReducedMotion() {
  * Plays a one-shot CSS sequence when its box scrolls into view. The server
  * renders the finished state (no `data-seq`), so without JavaScript or with
  * reduced motion the content is simply there. On mount the box is "armed"
- * (children drop to their start state via CSS) and, once 30% of it is on
- * screen, set to "run". The steps and timings live in orch.css.
+ * (children drop to their start state via CSS) and, once `threshold` of it
+ * is on screen, set to "run". The steps and timings live in orch.css.
  */
-export function Sequence({ children, className }: { children: ReactNode; className?: string }) {
+export function Sequence({
+  children,
+  className,
+  threshold = 0.3,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** How much of the box must be on screen before it runs. */
+  threshold?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,11 +42,11 @@ export function Sequence({ children, className }: { children: ReactNode; classNa
         });
         io.disconnect();
       },
-      { threshold: 0.3 }
+      { threshold }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [threshold]);
 
   return (
     <div ref={ref} className={className}>
