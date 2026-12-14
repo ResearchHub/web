@@ -20,15 +20,22 @@ export function Wrap({
   children,
   className,
   id,
+  flush = false,
 }: {
   children: React.ReactNode;
   className?: string;
   id?: string;
+  /** Lines up with the header and tabs at the left, where the rest is centred. */
+  flush?: boolean;
 }) {
   return (
     <div
       id={id}
-      className={cn('mx-auto w-full max-w-[1200px] px-5 tablet:px-10 content-lg:px-12', className)}
+      className={cn(
+        'w-full px-5 tablet:px-10',
+        flush ? 'max-w-[1328px] content-lg:px-16' : 'mx-auto max-w-[1200px] content-lg:px-12',
+        className
+      )}
     >
       {children}
     </div>
@@ -72,7 +79,7 @@ export function Claim() {
           Consciousness is an open problem
         </h2>
 
-        <Sequence>
+        <Sequence threshold={0.12}>
           <ol className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 tablet:grid-cols-2 content-md:grid-cols-4">
             {OPEN_PROBLEM.map((part, i) => (
               <li key={part.n} style={{ '--i': i } as React.CSSProperties} className="relative">

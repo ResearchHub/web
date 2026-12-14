@@ -91,6 +91,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/fund`, changeFrequency: 'daily', priority: 0.9 },
   { url: `${SITE_URL}/proposals`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/consciousness`, changeFrequency: 'daily', priority: 0.8 },
+  { url: `${SITE_URL}/consciousness/theories`, changeFrequency: 'daily', priority: 0.7 },
   { url: `${SITE_URL}/audit`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/peer-review`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/journal`, changeFrequency: 'daily', priority: 0.7 },

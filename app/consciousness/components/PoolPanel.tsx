@@ -1,11 +1,9 @@
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
 import { Avatar } from '@/components/ui/Avatar';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
 import {
-  deadlinePhrase,
+  CAMPAIGN,
   formatDate,
   formatUsd,
   poolPercent,
@@ -129,63 +127,47 @@ export function daysLeft(iso: string): number {
 }
 
 /**
- * The funding pool beside the proposals: raised against the goal, what the
- * pool pays for, the top backers, and the button to add to it, from the
+ * The funding pool beside the proposals: raised against the goal, the top
+ * backers, and the button to add to it, from the
  * grant's `fundingPool`.
  */
-export function PoolPanel({ rfp }: { rfp: RfpView }) {
+export function PoolPanel({
+  rfp,
+  isTopCta = false,
+}: {
+  rfp: RfpView;
+  /** Its button is the tab's main one, so the pinned bar waits until it is off screen. */
+  isTopCta?: boolean;
+}) {
   const { pool, pct, backersLabel } = poolFacts(rfp);
   const topBackers = pool.backers.slice(0, 10);
   const more = pool.backerCount - topBackers.length;
 
   return (
     <aside className="content-md:col-span-5" aria-label="Funding">
-      <p className="text-[14px] text-[var(--o-mute)]">Raised so far</p>
-      <p className="o-serif mt-1 text-[56px] leading-none tabular-nums">
-        {formatUsd(pool.raisedUsd)}
-      </p>
-      <p className="mt-2 text-[15px] text-[var(--o-soft)]">
-        raised toward our {formatUsd(pool.goalUsd)} goal for {formatDate(pool.goalBy)}
-      </p>
+      <div className="rounded-[20px] border border-[color:var(--o-line-2)] bg-[var(--o-ink)] p-5 [--o-ink:#f7f9f5] tablet:p-6">
+        <p className="text-[14px] text-[var(--o-mute)]">Raised so far</p>
+        <p className="o-serif mt-1 text-[56px] leading-none tabular-nums">
+          {formatUsd(pool.raisedUsd)}
+        </p>
+        <p className="mt-2 text-[15px] text-[var(--o-soft)]">
+          raised toward our {formatUsd(pool.goalUsd)} goal for {formatDate(pool.goalBy)}
+        </p>
 
-      <PoolBar rfp={rfp} className="mt-6" />
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px] text-[var(--o-soft)]">
-        <span className="flex items-center gap-2.5">
-          <BackerFaces rfp={rfp} size={26} />
-          {pool.backerCount > 0 ? backersLabel : 'Be the first backer'}
-        </span>
-        <span className="tabular-nums text-[var(--o-mute)]">{Math.round(pct)}%</span>
+        <PoolBar rfp={rfp} className="mt-6" />
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px] text-[var(--o-soft)]">
+          <span className="flex items-center gap-2.5">
+            <BackerFaces rfp={rfp} size={26} max={7} />
+            {pool.backerCount > 0 ? backersLabel : 'Be the first backer'}
+          </span>
+          <span className="tabular-nums text-[var(--o-mute)]">{Math.round(pct)}%</span>
+        </div>
+
+        <div className="mt-7" data-orch-hero-cta={isTopCta || undefined}>
+          <AddToPoolButton size="lg" className="w-full" />
+        </div>
+        <p className="mt-3 text-[12.5px] text-[var(--o-mute)]">{CAMPAIGN.taxDeductibleLine}</p>
       </div>
-
-      <p className="mt-5 text-[13.5px] leading-relaxed text-[var(--o-mute)]">
-        Many backers, one budget. Every dollar goes to the experiments and theory funded under this
-        call, whichever answer they favour.
-        {pool.distributedUsd > 0 && ` ${formatUsd(pool.distributedUsd)} allocated so far.`}
-      </p>
-      <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[var(--o-mute)]">
-        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--o-open)]" />
-        Proposals {deadlinePhrase(rfp)}
-        <span className="whitespace-nowrap">
-          <span className="mr-2 opacity-50">·</span>
-          Awards {rfp.awardRangeLabel}
-        </span>
-      </p>
-
-      <div className="mt-7">
-        <AddToPoolButton size="lg" className="w-full" />
-      </div>
-      <p className="mt-3 text-[12.5px] text-[var(--o-mute)]">{pool.taxDeductibleNote}</p>
-      {/* The RFP's own page, which /rfp/<id> otherwise redirects away from:
-          its full proposal list, details, and the author's and moderators' tools. */}
-      {rfp.rfpHref && (
-        <Link
-          href={rfp.rfpHref}
-          className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--o-gold)] hover:text-[var(--o-text)]"
-        >
-          View the RFP page
-          <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-        </Link>
-      )}
 
       {topBackers.length > 0 && (
         <div className="o-rule mt-8 border-t pt-5">

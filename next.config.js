@@ -63,8 +63,14 @@ const nextConfig = {
     { source: '/future/constellation', destination: '/future', permanent: true },
     // The consciousness RFP's own page sends visitors to its landing page.
     // `?view=rfp` still opens the RFP page, for its author and moderators.
+    // Its comments are the theories, so links to them open that tab.
     ...(CONSCIOUSNESS_RFP_POST_ID
       ? [
+          {
+            source: `/rfp/${CONSCIOUSNESS_RFP_POST_ID}/:slug/conversation`,
+            destination: '/consciousness/theories',
+            permanent: false,
+          },
           {
             source: `/rfp/${CONSCIOUSNESS_RFP_POST_ID}/:path*`,
             missing: [{ type: 'query', key: 'view' }],

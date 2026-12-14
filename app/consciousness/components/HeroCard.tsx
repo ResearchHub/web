@@ -8,13 +8,13 @@ import {
   formatUsdShort,
   poolPercent,
   type RfpView,
-  PROPOSALS_THEME,
 } from '../data/rfp';
-import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
+import { AvatarStack } from '@/components/ui/AvatarStack';
+import { PROPOSALS_ANCHOR } from '@/components/RfpLanding/proposalsTheme';
 
 /**
  * Everything under the hero's paragraph, in one card (Kobe, 2026-11-18): the
- * amount raised, one track in two parts, the backers, the hero's buttons
+ * amount raised, one track in two parts, the backers and proposals, the hero's buttons
  * (`children`) and the tax line as a footer. Phase 1 (raising the pool, a
  * radiating dot) fills as money comes in; Phase 2 (the experiments, a hollow
  * dot) waits, hatched.
@@ -22,7 +22,7 @@ import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
 export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode }) {
   const pct = poolPercent(rfp);
   return (
-    <div className="o-rise mt-7 max-w-[540px] overflow-hidden rounded-[20px] border border-[color:var(--o-line-2)] bg-[rgb(var(--o-ink-rgb)/0.78)] shadow-[0_20px_50px_-34px_rgb(var(--o-text-rgb)/0.45)] backdrop-blur-md">
+    <div className="o-rise mt-7 max-w-[540px] overflow-hidden rounded-[20px] border border-[color:var(--o-line-2)] bg-[var(--o-ink)] [--o-ink-rgb:247_249_245] [--o-ink:#f7f9f5] shadow-[0_20px_50px_-34px_rgb(var(--o-text-rgb)/0.45)]">
       <div className="p-5 tablet:p-6">
         <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span className="o-serif text-[30px] leading-none tabular-nums">
@@ -63,31 +63,40 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
             Phase 2 - Experiments
           </p>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-[13.5px] text-[var(--o-soft)]">
-          <BackerFaces rfp={rfp} size={22} />
-          {/* One unit, so it drops below a long row of faces in one piece. */}
-          <span className="flex items-center gap-x-2 whitespace-nowrap tabular-nums">
-            <span>
-              {rfp.backerCount > 0
-                ? `${rfp.backerCount} ${rfp.backerCount === 1 ? 'backer' : 'backers'}`
-                : 'Be the first backer'}
+        {/* Who is in so far, on one line; the narrowest phones break it between the two. */}
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 whitespace-nowrap text-[13.5px] text-[var(--o-soft)] tablet:gap-x-6">
+          <span className="flex items-center gap-2">
+            <span className="flex tablet:hidden">
+              <BackerFaces rfp={rfp} size={22} max={2} />
             </span>
-            {rfp.proposalCount === 0 && (
-              <>
-                <span aria-hidden className="opacity-50">
-                  ·
-                </span>
-                <span>No proposals yet</span>
-              </>
-            )}
+            <span className="hidden tablet:flex">
+              <BackerFaces rfp={rfp} size={24} max={4} />
+            </span>
+            {rfp.backerCount > 0
+              ? `${rfp.backerCount} ${rfp.backerCount === 1 ? 'backer' : 'backers'}`
+              : 'Be the first backer'}
           </span>
+          {rfp.proposalCount > 0 ? (
+            <a href={`#${PROPOSALS_ANCHOR}`} className="group flex items-center gap-2">
+              <AvatarStack
+                items={rfp.proposals.map((p) => ({
+                  src: p.applicant.avatarUrl ?? '',
+                  alt: p.applicant.name,
+                }))}
+                size={24}
+                maxItems={3}
+                showLabel={false}
+                disableTooltip
+                ringColorClass="ring-[var(--o-ink)]"
+              />
+              <span className="underline decoration-[color:var(--o-line-2)] underline-offset-4 group-hover:decoration-current">
+                {rfp.proposalCount} {rfp.proposalCount === 1 ? 'proposal' : 'proposals'}
+              </span>
+            </a>
+          ) : (
+            <span>No proposals yet</span>
+          )}
         </div>
-        <ProposalsPreview
-          proposals={rfp.proposals}
-          count={rfp.proposalCount}
-          noun={{ one: 'proposal', many: 'proposals' }}
-          theme={PROPOSALS_THEME}
-        />
         {children}
       </div>
       <p className="flex items-center gap-2 border-t border-[color:var(--o-line)] bg-[rgb(var(--o-gold-rgb)/0.08)] px-5 py-3 text-[12.5px] leading-snug text-[var(--o-soft)] tablet:px-6">

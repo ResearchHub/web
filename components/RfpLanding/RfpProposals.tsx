@@ -92,7 +92,10 @@ function ProposalRow({ p }: { p: RfpProposal }) {
             {p.title}
           </p>
           <p className="mt-1 truncate text-[13px] text-[var(--rp-mute)]">{p.applicant.name}</p>
-          {p.raisedUsd != null && (
+          {p.raisedUsd === 0 && (
+            <p className="mt-1.5 text-[12.5px] text-[var(--rp-soft)]">Not funded yet</p>
+          )}
+          {!!p.raisedUsd && (
             <div className="mt-2 flex items-center gap-3 text-[12.5px] tabular-nums text-[var(--rp-soft)]">
               {share != null && (
                 <span
