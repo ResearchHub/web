@@ -48,7 +48,7 @@ export const HOW_TO_APPLY_ID = 'how-to-apply';
 export const HERO: Headline & { lead: string } = {
   text: 'Were the megaliths carved, or',
   emphasis: 'cast?',
-  lead: 'Most archaeologists hold that the great stones were quarried, carved and moved. A minority argue that some were cast in place, from crushed stone and a binder. This call funds studies that might help decide it, either way.',
+  lead: 'Most archaeologists hold that the great stones were quarried, carved and moved. A minority argue that some were cast in place, from crushed stone and a binder. This call funds studies that might help decide it, either way, chiefly from the humanities: history, philology, archaeology, conservation, museum and archival research.',
 };
 
 /* The row: the accounts of how the stones were made ------------------------- */
@@ -253,7 +253,7 @@ export const APPLY_LENGTH = '1 page or less';
 export const APPLY_PARTS = [
   {
     title: 'Describe your study',
-    text: 'The question, sources, method and controls, and what would count against each account.',
+    text: 'The question, sources, method and controls; what the result might show, and where you expect to publish it; and what would count against each account.',
   },
   {
     title: 'Name where samples come from',
@@ -261,11 +261,11 @@ export const APPLY_PARTS = [
   },
   {
     title: 'Introduce your team',
-    text: 'Experience, permits and access in hand, and competing interests, such as ties to authors cited.',
+    text: 'Experience; the collections, languages or instruments, permits and access already in hand; and competing interests, such as ties to authors cited.',
   },
   {
     title: 'Give a rough timeline and cost',
-    text: 'And a smaller first step, if one would still tell something.',
+    text: 'And a smaller first step, if one would still tell something, with what it would cost.',
   },
   {
     title: 'Tell us where to start',
@@ -288,7 +288,7 @@ export const TIMELINE = [
   },
   {
     title: 'A conversation',
-    text: 'A small study may be funded on its letter and a talk; a larger one, after a full proposal.',
+    text: 'A small study may be funded on its letter and a conversation; a larger one, after a full proposal.',
   },
   {
     title: 'Work in the open',
@@ -311,9 +311,9 @@ export const PROPOSAL_GUIDE: RfpGuide = {
   ...(GUIDE_FUNDING_LABEL ? { fundingLabel: GUIDE_FUNDING_LABEL } : {}),
   starter: [
     `I’m writing a ${DOCUMENT_NAME} for the ${CALL_NAME} call.`,
-    'My study: [the question, the sources or samples, the method and controls, and what result would count against casting or against the established account]',
-    'My team: [who would do it, and the permits, collections or access already in hand]',
-    'Timeline and cost: [a rough timeline and total, and a smaller first step if there is one]',
+    'My study: [the question, the sources or samples, the method and controls, what the result might show, where I expect to publish it, and what result would count against casting or against the established account]',
+    'My team: [who would do it, their experience, and the collections, languages, instruments, permits or access already in hand]',
+    'Timeline and cost: [a rough timeline and total, and a smaller first step if there is one, with what it would cost]',
     'Where to start: [which studies on the list are the lowest-hanging fruit]',
   ].join('\n\n'),
   pageHref: '/megaliths',
@@ -361,6 +361,14 @@ export const FAQ: Faq[] = [
     a: 'On usefulness now, the chance of a significant paper whichever way it comes out, cost-effectiveness, and whether the people, permits and access are in place. Small, decisive studies are as welcome as large ones.',
   },
   {
+    q: 'What might decide it?',
+    a: 'Much of the evidence so far, on both sides, rests on interpretation. A few tests give an answer whose meaning can be agreed before it is known: whether the stone holds radiocarbon or reset luminescence (study 1), whether a joint’s hidden faces mirror each other (5), whether casting’s signs appear on carved stone (6), whether blocks keep their quarry’s bedding (7), and whether volcanic blocks keep a lava’s magnetism (8). They need what the humanities are best placed to supply: samples of certain origin, permits, restoration records, controls and blinding.',
+  },
+  {
+    q: 'You are the experts',
+    a: 'The studies listed are a non-specialist’s ideas, drafted with AI. You know the sources, sites and methods: say which are the lowest-hanging fruit, which come first, and which you could take on with the collections, permits, languages, instruments or skills you have. Or propose something better.',
+  },
+  {
     q: 'Can a study include laboratory work?',
     a: 'It may use field instruments and supply samples to the Foundation’s partner laboratories, but should not depend on major laboratory work of its own. Replicating the proposed chemistries is funded separately.',
   },
@@ -382,7 +390,60 @@ export interface Reference {
   url?: string;
 }
 
+/**
+ * Every entry in the call's own reference list, in its alphabetical order,
+ * shown as suggested reading: most are not cited on the page.
+ */
 export const REFERENCES: Reference[] = [
+  {
+    label: 'Aletheia. Cast, Not Carved: an open evidence map, maintained by AI.',
+    url: 'https://ejhong.github.io/aletheia/cases/megalithic-casting',
+  },
+  {
+    label:
+      'Artioli G et al. Characterization and selection of mortar samples for radiocarbon dating in the MODIS2 intercomparison. Radiocarbon (2024).',
+    url: 'https://doi.org/10.1017/RDC.2024.3',
+  },
+  {
+    label:
+      'Barsoum MW, Ganguly A, Hug G. Microstructural evidence of reconstituted limestone blocks in the Great Pyramids of Egypt. Journal of the American Ceramic Society 89:3788–3796 (2006).',
+  },
+  { label: 'Bertonio L. Vocabulario de la lengua aymara. Juli (1612).' },
+  {
+    label:
+      'Campbell DH, Folk RL. Ancient Egyptian pyramids: concrete or rock? Concrete International 13(8) (1991).',
+  },
+  { label: 'Cieza de León P. Parte primera de la chrónica del Perú. Seville (1553).' },
+  { label: 'Cobo B. Historia del Nuevo Mundo (1653).' },
+  {
+    label:
+      'Davidovits J, Huaman L, Davidovits R. Ancient organo-mineral geopolymer in South American monuments. Ceramics International 45:7385–7389 (2019).',
+    url: 'https://doi.org/10.1016/j.ceramint.2019.01.024',
+  },
+  {
+    label:
+      'Davidovits J, Morris M. The Pyramids: An Enigma Solved. New York: Hippocrene Books (1988).',
+  },
+  { label: 'Fóti M. The Natron Theory. Budapest (2024).' },
+  { label: 'Garcilaso de la Vega, el Inca. Comentarios reales de los Incas. Lisbon (1609).' },
+  {
+    label: 'Geopolymer Institute. Pyramids (2): the evidences.',
+    url: 'https://www.geopolymer.org/?p=123',
+  },
+  {
+    label:
+      'González Holguín D. Vocabulario de la lengua general de todo el Perú llamada lengua qquichua o del Inca. Lima (1608).',
+  },
+  {
+    label:
+      'Hawke T. Evidence of geopolymer concrete in megalithic architecture of Cusco, Perú. Self-published (2026).',
+    url: 'https://www.academia.edu/167345712',
+  },
+  {
+    label:
+      'Hawke T. Photogrammetric metrology of megalithic architecture in Cusco, Perú: empirical evidence for in situ geopolymer casting. Self-published (n.d.).',
+    url: 'https://independent.academia.edu/TrevorHawke',
+  },
   {
     label:
       'Protzen J-P. Inca Architecture and Construction at Ollantaytambo. Oxford University Press (1993).',
@@ -394,25 +455,7 @@ export const REFERENCES: Reference[] = [
   },
   {
     label:
-      'Barsoum MW, Ganguly A, Hug G. Microstructural evidence of reconstituted limestone blocks in the Great Pyramids of Egypt. Journal of the American Ceramic Society 89:3788–3796 (2006).',
-  },
-  {
-    label:
-      'Davidovits J, Huaman L, Davidovits R. Ancient organo-mineral geopolymer in South American monuments. Ceramics International 45:7385–7389 (2019).',
-    url: 'https://doi.org/10.1016/j.ceramint.2019.01.024',
-  },
-  {
-    label:
-      'Campbell DH, Folk RL. Ancient Egyptian pyramids: concrete or rock? Concrete International 13(8) (1991).',
-  },
-  {
-    label:
       'Tallet P. Les papyrus de la mer Rouge I: le « journal de Merer ». Institut français d’archéologie orientale (2017).',
-  },
-  {
-    label:
-      'Hawke T. Evidence of geopolymer concrete in megalithic architecture of Cusco, Perú. Self-published (2026).',
-    url: 'https://www.academia.edu/167345712',
   },
   {
     label:
@@ -421,16 +464,7 @@ export const REFERENCES: Reference[] = [
   },
   {
     label:
-      'Artioli G et al. Characterization and selection of mortar samples for radiocarbon dating in the MODIS2 intercomparison. Radiocarbon (2024).',
-    url: 'https://doi.org/10.1017/RDC.2024.3',
-  },
-  {
-    label:
       'Urbanová P et al. OSL mortar dating inter-comparison study: the second round of MODIS. Radiocarbon 66:1788–1800 (2024).',
     url: 'https://doi.org/10.1017/RDC.2023.124',
-  },
-  {
-    label: 'Aletheia. Cast, Not Carved: an open evidence map, maintained by AI.',
-    url: 'https://ejhong.github.io/aletheia/cases/megalithic-casting',
   },
 ];
