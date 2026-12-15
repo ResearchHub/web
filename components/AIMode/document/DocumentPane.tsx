@@ -95,7 +95,17 @@ export function DocumentPane({
   onPublishRequestHandled,
   className,
 }: DocumentPaneProps) {
-  const { note, content, loading, error, status, draftText, draftBlocks, phaseLabel } = document;
+  const {
+    note,
+    content,
+    loading,
+    error,
+    status,
+    draftText,
+    draftBlocks,
+    phaseLabel,
+    markUserWrote,
+  } = document;
   const noteId = note?.id ?? null;
   const writing = status === 'drafting' || status === 'working';
 
@@ -152,9 +162,10 @@ export function DocumentPane({
       // fresh note (the assistant's first edit_note would go stale), and not
       // on a written one (it would erase it).
       if (instance.state.doc.textContent.trim().length === 0) return;
+      markUserWrote();
       updateNote(instance);
     },
-    [updateNote]
+    [updateNote, markUserWrote]
   );
 
   const publishingHost = useMemo<PublishingHost>(

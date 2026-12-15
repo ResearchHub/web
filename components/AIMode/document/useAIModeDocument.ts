@@ -72,10 +72,19 @@ export interface AIModeDocument {
   readonly starting: boolean;
   readonly status: DocumentStatus;
   /**
-   * The assistant has written at least one version: the loaded note had one,
-   * or the chat's activity reports a succeeded edit_note since.
+   * Someone has written at least one version: the loaded note had one, the
+   * user has written in the editor since it loaded, or the chat's activity
+   * reports a succeeded edit_note since.
    */
   readonly hasWrittenVersion: boolean;
+  /**
+   * The editor reports here that the user wrote in it. A note opened empty
+   * and written by hand still loaded with no version, and without this the
+   * next message would read as the assistant writing its first version:
+   * the pane would swap the editor for the progress screen and remount it
+   * from that empty load.
+   */
+  readonly markUserWrote: () => void;
   /** Prose of the `edit_note` call being composed, paragraphs split by blank lines. */
   readonly draftText: string | null;
   readonly draftBlocks: JSONContent[] | null;
@@ -220,7 +229,12 @@ export function useAIModeDocument({
   const turnActive = latestExecution != null && isActiveExecutionStatus(latestExecution.status);
   const phaseLabel = turnActive ? (latestExecution?.phase?.label ?? null) : null;
 
-  const hasWrittenVersion = (content != null && content.versionId > 0) || chatHasEditedNote(chat);
+  const [userWroteNoteId, setUserWroteNoteId] = useState<number | null>(null);
+  const markUserWrote = useCallback(() => setUserWroteNoteId(noteId), [noteId]);
+  const hasWrittenVersion =
+    (content != null && content.versionId > 0) ||
+    (noteId != null && userWroteNoteId === noteId) ||
+    chatHasEditedNote(chat);
 
   const rename = useCallback(
     (title: string) => {
@@ -288,6 +302,7 @@ export function useAIModeDocument({
     status,
     starting,
     hasWrittenVersion,
+    markUserWrote,
     draftText,
     draftBlocks,
     draftKey,
