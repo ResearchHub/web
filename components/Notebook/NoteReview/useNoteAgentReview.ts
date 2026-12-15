@@ -92,7 +92,7 @@ function parseIncomingNode(editor: Editor, content: string | object): ProseMirro
  * node from a newer serializer, say — falls back to the HTML source, which
  * the DOM parser degrades around where nodeFromJSON refuses outright.
  */
-function parseVersionForEditor(
+export function parseVersionForEditor(
   editor: Editor,
   contentJson: string | undefined,
   contentSrc: string | undefined

@@ -105,7 +105,11 @@ interface UpdateNoteOptions {
 }
 
 type UpdateNoteFn = (editor: Editor) => void;
-type SaveNoteNowFn = (editor: Editor) => Promise<boolean>;
+/**
+ * `restoredFrom` names the earlier version the editor was just set back to,
+ * recorded as the save's parent so the history can tell a restore from typing.
+ */
+type SaveNoteNowFn = (editor: Editor, save?: { restoredFrom?: number }) => Promise<boolean>;
 type UseUpdateNoteReturn = [UseUpdateNoteState, UpdateNoteFn, SaveNoteNowFn];
 
 /**
@@ -118,6 +122,8 @@ interface NoteSavePayload {
   readonly html: string;
   readonly plainText: string;
   readonly title: string;
+  /** The version this save was derived from, when it is a restore of one. */
+  readonly parentVersion?: number;
 }
 
 export const useUpdateNote = (noteId: ID, options: UpdateNoteOptions = {}): UseUpdateNoteReturn => {
@@ -162,6 +168,7 @@ export const useUpdateNote = (noteId: ID, options: UpdateNoteOptions = {}): UseU
         full_src: payload.html || '',
         plain_text: payload.plainText || '',
         full_json: JSON.stringify(payload.json),
+        ...(payload.parentVersion != null && { parent_version: payload.parentVersion }),
       });
       return true;
     } catch (err) {
@@ -190,7 +197,12 @@ export const useUpdateNote = (noteId: ID, options: UpdateNoteOptions = {}): UseU
   const saveChainRef = useRef<Promise<unknown>>(Promise.resolve());
 
   const queueSave = useCallback(
-    (editor: Editor, noteId: ID, registeredReportProposalId?: number | null): Promise<boolean> => {
+    (
+      editor: Editor,
+      noteId: ID,
+      registeredReportProposalId?: number | null,
+      parentVersion?: number
+    ): Promise<boolean> => {
       if (!editor || !noteId) {
         console.error('Editor or noteId is undefined in queueSave', { editor, noteId });
         return Promise.resolve(false);
@@ -201,7 +213,10 @@ export const useUpdateNote = (noteId: ID, options: UpdateNoteOptions = {}): UseU
       // the caller's action had just decided against; resolving the save fn
       // late would likewise report through whichever note's callbacks
       // (onTitleUpdate) the still-mounted layout holds by then.
-      const payload = buildSavePayloadRef.current(editor, registeredReportProposalId);
+      const payload = {
+        ...buildSavePayloadRef.current(editor, registeredReportProposalId),
+        parentVersion,
+      };
       const save = performSaveRef.current;
       const run = saveChainRef.current.catch(() => undefined).then(() => save(payload, noteId));
       saveChainRef.current = run;
@@ -253,11 +268,11 @@ export const useUpdateNote = (noteId: ID, options: UpdateNoteOptions = {}): UseU
    * note (its own save supersedes it) and queues behind any in-flight one.
    */
   const saveNoteNow = useCallback(
-    (editor: Editor): Promise<boolean> => {
+    (editor: Editor, save?: { restoredFrom?: number }): Promise<boolean> => {
       flushForeignPendingSave(noteId);
       debouncedUpdate.current.cancel();
       pendingSaveNoteIdRef.current = null;
-      return queueSave(editor, noteId, options.registeredReportProposalId);
+      return queueSave(editor, noteId, options.registeredReportProposalId, save?.restoredFrom);
     },
     [noteId, options.registeredReportProposalId, queueSave, flushForeignPendingSave]
   );

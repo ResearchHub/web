@@ -18,13 +18,17 @@ import { PublishingHostProvider, type PublishingHost } from '@/contexts/Publishi
 import { useNoteDetailsSaver } from '@/hooks/useNoteDetailsSaver';
 import { NoteReviewControls } from '@/components/Notebook/NoteReview/NoteReviewControls';
 import { noteDiffPersistableDoc } from '@/components/Notebook/NoteReview/noteDiffOverlay';
-import { useNoteAgentReview } from '@/components/Notebook/NoteReview/useNoteAgentReview';
+import {
+  parseVersionForEditor,
+  useNoteAgentReview,
+} from '@/components/Notebook/NoteReview/useNoteAgentReview';
 import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
 import { DraftBlockPreview } from './DraftBlockPreview';
 import { DocumentPaneSkeleton } from '@/components/skeletons/AIModeSkeleton';
 import { useUpdateNote } from '@/hooks/useNote';
 import type { AgentChat } from '@/types/agentChat';
+import type { NoteContent } from '@/types/note';
 import { cn } from '@/utils/styles';
 import { EditingOnBehalfBanner } from './EditingOnBehalfBanner';
 import { Masthead } from './masthead/Masthead';
@@ -33,6 +37,7 @@ import { PublishDialog } from './PublishDialog';
 import { PublishPill, PublishRequest, type PublishRequestOutcome } from './PublishPill';
 import type { AIModeDocument } from './useAIModeDocument';
 import { useDocumentTitle } from './useDocumentTitle';
+import { VersionHistoryPanel } from './VersionHistoryPanel';
 
 /** The page column: shared by the skeleton and the document so they line up. */
 const DOCUMENT_PAGE_CLASS =
@@ -69,6 +74,9 @@ interface DocumentPaneProps {
    */
   readonly publishRequested?: boolean;
   readonly onPublishRequestHandled?: (outcome: PublishRequestOutcome) => void;
+  /** The version history panel is open over the document. */
+  readonly historyOpen?: boolean;
+  readonly onHistoryClose?: () => void;
   readonly className?: string;
 }
 
@@ -93,6 +101,8 @@ export function DocumentPane({
   onReady,
   publishRequested = false,
   onPublishRequestHandled,
+  historyOpen = false,
+  onHistoryClose,
   className,
 }: DocumentPaneProps) {
   const {
@@ -238,6 +248,35 @@ export function DocumentPane({
     syncSavedTitle();
   }, [acceptReview, syncSavedTitle]);
 
+  // Restoring an earlier version puts it in the editor as if typed there
+  // (the heading, title and autosave all follow), then saves it at once as
+  // the newest version; the version it replaces stays in the history.
+  const restoreBlockedReason = writing
+    ? 'The assistant is working on the document. Restore once it’s done.'
+    : reviewing
+      ? 'Accept or reject the assistant’s changes first.'
+      : editor == null || editorLostContent
+        ? 'The document isn’t ready yet.'
+        : null;
+  const restoreVersion = useCallback(
+    async (version: NoteContent): Promise<boolean> => {
+      if (restoreBlockedReason != null || !editor || editor.isDestroyed) return false;
+      const previous = editor.getJSON();
+      const { content: restored } = parseVersionForEditor(editor, version.json, version.src);
+      editor.commands.setContent(restored, { emitUpdate: true });
+      const saved = await saveNoteNow(editor, { restoredFrom: Number(version.id) });
+      if (editor.isDestroyed) return saved;
+      if (saved) {
+        syncSavedTitle();
+      } else {
+        // Nothing reached the server: show what it still holds.
+        editor.commands.setContent(previous, { emitUpdate: false });
+      }
+      return saved;
+    },
+    [restoreBlockedReason, editor, saveNoteNow, syncSavedTitle]
+  );
+
   // The bottom-centre spot is the assistant's first: while it writes, and
   // while its changes wait to be accepted or rejected, there is no Publish.
   const showPublish = showArticle && !writing && review.review == null && !editorLostContent;
@@ -366,6 +405,15 @@ export function DocumentPane({
           {showPublish && <PublishPill />}
           {publishRequested && onPublishRequestHandled && (
             <PublishRequest state={publishRequestState} onHandled={onPublishRequestHandled} />
+          )}
+          {noteId != null && onHistoryClose && (
+            <VersionHistoryPanel
+              isOpen={historyOpen}
+              onClose={onHistoryClose}
+              noteId={noteId}
+              restoreBlockedReason={restoreBlockedReason}
+              onRestore={restoreVersion}
+            />
           )}
         </div>
       </PublishingFormProvider>
