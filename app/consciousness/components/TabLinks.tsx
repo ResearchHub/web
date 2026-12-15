@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { Plus } from 'lucide-react';
 import { LiveDot } from './activity/LiveDot';
 import { AvatarStack } from '@/components/ui/AvatarStack';
@@ -12,7 +13,7 @@ export interface Face {
 }
 
 /** The people behind a tab, and how many there are; with nobody yet, an open place for the first. */
-function People({ faces, total }: { faces: Face[]; total: number }) {
+function People({ faces, total, small }: { faces: Face[]; total: number; small?: boolean }) {
   if (faces.length === 0) {
     return (
       <span className="flex h-5 w-5 items-center justify-center rounded-full border border-dashed border-current tablet:h-7 tablet:w-7">
@@ -23,11 +24,11 @@ function People({ faces, total }: { faces: Face[]; total: number }) {
   return (
     <AvatarStack
       items={faces.map((f) => ({ src: f.avatarUrl ?? '', alt: f.name }))}
-      size={28}
-      maxItems={3}
-      spacing={-9}
+      size={small ? 20 : 28}
+      maxItems={small ? 2 : 3}
+      spacing={small ? -8 : -9}
       totalItemsCount={Math.max(total, faces.length)}
-      showExtraCount
+      showExtraCount={!small}
       showLabel={false}
       disableTooltip
       ringColorClass="ring-[var(--o-ink)]"
@@ -54,8 +55,23 @@ export function TabLinks({
   counts: Record<Exclude<TabId, 'activity'>, number | null>;
   faces: Record<Exclude<TabId, 'activity'>, Face[]>;
 }) {
+  // On phones the row scrolls sideways; the open tab always shows in full.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const open = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !open) return;
+    const left = open.offsetLeft - el.offsetLeft;
+    if (left < el.scrollLeft || left + open.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollTo({ left: left - 20, behavior: 'smooth' });
+    }
+  }, [tab]);
+
   return (
-    <div className="-mb-px flex min-w-0 flex-1 gap-5 overflow-x-auto min-[380px]:gap-6 [scrollbar-width:none] tablet:gap-10">
+    <div
+      ref={row}
+      className="-mb-px flex min-w-0 flex-1 gap-5 overflow-x-auto min-[380px]:gap-6 [scrollbar-width:none] tablet:gap-10"
+    >
       {TAB_IDS.map((id) => (
         <a
           key={id}
@@ -74,8 +90,10 @@ export function TabLinks({
             <LiveDot className="h-1.5 w-1.5" />
           ) : (
             <>
-              {/* Phones, with a fourth tab, have room for the words only.
-                  Padded so the row doesn't clip the faces' rings. */}
+              {/* Padded so the row, which scrolls sideways, doesn't clip the faces' rings. */}
+              <span aria-hidden className="flex py-0.5 pr-0.5 tablet:hidden">
+                <People faces={faces[id]} total={counts[id] ?? 0} small />
+              </span>
               <span aria-hidden className="hidden py-0.5 pr-0.5 tablet:flex">
                 <People faces={faces[id]} total={counts[id] ?? 0} />
               </span>
