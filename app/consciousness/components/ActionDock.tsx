@@ -60,7 +60,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       inert={ctaInView}
     >
       {/* Wide screens: a floating bar. */}
-      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-4 rounded-full border border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.96)] py-2.5 pl-2.5 pr-2.5 shadow-[0_18px_50px_-14px_rgb(var(--o-text-rgb)/0.45),0_0_0_4px_rgb(var(--o-gold-rgb)/0.06)] backdrop-blur-xl tablet:flex">
+      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-4 rounded-full border border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.96)] py-2.5 pl-2.5 pr-2.5 shadow-[0_18px_50px_-14px_rgb(var(--o-text-rgb)/0.45),0_0_0_4px_rgb(var(--o-gold-rgb)/0.06)] tablet:flex">
         <span className="pl-2">
           <BackerFaces rfp={rfp} size={30} max={4} />
         </span>
@@ -82,7 +82,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       </div>
 
       {/* Phones: a full-width bar. */}
-      <div className="pointer-events-auto w-full border-t border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.97)] px-4 pb-[calc(10px+max(env(safe-area-inset-bottom),var(--covered-bottom,0px)))] pt-2.5 shadow-[0_-12px_32px_-12px_rgb(var(--o-text-rgb)/0.3)] backdrop-blur-xl tablet:hidden">
+      <div className="pointer-events-auto w-full border-t border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.97)] px-4 pb-[calc(10px+max(env(safe-area-inset-bottom),var(--covered-bottom,0px)))] pt-2.5 shadow-[0_-12px_32px_-12px_rgb(var(--o-text-rgb)/0.3)] tablet:hidden">
         <p className="mb-2 flex items-center justify-between text-[12px] text-[var(--o-mute)]">
           <span>
             <span className="font-semibold tabular-nums text-[var(--o-text)]">
@@ -131,7 +131,7 @@ function TabDock({ rfp }: { rfp: RfpView }) {
       aria-hidden={ctaInView}
       inert={ctaInView}
     >
-      <div className="pointer-events-auto hidden w-full max-w-[900px] shrink-0 items-center gap-2 min-[960px]:gap-4 rounded-full border border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.96)] py-2.5 pl-5 pr-2.5 shadow-[0_18px_50px_-14px_rgb(var(--o-text-rgb)/0.45),0_0_0_4px_rgb(var(--o-gold-rgb)/0.06)] backdrop-blur-xl tablet:flex">
+      <div className="pointer-events-auto hidden w-full max-w-[900px] shrink-0 items-center gap-2 min-[960px]:gap-4 rounded-full border border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.96)] py-2.5 pl-5 pr-2.5 shadow-[0_18px_50px_-14px_rgb(var(--o-text-rgb)/0.45),0_0_0_4px_rgb(var(--o-gold-rgb)/0.06)] tablet:flex">
         {/* Small tablets have no room for them beside three actions. */}
         <span className="hidden min-[960px]:flex">
           <BackerFaces rfp={rfp} size={30} max={4} />
@@ -157,7 +157,7 @@ function TabDock({ rfp }: { rfp: RfpView }) {
         </div>
       </div>
 
-      <div className="pointer-events-auto w-full border-t border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.97)] px-4 pb-[calc(10px+max(env(safe-area-inset-bottom),var(--covered-bottom,0px)))] pt-2.5 shadow-[0_-12px_32px_-12px_rgb(var(--o-text-rgb)/0.3)] backdrop-blur-xl tablet:hidden">
+      <div className="pointer-events-auto w-full border-t border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.97)] px-4 pb-[calc(10px+max(env(safe-area-inset-bottom),var(--covered-bottom,0px)))] pt-2.5 shadow-[0_-12px_32px_-12px_rgb(var(--o-text-rgb)/0.3)] tablet:hidden">
         <div className="mb-2 flex min-h-7 items-center gap-2.5 text-[12px] text-[var(--o-mute)]">
           <BackerFaces rfp={rfp} size={22} max={3} />
           <span className="shrink-0">

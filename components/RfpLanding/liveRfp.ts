@@ -106,6 +106,8 @@ export interface RfpProposal {
   href: string;
   /** The proposal's cover image, when it has one. */
   imageUrl: string | null;
+  /** When it was submitted to the RFP, as the API's ISO time. */
+  addedAt: string | null;
   applicant: {
     name: string;
     /** Null draws the app's generated avatar. */
@@ -138,6 +140,7 @@ export function rfpProposals(grant: Grant | undefined | null): RfpProposal[] {
           slug: a.preregistrationPostSlug,
         }),
         imageUrl: a.preregistrationPostImageUrl ?? null,
+        addedAt: a.createdDate ?? null,
         applicant: {
           name: a.profile.fullName,
           avatarUrl: a.profile.profileImage || null,
