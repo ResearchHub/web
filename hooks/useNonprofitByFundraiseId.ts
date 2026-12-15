@@ -38,7 +38,8 @@ export const useNonprofitByFundraiseId = (
   const [state, setState] = useState<UseNonprofitByFundraiseIdState>({
     nonprofit: null,
     departmentLabName: '',
-    isLoading: false,
+    // Given an ID, the hook fetches it on mount, so it starts out loading.
+    isLoading: initialFundraiseId != null,
     error: null,
   });
 

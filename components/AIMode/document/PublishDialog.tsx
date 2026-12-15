@@ -18,6 +18,7 @@ import { DEFAULT_FUNDRAISE_END_DAYS } from '@/components/Notebook/PublishingForm
 import type { PublishingFormData } from '@/components/Notebook/PublishingForm/schema';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/form/Checkbox';
+import { useNonprofitByFundraiseId } from '@/hooks/useNonprofitByFundraiseId';
 import { cn } from '@/utils/styles';
 import { joinNames } from './masthead/mastheadWidgets';
 import { usePublishReadiness } from './masthead/usePublishReadiness';
@@ -394,8 +395,17 @@ type Recipient = 'you' | 'institution';
  * go to a foundation, an update only shows it.
  */
 function FundsRecipient({ isUpdate = false }: { readonly isUpdate?: boolean }) {
+  const { note } = usePublishingController();
   const { watch, setValue, getFieldState } = useFormContext<PublishingFormData>();
   const selectedNonprofit = watch('selectedNonprofit');
+  // A live proposal's form is filled from its post, which doesn't carry the
+  // foundation, so an update reads the link from the fundraise.
+  const linked = useNonprofitByFundraiseId(isUpdate ? note?.post?.fundraise?.id : undefined);
+  useEffect(() => {
+    if (!linked.nonprofit || getFieldState('selectedNonprofit').isDirty) return;
+    setValue('selectedNonprofit', linked.nonprofit);
+    setValue('departmentLabName', linked.departmentLabName);
+  }, [linked.nonprofit, linked.departmentLabName, getFieldState, setValue]);
   const [recipient, setRecipient] = useState<Recipient>(selectedNonprofit ? 'institution' : 'you');
   // A foundation saved on the note may arrive after the dialog opens.
   useEffect(() => {
@@ -410,6 +420,9 @@ function FundsRecipient({ isUpdate = false }: { readonly isUpdate?: boolean }) {
     }
   };
 
+  // Until the link is known, choosing would offer "You" for funds that may already go to a foundation.
+  if (linked.isLoading) return null;
+
   const alreadyLinked =
     isUpdate && selectedNonprofit != null && !getFieldState('selectedNonprofit').isDirty;
   if (alreadyLinked) {
@@ -418,7 +431,7 @@ function FundsRecipient({ isUpdate = false }: { readonly isUpdate?: boolean }) {
         label="Who receives the funds"
         help="Your institution's nonprofit foundation."
       >
-        <NonprofitSearchSection compact />
+        <NonprofitSearchSection compact readOnly />
       </SettingSection>
     );
   }
