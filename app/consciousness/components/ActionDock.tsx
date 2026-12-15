@@ -112,7 +112,7 @@ const QUIET =
  */
 function TabDock({ rfp }: { rfp: RfpView }) {
   const ctaInView = useCtaInView();
-  const { tab, startTheory, showActivity } = useRfpTabs();
+  const { tab, startTheory } = useRfpTabs();
   const { submitProposal } = useOrchActions();
   const { railFolded, openPanel, weekCount } = useRfpActivity();
 
@@ -167,17 +167,6 @@ function TabDock({ rfp }: { rfp: RfpView }) {
             of {formatUsdShort(rfp.goalUsd)}
           </span>
           <PoolBar rfp={rfp} className="h-1 flex-1" />
-          {/* Phones have no room for the docked panel, so it opens from here. */}
-          {showActivity && (
-            <button
-              type="button"
-              onClick={() => openPanel()}
-              className="flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-[color:var(--o-line-2)] px-2.5 font-semibold text-[var(--o-text)]"
-            >
-              {weekCount > 0 && <LiveDot className="h-1.5 w-1.5" />}
-              Activity
-            </button>
-          )}
         </div>
         <div className="flex gap-2">
           <AddToPoolButton size="md" label="Fund" className="flex-1 px-2" />

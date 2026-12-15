@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
@@ -80,7 +81,10 @@ export function ProposalsPreview({
   );
 }
 
-/** One proposal: who sent it, its title and, when it raises money, how far it has come. */
+/**
+ * One proposal: who sent it, its title, its cover image when it has one and,
+ * when it raises money, how far it has come.
+ */
 function ProposalRow({ p }: { p: RfpProposal }) {
   const share = p.raisedUsd != null && p.goalUsd ? Math.min(1, p.raisedUsd / p.goalUsd) : null;
   return (
@@ -114,6 +118,16 @@ function ProposalRow({ p }: { p: RfpProposal }) {
             </div>
           )}
         </div>
+        {p.imageUrl && (
+          <Image
+            src={p.imageUrl}
+            alt=""
+            width={224}
+            height={168}
+            unoptimized
+            className="aspect-[4/3] w-20 shrink-0 rounded-[10px] border border-[color:var(--rp-line)] object-cover tablet:w-28"
+          />
+        )}
       </Link>
     </li>
   );

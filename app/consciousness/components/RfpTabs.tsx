@@ -28,8 +28,6 @@ interface RfpTabsValue {
   theoryRequests: number;
   /** The theories once their tab has loaded them: how many, and who wrote them. */
   setTheories: (theories: { count: number; faces: Face[] }) => void;
-  /** Activity shows on the call only, once the hero has been read. */
-  showActivity: boolean;
   /** The one theory a link asked for, if any: "#comment-12". A new object each time one is followed. */
   linked: { hash: string } | null;
 }
@@ -86,7 +84,6 @@ export function RfpTabs({
   const [linked, setLinked] = useState<RfpTabsValue['linked']>(null);
   // Over the hero the tabs have no ground of their own until they are pinned.
   const [pinned, setPinned] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
   const { closePanel, entries } = useRfpActivity();
   // Until the Theories tab has loaded them, from the activity already here, so
@@ -122,9 +119,6 @@ export function RfpTabs({
 
   const measure = useCallback(() => {
     setPinned(window.scrollY > 68);
-    // The hero has left once the next section is most of the way up.
-    const bottom = heroRef.current?.getBoundingClientRect().bottom ?? 0;
-    setPastHero(bottom < window.innerHeight / 2);
   }, []);
 
   // Each tab keeps the place the reader left it at.
@@ -180,10 +174,9 @@ export function RfpTabs({
     return () => document.removeEventListener('click', onClick, true);
   }, [goTo, closePanel]);
 
-  const showActivity = tab === 'call' && pastHero;
   const value = useMemo(
-    () => ({ tab, goTo, startTheory, theoryRequests, setTheories, linked, showActivity }),
-    [tab, goTo, startTheory, theoryRequests, linked, showActivity]
+    () => ({ tab, goTo, startTheory, theoryRequests, setTheories, linked }),
+    [tab, goTo, startTheory, theoryRequests, linked]
   );
   return (
     <RfpTabsContext.Provider value={value}>
@@ -197,7 +190,7 @@ export function RfpTabs({
           className={cn(
             'sticky top-0 z-30 flex items-center gap-1.5 border-b px-5 transition-colors tablet:px-10 content-lg:px-16',
             (pinned || tab !== 'call') && 'bg-[rgb(var(--o-ink-rgb)/0.94)] backdrop-blur-md',
-            pinned && tab === 'call' ? 'border-[color:var(--o-line-2)]' : 'border-transparent'
+            pinned || tab !== 'call' ? 'border-[color:var(--o-line-2)]' : 'border-transparent'
           )}
         >
           <TabLinks

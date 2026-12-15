@@ -36,11 +36,14 @@ export function ActivityFeed({
   onFilter,
   rfpDocumentId,
   dense = false,
+  belowTabs = false,
 }: {
   filter: ActivityFilter;
   onFilter: (f: ActivityFilter) => void;
   rfpDocumentId?: number | string;
   dense?: boolean;
+  /** On the page under its pinned tabs, where the filters stop below them. */
+  belowTabs?: boolean;
 }) {
   const { entries, hasMore, isLoadingMore, loadMore, isLoading } = useRfpActivity();
 
@@ -53,7 +56,8 @@ export function ActivityFeed({
     <>
       <div
         className={cn(
-          'sticky top-0 z-10 flex overflow-x-auto border-b border-[color:rgb(var(--o-soft-rgb)/0.14)] bg-[var(--o-ink)] [scrollbar-width:none]',
+          belowTabs ? 'top-[var(--tabs-h)]' : 'top-0',
+          'sticky z-10 flex overflow-x-auto border-b border-[color:rgb(var(--o-soft-rgb)/0.14)] bg-[var(--o-ink)] [scrollbar-width:none]',
           dense ? 'gap-1 px-4 pb-3 pt-1' : 'gap-1.5 px-4 py-3 tablet:px-6'
         )}
       >

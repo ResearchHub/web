@@ -128,7 +128,7 @@ export function Theories({ documentId }: { documentId: number }) {
   return (
     <CommentProvider documentId={documentId} contentType="funding_request" debug={false}>
       <div className="min-h-[70svh] pb-24 pt-10 tablet:pt-16">
-        <Wrap flush>
+        <Wrap>
           <TheoriesContent documentId={documentId} />
         </Wrap>
       </div>
