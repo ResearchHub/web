@@ -251,13 +251,11 @@ export function DocumentPane({
   // Restoring an earlier version puts it in the editor as if typed there
   // (the heading, title and autosave all follow), then saves it at once as
   // the newest version; the version it replaces stays in the history.
-  const restoreBlockedReason = writing
-    ? 'The assistant is working on the document. Restore once it’s done.'
-    : reviewing
-      ? 'Accept or reject the assistant’s changes first.'
-      : editor == null || editorLostContent
-        ? 'The document isn’t ready yet.'
-        : null;
+  const restoreBlockedReason = restoreBlockedReasonFor({
+    writing,
+    reviewing,
+    ready: editor != null && !editorLostContent,
+  });
   const restoreVersion = useCallback(
     async (version: NoteContent): Promise<boolean> => {
       if (restoreBlockedReason != null || !editor || editor.isDestroyed) return false;
@@ -436,6 +434,22 @@ function publishRequestStateFor({
 }): 'blocked' | 'ready' | 'waiting' {
   if (blocked) return 'blocked';
   return ready ? 'ready' : 'waiting';
+}
+
+/** Why an earlier version can't be restored right now, or null when it can. */
+function restoreBlockedReasonFor({
+  writing,
+  reviewing,
+  ready,
+}: {
+  readonly writing: boolean;
+  readonly reviewing: boolean;
+  readonly ready: boolean;
+}): string | null {
+  if (writing) return 'The assistant is working on the document. Restore once it’s done.';
+  if (reviewing) return 'Accept or reject the assistant’s changes first.';
+  if (!ready) return 'The document isn’t ready yet.';
+  return null;
 }
 
 /**

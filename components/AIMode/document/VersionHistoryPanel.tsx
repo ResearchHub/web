@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'react-hot-toast';
 import { ChevronLeft, History } from 'lucide-react';
 import { BlockEditorClientWrapper } from '@/components/Editor/components/BlockEditor/components/BlockEditorClientWrapper';
@@ -135,28 +135,14 @@ export function VersionHistoryPanel({
 
   const footer =
     selected == null ? null : (
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        {!isCurrent && (restoreBlockedReason || isEmpty) && (
-          <p className="mr-auto text-xs text-gray-500">
-            {restoreBlockedReason ?? 'This version is empty.'}
-          </p>
-        )}
-        <Button
-          size="sm"
-          onClick={() => void restore()}
-          disabled={
-            version == null || isCurrent || isEmpty || restoreBlockedReason != null || restoring
-          }
-        >
-          {restoring ? (
-            <Loader size="sm" />
-          ) : isCurrent ? (
-            'Current version'
-          ) : (
-            'Restore this version'
-          )}
-        </Button>
-      </div>
+      <RestoreFooter
+        loaded={version != null}
+        isCurrent={isCurrent}
+        isEmpty={isEmpty}
+        blockedReason={restoreBlockedReason}
+        restoring={restoring}
+        onRestore={() => void restore()}
+      />
     );
 
   return (
@@ -175,28 +161,89 @@ export function VersionHistoryPanel({
           onSelect={setSelected}
           currentUserId={user?.id}
         />
-      ) : versionFailed ? (
-        <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <p className="text-sm text-gray-600">Couldn’t load this version.</p>
-          <Button variant="outlined" size="sm" onClick={() => setSelected({ ...selected })}>
-            Try again
-          </Button>
-        </div>
-      ) : version == null ? (
-        <div className="flex justify-center py-16">
-          <Loader size="md" />
-        </div>
       ) : (
-        <div className="ai-mode-document px-4 py-5 tablet:px-8">
-          <BlockEditorClientWrapper
-            key={selected.versionId}
-            contentJson={version.json || undefined}
-            content={version.json ? undefined : version.src}
-            editable={false}
-          />
-        </div>
+        <VersionPreview
+          version={version}
+          failed={versionFailed}
+          onRetry={() => setSelected({ ...selected })}
+        />
       )}
     </SidePanel>
+  );
+}
+
+interface RestoreFooterProps {
+  /** The chosen version has loaded. */
+  readonly loaded: boolean;
+  readonly isCurrent: boolean;
+  readonly isEmpty: boolean;
+  readonly blockedReason: string | null;
+  readonly restoring: boolean;
+  readonly onRestore: () => void;
+}
+
+/** Under a chosen version: the restore button, and why it can't be used when it can't. */
+function RestoreFooter({
+  loaded,
+  isCurrent,
+  isEmpty,
+  blockedReason,
+  restoring,
+  onRestore,
+}: RestoreFooterProps) {
+  const note = isCurrent ? null : (blockedReason ?? (isEmpty ? 'This version is empty.' : null));
+  let label: ReactNode = 'Restore this version';
+  if (restoring) label = <Loader size="sm" />;
+  else if (isCurrent) label = 'Current version';
+
+  return (
+    <div className="flex flex-wrap items-center justify-end gap-3">
+      {note && <p className="mr-auto text-xs text-gray-500">{note}</p>}
+      <Button
+        size="sm"
+        onClick={onRestore}
+        disabled={!loaded || isCurrent || isEmpty || blockedReason != null || restoring}
+      >
+        {label}
+      </Button>
+    </div>
+  );
+}
+
+interface VersionPreviewProps {
+  readonly version: NoteContent | null;
+  readonly failed: boolean;
+  readonly onRetry: () => void;
+}
+
+/** One version, read-only, as the editor would show it. */
+function VersionPreview({ version, failed, onRetry }: VersionPreviewProps) {
+  if (failed) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-16 text-center">
+        <p className="text-sm text-gray-600">Couldn’t load this version.</p>
+        <Button variant="outlined" size="sm" onClick={onRetry}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  if (version == null) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader size="md" />
+      </div>
+    );
+  }
+  return (
+    <div className="ai-mode-document px-4 py-5 tablet:px-8">
+      <BlockEditorClientWrapper
+        key={version.id}
+        contentJson={version.json || undefined}
+        content={version.json ? undefined : version.src}
+        editable={false}
+      />
+    </div>
   );
 }
 
