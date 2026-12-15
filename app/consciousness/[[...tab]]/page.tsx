@@ -19,8 +19,8 @@ import type { Work } from '@/types/work';
 import { ActivityRail } from '../components/activity/ActivityRail';
 import { RfpActivityProvider } from '../components/activity/RfpActivity';
 import { Theories } from '../components/theories/Theories';
-import { TheoryInvite } from '../components/theories/TheoryInvite';
 import { parseTab, tabHref } from '../tabs';
+import { ActivityTab } from '../components/activity/ActivityTab';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 
 /**
@@ -120,7 +120,6 @@ export default async function OrchOrPage({
                 <>
                   <Claim />
                   <Timeline />
-                  <TheoryInvite />
                   <Questions set={set} />
                   <HowItWorks rfp={rfp} />
                   <Phases rfp={rfp} />
@@ -132,6 +131,7 @@ export default async function OrchOrPage({
               ),
               theories: <Theories documentId={documentId} />,
               proposals: <Proposals rfp={rfp} asTab />,
+              activity: <ActivityTab rfpDocumentId={documentId} />,
             }}
             rail={<ActivityRail rfpDocumentId={documentId} />}
             dock={<TabbedActionDock rfp={rfp} />}

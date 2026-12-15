@@ -160,6 +160,8 @@ export interface Application {
   profile: AuthorProfile;
   preregistrationPostId?: number;
   preregistrationPostSlug?: string;
+  /** The proposal's cover image. */
+  preregistrationPostImageUrl?: string;
   fundraise?: ApplicationFundraise;
   reviews?: Review[];
   keyInsight?: KeyInsightData | null;
@@ -171,6 +173,7 @@ export function transformApplication(raw: any): Application {
     profile: transformAuthorProfile(raw.applicant),
     preregistrationPostId: raw.preregistration_post_id ?? undefined,
     preregistrationPostSlug: raw.preregistration_post_slug || undefined,
+    preregistrationPostImageUrl: raw.preregistration_post_image_url || undefined,
     keyInsight: transformKeyInsight(raw.key_insight),
     fundraise: raw.fundraise ? transformApplicationFundraise(raw.fundraise) : undefined,
     reviews: Array.isArray(raw.fundraise?.reviews)

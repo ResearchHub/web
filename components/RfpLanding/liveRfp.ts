@@ -104,6 +104,8 @@ export interface RfpProposal {
   id: number;
   title: string;
   href: string;
+  /** The proposal's cover image, when it has one. */
+  imageUrl: string | null;
   applicant: {
     name: string;
     /** Null draws the app's generated avatar. */
@@ -135,6 +137,7 @@ export function rfpProposals(grant: Grant | undefined | null): RfpProposal[] {
           contentType: 'preregistration',
           slug: a.preregistrationPostSlug,
         }),
+        imageUrl: a.preregistrationPostImageUrl ?? null,
         applicant: {
           name: a.profile.fullName,
           avatarUrl: a.profile.profileImage || null,
