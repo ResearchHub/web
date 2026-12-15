@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { Plus } from 'lucide-react';
+import { LiveDot } from './activity/LiveDot';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { cn } from '@/utils/styles';
 import { TAB_IDS, TAB_LABELS, type TabId } from '../tabs';
@@ -50,17 +52,33 @@ export function TabLinks({
   tab: TabId;
   hrefFor: (id: TabId) => string;
   /** Backers, theories (null until that tab has loaded) and proposals. */
-  counts: Record<TabId, number | null>;
-  faces: Record<TabId, Face[]>;
+  counts: Record<Exclude<TabId, 'activity'>, number | null>;
+  faces: Record<Exclude<TabId, 'activity'>, Face[]>;
 }) {
+  // On phones the row scrolls sideways; the open tab always shows in full.
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const open = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!el || !open) return;
+    const left = open.offsetLeft - el.offsetLeft;
+    if (left < el.scrollLeft || left + open.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollTo({ left: left - 20, behavior: 'smooth' });
+    }
+  }, [tab]);
+
   return (
-    <div className="-mb-px flex min-w-0 flex-1 gap-5 overflow-x-auto min-[380px]:gap-6 [scrollbar-width:none] tablet:gap-10">
+    <div
+      ref={row}
+      className="-mb-px flex min-w-0 flex-1 gap-5 overflow-x-auto min-[380px]:gap-6 [scrollbar-width:none] tablet:gap-10"
+    >
       {TAB_IDS.map((id) => (
         <a
           key={id}
           href={hrefFor(id)}
           aria-current={tab === id ? 'page' : undefined}
           className={cn(
+            id === 'activity' && 'tablet:hidden',
             'flex h-[65px] shrink-0 items-center border-t-[3px] border-t-transparent gap-1.5 border-b-[3px] text-[14px] font-semibold transition-colors tablet:h-[69px] tablet:gap-3 tablet:text-[18px]',
             tab === id
               ? 'border-b-[var(--o-text)] text-[var(--o-text)]'
@@ -68,13 +86,19 @@ export function TabLinks({
           )}
         >
           {TAB_LABELS[id]}
-          {/* Padded so the row, which scrolls sideways, doesn't clip the faces' rings. */}
-          <span aria-hidden className="flex py-0.5 pr-0.5 tablet:hidden">
-            <People faces={faces[id]} total={counts[id] ?? 0} small />
-          </span>
-          <span aria-hidden className="hidden py-0.5 pr-0.5 tablet:flex">
-            <People faces={faces[id]} total={counts[id] ?? 0} />
-          </span>
+          {id === 'activity' ? (
+            <LiveDot className="h-1.5 w-1.5" />
+          ) : (
+            <>
+              {/* Padded so the row, which scrolls sideways, doesn't clip the faces' rings. */}
+              <span aria-hidden className="flex py-0.5 pr-0.5 tablet:hidden">
+                <People faces={faces[id]} total={counts[id] ?? 0} small />
+              </span>
+              <span aria-hidden className="hidden py-0.5 pr-0.5 tablet:flex">
+                <People faces={faces[id]} total={counts[id] ?? 0} />
+              </span>
+            </>
+          )}
         </a>
       ))}
     </div>

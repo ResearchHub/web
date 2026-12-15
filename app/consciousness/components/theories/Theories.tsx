@@ -51,7 +51,7 @@ function TheoriesContent({ documentId }: { documentId: number }) {
   const remaining = count - comments.length;
 
   return (
-    <div className="max-w-[820px]">
+    <div className="mx-auto max-w-[820px]">
       <h1 className="o-serif text-[clamp(32px,4vw,52px)] leading-[1.06]">
         What’s your theory of consciousness?
       </h1>
@@ -128,7 +128,7 @@ export function Theories({ documentId }: { documentId: number }) {
   return (
     <CommentProvider documentId={documentId} contentType="funding_request" debug={false}>
       <div className="min-h-[70svh] pb-24 pt-10 tablet:pt-16">
-        <Wrap flush>
+        <Wrap>
           <TheoriesContent documentId={documentId} />
         </Wrap>
       </div>
