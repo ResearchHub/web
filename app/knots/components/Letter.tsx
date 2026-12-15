@@ -114,7 +114,8 @@ function Timeline() {
  */
 export function Letter() {
   return (
-    <Section id={HOW_TO_APPLY_ID} labelledBy="apply-title">
+    // The sheet's glow reaches past a phone's edge; clip it so the page can't scroll sideways.
+    <Section id={HOW_TO_APPLY_ID} labelledBy="apply-title" className="overflow-x-clip">
       <div className="grid grid-cols-1 gap-x-16 gap-y-14 content-md:grid-cols-12 content-md:items-center">
         <div className="content-md:col-span-7">
           <SectionHead id="apply-title">
