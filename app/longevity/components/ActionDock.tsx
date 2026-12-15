@@ -128,7 +128,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       </div>
 
       {/* Phones: a full-width bar. */}
-      <div className="pointer-events-auto w-full border-t border-[color:var(--lv-line-2)] bg-[rgb(var(--lv-ground-rgb)/0.95)] px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl tablet:hidden">
+      <div className="pointer-events-auto w-full border-t border-[color:var(--lv-line-2)] bg-[rgb(var(--lv-ground-rgb)/0.95)] px-4 pb-[calc(10px+max(env(safe-area-inset-bottom),var(--covered-bottom,0px)))] pt-2.5 backdrop-blur-xl tablet:hidden">
         <div className="mb-2 flex items-center justify-between gap-3 text-[13px] text-[var(--lv-soft)]">
           <span className="flex min-w-0 items-center gap-2">
             <Faces rfp={rfp} size={22} />

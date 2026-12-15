@@ -17,6 +17,15 @@
   }
 }
 
+/*
+ * How much of the bottom of the screen something outside the page covers.
+ * X's iPhone link viewer docks the post there (see components/XInAppBrowser).
+ * Pinned bars pad their bottom by it; erring tall only makes them taller.
+ */
+html.x-in-app {
+  --covered-bottom: 128px;
+}
+
 /* @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
