@@ -56,7 +56,6 @@ export function RfpTabs({
   bar,
   panels,
   proposalCount,
-  backerCount,
   faces,
   rfpDocumentId,
   rail,
@@ -67,9 +66,8 @@ export function RfpTabs({
   bar: ReactNode;
   panels: Record<TabId, ReactNode>;
   proposalCount: number;
-  backerCount: number;
-  /** Who is behind the call and the proposals, shown on their tabs. */
-  faces: { call: Face[]; proposals: Face[] };
+  /** Who is behind the proposals, shown on their tab. */
+  faces: { proposals: Face[] };
   rfpDocumentId: number;
   /** The activity, docked beside the call from below the hero. */
   rail: ReactNode;
@@ -117,8 +115,13 @@ export function RfpTabs({
     setTheoryRequests((n) => n + 1);
   }, [goTo]);
 
+  // Scroll events only touch React state when the bar pins or unpins.
+  const pinnedNow = useRef(false);
   const measure = useCallback(() => {
-    setPinned(window.scrollY > 68);
+    const next = window.scrollY > 68;
+    if (next === pinnedNow.current) return;
+    pinnedNow.current = next;
+    setPinned(next);
   }, []);
 
   // Each tab keeps the place the reader left it at.
@@ -189,7 +192,9 @@ export function RfpTabs({
           aria-label="Parts of this call"
           className={cn(
             'sticky top-0 z-30 flex items-center gap-1.5 border-b px-5 transition-colors tablet:px-10 content-lg:px-16',
-            (pinned || tab !== 'call') && 'bg-[rgb(var(--o-ink-rgb)/0.94)] backdrop-blur-md',
+            // Solid, not frosted: a blur behind a pinned bar repaints on every
+            // scrolled frame, which phones feel.
+            (pinned || tab !== 'call') && 'bg-[var(--o-ink)]',
             pinned || tab !== 'call' ? 'border-[color:var(--o-line-2)]' : 'border-transparent'
           )}
         >
@@ -197,7 +202,6 @@ export function RfpTabs({
             tab={tab}
             hrefFor={hrefFor}
             counts={{
-              call: backerCount,
               theories: theories?.count ?? null,
               proposals: proposalCount,
             }}

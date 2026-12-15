@@ -3,6 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
+import { formatDate } from '@/utils/date';
 import { cn } from '@/utils/styles';
 import { formatUsd, formatUsdShort, type LiveRfpView, type RfpProposal } from './liveRfp';
 import { PROPOSALS_ANCHOR, themeStyle, type ProposalsTheme } from './proposalsTheme';
@@ -82,8 +84,8 @@ export function ProposalsPreview({
 }
 
 /**
- * One proposal: who sent it, its title, its cover image when it has one and,
- * when it raises money, how far it has come.
+ * One proposal: who sent it and when, its title, its cover image when it has
+ * one and, when it raises money, how far it has come.
  */
 function ProposalRow({ p }: { p: RfpProposal }) {
   const share = p.raisedUsd != null && p.goalUsd ? Math.min(1, p.raisedUsd / p.goalUsd) : null;
@@ -95,7 +97,18 @@ function ProposalRow({ p }: { p: RfpProposal }) {
           <p className="line-clamp-2 text-[16px] leading-snug text-[var(--rp-text)] group-hover:underline group-hover:decoration-[color:var(--rp-line-2)] group-hover:underline-offset-4">
             {p.title}
           </p>
-          <p className="mt-1 truncate text-[13px] text-[var(--rp-mute)]">{p.applicant.name}</p>
+          {/* Name and date on one line from tablet up; on phones the date goes under the name. */}
+          <p className="mt-1 flex flex-col text-[13px] text-[var(--rp-mute)] tablet:flex-row tablet:gap-1.5">
+            <span className="truncate">{p.applicant.name}</span>
+            {p.addedAt && (
+              <time dateTime={p.addedAt} className="whitespace-nowrap">
+                <span aria-hidden className="mr-1.5 hidden opacity-60 tablet:inline">
+                  ·
+                </span>
+                Added {formatDate(p.addedAt)}
+              </time>
+            )}
+          </p>
           {p.raisedUsd === 0 && (
             <p className="mt-1.5 text-[12.5px] text-[var(--rp-soft)]">Not funded yet</p>
           )}
@@ -104,7 +117,7 @@ function ProposalRow({ p }: { p: RfpProposal }) {
               {share != null && (
                 <span
                   aria-hidden
-                  className="h-1 w-24 overflow-hidden rounded-full bg-[rgb(var(--rp-text-rgb)/0.1)]"
+                  className="h-1 w-14 shrink-0 overflow-hidden rounded-full bg-[rgb(var(--rp-text-rgb)/0.1)] tablet:w-24"
                 >
                   <span
                     className="block h-full rounded-full bg-[var(--rp-accent)]"
@@ -112,9 +125,11 @@ function ProposalRow({ p }: { p: RfpProposal }) {
                   />
                 </span>
               )}
-              {formatUsdShort(p.raisedUsd)}
-              {p.goalUsd ? ` of ${formatUsdShort(p.goalUsd)}` : ''}
-              {p.funded && ' · funded'}
+              <span className="whitespace-nowrap">
+                {formatUsdShort(p.raisedUsd)}
+                {p.goalUsd ? ` of ${formatUsdShort(p.goalUsd)}` : ''}
+                {p.funded && ' · funded'}
+              </span>
             </div>
           )}
         </div>
@@ -122,10 +137,10 @@ function ProposalRow({ p }: { p: RfpProposal }) {
           <Image
             src={p.imageUrl}
             alt=""
-            width={224}
-            height={168}
+            width={288}
+            height={216}
             unoptimized
-            className="aspect-[4/3] w-20 shrink-0 rounded-[10px] border border-[color:var(--rp-line)] object-cover tablet:w-28"
+            className="aspect-[4/3] w-20 shrink-0 rounded-[10px] border border-[color:var(--rp-line)] object-cover tablet:w-36"
           />
         )}
       </Link>
@@ -196,6 +211,45 @@ export function ProposalList({
 }
 
 /**
+ * A backer's face and name as one target: hovering either shows who they are
+ * (the app's author card) and a click opens their profile. A backer without a
+ * profile is just the face and the name.
+ */
+export function BackerName({
+  backer,
+  size = 30,
+}: {
+  backer: { name: string; avatarUrl: string | null; authorId?: number };
+  size?: number;
+}) {
+  const face = <Avatar src={backer.avatarUrl} alt={backer.name} size={size} disableTooltip />;
+  if (!backer.authorId) {
+    return (
+      <span className="flex min-w-0 flex-1 items-center gap-3">
+        {face}
+        <span className="min-w-0 truncate">{backer.name}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="flex min-w-0 flex-1">
+      <AuthorTooltip authorId={backer.authorId}>
+        <Link
+          href={`/author/${backer.authorId}`}
+          prefetch={false}
+          className="group flex min-w-0 items-center gap-3"
+        >
+          {face}
+          <span className="min-w-0 truncate group-hover:underline group-hover:decoration-current/40 group-hover:underline-offset-4">
+            {backer.name}
+          </span>
+        </Link>
+      </AuthorTooltip>
+    </span>
+  );
+}
+
+/**
  * Beside the list: what has been raised for the call, who put it up, the
  * top backers with what each gave, `action` (the page's fund button) and a
  * link to the RFP's own page.
@@ -255,8 +309,7 @@ export function BackersPanel({
           <ul className="mt-3 space-y-3">
             {top.map((b) => (
               <li key={b.id} className="flex items-center gap-3 text-[15px] text-[var(--rp-text)]">
-                <Avatar src={b.avatarUrl} alt={b.name} size={30} authorId={b.authorId} />
-                <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                <BackerName backer={b} />
                 <span className="tabular-nums text-[var(--rp-soft)]">{formatUsd(b.amountUsd)}</span>
               </li>
             ))}

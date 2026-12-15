@@ -104,10 +104,8 @@ export default async function OrchOrPage({
         <RfpActivityProvider grantId={live.grant.id!} rfpDocumentId={documentId}>
           <RfpTabs
             proposalCount={rfp.proposalCount}
-            backerCount={rfp.backerCount}
             rfpDocumentId={documentId}
             faces={{
-              call: rfp.backers.slice(0, 5).map(({ name, avatarUrl }) => ({ name, avatarUrl })),
               proposals: rfp.proposals.slice(0, 5).map((p) => ({
                 name: p.applicant.name,
                 avatarUrl: p.applicant.avatarUrl ?? null,
