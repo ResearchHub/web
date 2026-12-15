@@ -59,7 +59,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       </div>
 
       {/* Phones: a full-width bar. */}
-      <div className="pointer-events-auto w-full border-t border-[color:var(--a-ink)] bg-[rgb(253_252_248/0.97)] px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-12px_32px_-14px_rgb(var(--a-ink-rgb)/0.35)] backdrop-blur-xl tablet:hidden">
+      <div className="pointer-events-auto w-full border-t border-[color:var(--a-ink)] bg-[rgb(253_252_248/0.97)] px-4 pb-[calc(10px+max(env(safe-area-inset-bottom),var(--covered-bottom,0px)))] pt-2.5 shadow-[0_-12px_32px_-14px_rgb(var(--a-ink-rgb)/0.35)] backdrop-blur-xl tablet:hidden">
         <p className="mb-2 flex items-center justify-between text-[12px] text-[var(--a-mute)]">
           <span>
             <span className="font-semibold tabular-nums text-[var(--a-ink)]">
