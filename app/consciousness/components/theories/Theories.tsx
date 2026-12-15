@@ -51,7 +51,7 @@ function TheoriesContent({ documentId }: { documentId: number }) {
   const remaining = count - comments.length;
 
   return (
-    <div className="max-w-[820px]">
+    <div className="mx-auto max-w-[820px]">
       <h1 className="o-serif text-[clamp(32px,4vw,52px)] leading-[1.06]">
         What’s your theory of consciousness?
       </h1>
