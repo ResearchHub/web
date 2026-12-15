@@ -43,7 +43,8 @@ interface PublishDialogProps {
  * because it has a sensible default (who can see the work, how long a
  * fundraise runs, a nonprofit); then the posting guidelines to agree to. Its
  * Publish waits until nothing required is missing, and says beside it what
- * is. An update has only the details and the guidelines.
+ * is. An update has the details, who receives a proposal's funds, and the
+ * guidelines.
  *
  * Its title and its Publish stay put while the rest scrolls between them, so
  * Publish, and what holds it back, are always in sight. On a phone it is a
@@ -53,7 +54,7 @@ interface PublishDialogProps {
 export function PublishDialog({ title, onRename }: PublishDialogProps) {
   const { articleType, workId, isPublishing, dismissConfirmation, confirmPublish } =
     usePublishingController();
-  const { watch } = useFormContext<PublishingFormData>();
+  const { watch, getFieldState } = useFormContext<PublishingFormData>();
   const selectedNonprofit = watch('selectedNonprofit');
   const readiness = usePublishReadiness(title);
   const [hasAgreed, setHasAgreed] = useState(false);
@@ -64,6 +65,8 @@ export function PublishDialog({ title, onRename }: PublishDialogProps) {
   const isRfp = articleType === 'grant';
   const isUpdate = Boolean(workId);
   const isNewProposal = articleType === 'preregistration' && !isUpdate;
+  const isProposalUpdate = articleType === 'preregistration' && isUpdate;
+  const isAwardApplication = isAwardMechanism(watch('selectedGrant')?.fundingMechanism);
   const privateNeedsRfp = useShowPrivateWarning() && isNewProposal;
 
   // A new proposal that answers an RFP is the researcher's application to it.
@@ -74,8 +77,11 @@ export function PublishDialog({ title, onRename }: PublishDialogProps) {
 
   const publish = () => {
     if (!canPublish) return;
-    const isAwardApplication = isAwardMechanism(watch('selectedGrant')?.fundingMechanism);
-    if (isNewProposal && selectedNonprofit && !isAwardApplication) setConfirmingNonprofit(true);
+    // An update confirms only a foundation chosen in here, not the one
+    // already receiving the funds.
+    const choseNonprofit =
+      isNewProposal || (isProposalUpdate && getFieldState('selectedNonprofit').isDirty);
+    if (choseNonprofit && selectedNonprofit && !isAwardApplication) setConfirmingNonprofit(true);
     else void confirmPublish(title);
   };
 
@@ -150,6 +156,7 @@ export function PublishDialog({ title, onRename }: PublishDialogProps) {
                     <PublishDetails readiness={readiness} title={title} onRename={onRename} />
 
                     {isNewProposal && <ProposalSettings />}
+                    {isProposalUpdate && !isAwardApplication && <FundsRecipient isUpdate />}
                     {isRfp && <GrantFundingMechanismSection className="px-0 py-0" />}
                     {isRfp && !isUpdate && <RfpSettings />}
 
@@ -381,9 +388,13 @@ type Recipient = 'you' | 'institution';
  * Who a proposal's funds go to: the researcher, or their university's
  * nonprofit foundation, found in the search that opens under that choice.
  * Choosing the researcher again lets go of any foundation picked.
+ *
+ * A live proposal can take a foundation later, but can't give one up:
+ * nothing unlinks a fundraise from its nonprofit. So once the funds already
+ * go to a foundation, an update only shows it.
  */
-function FundsRecipient() {
-  const { watch, setValue } = useFormContext<PublishingFormData>();
+function FundsRecipient({ isUpdate = false }: { readonly isUpdate?: boolean }) {
+  const { watch, setValue, getFieldState } = useFormContext<PublishingFormData>();
   const selectedNonprofit = watch('selectedNonprofit');
   const [recipient, setRecipient] = useState<Recipient>(selectedNonprofit ? 'institution' : 'you');
   // A foundation saved on the note may arrive after the dialog opens.
@@ -398,6 +409,19 @@ function FundsRecipient() {
       setValue('departmentLabName', '', { shouldDirty: true });
     }
   };
+
+  const alreadyLinked =
+    isUpdate && selectedNonprofit != null && !getFieldState('selectedNonprofit').isDirty;
+  if (alreadyLinked) {
+    return (
+      <SettingSection
+        label="Who receives the funds"
+        help="Your institution's nonprofit foundation."
+      >
+        <NonprofitSearchSection compact />
+      </SettingSection>
+    );
+  }
 
   return (
     <SettingSection label="Who receives the funds">
