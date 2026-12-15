@@ -12,6 +12,7 @@ import { Analytics } from '@vercel/analytics/react';
 import Clarity from '@/components/Clarity';
 import WebMcpTools from '@/components/WebMcpTools';
 import SiteBoundary from '@/components/providers/SiteBoundary';
+import XInAppBrowser from '@/components/XInAppBrowser';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -89,8 +90,9 @@ export default async function RootLayout({
   const session = await getServerSession(authOptions);
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <XInAppBrowser />
         <SiteBoundary
           session={session}
           extras={

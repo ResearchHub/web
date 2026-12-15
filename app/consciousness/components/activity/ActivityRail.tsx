@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { useRfpTabs } from '../RfpTabs';
@@ -13,11 +13,16 @@ import { toActivityView, type ActivityFilter, type ActivityView } from './activi
 /** Where the docked column fits beside the page (`sidebar-compact`). */
 const DOCK_QUERY = '(min-width: 1240px)';
 
+/** A face in the folded strip, and the space between faces. */
+const FACE = 32;
+const FACE_GAP = 12;
+
 /**
  * The activity panel docked to the page's right edge: in view the whole way
  * down the call, below the hero, taking its own width instead of covering the
  * page. It folds to a
- * slim strip of the newest faces, which is also what narrower screens show;
+ * slim strip of the newest faces, as many as its height holds and then how
+ * many more, which is also what narrower screens show;
  * there the strip opens the side panel. Phones have no room for either and
  * open it from the bottom bar.
  */
@@ -27,15 +32,35 @@ export function ActivityRail({ rfpDocumentId }: { rfpDocumentId: number }) {
   const { railFolded: folded, setRailFolded: setFolded } = activity;
   const [filter, setFilter] = useState<ActivityFilter>('all');
 
-  const faces = useMemo(() => {
-    const people = new Map<string, ActivityView>();
+  // Everyone in the loaded activity, newest first, once each.
+  const people = useMemo(() => {
+    const byName = new Map<string, ActivityView>();
     for (const entry of activity.entries) {
       const view = toActivityView(entry);
-      if (!people.has(view.actorName)) people.set(view.actorName, view);
-      if (people.size === 7) break;
+      if (!byName.has(view.actorName)) byName.set(view.actorName, view);
     }
-    return [...people.values()];
+    return [...byName.values()];
   }, [activity.entries]);
+
+  // How many faces the strip's height holds; the last place goes to "+N"
+  // when there are more people than that.
+  const strip = useRef<HTMLSpanElement>(null);
+  const [room, setRoom] = useState(7);
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      const fit = Math.max(
+        1,
+        Math.floor((entry.contentRect.height + FACE_GAP) / (FACE + FACE_GAP))
+      );
+      setRoom((prev) => (prev === fit ? prev : fit));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tab]);
+  const shown = people.length > room ? people.slice(0, room - 1) : people;
+  const more = people.length - shown.length;
 
   const unfold = () => {
     if (window.matchMedia(DOCK_QUERY).matches) setFolded(false);
@@ -80,15 +105,27 @@ export function ActivityRail({ rfpDocumentId }: { rfpDocumentId: number }) {
           onClick={unfold}
           aria-label="Show activity"
           className={cn(
-            'flex h-full w-[68px] flex-col items-center gap-4 pt-5 transition-colors hover:bg-[rgb(var(--o-text-rgb)/0.04)]',
+            'flex h-full w-[68px] flex-col items-center gap-4 pb-5 pt-5 transition-colors hover:bg-[rgb(var(--o-text-rgb)/0.04)]',
             !folded && 'sidebar-compact:hidden'
           )}
         >
-          <PanelRightOpen aria-hidden className="h-[18px] w-[18px] text-[var(--o-mute)]" />
-          <span className="flex flex-col gap-3.5">
-            {faces.map((v) => (
-              <KindAvatar key={v.id} view={v} size={34} />
+          <PanelRightOpen aria-hidden className="h-[18px] w-[18px] shrink-0 text-[var(--o-mute)]" />
+          <span
+            ref={strip}
+            className="flex min-h-0 flex-1 flex-col items-center overflow-hidden"
+            style={{ gap: FACE_GAP }}
+          >
+            {shown.map((v) => (
+              <KindAvatar key={v.id} view={v} size={FACE} />
             ))}
+            {more > 0 && (
+              <span
+                className="flex shrink-0 items-center justify-center rounded-full bg-[var(--o-ink2)] text-[11.5px] font-semibold tabular-nums text-[var(--o-soft)] ring-1 ring-[color:var(--o-line-2)]"
+                style={{ width: FACE, height: FACE }}
+              >
+                +{more}
+              </span>
+            )}
           </span>
         </button>
       </div>
