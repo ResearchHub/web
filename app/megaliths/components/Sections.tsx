@@ -153,7 +153,7 @@ export function AboutResearchHub() {
 }
 
 /**
- * What the page's words rest on, small, in two columns. A sentence cites an
+ * What the page's words rest on, and further reading, small, in two columns. A sentence cites an
  * entry by its key (`Cited`), which links to it here. Not shown when there
  * is nothing to list.
  */
@@ -165,7 +165,7 @@ export function References() {
       className="border-t border-[color:var(--mg-line)] !py-14 tablet:!py-16"
     >
       <h2 id="references-title" className="mg-label text-[var(--mg-mute)]">
-        References
+        References and suggested reading
       </h2>
       <ol className="mt-6 grid grid-cols-1 gap-x-12 gap-y-2.5 text-[13px] leading-[1.55] text-[var(--mg-mute)] content-md:grid-cols-2">
         {REFERENCES.map((r, i) => (
