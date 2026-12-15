@@ -308,13 +308,11 @@ export function ChatPane({
       sendClassName={startScreen ? startComposerSendClass(state.intent) : undefined}
       placeholder={startScreen ? startComposerPlaceholder(state.intent) : undefined}
       toolbar={
-        // A researcher's context rides with the first message, like attachments.
-        startScreen && state.intent === 'need_funding' ? (
-          <StartContextChips
-            selectedGrant={state.selectedGrant}
-            onSelectGrant={state.setSelectedGrant}
-          />
-        ) : undefined
+        <StartContextChips
+          showGrant={startScreen && state.intent === 'need_funding'}
+          selectedGrant={state.selectedGrant}
+          onSelectGrant={state.setSelectedGrant}
+        />
       }
       // The model and effort sit under the box, at its right, out of the message's
       // way, for those who may choose them; everyone else gets the API's default.

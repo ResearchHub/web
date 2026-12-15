@@ -3,7 +3,9 @@
 import { useState, type ReactNode } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogleScholar, faOrcid } from '@fortawesome/free-brands-svg-icons';
-import { Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
+import { Check, Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
+import { AssistantProfileModal } from '@/components/modals/AssistantProfileModal';
+import { useAssistantProfile } from '@/hooks/useAssistantProfile';
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
 import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
 import { useUser } from '@/contexts/UserContext';
@@ -14,6 +16,7 @@ import { cn } from '@/utils/styles';
 interface StartContextChipsProps {
   /** The RFP the user means to apply to, chosen before the draft exists. */
   readonly selectedGrant: SelectedGrantDetails | null;
+  readonly showGrant?: boolean;
   readonly onSelectGrant: (grant: SelectedGrantDetails | null) => void;
 }
 
@@ -22,11 +25,16 @@ interface StartContextChipsProps {
  * in the composer's toolbar like attachments: their profile and the RFP they
  * are answering. Each starts as a dashed "add" chip and fills in once set.
  */
-export function StartContextChips({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
+export function StartContextChips({
+  selectedGrant,
+  onSelectGrant,
+  showGrant = true,
+}: StartContextChipsProps) {
+  const { user } = useUser();
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <ProfileChip />
-      <RfpChip selectedGrant={selectedGrant} onSelectGrant={onSelectGrant} />
+      {user && <ProfileChip key={user.id} />}
+      {showGrant && <RfpChip selectedGrant={selectedGrant} onSelectGrant={onSelectGrant} />}
     </div>
   );
 }
@@ -40,7 +48,8 @@ export const PROFILE_SOURCES = [
 /** Opens the profile modal to connect Scholar and ORCID; filled once either is. Also on the homepage's Get funding prompt. */
 export function ProfileChip() {
   const { user } = useUser();
-  const [open, setOpen] = useState(false);
+  const [modal, setModal] = useState<'profile' | 'links' | null>(null);
+  const assistant = useAssistantProfile();
   const profile = user?.authorProfile;
   const authorId = profile?.id;
   const connected = PROFILE_SOURCES.filter(({ key }) =>
@@ -50,29 +59,44 @@ export function ProfileChip() {
   return (
     <>
       <Chip
-        set={connected.length > 0}
+        set={Boolean(assistant.author) || connected.length > 0}
         leading={
-          connected.length > 0 ? (
+          assistant.author ? (
+            <Check className="h-3 w-3 shrink-0" aria-hidden />
+          ) : connected.length > 0 ? (
             <SourceLogos sources={connected} />
           ) : (
             <Plug className="h-3 w-3 shrink-0 text-gray-500" aria-hidden="true" />
           )
         }
-        label={
-          connected.length > 0
-            ? connected.map(({ label }) => label).join(', ')
-            : 'Researcher profile'
-        }
+        label={assistant.author ? 'OpenAlex' : 'Researcher profile'}
         title={
-          connected.length > 0 ? 'Edit your researcher profile' : 'Connect your researcher profile'
+          assistant.author
+            ? 'OpenAlex · ' + assistant.author.name
+            : connected.length
+              ? 'Connected to ' +
+                connected.map(({ label }) => label).join(', ') +
+                ' · Manage researcher profile'
+              : 'Connect your researcher profile'
         }
-        onClick={() => setOpen(true)}
-        disabled={authorId == null}
+        onClick={() => setModal('profile')}
       />
+      {modal === 'profile' && (
+        <AssistantProfileModal
+          profile={assistant}
+          name={[profile?.firstName || user?.firstName, profile?.lastName || user?.lastName]
+            .filter(Boolean)
+            .join(' ')}
+          university={profile?.universityName}
+          orcidConnected={profile?.isOrcidConnected}
+          onClose={() => setModal(null)}
+          onEditLinks={authorId != null ? () => setModal('links') : undefined}
+        />
+      )}
       {authorId != null && (
         <ProfileEditModal
-          isOpen={open}
-          onClose={() => setOpen(false)}
+          isOpen={modal === 'links'}
+          onClose={() => setModal(null)}
           authorId={authorId}
           fields={['social_links']}
           socialLinks={['orcid_id', 'google_scholar']}
@@ -175,7 +199,7 @@ export function Chip({
       data-testid={testId}
       className={cn(
         // A long RFP title truncates rather than pushing the send button off the row.
-        'inline-flex h-7 min-w-0 max-w-[300px] items-center rounded-full border text-xs font-medium transition-colors',
+        'inline-flex h-7 min-w-0 max-w-[min(100%,300px)] items-center rounded-full border text-xs font-medium transition-colors',
         set
           ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
           : 'border-dashed border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:bg-gray-50',

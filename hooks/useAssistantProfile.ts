@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { ApiError } from '@/services/types';
+import { AssistantProfileService } from '@/services/assistantProfile.service';
+import type { OpenAlexAuthor, OpenAlexInstitution } from '@/types/assistantProfile';
+
+/** The host keys this hook's component by account. */
+export function useAssistantProfile() {
+  const [author, setAuthor] = useState<OpenAlexAuthor | null>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    AssistantProfileService.get().then(
+      (result) => {
+        if (active) setAuthor(result);
+      },
+      () => {
+        if (active) setFailed(true);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
+
+  async function save(id: string | null) {
+    setSaving(true);
+    try {
+      const saved = await AssistantProfileService.save(id);
+      setAuthor(saved);
+      toast.success(
+        saved ? 'OpenAlex profile saved for future messages' : 'OpenAlex profile disconnected'
+      );
+      return true;
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError && error.status === 429
+          ? 'You’ve reached the hourly limit for profile changes. Try again later.'
+          : 'Could not update your OpenAlex profile. Please try again.'
+      );
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return { author, failed, saving, save, retry: () => setAttempt((value) => value + 1) };
+}
+
+/** Discard late replies when a query changes or the picker closes. */
+function useLookup<T>(key: string, load: (value: string) => Promise<T>, delay = 0) {
+  const [reply, setReply] = useState<{ key: string; data?: T; failed?: boolean }>();
+  useEffect(() => {
+    if (!key) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      load(key).then(
+        (data) => {
+          if (active) setReply({ key, data });
+        },
+        () => {
+          if (active) setReply({ key, failed: true });
+        }
+      );
+    }, delay);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [key, load, delay]);
+  return key && reply?.key === key ? reply : undefined;
+}
+
+export function useOrcidSuggestion(connected: boolean) {
+  return useLookup(connected ? 'connected' : '', AssistantProfileService.orcidSuggestion);
+}
+
+export function useInstitutionFilter(initial: string) {
+  const [typed, setTyped] = useState<string>();
+  const [chosen, setChosen] = useState<OpenAlexInstitution>();
+  const query = typed ?? initial;
+  const lookup = useLookup(
+    !chosen && query.trim().length >= 2 ? query.trim() : '',
+    AssistantProfileService.institutions,
+    typed == null ? 0 : 300
+  );
+  // Only prefill a unique, exact match for the university on the account.
+  const exact = lookup?.data?.filter(
+    (item) => item.name.toLowerCase() === query.trim().toLowerCase()
+  );
+  const selected = chosen ?? (typed == null && exact?.length === 1 ? exact[0] : undefined);
+
+  return {
+    query,
+    selected,
+    lookup,
+    edited: typed !== undefined,
+    setQuery(value: string) {
+      setChosen(undefined);
+      setTyped(value);
+    },
+    choose(item: OpenAlexInstitution) {
+      setChosen(item);
+      setTyped(item.name);
+    },
+  };
+}
+
+export function useRecentPublications(id: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  const reply = useLookup(visible ? id : '', AssistantProfileService.publications, 150);
+  return { ref, reply };
+}
+
+/** Mounted once per name and institution, so page state never crosses searches. */
+export function useOpenAlexSearch(query: string, institutionId?: string) {
+  const [matches, setMatches] = useState<OpenAlexAuthor[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    setLoading(true);
+    const timer = window.setTimeout(
+      () => {
+        AssistantProfileService.search(query, page, institutionId).then(
+          (result) => {
+            if (!active) return;
+            setMatches((previous) => {
+              const all = new Map(previous.map((author) => [author.id, author]));
+              for (const match of result.matches) all.set(match.id, match);
+              return Array.from(all.values());
+            });
+            setHasMore(result.hasMore);
+            setLoading(false);
+          },
+          () => {
+            if (active) {
+              setFailed(true);
+              setLoading(false);
+            }
+          }
+        );
+      },
+      page === 1 ? 350 : 0
+    );
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [query, institutionId, page, attempt]);
+  return {
+    matches,
+    loading,
+    hasMore,
+    failed,
+    retry: () => setAttempt((value) => value + 1),
+    more: () => setPage((value) => value + 1),
+  };
+}
