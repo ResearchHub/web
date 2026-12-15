@@ -1,0 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Geist:wght@400;500;600;700&display=block');
+*{margin:0;box-sizing:border-box}
+:root{--paper:#f4ede0;--ink:#1d1b2c;--soft:#45405a;--blue:#3971ff;--pink:#e8336f;--indigo:#2b2275;--gold:#ffc83d}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{position:relative;background:var(--paper);color:var(--ink);font-family:Geist,sans-serif;-webkit-font-smoothing:antialiased}
+.h{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.034em;line-height:.92}
+.abs{position:absolute}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.logo{height:56px;display:block}
+.cta{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.025em;font-size:46px;line-height:1}
+canvas,svg,img{display:block}

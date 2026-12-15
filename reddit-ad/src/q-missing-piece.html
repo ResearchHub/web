@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script>
+<style>#pic{height:660px;margin-top:10px;background:#e6e0f3;position:relative;overflow:hidden;border-radius:6px}#pic img{position:absolute}#pic svg{position:absolute;inset:0}
+#sl{margin-top:20px;height:112px;border-radius:12px;background:#eef0f6;border:3px solid #d9dbe6;position:relative;display:flex;align-items:center;justify-content:center;font-size:38px;color:#77738a;font-weight:500}
+#hd2{position:absolute;left:-3px;top:-3px;width:118px;height:112px;border-radius:12px;background:var(--blue);display:grid;place-items:center}</style>
+<body>
+<div class=card style="left:60px;top:50px;width:960px">
+<div class=hd style="padding-bottom:34px"><div class=s>Slide to complete the puzzle</div><div class=h>consciousness</div></div>
+<div id=pic><img id=b><svg viewBox="0 0 920 660"><defs><path id=pc d="M0 0H72C66 -40 128 -40 122 0H196V72C236 66 236 128 196 122V196H0Z"/><filter id=sh x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=0 dy=16 stdDeviation=14 flood-color="#1d1b2c" flood-opacity=".45"/></filter></defs>
+<use href="#pc" transform="translate(510 196)" fill="#1d1b2c" fill-opacity=".62" stroke="#fff" stroke-width=5 />
+<g transform="translate(36 196)" filter="url(#sh)"><use href="#pc" fill="#ffc83d" stroke="#1d1b2c" stroke-width=5 /><text x=98 y=92 text-anchor=middle font-family="Bricolage Grotesque" font-weight=800 font-size=46 letter-spacing=-1 fill="#1d1b2c">Your</text><text x=98 y=140 text-anchor=middle font-family="Bricolage Grotesque" font-weight=800 font-size=46 letter-spacing=-1 fill="#1d1b2c">theory</text></g></svg></div>
+<div id=sl><div id=hd2><svg viewBox="0 0 60 60" width=60><path d="M12 30H46M32 16L46 30L32 44" stroke="#fff" stroke-width=7 fill=none stroke-linecap=round stroke-linejoin=round /></svg></div><span style="margin-left:90px">Slide to fit your theory</span></div>
+FOOTER</div>
+<div class=grain style="opacity:.25"></div>
+<script>document.querySelector('.card').innerHTML=document.querySelector('.card').innerHTML.replace('FOOTER',FOOT());
+tintBrain(u=>{const s=.4;Object.assign(b.style,{width:2100*s+'px',left:(920-1749*s)/2-180*s+40+'px',top:(660-1526*s)/2-126*s+'px'});b.src=u;b.onload=()=>document.fonts.ready.then(()=>document.body.dataset.ready=1)})</script>
