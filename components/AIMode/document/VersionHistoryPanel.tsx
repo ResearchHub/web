@@ -182,6 +182,17 @@ interface RestoreFooterProps {
   readonly onRestore: () => void;
 }
 
+/** Why the chosen version can't be restored, when that needs saying. */
+function restoreNote({
+  isCurrent,
+  isEmpty,
+  blockedReason,
+}: Pick<RestoreFooterProps, 'isCurrent' | 'isEmpty' | 'blockedReason'>): string | null {
+  if (isCurrent) return null;
+  if (blockedReason) return blockedReason;
+  return isEmpty ? 'This version is empty.' : null;
+}
+
 /** Under a chosen version: the restore button, and why it can't be used when it can't. */
 function RestoreFooter({
   loaded,
@@ -191,7 +202,7 @@ function RestoreFooter({
   restoring,
   onRestore,
 }: RestoreFooterProps) {
-  const note = isCurrent ? null : (blockedReason ?? (isEmpty ? 'This version is empty.' : null));
+  const note = restoreNote({ isCurrent, isEmpty, blockedReason });
   let label: ReactNode = 'Restore this version';
   if (restoring) label = <Loader size="sm" />;
   else if (isCurrent) label = 'Current version';
