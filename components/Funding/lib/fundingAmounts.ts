@@ -90,28 +90,22 @@ export function donateGgSource(donateGg: DonateGg): string {
   return `${labels.slice(0, NAMED_COINS).join(', ')} and ${labels.length - NAMED_COINS} more`;
 }
 
-const LISTED_COINS = 3;
+/** How many coins the pool card lists before "Show more". */
+export const LISTED_COINS = 3;
 
 /**
- * The pool card's breakdown of the Donate.gg total: the biggest coins with
- * their amounts, then "Other" for the rest, including coins past the first
- * three and coins without a per-RFP amount.
+ * The pool card's breakdown of the Donate.gg total: every coin it may name,
+ * biggest first, then "Other" for money no named coin accounts for (hidden or
+ * unnamed coins).
  */
 export function donateGgBreakdown(donateGg: DonateGg): {
   coins: { coin: DonateGgCoin; amount: FundingPoolAmount }[];
   other: FundingPoolAmount;
 } {
-  const priced = donateGg.coins.flatMap((coin) =>
+  const coins = donateGg.coins.flatMap((coin) =>
     !coin.hidden && coin.amount ? [{ coin, amount: coin.amount }] : []
   );
-  const listed = priced.slice(0, LISTED_COINS);
-  const other = priced
-    .slice(LISTED_COINS)
-    .reduce(
-      (sum, { amount }) => ({ usd: sum.usd + amount.usd, rsc: sum.rsc + amount.rsc }),
-      donateGg.other
-    );
-  return { coins: listed, other };
+  return { coins, other: donateGg.other };
 }
 
 /** Total contributions displayed on the RFP detail page. */

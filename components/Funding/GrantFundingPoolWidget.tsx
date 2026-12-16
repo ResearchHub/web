@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FileUp, Info, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { FaceStack } from '@/components/ui/FaceStack';
@@ -17,6 +17,7 @@ import { DonateGgCoinModeration } from '@/components/Funding/DonateGgCoinModerat
 import {
   coinLabel,
   donateGgBreakdown,
+  LISTED_COINS,
   donateGgSource,
   formatFundingAmount,
   formatMoney,
@@ -308,7 +309,10 @@ function backersLegend(backerCount: number, hasDonateGg: boolean, isOpen: boolea
   return isOpen ? 'Be the first funder' : 'No funders';
 }
 
-/** The Donate.gg total, then what each of its biggest coins gave and the rest. */
+/**
+ * The Donate.gg total, then what each of its biggest coins gave, with the rest
+ * of the coins behind "Show more", and the money no named coin accounts for.
+ */
 function DonateGgLegendRows({
   donateGg,
   format,
@@ -316,14 +320,17 @@ function DonateGgLegendRows({
   donateGg: DonateGg;
   format: (amount: FundingPoolAmount) => string;
 }>) {
+  const [expanded, setExpanded] = useState(false);
   const { coins, other } = donateGgBreakdown(donateGg);
-  const rows = coins.map(({ coin, amount }) => ({
+  const shown = expanded ? coins : coins.slice(0, LISTED_COINS);
+  const more = coins.length - LISTED_COINS;
+  const rows = shown.map(({ coin, amount }) => ({
     key: String(coin.id),
     label: coinLabel(coin),
     amount,
   }));
   // "Other" only means something beside named coins; alone it is the total.
-  if (rows.length > 0 && other.usd > 0) rows.push({ key: 'other', label: 'Other', amount: other });
+  const otherRow = coins.length > 0 && other.usd > 0;
   return (
     <>
       <div className="contents">
@@ -342,6 +349,29 @@ function DonateGgLegendRows({
           <dd className="font-mono tabular-nums">{format(row.amount)}</dd>
         </div>
       ))}
+      {more > 0 && (
+        <div className="contents text-xs">
+          <span aria-hidden="true" />
+          <dt className="pl-2">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((open) => !open)}
+              className="text-white/60 underline-offset-2 hover:text-white hover:underline"
+            >
+              {expanded ? 'Show less' : `Show ${more} more`}
+            </button>
+          </dt>
+          <dd />
+        </div>
+      )}
+      {otherRow && (
+        <div className="contents text-xs text-white/60">
+          <span aria-hidden="true" />
+          <dt className="pl-2 font-mono">Other</dt>
+          <dd className="font-mono tabular-nums">{format(other)}</dd>
+        </div>
+      )}
     </>
   );
 }
