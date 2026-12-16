@@ -1,4 +1,6 @@
 import {
+  type DonateGg,
+  type DonateGgCoin,
   type FundingPool,
   type FundingPoolAmount,
   type FundingPoolContributor,
@@ -68,6 +70,42 @@ export function visiblePercent(percent: number): number {
 export function getShownDonateGg(pool: FundingPool): FundingPool['donateGg'] {
   const donateGg = pool.donateGg;
   return donateGg && (donateGg.live || donateGg.usd > 0) ? donateGg : null;
+}
+
+/** How a coin is named: its ticker the way traders write it, else its name. */
+export function coinLabel(coin: DonateGgCoin): string {
+  return coin.symbol ? `$${coin.symbol}` : (coin.name ?? '');
+}
+
+const NAMED_COINS = 2;
+
+/**
+ * Where the Donate.gg money came from: "$BIG", "$BIG and $SMOL" or "$BIG, $SMOL
+ * and 3 more". Donate.gg itself while no named coin has funded the RFP.
+ */
+export function donateGgSource(donateGg: DonateGg): string {
+  const labels = donateGg.coins.filter((coin) => !coin.hidden).map(coinLabel);
+  if (labels.length === 0) return 'Donate.gg';
+  if (labels.length <= NAMED_COINS) return labels.join(' and ');
+  return `${labels.slice(0, NAMED_COINS).join(', ')} and ${labels.length - NAMED_COINS} more`;
+}
+
+/** How many coins the pool card lists before "Show more". */
+export const LISTED_COINS = 3;
+
+/**
+ * The pool card's breakdown of the Donate.gg total: every coin it may name,
+ * biggest first, then "Other" for money no named coin accounts for (hidden or
+ * unnamed coins).
+ */
+export function donateGgBreakdown(donateGg: DonateGg): {
+  coins: { coin: DonateGgCoin; amount: FundingPoolAmount }[];
+  other: FundingPoolAmount;
+} {
+  const coins = donateGg.coins.flatMap((coin) =>
+    !coin.hidden && coin.amount ? [{ coin, amount: coin.amount }] : []
+  );
+  return { coins, other: donateGg.other };
 }
 
 /** Total contributions displayed on the RFP detail page. */
