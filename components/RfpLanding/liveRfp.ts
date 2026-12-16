@@ -58,12 +58,13 @@ export function landingRfpPostId(slug: string, preview?: string | string[]): num
 /**
  * Every registered landing page that has a post in this environment, for
  * the sitemap: the page is listed, and its RFP's own URL (which redirects to
- * it) is not.
+ * it) is not. A page with tabs names its discussion tab's segment.
  */
-export function liveLandings(): { slug: string; postId: number }[] {
-  return landings.flatMap(({ slug }) => {
-    const postId = landingRfpPostId(slug);
-    return postId == null ? [] : [{ slug, postId }];
+export function liveLandings(): { slug: string; postId: number; discussion: string | null }[] {
+  return landings.flatMap((landing) => {
+    const postId = landingRfpPostId(landing.slug);
+    const discussion = ('discussion' in landing && landing.discussion) || null;
+    return postId == null ? [] : [{ slug: landing.slug, postId, discussion }];
   });
 }
 

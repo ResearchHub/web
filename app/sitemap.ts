@@ -93,6 +93,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/consciousness`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/consciousness/theories`, changeFrequency: 'daily', priority: 0.7 },
   { url: `${SITE_URL}/audit`, changeFrequency: 'daily', priority: 0.8 },
+  { url: `${SITE_URL}/audit/discussion`, changeFrequency: 'daily', priority: 0.7 },
   { url: `${SITE_URL}/peer-review`, changeFrequency: 'daily', priority: 0.8 },
   { url: `${SITE_URL}/journal`, changeFrequency: 'daily', priority: 0.7 },
   { url: `${SITE_URL}/about`, changeFrequency: 'monthly', priority: 0.5 },
@@ -114,11 +115,18 @@ export default async function sitemap({
   if (sitemapId === 0) {
     return [
       ...STATIC_ROUTES,
-      ...liveLandings().map(({ slug }) => ({
-        url: `${SITE_URL}/${slug}`,
-        changeFrequency: 'daily' as const,
-        priority: 0.8,
-      })),
+      ...liveLandings().flatMap(({ slug, discussion }) => [
+        { url: `${SITE_URL}/${slug}`, changeFrequency: 'daily' as const, priority: 0.8 },
+        ...(discussion
+          ? [
+              {
+                url: `${SITE_URL}/${slug}/${discussion}`,
+                changeFrequency: 'daily' as const,
+                priority: 0.7,
+              },
+            ]
+          : []),
+      ]),
     ];
   }
   if (sitemapId === 1) return buildPostSitemap('PREREGISTRATION', '/proposal/');

@@ -11,16 +11,8 @@ import {
   PRIZE_TOTAL_USD,
 } from '../data/content';
 import { RAISE, TAX_LINE, type Raise, type RfpView } from '../data/rfp';
-import { Faces } from './Faces';
 import { Track } from './Track';
-import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
-
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** "13 backers", when there are any; the proposals have a line of their own. */
-function counts(rfp: RfpView): string {
-  return rfp.backerCount > 0 ? count(rfp.backerCount, 'backer', 'backers') : '';
-}
+import { HeroPeople } from '@/components/RfpLanding/RfpProposals';
 
 /** Whole days from now to the end of `iso` (UTC); negative once it has passed. */
 function daysUntil(iso: string): number {
@@ -84,10 +76,9 @@ function Prizes() {
   );
 }
 
-/** Who put the money up, what has been raised, and how many have joined. */
+/** Who put the money up and what has been raised; the backers have a line of their own. */
 function Funded({ rfp }: { rfp: RfpView }) {
   if (!rfp.funder) return null;
-  const tally = [`${formatUsd(rfp.totalUsd)} raised`, counts(rfp)].filter(Boolean).join(' · ');
   return (
     <div className="mt-4 flex items-center gap-3 border-t border-[color:var(--ll-line)] pt-4 text-[14px] leading-snug text-[var(--ll-soft)]">
       {rfp.funder.logoUrl && (
@@ -112,7 +103,9 @@ function Funded({ rfp }: { rfp: RfpView }) {
         ) : (
           <span className="font-semibold text-[var(--ll-text)]">{rfp.funder.name}</span>
         )}
-        <span className="block tabular-nums text-[13px] text-[var(--ll-mute)]">{tally}</span>
+        <span className="block tabular-nums text-[13px] text-[var(--ll-mute)]">
+          {formatUsd(rfp.totalUsd)} raised
+        </span>
       </p>
     </div>
   );
@@ -120,8 +113,7 @@ function Funded({ rfp }: { rfp: RfpView }) {
 
 /**
  * The box's top for a raise: what the pool has raised toward the goal and
- * its date, the two-part track with its phases, and the backers' faces with
- * the counts.
+ * its date, and the two-part track with its phases.
  */
 function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
   return (
@@ -135,10 +127,6 @@ function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
         </span>
       </p>
       <Track rfp={rfp} raise={raise} labels className="mt-4" />
-      <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[13.5px] tabular-nums text-[var(--ll-soft)]">
-        <Faces rfp={rfp} size={24} max={8} />
-        <span>{counts(rfp) || 'Be the first backer'}</span>
-      </div>
     </>
   );
 }
@@ -146,9 +134,10 @@ function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
 /**
  * The box under the hero's paragraph: the prizes and the days left to
  * submit (or, on a page that raises toward a goal, the raise), who funds the
- * call and what has been raised, the hero's two buttons (`children`) and
- * the tax line as a footer. The prizes and the deadline are the call's
- * terms; every other figure is the live RFP's. Before the RFP is loaded it
+ * call and what has been raised, who is in so far on one line (the backers,
+ * and the submissions, which open their tab), the hero's buttons
+ * (`children`) and the tax line as a footer. The prizes and the deadline
+ * are the call's terms; every other figure is the live RFP's. Before the RFP is loaded it
  * shows the prizes and says the call opens soon.
  */
 export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode }) {
@@ -167,12 +156,14 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
         ) : (
           !RAISE && <Funded rfp={rfp} />
         )}
-        <ProposalsPreview
-          proposals={rfp.proposals}
-          count={rfp.proposalCount}
-          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
-          theme="ll"
-        />
+        {loaded && (
+          <HeroPeople
+            rfp={rfp}
+            noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+            theme="ll"
+            ringClass="ring-[var(--ll-ground)]"
+          />
+        )}
         {children}
       </div>
       {TAX_LINE && (

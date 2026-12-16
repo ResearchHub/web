@@ -148,6 +148,12 @@
   border-color: rgb(var(--ll-text-rgb) / 0.55);
   background: rgb(var(--ll-text-rgb) / 0.06);
 }
+.lostlight .ll-btn-ghost {
+  color: var(--ll-text);
+}
+.lostlight .ll-btn-ghost:hover {
+  background: rgb(var(--ll-text-rgb) / 0.06);
+}
 
 .lostlight .ll-link {
   display: inline-flex;
