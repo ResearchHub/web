@@ -34,6 +34,12 @@ metaphor said the wrong thing. And he sent the small pictures back twice
 until each was one bold idea, acted out and animated; the starter now draws
 in that hand.
 
+On `/megaliths` (were the great stone walls carved, or cast in place?) the
+notes were about the small pictures again: "every graphic here is hard to
+discern". The row's small scenes were redrawn large, each round one
+oversized tool or worker: a block with a piece knocked out beside a huge
+chisel, a man pouring a sack into a mould. Step 6 has that rule.
+
 ## The pages that exist
 
 | Route            | Look                                                                                                                                                            | Hero figure                                                                                                                                                                                                                                                        | Where it leaves the format                                                                                                                                                                            |
@@ -47,6 +53,7 @@ in that hand.
 | `/generics`      | A pharmacy counter: mint-white, bottle green, emerald for "in trial". DM Serif Display, Cutive Mono. Prefix `gx`.                                               | WebGL: eleven pills on a lab bench, glassware out of focus behind; one at a time lifts and turns emerald, and the cursor picks one                                                                                                                                 | In review, not launched. No RFP yet: ResearchHub's own case.                                                                                                                                          |
 | `/connectome`    | A connectomics render: blue-black, magenta for "traced". Red Hat Display, Red Hat Mono. Prefix `cn`.                                                            | WebGL2: a glass shrew with its brain inside as wired cells, traced in colour; the cursor traces, and the nose turns toward it. Five options to choose from at `/connectome/heroes`: four views of it, and a whole mouse beside a floating map of its brain's wires | In review, not launched. No RFP yet: ResearchHub's own case. One labelled line per item.                                                                                                              |
 | `/longevity`     | An engineer's blueprint: cyanotype blue, white line, coral-gold for "repaired". Playfair Display, Space Mono. Prefix `lv`.                                      | WebGL: a person climbs a stair of years, each step marked with its age, to a post at 122; past it, gold steps keep arriving and the cursor lays them                                                                                                               | In review, not launched. No RFP yet: ResearchHub's own case. Squared corners.                                                                                                                         |
+| `/megaliths`     | A two-ink risograph: warm paper, violet ink, orange second ink, a brick-red mark. Alegreya, Azeret Mono. Prefix `mg`.                                           | SVG: a riso print of a sun, a Giza pyramid and a wall of fitted stones, the inks slightly off register; the grain re-rolls like stop-motion and the pointer pulls the inks apart. Fifteen other options at `/megaliths/heroes`                                     | In review, not launched. The row's ideas are large pictures in tiles, with the numeral in the heading.                                                                                                |
 
 Run the first three and look at them on a desktop and a phone before
 designing another: they are the ones that launched. `/knots` is the one that went through the most review; where the
@@ -342,6 +349,17 @@ they read as one story, and where the hero has characters the pictures reuse
 them. No picture carries a caption, and no two items share one. Method,
 sizes and the loop classes are in `references/graphics.md`.
 
+Put in the frame what makes the change, the tool or the worker, and make
+it big. On `/megaliths` the row's small scenes (a chisel chipping a block,
+stone poured into a form) were "hard to discern", and their motion hard to
+follow. Redrawn large, a block with a corner knocked out beside an
+oversized chisel, and a man pouring a sack of sand into a mould, read. An
+instrument sits on the thing it measures, joined to it (a probe on the
+block, its cable running to the read-out), and a place is drawn by its
+landmarks (the Andes: snowy peaks, fitted Inca stones, a llama). Keep the
+pictures in this hand even when the hero is in a medium of its own: on
+`/megaliths` they were reprinted in the riso hero's two inks, and put back.
+
 After each picture, look at it large:
 
 ```bash
@@ -416,6 +434,9 @@ Things that will mislead you:
 - The first request after a change compiles; a blank screenshot a few
   seconds in is usually that.
 - Editing `next.config.js` or `landings.json` needs a server restart.
+- Every new page adds an entry at the end of `landings.json`, so a branch
+  that sat while another page merged conflicts there on rebase. Keep every
+  entry, theirs and yours.
 - The production API refuses requests when asked too often, and the page
   then says "Opening soon" as if it had no RFP. The inspector's first line
   says "NOT LOADED"; wait and run it again.

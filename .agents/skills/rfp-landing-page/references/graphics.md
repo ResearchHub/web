@@ -200,15 +200,19 @@ width with `display: inline-block`.
 list, every step of the timeline. Eleven items means eleven different
 pictures. Do not reuse one with a colour changed, and do not use an icon
 library for them (lucide is for controls: arrows, the plus, the two small
-marks beside an item's labelled lines).
+marks beside an item's labelled lines). Those two marks are an eye and a
+hand pointing right; a wrench was replaced by the hand at review. Where
+Lucide lacks a mark, draw it on Lucide's 24-unit grid with
+`createLucideIcon`, as `Items.tsx` does for the hand.
 
 Three sizes, all inline SVG:
 
-| Where        | Component      | Drawing box | Shown at                                   | Style                                         |
-| ------------ | -------------- | ----------- | ------------------------------------------ | --------------------------------------------- |
-| The row      | `IdeaIcon`     | 128 × 80    | 144 × 90, beside the numeral               | A small scene in the list's hand              |
-| The list     | `ItemPicture`  | 280 × 124   | Half the column, in a rounded plate        | One idea, acted out: bold outline, flat fills |
-| The timeline | `TimelineIcon` | 64 × 64     | 60 to 72px, over or beside the step's mark | One object in the same hand, with one motion  |
+| Where                         | Component      | Drawing box | Shown at                                   | Style                                         |
+| ----------------------------- | -------------- | ----------- | ------------------------------------------ | --------------------------------------------- |
+| The row                       | `IdeaIcon`     | 128 × 80    | 144 × 90, beside the numeral               | A small scene in the list's hand              |
+| The row, large (`/megaliths`) | `IdeaIcon`     | 200 × 120   | The card's width, in a tile over the name  | As in the list: one idea, acted out           |
+| The list                      | `ItemPicture`  | 280 × 124   | Half the column, in a rounded plate        | One idea, acted out: bold outline, flat fills |
+| The timeline                  | `TimelineIcon` | 64 × 64     | 60 to 72px, over or beside the step's mark | One object in the same hand, with one motion  |
 
 **One hand for all three**, and the starter draws in it: a bold dark line,
 flat fills, a little shade on the far side of a shape, a soft shadow on the
@@ -219,7 +223,9 @@ floor. Its parts are at the top of `Pictures.tsx`: the line (`OUT`, and
 are the sheet's ink and paper, which are dark on light on every page, so a
 picture is a light object with a dark line on a light ground or a dark one.
 Thin line drawings with no fills (the starter's first hand) were sent back
-on two pages.
+on two pages. The hero may be in a medium of its own (a riso print, a
+render); the small pictures stay in this hand. Reprinted in the riso hero's
+two inks on `/megaliths`, they were put back.
 
 **It shows what its title says.** Someone who sees only the picture should
 be able to guess the title. A step called "The patent runs out" has a patent
@@ -267,6 +273,24 @@ an absurdly large heap of sugar cubes, a drooped flower that stands back up.
   and stick arms thrown up were all sent back: "something about the hands
   don't feel right". Show the thing itself (the cup that shakes, the meter
   whose reading settles), and a person as a face or a head and shoulders.
+  A whole person at work is the exception, when the idea is a job someone
+  does: on `/megaliths` the reviewer asked for a man pouring a sack of sand
+  into a mould, side on, his arms short and holding the sack.
+- **Show what does it.** Where the idea is a way of making or changing
+  something, the tool or the worker is in frame and larger than life. On
+  `/megaliths` small scenes of a chisel chipping a block and stone poured
+  into a form were "hard to discern"; a block with a corner knocked out
+  beside a huge chisel that strikes, a man pouring a sack, a trowel
+  spreading a coat and a crane lowering a new block were not. One big tool
+  making one motion is easy to read; several small parts moving are not.
+- **A measurement sits on what it measures.** A magnetometer drawn on its
+  own was liked and still sent back to "include a block and be connected to
+  the block": the probe rests on the stone, a cable runs to the read-out,
+  and the needles swing.
+- **A place by its landmarks.** "What the first witnesses in the Andes
+  recorded" first had a chronicle open on a drawing of fitted stones; it
+  went back for "something more relevant to the Andes". Snowy peaks behind
+  the book, fitted Inca stones, a llama and a quill writing passed.
 - **A colour the page's inks cannot make** is allowed where the thing is
   known by it: the ribbon's pink.
 - **Cover the titles on the sheet.** A stranger should name each idea in a
