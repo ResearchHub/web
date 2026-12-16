@@ -153,7 +153,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       </div>
 
       {/* Phones: a full-width bar. */}
-      <div className="pointer-events-auto w-full border-t border-[color:var(--k-line-2)] bg-[rgb(var(--k-night-rgb)/0.94)] px-4 pb-[calc(10px+max(env(safe-area-inset-bottom),var(--covered-bottom,0px)))] pt-2.5 backdrop-blur-xl tablet:hidden">
+      <div className="pointer-events-auto w-full border-t border-[color:var(--k-line-2)] bg-[rgb(var(--k-night-rgb)/0.94)] px-4 pb-[max(calc(10px+env(safe-area-inset-bottom)),var(--covered-bottom,0px))] pt-2.5 backdrop-blur-xl tablet:hidden">
         {/* A div, not a p: the faces are avatars in tooltips, which are divs. */}
         <div className="mb-2 flex items-center justify-between gap-3 text-[13px] text-[var(--k-soft)]">
           <span className="flex min-w-0 items-center gap-2">
