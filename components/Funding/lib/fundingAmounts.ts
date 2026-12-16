@@ -1,4 +1,5 @@
 import {
+  type DonateGg,
   type DonateGgCoin,
   type FundingPool,
   type FundingPoolAmount,
@@ -82,11 +83,35 @@ const NAMED_COINS = 2;
  * Where the Donate.gg money came from: "$BIG", "$BIG and $SMOL" or "$BIG, $SMOL
  * and 3 more". Donate.gg itself while no named coin has funded the RFP.
  */
-export function donateGgSource(donateGg: NonNullable<FundingPool['donateGg']>): string {
-  const labels = donateGg.coins.map(coinLabel).filter(Boolean);
+export function donateGgSource(donateGg: DonateGg): string {
+  const labels = donateGg.coins.filter((coin) => !coin.hidden).map(coinLabel);
   if (labels.length === 0) return 'Donate.gg';
   if (labels.length <= NAMED_COINS) return labels.join(' and ');
   return `${labels.slice(0, NAMED_COINS).join(', ')} and ${labels.length - NAMED_COINS} more`;
+}
+
+const LISTED_COINS = 3;
+
+/**
+ * The pool card's breakdown of the Donate.gg total: the biggest coins with
+ * their amounts, then "Other" for the rest, including coins past the first
+ * three and coins without a per-RFP amount.
+ */
+export function donateGgBreakdown(donateGg: DonateGg): {
+  coins: { coin: DonateGgCoin; amount: FundingPoolAmount }[];
+  other: FundingPoolAmount;
+} {
+  const priced = donateGg.coins.flatMap((coin) =>
+    !coin.hidden && coin.amount ? [{ coin, amount: coin.amount }] : []
+  );
+  const listed = priced.slice(0, LISTED_COINS);
+  const other = priced
+    .slice(LISTED_COINS)
+    .reduce(
+      (sum, { amount }) => ({ usd: sum.usd + amount.usd, rsc: sum.rsc + amount.rsc }),
+      donateGg.other
+    );
+  return { coins: listed, other };
 }
 
 /** Total contributions displayed on the RFP detail page. */

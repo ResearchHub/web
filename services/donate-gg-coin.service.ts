@@ -1,12 +1,12 @@
 import { ApiClient } from './client';
 import { ID } from '@/types/root';
 
-/** Moderator actions on the Donate.gg coins RFP pages name. */
+/** Moderator actions on the Donate.gg coins of RFP pages. */
 export class DonateGgCoinService {
   private static readonly BASE_PATH = '/api/donate_gg_coin';
 
-  /** Mask a coin's name wherever RFP pages show it, or show it again. */
-  static async setCensored(coinId: ID, censored: boolean): Promise<void> {
-    await ApiClient.post(`${this.BASE_PATH}/${coinId}/censor/`, { censored });
+  /** Hide a coin from RFP pages, its money staying in the total, or show it again. */
+  static async setHidden(coinId: ID, hidden: boolean): Promise<void> {
+    await ApiClient.post(`${this.BASE_PATH}/${coinId}/hide/`, { hidden });
   }
 }

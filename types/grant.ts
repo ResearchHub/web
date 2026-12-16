@@ -47,9 +47,18 @@ export interface DonateGgCoin {
   id: number;
   name: string | null;
   symbol: string | null;
-  /** A moderator masked its name; `name` and `symbol` come starred. */
-  censored: boolean;
+  /** What the RFP got from it; null for a coin that has given to several RFPs. */
+  amount: FundingPoolAmount | null;
+  /** Hidden by a moderator: only moderators get it, to show it again. */
+  hidden: boolean;
 }
+
+export type DonateGg = FundingPoolAmount & {
+  live: boolean;
+  coins: DonateGgCoin[];
+  /** What no listed coin accounts for: hidden coins, withheld names, direct gifts. */
+  other: FundingPoolAmount;
+};
 
 export interface FundingPool {
   id: number;
@@ -58,7 +67,7 @@ export interface FundingPool {
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
   /** Partner-reported donations, outside the pool's allocatable balances. */
-  donateGg?: (FundingPoolAmount & { live: boolean; coins: DonateGgCoin[] }) | null;
+  donateGg?: DonateGg | null;
   acceptsDaf: boolean;
   dafAmountRaised: FundingPoolUsdAmount;
   dafAmountHolding: FundingPoolUsdAmount;
@@ -115,8 +124,10 @@ export function transformFundingPool(raw: any): FundingPool {
             id: coin.id,
             name: coin.name ?? null,
             symbol: coin.symbol ?? null,
-            censored: coin.censored === true,
+            amount: coin.amount ? parseFundingPoolAmount(coin.amount) : null,
+            hidden: coin.hidden === true,
           })),
+          other: parseFundingPoolAmount(raw.donate_gg.other ?? raw.donate_gg),
         }
       : null,
     acceptsDaf: Boolean(raw.accepts_daf),

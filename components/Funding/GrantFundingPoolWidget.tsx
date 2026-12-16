@@ -15,6 +15,8 @@ import {
 } from '@/components/Funding/FundingCard';
 import { DonateGgCoinModeration } from '@/components/Funding/DonateGgCoinModeration';
 import {
+  coinLabel,
+  donateGgBreakdown,
   donateGgSource,
   formatFundingAmount,
   formatMoney,
@@ -26,7 +28,7 @@ import {
   type PoolShares,
 } from '@/components/Funding/lib/fundingAmounts';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
-import type { FundingPool, FundingPoolAmount } from '@/types/grant';
+import type { DonateGg, FundingPool, FundingPoolAmount } from '@/types/grant';
 import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
 
@@ -250,7 +252,7 @@ export function GrantFundingPoolWidget({
             {hasCommunityFunding ? format(raised) : '—'}
           </dd>
         </div>
-        {donateGg && <DonateGgLegendRow source={donateSource} amount={format(donateGg)} />}
+        {donateGg && <DonateGgLegendRows donateGg={donateGg} format={format} />}
       </dl>
       {donateGg && <DonateGgCoinModeration coins={donateGg.coins} />}
 
@@ -306,16 +308,40 @@ function backersLegend(backerCount: number, hasDonateGg: boolean, isOpen: boolea
   return isOpen ? 'Be the first funder' : 'No funders';
 }
 
-function DonateGgLegendRow({ source, amount }: { source: string; amount: string }) {
+/** The Donate.gg total, then what each of its biggest coins gave and the rest. */
+function DonateGgLegendRows({
+  donateGg,
+  format,
+}: {
+  donateGg: DonateGg;
+  format: (amount: FundingPoolAmount) => string;
+}) {
+  const { coins, other } = donateGgBreakdown(donateGg);
+  const rows = coins.map(({ coin, amount }) => ({
+    key: String(coin.id),
+    label: coinLabel(coin),
+    amount,
+  }));
+  // "Other" only means something beside named coins; alone it is the total.
+  if (rows.length > 0 && other.usd > 0) rows.push({ key: 'other', label: 'Other', amount: other });
   return (
-    <div className="contents">
-      <span className="flex w-5 justify-center" aria-hidden="true">
-        <span className="h-2 w-2 rounded-sm bg-sky-300" />
-      </span>
-      <dt className="truncate text-white/80" title={`Via ${source}`}>
-        Via {source}
-      </dt>
-      <dd className="font-mono font-semibold tabular-nums">{amount}</dd>
-    </div>
+    <>
+      <div className="contents">
+        <span className="flex w-5 justify-center" aria-hidden="true">
+          <span className="h-2 w-2 rounded-sm bg-sky-300" />
+        </span>
+        <dt className="text-white/80">Via Donate.gg</dt>
+        <dd className="font-mono font-semibold tabular-nums">{format(donateGg)}</dd>
+      </div>
+      {rows.map((row) => (
+        <div key={row.key} className="contents text-xs text-white/60">
+          <span aria-hidden="true" />
+          <dt className="truncate pl-2 font-mono" title={row.label}>
+            {row.label}
+          </dt>
+          <dd className="font-mono tabular-nums">{format(row.amount)}</dd>
+        </div>
+      ))}
+    </>
   );
 }
