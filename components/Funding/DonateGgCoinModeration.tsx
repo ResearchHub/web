@@ -14,7 +14,7 @@ import { cn } from '@/utils/styles';
  * from the page, which leaves its money in the Donate.gg total as Other, or show
  * it again.
  */
-export function DonateGgCoinModeration({ coins }: { coins: DonateGgCoin[] }) {
+export function DonateGgCoinModeration({ coins }: Readonly<{ coins: DonateGgCoin[] }>) {
   const { user } = useUser();
   const router = useRouter();
   const [pendingId, setPendingId] = useState<number | null>(null);

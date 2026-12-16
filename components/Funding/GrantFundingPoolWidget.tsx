@@ -312,10 +312,10 @@ function backersLegend(backerCount: number, hasDonateGg: boolean, isOpen: boolea
 function DonateGgLegendRows({
   donateGg,
   format,
-}: {
+}: Readonly<{
   donateGg: DonateGg;
   format: (amount: FundingPoolAmount) => string;
-}) {
+}>) {
   const { coins, other } = donateGgBreakdown(donateGg);
   const rows = coins.map(({ coin, amount }) => ({
     key: String(coin.id),
