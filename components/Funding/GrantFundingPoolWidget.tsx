@@ -26,15 +26,19 @@ import {
   getPoolSplit,
   getShownDonateGg,
   toBackers,
+  type Backer,
   type PoolShares,
 } from '@/components/Funding/lib/fundingAmounts';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
+import type { AuthorProfile } from '@/types/authorProfile';
 import type { DonateGg, FundingPool, FundingPoolAmount } from '@/types/grant';
 import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
 
 interface GrantFundingPoolWidgetProps {
   organization: string;
+  /** The funder's own account, whose face leads the funders. */
+  organizationProfile?: AuthorProfile;
   grantAmount: FundingPoolAmount;
   fundingPool: FundingPool;
   /** Whether pool contributions are currently accepted. */
@@ -54,13 +58,15 @@ interface GrantFundingPoolWidgetProps {
 
 /**
  * One card for both audiences of an RFP: researchers apply, funders add to the
- * pool. The total leads; the bar and its legend split it between the funder,
- * in green, and the funders, in indigo with their faces. The info tooltip
+ * pool. The total leads; the bar and its legend split it between the funders,
+ * in indigo with their faces and the RFP's own funder first, and Donate.gg, in
+ * sky, when the RFP is listed there. The info tooltip
  * explains what a funding pool is, with what has been allocated and, for
  * managers, what is left to allocate.
  */
 export function GrantFundingPoolWidget({
   organization,
+  organizationProfile,
   grantAmount,
   fundingPool,
   isOpen,
@@ -80,15 +86,24 @@ export function GrantFundingPoolWidget({
 
   const raised = fundingPool.amountRaised;
   const { total, shares } = getPoolSplit(grantAmount, fundingPool, showUSD);
-  const hasCommunityFunding = shares.communityWidth > 0;
+  // The RFP's own funder counts as one of its funders: their award and what
+  // backers added share one part of the bar and one legend row.
+  const fundersAmount = {
+    usd: grantAmount.usd + raised.usd,
+    rsc: grantAmount.rsc + raised.rsc,
+  };
+  const fundersWidth = shares.funderWidth + shares.communityWidth;
+  const fundersPercent = shares.funderPercent + shares.communityPercent;
 
   const funderLabel = organization || 'The funder';
-  const backerCount = fundingPool.contributors.total;
-  const backersText = `${backerCount} funder${pluralizeSuffix(backerCount)}`;
-  // Feeds ship the pool without contributors, so a pool can have money raised
-  // and no faces to show for it.
-  const backers = toBackers(fundingPool.contributors.top, showUSD);
-  const hasFaces = backerCount > 0 && backers.length > 0;
+  const { backers, count: funderCount } = withFunder(
+    toBackers(fundingPool.contributors.top, showUSD),
+    fundingPool.contributors.total,
+    { name: funderLabel, profile: organizationProfile, amount: grantAmount },
+    fundingPool,
+    showUSD
+  );
+  const fundersText = `${funderCount} funder${pluralizeSuffix(funderCount)}`;
 
   const showDafBreakdown =
     canSeeBreakdown && (fundingPool.acceptsDaf || fundingPool.dafAmountRaised.usd > 0);
@@ -181,34 +196,21 @@ export function GrantFundingPoolWidget({
       <FundingTotal amount={format(total)} />
 
       <FundingBar
-        label={poolBarLabel(shares, funderLabel, donateSource)}
+        label={poolBarLabel(fundersPercent, shares, donateSource)}
         parts={[
           {
-            percent: shares.funderWidth,
-            colorClassName: 'bg-emerald-400',
-            tip: (
-              <div className="space-y-0.5 text-left text-xs">
-                <div className="font-semibold text-gray-900">{funderLabel}</div>
-                <div className="text-gray-600">
-                  Put up <span className="font-mono">{format(grantAmount)}</span>,{' '}
-                  {shares.funderPercent}% of the pool
-                </div>
-              </div>
-            ),
-          },
-          {
-            percent: shares.communityWidth,
+            percent: fundersWidth,
             colorClassName: 'bg-indigo-300',
             tipWidth: 'w-64',
             tip: (
               <BackersTip
                 heading={
                   <>
-                    {backersText} added <span className="font-mono">{format(raised)}</span>
+                    {fundersText} put up <span className="font-mono">{format(fundersAmount)}</span>
                   </>
                 }
-                backers={hasFaces ? backers : []}
-                total={backerCount}
+                backers={backers}
+                total={funderCount}
               />
             ),
           },
@@ -228,29 +230,17 @@ export function GrantFundingPoolWidget({
       >
         <div className="contents">
           <span className="flex w-5 justify-center" aria-hidden="true">
-            <span className="h-2 w-2 rounded-sm bg-emerald-400" />
-          </span>
-          <dt className="truncate text-white/80">{funderLabel}</dt>
-          <dd className="font-mono font-semibold tabular-nums">{format(grantAmount)}</dd>
-        </div>
-        <div className="contents">
-          <span className="flex w-5 justify-center" aria-hidden="true">
-            <span
-              className={cn(
-                'h-2 w-2 rounded-sm',
-                hasCommunityFunding ? 'bg-indigo-300' : 'bg-white/25'
-              )}
-            />
+            <span className="h-2 w-2 rounded-sm bg-indigo-300" />
           </span>
           <dt
             className="flex min-w-0 items-center gap-2 text-white/80"
             data-testid="grant-funding-pool-backers"
           >
-            <span className="truncate">{backersLegend(backerCount, !!donateGg, isOpen)}</span>
-            {hasFaces && <FaceStack faces={backers} ringClassName="ring-navy" />}
+            <span className="truncate">{fundersText}</span>
+            <FaceStack faces={backers} ringClassName="ring-navy" />
           </dt>
           <dd className="font-mono font-semibold tabular-nums text-indigo-200">
-            {hasCommunityFunding ? format(raised) : '—'}
+            {format(fundersAmount)}
           </dd>
         </div>
         {donateGg && <DonateGgLegendRows donateGg={donateGg} format={format} />}
@@ -293,20 +283,44 @@ export function GrantFundingPoolWidget({
 }
 
 /** The bar's accessible label: each source's rounded share. */
-function poolBarLabel(shares: PoolShares, funderLabel: string, donateSource: string): string {
-  const parts = [
-    `${shares.funderPercent}% from ${funderLabel}`,
-    `${shares.communityPercent}% from the community`,
-  ];
+function poolBarLabel(fundersPercent: number, shares: PoolShares, donateSource: string): string {
+  const parts = [`${fundersPercent}% from funders`];
   if (shares.donateWidth > 0) parts.push(`${shares.donatePercent}% via ${donateSource}`);
   return parts.join(', ');
 }
 
-/** Who the backers' legend row names: the count, or a prompt while there are none. */
-function backersLegend(backerCount: number, hasDonateGg: boolean, isOpen: boolean): string {
-  if (backerCount > 0) return `${backerCount} funder${pluralizeSuffix(backerCount)}`;
-  if (hasDonateGg) return 'ResearchHub funders';
-  return isOpen ? 'Be the first funder' : 'No funders';
+/**
+ * The pool's backers with the RFP's own funder first, carrying their award, and
+ * how many funders that makes. A funder who also added to the pool is one
+ * funder, with both amounts.
+ */
+function withFunder(
+  backers: Backer[],
+  backerCount: number,
+  funder: { name: string; profile?: AuthorProfile; amount: FundingPoolAmount },
+  pool: FundingPool,
+  showUSD: boolean
+): { backers: Backer[]; count: number } {
+  const profileId = funder.profile?.id;
+  const contribution =
+    profileId != null
+      ? pool.contributors.top.find((contributor) => contributor.authorProfileId === profileId)
+      : undefined;
+  const amount = contribution
+    ? {
+        usd: funder.amount.usd + contribution.totalContribution.usd,
+        rsc: funder.amount.rsc + contribution.totalContribution.rsc,
+      }
+    : funder.amount;
+  const first: Backer = {
+    id: `funder-${profileId ?? funder.name}`,
+    name: funder.profile?.fullName || funder.name,
+    image: funder.profile?.profileImage ?? '',
+    authorId: profileId,
+    amount: formatFundingAmount(amount, showUSD),
+  };
+  const others = contribution ? backers.filter((backer) => backer.authorId !== profileId) : backers;
+  return { backers: [first, ...others], count: backerCount + (contribution ? 0 : 1) };
 }
 
 /**
