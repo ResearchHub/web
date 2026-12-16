@@ -5,7 +5,10 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
+      // /api/og serves link-preview card images. X, Telegram, Slack and others
+      // read robots.txt before fetching og:image, so it must stay crawlable
+      // even though the rest of /api/ is blocked. The longer path wins.
+      allow: ['/', '/api/og'],
       disallow: [
         '/api/',
         '/auth/',
