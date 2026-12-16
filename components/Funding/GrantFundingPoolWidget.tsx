@@ -13,7 +13,9 @@ import {
   FundingCard,
   FundingTotal,
 } from '@/components/Funding/FundingCard';
+import { DonateGgCoinModeration } from '@/components/Funding/DonateGgCoinModeration';
 import {
+  donateGgSource,
   formatFundingAmount,
   formatMoney,
   getPoolDistributedTotal,
@@ -71,6 +73,7 @@ export function GrantFundingPoolWidget({
   const { showUSD } = useCurrencyPreference();
   const donateGg = getShownDonateGg(fundingPool);
   const format = (amount: FundingPoolAmount) => formatFundingAmount(amount, showUSD, !!donateGg);
+  const donateSource = donateGg ? donateGgSource(donateGg) : 'Donate.gg';
 
   const raised = fundingPool.amountRaised;
   const { total, shares } = getPoolSplit(grantAmount, fundingPool, showUSD);
@@ -175,7 +178,7 @@ export function GrantFundingPoolWidget({
       <FundingTotal amount={format(total)} />
 
       <FundingBar
-        label={poolBarLabel(shares, funderLabel)}
+        label={poolBarLabel(shares, funderLabel, donateSource)}
         parts={[
           {
             percent: shares.funderWidth,
@@ -209,7 +212,7 @@ export function GrantFundingPoolWidget({
           {
             percent: shares.donateWidth,
             colorClassName: 'bg-sky-300',
-            tip: donateGg && `Via Donate.gg · ${format(donateGg)}`,
+            tip: donateGg && `Via ${donateSource} · ${format(donateGg)}`,
           },
         ]}
       />
@@ -247,8 +250,9 @@ export function GrantFundingPoolWidget({
             {hasCommunityFunding ? format(raised) : '—'}
           </dd>
         </div>
-        {donateGg && <DonateGgLegendRow amount={format(donateGg)} />}
+        {donateGg && <DonateGgLegendRow source={donateSource} amount={format(donateGg)} />}
       </dl>
+      {donateGg && <DonateGgCoinModeration coins={donateGg.coins} />}
 
       {/* Add to pool carries the card in the brand blue: these links get shared
           with funders. Apply is the same size in white, so the two never read as
@@ -286,12 +290,12 @@ export function GrantFundingPoolWidget({
 }
 
 /** The bar's accessible label: each source's rounded share. */
-function poolBarLabel(shares: PoolShares, funderLabel: string): string {
+function poolBarLabel(shares: PoolShares, funderLabel: string, donateSource: string): string {
   const parts = [
     `${shares.funderPercent}% from ${funderLabel}`,
     `${shares.communityPercent}% from the community`,
   ];
-  if (shares.donateWidth > 0) parts.push(`${shares.donatePercent}% via Donate.gg`);
+  if (shares.donateWidth > 0) parts.push(`${shares.donatePercent}% via ${donateSource}`);
   return parts.join(', ');
 }
 
@@ -302,13 +306,15 @@ function backersLegend(backerCount: number, hasDonateGg: boolean, isOpen: boolea
   return isOpen ? 'Be the first funder' : 'No funders';
 }
 
-function DonateGgLegendRow({ amount }: { amount: string }) {
+function DonateGgLegendRow({ source, amount }: { source: string; amount: string }) {
   return (
     <div className="contents">
       <span className="flex w-5 justify-center" aria-hidden="true">
         <span className="h-2 w-2 rounded-sm bg-sky-300" />
       </span>
-      <dt className="text-white/80">Via Donate.gg</dt>
+      <dt className="truncate text-white/80" title={`Via ${source}`}>
+        Via {source}
+      </dt>
       <dd className="font-mono font-semibold tabular-nums">{amount}</dd>
     </div>
   );

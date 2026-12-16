@@ -42,6 +42,15 @@ export interface FundingPoolContributor {
   totalContribution: FundingPoolAmount;
 }
 
+/** A coin whose fees funded the RFP through Donate.gg, biggest giver first. */
+export interface DonateGgCoin {
+  id: number;
+  name: string | null;
+  symbol: string | null;
+  /** A moderator masked its name; `name` and `symbol` come starred. */
+  censored: boolean;
+}
+
 export interface FundingPool {
   id: number;
   status: FundingPoolStatus;
@@ -49,7 +58,7 @@ export interface FundingPool {
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
   /** Partner-reported donations, outside the pool's allocatable balances. */
-  donateGg?: (FundingPoolAmount & { live: boolean }) | null;
+  donateGg?: (FundingPoolAmount & { live: boolean; coins: DonateGgCoin[] }) | null;
   acceptsDaf: boolean;
   dafAmountRaised: FundingPoolUsdAmount;
   dafAmountHolding: FundingPoolUsdAmount;
@@ -99,7 +108,16 @@ export function transformFundingPool(raw: any): FundingPool {
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
     donateGg: raw.donate_gg
-      ? { ...parseFundingPoolAmount(raw.donate_gg), live: raw.donate_gg.live === true }
+      ? {
+          ...parseFundingPoolAmount(raw.donate_gg),
+          live: raw.donate_gg.live === true,
+          coins: (raw.donate_gg.coins ?? []).map((coin: any) => ({
+            id: coin.id,
+            name: coin.name ?? null,
+            symbol: coin.symbol ?? null,
+            censored: coin.censored === true,
+          })),
+        }
       : null,
     acceptsDaf: Boolean(raw.accepts_daf),
     dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
