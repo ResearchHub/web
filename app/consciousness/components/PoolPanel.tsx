@@ -11,6 +11,7 @@ import {
   type RfpView,
 } from '../data/rfp';
 import { AddToPoolButton } from './OrchActions';
+import { BackerName } from '@/components/RfpLanding/RfpProposals';
 
 function poolFacts(rfp: RfpView) {
   const pool = rfp;
@@ -175,8 +176,7 @@ export function PoolPanel({
           <ul className="mt-3 space-y-3">
             {topBackers.map((b) => (
               <li key={b.id} className="flex items-center gap-3 text-[15px]">
-                <Avatar src={b.avatarUrl} alt={b.name} size={30} authorId={b.authorId} />
-                <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                <BackerName backer={b} />
                 <span className="tabular-nums text-[var(--o-soft)]">{formatUsd(b.amountUsd)}</span>
               </li>
             ))}

@@ -38,9 +38,13 @@ function People({ faces, total, small }: { faces: Face[]; total: number; small?:
   );
 }
 
+/** The tabs that show the people behind them; The call does not (Kobe, 2026-12-15). */
+type PeopleTab = 'theories' | 'proposals';
+const hasPeople = (id: TabId): id is PeopleTab => id === 'theories' || id === 'proposals';
+
 /**
- * The page's tabs: plain words, the open one underlined, each with the
- * people behind it. They fill the bar and overlap its border by a pixel, so
+ * The page's tabs: plain words, the open one underlined; Theories and
+ * Proposals show the people behind them. They fill the bar and overlap its border by a pixel, so
  * the open one's line lies on that border.
  */
 export function TabLinks({
@@ -51,9 +55,9 @@ export function TabLinks({
 }: {
   tab: TabId;
   hrefFor: (id: TabId) => string;
-  /** Backers, theories (null until that tab has loaded) and proposals. */
-  counts: Record<Exclude<TabId, 'activity'>, number | null>;
-  faces: Record<Exclude<TabId, 'activity'>, Face[]>;
+  /** Theories (null until that tab has loaded) and proposals. */
+  counts: Record<PeopleTab, number | null>;
+  faces: Record<PeopleTab, Face[]>;
 }) {
   // On phones the row scrolls sideways; the open tab always shows in full.
   const row = useRef<HTMLDivElement>(null);
@@ -86,9 +90,8 @@ export function TabLinks({
           )}
         >
           {TAB_LABELS[id]}
-          {id === 'activity' ? (
-            <LiveDot className="h-1.5 w-1.5" />
-          ) : (
+          {id === 'activity' && <LiveDot className="h-1.5 w-1.5" />}
+          {hasPeople(id) && (
             <>
               {/* Padded so the row, which scrolls sideways, doesn't clip the faces' rings. */}
               <span aria-hidden className="flex py-0.5 pr-0.5 tablet:hidden">
