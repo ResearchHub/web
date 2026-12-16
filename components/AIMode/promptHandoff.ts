@@ -1,7 +1,10 @@
+import type { FundingIntent } from '@/components/Funding/fundingDirection';
+
 /**
  * A prompt typed somewhere else (the homepage) handed to the workspace's
- * start screen, which sends it as the first message of a new RFP draft:
- * the same send that creates the note and its chat when it is typed there.
+ * start screen for one side of the money, which sends it as the first
+ * message of a new RFP or proposal draft: the same send that creates the
+ * note and its chat when it is typed there.
  *
  * Kept in the tab's session storage, not the URL, so the words stay out of
  * links, history and logs, and so they survive the sign-in a signed-out
@@ -14,19 +17,24 @@ const MAX_AGE_MS = 30 * 60 * 1000;
 interface StoredPrompt {
   readonly text: string;
   readonly at: number;
+  /** The start screen it is for; one stored without it is for an RFP's. */
+  readonly intent?: FundingIntent;
 }
 
-export function handOffPrompt(text: string): void {
+export function handOffPrompt(text: string, intent: FundingIntent = 'fund'): void {
   try {
-    const stored: StoredPrompt = { text, at: Date.now() };
+    const stored: StoredPrompt = { text, at: Date.now(), intent };
     window.sessionStorage.setItem(KEY, JSON.stringify(stored));
   } catch {
     // Storage is unavailable: the start screen opens empty.
   }
 }
 
-/** The prompt handed over in this tab, if one is waiting and still fresh. */
-export function readHandedOffPrompt(): string | null {
+/**
+ * The prompt handed over in this tab to the start screen for `intent`, if one
+ * is waiting and still fresh. One for the other side's screen waits for it.
+ */
+export function readHandedOffPrompt(intent: FundingIntent = 'fund'): string | null {
   try {
     const raw = window.sessionStorage.getItem(KEY);
     if (!raw) return null;
@@ -37,7 +45,7 @@ export function readHandedOffPrompt(): string | null {
       window.sessionStorage.removeItem(KEY);
       return null;
     }
-    return text;
+    return (stored.intent ?? 'fund') === intent ? text : null;
   } catch {
     return null;
   }

@@ -1,0 +1,113 @@
+'use client';
+
+import Image from 'next/image';
+import { motion } from 'framer-motion';
+import type { FeedEntry, FeedGrantContent } from '@/types/feed';
+import { formatCompactAmount } from '@/utils/currency';
+import { cn } from '@/utils/styles';
+import { AMOUNT, CardFunders } from '../OpenFundingCard';
+import { Amounts } from './Amounts';
+import { PLACES, PREVIEW } from './content';
+import type { ShownRfp } from './examples';
+import { KindBadge } from './KindBadge';
+
+/**
+ * Dark at the top and over the lower part, where the words are; the cover
+ * shows between. Covers often carry their own lettering, so the lower part is
+ * nearly solid.
+ */
+const SHADE =
+  'bg-[linear-gradient(to_bottom,rgba(11,21,48,0.88),rgba(11,21,48,0.15)_34%,rgba(11,21,48,0.15)_42%,rgba(11,21,48,0.9)_68%,rgba(11,21,48,0.95))]';
+
+/**
+ * The square, while a real RFP under it is pointed at: that RFP's cover in
+ * its own colours, its kind and title (a prize's three places too), its
+ * amounts and deadline, and who has funded it. The facts are the call's own;
+ * the cover and the funders come from the live feed.
+ */
+export function Preview({ rfp, entry }: { readonly rfp: ShownRfp; readonly entry?: FeedEntry }) {
+  const content = entry?.content as FeedGrantContent | undefined;
+  const cover = content?.previewImage;
+  const funders = content?.grant.fundingPool?.contributors;
+  const organization = rfp.named ? content?.grant.organization : null;
+  const { prizes } = rfp;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: { duration: 0.25 } }}
+      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+      className="pointer-events-none absolute inset-0 z-[5] isolate flex flex-col justify-between overflow-hidden bg-navy p-[6.4%] text-white [container-type:inline-size]"
+    >
+      {cover && (
+        <>
+          <Image
+            src={cover}
+            alt=""
+            fill
+            sizes="(min-width: 1100px) 41vw, 100vw"
+            className="-z-[1] object-cover"
+          />
+          <span aria-hidden className={cn('absolute inset-0 -z-[1]', SHADE)} />
+        </>
+      )}
+
+      <div>
+        <p className="flex">
+          <KindBadge
+            kind={rfp.kind}
+            onDark
+            className="px-[1.2cqw] text-[2.8cqw] [&>svg]:h-[3cqw] [&>svg]:w-[3cqw]"
+          />
+        </p>
+        <h3 className="mt-[2.4cqw] text-balance text-[7.4cqw] font-semibold leading-[1.04] tracking-[-0.04em]">
+          {rfp.title}
+        </h3>
+        {organization && (
+          <p className="mt-[2cqw] text-[3.6cqw] font-medium text-white/80">
+            {PREVIEW.by} {organization}
+          </p>
+        )}
+      </div>
+
+      <div>
+        {prizes && (
+          <ol className="mb-[3.4cqw] flex gap-[1.6cqw]">
+            {prizes.map((amount, place) => (
+              <li
+                key={PLACES[place]}
+                className="border border-white/40 bg-navy px-[2.6cqw] py-[1.8cqw]"
+              >
+                <span className="block text-[3.2cqw] font-medium text-white/75">
+                  {PLACES[place]}
+                </span>
+                <span className={cn(AMOUNT, 'text-[5.2cqw] font-semibold leading-none')}>
+                  {formatCompactAmount(amount, { wholeThousands: true })}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <ul className="text-[3.9cqw] leading-[1.35] text-white/90">
+          {rfp.facts.map((fact) => (
+            <li key={fact}>
+              <Amounts text={fact} />
+            </li>
+          ))}
+        </ul>
+        {funders && funders.total > 0 && (
+          <div className="mt-[3.4cqw] text-[3.4cqw]">
+            <CardFunders
+              total={funders.total}
+              faces={funders.top.map(({ fullName, profileImage, authorProfileId }) => ({
+                src: profileImage,
+                alt: fullName,
+                authorId: authorProfileId,
+              }))}
+            />
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}

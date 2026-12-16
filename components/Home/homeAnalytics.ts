@@ -14,8 +14,11 @@ export type HomeCta =
 
 export type HomeSection = 'open_funding' | 'proposals';
 export type HomeCardKind = 'rfp' | 'proposal';
-/** The homepage's two lists of cards: open RFPs, and proposals raising now. */
-export type HomeTab = 'rfps' | 'proposals';
+/**
+ * The homepage's two lists of cards, open RFPs and proposals raising now, and
+ * the landing page's two sides, for funders and for scientists.
+ */
+export type HomeTab = 'rfps' | 'proposals' | 'funders' | 'scientists';
 
 /** Amplitude cuts a string property value at 1024 characters. */
 const PROMPT_MAX_CHARS = 1000;
@@ -49,10 +52,12 @@ function homeEvents(audience: HomeAudience, signedIn: boolean) {
      * straight to the draft. `prompt` is what they typed, cut to Amplitude's
      * limit for a property value; `length` is the whole text's.
      */
-    promptSubmitted: (prompt: string) =>
+    promptSubmitted: (prompt: string, tab?: HomeTab) =>
       log(LogEvent.HOME_PROMPT_SUBMITTED, {
         prompt: prompt.slice(0, PROMPT_MAX_CHARS),
         length: prompt.length,
+        // The landing page's side the prompt was sent from.
+        ...(tab ? { tab } : {}),
       }),
     /** Draft it with nothing typed: the box asks for a question instead. */
     promptEmpty: () => log(LogEvent.HOME_PROMPT_EMPTY),
@@ -64,6 +69,8 @@ function homeEvents(audience: HomeAudience, signedIn: boolean) {
     /** Contribute on a card, before the panel asks for an amount. Same `id` and `position`. */
     contributeClicked: (kind: HomeCardKind, id: number, position: number) =>
       log(LogEvent.HOME_CONTRIBUTE_CLICKED, { kind, id, position }),
+    /** The landing page switched to the funders' or the scientists' side. */
+    tabSwitched: (tab: HomeTab) => log(LogEvent.HOME_TAB_SWITCHED, { tab }),
     /** `tab`: which list was sorted, since both offer Newest. */
     sortChanged: (tab: HomeTab, sort: string) => log(LogEvent.HOME_SORT_CHANGED, { tab, sort }),
     /** `to`: the kind of page the row led to, from its path: author, proposal, paper, ... */

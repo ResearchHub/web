@@ -411,12 +411,13 @@ export function useAIModeChat(): AIModeChatState {
   // visitor is asked to log in first; the prompt waits in the tab until they
   // are back signed in, and is sent then.
   const handOffRef = useRef<'idle' | 'shown' | 'asked' | 'sent'>('idle');
-  // Only the RFP start screen it was handed to: the homepage asks for funding.
-  const onRfpStartScreen = target.kind === 'new' && intent === 'fund';
+  // Only on the start screen it was handed to: the homepage's funders get the
+  // RFP one, its scientists the proposal one.
+  const onStartScreen = target.kind === 'new';
   const { send: sessionSend, sendBlocked, composerBusy, draft: composerDraft } = session;
   useEffect(() => {
-    if (!onRfpStartScreen || userLoading || handOffRef.current === 'sent') return;
-    const prompt = readHandedOffPrompt();
+    if (!onStartScreen || userLoading || handOffRef.current === 'sent') return;
+    const prompt = readHandedOffPrompt(intent);
     if (prompt == null) return;
     if (handOffRef.current === 'idle') {
       setDraft(prompt);
@@ -443,7 +444,8 @@ export function useAIModeChat(): AIModeChatState {
     setSentHandOff({ text: prompt, noteId: null, stage: 'sending' });
     void sessionSend(prompt);
   }, [
-    onRfpStartScreen,
+    onStartScreen,
+    intent,
     userLoading,
     signedOut,
     selectedOrg,
@@ -461,19 +463,16 @@ export function useAIModeChat(): AIModeChatState {
   // prompt in its box, if the draft can't be started (its notice says why),
   // if the day's allowance is spent, or if the prompt still waits to go out
   // after HANDOFF_WAIT_MS.
+  const readWaitingPrompt = useCallback(() => readHandedOffPrompt(intent), [intent]);
   const waitingPrompt = useSyncExternalStore(
     subscribeToNothing,
-    readHandedOffPrompt,
+    readWaitingPrompt,
     noPromptOnServer
   );
   const { notice, researchAI } = session;
   const allowanceSpent = researchAI.budget != null && researchAI.isSubmissionBlocked();
   const waiting =
-    onRfpStartScreen &&
-    sentHandOff == null &&
-    waitingPrompt != null &&
-    !signedOut &&
-    !allowanceSpent;
+    onStartScreen && sentHandOff == null && waitingPrompt != null && !signedOut && !allowanceSpent;
   const [handOffStalled, setHandOffStalled] = useState(false);
   useEffect(() => {
     if (!waiting) return;
@@ -485,7 +484,7 @@ export function useAIModeChat(): AIModeChatState {
     (chat.chat?.messages.length ?? 0) > 0 ||
     (chat.chat?.executions.length ?? 0) > 0;
   // The start screen stays the target until the page opens the new draft.
-  const onItsWay = sentHandOff?.stage === 'sending' && onRfpStartScreen;
+  const onItsWay = sentHandOff?.stage === 'sending' && onStartScreen;
   const onItsDraft = sentHandOff?.noteId != null && sentHandOff.noteId === noteId;
   let handOffPrompt: string | null = null;
   if (notice == null && sentHandOff != null) {

@@ -288,7 +288,7 @@ export function rfpAmount(content: FeedGrantContent): RfpAmount {
 }
 
 /** The green dot on Raising funds, pulsing while the money comes in; still under reduced motion. */
-function RaisingDot() {
+export function RaisingDot() {
   return (
     <span aria-hidden className="relative mr-0.5 flex h-2 w-2">
       <span className="absolute inset-0 animate-ping rounded-full bg-green-500 opacity-75 motion-reduce:hidden" />
