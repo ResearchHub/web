@@ -3,19 +3,19 @@ import {
   type OpenAlexInstitution,
   type RawOpenAlexAuthor,
   transformOpenAlexAuthor,
-} from '@/types/assistantProfile';
+} from '@/types/researcherProfile';
 
-const BASE = '/api/research_ai/assistant/';
+const BASE = '/api/user/';
 type ProfileResponse = { author: RawOpenAlexAuthor | null };
 
-export class AssistantProfileService {
+export class ResearcherProfileService {
   static async get() {
-    const { author } = await ApiClient.get<ProfileResponse>(BASE + 'profile/');
+    const { author } = await ApiClient.get<ProfileResponse>(BASE + 'researcher-profile/');
     return author && transformOpenAlexAuthor(author);
   }
 
   static async save(id: string | null) {
-    const { author } = await ApiClient.patch<ProfileResponse>(BASE + 'profile/', {
+    const { author } = await ApiClient.patch<ProfileResponse>(BASE + 'researcher-profile/', {
       openalex_author_id: id,
     });
     return author && transformOpenAlexAuthor(author);

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { ApiError } from '@/services/types';
-import { AssistantProfileService } from '@/services/assistantProfile.service';
-import type { OpenAlexAuthor, OpenAlexInstitution } from '@/types/assistantProfile';
+import { ResearcherProfileService } from '@/services/researcherProfile.service';
+import type { OpenAlexAuthor, OpenAlexInstitution } from '@/types/researcherProfile';
 
 /** The host keys this hook's component by account. */
-export function useAssistantProfile() {
+export function useResearcherProfile() {
   const [author, setAuthor] = useState<OpenAlexAuthor | null>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -14,7 +14,7 @@ export function useAssistantProfile() {
   useEffect(() => {
     let active = true;
     setFailed(false);
-    AssistantProfileService.get().then(
+    ResearcherProfileService.get().then(
       (result) => {
         if (active) setAuthor(result);
       },
@@ -30,10 +30,10 @@ export function useAssistantProfile() {
   async function save(id: string | null) {
     setSaving(true);
     try {
-      const saved = await AssistantProfileService.save(id);
+      const saved = await ResearcherProfileService.save(id);
       setAuthor(saved);
       toast.success(
-        saved ? 'OpenAlex profile saved for future messages' : 'OpenAlex profile disconnected'
+        saved ? 'OpenAlex profile saved to your account' : 'OpenAlex profile disconnected'
       );
       return true;
     } catch (error) {
@@ -76,7 +76,7 @@ function useLookup<T>(key: string, load: (value: string) => Promise<T>, delay = 
 }
 
 export function useOrcidSuggestion(connected: boolean) {
-  return useLookup(connected ? 'connected' : '', AssistantProfileService.orcidSuggestion);
+  return useLookup(connected ? 'connected' : '', ResearcherProfileService.orcidSuggestion);
 }
 
 export function useInstitutionFilter(initial: string) {
@@ -85,7 +85,7 @@ export function useInstitutionFilter(initial: string) {
   const query = typed ?? initial;
   const lookup = useLookup(
     !chosen && query.trim().length >= 2 ? query.trim() : '',
-    AssistantProfileService.institutions,
+    ResearcherProfileService.institutions,
     typed == null ? 0 : 300
   );
   // Only prefill a unique, exact match for the university on the account.
@@ -127,7 +127,7 @@ export function useRecentPublications(id: string) {
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
-  const reply = useLookup(visible ? id : '', AssistantProfileService.publications, 150);
+  const reply = useLookup(visible ? id : '', ResearcherProfileService.publications, 150);
   return { ref, reply };
 }
 
@@ -145,7 +145,7 @@ export function useOpenAlexSearch(query: string, institutionId?: string) {
     setLoading(true);
     const timer = window.setTimeout(
       () => {
-        AssistantProfileService.search(query, page, institutionId).then(
+        ResearcherProfileService.search(query, page, institutionId).then(
           (result) => {
             if (!active) return;
             setMatches((previous) => {

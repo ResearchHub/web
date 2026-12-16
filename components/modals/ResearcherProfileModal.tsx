@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useUser } from '@/contexts/UserContext';
 import { CheckCircle2, ExternalLink, Landmark, Search, X } from 'lucide-react';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
@@ -9,28 +10,20 @@ import {
   useRecentPublications,
   useOrcidSuggestion,
   useInstitutionFilter,
-  type useAssistantProfile,
-} from '@/hooks/useAssistantProfile';
-import type { OpenAlexAuthor } from '@/types/assistantProfile';
+  type useResearcherProfile,
+} from '@/hooks/useResearcherProfile';
+import type { OpenAlexAuthor } from '@/types/researcherProfile';
 import { cn } from '@/utils/styles';
 
 interface Props {
-  profile: ReturnType<typeof useAssistantProfile>;
-  name: string;
-  university?: string;
-  orcidConnected?: boolean;
+  profile: ReturnType<typeof useResearcherProfile>;
   onClose: () => void;
   onEditLinks?: () => void;
 }
 
-export function AssistantProfileModal({
-  profile,
-  name,
-  university,
-  orcidConnected,
-  onClose,
-  onEditLinks,
-}: Props) {
+export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props) {
+  const { user } = useUser();
+  const account = user?.authorProfile;
   const { author, saving } = profile;
   const [searching, setSearching] = useState(false);
   const [selected, setSelected] = useState<string>();
@@ -72,9 +65,11 @@ export function AssistantProfileModal({
     >
       {searching ? (
         <OpenAlexPicker
-          name={name}
-          university={university}
-          orcidConnected={orcidConnected}
+          name={[account?.firstName || user?.firstName, account?.lastName || user?.lastName]
+            .filter(Boolean)
+            .join(' ')}
+          university={account?.universityName}
+          orcidConnected={account?.isOrcidConnected}
           selected={selected}
           onSelect={setSelected}
           saving={saving}
@@ -82,8 +77,9 @@ export function AssistantProfileModal({
       ) : (
         <>
           <p className="mb-4 text-sm text-gray-600">
-            Your OpenAlex choice helps the assistant use your papers and research interests across
-            chats. It stays private and won’t change your public profile.
+            Save your OpenAlex profile to your ResearchHub account. The assistant uses your papers
+            to summarize your research interests and methods. Your selection stays private and
+            doesn’t claim publications on your public profile.
           </p>
           <div className="rounded-xl border border-gray-200 p-4">
             <div className="flex items-center justify-between gap-2">
@@ -147,7 +143,7 @@ function OpenAlexPicker({
   university,
   orcidConnected,
   ...choice
-}: Pick<Props, 'name' | 'university' | 'orcidConnected'> & ChoiceProps) {
+}: ChoiceProps & { name: string; university?: string; orcidConnected?: boolean }) {
   const [query, setQuery] = useState(name);
   const filter = useInstitutionFilter(university ?? '');
   const orcid = useOrcidSuggestion(Boolean(orcidConnected));

@@ -4,8 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogleScholar, faOrcid } from '@fortawesome/free-brands-svg-icons';
 import { Check, Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
-import { AssistantProfileModal } from '@/components/modals/AssistantProfileModal';
-import { useAssistantProfile } from '@/hooks/useAssistantProfile';
+import { ResearcherProfileModal } from '@/components/modals/ResearcherProfileModal';
+import { useResearcherProfile } from '@/hooks/useResearcherProfile';
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
 import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
 import { useUser } from '@/contexts/UserContext';
@@ -49,7 +49,7 @@ export const PROFILE_SOURCES = [
 export function ProfileChip() {
   const { user } = useUser();
   const [modal, setModal] = useState<'profile' | 'links' | null>(null);
-  const assistant = useAssistantProfile();
+  const researcher = useResearcherProfile();
   const profile = user?.authorProfile;
   const authorId = profile?.id;
   const connected = PROFILE_SOURCES.filter(({ key }) =>
@@ -59,9 +59,9 @@ export function ProfileChip() {
   return (
     <>
       <Chip
-        set={Boolean(assistant.author) || connected.length > 0}
+        set={Boolean(researcher.author) || connected.length > 0}
         leading={
-          assistant.author ? (
+          researcher.author ? (
             <Check className="h-3 w-3 shrink-0" aria-hidden />
           ) : connected.length > 0 ? (
             <SourceLogos sources={connected} />
@@ -69,10 +69,10 @@ export function ProfileChip() {
             <Plug className="h-3 w-3 shrink-0 text-gray-500" aria-hidden="true" />
           )
         }
-        label={assistant.author ? 'OpenAlex' : 'Researcher profile'}
+        label={researcher.author ? 'OpenAlex' : 'Researcher profile'}
         title={
-          assistant.author
-            ? 'OpenAlex · ' + assistant.author.name
+          researcher.author
+            ? 'OpenAlex · ' + researcher.author.name
             : connected.length
               ? 'Connected to ' +
                 connected.map(({ label }) => label).join(', ') +
@@ -82,13 +82,8 @@ export function ProfileChip() {
         onClick={() => setModal('profile')}
       />
       {modal === 'profile' && (
-        <AssistantProfileModal
-          profile={assistant}
-          name={[profile?.firstName || user?.firstName, profile?.lastName || user?.lastName]
-            .filter(Boolean)
-            .join(' ')}
-          university={profile?.universityName}
-          orcidConnected={profile?.isOrcidConnected}
+        <ResearcherProfileModal
+          profile={researcher}
           onClose={() => setModal(null)}
           onEditLinks={authorId != null ? () => setModal('links') : undefined}
         />

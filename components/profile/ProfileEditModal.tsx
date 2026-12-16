@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { toast } from 'react-hot-toast';
+import { ResearcherProfileSettings } from '@/components/profile/ResearcherProfileSettings';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
 import {
@@ -46,7 +47,7 @@ export function ProfileEditModal({
   maxWidth = 'max-w-5xl',
 }: ProfileEditModalProps) {
   const formId = useId();
-  const { refreshUser } = useUser();
+  const { user, refreshUser } = useUser();
   const [{ isLoading }, updateAuthorProfileData] = useUpdateAuthorProfileData();
   const wholeProfile = fields === ALL_PROFILE_FIELDS;
 
@@ -90,6 +91,11 @@ export function ProfileEditModal({
       }
     >
       {description && <p className="mb-4 text-sm text-gray-600">{description}</p>}
+      {wholeProfile && isOpen && user?.authorProfile?.id === authorId && (
+        <div className="mb-5">
+          <ResearcherProfileSettings />
+        </div>
+      )}
       <ProfileInformationForm
         onSubmit={handleSubmit}
         formId={formId}
