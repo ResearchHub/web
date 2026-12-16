@@ -310,8 +310,8 @@ function backersLegend(backerCount: number, hasDonateGg: boolean, isOpen: boolea
 }
 
 /**
- * The Donate.gg total, then what each of its biggest coins gave, with the rest
- * of the coins behind "Show more", and the money no named coin accounts for.
+ * The Donate.gg total, then what each of its biggest coins gave, with the
+ * other coins and the money no named coin accounts for behind "Show more".
  */
 function DonateGgLegendRows({
   donateGg,
@@ -322,15 +322,16 @@ function DonateGgLegendRows({
 }>) {
   const [expanded, setExpanded] = useState(false);
   const { coins, other } = donateGgBreakdown(donateGg);
-  const shown = expanded ? coins : coins.slice(0, LISTED_COINS);
-  const more = coins.length - LISTED_COINS;
-  const rows = shown.map(({ coin, amount }) => ({
+  const rows = coins.map(({ coin, amount }) => ({
     key: String(coin.id),
     label: coinLabel(coin),
     amount,
   }));
   // "Other" only means something beside named coins; alone it is the total.
-  const otherRow = coins.length > 0 && other.usd > 0;
+  if (coins.length > 0 && other.usd > 0) rows.push({ key: 'other', label: 'Other', amount: other });
+  // Past the biggest coins, the rest (Other included) waits behind "Show more".
+  const collapsible = coins.length > LISTED_COINS;
+  const shown = collapsible && !expanded ? rows.slice(0, LISTED_COINS) : rows;
   return (
     <>
       <div className="contents">
@@ -340,7 +341,7 @@ function DonateGgLegendRows({
         <dt className="text-white/80">Via Donate.gg</dt>
         <dd className="font-mono font-semibold tabular-nums">{format(donateGg)}</dd>
       </div>
-      {rows.map((row) => (
+      {shown.map((row) => (
         <div key={row.key} className="contents text-xs text-white/60">
           <span aria-hidden="true" />
           <dt className="truncate pl-2 font-mono" title={row.label}>
@@ -349,7 +350,7 @@ function DonateGgLegendRows({
           <dd className="font-mono tabular-nums">{format(row.amount)}</dd>
         </div>
       ))}
-      {more > 0 && (
+      {collapsible && (
         <div className="contents text-xs">
           <span aria-hidden="true" />
           <dt className="pl-2">
@@ -359,17 +360,10 @@ function DonateGgLegendRows({
               onClick={() => setExpanded((open) => !open)}
               className="text-white/60 underline-offset-2 hover:text-white hover:underline"
             >
-              {expanded ? 'Show less' : `Show ${more} more`}
+              {expanded ? 'Show less' : `Show ${rows.length - LISTED_COINS} more`}
             </button>
           </dt>
           <dd />
-        </div>
-      )}
-      {otherRow && (
-        <div className="contents text-xs text-white/60">
-          <span aria-hidden="true" />
-          <dt className="pl-2 font-mono">Other</dt>
-          <dd className="font-mono tabular-nums">{format(other)}</dd>
         </div>
       )}
     </>
