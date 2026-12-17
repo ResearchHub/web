@@ -40,8 +40,8 @@ const COUNT_PILL =
  * currency money is shown in; moderation and Expert Finder for those who have
  * them; Verify account for those who haven't; then signing out. On a phone,
  * where the bar has no wallet or notification icon, it lists My wallet and
- * the avatar carries the unread count. Help is the ? in the page's corner
- * (HelpCorner), and the site's places are in Explore and the footer.
+ * the avatar carries the unread count. Help and the site's places are in
+ * Explore (SiteNav), and the places in the footer too.
  */
 export function TopNavAccountMenu({
   user,

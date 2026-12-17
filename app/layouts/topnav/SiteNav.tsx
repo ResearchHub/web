@@ -4,10 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { cn } from '@/utils/styles';
 import { MENU_ROW } from '../components/HelpMenuItems';
+import { CONTACT_EMAIL, DOCS_URL } from '../components/helpLinks';
 import { ExploreVisual, type ExploreVisualKey } from './ExploreVisuals';
 
 type Place = { label: string; about: string; href: string; visual: ExploreVisualKey };
@@ -56,6 +57,20 @@ const PLACES: ReadonlyArray<Place> = [
   },
 ];
 
+/**
+ * Help, in a quieter row under the places: the docs (in a new tab), the
+ * changelog and an email to us. Plain links, so opening the menu fetches
+ * nothing for them.
+ */
+const HELP = [
+  { label: 'How it works', href: DOCS_URL, newTab: true },
+  { label: 'What’s new', href: '/changelog', newTab: false },
+  { label: 'Contact us', href: `mailto:${CONTACT_EMAIL}`, newTab: false },
+] as const;
+
+const HELP_ROW =
+  'flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-1.5 text-[13px] text-gray-500 outline-none transition-colors data-[highlighted]:bg-gray-50 data-[highlighted]:text-gray-900';
+
 const PILL =
   'inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap pl-3.5 pr-2.5 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-500/50';
 
@@ -75,7 +90,8 @@ const ON = { round: 'bg-gray-200 text-gray-900', square: 'bg-navy/10' } as const
  * An Explore pill beside the logo, on every page and on the Square, that opens
  * the site's places in one list. From tablet up, a panel beside them shows a
  * small scene of the row under the pointer (or keyboard) and says what it is;
- * it starts on the page you're on, else the first. Phones have no
+ * it starts on the page you're on, else the first. Under them, a row of help
+ * (HELP), in one line from tablet up and stacked on phones. Phones have no
  * hover, so they get the list alone. Its parent moves it 4px down
  * (translate-y-1), so its label lines up with the logo's wordmark, which sits
  * below the middle of the logo under the flask.
@@ -91,7 +107,7 @@ export function SiteNav({ shape = 'round' }: { readonly shape?: keyof typeof SHA
       align="start"
       sideOffset={8}
       onOpenChange={(open) => open && setShown(here ?? PLACES[0])}
-      className="flex gap-1.5 rounded-xl p-1.5 shadow-lg"
+      className="rounded-xl p-1.5 shadow-lg"
       trigger={
         <button type="button" className={cn(PILL, SHAPE[shape], here && ON[shape])}>
           Explore
@@ -99,25 +115,47 @@ export function SiteNav({ shape = 'round' }: { readonly shape?: keyof typeof SHA
         </button>
       }
     >
-      <div className="w-40">
-        {PLACES.map((place) => (
-          <DropdownMenu.Item key={place.label} asChild onFocus={() => setShown(place)}>
-            <Link
-              href={place.href}
-              aria-current={isOn(place.href) ? 'page' : undefined}
-              className={cn(MENU_ROW, 'text-gray-900', isOn(place.href) && 'font-medium')}
-            >
-              {place.label}
-            </Link>
+      <div className="flex gap-1.5">
+        <div className="w-40">
+          {PLACES.map((place) => (
+            <DropdownMenu.Item key={place.label} asChild onFocus={() => setShown(place)}>
+              <Link
+                href={place.href}
+                aria-current={isOn(place.href) ? 'page' : undefined}
+                className={cn(MENU_ROW, 'text-gray-900', isOn(place.href) && 'font-medium')}
+              >
+                {place.label}
+              </Link>
+            </DropdownMenu.Item>
+          ))}
+        </div>
+        <div aria-hidden="true" className="hidden w-60 rounded-lg bg-gray-50 p-2 tablet:!block">
+          <ExploreVisual name={shown.visual} />
+          <div className="px-1.5 pb-1 pt-2.5">
+            <p className="text-sm font-medium text-gray-900">{shown.label}</p>
+            <p className="mt-1 text-[13px] leading-snug text-gray-600">{shown.about}</p>
+          </div>
+        </div>
+      </div>
+      <div className="mt-1.5 flex flex-col border-t border-gray-100 pt-1.5 tablet:!flex-row tablet:!items-center">
+        {HELP.map(({ label, href, newTab }) => (
+          <DropdownMenu.Item key={label} asChild>
+            {href.startsWith('/') ? (
+              <Link href={href} className={HELP_ROW}>
+                {label}
+              </Link>
+            ) : (
+              <a
+                href={href}
+                className={HELP_ROW}
+                {...(newTab && { target: '_blank', rel: 'noopener noreferrer' })}
+              >
+                {label}
+                {newTab && <ArrowUpRight className="h-3 w-3 text-gray-400" aria-hidden="true" />}
+              </a>
+            )}
           </DropdownMenu.Item>
         ))}
-      </div>
-      <div aria-hidden="true" className="hidden w-60 rounded-lg bg-gray-50 p-2 tablet:!block">
-        <ExploreVisual name={shown.visual} />
-        <div className="px-1.5 pb-1 pt-2.5">
-          <p className="text-sm font-medium text-gray-900">{shown.label}</p>
-          <p className="mt-1 text-[13px] leading-snug text-gray-600">{shown.about}</p>
-        </div>
       </div>
     </BaseMenu>
   );

@@ -58,7 +58,7 @@ function OutRow({
 }
 
 /**
- * The help card's rows (see HelpCorner): Help (how ResearchHub works, what's
+ * The help card's rows (see HelpBarButton): Help (how ResearchHub works, what's
  * new, reporting a problem), then Contact us (a call, an email, Discord), then
  * our social accounts with About and the legal pages.
  */

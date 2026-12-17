@@ -1,6 +1,6 @@
 import { faXTwitter, faDiscord, faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 
-/** "How ResearchHub works" in the help card (HelpMenuItems). */
+/** "How it works" in Explore (SiteNav) and the workspace's help card (HelpMenuItems). */
 export const DOCS_URL = 'https://docs.researchhub.com/';
 /** "Report a problem" in the help card. */
 export const SUPPORT_FORM_URL = 'https://airtable.com/appuhMJaf1kb3ic8e/pagYeh6cB9sgiTIgx/form';
@@ -30,7 +30,7 @@ export const ABOUT_LINKS = [
 /**
  * The footer on every page (SiteFooter, the homepage's HomeFooter and the Square's Footer): the
  * site's places, Peer review and Journal among them, then About, the legal
- * pages and an email to us. Help is the ? in the corner (HelpCorner).
+ * pages and an email to us. Help is at the foot of Explore (SiteNav).
  */
 export const FOOTER_LINKS = [
   { label: 'RFPs', href: '/fund' },

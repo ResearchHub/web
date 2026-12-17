@@ -14,7 +14,7 @@ import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { useTopBarSlot } from '@/contexts/TopBarSlotContext';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
-import { HelpBarButton } from '../components/HelpCorner';
+import { HelpBarButton } from '../components/HelpBarButton';
 import { PublishMenu } from '../PublishMenu';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
@@ -31,9 +31,8 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
  * (TopNavIcons), and the avatar's menu, which holds My funding, the AI agent
  * connection and the currency. On a phone the bar keeps the + and the
  * avatar, whose menu holds the icons' places too, and Sign up, which opens
- * the same sign-in as Log in. Help and Contact us are the ? in the page's
- * bottom left corner (HelpCorner); the site's places are in its footer too
- * (SiteFooter).
+ * the same sign-in as Log in. Help and Contact us are at the foot of
+ * Explore; the site's places are in the page's footer too (SiteFooter).
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
  * right under the bar, and search off for visitors, whom that page leads to

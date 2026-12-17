@@ -13,7 +13,6 @@ import { usePageLayoutState } from './hooks/usePageLayoutState';
 import { TopNavContainer } from './components/TopNavContainer';
 import { PullToRefresh } from './components/PullToRefresh';
 import { PageBack, backFallbackAt } from './components/PageBack';
-import { HelpCorner } from './components/HelpCorner';
 import { SiteFooter } from './components/SiteFooter';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { EDGE_SIDEBAR_COLUMNS, PAGE_BOX, PAGE_COLUMNS, type ContentWidth } from './pageWidth';
@@ -234,9 +233,6 @@ function PageLayoutInner({
             </div>
           </div>
         )}
-
-        {/* Help and Contact us. The workspace has its ? in the top bar instead. */}
-        {!fullBleed && <HelpCorner />}
       </div>
     </ScrollContainerProvider>
   );

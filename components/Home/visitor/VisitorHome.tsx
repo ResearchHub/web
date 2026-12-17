@@ -26,7 +26,6 @@ import { CallsPhone } from './CallsPhone';
 import { Choice } from './Choice';
 import { Example } from './Example';
 import { DraftChoices } from './DraftChoices';
-import { HelpCorner } from '@/app/layouts/components/HelpCorner';
 import { Giving } from './Giving';
 import { Header } from './Header';
 import { Join, openRfps } from './Join';
@@ -296,8 +295,6 @@ function Page() {
             <Join rfps={open.slice(0, JOIN_COUNT)} isLoading={isLoading} />
             <HomeFooter />
           </div>
-          {/* Help and Contact us, as on every page. */}
-          <HelpCorner />
         </div>
       </MotionConfig>
     </VisitorContext.Provider>

@@ -20,8 +20,8 @@ const LINK = cn(
 /**
  * The logo and the Explore menu (SiteNav, square here, which lists Agents),
  * then (for a funder) a call with us, Log in and Sign up. It stays at the top
- * while the page scrolls. Help is the ? in the corner (HelpCorner); the
- * site's places are in Explore and the footer.
+ * while the page scrolls. Help and the site's places are in Explore, and the
+ * places in the footer too.
  */
 export function Header({ className }: { readonly className?: string }) {
   const { side } = useVisitor();
