@@ -53,7 +53,7 @@ function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: ()
       })}
       onClick={onOpen}
       className={cn(
-        'group relative isolate flex flex-col justify-between overflow-hidden p-[4.4cqw] text-white transition-colors duration-500 focus-visible:z-[1] focus-visible:outline-none focus-visible:ring-4',
+        'group relative isolate flex flex-col justify-between overflow-hidden p-[4.4cqmin] text-white transition-colors duration-500 focus-visible:z-[1] focus-visible:outline-none focus-visible:ring-4',
         tone.fill,
         tone.fillHover,
         tone.ring
@@ -83,15 +83,15 @@ function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: ()
           </span>
         </>
       )}
-      <h3 className="line-clamp-4 text-[4.5cqw] font-semibold leading-[1.12] tracking-[-0.03em] [overflow-wrap:anywhere]">
+      <h3 className="line-clamp-4 text-[4.5cqmin] font-semibold leading-[1.12] tracking-[-0.03em] [overflow-wrap:anywhere]">
         {content.grant.shortTitle || content.title}
       </h3>
-      <p className="flex items-end justify-between gap-2 text-[4.5cqw] font-semibold leading-none">
+      <p className="flex items-end justify-between gap-2 text-[4.5cqmin] font-semibold leading-none">
         <span>
           <span className={cn(AMOUNT, 'tracking-[-0.04em]')}>
             {formatCompactAmount(usd, { wholeThousands: true })}
           </span>{' '}
-          <span className="text-[3.6cqw] font-medium opacity-80">{word}</span>
+          <span className="text-[3.6cqmin] font-medium opacity-80">{word}</span>
         </span>
         {isAwardMechanism(content.grant.fundingMechanism) && <KindBadge kind="prize" onDark />}
       </p>
@@ -122,7 +122,7 @@ export function Join({
     <aside aria-labelledby="join" className={cn(FRAME, SQUARE_GRID, 'w-full grow')}>
       <div
         className={cn(
-          'grid h-[--side] w-[--side] shrink-0 grid-cols-2 grid-rows-2 gap-[1.6%] [container-type:inline-size]',
+          'grid h-[--side] w-[--wide] shrink-0 grid-cols-2 grid-rows-2 gap-[1.6%] [container-type:size]',
           AT_SQUARE
         )}
       >
@@ -138,14 +138,14 @@ export function Join({
             href="/fund"
             onClick={() => analytics.ctaClicked('see_all_rfps')}
             className={cn(
-              'col-span-2 row-span-2 flex items-end justify-between p-[6.4cqw] text-[10cqw] font-semibold leading-[0.96] tracking-[-0.05em] text-white transition-colors focus-visible:outline-none focus-visible:ring-4',
+              'col-span-2 row-span-2 flex items-end justify-between p-[6.4cqmin] text-[10cqmin] font-semibold leading-[0.96] tracking-[-0.05em] text-white transition-colors focus-visible:outline-none focus-visible:ring-4',
               tone.fill,
               tone.fillHover,
               tone.ring
             )}
           >
             {ALL_RFPS}
-            <ArrowRight className="h-[10cqw] w-[10cqw]" strokeWidth={1.9} aria-hidden />
+            <ArrowRight className="h-[10cqmin] w-[10cqmin]" strokeWidth={1.9} aria-hidden />
           </Link>
         ) : (
           Array.from({ length: SHOWN - rfps.length }, (_, i) => (

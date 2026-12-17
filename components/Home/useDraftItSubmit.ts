@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { handOffPrompt } from '@/components/AIMode/promptHandoff';
+import { handOffPrompt, type HandOffChoices } from '@/components/AIMode/promptHandoff';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import { newDraftTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
 
@@ -15,6 +15,7 @@ const RETRY_AFTER_MS = 6000;
  * handed over, where they go out as the first message. The workspace creates
  * the draft and its chat, exactly as if they had been typed there; a
  * signed-out visitor signs in there first and the words wait for them.
+ * `choices` (a scientist's ORCID and privacy) go with the words.
  */
 export function useDraftItSubmit(intent: FundingIntent = 'fund') {
   const router = useRouter();
@@ -29,11 +30,11 @@ export function useDraftItSubmit(intent: FundingIntent = 'fund') {
     return () => clearTimeout(timer);
   }, [sending]);
 
-  const submit = (text: string) => {
+  const submit = (text: string, choices?: HandOffChoices) => {
     const prompt = text.trim();
     if (sending || !prompt) return;
     setSending(true);
-    handOffPrompt(prompt, intent);
+    handOffPrompt(prompt, intent, choices);
     router.push(workspaceHref(newDraftTarget(intent)));
   };
 

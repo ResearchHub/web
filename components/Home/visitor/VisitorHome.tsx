@@ -18,33 +18,38 @@ import {
   type RfpKind,
   type Side,
 } from './content';
-import { EXAMPLE, SHOWN_RFPS, type ExampleId } from './examples';
+import { EXAMPLE, SHOWN_RFPS } from './examples';
 import { AgentsMark } from './AgentsMark';
 import { AllSteps } from './AllSteps';
 import { Approved } from './Approved';
 import { Ask } from './Ask';
+import { CallsPhone } from './CallsPhone';
 import { Choice } from './Choice';
 import { Connect } from './Connect';
 import { Example } from './Example';
+import { DraftChoices } from './DraftChoices';
 import { Footer } from './Footer';
 import { Giving } from './Giving';
 import { Header } from './Header';
 import { Join, openRfps } from './Join';
 import { Next } from './Next';
-import { OpenNow } from './OpenNow';
 import { AT_SQUARE, AT_TEXT, AT_UNDER, AT_WORD, FADE, FRAME, SQUARE_GRID, WORD } from './parts';
 import { TONES, VisitorContext, type Visitor } from './side';
 import { SideTabs } from './SideTabs';
 import { SHAPES } from './shapes';
 import { Preview } from './Preview';
+import { Rail } from './Rail';
+import { RailPreview } from './RailPreview';
+import { toRailRfp, type RailRfp } from './railRfps';
 import { Square } from './Square';
 import { Stops } from './Stops';
 import { useApproval } from './useApproval';
+import { useCallsLook } from './useCallsLook';
 import { TRACK_HEIGHT, useSteps } from './useSteps';
 import { useWishPrompt } from './useWishPrompt';
 
-/** How many open RFPs a scientist's first screen lists, and the last screen shows. */
-const OPEN_NOW_COUNT = 3;
+/** How many open RFPs the first screen's rail lists (a phone, two), and the last screen shows. */
+const RAIL_COUNT = 3;
 const JOIN_COUNT = 4;
 /** How many open RFPs a scientist's Match step can point at. */
 const MATCH_COUNT = 12;
@@ -65,12 +70,16 @@ export function VisitorHome() {
   // A funder's pick on the Plan step: the example as an open call or as a prize.
   const [kind, setKind] = useState<RfpKind>('open');
   const [wish, setWish] = useState('');
+  // A scientist's choices in the square, sent with their sentence.
   const [privacy, setPrivacy] = useState<Privacy>('private');
-  // A real RFP under the square, pointed at on the first screen.
-  const [previewId, setPreviewId] = useState<ExampleId | null>(null);
-  const previewed = SHOWN_RFPS.find(({ id }) => id === previewId);
+  const [connectOrcid, setConnectOrcid] = useState(false);
   const { page, track, step, goTo } = useSteps();
-  const prompt = useWishPrompt({ side, wish, onWish: setWish });
+  const prompt = useWishPrompt({
+    side,
+    wish,
+    onWish: setWish,
+    choices: { isPublic: privacy === 'public', connectOrcid },
+  });
   const { stage, blue, approved, approve, restart } = useApproval({
     step,
     field: prompt.field,
@@ -79,7 +88,7 @@ export function VisitorHome() {
       goTo(0);
     },
   });
-  // Loaded once, for the scientist's first screen and the last one.
+  // Loaded once, for the first screen's rail, a scientist's Match step and the last screen.
   const { entries, isLoading } = useOpenFunding();
   const open = useMemo(() => openRfps(entries, MATCH_COUNT), [entries]);
   // The real RFPs under the square, as the feed has them, for a funder's first screen.
@@ -90,6 +99,20 @@ export function VisitorHome() {
       ),
     [entries]
   );
+  // The first screen's rail: the open RFPs with the most money.
+  const rail = useMemo(() => open.slice(0, RAIL_COUNT).map(toRailRfp), [open]);
+  // The real RFP the steps follow, drawn as the rail draws one.
+  const real = useMemo(() => {
+    const entry = examples.find(({ content }) => content.id === EXAMPLE.postId);
+    return entry ? toRailRfp(entry) : null;
+  }, [examples]);
+  // For review: how a phone shows the open calls, by `?calls=`.
+  const calls = useCallsLook();
+  // One on the rail pointed at: the square shows it.
+  const [pointed, setPointed] = useState<RailRfp | null>(null);
+  const pointedRfp = pointed?.example
+    ? SHOWN_RFPS.find(({ id }) => id === pointed.example)
+    : undefined;
   const visitor = useMemo<Visitor>(
     () => ({
       side,
@@ -103,9 +126,11 @@ export function VisitorHome() {
   const { word, title, text } = STEPS[side][step];
   const shape = SHAPES[side][step];
 
+  // The other side starts from its own first screen.
   const switchSide = (next: Side) => {
     if (next === side) return;
     setSide(next);
+    if (window.scrollY > 0) goTo(0);
     analytics.tabSwitched(next === 'fund' ? 'funders' : 'scientists');
   };
 
@@ -137,50 +162,94 @@ export function VisitorHome() {
                 <div className={cn(FRAME, SQUARE_GRID, 'h-full')}>
                   <div
                     ref={blue}
-                    className={cn('relative h-[--side] w-[--side] shrink-0', AT_SQUARE)}
+                    // Sized by its shorter side: what is in it, and the preview over it, scale with that.
+                    className={cn(
+                      'relative h-[--side] w-[--wide] shrink-0 [container-type:size]',
+                      AT_SQUARE
+                    )}
                   >
                     <SideTabs onSide={switchSide} />
                     <Square step={step} onDecide={approve}>
-                      <Ask prompt={prompt} wish={wish} />
+                      <Ask
+                        prompt={prompt}
+                        wish={wish}
+                        choices={
+                          side === 'need_funding' ? (
+                            <DraftChoices
+                              connectOrcid={connectOrcid}
+                              onConnectOrcid={setConnectOrcid}
+                              privacy={privacy}
+                              onPrivacy={setPrivacy}
+                            />
+                          ) : (
+                            <Giving />
+                          )
+                        }
+                      />
                     </Square>
                     <AnimatePresence>
-                      {step === 0 && side === 'fund' && previewed && (
-                        <Preview
-                          key={previewed.id}
-                          rfp={previewed}
-                          entry={examples.find(({ content }) => content.id === previewed.postId)}
-                        />
-                      )}
+                      {step === 0 &&
+                        pointed &&
+                        (pointedRfp ? (
+                          <Preview
+                            key={pointed.key}
+                            rfp={pointedRfp}
+                            entry={examples.find(({ content }) => content.id === pointedRfp.postId)}
+                          />
+                        ) : (
+                          <RailPreview key={pointed.key} rfp={pointed} />
+                        ))}
                     </AnimatePresence>
                   </div>
 
-                  {/* Under the square; on a phone only a funder's first screen shows it here. */}
+                  {/* Under the square: on the first screen, the rail on a phone or an upright tablet. */}
                   <div
                     className={cn(
-                      step === 0 && side === 'fund' ? 'block' : 'hidden',
+                      step === 0
+                        ? 'block [@media(min-width:768px)_and_(max-width:1099px)_and_(orientation:landscape)]:hidden'
+                        : 'hidden',
                       'min-h-10 right-sidebar:block',
                       AT_UNDER
                     )}
                   >
-                    <Example step={step} examples={examples} onPreview={setPreviewId} />
+                    {step === 0 &&
+                      (calls === 'now' ? (
+                        <Rail rfps={rail} onPreview={setPointed} className="right-sidebar:hidden" />
+                      ) : (
+                        <>
+                          <CallsPhone look={calls} rfps={rail} className="tablet:hidden" />
+                          <Rail
+                            rfps={rail}
+                            onPreview={setPointed}
+                            className="hidden tablet:block right-sidebar:hidden"
+                          />
+                        </>
+                      ))}
                   </div>
 
-                  <div className={AT_WORD}>
+                  <div
+                    className={cn(
+                      AT_WORD,
+                      // On a landscape tablet the pitch starts level with the square's top, clear of the rail under it.
+                      step === 0 &&
+                        '[@media(min-width:768px)_and_(max-width:1099px)_and_(orientation:landscape)]:self-start'
+                    )}
+                  >
                     <AnimatePresence mode="wait" initial={false}>
                       {step === 0 ? (
-                        <motion.div
-                          key={`pitch-${side}`}
-                          {...FADE}
-                          // On a phone, a little more room above and below than between the rest.
-                          className="flex items-center gap-3.5 py-2 tablet:gap-4 tablet:py-0 [@media(max-width:767px)_and_(max-height:720px)]:py-0 right-sidebar:flex-col right-sidebar:items-start right-sidebar:gap-5"
-                        >
-                          <AgentsMark
-                            tone={visitor.tone}
-                            className="h-10 w-10 tablet:h-12 tablet:w-12"
-                          />
-                          <p className="text-balance text-[15px] leading-snug tablet:text-lg right-sidebar:max-w-[13em] right-sidebar:text-2xl right-sidebar:leading-snug">
-                            {PITCH[side]}
-                          </p>
+                        <motion.div key={`pitch-${side}`} {...FADE}>
+                          <div
+                            // On a phone, a little more room above and below than between the rest.
+                            className="flex items-center gap-3.5 py-2 tablet:gap-4 tablet:py-0 [@media(max-width:767px)_and_(max-height:720px)]:py-0 right-sidebar:flex-col right-sidebar:items-start right-sidebar:gap-5"
+                          >
+                            <AgentsMark
+                              tone={visitor.tone}
+                              className="h-10 w-10 tablet:h-12 tablet:w-12"
+                            />
+                            <p className="text-balance text-[15px] leading-snug tablet:text-lg right-sidebar:max-w-[13em] right-sidebar:text-2xl right-sidebar:leading-snug">
+                              {PITCH[side]}
+                            </p>
+                          </div>
                         </motion.div>
                       ) : (
                         <motion.p key={word} {...FADE} className={WORD}>
@@ -194,11 +263,11 @@ export function VisitorHome() {
                     <AnimatePresence mode="wait" initial={false}>
                       {step === 0 ? (
                         <motion.div key={`first-${side}`} {...FADE}>
-                          {side === 'fund' ? (
-                            <Giving />
-                          ) : (
-                            <OpenNow rfps={open.slice(0, OPEN_NOW_COUNT)} />
-                          )}
+                          <Rail
+                            rfps={rail}
+                            onPreview={setPointed}
+                            className="hidden [@media(min-width:768px)_and_(max-width:1099px)_and_(orientation:landscape)]:block right-sidebar:block"
+                          />
                         </motion.div>
                       ) : (
                         <motion.div key={`${side}-${step}`} {...FADE} className="max-w-[21em]">
@@ -230,7 +299,11 @@ export function VisitorHome() {
                           {side === 'need_funding' && shape === 'field' && (
                             <Connect className="mt-4" />
                           )}
-                          <Example step={step} className="mt-3 right-sidebar:hidden" />
+                          <Example
+                            step={step}
+                            rfp={real}
+                            className="mt-3 tablet:mt-5 right-sidebar:mt-8"
+                          />
                         </motion.div>
                       )}
                     </AnimatePresence>

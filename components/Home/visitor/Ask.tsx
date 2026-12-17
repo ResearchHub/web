@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
@@ -8,8 +9,16 @@ import { useVisitor } from './side';
 import type { WishPrompt } from './useWishPrompt';
 import { WishField } from './WishField';
 
-/** The title, the sentence to finish and its button, inside the square. */
-export function Ask({ prompt, wish }: { readonly prompt: WishPrompt; readonly wish: string }) {
+/** The title, the sentence to finish and its button, inside the square; `choices` (a scientist's ORCID and privacy, a funder's facts) go between the last two. */
+export function Ask({
+  prompt,
+  wish,
+  choices,
+}: {
+  readonly prompt: WishPrompt;
+  readonly wish: string;
+  readonly choices?: ReactNode;
+}) {
   const { side, tone } = useVisitor();
   return (
     <form
@@ -19,7 +28,7 @@ export function Ask({ prompt, wish }: { readonly prompt: WishPrompt; readonly wi
       }}
       className="flex h-full flex-col text-white"
     >
-      <h1 className="mb-[3cqw] text-[12.6cqw] font-semibold leading-[0.98] tracking-[-0.05em]">
+      <h1 className="mb-[3cqmin] text-[12.6cqmin] font-semibold leading-[0.98] tracking-[-0.05em]">
         {TITLE.map((line) => (
           <span key={line} className="block">
             {line}{' '}
@@ -34,12 +43,13 @@ export function Ask({ prompt, wish }: { readonly prompt: WishPrompt; readonly wi
           </p>
         )}
       </div>
+      {choices}
       <Button
         type="submit"
         disabled={prompt.sending}
         className={cn(
           tone.plain,
-          'mt-[5cqw] h-[50px] w-full shrink-0 justify-between px-4 text-[17px] font-semibold right-sidebar:h-16 right-sidebar:px-6 right-sidebar:text-xl'
+          'mt-[5cqmin] h-[50px] w-full shrink-0 justify-between px-4 text-[17px] font-semibold right-sidebar:h-16 right-sidebar:px-6 right-sidebar:text-xl'
         )}
       >
         {prompt.sending ? SENDING : PROMPT[side].action}

@@ -37,7 +37,7 @@ export function Preview({ rfp, entry }: { readonly rfp: ShownRfp; readonly entry
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: { duration: 0.25 } }}
       exit={{ opacity: 0, transition: { duration: 0.2 } }}
-      className="pointer-events-none absolute inset-0 z-[5] isolate flex flex-col justify-between overflow-hidden bg-navy p-[6.4%] text-white [container-type:inline-size]"
+      className="pointer-events-none absolute inset-0 z-[5] isolate flex flex-col justify-between overflow-hidden bg-navy p-[6.4cqmin] text-white [container-type:size]"
     >
       {cover && (
         <>
@@ -57,14 +57,14 @@ export function Preview({ rfp, entry }: { readonly rfp: ShownRfp; readonly entry
           <KindBadge
             kind={rfp.kind}
             onDark
-            className="px-[1.2cqw] text-[2.8cqw] [&>svg]:h-[3cqw] [&>svg]:w-[3cqw]"
+            className="px-[1.2cqmin] text-[2.8cqmin] [&>svg]:h-[3cqmin] [&>svg]:w-[3cqmin]"
           />
         </p>
-        <h3 className="mt-[2.4cqw] text-balance text-[7.4cqw] font-semibold leading-[1.04] tracking-[-0.04em]">
+        <h3 className="mt-[2.4cqmin] text-balance text-[7.4cqmin] font-semibold leading-[1.04] tracking-[-0.04em]">
           {rfp.title}
         </h3>
         {organization && (
-          <p className="mt-[2cqw] text-[3.6cqw] font-medium text-white/80">
+          <p className="mt-[2cqmin] text-[3.6cqmin] font-medium text-white/80">
             {PREVIEW.by} {organization}
           </p>
         )}
@@ -72,23 +72,23 @@ export function Preview({ rfp, entry }: { readonly rfp: ShownRfp; readonly entry
 
       <div>
         {prizes && (
-          <ol className="mb-[3.4cqw] flex gap-[1.6cqw]">
+          <ol className="mb-[3.4cqmin] flex gap-[1.6cqmin]">
             {prizes.map((amount, place) => (
               <li
                 key={PLACES[place]}
-                className="border border-white/40 bg-navy px-[2.6cqw] py-[1.8cqw]"
+                className="border border-white/40 bg-navy px-[2.6cqmin] py-[1.8cqmin]"
               >
-                <span className="block text-[3.2cqw] font-medium text-white/75">
+                <span className="block text-[3.2cqmin] font-medium text-white/75">
                   {PLACES[place]}
                 </span>
-                <span className={cn(AMOUNT, 'text-[5.2cqw] font-semibold leading-none')}>
+                <span className={cn(AMOUNT, 'text-[5.2cqmin] font-semibold leading-none')}>
                   {formatCompactAmount(amount, { wholeThousands: true })}
                 </span>
               </li>
             ))}
           </ol>
         )}
-        <ul className="text-[3.9cqw] leading-[1.35] text-white/90">
+        <ul className="text-[3.9cqmin] leading-[1.35] text-white/90">
           {rfp.facts.map((fact) => (
             <li key={fact}>
               <Amounts text={fact} />
@@ -96,7 +96,7 @@ export function Preview({ rfp, entry }: { readonly rfp: ShownRfp; readonly entry
           ))}
         </ul>
         {funders && funders.total > 0 && (
-          <div className="mt-[3.4cqw] text-[3.4cqw]">
+          <div className="mt-[3.4cqmin] text-[3.4cqmin]">
             <CardFunders
               total={funders.total}
               faces={funders.top.map(({ fullName, profileImage, authorProfileId }) => ({

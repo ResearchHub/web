@@ -14,21 +14,14 @@ const ENOUGH = 8;
 /** Speed is measured over this long, in ms: single events are uneven when the page is busy. */
 const WINDOW = 140;
 
-/**
- * Going up, how far the wheel has to keep turning, in px, for each step after
- * the first. A hard trackpad swipe turns a few thousand, a gentle one a few hundred.
- */
-const CLIMB = 320;
-
 type Direction = 1 | -1;
 
 /**
  * Turns the wheel or trackpad into pushes, down (1) or up (-1), instead of
- * scrolling. Down, however hard the push, and however long a trackpad keeps
- * rolling after it, it counts once. A new swipe while it still rolls counts
- * again, and so does turning on without a pause. Up is fast: a push counts at
- * once, and again for every `CLIMB` it goes on turning, with no rest between.
- * Where `isFree` says so, the page scrolls as usual.
+ * scrolling. However hard the push, and however long a trackpad keeps rolling
+ * after it, it counts once. A new swipe while it still rolls counts again, and so
+ * does turning on without a pause. Where `isFree` says so, the page scrolls as
+ * usual.
  */
 export function usePush(
   page: RefObject<HTMLElement | null>,
@@ -52,8 +45,6 @@ export function usePush(
     let fastest = 0;
     let slowest = 0;
     let scrolling = false;
-    /** How far the wheel has turned up since the last step up, while it goes on turning up. */
-    let climbed: number | null = null;
 
     const onWheel = (event: WheelEvent) => {
       // Pinching to zoom, and scrolling sideways, stay the browser's.
@@ -71,21 +62,6 @@ export function usePush(
         if (rested) heading = 0;
       }
 
-      if (direction < 0 && !scrolling && !handlers.current.isFree(delta)) {
-        if (event.cancelable) event.preventDefault();
-        if (fresh || climbed === null) climbed = CLIMB - ENOUGH;
-        climbed -= delta;
-        while (climbed >= CLIMB) {
-          climbed -= CLIMB;
-          handlers.current.onPush(-1);
-        }
-        // Turning down again waits for the page to settle.
-        turned = 0;
-        pushed = now;
-        heading = -1;
-        return;
-      }
-      climbed = null;
       if (fresh || Math.sign(turned) === -direction) turned = 0;
       turned += delta;
       turns = [...turns.filter(({ at }) => now - at < WINDOW), { at: now, by: Math.abs(delta) }];

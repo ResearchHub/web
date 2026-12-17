@@ -33,7 +33,7 @@ const ARRIVE = {
   exit: { opacity: 0, transition: { duration: 0.15 } },
 } as const;
 
-const LABEL = 'text-[5.4cqw] font-semibold leading-[1.08] tracking-[-0.03em] text-white';
+const LABEL = 'text-[5.4cqmin] font-semibold leading-[1.08] tracking-[-0.03em] text-white';
 
 /**
  * The one square: blue for a funder's budget, green for a scientist's work. It
@@ -99,7 +99,7 @@ export function Square({
         setHeld(false);
         setPointed(null);
       }}
-      className="absolute inset-0 isolate [container-type:inline-size]"
+      className="absolute inset-0 isolate [container-type:size]"
     >
       <motion.div
         aria-hidden
@@ -141,7 +141,7 @@ export function Square({
               <motion.div
                 key={`${side}-${rfp.id}-${shape}`}
                 {...ARRIVE}
-                className={cn(LABEL, 'absolute inset-0 flex flex-col justify-between p-[4.4cqw]')}
+                className={cn(LABEL, 'absolute inset-0 flex flex-col justify-between p-[4.4cqmin]')}
               >
                 <span>{labels[i]}</span>
                 {amounts && (
@@ -155,7 +155,7 @@ export function Square({
 
       <AnimatePresence initial={false}>
         {step === 0 && children && (
-          <motion.div key="ask" {...ARRIVE} className="absolute inset-0 z-[2] p-[6.4cqw]">
+          <motion.div key="ask" {...ARRIVE} className="absolute inset-0 z-[2] p-[6.4cqmin]">
             {children}
           </motion.div>
         )}
@@ -173,12 +173,12 @@ export function Square({
                 key={who}
                 className={cn(
                   LABEL,
-                  'flex flex-col justify-between p-[4.4cqw]',
+                  'flex flex-col justify-between p-[4.4cqmin]',
                   i === 1 && tone.onPale
                 )}
               >
                 <span>{who}</span>
-                <Check delay={0.9 + i * 0.7} className="w-[24cqw] self-center pb-[12cqw]" />
+                <Check delay={0.9 + i * 0.7} className="w-[24cqmin] self-center pb-[12cqmin]" />
                 <span aria-hidden />
               </div>
             ))}
@@ -191,7 +191,7 @@ export function Square({
             type="button"
             onClick={onDecide}
             className={cn(
-              'group absolute inset-0 z-[2] flex flex-col justify-between p-[6.4cqw] text-left font-semibold leading-[0.96] tracking-[-0.05em] text-white transition-colors focus-visible:outline-none focus-visible:ring-4',
+              'group absolute inset-0 z-[2] flex flex-col justify-between p-[6.4cqmin] text-left font-semibold leading-[0.96] tracking-[-0.05em] text-white transition-colors focus-visible:outline-none focus-visible:ring-4',
               tone.fillHover,
               tone.ring
             )}
@@ -201,23 +201,23 @@ export function Square({
                 className={cn(
                   AMOUNT,
                   'block tracking-[-0.06em]',
-                  figure.length > 8 ? 'text-[11.5cqw]' : 'text-[14cqw]'
+                  figure.length > 8 ? 'text-[11.5cqmin]' : 'text-[14cqmin]'
                 )}
               >
                 {figure}
               </span>
               {side === 'need_funding' && rfp.award.word && (
-                <span className="mt-[1cqw] block text-[6cqw] tracking-[-0.03em] opacity-80">
+                <span className="mt-[1cqmin] block text-[6cqmin] tracking-[-0.03em] opacity-80">
                   {rfp.award.word}
                 </span>
               )}
             </span>{' '}
-            <span className="flex items-center justify-between text-[15cqw]">
+            <span className="flex items-center justify-between text-[15cqmin]">
               {DECIDE[side]}
               <ArrowRight
                 aria-hidden
                 strokeWidth={1.9}
-                className="h-[13cqw] w-[13cqw] transition-transform duration-300 group-hover:translate-x-[1.6cqw] motion-reduce:transition-none"
+                className="h-[13cqmin] w-[13cqmin] transition-transform duration-300 group-hover:translate-x-[1.6cqmin] motion-reduce:transition-none"
               />
             </span>
           </motion.button>

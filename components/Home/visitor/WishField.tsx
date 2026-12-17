@@ -28,7 +28,7 @@ export function WishField({
   const { field, id, asking, writing, placeholder } = prompt;
   const type = cn(
     TYPE,
-    wish.length > LONG ? 'text-[4.6cqw]' : 'text-[6cqw] right-sidebar:text-[5.6cqw]'
+    wish.length > LONG ? 'text-[4.6cqmin]' : 'text-[6cqmin] right-sidebar:text-[5.6cqmin]'
   );
   return (
     <div className={cn('relative whitespace-pre-wrap [overflow-wrap:anywhere]', type)}>

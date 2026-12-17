@@ -1,4 +1,3 @@
-import { DAF_SPONSORS } from '@/components/Funding/lib/constants';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import { Globe, Lock, Megaphone, Trophy } from 'lucide-react';
 import type { ChoiceOption } from './Choice';
@@ -45,9 +44,6 @@ export const EMPTY = 'Finish the sentence first';
 /** The longest wish that fits in the square. */
 export const LONGEST = 150;
 
-/** How many donor-advised funds' logos follow "Supports DAFs": the largest. */
-const DAF_LOGOS = 5;
-
 /** A funder's first screen, on the right: three facts about giving, a line each. */
 export const GIVING = {
   tax: 'Tax deductible',
@@ -55,21 +51,18 @@ export const GIVING = {
     'We focus on institutions with a nonprofit entity, so your gift can reduce your tax burden.',
   taxStrategy: 'Make it part of your strategy, and we only source labs with a nonprofit entity.',
   daf: 'Supports DAFs',
+  /** On a short phone, where the three must share one line. */
+  dafShort: 'DAFs',
   /** On hover: every donor-advised fund the fund panel takes. */
   dafTitle: 'Give from any of these',
   dafOther: 'Or any other DAF.',
   matching: 'Matching eligible',
+  matchingShort: 'Matching',
   matchingWhy: 'Funding calls (RFPs) are eligible for community contributions.',
-  sponsors: Object.values(DAF_SPONSORS)
-    .filter(({ logo }) => logo != null)
-    .slice(0, DAF_LOGOS),
 } as const;
 
-/** A scientist's first screen: RFPs open now, from the live feed. */
-export const OPEN_NOW = 'Open for proposals';
-
-/** A funder's first screen: the real RFPs the steps can follow; a row walks through one. */
-export const EXAMPLES = 'Examples';
+/** Over the open RFPs beside the square, on both tabs. */
+export const OPEN_CALLS = 'Open calls';
 
 /** On the square while one of those is pointed at. */
 export const PREVIEW = { by: 'By' } as const;
@@ -95,7 +88,7 @@ export const STEPS: Record<Side, readonly Step[]> = {
     {
       word: 'Source',
       title: 'AI agents source elite researchers',
-      text: 'They search papers, labs and track records, then invite the people best placed to do the work.',
+      text: 'Search papers, labs and invite people best fit to do the work.',
     },
     {
       word: 'Review',
@@ -143,8 +136,8 @@ export const STEP_COUNT = 5;
 /** At the foot of the first screen: that there is more below. */
 export const CUE = 'See how it works';
 
-/** Under the square from the second step on: the RFP the steps follow. */
-export const REAL = { label: 'Real example:', see: 'See it' } as const;
+/** Beside the square from the second step on (under it on a phone): the RFP the steps follow. */
+export const REAL = 'Example';
 
 /** What the two people in the review are. */
 export const REVIEWERS = ['AI', 'Scientists'] as const;
@@ -192,28 +185,35 @@ export const RFP_KIND_LABEL = 'Kind of RFP';
 /** A prize's three places, first to third. */
 export const PLACES = ['1st place', '2nd place', '3rd place'] as const;
 
-/** A scientist's Draft step: who sees the draft. */
+/** Who sees a scientist's proposal: picked in the square, shown again on the Draft step. */
 export type Privacy = 'private' | 'public';
 export const PRIVACY: readonly ChoiceOption<Privacy>[] = [
   {
     id: 'private',
     label: 'Private',
-    text: 'Only you, and people you share it with, see it until you submit.',
+    text: 'Only you and peer reviewers see it.',
     icon: Lock,
   },
   {
     id: 'public',
     label: 'Public',
-    text: 'Share it as you write and get feedback early.',
+    text: 'Anyone can read it and help fund it.',
     icon: Globe,
   },
 ];
-export const PRIVACY_LABEL = 'Who sees your draft';
+export const PRIVACY_LABEL = 'Who sees your proposal';
+
+/** A scientist's first screen, in the square: their ORCID, connected once they have signed in. */
+export const ORCID = {
+  verb: 'Connect',
+  name: 'ORCID',
+  why: 'After you sign in, we connect it, so the AI drafts from your own papers.',
+} as const;
 
 /** A scientist's Match step: where their papers can be loaded from. */
 export const CONNECT = {
   title: 'Load your work from',
-  text: 'Connect one, and AI reads your papers to find better fits.',
+  text: 'Once connected, the AI reads your papers to find better fits.',
 } as const;
 
 /** The badge on an RFP that pays prizes. */

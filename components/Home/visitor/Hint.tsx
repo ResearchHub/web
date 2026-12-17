@@ -30,6 +30,7 @@ export function Hint({
   title,
   children,
   aboveParent = false,
+  onColour = false,
   className,
   panelClassName,
 }: {
@@ -38,6 +39,8 @@ export function Hint({
   readonly children: ReactNode;
   /** Open above the nearest positioned parent rather than above the words. */
   readonly aboveParent?: boolean;
+  /** Set on the square's colour: the dotted underline in white. */
+  readonly onColour?: boolean;
   readonly className?: string;
   readonly panelClassName?: string;
 }) {
@@ -86,7 +89,10 @@ export function Hint({
         onKeyDown={(event) => {
           if (event.key === 'Escape') setOpen(false);
         }}
-        className="flex min-w-0 items-center gap-2.5 rounded-sm text-left underline decoration-navy/30 decoration-dotted underline-offset-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+        className={cn(
+          'flex min-w-0 items-center gap-2.5 rounded-sm text-left underline decoration-dotted underline-offset-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current',
+          onColour ? 'decoration-white/60' : 'decoration-navy/30'
+        )}
       >
         {label}
       </button>

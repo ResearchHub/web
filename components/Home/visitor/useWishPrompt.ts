@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState, type RefObject } from 'react';
+import type { HandOffChoices } from '@/components/AIMode/promptHandoff';
 import { useHomeAnalytics } from '../homeAnalytics';
 import { useDraftItSubmit } from '../useDraftItSubmit';
 import { useRotatingExample } from '../useRotatingExample';
@@ -32,10 +33,13 @@ export function useWishPrompt({
   side,
   wish,
   onWish,
+  choices,
 }: {
   readonly side: Side;
   readonly wish: string;
   readonly onWish: (wish: string) => void;
+  /** A scientist's ORCID and privacy, sent with the words. */
+  readonly choices?: HandOffChoices;
 }): WishPrompt {
   const id = useId();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -71,7 +75,7 @@ export function useWishPrompt({
         return;
       }
       analytics.promptSubmitted(typed, side === 'fund' ? 'funders' : 'scientists');
-      submit(`${PROMPT[side].start} ${typed}`);
+      submit(`${PROMPT[side].start} ${typed}`, side === 'need_funding' ? choices : undefined);
     },
     onFocus: () => {
       stop();

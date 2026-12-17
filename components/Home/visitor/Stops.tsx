@@ -1,10 +1,7 @@
 import { STEP_COUNT } from './content';
 import { restAt } from './useSteps';
 
-/**
- * A place for each step where a swipe or a key has to come to rest going down,
- * so none is skipped. Going up, `useSteps` turns them off.
- */
+/** A place for each step where a swipe or a key has to come to rest, so none is skipped. */
 export function Stops() {
   return Array.from({ length: STEP_COUNT }, (_, step) => (
     <span

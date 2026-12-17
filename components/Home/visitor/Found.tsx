@@ -61,7 +61,7 @@ export function Found({ found, anchor }: { readonly found: Candidate; readonly a
           x1={fromX}
           y1={fromY}
           vectorEffect="non-scaling-stroke"
-          style={{ strokeWidth: 'max(2px, 0.6cqw)' }}
+          style={{ strokeWidth: 'max(2px, 0.6cqmin)' }}
           className={cn('transition-colors duration-700', tone.stroke)}
           initial={{ x2: fromX, y2: fromY }}
           animate={{
@@ -81,22 +81,22 @@ export function Found({ found, anchor }: { readonly found: Candidate; readonly a
         onAnimationComplete={() => setReady(true)}
         style={{ left: `${BOX.left}%`, top: `${BOX.top}%`, right: '0%' }}
         className={cn(
-          'pointer-events-none absolute z-[2] border-[0.6cqw] bg-white p-[max(3.4cqw,8px)] text-navy',
+          'pointer-events-none absolute z-[2] border-[0.6cqmin] bg-white p-[max(3.4cqmin,8px)] text-navy',
           tone.border
         )}
       >
         <p
           className={cn(
-            'text-[max(8cqw,20px)] font-semibold leading-none tracking-[-0.04em]',
+            'text-[max(8cqmin,20px)] font-semibold leading-none tracking-[-0.04em]',
             tone.ink
           )}
         >
           {found.fit}% fit
         </p>
-        <p className="mt-[2.6cqw] line-clamp-3 text-[max(4.4cqw,12.5px)] font-semibold leading-[1.15] tracking-[-0.02em]">
+        <p className="mt-[2.6cqmin] line-clamp-3 text-[max(4.4cqmin,12.5px)] font-semibold leading-[1.15] tracking-[-0.02em]">
           {found.name}
         </p>
-        <ul className="mt-[1.4cqw] text-[max(3.7cqw,11px)] leading-[1.35] text-navy/70">
+        <ul className="mt-[1.4cqmin] text-[max(3.7cqmin,11px)] leading-[1.35] text-navy/70">
           {found.lines.map((line) => (
             <li key={line}>
               <Amounts text={line} />

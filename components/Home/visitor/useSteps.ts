@@ -20,24 +20,10 @@ const NEAR = 0.1;
 /** The longest a scroll to a step takes, in ms. */
 const ARRIVED = 1200;
 
-/** How long the page has to be still, in ms, for scrolling up to have ended. */
-const QUIET = 140;
-
-/** How far up, in steps, counts as having gone up a step. Less is a resting finger. */
-const BUDGE = 0.02;
-
-/** Snapping to `Stops`, on or off. */
-const snap = (on: boolean) => {
-  document.documentElement.style.scrollSnapType = on ? 'y mandatory' : 'none';
-};
-
 /**
- * Which of the five steps the page is at, and a way to go to one. Going down, no
- * step can be scrolled past: a push of the wheel or trackpad goes one step on,
- * and touch and keys stop at every one of `Stops`. Going up is fast: the wheel
- * or trackpad goes a step for every so far it turns (see `usePush`), and for
- * touch and keys snapping is off, so the page scrolls like any page and, when
- * it stops, eases to the step above. One more screen comes after the last step.
+ * Which of the five steps the page is at, and a way to go to one. No step can be
+ * scrolled past: a push of the wheel or trackpad goes one step on, and touch and
+ * keys stop at every one of `Stops`. One more screen comes after the last step.
  */
 export function useSteps(): {
   readonly page: RefObject<HTMLDivElement | null>;
@@ -76,7 +62,6 @@ export function useSteps(): {
       clearTimeout(arrival.current);
       arrival.current = setTimeout(() => {
         heading.current = null;
-        snap(true);
         read();
       }, ARRIVED);
       window.scrollTo({
@@ -89,76 +74,30 @@ export function useSteps(): {
 
   useEffect(() => {
     let frame = 0;
-    let lastY = window.scrollY;
-    let goingUp = false;
-    /** A finger on the screen, or the mouse on the scroll bar. */
-    let held = false;
-    let quiet: ReturnType<typeof setTimeout> | undefined;
-
-    // Going up has ended: ease to the step above, unless the screen after the
-    // last step, which scrolls freely, is still in view.
-    const settle = () => {
-      clearTimeout(quiet);
-      quiet = setTimeout(() => {
-        if (held || !goingUp) return;
-        goingUp = false;
-        const at = position();
-        const to = Math.max(0, Math.floor(at + BUDGE));
-        if (at >= LAST + 1 || Math.abs(at - to) < 0.005) snap(true);
-        else goTo(to);
-      }, QUIET);
-    };
-    const onScroll = () => {
-      const y = window.scrollY;
-      // The page's own scrolling to a step is neither.
-      if (heading.current === null && y < lastY && !goingUp) {
-        goingUp = true;
-        snap(false);
-      } else if (heading.current === null && y > lastY && goingUp) {
-        goingUp = false;
-        clearTimeout(quiet);
-        snap(true);
-      }
-      lastY = y;
-      if (goingUp) settle();
-      // Back on as soon as the page reaches the step it was sent to.
-      if (heading.current !== null && Math.abs(position() - heading.current) < 0.005) snap(true);
+    const ask = () => {
       frame ||= requestAnimationFrame(() => {
         frame = 0;
         read();
       });
     };
-    const hold = () => {
-      held = true;
-    };
-    const release = () => {
-      held = false;
-      if (goingUp) settle();
-    };
-
-    snap(true);
     read();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    window.addEventListener('touchstart', hold, { passive: true });
-    window.addEventListener('mousedown', hold);
-    for (const event of ['touchend', 'touchcancel', 'mouseup'] as const) {
-      window.addEventListener(event, release);
-    }
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(quiet);
       clearTimeout(arrival.current);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      window.removeEventListener('touchstart', hold);
-      window.removeEventListener('mousedown', hold);
-      for (const event of ['touchend', 'touchcancel', 'mouseup'] as const) {
-        window.removeEventListener(event, release);
-      }
-      document.documentElement.style.scrollSnapType = '';
+      window.removeEventListener('scroll', ask);
+      window.removeEventListener('resize', ask);
     };
-  }, [read, goTo, position]);
+  }, [read]);
+
+  useEffect(() => {
+    const { style } = document.documentElement;
+    style.scrollSnapType = 'y mandatory';
+    return () => {
+      style.scrollSnapType = '';
+    };
+  }, []);
 
   usePush(
     page,
@@ -167,8 +106,8 @@ export function useSteps(): {
       const to = direction > 0 ? Math.floor(at + NEAR) + 1 : Math.ceil(at - NEAR) - 1;
       if (to >= 0 && to <= LAST + 1) goTo(to);
     },
+    // The screen after the last step may be taller than the window.
     (delta) => {
-      // The screen after the last step may be taller than the window.
       const past = position() - (LAST + 1);
       if (past < -NEAR) return false;
       if (delta < 0) return past * window.innerHeight + delta >= 0;

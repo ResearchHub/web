@@ -1,7 +1,7 @@
 import type { JSONContent } from '@tiptap/core';
 import { getTemplatePlainText } from '@/components/Editor/lib/utils/documentTitle';
 import { NoteService } from '@/services/note.service';
-import type { Note, NoteAccess } from '@/types/note';
+import type { Note, NoteAccess, NoteDetailsUpdate } from '@/types/note';
 import type { ID } from '@/types/root';
 import type { FundingIntent } from './fundingDirection';
 
@@ -20,6 +20,8 @@ export interface CreateFundingDraftOptions {
   readonly grouping: NoteAccess;
   /** The Request for Proposals a proposal answers. */
   readonly selectedGrantId?: Exclude<ID, null | undefined> | null;
+  /** Settings it starts with, as the publishing form would save them. */
+  readonly details?: NoteDetailsUpdate;
   /** What the document starts with; without one it starts empty. */
   readonly template?: JSONContent;
   /**
@@ -32,7 +34,8 @@ export interface CreateFundingDraftOptions {
 }
 
 /**
- * A new draft: the note, then the RFP it answers, then its first content.
+ * A new draft: the note, then the RFP it answers and its starting settings
+ * (one request for both), then its first content.
  * Throws if any step fails; the steps after creation can be run again.
  */
 export async function createFundingDraft({
@@ -41,6 +44,7 @@ export async function createFundingDraft({
   documentType,
   grouping,
   selectedGrantId,
+  details,
   template,
   existingNote,
   onNoteCreated,
@@ -56,8 +60,12 @@ export async function createFundingDraft({
     onNoteCreated?.(note);
   }
 
-  if (selectedGrantId) {
-    await NoteService.updateNote({ noteId: note.id, selectedGrantId });
+  if (selectedGrantId || details) {
+    await NoteService.updateNote({
+      noteId: note.id,
+      selectedGrantId: selectedGrantId || undefined,
+      details,
+    });
   }
 
   if (template) {
