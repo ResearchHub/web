@@ -60,6 +60,8 @@ export interface HomeProposals extends OpenProposals {
   readonly sort: ProposalSort;
   /** Featured loaded and nothing is featured. */
   readonly featuredEmpty: boolean;
+  /** Featured has loaded, so whether anything is featured is known. */
+  readonly featuredKnown: boolean;
 }
 
 /**
@@ -113,5 +115,6 @@ export function useOpenProposals(requestedSort: ProposalSort, enabled: boolean):
     refresh,
     sort,
     featuredEmpty,
+    featuredKnown: pages.featured !== undefined,
   };
 }
