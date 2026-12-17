@@ -27,6 +27,8 @@ export const metadata: Metadata = {
     description:
       'AI can now audit scientific papers at a fraction of the cost and time it once took. We are raising funds to audit biomedical research, so that the results science builds on hold up.',
     url: '/audit',
+    // The page's own hero at 1200×630, for link previews.
+    image: '/audit/og.jpg',
   }),
   title: {
     default: 'Auditing biomedical research: request for proposals',

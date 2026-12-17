@@ -494,10 +494,15 @@ Before launch: <the checklist items still open>
 - [ ] `productionPostId` is set in `components/RfpLanding/landings.json`.
       The sitemap then lists the page and drops the RFP's own URL.
 - [ ] `robots` is removed from `layout.tsx`: no `noindex` at launch.
-- [ ] A share image at `public/<slug>/og.jpg` (1200×630), a screenshot of
-      the hero with the box, the paragraph and the bar hidden, passed as
-      `image` in `layout.tsx`. No amount or status in it: they change and
-      the image does not.
+- [ ] A share image at `public/<slug>/og.jpg` (1200×630), passed as `image`
+      in `layout.tsx`. Make it with
+      `node .agents/skills/rfp-landing-page/scripts/share-image.mjs "http://localhost:<port>/<slug>"`:
+      it keeps the logo, the headline and the figure, and hides the box, the
+      paragraph and the bar, so no amount or status is in it. Open it at full
+      size; `--t <seconds>` holds the figure at a better moment, `--hide <css>`
+      hides anything left over. Then
+      `node .agents/skills/rfp-landing-page/scripts/check-share-images.mjs`
+      passes.
 - [ ] On a production build, `/rfp/<id>/<slug>` redirects to the page,
       `/rfp/<id>/<slug>/conversation` to its Discussion tab, and
       `?view=rfp` still opens the original.
