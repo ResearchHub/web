@@ -10,7 +10,7 @@ import type { FeedEntry } from '@/types/feed';
 export const PROPOSALS_SHOWN = 6;
 
 /** The orders the funding feed sorts proposals in, as /proposals offers them. */
-export type ProposalSort = 'best' | 'newest' | 'amount_raised' | 'most_applicants';
+export type ProposalSort = 'featured' | 'best' | 'newest' | 'amount_raised' | 'most_applicants';
 
 export const PROPOSAL_SORTS: readonly { readonly key: ProposalSort; readonly label: string }[] = [
   { key: 'best', label: 'Best' },
@@ -18,6 +18,15 @@ export const PROPOSAL_SORTS: readonly { readonly key: ProposalSort; readonly lab
   { key: 'amount_raised', label: 'Most raised' },
   { key: 'most_applicants', label: 'Most funders' },
 ];
+
+/** The homepage's orders: Featured first, the moderators' picks in their order, then the rest. */
+export const HOME_PROPOSAL_SORTS: readonly {
+  readonly key: ProposalSort;
+  readonly label: string;
+}[] = [{ key: 'featured', label: 'Featured' }, ...PROPOSAL_SORTS];
+
+/** What Featured falls back to when moderators have featured nothing. */
+const FEATURED_FALLBACK: ProposalSort = 'best';
 
 const loadPage = (sort: ProposalSort): Promise<readonly FeedEntry[]> =>
   FeedService.getFeed({
@@ -45,13 +54,21 @@ export interface OpenProposals {
   readonly refresh: () => void;
 }
 
+/** The homepage's proposals, with the order actually shown. */
+export interface HomeProposals extends OpenProposals {
+  /** The order shown: the one asked for, or Best when Featured came back empty. */
+  readonly sort: ProposalSort;
+  /** Featured loaded and nothing is featured. */
+  readonly featuredEmpty: boolean;
+}
+
 /**
  * The first few proposals raising now, sorted by the server: one request per
  * order the first time it is picked, and none until `enabled` (the
  * section nears the screen). An order already loaded shows again at once, as
  * do all of them for a few minutes after leaving the page, and always on Back.
  */
-export function useOpenProposals(sort: ProposalSort, enabled: boolean): OpenProposals {
+export function useOpenProposals(requestedSort: ProposalSort, enabled: boolean): HomeProposals {
   const [pages, setPages] = useCachedState<Pages>(
     'home:proposals',
     {},
@@ -66,6 +83,8 @@ export function useOpenProposals(sort: ProposalSort, enabled: boolean): OpenProp
     null,
     { freshFor: FEED_FRESH_FOR_MS }
   );
+  const featuredEmpty = pages.featured?.length === 0;
+  const sort = requestedSort === 'featured' && featuredEmpty ? FEATURED_FALLBACK : requestedSort;
   const page = pages[sort];
 
   useEffect(() => {
@@ -92,5 +111,7 @@ export function useOpenProposals(sort: ProposalSort, enabled: boolean): OpenProp
     isLoading: !page && !fallback,
     isSorting: !page && !!fallback,
     refresh,
+    sort,
+    featuredEmpty,
   };
 }

@@ -74,3 +74,36 @@ export function useOpenFunding({
   );
   return { entries, isLoading: loaded == null };
 }
+
+const FEATURED_PAGE = { ...FIRST_PAGE, ordering: 'featured' } as const;
+
+/**
+ * The RFPs moderators featured, in their order: what the homepage opens on.
+ * Only those, nothing else; an empty list means nothing is featured, and the
+ * homepage then shows its usual order. Kept apart from `useOpenFunding`, so
+ * /fund and the other sorts are unchanged.
+ */
+export function useFeaturedRfps(): OpenFunding {
+  const [loaded, setLoaded] = useCachedState<readonly FeedEntry[] | null>('featured-rfps', null, {
+    freshFor: FEED_FRESH_FOR_MS,
+  });
+  const hasLoaded = loaded != null;
+
+  useEffect(() => {
+    if (hasLoaded) return;
+    let cancelled = false;
+    void FeedService.getFeed(FEATURED_PAGE).then(
+      (result) => {
+        if (!cancelled) setLoaded(result.entries.filter(isOpenRfp));
+      },
+      () => {
+        if (!cancelled) setLoaded([]);
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [hasLoaded, setLoaded]);
+
+  return { entries: loaded ?? [], isLoading: loaded == null };
+}
