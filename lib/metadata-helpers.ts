@@ -69,9 +69,13 @@ function fundedGrantItems(
   });
 }
 
-/** schema.org data for a work page: a grant, a proposal, a paper, or the generic article. */
-function buildWorkStructuredData(work: Work, url: string, description: string) {
+/**
+ * schema.org data for a work page: a grant, a proposal, a paper, or the generic
+ * article. Render it with `<JsonLd>`; `metadata.other` would only make it a meta tag.
+ */
+export function buildWorkStructuredData(work: Work, url: string) {
   const absoluteUrl = `${SITE_CONFIG.url}${url}`;
+  const description = getWorkDescription(work);
 
   if (work.contentType === 'funding_request') {
     const grant = work.grant;
@@ -144,8 +148,6 @@ export function getWorkMetadata({
   const description = getWorkDescription(work);
   const topics = work.contentType === 'paper' ? work.topics : undefined;
 
-  const structuredData = buildWorkStructuredData(work, url, description);
-
   const articleMetadata = buildArticleMetadata({
     title,
     description,
@@ -158,13 +160,7 @@ export function getWorkMetadata({
     tags: topics?.map((topic) => topic.name),
   });
 
-  return {
-    ...articleMetadata,
-    other: {
-      ...(articleMetadata.other as Record<string, string>),
-      ...(structuredData && { 'application/ld+json': JSON.stringify(structuredData) }),
-    },
-  };
+  return articleMetadata;
 }
 
 export function getReferralMetadata({

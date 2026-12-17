@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/JsonLd';
+import { buildWorkStructuredData } from '@/lib/metadata-helpers';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PostService } from '@/services/post.service';
@@ -20,6 +22,7 @@ import { GrantActionBar } from '@/components/Funding/GrantActionBar';
 interface Props {
   params: Promise<{
     id: string;
+    slug: string;
   }>;
   children: React.ReactNode;
 }
@@ -46,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GrantSlugLayout({ params, children }: Props) {
-  const { id } = await params;
+  const { id, slug } = await params;
 
   if (!id.match(/^\d+$/)) {
     notFound();
@@ -110,6 +113,7 @@ export default async function GrantSlugLayout({ params, children }: Props) {
             )
           }
         >
+          <JsonLd data={buildWorkStructuredData(work, `/rfp/${id}/${slug}`)} />
           <GrantByline openedDate={grant?.startDate || work.publishedDate || work.createdDate} />
           {children}
           <GrantActionBar />
