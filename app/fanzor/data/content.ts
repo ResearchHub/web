@@ -4,8 +4,8 @@ import { formatUsd } from '@/components/RfpLanding/liveRfp';
 import { TAX_LINE } from './rfp';
 
 // Checked 17 December 2026 against ResearchHub post 34075, Claude Conjecture
-// 283 and Anthropic’s grant announcement. The proposed award is the sum of
-// the call’s four releases. The balance shown alongside it comes from the post.
+// 283 and Anthropic’s grant announcement. The proposed award comes from the call.
+// The current balance comes from the live post.
 export interface Headline {
   text: string;
   emphasis: string;
@@ -28,40 +28,30 @@ export const HERO: Headline & { lead: string } = {
   lead: 'Claude spotted a possible gene editor in marine algae. Can an enzyme fused to Fanzor change DNA where Fanzor cuts it? Propose a lab test.',
 };
 
-export const IDEAS: { id: string; usd: number; when: string; name: string; says: string }[] = [
+export const AWARD = formatUsd(120_000);
+export const IDEAS_HEAD: Headline = { text: 'From conjecture', emphasis: 'to evidence.' };
+export const IDEAS = [
   {
     id: 'protocol',
-    usd: 10_000,
-    when: 'Months 0–1',
     name: 'Register the plan',
-    says: 'Before lab work begins, publish the protocol and spell out what would count as success or failure.',
+    says: 'State what would count as evidence for or against the conjecture before the work begins.',
   },
   {
     id: 'protein',
-    usd: 25_000,
-    when: 'Months 1–3',
     name: 'Look for the protein',
-    says: 'Report whether the fused protein exists. If a clear negative ends the study here, the team publishes it and keeps the first $35,000.',
+    says: 'Find out whether the two parts occur together as a single protein.',
   },
   {
     id: 'cut',
-    usd: 45_000,
-    when: 'Months 3–6',
     name: 'Check the cut',
-    says: 'Report on the purified protein, the identity of its RNA guide and whether it cuts DNA at the matching site.',
+    says: 'Does the second enzyme change DNA at the same spot where Fanzor cuts it?',
   },
   {
     id: 'report',
-    usd: 40_000,
-    when: 'Months 6–9',
     name: 'Report the outcome',
-    says: 'Publish the evidence for or against a second change to the DNA. The final payment depends on filing the report, whatever the outcome.',
+    says: 'Share the evidence, even if the result is negative or inconclusive.',
   },
 ];
-
-export const AWARD = formatUsd(IDEAS.reduce((sum, stage) => sum + stage.usd, 0));
-export const IDEAS_HEAD: Headline = { text: 'One grant,', emphasis: 'four payments.' };
-export const IDEAS_LEAD = `The proposed ${AWARD} matches the cash in one Anthropic grant.[[program]] ResearchHub makes every report, review and payment public, so anyone can see how long an answer took and what it cost.`;
 
 export const ITEMS_HEAD: Headline = { text: 'Did nature build a', emphasis: 'gene editor?' };
 export const ITEMS_LEAD =
@@ -131,7 +121,7 @@ export const TIMELINE = [
   },
   {
     title: 'Funding begins',
-    text: 'The team posts its registered plan on ResearchHub to receive the first payment. Each subsequent payment follows a public report.',
+    text: 'The selected team registers its plan on ResearchHub and shares progress publicly throughout the study.',
   },
 ] as const;
 
@@ -175,7 +165,7 @@ export const DETAILS = [
   },
   {
     q: 'What must the team share?',
-    a: 'Before lab work, register the protocol on ResearchHub, including constructs, guides, controls, analysis and decision criteria. Post progress at least monthly and publish all results on ResearchHub under CC BY within six months of the award, including negative and inconclusive findings. Deposit raw data, images and code publicly, and share plasmids and purified constructs with other labs on request.',
+    a: 'Before lab work, register the protocol on ResearchHub, including constructs, guides, controls, analysis and decision criteria. Post progress at least monthly. Publish all results on ResearchHub or a preprint server under CC BY within six months of the award, including negative and inconclusive findings. Deposit raw data, images and code publicly, and share plasmids and purified constructs with other labs on request.',
   },
   {
     q: 'How will reviewers score proposals?',
@@ -198,7 +188,7 @@ export const FAQ = [
   },
   {
     q: 'How long is the grant?',
-    a: 'The project runs for nine months from the award. All results must be public within six months, and the final report is due by month nine.',
+    a: 'The research runs for six months from the award. The team must publish all results within that period.',
   },
   {
     q: 'Does the award cover overhead?',
@@ -214,7 +204,7 @@ export const FAQ = [
   },
   {
     q: 'Is this an Anthropic grant?',
-    a: 'This is a separate ResearchHub call. We matched the cash amount to compare costs, speed and openness with Anthropic’s program, which also offers $100,000 in Claude credits.[[program]]',
+    a: 'ResearchHub aims to raise $120,000 and award it to a researcher in parallel with Anthropic’s Claude Conjectures grant program. The grants are independent, so we can compare costs, speed and openness.[[program]]',
   },
 ];
 

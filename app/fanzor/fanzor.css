@@ -291,73 +291,53 @@
   }
 }
 
-/* A row that scrolls sideways (SideScroller.tsx) --------------------------- */
-
-/* On phones it runs to both edges of the screen. Wider, it starts under the
-   headline and runs out to the window's right edge, where a cut-off item
-   shows there is more; its section is a size container so that edge can be
-   found (100cqw). Whichever edge has more to see fades. */
-.fanzor section:has(.fz-side) {
+.fanzor #ideas {
   container-type: inline-size;
 }
-.fanzor .fz-side {
-  --fz-side-l: 20px;
-  --fz-side-r: 20px;
-  --fz-side-fade: 28px;
-  margin-inline: calc(-1 * var(--fz-side-l)) calc(-1 * var(--fz-side-r));
-  padding-inline: var(--fz-side-l) var(--fz-side-r);
-  scroll-padding-inline: var(--fz-side-l) var(--fz-side-r);
-  scrollbar-width: none;
+.fanzor .fz-study {
+  display: grid;
+  gap: 32px;
 }
-.fanzor .fz-side::-webkit-scrollbar {
-  display: none;
+.fanzor .fz-study li {
+  position: relative;
+  display: grid;
+  grid-template-columns: min(25%, 128px) 1fr;
+  gap: 16px;
+  align-items: center;
 }
-@media (min-width: 768px) {
-  .fanzor .fz-side {
-    --fz-side-l: 0px;
-    --fz-side-r: calc(max(0px, (100cqw - 1200px) / 2) + 40px);
-    --fz-side-fade: 64px;
+.fanzor .fz-study svg {
+  width: 100%;
+  height: auto;
+}
+.fanzor .fz-study li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: min(12.5%, 64px);
+  top: calc(50% + min(9cqw, 46px));
+  height: calc(100% + 32px - min(18cqw, 92px));
+  border-left: 2px dotted var(--fz-mark);
+  opacity: 0.5;
+}
+@container (min-width: 880px) {
+  .fanzor .fz-study {
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
   }
-}
-@media (min-width: 1440px) {
-  .fanzor .fz-side {
-    --fz-side-r: calc(max(0px, (100cqw - 1200px) / 2) + 48px);
+  .fanzor .fz-study li {
+    grid-template-columns: 1fr;
+    align-content: start;
+    justify-items: center;
   }
-}
-.fanzor .fz-side[data-fade-right] {
-  mask-image: linear-gradient(90deg, #000 calc(100% - 2 * var(--fz-side-fade)), transparent);
-}
-.fanzor .fz-side[data-fade-left] {
-  mask-image: linear-gradient(90deg, transparent, #000 var(--fz-side-fade));
-}
-.fanzor .fz-side[data-fade-left][data-fade-right] {
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 var(--fz-side-fade),
-    #000 calc(100% - 2 * var(--fz-side-fade)),
-    transparent
-  );
-}
-.fanzor .fz-side:focus-visible {
-  box-shadow: inset 0 0 0 2px rgb(var(--fz-text-rgb) / 0.25);
-}
-
-/* Fit the four releases beside an open activity rail wherever the text
-   remains readable. In narrower columns the row scrolls and snaps. */
-@container (min-width: 960px) {
-  .fanzor .fz-side {
-    --fz-side-r: 0px;
+  .fanzor .fz-study svg {
+    width: 14cqw;
   }
-  .fanzor .fz-milestones {
-    width: 100%;
-  }
-  .fanzor .fz-milestones > li {
-    min-width: 0;
-    flex: 1;
-  }
-  .fanzor .fz-milestones svg {
-    width: min(10cqw, 118px);
+  .fanzor .fz-study li:not(:last-child)::after {
+    top: 4.375cqw;
+    left: calc(50% + 7cqw);
+    width: calc(100% + 32px - 14cqw);
+    height: 0;
+    border: 0;
+    border-top: 2px dotted var(--fz-mark);
   }
 }
 /* The small pictures (Pictures.tsx) ---------------------------------------- */

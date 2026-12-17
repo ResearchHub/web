@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: TabParams }): Promi
 
 /**
  * A call for a lab to test Claude Conjecture 283. A molecular illustration
- * in two inks shows the open question, followed by the proposed releases.
+ * in two inks shows the open question, followed by an illustrated overview of the study.
  *
  * The page stands in for the RFP's own page and shares the other RFP landing
  * pages' plumbing (`components/RfpLanding`). All text is server-rendered;
