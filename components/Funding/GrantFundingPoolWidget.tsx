@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FileUp, Info, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { FaceStack } from '@/components/ui/FaceStack';
@@ -13,7 +13,12 @@ import {
   FundingCard,
   FundingTotal,
 } from '@/components/Funding/FundingCard';
+import { DonateGgCoinModeration } from '@/components/Funding/DonateGgCoinModeration';
 import {
+  coinLabel,
+  donateGgBreakdown,
+  LISTED_COINS,
+  donateGgSource,
   formatFundingAmount,
   formatMoney,
   getPoolDistributedTotal,
@@ -24,7 +29,7 @@ import {
   type PoolShares,
 } from '@/components/Funding/lib/fundingAmounts';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
-import type { FundingPool, FundingPoolAmount } from '@/types/grant';
+import type { DonateGg, FundingPool, FundingPoolAmount } from '@/types/grant';
 import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
 
@@ -71,6 +76,7 @@ export function GrantFundingPoolWidget({
   const { showUSD } = useCurrencyPreference();
   const donateGg = getShownDonateGg(fundingPool);
   const format = (amount: FundingPoolAmount) => formatFundingAmount(amount, showUSD, !!donateGg);
+  const donateSource = donateGg ? donateGgSource(donateGg) : 'Donate.gg';
 
   const raised = fundingPool.amountRaised;
   const { total, shares } = getPoolSplit(grantAmount, fundingPool, showUSD);
@@ -175,7 +181,7 @@ export function GrantFundingPoolWidget({
       <FundingTotal amount={format(total)} />
 
       <FundingBar
-        label={poolBarLabel(shares, funderLabel)}
+        label={poolBarLabel(shares, funderLabel, donateSource)}
         parts={[
           {
             percent: shares.funderWidth,
@@ -209,7 +215,7 @@ export function GrantFundingPoolWidget({
           {
             percent: shares.donateWidth,
             colorClassName: 'bg-sky-300',
-            tip: donateGg && `Via Donate.gg · ${format(donateGg)}`,
+            tip: donateGg && `Via ${donateSource} · ${format(donateGg)}`,
           },
         ]}
       />
@@ -247,8 +253,9 @@ export function GrantFundingPoolWidget({
             {hasCommunityFunding ? format(raised) : '—'}
           </dd>
         </div>
-        {donateGg && <DonateGgLegendRow amount={format(donateGg)} />}
+        {donateGg && <DonateGgLegendRows donateGg={donateGg} format={format} />}
       </dl>
+      {donateGg && <DonateGgCoinModeration coins={donateGg.coins} />}
 
       {/* Add to pool carries the card in the brand blue: these links get shared
           with funders. Apply is the same size in white, so the two never read as
@@ -286,12 +293,12 @@ export function GrantFundingPoolWidget({
 }
 
 /** The bar's accessible label: each source's rounded share. */
-function poolBarLabel(shares: PoolShares, funderLabel: string): string {
+function poolBarLabel(shares: PoolShares, funderLabel: string, donateSource: string): string {
   const parts = [
     `${shares.funderPercent}% from ${funderLabel}`,
     `${shares.communityPercent}% from the community`,
   ];
-  if (shares.donateWidth > 0) parts.push(`${shares.donatePercent}% via Donate.gg`);
+  if (shares.donateWidth > 0) parts.push(`${shares.donatePercent}% via ${donateSource}`);
   return parts.join(', ');
 }
 
@@ -302,14 +309,63 @@ function backersLegend(backerCount: number, hasDonateGg: boolean, isOpen: boolea
   return isOpen ? 'Be the first funder' : 'No funders';
 }
 
-function DonateGgLegendRow({ amount }: { amount: string }) {
+/**
+ * The Donate.gg total, then what each of its biggest coins gave, with the
+ * other coins and the money no named coin accounts for behind "Show more".
+ */
+function DonateGgLegendRows({
+  donateGg,
+  format,
+}: Readonly<{
+  donateGg: DonateGg;
+  format: (amount: FundingPoolAmount) => string;
+}>) {
+  const [expanded, setExpanded] = useState(false);
+  const { coins, other } = donateGgBreakdown(donateGg);
+  const rows = coins.map(({ coin, amount }) => ({
+    key: String(coin.id),
+    label: coinLabel(coin),
+    amount,
+  }));
+  // "Other" only means something beside named coins; alone it is the total.
+  if (coins.length > 0 && other.usd > 0) rows.push({ key: 'other', label: 'Other', amount: other });
+  // Past the biggest coins, the rest (Other included) waits behind "Show more".
+  const collapsible = coins.length > LISTED_COINS;
+  const shown = collapsible && !expanded ? rows.slice(0, LISTED_COINS) : rows;
   return (
-    <div className="contents">
-      <span className="flex w-5 justify-center" aria-hidden="true">
-        <span className="h-2 w-2 rounded-sm bg-sky-300" />
-      </span>
-      <dt className="text-white/80">Via Donate.gg</dt>
-      <dd className="font-mono font-semibold tabular-nums">{amount}</dd>
-    </div>
+    <>
+      <div className="contents">
+        <span className="flex w-5 justify-center" aria-hidden="true">
+          <span className="h-2 w-2 rounded-sm bg-sky-300" />
+        </span>
+        <dt className="text-white/80">Via Donate.gg</dt>
+        <dd className="font-mono font-semibold tabular-nums">{format(donateGg)}</dd>
+      </div>
+      {shown.map((row) => (
+        <div key={row.key} className="contents text-xs text-white/60">
+          <span aria-hidden="true" />
+          <dt className="truncate pl-2 font-mono" title={row.label}>
+            {row.label}
+          </dt>
+          <dd className="font-mono tabular-nums">{format(row.amount)}</dd>
+        </div>
+      ))}
+      {collapsible && (
+        <div className="contents text-xs">
+          <span aria-hidden="true" />
+          <dt className="pl-2">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((open) => !open)}
+              className="text-white/60 underline-offset-2 hover:text-white hover:underline"
+            >
+              {expanded ? 'Show less' : `Show ${rows.length - LISTED_COINS} more`}
+            </button>
+          </dt>
+          <dd />
+        </div>
+      )}
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { useGrantPage } from '@/components/Funding/GrantPageContext';
 import {
   formatFundingAmount,
   getRfpRaised,
+  donateGgSource,
   getShownDonateGg,
   toBackers,
 } from '@/components/Funding/lib/fundingAmounts';
@@ -102,7 +103,7 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
         {fundingPool && donateGg && (
           <li className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
             {formatFundingAmount(getRfpRaised(fundingPool), showUSD, true)} raised ·{' '}
-            {formatFundingAmount(donateGg, showUSD, true)} via Donate.gg
+            {formatFundingAmount(donateGg, showUSD, true)} via {donateGgSource(donateGg)}
           </li>
         )}
         <li className={cn(BYLINE_CHIP_CLASS, applicants.length > 0 && 'gap-1.5')}>
