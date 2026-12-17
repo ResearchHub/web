@@ -21,11 +21,9 @@ import {
 import { EXAMPLE, SHOWN_RFPS } from './examples';
 import { AgentsMark } from './AgentsMark';
 import { AllSteps } from './AllSteps';
-import { Approved } from './Approved';
 import { Ask } from './Ask';
 import { CallsPhone } from './CallsPhone';
 import { Choice } from './Choice';
-import { Connect } from './Connect';
 import { Example } from './Example';
 import { DraftChoices } from './DraftChoices';
 import { Footer } from './Footer';
@@ -43,7 +41,6 @@ import { RailPreview } from './RailPreview';
 import { toRailRfp, type RailRfp } from './railRfps';
 import { Square } from './Square';
 import { Stops } from './Stops';
-import { useApproval } from './useApproval';
 import { useCallsLook } from './useCallsLook';
 import { TRACK_HEIGHT, useSteps } from './useSteps';
 import { useWishPrompt } from './useWishPrompt';
@@ -58,8 +55,8 @@ const MATCH_COUNT = 12;
  * What `/` serves a signed-out visitor: how funding works here, in one picture,
  * for a funder (blue) or a scientist (green), following a real RFP. One square
  * is the budget or the work, and it changes meaning at each step: it holds the
- * prompt, is cut in three or found among many, gets reviewed, and fills the
- * page when the visitor decides.
+ * prompt, is cut in three or found among many, and gets reviewed. Open RFPs
+ * to add to or apply to come after.
  */
 export function VisitorHome() {
   const { user, isLoading: isUserLoading } = useUser();
@@ -79,14 +76,6 @@ export function VisitorHome() {
     wish,
     onWish: setWish,
     choices: { isPublic: privacy === 'public', connectOrcid },
-  });
-  const { stage, blue, approved, approve, restart } = useApproval({
-    step,
-    field: prompt.field,
-    onRestart: () => {
-      setWish('');
-      goTo(0);
-    },
   });
   // Loaded once, for the first screen's rail, a scientist's Match step and the last screen.
   const { entries, isLoading } = useOpenFunding();
@@ -158,18 +147,17 @@ export function VisitorHome() {
             <AllSteps />
             <div ref={track} style={{ height: TRACK_HEIGHT }} className="relative">
               <Stops />
-              <div ref={stage} className="sticky top-0 h-svh min-h-[640px] overflow-hidden">
+              <div className="sticky top-0 h-svh min-h-[640px] overflow-hidden">
                 <div className={cn(FRAME, SQUARE_GRID, 'h-full')}>
                   <div
-                    ref={blue}
                     // Sized by its shorter side: what is in it, and the preview over it, scale with that.
                     className={cn(
                       'relative h-[--side] w-[--wide] shrink-0 [container-type:size]',
                       AT_SQUARE
                     )}
                   >
-                    <SideTabs onSide={switchSide} />
-                    <Square step={step} onDecide={approve}>
+                    <SideTabs onSide={switchSide} lifted={step > 0} />
+                    <Square step={step}>
                       <Ask
                         prompt={prompt}
                         wish={wish}
@@ -295,9 +283,6 @@ export function VisitorHome() {
                               className="mt-4"
                             />
                           )}
-                          {side === 'need_funding' && shape === 'field' && (
-                            <Connect className="mt-4" />
-                          )}
                           <Example
                             step={step}
                             rfp={real}
@@ -308,8 +293,7 @@ export function VisitorHome() {
                     </AnimatePresence>
                   </div>
                 </div>
-                <Approved from={approved} onRestart={restart} />
-                <Next step={step} onBlue={approved !== null} onNext={() => goTo(step + 1)} />
+                <Next step={step} onNext={() => goTo(step + 1)} />
               </div>
             </div>
           </main>

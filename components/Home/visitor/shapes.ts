@@ -94,8 +94,8 @@ export type Shape = 'whole' | 'split' | 'podium' | 'field' | 'halves';
  * scientist asks, finds RFPs (field), drafts (cut), is reviewed and is funded.
  */
 export const SHAPES: Record<Side, readonly Shape[]> = {
-  fund: ['whole', 'split', 'field', 'halves', 'whole'],
-  need_funding: ['whole', 'field', 'split', 'halves', 'whole'],
+  fund: ['whole', 'split', 'field', 'halves'],
+  need_funding: ['whole', 'field', 'split', 'halves'],
 };
 
 export function boxesAt(shape: Shape, cut: Cut): readonly Box[] {

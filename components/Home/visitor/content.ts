@@ -95,11 +95,6 @@ export const STEPS: Record<Side, readonly Step[]> = {
       title: 'AI and scientists review every proposal',
       text: 'AI reviews methods, budgets and claims. Independent scientists score the science. You see both.',
     },
-    {
-      word: 'Fund',
-      title: 'You approve the funding',
-      text: 'You get a short recommendation: who, how much, why, and what could go wrong. Give from your DAF or by card.',
-    },
   ],
   need_funding: [
     {
@@ -109,7 +104,7 @@ export const STEPS: Record<Side, readonly Step[]> = {
     },
     {
       word: 'Match',
-      title: 'AI finds the RFPs that fit your work',
+      title: 'AI finds funding that matches your work',
       text: 'It reads every open RFP and shows how well each one fits what you do.',
     },
     {
@@ -122,16 +117,11 @@ export const STEPS: Record<Side, readonly Step[]> = {
       title: 'AI and scientists review it',
       text: 'AI reviews methods, budget and claims. Independent scientists score the science. Funders see both.',
     },
-    {
-      word: 'Win',
-      title: 'Get funded',
-      text: 'Funders read the reviews and back the plans they trust. Post updates as the work goes.',
-    },
   ],
 };
 
 /** Both sides have as many steps, so the page scrolls alike for both. */
-export const STEP_COUNT = 5;
+export const STEP_COUNT = 4;
 
 /** At the foot of the first screen: that there is more below. */
 export const CUE = 'See how it works';
@@ -142,22 +132,53 @@ export const REAL = 'Example';
 /** What the two people in the review are. */
 export const REVIEWERS = ['AI', 'Scientists'] as const;
 
-/** The last square's button. */
-export const DECIDE: Record<Side, string> = { fund: 'Approve', need_funding: 'Accept' };
+/** What the screen after the steps says: its word (also the cue to it), its title and its text. */
+export interface JoinWords {
+  readonly word: string;
+  readonly title: string;
+  readonly text: string;
+}
 
-/** The open RFPs, after the last step. */
-export const JOIN: Record<Side, { cue: string; word: string; title: string; text: string }> = {
-  fund: {
-    cue: 'Or join one',
-    word: 'Join',
-    title: 'Or add to one that is open',
-    text: 'Others have already started these. Pick one, read what it funds, and add to it.',
+/**
+ * The open RFPs, after the last step, by `?join=` while the word is picked:
+ * now, a Explore, b Contribute (a scientist's stays Apply, the site's own verbs).
+ */
+export const JOIN: Record<'now' | 'a' | 'b', Record<Side, JoinWords>> = {
+  now: {
+    fund: {
+      word: 'Join',
+      title: 'Add to one that is open',
+      text: 'Others have already started these. Pick one, read what it funds, and add to it.',
+    },
+    need_funding: {
+      word: 'Apply',
+      title: 'Apply to one that is open',
+      text: 'Funders have already started these. Pick one, read what it asks for, and apply.',
+    },
   },
-  need_funding: {
-    cue: 'Or apply to one',
-    word: 'Apply',
-    title: 'Or apply to one that is open',
-    text: 'Funders have already started these. Pick one, read what it asks for, and apply.',
+  a: {
+    fund: {
+      word: 'Explore',
+      title: 'See what others are funding',
+      text: 'Real RFPs, open now. Pick one, read what it funds, and add to it.',
+    },
+    need_funding: {
+      word: 'Explore',
+      title: 'See what funders are asking for',
+      text: 'Real RFPs, open now. Pick one, read what it asks for, and apply.',
+    },
+  },
+  b: {
+    fund: {
+      word: 'Contribute',
+      title: 'Add to one that is open',
+      text: 'Others have already started these. Pick one, read what it funds, and add to it.',
+    },
+    need_funding: {
+      word: 'Apply',
+      title: 'Apply to one that is open',
+      text: 'Funders have already started these. Pick one, read what it asks for, and apply.',
+    },
   },
 };
 export const ALL_RFPS = 'See all RFPs';
@@ -210,12 +231,6 @@ export const ORCID = {
   why: 'After you sign in, we connect it, so the AI drafts from your own papers.',
 } as const;
 
-/** A scientist's Match step: where their papers can be loaded from. */
-export const CONNECT = {
-  title: 'Load your work from',
-  text: 'Once connected, the AI reads your papers to find better fits.',
-} as const;
-
 /** The badge on an RFP that pays prizes. */
 
 /** At the top right, before Log in and Sign up. */
@@ -223,11 +238,4 @@ export const HEADER = {
   agents: { label: 'Agents', href: '/agents' },
   /** Funders only: a call with a person. */
   talk: 'Talk to us',
-} as const;
-
-export const ENDING = {
-  title: 'Start with one sentence.',
-  action: 'Write mine',
-  /** Funders only: a call with a person first. */
-  talk: 'Or talk to us first',
 } as const;

@@ -266,6 +266,8 @@ export function CallsPhone({
   readonly className?: string;
 }) {
   const Look = { a: Swipe, b: OneAtATime, c: OneLine, d: Banner, e: Words }[look];
+  // Nothing until the RFPs have come, as on the rail.
+  if (rfps.length === 0) return null;
   return (
     <div className={className}>
       <Look rfps={rfps} />

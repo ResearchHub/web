@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { formatCompactAmount } from '@/utils/currency';
 import { cn } from '@/utils/styles';
@@ -19,7 +20,7 @@ const LINGER = 120;
 /** How many funders' faces show before the rest are counted. */
 const FACES = 3;
 
-/** "$1M goal", "$158K available": the amount, then what it is. */
+/** "$1M": the amount alone, the same figure as on the homepage. */
 export function Money({
   rfp,
   className,
@@ -34,8 +35,7 @@ export function Money({
     <span className={className}>
       <span className={cn(AMOUNT, 'font-semibold tracking-[-0.03em]', amountClassName)}>
         {formatCompactAmount(rfp.usd, { wholeThousands: true })}
-      </span>{' '}
-      <span className="font-medium opacity-75">{rfp.word}</span>
+      </span>
     </span>
   );
 }
@@ -174,7 +174,7 @@ export function RfpRow({ rfp }: { readonly rfp: RailRfp }) {
  * The open calls with the most money, as the homepage ranks them, the same on
  * both tabs: each a small cover beside its title, its money and its funders'
  * faces (three, then "+14"). Pointed at, one shows on the square. A phone
- * shows two, a short phone one.
+ * shows two, a short phone one. Shown, heading and all, once they have loaded.
  */
 export function Rail({
   rfps,
@@ -187,8 +187,14 @@ export function Rail({
 }) {
   const { tone } = useVisitor();
   const preview = usePointPreview(onPreview);
+  // Nothing, not even its heading, until the RFPs have come; then all of it at once.
+  if (rfps.length === 0) return null;
   return (
-    <div className={cn('text-[14px]', className)}>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, transition: { duration: 0.4 } }}
+      className={cn('text-[14px]', className)}
+    >
       <p className="flex items-center gap-2 font-medium">
         <RaisingDot fillClassName={tone.fill} />
         {OPEN_CALLS}
@@ -209,6 +215,6 @@ export function Rail({
           </li>
         ))}
       </ul>
-    </div>
+    </motion.div>
   );
 }

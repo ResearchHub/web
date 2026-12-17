@@ -34,6 +34,8 @@ export interface ShownRfp {
    * for ResearchHub Foundation's calls: it would read as funding our own work.
    */
   readonly named: boolean;
+  /** One line on what it is after, from its own page. */
+  readonly description: string;
 }
 
 const CONSCIOUSNESS: ShownRfp = {
@@ -44,6 +46,7 @@ const CONSCIOUSNESS: ShownRfp = {
   href: '/consciousness',
   kind: 'open',
   named: false,
+  description: 'Experiments and theory on how consciousness arises, quantum or not.',
   // No deadline is set: the RFP page reads "Open · rolling review".
   facts: ['$1M goal', '$50k–$250k a proposal', 'Rolling review'],
 };
@@ -56,12 +59,33 @@ const LOST_LIGHT: ShownRfp = {
   href: '/lostlight',
   kind: 'prize',
   named: true,
+  description:
+    'In 1950 a glass plate caught nine points of light seen on no other picture of that sky.',
   facts: ['$150K in three prizes', 'Submit by 15 Jan 2027'],
   prizes: [75_000, 50_000, 25_000],
 };
 
 /** One of each kind: an open call and a prize. */
 export const SHOWN_RFPS: readonly ShownRfp[] = [CONSCIOUSNESS, LOST_LIGHT];
+
+/**
+ * What the feed lacks for other open RFPs: a line on what each is after, and
+ * its timing, from its own page (`app/bpc157`, `app/knots`). Its money and
+ * funders come from the feed.
+ */
+export const RFP_NOTES: Readonly<
+  Record<number, { readonly description: string; readonly facts: readonly string[] }>
+> = {
+  33941: {
+    description: 'Independent experiments on its benefits, and the risks that could limit them.',
+    facts: ['One well-designed study is enough'],
+  },
+  33889: {
+    description:
+      'Some knots in the body hold for years and let go in seconds. No one has recorded that moment.',
+    facts: ['Letters read as they arrive'],
+  },
+};
 
 /** Three pieces of a budget or of a document, and what the whole is worth, if anything. */
 export interface Pieces {
@@ -96,8 +120,6 @@ export interface RealRfp extends ShownRfp {
   readonly rfp: Candidate;
   /** A scientist's proposal to it. */
   readonly proposal: Pieces;
-  /** What a scientist gets: the amount, and what it is called. */
-  readonly award: { readonly amount: number; readonly word?: string };
 }
 
 /** Half, three tenths and a fifth. */
@@ -164,7 +186,6 @@ export const EXAMPLE: RealRfp = {
     cut: HALF,
     note: 'The budget is an example.',
   },
-  award: { amount: 150_000 },
 };
 
 export const dollars = (amount: number) => `$${amount.toLocaleString('en-US')}`;

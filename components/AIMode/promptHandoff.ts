@@ -6,13 +6,15 @@ import type { FundingIntent } from '@/components/Funding/fundingDirection';
  * message of a new RFP or proposal draft: the same send that creates the
  * note and its chat when it is typed there.
  *
- * Kept in the tab's session storage, not the URL, so the words stay out of
+ * Kept in this browser's local storage, not the URL, so the words stay out of
  * links, history and logs, and so they survive the sign-in a signed-out
- * visitor goes through first (a provider's redirect comes back to this tab).
- * Cleared once sent; an old one that was never sent is ignored.
+ * visitor goes through first: a provider's redirect comes back to this tab,
+ * but a new email account signs in from its verification link, often in
+ * another tab. Cleared once sent; one older than a day (as long as that link
+ * brings the sign-up back, see `utils/authReturn.ts`) is ignored.
  */
 const KEY = 'workspace:prompt';
-const MAX_AGE_MS = 30 * 60 * 1000;
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** What a scientist chose beside the prompt, for the workspace to carry out with it. */
 export interface HandOffChoices {
@@ -37,7 +39,7 @@ export function handOffPrompt(
 ): void {
   try {
     const stored: StoredPrompt = { text, at: Date.now(), intent, choices };
-    window.sessionStorage.setItem(KEY, JSON.stringify(stored));
+    window.localStorage.setItem(KEY, JSON.stringify(stored));
   } catch {
     // Storage is unavailable: the start screen opens empty.
   }
@@ -46,7 +48,7 @@ export function handOffPrompt(
 /** The stored prompt as it was written, for a screen it was handed to. */
 function readStored(intent: FundingIntent): StoredPrompt | null {
   try {
-    const raw = window.sessionStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(KEY);
     if (!raw) return null;
     const stored = JSON.parse(raw) as StoredPrompt;
     return (stored.intent ?? 'fund') === intent ? stored : null;
@@ -69,25 +71,25 @@ export function forgetOrcidChoice(intent: FundingIntent = 'fund'): void {
   if (!stored?.choices?.connectOrcid) return;
   try {
     const next: StoredPrompt = { ...stored, choices: { ...stored.choices, connectOrcid: false } };
-    window.sessionStorage.setItem(KEY, JSON.stringify(next));
+    window.localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     // Storage is unavailable: nothing waits to be sent.
   }
 }
 
 /**
- * The prompt handed over in this tab to the start screen for `intent`, if one
+ * The prompt handed over to the start screen for `intent`, if one
  * is waiting and still fresh. One for the other side's screen waits for it.
  */
 export function readHandedOffPrompt(intent: FundingIntent = 'fund'): string | null {
   try {
-    const raw = window.sessionStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(KEY);
     if (!raw) return null;
     const stored = JSON.parse(raw) as Partial<StoredPrompt>;
     const text = typeof stored.text === 'string' ? stored.text.trim() : '';
     const fresh = typeof stored.at === 'number' && Date.now() - stored.at < MAX_AGE_MS;
     if (!text || !fresh) {
-      window.sessionStorage.removeItem(KEY);
+      window.localStorage.removeItem(KEY);
       return null;
     }
     return (stored.intent ?? 'fund') === intent ? text : null;
@@ -98,7 +100,7 @@ export function readHandedOffPrompt(intent: FundingIntent = 'fund'): string | nu
 
 export function clearHandedOffPrompt(): void {
   try {
-    window.sessionStorage.removeItem(KEY);
+    window.localStorage.removeItem(KEY);
   } catch {
     // Nothing to clear.
   }

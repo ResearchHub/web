@@ -2,11 +2,10 @@
 
 import { useState, type PointerEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { AMOUNT } from '../OpenFundingCard';
 import { Check } from './Check';
-import { DECIDE, PLACES, REVIEWERS } from './content';
+import { PLACES, REVIEWERS } from './content';
 import { dollars } from './examples';
 import { Found } from './Found';
 import { candidateAt } from './candidates';
@@ -38,17 +37,15 @@ const LABEL = 'text-[5.4cqmin] font-semibold leading-[1.08] tracking-[-0.03em] t
 /**
  * The one square: blue for a funder's budget, green for a scientist's work. It
  * is whole, then cut in three (or, for a prize, stood up as a podium) or found
- * among many (with a box that says what it is), then reviewed twice, then
- * whole again. While it is cut, the pointer moves the cut and the amounts
+ * among many (with a box that says what it is), then reviewed twice. While
+ * it is cut, the pointer moves the cut and the amounts
  * follow; on the field, pointing at a square shows what that one is.
  */
 export function Square({
   step,
-  onDecide,
   children,
 }: {
   readonly step: number;
-  readonly onDecide: () => void;
   /** The prompt, shown in the square while it is whole. */
   readonly children?: ReactNode;
 }) {
@@ -77,9 +74,6 @@ export function Square({
   const top = side === 'fund' ? rfp.researcher : rfp.rfp;
   const shown = pointed ?? PICKED_CELLS[0];
   const found = onField ? (candidateAt(shown, side, rfp, open) ?? top) : top;
-  const last = step === SHAPES[side].length - 1;
-  const total = side === 'fund' ? rfp.plan.budget : rfp.award.amount;
-  const figure = dollars(total);
 
   const follow = (event: PointerEvent<HTMLDivElement>) => {
     if (!cutting) return;
@@ -183,44 +177,6 @@ export function Square({
               </div>
             ))}
           </motion.div>
-        )}
-        {last && (
-          <motion.button
-            key={`decide-${side}-${rfp.id}`}
-            {...ARRIVE}
-            type="button"
-            onClick={onDecide}
-            className={cn(
-              'group absolute inset-0 z-[2] flex flex-col justify-between p-[6.4cqmin] text-left font-semibold leading-[0.96] tracking-[-0.05em] text-white transition-colors focus-visible:outline-none focus-visible:ring-4',
-              tone.fillHover,
-              tone.ring
-            )}
-          >
-            <span>
-              <span
-                className={cn(
-                  AMOUNT,
-                  'block tracking-[-0.06em]',
-                  figure.length > 8 ? 'text-[11.5cqmin]' : 'text-[14cqmin]'
-                )}
-              >
-                {figure}
-              </span>
-              {side === 'need_funding' && rfp.award.word && (
-                <span className="mt-[1cqmin] block text-[6cqmin] tracking-[-0.03em] opacity-80">
-                  {rfp.award.word}
-                </span>
-              )}
-            </span>{' '}
-            <span className="flex items-center justify-between text-[15cqmin]">
-              {DECIDE[side]}
-              <ArrowRight
-                aria-hidden
-                strokeWidth={1.9}
-                className="h-[13cqmin] w-[13cqmin] transition-transform duration-300 group-hover:translate-x-[1.6cqmin] motion-reduce:transition-none"
-              />
-            </span>
-          </motion.button>
         )}
       </AnimatePresence>
     </div>

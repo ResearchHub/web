@@ -23,6 +23,7 @@ import {
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import { connectOrcidAccount } from '@/components/Orcid/lib/services/orcid.service';
 import { useOrcidCallback } from '@/components/Orcid/lib/hooks/useOrcidCallback';
+import { clearReturnPath, rememberReturnPath } from '@/utils/authReturn';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { useFundingNotes } from '@/contexts/FundingNotesContext';
@@ -454,6 +455,9 @@ export function useAIModeChat(): AIModeChatState {
     if (signedOut) {
       if (handOffRef.current !== 'asked') {
         handOffRef.current = 'asked';
+        // A new email account signs in from its verification link, often in
+        // another tab: that page comes back here, where the prompt waits.
+        rememberReturnPath(`${window.location.pathname}${window.location.search}`);
         showAuthModal();
       }
       return;
@@ -476,6 +480,7 @@ export function useAIModeChat(): AIModeChatState {
     if (selectedOrg == null || sendBlocked || composerBusy) return;
     handOffRef.current = 'sent';
     clearHandedOffPrompt();
+    clearReturnPath();
     handOffIsPublicRef.current = choices.isPublic;
     setSentHandOff({ text: prompt, noteId: null, stage: 'sending' });
     void sessionSend(prompt);

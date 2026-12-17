@@ -12,17 +12,17 @@ import type { ShownRfp } from './examples';
 import { KindBadge } from './KindBadge';
 
 /**
- * Dark at the top and over the lower part, where the words are; the cover
- * shows between. Covers often carry their own lettering, so the lower part is
+ * Dark over the top, where the title and its line are, and over the lower
+ * part, where the facts are; the cover shows between. Covers often carry their own lettering, so the lower part is
  * nearly solid.
  */
 const SHADE =
-  'bg-[linear-gradient(to_bottom,rgba(11,21,48,0.88),rgba(11,21,48,0.15)_34%,rgba(11,21,48,0.15)_42%,rgba(11,21,48,0.9)_68%,rgba(11,21,48,0.95))]';
+  'bg-[linear-gradient(to_bottom,rgba(11,21,48,0.9),rgba(11,21,48,0.82)_36%,rgba(11,21,48,0.15)_50%,rgba(11,21,48,0.15)_54%,rgba(11,21,48,0.9)_70%,rgba(11,21,48,0.95))]';
 
 /**
  * The square, while a real RFP under it is pointed at: that RFP's cover in
- * its own colours, its kind and title (a prize's three places too), its
- * amounts and deadline, and who has funded it. The facts are the call's own;
+ * its own colours, its kind, title and what it is after (a prize's three
+ * places too), its amounts and deadline, and who has funded it. The facts are the call's own;
  * the cover and the funders come from the live feed.
  */
 export function Preview({ rfp, entry }: { readonly rfp: ShownRfp; readonly entry?: FeedEntry }) {
@@ -68,6 +68,9 @@ export function Preview({ rfp, entry }: { readonly rfp: ShownRfp; readonly entry
             {PREVIEW.by} {organization}
           </p>
         )}
+        <p className="mt-[2.4cqmin] max-w-[30em] text-pretty text-[3.6cqmin] leading-[1.35] text-white/80">
+          {rfp.description}
+        </p>
       </div>
 
       <div>

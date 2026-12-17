@@ -39,12 +39,13 @@ function Words({ full, short }: { readonly full: string; readonly short: string 
  * A funder's first screen, in the square under the button: a gift is tax deductible
  * (why, on hover or tap), can come from a donor-advised fund (every one the
  * fund panel takes, on hover or tap), and can be matched. One line where
- * there is room, else two; where the square is short, one line in short words.
+ * there is room, else two, centred under the button; where the square is
+ * short, one line in short words.
  */
 export function Giving() {
   return (
     // The cards open above the whole row, from its left edge, over the sentence.
-    <ul className="relative mt-[4cqmin] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-medium tablet:text-[14px] right-sidebar:gap-x-5 right-sidebar:text-[15px] [@media(max-width:767px)_and_(max-height:720px)]:mt-[3cqmin] [@media(max-width:767px)_and_(max-height:720px)]:gap-x-3 [@media(max-width:767px)_and_(max-height:720px)]:text-[12px]">
+    <ul className="relative mt-[4cqmin] flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] font-medium tablet:text-[14px] right-sidebar:gap-x-5 right-sidebar:text-[15px] [@media(max-width:767px)_and_(max-height:720px)]:mt-[3cqmin] [@media(max-width:767px)_and_(max-height:720px)]:gap-x-3 [@media(max-width:767px)_and_(max-height:720px)]:text-[12px]">
       <li className="flex items-center gap-2 [@media(max-width:767px)_and_(max-height:720px)]:gap-1.5">
         <Mark />
         <Hint label={GIVING.tax} title={GIVING.tax} aboveParent onColour panelClassName="w-[19rem]">

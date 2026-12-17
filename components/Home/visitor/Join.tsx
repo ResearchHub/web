@@ -15,6 +15,7 @@ import { ALL_RFPS, JOIN } from './content';
 import { AT_SQUARE, AT_TEXT, AT_WORD, FRAME, SQUARE_GRID, WORD } from './parts';
 import { KindBadge } from './KindBadge';
 import { useVisitor } from './side';
+import { useJoinLook } from './useCallsLook';
 
 /** How many RFPs the square is cut into. */
 const SHOWN = 4;
@@ -43,7 +44,7 @@ export const openRfps = (entries: readonly FeedEntry[], count = SHOWN): readonly
 function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: () => void }) {
   const { tone } = useVisitor();
   const content = entry.content as FeedGrantContent;
-  const { usd, word } = rfpAmount(content);
+  const { usd } = rfpAmount(content);
   return (
     <Link
       href={buildWorkUrl({
@@ -87,11 +88,8 @@ function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: ()
         {content.grant.shortTitle || content.title}
       </h3>
       <p className="flex items-end justify-between gap-2 text-[4.5cqmin] font-semibold leading-none">
-        <span>
-          <span className={cn(AMOUNT, 'tracking-[-0.04em]')}>
-            {formatCompactAmount(usd, { wholeThousands: true })}
-          </span>{' '}
-          <span className="text-[3.6cqmin] font-medium opacity-80">{word}</span>
+        <span className={cn(AMOUNT, 'tracking-[-0.04em]')}>
+          {formatCompactAmount(usd, { wholeThousands: true })}
         </span>
         {isAwardMechanism(content.grant.fundingMechanism) && <KindBadge kind="prize" onDark />}
       </p>
@@ -100,9 +98,8 @@ function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: ()
 }
 
 /**
- * After the last step: the open RFPs with the most money, as the same square
- * cut in four, for a funder who would rather add to one than start one, or a
- * scientist who would rather apply to one.
+ * After the last step: the four open RFPs with the most money, as the same
+ * square cut in four, for a funder to add to one, or a scientist to apply to one.
  */
 export function Join({
   rfps,
@@ -112,7 +109,7 @@ export function Join({
   readonly isLoading: boolean;
 }) {
   const { side, tone } = useVisitor();
-  const words = JOIN[side];
+  const words = JOIN[useJoinLook()][side];
   const analytics = useHomeAnalytics();
   const titleRef = useSeenOnce<HTMLHeadingElement>(() => analytics.sectionViewed('open_funding'));
   // None to show, or they would not load: the square leads to all of them instead.
@@ -153,7 +150,15 @@ export function Join({
           ))
         )}
       </div>
-      <p aria-hidden className={cn(WORD, AT_WORD)}>
+      <p
+        aria-hidden
+        className={cn(
+          WORD,
+          AT_WORD,
+          // A long word ("Contribute") is smaller beside the square, so it fits its column.
+          words.word.length > 8 && 'right-sidebar:text-[clamp(40px,3.9vw,76px)]'
+        )}
+      >
         {words.word}
       </p>
       <div className={AT_TEXT}>

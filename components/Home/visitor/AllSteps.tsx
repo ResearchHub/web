@@ -3,7 +3,7 @@
 import { STEPS } from './content';
 import { useVisitor } from './side';
 
-/** The five steps in full for screen readers, where the page itself shows one at a time. */
+/** The steps in full for screen readers, where the page itself shows one at a time. */
 export function AllSteps() {
   const { side } = useVisitor();
   return (
