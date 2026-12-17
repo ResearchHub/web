@@ -19,12 +19,14 @@ import { PublishMenu } from '../PublishMenu';
 import { TopBarSearchButton } from '../topbar/TopBarSearchButton';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
+import { SiteNav } from './SiteNav';
 
 /** The flask alone, where the bar keeps its room for other things. */
 const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
- * The app's top bar, on every page: the logo on the left. On the right come
+ * The app's top bar, on every page: the logo on the left, then Peer review,
+ * Journal and Token (SiteNav). On the right come
  * search, where the site had it and as wide, then Log in and Sign up or,
  * signed in, a + to publish, the moderation, wallet and notification icons
  * (TopNavIcons), and the avatar's menu, which holds My funding and the
@@ -99,6 +101,10 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
             <OpenTitle title={openTitle} />
           ) : (
             <>
+              {/* Peer review, Journal and Token, beside the logo. */}
+              <div className="ml-1.5 flex items-center tablet:!ml-3">
+                <SiteNav />
+              </div>
               <span aria-hidden className="flex-1" />
               {searchable && (
                 <>

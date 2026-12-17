@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { SiteNav } from '@/app/layouts/topnav/SiteNav';
 import { Logo } from '@/components/ui/Logo';
 import { CONCIERGE } from '@/constants/concierge';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
@@ -17,8 +18,8 @@ const LINK = cn(
 );
 
 /**
- * The logo, then the agents, (for a funder) a call with us, Log in and Sign
- * up. It stays at the top while the page scrolls. Help is the ? in the
+ * The logo and the site's places (SiteNav, square here), then the agents,
+ * (for a funder) a call with us, Log in and Sign up. It stays at the top while the page scrolls. Help is the ? in the
  * corner (HelpCorner); the site's places are in the footer.
  */
 export function Header({ className }: { readonly className?: string }) {
@@ -31,6 +32,9 @@ export function Header({ className }: { readonly className?: string }) {
       <Link href="/" aria-label="ResearchHub home" className={cn('rounded-sm', FOCUS)}>
         <Logo size={28} loading="eager" />
       </Link>
+      <div className="ml-4 flex items-center tablet:!ml-6">
+        <SiteNav shape="square" />
+      </div>
       <nav className="ml-auto flex items-center gap-7">
         <Link href={HEADER.agents.href} className={LINK}>
           {HEADER.agents.label}
