@@ -86,14 +86,13 @@ export function GrantFundingPoolWidget({
 
   const raised = fundingPool.amountRaised;
   const { total, shares } = getPoolSplit(grantAmount, fundingPool, showUSD);
-  // The RFP's own funder counts as one of its funders: their award and what
-  // backers added share one part of the bar and one legend row.
+  // The RFP's own funder counts as one of its funders once they put up money:
+  // their award and what backers added share one part of the bar and one
+  // legend row, which is left out while no funder has put up anything.
   const fundersAmount = {
     usd: grantAmount.usd + raised.usd,
     rsc: grantAmount.rsc + raised.rsc,
   };
-  const fundersWidth = shares.funderWidth + shares.communityWidth;
-  const fundersPercent = shares.funderPercent + shares.communityPercent;
 
   const funderLabel = organization || 'The funder';
   const { backers, count: funderCount } = withFunder(
@@ -104,6 +103,10 @@ export function GrantFundingPoolWidget({
     showUSD
   );
   const fundersText = `${funderCount} funder${pluralizeSuffix(funderCount)}`;
+  const hasFunders = funderCount > 0;
+  const fundersWidth = hasFunders ? shares.funderWidth + shares.communityWidth : 0;
+  const fundersPercent = shares.funderPercent + shares.communityPercent;
+  const hasAward = grantAmount.usd > 0 || grantAmount.rsc > 0;
 
   const showDafBreakdown =
     canSeeBreakdown && (fundingPool.acceptsDaf || fundingPool.dafAmountRaised.usd > 0);
@@ -134,7 +137,8 @@ export function GrantFundingPoolWidget({
     <FundingPoolTip>
       <p className="text-sm font-bold tracking-tight text-gray-900">One pool, many funders</p>
       <p className="mt-1 text-xs leading-[18px] text-gray-600">
-        {funderLabel} put up the first {format(grantAmount)}. Anyone can add to it, and every dollar
+        {hasAward && `${funderLabel} put up the first ${format(grantAmount)}. `}Anyone can add to
+        it, and every dollar
         {isPrize ? ' goes to the proposals ' : ' funds the proposals '}
         {funderLabel} {isPrize ? 'awards' : 'picks'}.
       </p>
@@ -196,7 +200,7 @@ export function GrantFundingPoolWidget({
       <FundingTotal amount={format(total)} />
 
       <FundingBar
-        label={poolBarLabel(fundersPercent, shares, donateSource)}
+        label={poolBarLabel(hasFunders ? fundersPercent : null, shares, donateSource)}
         parts={[
           {
             percent: fundersWidth,
@@ -228,21 +232,23 @@ export function GrantFundingPoolWidget({
         className="mt-1 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-2 text-[13px]"
         data-testid="grant-funding-pool-legend"
       >
-        <div className="contents">
-          <span className="flex w-5 justify-center" aria-hidden="true">
-            <span className="h-2 w-2 rounded-sm bg-indigo-300" />
-          </span>
-          <dt
-            className="flex min-w-0 items-center gap-2 text-white/80"
-            data-testid="grant-funding-pool-backers"
-          >
-            <span className="truncate">{fundersText}</span>
-            <FaceStack faces={backers} ringClassName="ring-navy" />
-          </dt>
-          <dd className="font-mono font-semibold tabular-nums text-indigo-200">
-            {format(fundersAmount)}
-          </dd>
-        </div>
+        {hasFunders && (
+          <div className="contents">
+            <span className="flex w-5 justify-center" aria-hidden="true">
+              <span className="h-2 w-2 rounded-sm bg-indigo-300" />
+            </span>
+            <dt
+              className="flex min-w-0 items-center gap-2 text-white/80"
+              data-testid="grant-funding-pool-backers"
+            >
+              <span className="truncate">{fundersText}</span>
+              <FaceStack faces={backers} ringClassName="ring-navy" />
+            </dt>
+            <dd className="font-mono font-semibold tabular-nums text-indigo-200">
+              {format(fundersAmount)}
+            </dd>
+          </div>
+        )}
         {donateGg && <DonateGgLegendRows donateGg={donateGg} format={format} />}
       </dl>
       {donateGg && <DonateGgCoinModeration coins={donateGg.coins} />}
@@ -283,16 +289,20 @@ export function GrantFundingPoolWidget({
 }
 
 /** The bar's accessible label: each source's rounded share. */
-function poolBarLabel(fundersPercent: number, shares: PoolShares, donateSource: string): string {
-  const parts = [`${fundersPercent}% from funders`];
+function poolBarLabel(
+  fundersPercent: number | null,
+  shares: PoolShares,
+  donateSource: string
+): string {
+  const parts = fundersPercent === null ? [] : [`${fundersPercent}% from funders`];
   if (shares.donateWidth > 0) parts.push(`${shares.donatePercent}% via ${donateSource}`);
-  return parts.join(', ');
+  return parts.join(', ') || 'No funding yet';
 }
 
 /**
  * The pool's backers with the RFP's own funder first, carrying their award, and
  * how many funders that makes. A funder who also added to the pool is one
- * funder, with both amounts.
+ * funder, with both amounts; one who has put up nothing is not counted.
  */
 function withFunder(
   backers: Backer[],
@@ -312,6 +322,7 @@ function withFunder(
         rsc: funder.amount.rsc + contribution.totalContribution.rsc,
       }
     : funder.amount;
+  if (amount.usd <= 0 && amount.rsc <= 0) return { backers, count: backerCount };
   const first: Backer = {
     id: `funder-${profileId ?? funder.name}`,
     name: funder.profile?.fullName || funder.name,
