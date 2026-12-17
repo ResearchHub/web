@@ -1,8 +1,10 @@
-import { BookOpen, Info, LifeBuoy, type LucideIcon } from 'lucide-react';
+import { BookOpen, Info, LifeBuoy, Mail, type LucideIcon } from 'lucide-react';
+import { CONTACT_EMAIL } from '@/constants/concierge';
 import { faXTwitter, faDiscord, faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 
 /** The help links in the ☰ menu's "Help & resources". */
 export const RESOURCE_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: 'Contact us', href: `mailto:${CONTACT_EMAIL}`, icon: Mail },
   { label: 'Docs', href: 'https://docs.researchhub.com/', icon: BookOpen },
   {
     label: 'Support',

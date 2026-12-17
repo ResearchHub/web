@@ -81,7 +81,7 @@ lucide for control icons, Tailwind's `mobile` 480, `tablet` 768,
 
 Also reused as they are: `BackButton` (`app/consciousness/components`),
 `Sequence` (`app/consciousness/components/Motion`), `TRACK_RECORD`
-(`app/giving/lib/trackRecord`), `Logo`, `Avatar`, `AuthorTooltip`,
+(`constants/trackRecord`), `Logo`, `Avatar`, `AuthorTooltip`,
 `BaseMenu`.
 
 ## What the page reads from the RFP

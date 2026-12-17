@@ -1,4 +1,4 @@
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { newDraftTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
 import { EarnIcon, FundIcon, GovernIcon, type MarkIcon, RfpIcon } from './icons';
 

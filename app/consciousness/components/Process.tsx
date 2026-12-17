@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarDays, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { FAQ, QUESTIONS, SOURCES } from '../data/content';
 import { PROPOSALS_THEME, TALK_TO_TEAM, formatUsdShort, type RfpView } from '../data/rfp';
 import { ProposalList } from '@/components/RfpLanding/RfpProposals';
@@ -88,8 +88,8 @@ export function Proposals({
 /**
  * Who hosts the call, in the slot the funder section used to fill. The
  * description and mission are ResearchHub's own words (researchhub.com
- * and /about); the figures are the dated track record the Giving page
- * shows (`app/giving/lib/trackRecord.ts`).
+ * and /about); the figures are the dated track record in
+ * `constants/trackRecord.ts`.
  */
 export function AboutResearchHub() {
   const stats = [

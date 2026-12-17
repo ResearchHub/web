@@ -1,4 +1,4 @@
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import {
   PLATFORM_FEE_PERCENTAGE_CARD,
   PLATFORM_FEE_PERCENTAGE_RSC,
