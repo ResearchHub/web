@@ -1,9 +1,7 @@
 import { Metadata } from 'next';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
-import {
-  generateOrganizationStructuredData,
-  generateFAQStructuredData,
-} from '@/lib/structured-data';
+import { generateFAQStructuredData } from '@/lib/structured-data';
+import { JsonLd } from '@/components/JsonLd';
 
 const faqItems = [
   {
@@ -36,6 +34,11 @@ const faqItems = [
     answer:
       'Yes. ResearchHub accepts grants from any US donor-advised fund, including Fidelity Charitable, Schwab DAFgiving360, Vanguard Charitable, National Philanthropic Trust, and community foundations. Choose "Another donor-advised fund" when funding a proposal or RFP, then recommend a grant to Endaoment (EIN 84-4661797) for the ResearchHub Charitable Fund with the grant purpose shown. Donors with a DAF at Endaoment can give directly in checkout.',
   },
+  {
+    question: 'Is ResearchHub a good fit for effective altruists?',
+    answer:
+      'For the part of your giving that goes to research, often. You choose a specific, preregistered study on a question you think is important and neglected, read its open peer review before you give, see how much it still needs, and follow its results on the same page. ResearchHub has not been evaluated by charity evaluators such as GiveWell or Giving What We Can. More at researchhub.com/effective-altruism.',
+  },
 ];
 
 export const metadata: Metadata = {
@@ -60,18 +63,15 @@ export const metadata: Metadata = {
     'science publishing',
     'preregistration',
     'reproducibility',
+    'effective altruism',
   ],
-  other: {
-    'application/ld+json': JSON.stringify([
-      generateOrganizationStructuredData(),
-      generateFAQStructuredData(faqItems),
-    ]),
-  },
 };
 
 export default function AboutLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className="min-h-screen bg-white">
+      {/* The Organization is already in the root layout. */}
+      <JsonLd data={generateFAQStructuredData(faqItems)} />
       <main className="relative">{children}</main>
     </div>
   );
