@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { TopNavSiteMenu } from '@/app/layouts/topnav/TopNavSiteMenu';
 import { Logo } from '@/components/ui/Logo';
 import { CONCIERGE } from '@/constants/concierge';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
@@ -18,8 +17,9 @@ const LINK = cn(
 );
 
 /**
- * The site's ☰ menu and logo, then the agents, (for a funder) a call with
- * us, Log in and Sign up. It stays at the top while the page scrolls.
+ * The logo, then the agents, (for a funder) a call with us, Log in and Sign
+ * up. It stays at the top while the page scrolls. Help is the ? in the
+ * corner (HelpCorner); the site's places are in the footer.
  */
 export function Header({ className }: { readonly className?: string }) {
   const { side } = useVisitor();
@@ -28,11 +28,7 @@ export function Header({ className }: { readonly className?: string }) {
 
   return (
     <header className={cn('flex h-16 items-center bg-white', className)}>
-      {/* Down a little, so the ☰ lines up with the logo's word rather than its flask. */}
-      <span className="flex translate-y-1">
-        <TopNavSiteMenu signedIn={false} onLogIn={logIn} />
-      </span>
-      <Link href="/" aria-label="ResearchHub home" className={cn('ml-3 rounded-sm', FOCUS)}>
+      <Link href="/" aria-label="ResearchHub home" className={cn('rounded-sm', FOCUS)}>
         <Logo size={28} loading="eager" />
       </Link>
       <nav className="ml-auto flex items-center gap-7">

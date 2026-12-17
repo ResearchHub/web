@@ -28,7 +28,7 @@ export const ABOUT_LINKS = [
 ];
 
 /**
- * The footer on every page (SiteFooter, and the homepage's HomeFooter): the
+ * The footer on every page (SiteFooter, the homepage's HomeFooter and the Square's Footer): the
  * site's places, Peer review and Journal among them, then About, the legal
  * pages and an email to us. Help is the ? in the corner (HelpCorner).
  */
