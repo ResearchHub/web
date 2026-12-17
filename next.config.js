@@ -61,6 +61,9 @@ const nextConfig = {
   reactStrictMode: false,
   redirects: async () => [
     { source: '/future/constellation', destination: '/future', permanent: true },
+    // /give covers giving on ResearchHub, DAFs included.
+    { source: '/giving', destination: '/give', permanent: false },
+    { source: '/daf', destination: '/give#daf', permanent: false },
     // The consciousness RFP's own page sends visitors to its landing page.
     // `?view=rfp` still opens the RFP page, for its author and moderators.
     // Its comments are the theories, so links to them open that tab.

@@ -118,7 +118,6 @@ export function PoolFundProvider({
             currentAmountUsd: totals.raisedUsd,
             goalAmountUsd: totals.goalUsd,
           }}
-          allowDafPayment={false}
           maxAmountUsd={totals.remainingUsd}
           successMessage={`Your contribution went to "${truncate(target.title)}".`}
         />

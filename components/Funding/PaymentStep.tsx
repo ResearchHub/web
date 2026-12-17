@@ -64,8 +64,6 @@ interface PaymentStepProps {
   offerEndaoment?: boolean;
   /** Something that adds a payment method or picks the default is still loading. */
   isLoadingMethods?: boolean;
-  /** Whether the fundraise has a non-profit org (enables the Endaoment option) */
-  hasNonprofit?: boolean;
   /** Whether the action is being processed */
   isProcessing?: boolean;
   /** Error message to display */
@@ -139,7 +137,6 @@ export function PaymentStep({
   walletAvailability,
   offerEndaoment = false,
   isLoadingMethods = false,
-  hasNonprofit = false,
   isProcessing = false,
   error,
   onConfirmPayment,
@@ -162,7 +159,7 @@ export function PaymentStep({
   const fundingPoolHoldingRsc = allocateFromPool?.fundingPool.amountHolding.rsc ?? null;
   const fundingPoolDafHoldingUsd = allocateFromPool?.dafHoldingUsd ?? 0;
   const fundingPoolDaf =
-    allocateFromPool?.proposalHasNonprofit && fundingPoolDafHoldingUsd > 0
+    fundingPoolDafHoldingUsd > 0
       ? { holdingUsd: fundingPoolDafHoldingUsd, amountUsd: amountInUsd }
       : null;
 
@@ -710,7 +707,6 @@ export function PaymentStep({
           offerEndaoment={offerEndaoment}
           dafProvider={dafProvider}
           onChangeDafProvider={onChooseDafProvider}
-          hasNonprofit={hasNonprofit}
           isAward={isAward}
         />
 

@@ -1,7 +1,7 @@
 import { ArrowRight, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { FAQ, REFERENCES, WRITE_LETTER_LABEL } from '../data/content';
 import { WriteLetterLink } from './Actions';
 import { DEFAULT_SEVEN, SEVEN, type SevenId } from '../art/seven';

@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDays, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { APPLY_LABEL, CALL_FROM, FAQ, REFERENCES, TALK } from '../data/content';
 import { TALK_TO_TEAM } from '../data/rfp';
 import { ApplyLink } from './Actions';

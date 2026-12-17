@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDays, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { Sequence } from '@/app/consciousness/components/Motion';
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { AUDIT_STEPS, BENEFITS, FAQ, PROBLEMS, SOURCES } from '../data/content';
 import { TALK_TO_TEAM, formatUsdShort } from '../data/rfp';
 import { BenefitIcon } from './BenefitIcons';
