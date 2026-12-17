@@ -19,8 +19,9 @@ const LINK = cn(
 
 /**
  * The logo and the Explore menu (SiteNav, square here), then the agents,
- * (for a funder) a call with us, Log in and Sign up. It stays at the top while the page scrolls. Help is the ? in the
- * corner (HelpCorner); the site's places are in the footer.
+ * (for a funder) a call with us, Log in and Sign up. It stays at the top
+ * while the page scrolls. Help is the ? in the corner (HelpCorner); the
+ * site's places are in Explore and the footer.
  */
 export function Header({ className }: { readonly className?: string }) {
   const { side } = useVisitor();
@@ -32,7 +33,8 @@ export function Header({ className }: { readonly className?: string }) {
       <Link href="/" aria-label="ResearchHub home" className={cn('rounded-sm', FOCUS)}>
         <Logo size={28} loading="eager" />
       </Link>
-      <div className="ml-4 flex items-center tablet:!ml-6">
+      {/* 4px down, to line up with the wordmark (see SiteNav). */}
+      <div className="ml-4 flex translate-y-1 items-center tablet:!ml-6">
         <SiteNav shape="square" />
       </div>
       <nav className="ml-auto flex items-center gap-7">

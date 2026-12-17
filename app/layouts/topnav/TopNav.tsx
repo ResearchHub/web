@@ -26,7 +26,7 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
  * The app's top bar, on every page: the logo on the left, then Explore
- * (SiteNav: Peer review, Journal, Token). On the right come
+ * (SiteNav: RFPs, Proposals, Peer review, Journal, Token). On the right come
  * search, where the site had it and as wide, then Log in and Sign up or,
  * signed in, a + to publish, the moderation, wallet and notification icons
  * (TopNavIcons), and the avatar's menu, which holds My funding and the
@@ -101,8 +101,9 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
             <OpenTitle title={openTitle} />
           ) : (
             <>
-              {/* Explore: Peer review, Journal and Token, beside the logo. */}
-              <div className="ml-1.5 flex items-center tablet:!ml-3">
+              {/* Explore, beside the logo; 4px down to line up with the
+                  wordmark (see SiteNav), not beside the flask alone. */}
+              <div className="ml-1.5 flex items-center min-[360px]:translate-y-1 tablet:!ml-3">
                 <SiteNav />
               </div>
               <span aria-hidden className="flex-1" />
