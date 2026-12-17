@@ -1,13 +1,12 @@
 'use client';
 
 import { Dialog, Transition } from '@headlessui/react';
-import { Fragment, useState, useEffect } from 'react';
+import { Fragment, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
 import { Alert } from '@/components/ui/Alert';
 import { Tooltip } from '@/components/ui/Tooltip';
-import { cn } from '@/utils/styles';
-import { Currency, ID } from '@/types/root';
+import { ID } from '@/types/root';
 import { BalanceInfo } from './BalanceInfo';
 import { BountyService } from '@/services/bounty.service';
 import { toast } from 'react-hot-toast';
@@ -199,7 +198,7 @@ export function ContributeBountyModal({
 
       // Pass the contribution amount without the platform fee
       // The API expects the net contribution amount
-      const contribution = await BountyService.contributeToBounty(
+      await BountyService.contributeToBounty(
         commentId,
         inputAmount,
         'rhcommentmodel',

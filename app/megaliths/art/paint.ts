@@ -59,7 +59,6 @@ export function css(c: Rgb, alpha = 1): string {
 }
 
 export const WHITE: Rgb = [255, 255, 255];
-export const BLACK: Rgb = [0, 0, 0];
 
 /** Eases a value toward its target: about 95% of the way in `1 / rate` seconds. */
 export function approach(value: number, target: number, rate: number, dt: number): number {

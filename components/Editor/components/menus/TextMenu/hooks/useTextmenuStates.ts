@@ -1,5 +1,5 @@
 import { Editor, useEditorState } from '@tiptap/react';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { ShouldShowProps } from '../../types';
 import { isCustomNodeSelected } from '@/components/Editor/lib/utils/isCustomNodeSelected';
 import { isTextSelected } from '@/components/Editor/lib/utils/isTextSelected';

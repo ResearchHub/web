@@ -10,7 +10,6 @@ import { PaymentMethodList } from './PaymentMethodList';
 import { PlatformFeeNote } from './PlatformFeeNote';
 import { FUND_AMOUNT_PARAM } from './FundPanelContext';
 import { CreditCardForm } from './CreditCardForm';
-import { PAYMENT_METHOD_LOOKS, isPaymentMethodOffered } from './PaymentMethods';
 import { getPaymentFees } from './lib/fees';
 import { PaymentRequestButton } from './PaymentRequestButton';
 import { EndaomentPaymentButton } from '@/components/Endaoment/EndaomentPaymentButton';

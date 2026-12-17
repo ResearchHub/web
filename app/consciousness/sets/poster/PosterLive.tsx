@@ -1,13 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Dithering,
-  DotGrid,
-  GodRays,
-  GrainGradient,
-  MeshGradient,
-} from '@paper-design/shaders-react';
+import { DotGrid, GodRays, GrainGradient, MeshGradient } from '@paper-design/shaders-react';
 import { hexToRgb } from '../../theme';
 import { anesthesia } from './anesthesia';
 import { createBeadRenderer, type BeadRenderer } from './beadGl';

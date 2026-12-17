@@ -202,14 +202,6 @@ interface FeedItemActionsProps {
   hideMoreMenu?: boolean;
 }
 
-// Define interface for avatar items used in local state
-interface AvatarItem {
-  src: string;
-  alt: string;
-  tooltip?: string;
-  authorId?: number;
-}
-
 export const FeedItemActions: FC<FeedItemActionsProps> = ({
   metrics,
   userVote,
@@ -423,9 +415,6 @@ export const FeedItemActions: FC<FeedItemActionsProps> = ({
       toast.error('Failed to copy link');
     }
   };
-
-  // Use media queries to determine screen size
-  const isMobile = useMediaQuery('(max-width: 480px)');
   const isTabletOrSmaller = useMediaQuery('(max-width: 768px)');
 
   // Add separator if needed before Report

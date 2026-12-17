@@ -77,8 +77,12 @@ export class ApiClient {
     return this.STATUS_MESSAGES[status] ?? 'Request failed.';
   }
 
-  /** Message from a parsed error body: `error` (string or array), DRF `detail`, or `message`. */
+  /**
+   * Message from a parsed error body: a bare list (DRF `ValidationError("...")`),
+   * `error` (string or array), DRF `detail`, or `message`.
+   */
   private static messageFromBody(body: Record<string, any>): string | null {
+    if (Array.isArray(body) && typeof body[0] === 'string' && body[0]) return body[0];
     if (Array.isArray(body.error) && typeof body.error[0] === 'string' && body.error[0]) {
       return body.error[0];
     }

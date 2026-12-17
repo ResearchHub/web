@@ -4,12 +4,6 @@ import { ID, transformUnifiedDocument } from '@/types/root';
 import { BountyType } from '@/types/bounty';
 import { FeedEntry, getUnifiedDocumentId, RawApiFeedEntry, transformFeedEntry } from '@/types/feed';
 
-interface BountyAwardPayload {
-  content_type: 'rhcommentmodel';
-  object_id: ID;
-  amount: string;
-}
-
 interface BountyAward {
   commentId: ID;
   amount: number;

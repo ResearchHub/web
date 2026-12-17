@@ -8,7 +8,9 @@
  *
  * The overlap is the bar's height less the room the page already gives up at
  * the bottom: the screen's height minus the page's, less the status bar above
- * the page (about 60px). It is worked out again whenever the page resizes.
+ * the page (about 60px). It is never less than 48px, because even when X
+ * shrinks the page its close button and address row float over the page's
+ * bottom edge. It is worked out again whenever the page resizes.
  *
  * The viewer is a WKWebView, so its user agent has no `Safari/` token (Safari
  * and SFSafariViewController both have it). X marks it with "Twitter" in some
@@ -27,7 +29,7 @@ if(!on)return;
 s.setItem(k,'1');
 var fit=function(){
 var given=Math.max(0,screen.height-window.innerHeight-60);
-d.style.setProperty('--covered-bottom',Math.max(0,128-given)+'px');
+d.style.setProperty('--covered-bottom',Math.max(48,128-given)+'px');
 };
 fit();window.addEventListener('resize',fit);
 }catch(e){}})();`;

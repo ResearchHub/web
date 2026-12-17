@@ -6,9 +6,54 @@ missing. For each section: what it is for, what goes in it, what stays out.
 The starter (`assets/page`, written to `app/<slug>` by `new-page.mjs`)
 already builds every one of these; the file named in each heading is where.
 
-Contents: the hero · the setup sections · the list · how to apply · what
-happens next · FAQs · About ResearchHub · references · footer · the bar at
-the bottom · a page that raises toward a goal · when to break the format.
+Contents: the tabs · the hero · the setup sections · the list · how to
+apply · what happens next · FAQs · About ResearchHub · references · footer ·
+the bar at the bottom · a page that raises toward a goal · when to break the
+format.
+
+## The tabs (`RfpTabs`, from `components/RfpLanding/tabs`)
+
+**For:** once the call is open, the page is also where people ask about it,
+and where its proposals and the money behind it are seen, without sending
+anyone to the RFP's own page. Each tab has an address of its own, so any of
+them can be shared.
+
+**In it:**
+
+- A bar across the top (`RfpTabsBar`): back, the logo, and the RFP's "More"
+  menu, which everyone gets ("View RFP page"; those who may edit the RFP
+  also get their tools). On the call it lies over the hero, with the page's
+  "How to apply" at the right; on the other tabs it names the RFP.
+- Under it the tab row, pinned at the top once it is scrolled to: **The
+  call** (`/<slug>`), **Discussion** (`/<slug>/discussion`: the RFP post's
+  comments, "Ask a question or share an idea", with the faces of those who
+  have commented, or a + before anyone has), **Proposals**
+  (`/<slug>/proposals`, with the applicants' faces) and, on phones only,
+  **Activity** (`/<slug>/activity`).
+- Beside the call from tablet up, the activity in a docked column
+  (`ActivityRail`): who funded, proposed, commented or posted an update,
+  newest first, with filters. It folds to a strip of faces and is open by
+  default from 1240px; a row opens it in a side panel.
+- Switching tabs does not reload the page: each tab keeps its place, and
+  the bar at the bottom follows (on Proposals it waits for that tab's own
+  button).
+
+**Names:** "Discussion" on every page, from `DISCUSSION_TAB`. A call that
+asks for something other than proposals (letters of intent on /knots,
+pre-registrations on /lostlight) calls that tab "Submissions"
+(`proposalsLabel` in `TABS`), not by the document's own name; its address
+stays `/proposals`. /consciousness came first: its discussion is "Theories", with
+words of its own, and it still has its own copy of the tabs.
+
+**Without an RFP** (none yet, or `?rfp=0`) there are no tabs: the call on
+its own, with the hero's own header.
+
+**Colours:** a page built with the skill passes its CSS prefix as `theme`;
+one whose colours are named otherwise passes a map (`TABS_THEME` on /knots
+and /audit). A page dark throughout passes `dark`. A page whose hero alone
+is dark passes that hero's class as `heroClassName` (`ll-night` on
+/lostlight): the bar and tabs take its colours while they lie over it, and
+on phones, where they sit above it, its ground.
 
 ## The hero (`Hero.tsx`, `BackedBy.tsx`, `HeroCard.tsx`, `HeroArt.tsx`)
 
@@ -17,10 +62,15 @@ the two things a visitor can do.
 
 **In it, and nothing else:**
 
-- Top left: the back arrow and the ResearchHub logo (home).
-- Top right: "How to apply", which scrolls to that section. Beside it a
-  "More" menu that only people who may edit the RFP can see (`AdminMenu`):
-  the RFP's own page redirects here, so this is their way to "Edit".
+- With the RFP loaded, the bar and the tab row above (see "The tabs"): from
+  tablet up they lie over the hero's top, which is pulled up under them
+  (`underTabs`); on phones they sit above it, so they do not cover the
+  figure. Without the tabs the hero has its own header:
+  - top left: the back arrow and the ResearchHub logo (home);
+  - top right: "How to apply", which scrolls to that section. Beside it a
+    "More" menu that only people who may edit the RFP can see
+    (`AdminMenu`): the RFP's own page redirects here, so this is their way
+    to "Edit".
 - Above the headline, when the RFP's funder put up money of its own: its
   picture and "Backed by" its name, linked to its author profile
   (`BackedBy.tsx`). The main funder gets this place to itself; a call
@@ -32,12 +82,14 @@ the two things a visitor can do.
 - The box:
   - the amount raised, large: the funder's amount plus what others have
     added (`totalUsd`, which is `getGrantBadgeAmount`), then "raised";
-  - the backers' faces (up to six), with the backer count beside them, when
-    there are any;
-  - once there are proposals, a line of their own (`ProposalsPreview`): the
-    applicants' faces, "2 proposals so far" and the newest title, linking
-    down to the proposals section;
-  - two buttons: apply first (filled, the accent), fund second (outlined);
+  - who is in so far, on one line (`HeroPeople`): the backers' faces and
+    count ("Be the first backer" before anyone has given), then the
+    applicants' faces and "2 proposals", which opens the Proposals tab ("No
+    proposals yet" before any);
+  - the buttons: apply first (filled, the accent), fund second (outlined).
+    With the tabs the filled one takes a line of its own, and "Join the
+    discussion" sits beside the outlined one under it: side by side on
+    phones too, smaller and without their icons;
   - as a footer, "Tax deductible on qualifying contributions", once that is
     confirmed for this RFP's pool.
 - The figure: animated, and the centrepiece. From tablet up the text takes
@@ -50,7 +102,9 @@ at least the start of the box's first button. When it does not, the words
 are too long: a headline that takes four lines on a phone (more than about
 six short words) or a paragraph over 35 words. Cut them. (On a raise, whose box is taller, the amount
 and the track are on the first screen and the buttons a short scroll under
-them.)
+them.) With the tabs, the bar and the tab row take about 130px above a
+phone's figure; a box as tall as /lostlight's (prizes, funder, people)
+then starts its buttons a scroll under the first screen.
 
 **Stays out:** anything else above the headline (the call's name, "Open", a
 category); a caption or credit on the figure (a one- or two-word name on
@@ -168,25 +222,26 @@ dozen, ask whether some should be left out; do not decide it yourself.
 
 ## Proposals (`RfpProposalsSection`, from `components/RfpLanding/RfpProposals.tsx`)
 
-**For:** who has answered the call and who is paying for it, in one place,
-once a reader has seen what the call is about and before they are told how
-to apply.
+**For:** who has answered the call and who is paying for it, in one place:
+the Proposals tab (`asTab`).
 
 **In it:** on the left the count as the headline ("2 proposals so far.", in
 the page's display face), the newest six (applicant's face, title, name, and
 how far a proposal's own fundraise has come), "See all" on the RFP's page
 past six, and the apply button. On the right what has been raised, who
 funded the call, the fund button, the top backers with what each gave, and
-a link to the RFP's page. The hero box's proposals line scrolls here. With
+a link to the RFP's page. The hero box's proposals line opens this tab. With
 no proposals yet the headline invites the first ("No proposals yet. The
-first one sets the bar.").
+first one sets the bar."). The panel's fund button (or, with no pool, the
+apply button) is the tab's own: the bar at the bottom waits for it to
+scroll away.
 
-**Where:** after the list, right before "How to apply".
+**Where:** its own tab. The call does not carry it.
 
-**Stays out:** an activity feed (it was on /consciousness and was removed:
-too long and not about the call). Everything comes from the RFP post the
-page already loaded (its grant's applications and pool), so the section
-makes no request of its own.
+**Stays out:** an activity feed: the activity is docked beside the call
+(see "The tabs"). Everything comes from the RFP post the page already
+loaded (its grant's applications and pool), so the section makes no request
+of its own.
 
 A page built with the skill passes its CSS prefix as `theme`; a page whose
 colours are named otherwise passes a map (`PROPOSALS_THEME` in `/knots`,
@@ -299,8 +354,11 @@ ResearchHub." The words "request for proposals" link to the RFP's own page
 ## The bar at the bottom (`ActionDock.tsx`)
 
 It appears once the hero's buttons have scrolled away above the top of the
-screen, and stays to the end. Buttons that start below a phone's first
+screen (on the Proposals tab, that tab's own button), and stays to the end
+of the tab (`useActionDock`). Buttons that start below a phone's first
 screen have not been passed yet, so the bar never sits over the hero's box.
+It is solid, not frosted: a blur behind it repaints on every scrolled
+frame, which phones feel.
 
 - Wide screens, a floating pill: the backers' faces (up to four), or the
   funder's logo while no one else has given; "$X raised · Open"; "How to
@@ -308,6 +366,10 @@ screen have not been passed yet, so the bar never sits over the hero's box.
 - Phones, a full-width bar: faces or logo and "$X raised" on the left,
   "Open" on the right, and under them both buttons, the filled one first
   and wider, the other with its short label ("Fund", "Apply").
+- With the tabs, "How to apply" is in the bar at the top, and "Join the
+  discussion" takes its place in the pill (from 1100px). The pill stops
+  short of the docked activity. On phones a third button, "Discuss", joins
+  the two, and all three take their short labels.
 
 Nothing else pins, floats or follows the reader: no section labels that
 stick, no progress thread down the margin.

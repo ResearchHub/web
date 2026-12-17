@@ -6,14 +6,7 @@ import { useUser } from '@/contexts/UserContext';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { Button } from '@/components/ui/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faGift,
-  faUsers,
-  faMicroscope,
-  faCalculator,
-  faShareAlt,
-  faChartLine,
-} from '@fortawesome/pro-light-svg-icons';
+import { faGift, faMicroscope } from '@fortawesome/pro-light-svg-icons';
 import { UserPlus } from 'lucide-react';
 import Image from 'next/image';
 

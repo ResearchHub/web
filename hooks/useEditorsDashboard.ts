@@ -1,11 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { EditorService } from '@/services/editor.service';
-import type {
-  EditorFilters,
-  TransformedEditorData,
-  ActiveContributorsData,
-  EditorType,
-} from '@/types/editor';
+import type { EditorFilters, TransformedEditorData, EditorType } from '@/types/editor';
 
 // Hook state types
 export interface EditorsDashboardState {

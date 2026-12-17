@@ -1,6 +1,6 @@
 import { ID } from './root';
 import { createTransformer } from './transformer';
-import { ContentType, FlagReasonKey } from './work';
+import { FlagReasonKey } from './work';
 
 export enum VoteType {
   DOWNVOTE = 2,

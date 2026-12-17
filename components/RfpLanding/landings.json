@@ -2,22 +2,26 @@
   {
     "slug": "knots",
     "envVar": "KNOTS_RFP_POST_ID",
-    "productionPostId": 33889
+    "productionPostId": 33889,
+    "discussion": "discussion"
   },
   {
     "slug": "lostlight",
     "envVar": "LOSTLIGHT_RFP_POST_ID",
-    "productionPostId": 32931
+    "productionPostId": 32931,
+    "discussion": "discussion"
   },
   {
     "slug": "bpc157",
     "envVar": "BPC157_RFP_POST_ID",
-    "productionPostId": 33941
+    "productionPostId": 33941,
+    "discussion": "discussion"
   },
   {
     "slug": "epothilone",
     "envVar": "EPOTHILONE_RFP_POST_ID",
-    "productionPostId": 32943
+    "productionPostId": 32943,
+    "discussion": "discussion"
   },
   {
     "slug": "generics",

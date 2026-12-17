@@ -1,12 +1,5 @@
 import { ApiClient } from './client';
-import {
-  SearchSuggestion,
-  transformSearchSuggestion,
-  EntityType,
-  AuthorSuggestion,
-  UserSuggestion,
-  mapUserSuggestionToAuthorSuggestion,
-} from '@/types/search';
+import { SearchSuggestion, transformSearchSuggestion, EntityType } from '@/types/search';
 
 export class SearchService {
   private static readonly BASE_PATH = '/api';
@@ -39,15 +32,5 @@ export class SearchService {
     );
 
     return response.map(transformSearchSuggestion);
-  }
-
-  static async suggestPeople(query: string): Promise<AuthorSuggestion[]> {
-    const suggestions = await this.getSuggestions(query, 'user');
-
-    return suggestions
-      .filter(
-        (s): s is UserSuggestion => (s.entityType === 'user' || s.entityType === 'author') && !!s.id
-      )
-      .map(mapUserSuggestionToAuthorSuggestion);
   }
 }

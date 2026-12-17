@@ -2,8 +2,7 @@ import type { HeroStart } from './scene';
 
 /**
  * The hero's candidate figures. One is the page's own (`DEFAULT_HERO`); the
- * rest are for design review: `/connectome/heroes` shows them side by side,
- * and `/connectome?hero=<id>` puts one on the page. Once one is chosen, the
+ * rest are for design review: `/connectome?hero=<id>` puts one on the page. Once one is chosen, the
  * others and this choice can go. All four are one scene (`art/hero.ts`),
  * the same animal and brain seen from four places.
  */

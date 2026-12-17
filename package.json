@@ -26,7 +26,6 @@
     "@fellow/prosemirror-recreate-transform": "^1.2.3",
     "@floating-ui/dom": "^1.6.0",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
-    "@fortawesome/free-regular-svg-icons": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/pro-light-svg-icons": "^6.7.2",
     "@headlessui/react": "^2.2.0",

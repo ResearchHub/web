@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@/utils/styles';
-import { Info, AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
+import { AlertCircle, CheckCircle, AlertTriangle } from 'lucide-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleInfo, faSparkles } from '@fortawesome/pro-solid-svg-icons';
 

@@ -106,7 +106,6 @@ export function RfpCards({
   limit,
   onSeeAll,
 }: RfpCardsProps) {
-  const open = rfps.filter((rfp) => rfp.isOpen).length;
   return (
     <CardsSection
       title="Your RFPs"
@@ -222,7 +221,6 @@ export function OwnProposalCards({
   limit,
   onSeeAll,
 }: OwnProposalCardsProps) {
-  const raising = proposals.filter((proposal) => proposal.status === 'raising').length;
   return (
     <CardsSection
       title="Your proposals"

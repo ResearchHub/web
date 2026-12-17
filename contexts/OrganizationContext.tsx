@@ -13,11 +13,7 @@ import { useSession } from 'next-auth/react';
 import { OrganizationService } from '@/services/organization.service';
 import type { Organization } from '@/types/organization';
 import { useParams } from 'next/navigation';
-import {
-  saveSelectedOrganization,
-  getSelectedOrganization,
-  findOrganizationById,
-} from './utils/organizationStorage';
+import { saveSelectedOrganization } from './utils/organizationStorage';
 import { selectOrganization } from './utils/organizationSelection';
 
 interface OrganizationContextType {

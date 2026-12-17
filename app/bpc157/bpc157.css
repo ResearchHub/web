@@ -123,6 +123,12 @@
   border-color: rgb(var(--bp-text-rgb) / 0.55);
   background: rgb(var(--bp-text-rgb) / 0.06);
 }
+.bpc157 .bp-btn-ghost {
+  color: var(--bp-text);
+}
+.bpc157 .bp-btn-ghost:hover {
+  background: rgb(var(--bp-text-rgb) / 0.06);
+}
 
 .bpc157 .bp-link {
   display: inline-flex;

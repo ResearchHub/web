@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { NonprofitService } from '@/services/nonprofit.service';
-import { NonprofitOrg, NonprofitFundraiseLink, CreateNonprofitParams } from '@/types/nonprofit';
+import { NonprofitFundraiseLink, CreateNonprofitParams } from '@/types/nonprofit';
 import { ID } from '@/types/root';
 import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 

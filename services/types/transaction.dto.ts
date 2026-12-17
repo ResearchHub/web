@@ -25,14 +25,6 @@ export interface TransactionAPIResponse {
   results: TransactionAPIRequest[];
 }
 
-export interface UserBalanceResponse {
-  balance: number;
-  user: {
-    id: number;
-    balance: number;
-  };
-}
-
 export interface ExchangeRateResponse {
   count: number;
   next: string | null;

@@ -1,7 +1,9 @@
 'use client';
 
 import { useContext } from 'react';
-import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
+import { ArrowDown, ArrowRight, MessageCircle, Plus } from 'lucide-react';
+import { DISCUSSION_COPY } from '@/components/RfpLanding/tabs/discussion/copy';
+import { useOptionalRfpTabs } from '@/components/RfpLanding/tabs/RfpTabsContext';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { OrchActionsContext } from '@/app/consciousness/components/OrchActions';
 import { cn } from '@/utils/styles';
@@ -66,6 +68,36 @@ export function SubmitProposalButton({
     >
       {label}
       <ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+    </button>
+  );
+}
+
+/**
+ * Opens the Discussion tab with its box ready to type in: outlined like the
+ * proposal button, or plain words (`quiet`) in the bar. Only with the tabs,
+ * which the page has once its RFP is loaded.
+ */
+export function DiscussButton({
+  size = 'md',
+  label = DISCUSSION_COPY.start,
+  quiet = false,
+  className,
+}: {
+  size?: Size;
+  label?: string;
+  quiet?: boolean;
+  className?: string;
+}) {
+  const tabs = useOptionalRfpTabs();
+  if (!tabs?.config.discussion) return null;
+  return (
+    <button
+      type="button"
+      onClick={tabs.startDiscussion}
+      className={cn('a-btn', quiet ? 'a-btn-ghost' : 'a-btn-line', SIZES[size], className)}
+    >
+      <MessageCircle aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+      {label}
     </button>
   );
 }

@@ -4,7 +4,6 @@ import { DocumentVersion } from '@/types/work';
 import { ContentTypeBadge } from '@/components/ui/ContentTypeBadge';
 import { VersionOfRecordBadge } from '@/components/ui/VersionOfRecordBadge';
 import Link from 'next/link';
-import { cn } from '@/utils/styles';
 import { buildWorkUrl } from '@/utils/url';
 import { SidebarHeader } from '@/components/ui/SidebarHeader';
 

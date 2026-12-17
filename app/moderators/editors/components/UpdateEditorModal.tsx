@@ -50,27 +50,6 @@ export function UpdateEditorModal({
     }
   };
 
-  const handleDeleteSubmit = async (params: { editorEmail: string; selectedHubIds: number[] }) => {
-    setIsSubmitting(true);
-    try {
-      await deleteEditor(params);
-
-      if (params.selectedHubIds.length === 1) {
-        toast.success('Editor deleted successfully!');
-      } else {
-        toast.success(`Editor deleted successfully from ${params.selectedHubIds.length} topics!`);
-      }
-
-      onClose();
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to delete editor';
-      toast.error(errorMessage);
-      // Don't close modal on error
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleUpdateSubmit = async (params: {
     editorEmail: string;
     hubsToAdd: number[];

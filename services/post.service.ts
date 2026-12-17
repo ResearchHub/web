@@ -20,28 +20,6 @@ export interface ProposalListResponse {
   previous: string | null;
 }
 
-// Interface for transformed proposal for modal use
-export interface ProposalForModal {
-  id: string;
-  title: string;
-  createdDate: string;
-  doi?: string;
-  postId: number;
-  isPublic: boolean;
-}
-
-// Transform proposal from API response to modal format
-export const transformProposalForModal = (raw: any): ProposalForModal => {
-  return {
-    id: raw.id.toString(),
-    title: raw.title || '',
-    createdDate: raw.created_date,
-    doi: raw.doi,
-    postId: raw.id,
-    isPublic: raw.unified_document?.is_public ?? true,
-  };
-};
-
 export type ArticleTypeApi =
   | 'CHANGELOG'
   | 'DISCUSSION'
@@ -124,13 +102,6 @@ export class PostService {
   static async makePublic(id: string | number): Promise<Work> {
     const rawResponse = await ApiClient.post<any>(`${this.BASE_PATH}/${id}/make_public/`);
     return transformPost(rawResponse);
-  }
-
-  static async getProposalsByUser(userId: number): Promise<ProposalForModal[]> {
-    const response = await ApiClient.get<ProposalListResponse>(
-      `${this.BASE_PATH}/?created_by=${userId}&document_type=PREREGISTRATION`
-    );
-    return response.results.map(transformProposalForModal);
   }
 
   static async getContent(url: string, options: GetContentOptions = {}): Promise<string> {

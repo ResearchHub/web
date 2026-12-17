@@ -1,4 +1,3 @@
-import { Metadata } from 'next';
 import { JoinPageContent } from '@/components/Referral/JoinPageContent';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { getReferralMetadata } from '@/lib/metadata-helpers';

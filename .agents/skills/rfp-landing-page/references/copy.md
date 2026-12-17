@@ -160,7 +160,8 @@ differ.
 intent'`, `DOCUMENT_PLURAL` is `'letters'` (the counts in the box), the
   button is "Write a letter of intent", `APPLY_SOON` is "Letters open soon."
   (what the button says before the RFP is live), and the guide carries
-  `documentName` so the workspace says it too.
+  `documentName` so the workspace says it too. The tab that lists them is
+  the exception: it says "Submissions" (`proposalsLabel` in `TABS`).
 - **Unless the call's word is jargon.** When a general reader would not
   know the call's word, use a plain one and keep what the word requires.
   `/lostlight`'s call asks for a "pre-registration"; the page says

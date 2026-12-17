@@ -20,6 +20,7 @@ export function GrantPoolCard() {
   const { user } = useUser();
   const {
     organization,
+    organizationProfile,
     grantAmount,
     applicationVisibility,
     canApply,
@@ -34,6 +35,7 @@ export function GrantPoolCard() {
     return (
       <GrantFundingPoolWidget
         organization={organization ?? ''}
+        organizationProfile={organizationProfile}
         grantAmount={grantAmount}
         fundingPool={fundingPool}
         isOpen={isPoolOpen}

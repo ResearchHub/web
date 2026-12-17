@@ -73,60 +73,6 @@ export const countClosedBounties = (bounties: Bounty[]): number => {
 };
 
 /**
- * Finds the first active (open) bounty in an array
- * @param bounties Array of bounties to search
- * @returns The first active bounty or undefined if none found
- */
-export const findActiveBounty = (bounties: Bounty[]): Bounty | undefined => {
-  if (!bounties || !Array.isArray(bounties) || bounties.length === 0) {
-    return undefined;
-  }
-
-  // Find the first active bounty that is not a contribution
-  const activeBounty = bounties.find((b) => isOpenBounty(b));
-
-  return activeBounty;
-};
-
-/**
- * Finds the first closed bounty in an array
- * @param bounties Array of bounties to search
- * @returns The first closed bounty or undefined if none found
- */
-export const findClosedBounty = (bounties: Bounty[]): Bounty | undefined => {
-  if (!bounties || !Array.isArray(bounties) || bounties.length === 0) {
-    return undefined;
-  }
-
-  // Find the first closed bounty that is not a contribution
-  const closedBounty = bounties.find((b) => isClosedBounty(b));
-
-  return closedBounty;
-};
-
-/**
- * Checks if a bounty is expiring soon (within 3 days)
- * @param expirationDate The expiration date string
- * @param daysThreshold Number of days to consider as "expiring soon" (default: 3)
- * @returns True if the bounty is expiring within the threshold
- */
-export const isExpiringSoon = (expirationDate?: string, daysThreshold: number = 3): boolean => {
-  if (!expirationDate) return false;
-
-  const expiration = new Date(expirationDate);
-  const now = new Date();
-
-  // Calculate the difference in milliseconds
-  const diffTime = expiration.getTime() - now.getTime();
-
-  // Convert to days
-  const diffDays = diffTime / (1000 * 60 * 60 * 24);
-
-  // Return true if less than threshold days remaining
-  return diffDays > 0 && diffDays < daysThreshold;
-};
-
-/**
  * Calculates the total awarded amount for a bounty with solutions
  * @param bounty The bounty object with solutions
  * @returns The total awarded amount as a number
@@ -141,19 +87,6 @@ export const calculateTotalAwardedAmount = (bounty?: Bounty): number => {
 };
 
 /**
- * Interface for a contributor with profile information
- */
-export interface Contributor {
-  profile: {
-    fullName: string;
-    profileImage?: string;
-    isClaimed?: boolean;
-  };
-  amount: number;
-  isCreator?: boolean;
-}
-
-/**
  * Checks if a comment has any bounties
  * @param comment The comment object to check
  * @returns Boolean indicating if the comment has any bounties
@@ -161,14 +94,6 @@ export interface Contributor {
 export const hasBounties = (comment?: any): boolean => {
   return !!(comment?.bounties && comment.bounties.length > 0);
 };
-
-// Add avatar interface
-export interface BountyAvatar {
-  src: string;
-  alt: string;
-  tooltip?: string;
-  authorId?: number;
-}
 
 /**
  * Hacky shim to ensure we are rendering $150 USD for Foundation bounties.
@@ -266,25 +191,6 @@ export const canManageBounties = (user?: User | null): boolean =>
 
 /** Set to true to re-enable bounty backing (Support button, Backers list). */
 export const ENABLE_BOUNTY_BACKING = false;
-
-/**
- * Calculates the display amount for a bounty in USD.
- * For Foundation bounties, returns a flat $150 USD.
- * For other bounties, converts RSC to USD using the exchange rate.
- *
- * @param bounty The bounty to calculate the display amount for
- * @param exchangeRate The current RSC to USD exchange rate
- * @returns The display amount in USD
- */
-export const calculateBountyDisplayAmountUSD = (bounty: Bounty, exchangeRate: number): number => {
-  if (isFoundationBounty(bounty)) {
-    return FOUNDATION_BOUNTY_FLAT_USD;
-  }
-
-  const totalAmount = Number.parseFloat(bounty.totalAmount || '0');
-  const rscAmount = totalAmount > 0 ? totalAmount : Number.parseFloat(bounty.amount || '0');
-  return Math.round(rscAmount * exchangeRate);
-};
 
 /**
  * Calculates the display amount for a bounty, returning either USD or RSC based on preference.

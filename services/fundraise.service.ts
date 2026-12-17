@@ -7,16 +7,6 @@ export class FundraiseService {
   private static readonly BASE_PATH = '/api/fundraise';
 
   /**
-   * Fetches a fundraise by its ID
-   * @param id The fundraise ID
-   * @returns The fundraise object
-   */
-  static async getFundraise(id: ID): Promise<Fundraise> {
-    const response = await ApiClient.get<any>(`${this.BASE_PATH}/${id}/`);
-    return transformFundraise(response);
-  }
-
-  /**
    * Contribute to a fundraise with RSC or USD
    * @param fundraiseId The ID of the fundraise to contribute to
    * @param amount The amount to contribute
