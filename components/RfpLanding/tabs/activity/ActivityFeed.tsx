@@ -81,7 +81,15 @@ export function ActivityFeed({
         ))}
       </div>
 
-      <div className={cn('px-4 pb-8 pt-4', !dense && 'tablet:px-6', dark && DARK_ROWS)}>
+      <div
+        className={cn(
+          'px-4 pb-8 pt-4',
+          !dense && 'tablet:px-6',
+          dark && DARK_ROWS,
+          // On the page the rows sit on its ground, so the marks' rings are that.
+          belowTabs && '[--rt-panel:var(--rt-ground)]'
+        )}
+      >
         {isLoading && entries.length === 0 && (
           <p className="px-2 py-10 text-center text-[14px] text-[var(--rt-mute)]">Loading…</p>
         )}

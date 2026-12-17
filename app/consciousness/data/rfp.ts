@@ -3,6 +3,7 @@ import { isGrantActive, type Grant } from '@/types/grant';
 import config from './rfp.config.json';
 import { menuWork, rfpProposals, type RfpProposal } from '@/components/RfpLanding/liveRfp';
 import type { ProposalsTheme } from '@/components/RfpLanding/proposalsTheme';
+import type { RfpTabsConfig } from '@/components/RfpLanding/tabs/tabs';
 
 /**
  * The consciousness RFP: which ResearchHub post it is, and the figures the
@@ -33,6 +34,17 @@ export function isCampaignRfp(preview?: string | string[]): boolean {
   const campaignPostId = rfpPostId();
   return campaignPostId != null && rfpPostId(preview) === campaignPostId;
 }
+
+/**
+ * The page's tabs once its RFP is loaded (`components/RfpLanding/tabs`): the
+ * call, people's theories of consciousness (the RFP post's comments, at
+ * /consciousness/theories, where the RFP page's conversation link is sent),
+ * the proposals and, on phones, the activity.
+ */
+export const TABS: RfpTabsConfig = {
+  base: '/consciousness',
+  discussion: { segment: 'theories', label: 'Theories' },
+};
 
 /**
  * The campaign's own terms, which the grant does not hold: Phase 1's target

@@ -17,7 +17,7 @@ import { useRfpTabs } from '../RfpTabsContext';
 import { discussionDoc, type DiscussionCopy } from './copy';
 
 const FIELD =
-  'block w-full resize-y rounded-[12px] border border-[color:var(--rt-line-2)] bg-[var(--rt-panel)] px-4 py-3 text-[16px] leading-[1.5] text-[var(--rt-text)] outline-none placeholder:text-[var(--rt-mute)] focus:border-[var(--rt-text)]';
+  'block w-full resize-y rounded-[12px] border border-[color:var(--rt-line-2)] bg-[var(--rt-field)] px-4 py-3 text-[16px] leading-[1.5] text-[var(--rt-text)] outline-none placeholder:text-[var(--rt-mute)] focus:border-[var(--rt-text)]';
 
 /** The filled button the box posts with: the page's ink, at its corners. */
 export const INK_BUTTON =
@@ -124,7 +124,7 @@ export function DiscussionComposer({
         <button
           type="button"
           onClick={openAndFocus}
-          className="h-12 min-w-0 flex-1 truncate rounded-full border border-[color:var(--rt-line-2)] bg-[var(--rt-panel)] px-5 text-left text-[16px] text-[var(--rt-mute)] transition-colors hover:border-[color:rgb(var(--rt-text-rgb)/0.5)]"
+          className="h-12 min-w-0 flex-1 truncate rounded-full border border-[color:var(--rt-line-2)] bg-[var(--rt-field)] px-5 text-left text-[16px] text-[var(--rt-mute)] transition-colors hover:border-[color:rgb(var(--rt-text-rgb)/0.5)]"
         >
           {copy.prompt}
         </button>
@@ -193,7 +193,7 @@ export function DiscussionComposer({
           disabled={posting || !main.trim()}
           className={cn(INK_BUTTON, 'h-11 px-6 text-[15px]')}
         >
-          {posting ? 'Posting…' : copy.action}
+          {posting ? copy.posting : copy.action}
         </button>
       </div>
     </form>

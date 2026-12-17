@@ -1,3 +1,5 @@
+import type { RfpTabsTheme } from '@/components/RfpLanding/tabs/theme';
+
 /**
  * The page's palettes, in one place. The page uses the active one as CSS
  * variables (`--o-*`, set on `.orch` by OrchShell), and the figures use the
@@ -225,4 +227,42 @@ export function themeVars(set: SetId = DEFAULT_SET): Record<string, string> {
   vars['--o-em-style'] = d.emStyle;
   vars['--o-em-weight'] = String(d.emWeight);
   return vars;
+}
+
+/**
+ * The activity's surface on the light sets: a near-white with a little
+ * green, cooler and lighter than the paper.
+ */
+const LIGHT_PANEL = '#f7f9f5';
+
+/**
+ * A set's colours under the names the RFP landing pages' tabs use
+ * (`components/RfpLanding/tabs/theme.ts`). The colours themselves, not the
+ * page's `--o-*` variables: the activity's side panel is drawn outside the
+ * page, where those are not set.
+ */
+export function tabsTheme(set: SetId): RfpTabsTheme {
+  const t = THEMES[set];
+  const rgb = (hex: string) => hexToRgb(hex).join(' ');
+  return {
+    ground: t.ink,
+    'ground-rgb': rgb(t.ink),
+    panel: isLightSet(set) ? LIGHT_PANEL : t.ink2,
+    // Theories are written on white, as the comments under them are shown.
+    field: isLightSet(set) ? '#ffffff' : t.ink2,
+    text: t.text,
+    'text-rgb': rgb(t.text),
+    soft: t.soft,
+    mute: t.mute,
+    // As `.orch` draws its lines (orch.css).
+    line: `rgb(${rgb(t.soft)} / 0.14)`,
+    'line-2': `rgb(${rgb(t.soft)} / 0.28)`,
+    accent: t.accent,
+    'on-accent': t.text,
+    mark: t.gold,
+    live: t.open,
+    money: t.gold,
+    proposal: t.ice,
+    radius: '9999px',
+  };
 }

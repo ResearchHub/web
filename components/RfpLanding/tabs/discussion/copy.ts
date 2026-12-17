@@ -19,6 +19,8 @@ export interface DiscussionCopy {
   start: string;
   /** Posts it: "Post". */
   action: string;
+  /** The button while it posts: "Posting…". */
+  posting: string;
   posted: string;
   failed: string;
   loadFailed: string;
@@ -35,6 +37,7 @@ export const DISCUSSION_COPY: DiscussionCopy = {
   second: null,
   start: 'Join the discussion',
   action: 'Post',
+  posting: 'Posting…',
   posted: 'Your comment is posted.',
   failed: 'Your comment couldn’t be posted. Please try again.',
   loadFailed: 'The discussion didn’t load.',
