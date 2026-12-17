@@ -73,7 +73,6 @@ const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(
 const nextConfig = {
   reactStrictMode: false,
   redirects: async () => [
-    { source: '/future/constellation', destination: '/future', permanent: true },
     // The consciousness RFP's own page sends visitors to its landing page.
     // `?view=rfp` still opens the RFP page, for its author and moderators.
     // Its comments are the theories, so links to them open that tab.
@@ -112,11 +111,6 @@ const nextConfig = {
     // Every registered RFP landing page, the same way.
     ...RFP_LANDING_REDIRECTS,
     // The page's first address, from its preview (PR #1298).
-    {
-      source: '/orch-or/figures',
-      destination: '/consciousness/figures',
-      permanent: true,
-    },
     {
       source: '/orch-or/:path*',
       destination: '/consciousness',

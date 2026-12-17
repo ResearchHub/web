@@ -1,5 +1,3 @@
-import { FieldError, FieldErrors } from 'react-hook-form';
-
 /**
  * Extracts a readable error message from React Hook Form errors
  * Works with various error structures including nested and array errors

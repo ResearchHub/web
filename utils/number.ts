@@ -120,24 +120,6 @@ export function getMaxDecimalPlaces(...nums: number[]): number {
 }
 
 /**
- * Formats a transaction amount with a + or - prefix and RSC suffix
- * @param amount The amount to format
- * @returns Formatted string with RSC suffix
- *
- * @example
- * formatTransactionAmount("10500.5") // "+10,500.50 RSC"
- * formatTransactionAmount("-5000") // "-5,000 RSC"
- */
-export function formatTransactionAmount(amount: string): string {
-  const parsedAmount = parseFloat(amount);
-  const formattedAmount = parsedAmount.toLocaleString('en-US', {
-    minimumFractionDigits: parsedAmount % 1 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
-  return `${parsedAmount >= 0 ? '+' : ''}${formattedAmount} RSC`;
-}
-
-/**
  * Formats a USD value with $ prefix
  * @param amount The amount in RSC
  * @param exchangeRate The current RSC to USD exchange rate
@@ -158,46 +140,6 @@ export function formatUsdValue(
     maximumFractionDigits: 2,
   });
   return `${usdValue < 0 ? '-$' : '$'}${absValue} USD`;
-}
-
-/**
- * Formats a value that is already in USD (no RSC conversion).
- *
- * @example
- * formatLiteralUsd(5250.25) // "$5,250.25 USD"
- */
-export function formatLiteralUsd(amount: number | string): string {
-  return formatUsdValue(amount.toString(), 0, false);
-}
-
-interface BalanceData {
-  formatted: string;
-  formattedUsd: string;
-  raw: number;
-}
-
-/**
- * Extracts the exchange rate from balance data
- * @param balance Optional balance data
- * @param lockedBalance Optional locked balance data
- * @returns The calculated exchange rate or 0 if cannot be determined
- */
-export function extractExchangeRate(
-  balance: BalanceData | null,
-  lockedBalance: BalanceData | null
-): number {
-  if (balance?.raw && balance.raw > 0) {
-    const balanceUsd = parseFloat(
-      balance.formattedUsd?.replace('$', '').replace(' USD', '').replace(/,/g, '') || '0'
-    );
-    return balanceUsd / balance.raw;
-  } else if (lockedBalance?.raw && lockedBalance.raw > 0) {
-    const lockedUsd = parseFloat(
-      lockedBalance.formattedUsd?.replace('$', '').replace(' USD', '').replace(/,/g, '') || '0'
-    );
-    return lockedUsd / lockedBalance.raw;
-  }
-  return 0;
 }
 
 /**

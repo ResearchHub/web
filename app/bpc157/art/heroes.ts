@@ -2,9 +2,8 @@ import type { HeroStart } from './scene';
 
 /**
  * The hero's candidate figures. One is the page's own (`DEFAULT_HERO`); any
- * others are for design review: `/bpc157/heroes` shows them side by side
- * at a desktop and a phone size, and `/bpc157?hero=<id>` puts one on the
- * page with a switcher. Production always shows the page's own.
+ * others are for design review: `/bpc157?hero=<id>` puts one on the page
+ * with a switcher. Production always shows the page's own.
  *
  * To offer another: write it in its own file beside `hero.ts` (it exports
  * `createHero` and fits the same space), then add its id, its entry and its

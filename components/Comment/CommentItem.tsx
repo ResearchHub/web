@@ -1,13 +1,12 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType } from '@/types/work';
 import { CommentEditor } from './CommentEditor';
 import { PointAnswersEditor } from './PointAnswersEditor';
 import { pointAnswersError, readPointAnswers } from './lib/pointAnswers';
 import 'highlight.js/styles/atom-one-dark.css';
-import { useSession } from 'next-auth/react';
 import { toast } from 'react-hot-toast';
 import { useComments } from '@/contexts/CommentContext';
 import LoadMoreReplies from './LoadMoreReplies';

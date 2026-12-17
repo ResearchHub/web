@@ -1,7 +1,6 @@
 import { AuthorProfile, transformAuthorProfile } from './authorProfile';
 import { ContentMetrics } from './metrics';
 import { Topic, transformTopic } from './topic';
-import { createTransformer } from './transformer';
 import { Work, transformPaper, transformPost, ContentType, type WorkGrantSummary } from './work';
 import { mapApiDocumentTypeToClientType, type ApiDocumentType } from '@/utils/contentTypeMapping';
 import { Bounty, BountyWithComment, transformBounty } from './bounty';

@@ -7,7 +7,6 @@ import { Badge } from './Badge';
 import { Tooltip } from './Tooltip';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { formatRSC } from '@/utils/number';
-import Icon from './icons/Icon';
 import { DollarSign } from 'lucide-react';
 
 interface CurrencyBadgeProps {

@@ -43,4 +43,3 @@ export const FOOTER_LINKS = [
 ];
 
 export const CURRENCIES = ['USD', 'RSC'] as const;
-export type CurrencyOption = (typeof CURRENCIES)[number];

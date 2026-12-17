@@ -143,13 +143,6 @@ export class WebSocketService extends EventEmitter {
   }
 
   /**
-   * Get the current connection status
-   */
-  getStatus(): WebSocketStatus {
-    return this.status;
-  }
-
-  /**
    * Reset the connection state and attempt to reconnect
    */
   reconnect(): void {

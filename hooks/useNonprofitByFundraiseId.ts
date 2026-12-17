@@ -2,13 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { NonprofitService } from '@/services/nonprofit.service';
-import {
-  NonprofitOrg,
-  NonprofitDeployment,
-  NonprofitDetails,
-  NonprofitLink,
-  transformNonprofitDetailsToOrg,
-} from '@/types/nonprofit';
+import { NonprofitOrg, transformNonprofitDetailsToOrg } from '@/types/nonprofit';
 import { ID } from '@/types/root';
 
 interface UseNonprofitByFundraiseIdState {

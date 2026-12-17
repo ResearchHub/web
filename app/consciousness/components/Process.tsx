@@ -6,7 +6,7 @@ import { PROPOSALS_THEME, TALK_TO_TEAM, formatUsdShort, type RfpView } from '../
 import { ProposalList } from '@/components/RfpLanding/RfpProposals';
 import { PROPOSALS_ANCHOR } from '@/components/RfpLanding/proposalsTheme';
 import { PoolPanel } from './PoolPanel';
-import { AddToPoolButton, SubmitProposalButton } from './OrchActions';
+import { SubmitProposalButton } from './OrchActions';
 import { Rich } from './Rich';
 import { PhotoCredits, Wrap } from './Story';
 

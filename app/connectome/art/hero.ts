@@ -646,9 +646,6 @@ export function heroFrom(id: ViewId): HeroStart {
   return (canvas, options) => start(canvas, options, VIEWS[id]);
 }
 
-/** The page's own figure. */
-export const createHero: HeroStart = heroFrom('above');
-
 function start(
   canvas: HTMLCanvasElement,
   options: Parameters<HeroStart>[1],

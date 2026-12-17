@@ -5,7 +5,6 @@ import { CommentService } from '@/services/comment.service';
 import { Comment } from '@/types/comment';
 import { ContentType } from '@/types/work';
 import { ID } from '@/types/root';
-import { Loader } from '@/components/ui/Loader';
 import { formatTimestamp } from '@/utils/date';
 import { CurrencyBadge } from '@/components/ui/CurrencyBadge';
 import { Avatar } from '@/components/ui/Avatar';

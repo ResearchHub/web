@@ -13,14 +13,12 @@ import { FeedItemFundraise } from './items/DeprecatedFeedItemFundraise';
 import { FeedItemFundraiseCompleted } from './items/FeedItemFundraiseCompleted';
 import { FeedItemComment } from './items/FeedItemComment';
 import { FeedItemPost } from './items/FeedItemPost';
-import { FeedItemGrant } from './items/FeedItemGrant';
 import { FeedItemGrantWithApplicants } from './items/FeedItemGrantWithApplicants';
 import { useFeedItemAnalyticsTracking } from '@/hooks/useFeedItemAnalyticsTracking';
 import { getUnifiedDocumentId } from '@/types/analytics';
 import { FeedItemBountyComment } from './items/FeedItemBountyComment';
 import { DeprecatedFeedItemBounty } from './items/DeprecatedFeedItemBounty';
 import { buildWorkUrl } from '@/utils/url';
-import { ContentType } from '@/types/work';
 
 interface FeedEntryItemProps {
   entry: FeedEntry;

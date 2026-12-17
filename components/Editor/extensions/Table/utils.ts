@@ -1,7 +1,7 @@
 import { findParentNode } from '@tiptap/core';
 import { Selection, Transaction } from '@tiptap/pm/state';
 import { CellSelection, Rect, TableMap } from '@tiptap/pm/tables';
-import { Node, ResolvedPos } from '@tiptap/pm/model';
+import { Node } from '@tiptap/pm/model';
 
 export const isRectSelected = (rect: Rect) => (selection: CellSelection) => {
   const map = TableMap.get(selection.$anchorCell.node(-1));
@@ -137,26 +137,6 @@ export const getCellsInRow = (rowIndex: number | number[]) => (selection: Select
       },
       [] as { pos: number; start: number; node: Node | null | undefined }[]
     );
-  }
-
-  return null;
-};
-
-export const findParentNodeClosestToPos = (
-  $pos: ResolvedPos,
-  predicate: (node: Node) => boolean
-) => {
-  for (let i = $pos.depth; i > 0; i -= 1) {
-    const node = $pos.node(i);
-
-    if (predicate(node)) {
-      return {
-        pos: i > 0 ? $pos.before(i) : 0,
-        start: $pos.start(i),
-        depth: i,
-        node,
-      };
-    }
   }
 
   return null;

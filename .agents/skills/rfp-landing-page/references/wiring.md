@@ -76,7 +76,6 @@ lucide for control icons, Tailwind's `mobile` 480, `tablet` 768,
   (when the bar at the bottom shows, and where it sits beside the
   activity), `RfpTabsContext.ts` (`useOptionalRfpTabs`, for a Discuss
   button), `activity/` and `discussion/`.
-- `useOnScreen.ts`: whether an element is on screen.
 - `useSideScroll.ts`: which edges of a sideways row have more to see, and a
   step for its arrow buttons.
 
