@@ -28,7 +28,19 @@ export const HOME_PROPOSAL_SORTS: readonly {
 /** What Featured falls back to when moderators have featured nothing. */
 const FEATURED_FALLBACK: ProposalSort = 'best';
 
-const loadPage = (sort: ProposalSort): Promise<readonly FeedEntry[]> =>
+// A page already being fetched is shared, so Featured's fallback and the list
+// never ask for the same page twice at once.
+const inFlight = new Map<ProposalSort, Promise<readonly FeedEntry[]>>();
+
+const loadPage = (sort: ProposalSort): Promise<readonly FeedEntry[]> => {
+  const pending = inFlight.get(sort);
+  if (pending) return pending;
+  const request = fetchPage(sort).finally(() => inFlight.delete(sort));
+  inFlight.set(sort, request);
+  return request;
+};
+
+const fetchPage = (sort: ProposalSort): Promise<readonly FeedEntry[]> =>
   FeedService.getFeed({
     page: 1,
     pageSize: PROPOSALS_SHOWN,
@@ -88,6 +100,22 @@ export function useOpenProposals(requestedSort: ProposalSort, enabled: boolean):
   const featuredEmpty = pages.featured?.length === 0;
   const sort = requestedSort === 'featured' && featuredEmpty ? FEATURED_FALLBACK : requestedSort;
   const page = pages[sort];
+
+  // On Featured, Best loads alongside it, as RFPs load Newest alongside theirs:
+  // with nothing featured, the fallback is there with no second wait.
+  const fallbackPage = pages[FEATURED_FALLBACK];
+  const prefetchFallback = requestedSort === 'featured' && !featuredEmpty;
+  useEffect(() => {
+    if (!enabled || !prefetchFallback || fallbackPage) return;
+    let cancelled = false;
+    void loadPage(FEATURED_FALLBACK).then((entries) => {
+      if (cancelled) return;
+      setPages((loaded) => ({ ...loaded, [FEATURED_FALLBACK]: entries }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, prefetchFallback, fallbackPage, setPages]);
 
   useEffect(() => {
     if (!enabled || page) return;
