@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/JsonLd';
+import { buildWorkStructuredData } from '@/lib/metadata-helpers';
 import { notFound } from 'next/navigation';
 import { PostService } from '@/services/post.service';
 import { MetadataService } from '@/services/metadata.service';
@@ -17,7 +19,7 @@ interface Props {
 }
 
 export default async function QuestionSlugLayout({ params, children }: Props) {
-  const { id } = await params;
+  const { id, slug } = await params;
 
   if (!id.match(/^\d+$/)) {
     notFound();
@@ -42,6 +44,7 @@ export default async function QuestionSlugLayout({ params, children }: Props) {
           <WorkHeader work={work} metadata={metadata} hideInsightsButton={!showInsights} />
         }
       >
+        <JsonLd data={buildWorkStructuredData(work, `/question/${id}/${slug}`)} />
         <Suspense>{children}</Suspense>
         {showInsights && (
           <WorkInsightsDrawer>
