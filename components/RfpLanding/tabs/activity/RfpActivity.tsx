@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { SidePanel } from '@/components/ui/SidePanel';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
 import type { FeedEntry } from '@/types/feed';
+import { cn } from '@/utils/styles';
 import type { RfpTabsLook } from '../RfpTabsContext';
 import { activityKind, type ActivityFilter } from './activityKind';
 import { ActivityFeed } from './ActivityFeed';
@@ -114,7 +115,7 @@ export function RfpActivityProvider({
       <SidePanel isOpen={panel.open} onClose={closePanel} widthClassName="w-full tablet:w-[460px]">
         <div
           style={look.style}
-          className={`${look.scopeClass} min-h-full !bg-[var(--rt-panel)] text-[var(--rt-text)]`}
+          className={cn(look.scopeClass, 'min-h-full !bg-[var(--rt-panel)] text-[var(--rt-text)]')}
         >
           <div className="flex items-center justify-between px-4 pb-1 pt-5 tablet:px-6">
             <h2 className="text-[19px] font-semibold tracking-[-0.01em]">Activity on this call</h2>

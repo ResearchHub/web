@@ -10,7 +10,7 @@ import { HeroFigure } from './Figure';
 import { AddToPoolButton, SubmitProposalButton } from './OrchActions';
 import { BackButton } from './BackButton';
 import { HeroCard } from './HeroCard';
-import { AddTheoryButton } from './theories/AddTheoryButton';
+import { AddTheoryButton } from './AddTheoryButton';
 import type { RfpView } from '../data/rfp';
 
 /**

@@ -214,6 +214,22 @@ const STEPS: {
 ];
 
 /**
+ * The tabs' bar's link down to this section, on the call: "Learn about our
+ * process", or "Our process" on phones.
+ */
+export function ProcessLink() {
+  return (
+    <a
+      href="#how-it-works"
+      className="whitespace-nowrap font-medium text-[var(--o-text)] underline decoration-[color:var(--o-line-2)] underline-offset-4 hover:decoration-current"
+    >
+      <span className="tablet:hidden">Our process</span>
+      <span className="hidden tablet:inline">Learn about our process</span>
+    </a>
+  );
+}
+
+/**
  * How it works from the reader's side: what a backer and a scientist each
  * do, in four stages on one dotted track (you give, scientists propose,
  * peers review and the best get funded, results are published). The programme's

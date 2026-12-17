@@ -28,7 +28,10 @@ export type RfpTabsTheme = Record<
   /** The corners of buttons and fields: a pill, or the page's squarer edge. */
   | 'radius',
   string
->;
+> & {
+  /** The discussion's writing box and fields, when not the panel (/consciousness: white). */
+  field?: string;
+};
 
 const NAMES = [
   'ground',
@@ -82,5 +85,8 @@ function fromPrefix(p: string): RfpTabsTheme {
  */
 export function tabsThemeStyle(theme: string | RfpTabsTheme): CSSProperties {
   const values = typeof theme === 'string' ? fromPrefix(theme) : theme;
-  return Object.fromEntries(NAMES.map((name) => [`--rt-${name}`, values[name]])) as CSSProperties;
+  return {
+    ...Object.fromEntries(NAMES.map((name) => [`--rt-${name}`, values[name]])),
+    '--rt-field': values.field ?? values.panel,
+  } as CSSProperties;
 }

@@ -17,8 +17,11 @@ export interface Face {
 export interface RfpTabsLook {
   /** `tabsThemeStyle(theme)`: the `--rt-*` colours. */
   style: CSSProperties;
-  /** The page's root class, where its own colour variables are defined ("bpc157"). */
-  scopeClass: string;
+  /**
+   * The page's root class, where its own colour variables are defined
+   * ("bpc157"). None for a page whose theme map holds the colours themselves.
+   */
+  scopeClass?: string;
   /** The whole page is dark: white logo, light rows in the activity. */
   dark: boolean;
   /** The hero is dark where the page is not: the bar and tabs over it wear this class. */

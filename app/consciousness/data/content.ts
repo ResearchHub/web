@@ -6,6 +6,7 @@
  */
 
 import type { RfpGuide } from '@/components/AIMode/rfpGuide';
+import type { DiscussionCopy } from '@/components/RfpLanding/tabs/discussion/copy';
 
 export type SceneId = 'superradiance' | 'wigner' | 'anesthesia' | 'spacetime' | 'raster';
 /** Figures drawn only in the Poster set; every set shows the Poster one. */
@@ -801,3 +802,27 @@ export const FAQ: Faq[] = [
     a: 'Only to proposals funded under this call: the experiments and theory that test these questions. Everyone who gives builds the call’s budget together.',
   },
 ];
+
+/**
+ * The Theories tab's words. People's theories of consciousness are the RFP
+ * post's own comments under another name, written with a second, optional
+ * field for how to test them.
+ */
+export const THEORIES_COPY: DiscussionCopy = {
+  heading: 'What’s your theory of consciousness?',
+  lead: 'Nobody has settled it. Add yours, and say how to test it.',
+  prompt: 'I think consciousness is…',
+  label: 'Your theory',
+  second: {
+    label: 'How could someone test it?',
+    placeholder: 'An experiment that would support it, or prove it wrong',
+    prefix: 'How to test it:',
+  },
+  start: 'Add your theory',
+  action: 'Add your theory',
+  posting: 'Adding…',
+  posted: 'Your theory is added.',
+  failed: 'Your theory couldn’t be added. Please try again.',
+  loadFailed: 'The theories didn’t load.',
+  noun: 'a theory',
+};

@@ -29,8 +29,11 @@ interface RfpTabsProps {
   config: RfpTabsConfig;
   /** The page's CSS prefix, or a map of its colours (`theme.ts`). */
   theme: string | RfpTabsTheme;
-  /** The page's root class, where its colour variables live ("bpc157"). */
-  scopeClass: string;
+  /**
+   * The page's root class, where its colour variables live ("bpc157"); none
+   * when `theme` is a map of the colours themselves.
+   */
+  scopeClass?: string;
   /** The whole page is dark. */
   dark?: boolean;
   /** The hero is dark where the page is not: the class that redraws its colours for it. */

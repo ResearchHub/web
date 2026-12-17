@@ -1,64 +1,28 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { cn } from '@/utils/styles';
+import { useRfpTabs } from '@/components/RfpLanding/tabs/RfpTabsContext';
+import { useActionDock } from '@/components/RfpLanding/tabs/useActionDock';
 import { formatDateShort, formatUsd, formatUsdShort, type RfpView } from '../data/rfp';
 import { AddToPoolButton, SubmitProposalButton, useOrchActions } from './OrchActions';
 import { BackerFaces, PoolBar } from './PoolPanel';
-import { LiveDot } from './activity/LiveDot';
-import { useRfpActivity } from './activity/RfpActivity';
-import { useRfpTabs } from './RfpTabs';
 
-/** Whether one of the buttons the bar repeats, marked `data-orch-hero-cta`, is on screen. */
-function useCtaInView() {
-  const [ctaInView, setCtaInView] = useState(true);
-
-  useEffect(() => {
-    // The hero's, and the one-line hero's over the other tabs: one shows at a time.
-    const ctas = document.querySelectorAll('[data-orch-hero-cta]');
-    if (ctas.length === 0) {
-      setCtaInView(false);
-      return;
-    }
-    const inView = new Set<Element>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) inView.add(e.target);
-          else inView.delete(e.target);
-        }
-        setCtaInView(inView.size > 0);
-      },
-      // A button behind the pinned tabs is off screen too.
-      { rootMargin: '-69px 0px 0px' }
-    );
-    ctas.forEach((cta) => io.observe(cta));
-    return () => io.disconnect();
-  }, []);
-
-  return ctaInView;
-}
+/** The buttons the bar repeats: the hero's, and the pool's on the Proposals tab. */
+const HERO_CTA = '[data-orch-hero-cta]';
 
 /**
- * Both actions and the pool's progress, pinned to the bottom of the screen.
- * It shows as soon as the hero's buttons (marked `data-orch-hero-cta`) scroll
- * off screen and stays for the rest of the page. A floating bar on wide
- * screens, a full-width bar on phones.
+ * Both actions and the pool's progress, pinned to the bottom of the screen,
+ * on the page shown before its RFP is loaded. It shows once the hero's
+ * buttons (marked `data-orch-hero-cta`) have scrolled away and stays for the
+ * rest of the page (`useActionDock`). A floating bar on wide screens, a
+ * full-width bar on phones.
  */
 export function ActionDock({ rfp }: { rfp: RfpView }) {
-  const ctaInView = useCtaInView();
+  const { props } = useActionDock(HERO_CTA);
   const pool = rfp;
 
   return (
-    <div
-      className={cn(
-        'pointer-events-none sticky bottom-0 z-40 flex justify-center transition-[transform,opacity] duration-500 ease-out tablet:bottom-5 tablet:px-6',
-        ctaInView ? 'translate-y-[130%] opacity-0' : 'translate-y-0 opacity-100'
-      )}
-      aria-hidden={ctaInView}
-      inert={ctaInView}
-    >
+    <div {...props}>
       {/* Wide screens: a floating bar. */}
       <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-4 rounded-full border border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.96)] py-2.5 pl-2.5 pr-2.5 shadow-[0_18px_50px_-14px_rgb(var(--o-text-rgb)/0.45),0_0_0_4px_rgb(var(--o-gold-rgb)/0.06)] tablet:flex">
         <span className="pl-2">
@@ -108,29 +72,16 @@ const QUIET =
 /**
  * The bar under the page's tabs: the amount raised and all three ways to take
  * part. Only Fund is filled; on wide screens the other two are plain words,
- * so three actions still read as one calm line.
+ * so three actions still read as one calm line. Its place, and when it shows,
+ * are the tabs' (`useActionDock`).
  */
-function TabDock({ rfp }: { rfp: RfpView }) {
-  const ctaInView = useCtaInView();
-  const { tab, startTheory } = useRfpTabs();
+export function TabbedActionDock({ rfp }: { rfp: RfpView }) {
+  const { props } = useActionDock(HERO_CTA);
+  const { startDiscussion } = useRfpTabs();
   const { submitProposal } = useOrchActions();
-  const { railFolded, openPanel, weekCount } = useRfpActivity();
 
   return (
-    <div
-      className={cn(
-        // No height of its own on wide screens, so the activity beside the
-        // page runs to the bottom; the padding keeps it clear of that column.
-        'pointer-events-none sticky bottom-0 z-40 flex justify-center transition-[transform,opacity] duration-500 ease-out tablet:bottom-5 tablet:h-0 tablet:items-end tablet:px-6',
-        tab === 'call' && 'tablet:pr-[104px]',
-        tab === 'call' && !railFolded && 'sidebar-compact:pr-[376px]',
-        ctaInView
-          ? 'translate-y-[130%] opacity-0 tablet:translate-y-28'
-          : 'translate-y-0 opacity-100'
-      )}
-      aria-hidden={ctaInView}
-      inert={ctaInView}
-    >
+    <div {...props}>
       <div className="pointer-events-auto hidden w-full max-w-[900px] shrink-0 items-center gap-2 min-[960px]:gap-4 rounded-full border border-[color:rgb(var(--o-gold-rgb)/0.3)] bg-[rgb(var(--o-ink2-rgb)/0.96)] py-2.5 pl-5 pr-2.5 shadow-[0_18px_50px_-14px_rgb(var(--o-text-rgb)/0.45),0_0_0_4px_rgb(var(--o-gold-rgb)/0.06)] tablet:flex">
         {/* Small tablets have no room for them beside three actions. */}
         <span className="hidden min-[960px]:flex">
@@ -146,7 +97,7 @@ function TabDock({ rfp }: { rfp: RfpView }) {
           <PoolBar rfp={rfp} className="mt-2 h-1.5" />
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          <button type="button" onClick={startTheory} className={QUIET}>
+          <button type="button" onClick={startDiscussion} className={QUIET}>
             <Plus aria-hidden className="h-4 w-4" strokeWidth={2.2} />
             Add your theory
           </button>
@@ -173,7 +124,7 @@ function TabDock({ rfp }: { rfp: RfpView }) {
           <SubmitProposalButton size="md" label="Propose" className="flex-1 px-2 [&>svg]:hidden" />
           <button
             type="button"
-            onClick={startTheory}
+            onClick={startDiscussion}
             className="o-btn o-btn-ghost h-11 flex-1 !gap-1 px-2 text-[14px]"
           >
             <Plus aria-hidden className="hidden h-4 w-4 min-[380px]:block" strokeWidth={2.2} />
@@ -183,10 +134,4 @@ function TabDock({ rfp }: { rfp: RfpView }) {
       </div>
     </div>
   );
-}
-
-/** Each tab has its own buttons at the top, so the bar looks for them afresh. */
-export function TabbedActionDock({ rfp }: { rfp: RfpView }) {
-  const { tab } = useRfpTabs();
-  return <TabDock key={tab} rfp={rfp} />;
 }
