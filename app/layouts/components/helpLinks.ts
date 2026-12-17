@@ -37,6 +37,7 @@ export const FOOTER_LINKS = [
   { label: 'Proposals', href: '/proposals' },
   { label: 'Peer review', href: '/peer-review' },
   { label: 'Journal', href: '/journal' },
+  { label: 'Token', href: '/token' },
   { label: 'Agents', href: '/agents' },
   ...ABOUT_LINKS,
   { label: 'Contact', href: `mailto:${CONTACT_EMAIL}` },

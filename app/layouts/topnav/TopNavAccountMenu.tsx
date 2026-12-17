@@ -5,6 +5,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   BadgeCheck,
   Bell,
+  Bot,
   FileText,
   HandCoins,
   LogOut,
@@ -35,11 +36,12 @@ const COUNT_PILL =
  * The avatar's menu in the top bar. It opens with who is signed in (avatar,
  * name with the verified check, and email, as the site's menu had them), which
  * goes to their profile; then My funding, Drafts (in My funding), notifications,
- * settings and the currency money is shown in; moderation and Expert Finder
- * for those who have them; Verify account for those who haven't; then signing
- * out. On a phone, where the bar has no wallet or notification icon, it lists
- * My wallet and the avatar carries the unread count. Help is the ? in the
- * page's corner (HelpCorner), and the site's places are in its footer.
+ * settings, connecting an AI agent through our MCP server (/agents) and the
+ * currency money is shown in; moderation and Expert Finder for those who have
+ * them; Verify account for those who haven't; then signing out. On a phone,
+ * where the bar has no wallet or notification icon, it lists My wallet and
+ * the avatar carries the unread count. Help is the ? in the page's corner
+ * (HelpCorner), and the site's places are in Explore and the footer.
  */
 export function TopNavAccountMenu({
   user,
@@ -165,6 +167,18 @@ export function TopNavAccountMenu({
       </MenuLink>
       <MenuLink href="/settings" icon={Settings}>
         Settings
+      </MenuLink>
+      {/* How to connect Claude, ChatGPT or another agent to our MCP server. */}
+      <MenuLink
+        href="/agents"
+        icon={Bot}
+        trailing={
+          <span className="rounded bg-gray-100 px-1 text-[10px] font-semibold tracking-wide text-gray-500">
+            MCP
+          </span>
+        }
+      >
+        Connect an AI agent
       </MenuLink>
       <CurrencyRow />
 

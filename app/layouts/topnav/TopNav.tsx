@@ -16,7 +16,6 @@ import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HelpBarButton } from '../components/HelpCorner';
 import { PublishMenu } from '../PublishMenu';
-import { TopBarSearchButton } from '../topbar/TopBarSearchButton';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
 import { SiteNav } from './SiteNav';
@@ -26,14 +25,14 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
  * The app's top bar, on every page: the logo on the left, then Explore
- * (SiteNav: RFPs, Proposals, Peer review, Journal, Token). On the right come
- * search, where the site had it and as wide, then Log in and Sign up or,
- * signed in, a + to publish, the moderation, wallet and notification icons
- * (TopNavIcons), and the avatar's menu, which holds My funding and the
- * currency. On a phone search is an icon and the bar keeps the + and the
+ * (SiteNav: RFPs, Proposals, Peer review, Journal, Token, Agents). On the
+ * right come search, as an icon (or ⌘K), then Log in and Sign up or, signed
+ * in, a + to publish, the moderation, wallet and notification icons
+ * (TopNavIcons), and the avatar's menu, which holds My funding, the AI agent
+ * connection and the currency. On a phone the bar keeps the + and the
  * avatar, whose menu holds the icons' places too, and Sign up, which opens
  * the same sign-in as Log in. Help and Contact us are the ? in the page's
- * bottom left corner (HelpCorner), Peer review and Journal are in its footer
+ * bottom left corner (HelpCorner); the site's places are in its footer too
  * (SiteFooter).
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
@@ -108,20 +107,16 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
               </div>
               <span aria-hidden className="flex-1" />
               {searchable && (
-                <>
-                  {/* Where the site had it and as wide: on the right, 240px. */}
-                  <div className="hidden shrink-0 tablet:!block">
-                    <TopBarSearchButton onClick={openSearch} />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={openSearch}
-                    aria-label="Search"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 tablet:!hidden"
-                  >
-                    <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </button>
-                </>
+                // An icon at every width, to keep the bar clean; ⌘K opens it too.
+                <button
+                  type="button"
+                  onClick={openSearch}
+                  aria-label="Search"
+                  title="Search (⌘K)"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100"
+                >
+                  <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+                </button>
               )}
             </>
           )}
