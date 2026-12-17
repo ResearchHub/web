@@ -26,7 +26,7 @@ export function DraftChoices({
 }) {
   const { tone } = useVisitor();
   return (
-    // A short phone's square is about 210px across: both on one line, without their icons.
+    // One line on a phone: where the square is short, the switch drops its icons (and on a short phone, ORCID's).
     <div className="mt-[4cqmin] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px] font-medium tablet:text-[14px] [@media(max-width:767px)_and_(max-height:720px)]:mt-[3cqmin] [@media(max-width:767px)_and_(max-height:720px)]:gap-x-2 [@media(max-width:767px)_and_(max-height:720px)]:text-[12px]">
       <label title={ORCID.why} className="group flex cursor-pointer items-center gap-2">
         <input
@@ -72,7 +72,7 @@ export function DraftChoices({
             {Icon && (
               <Icon
                 aria-hidden
-                className="h-3.5 w-3.5 [@media(max-width:767px)_and_(max-height:720px)]:hidden"
+                className="h-3.5 w-3.5 [@media(max-width:767px)_and_(max-height:720px)]:hidden [@container_(max-height:309px)_and_(max-width:439px)]:hidden"
                 strokeWidth={2.25}
               />
             )}

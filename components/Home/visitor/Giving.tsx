@@ -18,12 +18,17 @@ function Mark() {
   );
 }
 
-/** A fact's words, or on a short phone its short words. */
+/**
+ * A fact's words, or its short words where the three would not fit on one
+ * line in a short square (most phones; a short phone, always).
+ */
 function Words({ full, short }: { readonly full: string; readonly short: string }) {
   return (
     <span className="whitespace-nowrap">
-      <span className="[@media(max-width:767px)_and_(max-height:720px)]:hidden">{full}</span>
-      <span className="hidden [@media(max-width:767px)_and_(max-height:720px)]:inline">
+      <span className="[@media(max-width:767px)_and_(max-height:720px)]:hidden [@container_(max-height:309px)_and_(max-width:439px)]:hidden">
+        {full}
+      </span>
+      <span className="hidden [@media(max-width:767px)_and_(max-height:720px)]:inline [@container_(max-height:309px)_and_(max-width:439px)]:inline">
         {short}
       </span>
     </span>
@@ -31,11 +36,10 @@ function Words({ full, short }: { readonly full: string; readonly short: string 
 }
 
 /**
- * A funder's first screen, in the square between their sentence and the
- * button (where a scientist's ORCID and privacy sit): a gift is tax deductible
+ * A funder's first screen, in the square under the button: a gift is tax deductible
  * (why, on hover or tap), can come from a donor-advised fund (every one the
  * fund panel takes, on hover or tap), and can be matched. One line where
- * there is room, else two; on a short phone, one line in short words.
+ * there is room, else two; where the square is short, one line in short words.
  */
 export function Giving() {
   return (

@@ -9,15 +9,21 @@ import { useVisitor } from './side';
 import type { WishPrompt } from './useWishPrompt';
 import { WishField } from './WishField';
 
-/** The title, the sentence to finish and its button, inside the square; `choices` (a scientist's ORCID and privacy, a funder's facts) go between the last two. */
+/**
+ * The title, the sentence to finish and its button, inside the square.
+ * `choices` (a scientist's ORCID and privacy) go between the sentence and the
+ * button; `after` (a funder's facts) goes under the button.
+ */
 export function Ask({
   prompt,
   wish,
   choices,
+  after,
 }: {
   readonly prompt: WishPrompt;
   readonly wish: string;
   readonly choices?: ReactNode;
+  readonly after?: ReactNode;
 }) {
   const { side, tone } = useVisitor();
   return (
@@ -55,6 +61,7 @@ export function Ask({
         {prompt.sending ? SENDING : PROMPT[side].action}
         <ArrowRight className="h-5 w-5" aria-hidden />
       </Button>
+      {after}
     </form>
   );
 }

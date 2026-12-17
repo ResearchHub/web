@@ -174,17 +174,16 @@ export function VisitorHome() {
                         prompt={prompt}
                         wish={wish}
                         choices={
-                          side === 'need_funding' ? (
+                          side === 'need_funding' && (
                             <DraftChoices
                               connectOrcid={connectOrcid}
                               onConnectOrcid={setConnectOrcid}
                               privacy={privacy}
                               onPrivacy={setPrivacy}
                             />
-                          ) : (
-                            <Giving />
                           )
                         }
+                        after={side === 'fund' && <Giving />}
                       />
                     </Square>
                     <AnimatePresence>
@@ -302,7 +301,7 @@ export function VisitorHome() {
                           <Example
                             step={step}
                             rfp={real}
-                            className="mt-3 tablet:mt-5 right-sidebar:mt-8"
+                            className="mt-5 [@media(max-width:767px)_and_(max-height:720px)]:mt-3 right-sidebar:mt-8"
                           />
                         </motion.div>
                       )}
