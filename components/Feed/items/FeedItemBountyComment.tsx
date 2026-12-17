@@ -5,7 +5,6 @@ import { FeedEntry, FeedBountyContent } from '@/types/feed';
 import { RelatedWorkCard } from '@/components/Paper/RelatedWorkCard';
 import { BountySolutions } from '@/components/Bounty/BountySolutions';
 import {
-  isExpiringSoon,
   calculateTotalAwardedAmount,
   isOpenBounty,
   getBountyDisplayAmount,
@@ -138,9 +137,6 @@ export const FeedItemBountyComment: FC<FeedItemBountyCommentProps> = ({
   // State for contribute modal
   const [isContributeModalOpen, setIsContributeModalOpen] = useState(false);
 
-  // Get the author from the bounty entry
-  const author = bountyEntry.createdBy;
-
   // Determine bounty status
   const isOpen = isOpenBounty(bounty);
   const isActive = isActiveBounty(bounty);
@@ -149,9 +145,6 @@ export const FeedItemBountyComment: FC<FeedItemBountyCommentProps> = ({
 
   // Calculate display amount (handles Foundation bounties with flat $150 USD)
   const { amount: displayBountyAmount } = getBountyDisplayAmount(bounty, exchangeRate, showUSD);
-
-  // Always use generic action text without amount
-  const bountyActionText = 'created a bounty';
 
   const bountyLabel = bounty.bountyType === 'REVIEW' ? 'Peer Review' : 'Bounty';
 

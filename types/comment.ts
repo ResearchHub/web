@@ -1,6 +1,6 @@
-import { AuthorProfile, transformAuthorProfile } from './authorProfile';
+import { transformAuthorProfile } from './authorProfile';
 import { BaseTransformer } from './transformer';
-import { Bounty, transformBounty, groupBountiesWithContributions } from './bounty';
+import { Bounty, groupBountiesWithContributions } from './bounty';
 import { UserVoteType } from './reaction';
 import { transformUser, User } from './user';
 import { Tip, transformTip } from './tip';

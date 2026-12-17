@@ -61,10 +61,8 @@ function hasWebGl() {
  * set's module as the figure nears the screen, well before it shows, so the
  * WebGL setup is done by the time it scrolls in. On the landing page it then
  * stays mounted: its loop already pauses off screen, and building it again on
- * every pass made scrolling stutter on phones (2026-12-15). The gallery
- * (18 figures) unmounts each one shortly after it leaves, to free its WebGL
- * context. With reduced motion, without
- * WebGL, or with `?orch-gl=off`, it never mounts and the static image is
+ * every pass made scrolling stutter on phones (2026-12-15). With reduced
+ * motion, without WebGL, or with `?orch-gl=off`, it never mounts and the static image is
  * the figure. `?orch-capture=1` mounts it at once and draws one still frame.
  */
 export function LiveLayer({
@@ -99,28 +97,17 @@ export function LiveLayer({
 
     const el = ref.current;
     if (!el) return;
-    const gallery = window.location.pathname.startsWith('/consciousness/figures');
-    let leave = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
-        window.clearTimeout(leave);
         if (entry.isIntersecting) {
           setNear(true);
-          if (!gallery) io.disconnect();
-        } else if (gallery) {
-          leave = window.setTimeout(() => {
-            setNear(false);
-            setReady(false);
-          }, 900);
+          io.disconnect();
         }
       },
-      { rootMargin: gallery ? '160px 0px' : '100% 0px' }
+      { rootMargin: '100% 0px' }
     );
     io.observe(el);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(leave);
-    };
+    return () => io.disconnect();
   }, [set]);
 
   return (

@@ -1,15 +1,6 @@
 import { ApiClient } from './client';
 import { User, transformUser } from '@/types/user';
 
-interface FollowResponse {
-  id: number;
-  content_type: string;
-  type: string;
-  object_id: number;
-  created_date: string;
-  updated_date: string;
-}
-
 interface AuthorProfileResponse {
   id: number;
   first_name: string;
@@ -48,19 +39,6 @@ export class AuthorService {
 
   // Cache to store previously fetched author data
   private static authorCache: Record<number, User> = {};
-
-  static async getFollowedAuthors(): Promise<number[]> {
-    const response = await ApiClient.get<FollowResponse[]>('/api/author/following/');
-    return response.map((follow) => follow.object_id);
-  }
-
-  static async followAuthor(authorId: number): Promise<void> {
-    await ApiClient.post(`${this.AUTHORS_PATH}/${authorId}/follow/`);
-  }
-
-  static async unfollowAuthor(authorId: number): Promise<void> {
-    await ApiClient.post(`${this.AUTHORS_PATH}/${authorId}/unfollow/`);
-  }
 
   /**
    * Soft-delete an author profile. The API also deactivates any linked user.

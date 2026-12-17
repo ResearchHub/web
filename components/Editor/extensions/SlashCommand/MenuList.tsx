@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Command, MenuListProps } from './types';
-import { CommandButton } from './CommandButton';
 import { Surface } from '@/components/Editor/components/ui/Surface';
 import { DropdownButton } from '@/components/Editor/components/ui/Dropdown';
 import { Icon } from '@/components/Editor/components/ui/Icon';

@@ -1,14 +1,7 @@
 import { ReactRenderer } from '@tiptap/react';
 import { Mention } from '@tiptap/extension-mention';
-import { UserMention } from '@/types/comment';
 import { SearchService } from '@/services/search.service';
-import {
-  SearchSuggestion,
-  UserSuggestion,
-  WorkSuggestion,
-  PostSuggestion,
-  AuthorSuggestion,
-} from '@/types/search';
+import { SearchSuggestion, UserSuggestion, WorkSuggestion, PostSuggestion } from '@/types/search';
 import { MentionList } from './MentionList';
 import tippy, { Instance, Props } from 'tippy.js';
 import 'tippy.js/dist/tippy.css';

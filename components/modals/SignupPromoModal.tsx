@@ -98,14 +98,6 @@ export default function SignupPromoModal({ onClose }: SignupModalProps) {
     animation: isHeadingAnimationComplete ? `fadeInUp 0.5s ease-out forwards` : 'none',
   };
 
-  const contributors = [
-    { src: '/people/maulik.jpeg', alt: 'Maulik Dhandha' },
-    { src: '/people/emilio.jpeg', alt: 'Emilio Merheb' },
-    { src: '/people/dominikus_brian.jpeg', alt: 'Dominikus Brian' },
-    { src: '/people/jeffrey_koury.jpeg', alt: 'Jeffrey Koury' },
-    { src: '/people/blob_48esqmw.jpeg', alt: 'User avatar' },
-  ];
-
   return (
     <div
       className="fixed inset-0 bg-black !bg-opacity-25 z-[9999] flex items-center justify-center p-2 sm:!p-4"

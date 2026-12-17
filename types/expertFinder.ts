@@ -562,36 +562,6 @@ export const transformGeneratedEmail = createTransformer<any, GeneratedEmail>((r
   };
 });
 
-// ── Document invited experts (app-level, camelCase) ───────────────────────────
-
-export interface InvitedExpert {
-  author: AuthorProfile;
-  expertSearchId: number;
-  generatedEmailId: number;
-  invitedAt?: string;
-}
-
-export interface InvitedExperts {
-  unifiedDocumentId: number;
-  invited: InvitedExpert[];
-  totalCount: number;
-}
-
-export const transformInvitedExpert = createTransformer<any, InvitedExpert>((raw) => ({
-  author: transformAuthorProfile(raw?.user?.author ?? raw.author),
-  expertSearchId: raw.expert_search_id ?? 0,
-  generatedEmailId: raw.generated_email_id ?? 0,
-  invitedAt: raw.invited_at ?? raw.created_at,
-}));
-
-export const transformInvitedExperts = createTransformer<any, InvitedExperts>((raw) => ({
-  unifiedDocumentId: raw.unified_document_id ?? 0,
-  invited: Array.isArray(raw.invited)
-    ? raw.invited.map((item: any) => transformInvitedExpert(item))
-    : [],
-  totalCount: raw.total_count ?? 0,
-}));
-
 // ── Saved templates (app-level, camelCase) ───────────────────────────────────
 
 export interface SavedTemplate {

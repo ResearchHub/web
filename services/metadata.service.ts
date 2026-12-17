@@ -1,8 +1,6 @@
 import { ApiClient } from './client';
 import { withShareToken } from '@/lib/shareToken/url';
 import { Topic, transformTopic } from '@/types/topic';
-import type { AuthorProfile } from '@/types/authorProfile';
-import { transformAuthorProfile } from '@/types/authorProfile';
 import { ContentMetrics } from '@/types/metrics';
 import { Fundraise, transformFundraise } from '@/types/funding';
 import { Bounty, transformBounty } from '@/types/bounty';

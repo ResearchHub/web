@@ -59,7 +59,7 @@ export default async function KnotsPage({
   const params = await searchParams;
   // The hero is the thermogram. The other candidate figures are for design
   // review, so `?hero=` only applies with `?design=1`, which also shows the
-  // switcher (all of them side by side are at /knots/heroes).
+  // switcher.
   const design = params.design === '1';
   const hero = parseHero(design ? params.hero : undefined);
   // The seven explanations have candidate figures too: `?seven=<id>` shows

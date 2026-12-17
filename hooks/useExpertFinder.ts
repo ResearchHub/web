@@ -15,7 +15,6 @@ import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 import type {
   ExpertResult,
   ExpertSearchCreated,
-  InvitedExperts,
   ExpertSearchResult,
   ExpertSearchListItem,
   GeneratedEmail,
@@ -397,73 +396,6 @@ export function useWorkByUnifiedDocumentId(
   return [{ work, isLoading, error }, fetch];
 }
 
-// ── useDocumentInvited ─────────────────────────────────────────────────────
-
-export interface UseDocumentInvitedReturn {
-  data: InvitedExperts | null;
-  isLoading: boolean;
-  error: Error | null;
-  refresh: () => void;
-}
-
-/**
- * Fetches invited experts for a unified document.
- */
-export function useDocumentInvited(
-  unifiedDocumentId: number | null | undefined
-): UseDocumentInvitedReturn {
-  const [data, setData] = useState<InvitedExperts | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-
-  const load = useCallback(
-    async (signal?: { cancelled: boolean }) => {
-      if (unifiedDocumentId == null) return;
-
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const result = await ExpertFinderService.getDocumentInvited(unifiedDocumentId);
-        if (signal?.cancelled) return;
-        setData(result);
-      } catch (err) {
-        if (signal?.cancelled) return;
-        setError(err instanceof Error ? err : new Error('Failed to load invited experts'));
-        setData(null);
-      } finally {
-        if (!signal?.cancelled) setIsLoading(false);
-      }
-    },
-    [unifiedDocumentId]
-  );
-
-  useEffect(() => {
-    if (unifiedDocumentId == null) {
-      setData(null);
-      setError(null);
-      setIsLoading(false);
-      return;
-    }
-
-    const signal = { cancelled: false };
-    load(signal);
-    return () => {
-      signal.cancelled = true;
-    };
-  }, [unifiedDocumentId, load]);
-
-  const refresh = useCallback(() => {
-    if (unifiedDocumentId != null) load();
-  }, [unifiedDocumentId, load]);
-
-  if (unifiedDocumentId == null) {
-    return { data: null, isLoading: false, error: null, refresh: () => {} };
-  }
-
-  return { data, isLoading, error, refresh };
-}
-
 // ── useGeneratedEmails ──────────────────────────────────────────────────────
 
 interface UseGeneratedEmailsState {
@@ -651,96 +583,6 @@ export function useDeleteGeneratedEmail(): UseDeleteGeneratedEmailReturn {
   }, []);
 
   return [{ isLoading, error }, deleteEmail];
-}
-
-// ── usePreviewEmails ─────────────────────────────────────────────────────────
-
-interface UsePreviewEmailsState {
-  isLoading: boolean;
-  error: string | null;
-}
-
-type PreviewEmailsFn = (payload: {
-  generated_email_ids: number[];
-  reply_to: string[];
-}) => Promise<{ sent: number }>;
-type UsePreviewEmailsReturn = [UsePreviewEmailsState, PreviewEmailsFn];
-
-/**
- * Send generated email(s) to the current user for preview/testing.
- */
-export function usePreviewEmails(): UsePreviewEmailsReturn {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const previewEmails = useCallback(
-    async (payload: {
-      generated_email_ids: number[];
-      reply_to: string[];
-    }): Promise<{ sent: number }> => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const response = await ExpertFinderService.previewEmails(payload);
-        return response;
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Failed to send preview email';
-        setError(message);
-        throw err;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    []
-  );
-
-  return [{ isLoading, error }, previewEmails];
-}
-
-// ── useSendEmails ─────────────────────────────────────────────────────────────
-
-interface UseSendEmailsState {
-  isLoading: boolean;
-  error: string | null;
-}
-
-type SendEmailsFn = (payload: {
-  generated_email_ids: number[];
-  reply_to: string[];
-  cc?: string[];
-}) => Promise<{ sent: number }>;
-type UseSendEmailsReturn = [UseSendEmailsState, SendEmailsFn];
-
-/**
- * Send generated email(s) to experts via SES.
- */
-export function useSendEmails(): UseSendEmailsReturn {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const sendEmails = useCallback(
-    async (payload: {
-      generated_email_ids: number[];
-      reply_to: string[];
-      cc?: string[];
-    }): Promise<{ sent: number }> => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const response = await ExpertFinderService.sendEmails(payload);
-        return response;
-      } catch (err: unknown) {
-        const message = err instanceof Error ? err.message : 'Failed to send emails';
-        setError(message);
-        throw err;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    []
-  );
-
-  return [{ isLoading, error }, sendEmails];
 }
 
 // ── useSavedTemplates ────────────────────────────────────────────────────────

@@ -29,4 +29,3 @@ export const LEGAL_LINKS = [
 ];
 
 export const CURRENCIES = ['USD', 'RSC'] as const;
-export type CurrencyOption = (typeof CURRENCIES)[number];

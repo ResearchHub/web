@@ -113,7 +113,6 @@ The `renderUtils.tsx` file contains utilities for rendering comment content.
 ### Key Functions
 
 - `renderQuillContent`: Renders Quill content as React nodes
-- `truncateContent`: Truncates content to a reasonable length for preview
 
 ## Comment Components
 
