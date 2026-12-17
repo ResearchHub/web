@@ -38,7 +38,6 @@ export function OpenProposalCard({
   readonly entry: FeedEntry;
   readonly onOpen?: () => void;
   readonly onContribute?: () => void;
-  /** Buttons in place of Contribute, as the moderators' Featured page's Add. */
   readonly actions?: ReactNode;
 }) {
   const content = entry.content as FeedPostContent;

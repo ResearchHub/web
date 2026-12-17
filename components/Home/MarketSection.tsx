@@ -41,14 +41,12 @@ function SectionHeading({
 export function MarketSection({ openFunding }: { readonly openFunding: OpenFunding }) {
   const analytics = useHomeAnalytics();
   // Back to the homepage keeps the orders picked.
-  // Both lists open on Featured: the moderators' picks, in their order.
   const [rfpSort, setRfpSort] = useCachedState<HomeRfpSort>('home:rfp-sort', 'featured');
   const [proposalSort, setProposalSort] = useCachedState<ProposalSort>(
     'home:proposal-sort',
     'featured'
   );
   const featuredRfps = useFeaturedRfps();
-  // Nothing featured: no Featured option, and the list shows Newest as before.
   const noFeaturedRfps = !featuredRfps.isLoading && featuredRfps.entries.length === 0;
   const shownRfpSort = rfpSort === 'featured' && noFeaturedRfps ? 'newest' : rfpSort;
   const rfpSorts = noFeaturedRfps
@@ -57,8 +55,6 @@ export function MarketSection({ openFunding }: { readonly openFunding: OpenFundi
   const [proposalsNear, setProposalsNear] = useState(false);
   const proposalsRef = useSeenOnce<HTMLElement>(() => setProposalsNear(true), '400px 0px');
   const proposals = useOpenProposals(proposalSort, proposalsNear);
-  // Until Featured is known to have items or not, no sorts: the grid shows its
-  // skeleton, then the sorts appear once, with Featured or without it.
   const rfpSortsReady = !featuredRfps.isLoading;
   const proposalSortsReady = proposalSort !== 'featured' || proposals.featuredKnown;
   const proposalSorts = proposals.featuredEmpty

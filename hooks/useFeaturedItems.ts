@@ -8,7 +8,6 @@ import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 import type { FeaturedItem, FeaturedItemType } from '@/types/featuredItem';
 import type { FeedEntry, FeedGrantContent, FeedPostContent } from '@/types/feed';
 
-/** A row of the list being edited: saved already, or added from a card since. */
 export interface FeaturedDraftItem {
   readonly unifiedDocumentId: number;
   readonly title: string;
@@ -23,7 +22,6 @@ const fromSaved = (item: FeaturedItem): FeaturedDraftItem => ({
   organization: item.organization,
 });
 
-/** A card's feed entry as a row: the same title, cover and organization the card shows. */
 export function draftItemFromEntry(entry: FeedEntry): FeaturedDraftItem | null {
   const content = entry.content as FeedGrantContent | FeedPostContent;
   const unifiedDocumentId = Number(content.unifiedDocumentId);
@@ -43,11 +41,6 @@ export function draftItemFromEntry(entry: FeedEntry): FeaturedDraftItem | null {
 const sameOrder = (a: readonly FeaturedDraftItem[], b: readonly FeaturedDraftItem[]) =>
   a.length === b.length && a.every((item, i) => item.unifiedDocumentId === b[i].unifiedDocumentId);
 
-/**
- * The Featured list of one type as the moderator edits it. Adding, removing
- * and dragging change only this page; `save` sends the whole list in one
- * request, so the homepage changes once. `discard` puts back what is saved.
- */
 export function useFeaturedDraft(type: FeaturedItemType) {
   const [saved, setSaved] = useState<readonly FeaturedDraftItem[] | null>(null);
   const [draft, setDraft] = useState<readonly FeaturedDraftItem[]>([]);
@@ -120,11 +113,6 @@ export function useFeaturedDraft(type: FeaturedItemType) {
   };
 }
 
-/**
- * The feed entries of the featured items, by unified document id, so the
- * list can show each one's amount as its card does. One request per tab, from
- * the feed's Featured order; an item added here is recorded from its card.
- */
 export function useFeaturedEntries(type: FeaturedItemType) {
   const [entries, setEntries] = useState<ReadonlyMap<number, FeedEntry>>(new Map());
 

@@ -36,7 +36,6 @@ export function ProposalGrid({
   readonly page?: CardGridPage;
   /** What an empty grid says. */
   readonly empty?: ReactNode;
-  /** Each card's buttons in place of Contribute, as the moderators' Featured page's Add. */
   readonly actions?: (entry: FeedEntry) => ReactNode;
 }) {
   const homeAnalytics = useHomeAnalytics();

@@ -6,17 +6,14 @@ import {
   type RawFeaturedItem,
 } from '@/types/featuredItem';
 
-/** Moderator-only: the homepage Featured order for RFPs and proposals. */
 export class FeaturedItemsService {
   private static readonly BASE_PATH = '/api/featured_items';
 
-  /** Open featured items of one type, in order. */
   static async list(type: FeaturedItemType): Promise<FeaturedItem[]> {
     const response = await ApiClient.get<RawFeaturedItem[]>(`${this.BASE_PATH}/?type=${type}`);
     return response.map(transformFeaturedItem);
   }
 
-  /** Saves the whole list at once, first to last; returns it as saved. */
   static async replace(
     type: FeaturedItemType,
     unifiedDocumentIds: readonly number[]

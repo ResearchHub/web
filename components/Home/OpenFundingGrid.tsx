@@ -24,7 +24,6 @@ export const RFP_SORTS: readonly { readonly key: RfpSort; readonly label: string
   { key: 'fewest', label: 'Fewest proposals' },
 ];
 
-/** The homepage's RFP orders: Featured first, the moderators' picks, then the rest. */
 export type HomeRfpSort = 'featured' | RfpSort;
 
 export const HOME_RFP_SORTS: readonly { readonly key: HomeRfpSort; readonly label: string }[] = [
@@ -112,7 +111,6 @@ export function OpenFundingGrid({
   readonly empty?: ReactNode;
   /** Loads the first covers straight away: false for a grid below the fold. */
   readonly coversFirst?: boolean;
-  /** Each card's buttons in place of Contribute and Apply, as the moderators' Featured page's Add. */
   readonly actions?: (entry: FeedEntry) => ReactNode;
 }) {
   const { entries, isLoading } = openFunding;

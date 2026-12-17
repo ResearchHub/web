@@ -1,6 +1,5 @@
 import { createTransformer, type BaseTransformed } from './transformer';
 
-/** Which homepage list a featured item belongs to. */
 export type FeaturedItemType = 'RFP' | 'PROPOSAL';
 
 export interface RawFeaturedItem {
@@ -15,7 +14,6 @@ export interface RawFeaturedItem {
   organization: string | null;
 }
 
-/** An RFP or proposal moderators put in the homepage Featured order. */
 export interface FeaturedItem extends BaseTransformed<RawFeaturedItem> {
   readonly id: number;
   readonly type: FeaturedItemType;

@@ -39,7 +39,6 @@ function Thumb({ src, className }: { readonly src: string | null; readonly class
   );
 }
 
-/** The one amount the item's card shows: "$70K available" for an RFP, "$25K goal" for a proposal. */
 function amountOf(entry: FeedEntry | undefined): { usd: number; word: string } | null {
   if (!entry) return null;
   if (entry.contentType === 'GRANT') return rfpAmount(entry.content as FeedGrantContent);
@@ -116,7 +115,6 @@ function FeaturedRow({
   );
 }
 
-/** A card's Add, in place of Contribute and Apply: Added once the item is featured. */
 function AddButton({
   entry,
   featured,
@@ -151,7 +149,6 @@ function AddButton({
   );
 }
 
-/** Open RFPs as on the homepage and /fund, with Add on each card. */
 function RfpCandidates({ actions }: { readonly actions: (entry: FeedEntry) => ReactNode }) {
   // Moderators see the Foundation's unfunded placeholders too: they may feature one.
   const openFunding = useOpenFunding({ showAll: true });
@@ -170,7 +167,6 @@ function RfpCandidates({ actions }: { readonly actions: (entry: FeedEntry) => Re
   );
 }
 
-/** Proposals raising now as on the homepage and /proposals, with Add on each card. */
 function ProposalCandidates({ actions }: { readonly actions: (entry: FeedEntry) => ReactNode }) {
   const [sort, setSort] = useState<ProposalSort>('best');
   const open = useFeedPages({
@@ -203,17 +199,12 @@ function ProposalCandidates({ actions }: { readonly actions: (entry: FeedEntry) 
   );
 }
 
-/**
- * Moderators pick which open RFPs and proposals the homepage opens on, and in
- * what order. Every change saves at once; the page is covered until it has.
- */
 export function FeaturedContent() {
   const [type, setType] = useState<FeaturedItemType>('RFP');
   const { items, isLoading, isSaving, isDirty, add, remove, reorder, save, discard } =
     useFeaturedDraft(type);
   // Remounted after every drop, so the rows always follow the list's own order.
   const [listKey, setListKey] = useState(0);
-  // While a row is dragged its lift can overflow the box for a moment: no scrollbar flashing in.
   const [isDraggingRow, setIsDraggingRow] = useState(false);
   const { entries, remember } = useFeaturedEntries(type);
   const featuredIds = new Set(items.map((item) => item.unifiedDocumentId));
@@ -231,7 +222,6 @@ export function FeaturedContent() {
     />
   );
 
-  // Leaving with changes not saved asks first.
   useEffect(() => {
     if (!isDirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();

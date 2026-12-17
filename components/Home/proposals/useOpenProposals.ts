@@ -19,17 +19,13 @@ export const PROPOSAL_SORTS: readonly { readonly key: ProposalSort; readonly lab
   { key: 'most_applicants', label: 'Most funders' },
 ];
 
-/** The homepage's orders: Featured first, the moderators' picks in their order, then the rest. */
 export const HOME_PROPOSAL_SORTS: readonly {
   readonly key: ProposalSort;
   readonly label: string;
 }[] = [{ key: 'featured', label: 'Featured' }, ...PROPOSAL_SORTS];
 
-/** What Featured falls back to when moderators have featured nothing. */
 const FEATURED_FALLBACK: ProposalSort = 'best';
 
-// A page already being fetched is shared, so Featured's fallback and the list
-// never ask for the same page twice at once.
 const inFlight = new Map<ProposalSort, Promise<readonly FeedEntry[]>>();
 
 const loadPage = (sort: ProposalSort): Promise<readonly FeedEntry[]> => {
@@ -66,13 +62,9 @@ export interface OpenProposals {
   readonly refresh: () => void;
 }
 
-/** The homepage's proposals, with the order actually shown. */
 export interface HomeProposals extends OpenProposals {
-  /** The order shown: the one asked for, or Best when Featured came back empty. */
   readonly sort: ProposalSort;
-  /** Featured loaded and nothing is featured. */
   readonly featuredEmpty: boolean;
-  /** Featured has loaded, so whether anything is featured is known. */
   readonly featuredKnown: boolean;
 }
 
@@ -101,8 +93,6 @@ export function useOpenProposals(requestedSort: ProposalSort, enabled: boolean):
   const sort = requestedSort === 'featured' && featuredEmpty ? FEATURED_FALLBACK : requestedSort;
   const page = pages[sort];
 
-  // On Featured, Best loads alongside it, as RFPs load Newest alongside theirs:
-  // with nothing featured, the fallback is there with no second wait.
   const fallbackPage = pages[FEATURED_FALLBACK];
   const prefetchFallback = requestedSort === 'featured' && !featuredEmpty;
   useEffect(() => {

@@ -335,7 +335,6 @@ interface OpenFundingCardProps {
   readonly onApply?: () => void;
   /** Called when the card is opened. */
   readonly onOpen?: () => void;
-  /** Buttons in place of Contribute and Apply, as the moderators' Featured page's Add. */
   readonly actions?: ReactNode;
 }
 
