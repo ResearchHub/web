@@ -23,14 +23,6 @@ function referenceNumber(key: string): number {
   return REFERENCES.findIndex((r) => r.key === key) + 1;
 }
 
-/** A sentence without its `[[key]]` marks, for metadata and the workspace guide. */
-export function plain(text: string): string {
-  return text
-    .replace(CITE, '')
-    .replace(/\s+([.,;:])/g, '$1')
-    .trim();
-}
-
 /**
  * A sentence from `content.ts`, with each `[[key]]` shown as that
  * reference's number, linked to its entry under References. On a page that

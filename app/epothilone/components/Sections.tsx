@@ -159,7 +159,7 @@ export function Faq() {
 /**
  * Who hosts the call. The description is ResearchHub's own (researchhub.com
  * and /about) and is the same on every RFP page; the figures are the dated
- * track record the Giving page shows.
+ * track record in `constants/trackRecord.ts`.
  */
 export function AboutResearchHub() {
   const stats = [

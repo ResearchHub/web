@@ -6,9 +6,10 @@
  *
  * It writes `app/<slug>/` with the standard layout already wired to the live
  * RFP (hero with its box, the row, the list, how to apply, the timeline,
- * FAQs, About ResearchHub, references, footer and the bar at the bottom),
- * and registers the page in `components/RfpLanding/landings.json` with no
- * production post yet. The words, the identity and every picture are still
+ * FAQs, About ResearchHub, references, footer and the bar at the bottom;
+ * with the RFP loaded, the tabs: the call, Discussion, Proposals and the
+ * docked activity), and registers the page in
+ * `components/RfpLanding/landings.json` with no production post yet. The words, the identity and every picture are still
  * to do: the starter marks each with TODO.
  *
  * <slug> is the route, one short word (`knots`). --prefix is two or three
@@ -120,7 +121,8 @@ const registry = JSON.parse(await readFile(registryPath, 'utf8'));
 const envVar = `${slug.toUpperCase()}_RFP_POST_ID`;
 const registered = registry.some((entry) => entry.slug === slug);
 if (!registered) {
-  registry.push({ slug, envVar, productionPostId: null });
+  // `discussion`: the page has tabs, so the RFP's comments open its Discussion tab.
+  registry.push({ slug, envVar, productionPostId: null, discussion: 'discussion' });
   await writeFile(registryPath, `${JSON.stringify(registry, null, 2)}\n`);
 }
 

@@ -8,16 +8,6 @@ interface GrantFeedResponse {
   results: RawApiFeedEntry[];
 }
 
-interface AvailableFundingResponse {
-  available_funding_in_rsc: number;
-  available_funding_in_usd: number;
-}
-
-export interface AvailableFunding {
-  rsc: number;
-  usd: number;
-}
-
 export interface GetGrantsParams {
   page?: number;
   pageSize?: number;
@@ -86,52 +76,5 @@ export class GrantService {
         total: 0,
       };
     }
-  }
-
-  static async getById(
-    id: number | string
-  ): Promise<{ id: number; title: string; shortTitle?: string } | null> {
-    try {
-      const response = await ApiClient.get<any>(`${this.BASE_PATH}/${id}/`);
-      return {
-        id: response.id,
-        title: response.title || response.short_title || '',
-        shortTitle: response.short_title,
-      };
-    } catch (error) {
-      console.error('Error fetching grant:', error);
-      return null;
-    }
-  }
-
-  static async getAvailableFunding(): Promise<AvailableFunding> {
-    try {
-      const response = await ApiClient.get<AvailableFundingResponse>(
-        `${this.BASE_PATH}/available_funding/`
-      );
-      return {
-        rsc: response.available_funding_in_rsc,
-        usd: response.available_funding_in_usd,
-      };
-    } catch (error) {
-      console.error('Error fetching available funding:', error);
-      return { rsc: 0, usd: 0 };
-    }
-  }
-
-  /**
-   * Applies to a grant with a proposal
-   * @param grantId The ID of the grant to apply to
-   * @param proposalPostId The post ID of the proposal to use
-   * @returns The application response
-   */
-  static async applyToGrant(
-    grantId: string | number,
-    proposalPostId: string | number
-  ): Promise<any> {
-    const response = await ApiClient.post<any>(`${this.BASE_PATH}/${grantId}/application/`, {
-      preregistration_post_id: proposalPostId,
-    });
-    return response;
   }
 }

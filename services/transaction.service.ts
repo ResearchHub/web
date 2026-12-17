@@ -1,11 +1,6 @@
 import { ApiClient } from './client';
 import { v4 as uuidv4 } from 'uuid'; // Import uuid here
-import type {
-  TransactionAPIResponse,
-  UserBalanceResponse,
-  TransactionAPIRequest,
-} from './types/transaction.dto'; // Assuming types are here
-import { ApiError } from './types'; // Import from ./types
+import type { TransactionAPIResponse, TransactionAPIRequest } from './types/transaction.dto'; // Import from ./types
 
 // Define the type for content type mapping result used internally
 type TipContentType = 'researchhubpost' | 'paper' | 'rhcommentmodel';
@@ -133,22 +128,6 @@ export class TransactionService {
   }
 
   /**
-   * Fetches deposits for the current user with optional pagination
-   * @param page - The page number to fetch (defaults to 1)
-   */
-  static async getDeposits(page: number = 1): Promise<PendingDepositResponse> {
-    const response = await ApiClient.get<PendingDepositResponse>(
-      `${this.DEPOSITS_PATH}/?page=${page}`
-    );
-
-    if (!response?.results) {
-      throw new Error('Invalid response format');
-    }
-
-    return response;
-  }
-
-  /**
    * Fetches only pending deposits for the current user
    */
   static async getPendingDeposits(): Promise<PendingDepositResponse> {
@@ -161,14 +140,6 @@ export class TransactionService {
     }
 
     return response;
-  }
-
-  /**
-   * Fetches the user's balance
-   */
-  static async getUserBalance(): Promise<number> {
-    const response = await ApiClient.get<UserBalanceResponse>(`${this.WITHDRAWAL_PATH}/`);
-    return response.user.balance;
   }
 
   static async exportTransactionsCSV() {

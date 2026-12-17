@@ -139,7 +139,7 @@ export function Benefits() {
 
 /**
  * Who hosts the call. The description is ResearchHub's own (researchhub.com
- * and /about); the figures are the dated track record the Giving page shows.
+ * and /about); the figures are the dated track record in `constants/trackRecord.ts`.
  */
 export function AboutResearchHub() {
   const stats = [

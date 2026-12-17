@@ -119,6 +119,12 @@
   border-color: rgb(var(--eb-text-rgb) / 0.55);
   background: rgb(var(--eb-text-rgb) / 0.06);
 }
+.epothilone .eb-btn-ghost {
+  color: var(--eb-text);
+}
+.epothilone .eb-btn-ghost:hover {
+  background: rgb(var(--eb-text-rgb) / 0.06);
+}
 
 .epothilone .eb-link {
   display: inline-flex;

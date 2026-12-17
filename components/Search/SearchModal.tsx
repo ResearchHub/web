@@ -72,10 +72,6 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     if (!isOpen) setQuery('');
   }, [isOpen]);
 
-  // Detect OS for keyboard shortcut display
-  const isMac = typeof window !== 'undefined' && navigator.userAgent.toUpperCase().includes('MAC');
-  const shortcutKey = isMac ? '⌘' : 'Ctrl';
-
   const headerAction = (
     <div className="flex items-center">
       {/* Back arrow - mobile only */}

@@ -8,10 +8,6 @@ import { debounce, DebouncedFunc } from 'lodash-es';
 import { getDocumentTitle } from '@/components/Editor/lib/utils/documentTitle';
 import { mergeRegisteredReportPrefill } from '@/utils/registeredReportPrefill';
 
-export interface UseNoteOptions {
-  sendImmediately?: boolean;
-}
-
 interface UseNoteInviteState {
   invite: NoteInvitePreview | null;
   isLoading: boolean;

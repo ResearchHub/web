@@ -1,5 +1,4 @@
 import React, { ReactNode } from 'react';
-import { cn } from '@/utils/styles';
 
 export interface SectionHeaderProps {
   title: string;
@@ -350,17 +349,4 @@ export const renderQuillContent = (quillContent: any): ReactNode[] | null => {
 
   console.log(`[renderQuillContent] Rendering complete, produced ${result.length} elements`);
   return result;
-};
-
-/**
- * Truncates content to a reasonable length for preview
- * @param content Array of React nodes to truncate
- * @returns Truncated content
- */
-export const truncateContent = (content: ReactNode[]): ReactNode[] => {
-  if (!content || content.length === 0) return [];
-
-  // For simplicity, just return the first element
-  // This could be enhanced to be smarter about truncation
-  return [content[0]];
 };

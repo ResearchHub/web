@@ -6,7 +6,7 @@ import { PROPOSALS_THEME, TALK_TO_TEAM, formatUsdShort, type RfpView } from '../
 import { ProposalList } from '@/components/RfpLanding/RfpProposals';
 import { PROPOSALS_ANCHOR } from '@/components/RfpLanding/proposalsTheme';
 import { PoolPanel } from './PoolPanel';
-import { AddToPoolButton, SubmitProposalButton } from './OrchActions';
+import { SubmitProposalButton } from './OrchActions';
 import { Rich } from './Rich';
 import { PhotoCredits, Wrap } from './Story';
 
@@ -88,8 +88,8 @@ export function Proposals({
 /**
  * Who hosts the call, in the slot the funder section used to fill. The
  * description and mission are ResearchHub's own words (researchhub.com
- * and /about); the figures are the dated track record the Giving page
- * shows (`constants/trackRecord.ts`).
+ * and /about); the figures are the dated track record in
+ * `constants/trackRecord.ts`.
  */
 export function AboutResearchHub() {
   const stats = [

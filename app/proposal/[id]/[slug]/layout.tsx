@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/JsonLd';
+import { buildWorkStructuredData } from '@/lib/metadata-helpers';
 import { Metadata } from 'next';
 import { CommentService } from '@/services/comment.service';
 import { buildArticleMetadata } from '@/lib/metadata';
@@ -50,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProposalSlugLayout({ params, children }: Props) {
-  const { id } = await params;
+  const { id, slug } = await params;
 
   const work = await getProposalOrNotFound(id);
 
@@ -124,6 +126,7 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
             />
           }
         >
+          <JsonLd data={buildWorkStructuredData(work, `/proposal/${id}/${slug}`)} />
           <ProposalByline work={work} metadata={metadata} />
           {metadata.fundraising && (
             <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />

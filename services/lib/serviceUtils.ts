@@ -1,11 +1,4 @@
 import { ApiError } from '@/services/types/api';
-import { ID } from '@/types/root';
-
-export const isJsonParseError = (err: unknown): boolean =>
-  err instanceof SyntaxError || (err instanceof Error && err.name === 'SyntaxError');
-
-// eslint-disable-next-line eqeqeq
-export const idMatch = (a: ID, b: ID) => a == b;
 
 /**
  * Rounds an RSC amount to 3 decimal places.

@@ -1,10 +1,8 @@
 'use client';
 
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { Avatar } from '@/components/ui/Avatar';
-import { AvatarStack } from '@/components/ui/AvatarStack';
 import { AuthorProfile } from '@/types/authorProfile';
 import { cn } from '@/utils/styles';
 import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
@@ -14,7 +12,6 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { EditorBadge } from '@/components/ui/EditorBadge';
 import { AuthorBadge } from '@/components/ui/AuthorBadge';
 import { Work } from '@/types/work';
-import { HotScoreBreakdownModal } from '@/components/modals/HotScoreBreakdownModal';
 import { User } from '@/types/user';
 import { ExternalMetrics, HotScoreBreakdown } from '@/types/feed';
 

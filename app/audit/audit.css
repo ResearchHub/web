@@ -127,6 +127,12 @@
 .audit .a-btn-line:hover {
   background: rgb(var(--a-ink-rgb) / 0.08);
 }
+.audit .a-btn-ghost {
+  color: var(--a-ink);
+}
+.audit .a-btn-ghost:hover {
+  background: rgb(var(--a-ink-rgb) / 0.08);
+}
 
 .audit .a-link {
   display: inline-flex;

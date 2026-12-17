@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Fragment, ReactNode, useState } from 'react';
+import React, { Fragment, ReactNode } from 'react';
 import { SectionHeaderProps } from './renderUtils';
 import hljs from 'highlight.js';
 import { useEffect } from 'react';

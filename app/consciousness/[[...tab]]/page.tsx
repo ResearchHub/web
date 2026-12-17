@@ -69,8 +69,7 @@ export async function generateMetadata({ params }: { params: TabParams }): Promi
  * `next.config.js`). All text is server-rendered; the figures
  * are server-drawn stills that come alive once their script loads.
  * It uses the Poster set. For design review, `?design=1&set=ink|clay|spectral|engraved|micrograph`
- * swaps every figure and the palette for another graphic set (compare them
- * all at /consciousness/figures).
+ * swaps every figure and the palette for another graphic set.
  *
  * With the RFP loaded the page is three tabs (`RfpTabs`): the call, people's
  * theories and the proposals, with the RFP's activity docked beside the call

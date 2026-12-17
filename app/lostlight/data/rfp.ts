@@ -4,6 +4,7 @@ import {
   statusLabel,
   type LiveRfpView,
 } from '@/components/RfpLanding/liveRfp';
+import { DISCUSSION_TAB, type RfpTabsConfig } from '@/components/RfpLanding/tabs/tabs';
 import type { Work } from '@/types/work';
 
 /**
@@ -20,6 +21,18 @@ import type { Work } from '@/types/work';
 export function rfpPostId(preview?: string | string[]): number | null {
   return landingRfpPostId('lostlight', preview);
 }
+
+/**
+ * The page's tabs once its RFP is loaded: the call, the discussion (the RFP
+ * post's comments), the submissions and, on phones, the activity, each at its
+ * own address under /lostlight (the submissions at /lostlight/proposals, as
+ * on every RFP page).
+ */
+export const TABS: RfpTabsConfig = {
+  base: '/lostlight',
+  discussion: DISCUSSION_TAB,
+  proposalsLabel: 'Submissions',
+};
 
 /**
  * Everything the page shows about the RFP: the amount raised, the funder,

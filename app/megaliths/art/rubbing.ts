@@ -80,7 +80,6 @@ export const createHero: HeroStart = (canvas, options) => {
   let height = 1;
   let screen = 1;
   let dpr = 1;
-  let time = 0;
   let box: Box = { x: 0, y: 0, w: 1, h: 1, phone: false };
   let backdrop: HTMLCanvasElement | null = null;
   /** What a full rubbing would show, and how much of it has been rubbed. */
@@ -368,7 +367,6 @@ export const createHero: HeroStart = (canvas, options) => {
       options.onLabels?.([]);
     },
     step(dt) {
-      time += dt;
       if (pointing) return;
       clock += dt;
       if (clock < RUB) {

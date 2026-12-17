@@ -46,7 +46,7 @@ import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
-import { PinnedFooter, type PinnedFooterContainer } from '@/components/ui/PinnedFooter';
+import { type PinnedFooterContainer } from '@/components/ui/PinnedFooter';
 import { SwipeableDrawer } from '@/components/ui/SwipeableDrawer';
 import { SidePanel } from '@/components/ui/SidePanel';
 import { cn } from '@/utils/styles';

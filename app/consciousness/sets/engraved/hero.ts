@@ -1,7 +1,6 @@
 import {
   BLUE,
   RED,
-  SEPIA,
   beadHatch,
   clamp,
   hash2,

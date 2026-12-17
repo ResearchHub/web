@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/JsonLd';
+import { buildWorkStructuredData } from '@/lib/metadata-helpers';
 import { MetadataService } from '@/services/metadata.service';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { WorkHeader, WorkTabProvider } from '@/components/work/WorkHeader/index';
@@ -16,7 +18,7 @@ interface Props {
 }
 
 export default async function PaperSlugLayout({ params, children }: Props) {
-  const { id } = await params;
+  const { id, slug } = await params;
   const work = await getPaper(id);
   const metadata = await MetadataService.get(work.unifiedDocumentId?.toString() || '');
 
@@ -38,6 +40,7 @@ export default async function PaperSlugLayout({ params, children }: Props) {
         }
         rightSidebar={showInsights ? <WorkInsights work={work} metadata={metadata} /> : undefined}
       >
+        <JsonLd data={buildWorkStructuredData(work, `/paper/${id}/${slug}`)} />
         <Suspense>{children}</Suspense>
         {showInsights && (
           <WorkInsightsDrawer>

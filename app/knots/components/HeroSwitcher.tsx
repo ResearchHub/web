@@ -29,12 +29,6 @@ export function HeroSwitcher({ current }: { current: HeroId }) {
           {HEROES[id].name}
         </Link>
       ))}
-      <Link
-        href="/knots/heroes"
-        className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[var(--k-amber)] hover:bg-[rgb(var(--k-text-rgb)/0.1)]"
-      >
-        All side by side
-      </Link>
     </nav>
   );
 }

@@ -43,7 +43,7 @@ export const AMOUNT = 'font-mono tabular-nums';
 export const MONEY_GREEN = 'text-green-700';
 
 /** An amount on a card, to the nearest $1,000 from $1,000 up: $850, $5K, $150K, $1.2M. */
-const cardUsd = (amount: number) => formatCompactAmount(amount, { wholeThousands: true });
+export const cardUsd = (amount: number) => formatCompactAmount(amount, { wholeThousands: true });
 
 /** The small dot between two facts on a line of a card. */
 export function CardDot() {
@@ -288,11 +288,20 @@ export function rfpAmount(content: FeedGrantContent): RfpAmount {
 }
 
 /** The green dot on Raising funds, pulsing while the money comes in; still under reduced motion. */
-function RaisingDot() {
+export function RaisingDot({
+  fillClassName = 'bg-green-500',
+}: {
+  readonly fillClassName?: string;
+}) {
   return (
     <span aria-hidden className="relative mr-0.5 flex h-2 w-2">
-      <span className="absolute inset-0 animate-ping rounded-full bg-green-500 opacity-75 motion-reduce:hidden" />
-      <span className="relative h-2 w-2 rounded-full bg-green-500" />
+      <span
+        className={cn(
+          'absolute inset-0 animate-ping rounded-full opacity-75 motion-reduce:hidden',
+          fillClassName
+        )}
+      />
+      <span className={cn('relative h-2 w-2 rounded-full', fillClassName)} />
     </span>
   );
 }
@@ -335,6 +344,7 @@ interface OpenFundingCardProps {
   readonly onApply?: () => void;
   /** Called when the card is opened. */
   readonly onOpen?: () => void;
+  readonly actions?: ReactNode;
 }
 
 /**
@@ -352,6 +362,7 @@ export function OpenFundingCard({
   onContribute,
   onApply,
   onOpen,
+  actions,
 }: OpenFundingCardProps) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
@@ -452,8 +463,11 @@ export function OpenFundingCard({
 
       {/* Contribute leads, as the pool card's Add to pool does on the RFP page. */}
       <RfpFoot amount={rfpAmount(content)}>
-        {onContribute && <CardContributeButton title={content.title} onClick={onContribute} />}
-        {onApply && (
+        {actions}
+        {!actions && onContribute && (
+          <CardContributeButton title={content.title} onClick={onContribute} />
+        )}
+        {!actions && onApply && (
           <Button
             variant="outlined"
             size="sm"

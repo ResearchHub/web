@@ -55,8 +55,6 @@ const SHADOW = 'rgb(var(--mg-text-rgb) / 0.11)';
 
 /** A part's turn in its picture's sequence, and how far a sliding part travels. */
 export const turn = (i: number) => ({ '--i': i }) as CSSProperties;
-export const travel = (dx: number, dy = 0) =>
-  ({ '--dx': `${dx}px`, '--dy': `${dy}px` }) as CSSProperties;
 
 /**
  * A part that acts: its loop starts from how it was before (`from`, a CSS
@@ -70,14 +68,7 @@ export const act = (from: string, at?: [number, number]) => ({
     ...(at ? { transformOrigin: `${at[0]}px ${at[1]}px` } : {}),
   } as CSSProperties,
 });
-/** Shown only before the change (never in the still), and only after it. */
-export const BEFORE = { className: 'mg-pic-before', opacity: 0 } as const;
 export const AFTER = { className: 'mg-pic-after' } as const;
-/** A part that shakes by `amp` degrees each way about `at`, then holds still. */
-export const shake = (amp: number, at: [number, number]) => ({
-  className: 'mg-pic-tremble',
-  style: { '--amp': `${amp}deg`, transformOrigin: `${at[0]}px ${at[1]}px` } as CSSProperties,
-});
 
 /** An item's picture: wide, to sit beside a few lines of text. */
 function Frame({ children, className }: { children: ReactNode; className?: string }) {
@@ -177,24 +168,6 @@ function Stone({ d, line = 2.4 }: { d: string; line?: number }) {
       <path d={d} fill={GREY} />
       <path d={d} fill={PAPER} fillOpacity={0.28} transform="translate(-2 -2)" />
       <path d={d} {...OUT} strokeWidth={line} />
-    </g>
-  );
-}
-
-/** A lens on a handle, its glass a little milky. */
-function Lens({ x, y, r }: { x: number; y: number; r: number }) {
-  const k = r * 0.72;
-  return (
-    <g>
-      <Limb d={`M${x + k} ${y + k}L${x + r * 1.45} ${y + r * 1.45}`} fill={SECOND} w={5} />
-      <circle cx={x} cy={y} r={r} fill={PAPER} fillOpacity={0.35} />
-      <circle cx={x} cy={y} r={r} {...OUT} strokeWidth={3} />
-      <path
-        d={`M${x - r * 0.6} ${y - r * 0.25}A${r * 0.66} ${r * 0.66} 0 0 1 ${x - r * 0.2} ${y - r * 0.62}`}
-        {...OUT}
-        stroke={PAPER}
-        strokeWidth={2.4}
-      />
     </g>
   );
 }
