@@ -18,7 +18,7 @@ const LINK = cn(
 );
 
 /**
- * The logo and the site's places (SiteNav, square here), then the agents,
+ * The logo and the Explore menu (SiteNav, square here), then the agents,
  * (for a funder) a call with us, Log in and Sign up. It stays at the top while the page scrolls. Help is the ? in the
  * corner (HelpCorner); the site's places are in the footer.
  */

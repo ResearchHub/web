@@ -25,8 +25,8 @@ import { SiteNav } from './SiteNav';
 const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
- * The app's top bar, on every page: the logo on the left, then Peer review,
- * Journal and Token (SiteNav). On the right come
+ * The app's top bar, on every page: the logo on the left, then Explore
+ * (SiteNav: Peer review, Journal, Token). On the right come
  * search, where the site had it and as wide, then Log in and Sign up or,
  * signed in, a + to publish, the moderation, wallet and notification icons
  * (TopNavIcons), and the avatar's menu, which holds My funding and the
@@ -101,7 +101,7 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
             <OpenTitle title={openTitle} />
           ) : (
             <>
-              {/* Peer review, Journal and Token, beside the logo. */}
+              {/* Explore: Peer review, Journal and Token, beside the logo. */}
               <div className="ml-1.5 flex items-center tablet:!ml-3">
                 <SiteNav />
               </div>
