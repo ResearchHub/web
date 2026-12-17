@@ -166,12 +166,6 @@ const nextConfig = {
       destination: '/',
       permanent: false,
     },
-    // The ResearchCoin page is the wallet ("My Wallet") now.
-    {
-      source: '/researchcoin',
-      destination: '/wallet',
-      permanent: false,
-    },
     // Proposals have their own list now; /fund is the RFPs.
     {
       source: '/fund/proposals',
@@ -380,6 +374,12 @@ const nextConfig = {
       {
         source: '/sitemap.xml',
         destination: '/sitemap-index.xml',
+      },
+      // The token's landing page answers at both addresses; the address bar
+      // keeps the one the visitor typed.
+      {
+        source: '/researchcoin',
+        destination: '/token',
       },
     ],
   }),

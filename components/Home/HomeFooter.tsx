@@ -26,16 +26,16 @@ const LINK_CLASS =
 /**
  * The homepage's last row, on the closing band's dark ground and as wide as
  * the page's content: Help & resources (What’s new, AI Agents, Endowment,
- * Docs, Support, About), Terms and Privacy, three to a row on phones, then
+ * Docs, Support, About), Terms and Privacy, wrapping in two lines on phones, then
  * ResearchHub's social accounts and the copyright.
  */
 export function HomeFooter() {
   return (
     <footer className={CLOSING_GROUND}>
       <div className="mx-auto max-w-[1320px] px-4 tablet:!px-8">
-        <div className="flex flex-col items-center gap-4 border-t border-white/10 py-6 text-[13px] text-white/55 tablet:!flex-row tablet:!justify-between">
+        <div className="flex flex-col items-center gap-3 border-t border-white/10 py-5 text-[13px] text-white/55 tablet:!flex-row tablet:!justify-between tablet:gap-4 tablet:py-6">
           <nav aria-label="Footer">
-            <ul className="grid grid-cols-3 gap-x-6 gap-y-2 text-center tablet:!flex tablet:!flex-wrap tablet:!justify-center">
+            <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 tablet:gap-x-6 tablet:gap-y-2">
               {FOOTER_LINKS.map(({ label, href }) => (
                 <li key={label}>
                   {href.startsWith('/') ? (
