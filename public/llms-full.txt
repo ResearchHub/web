@@ -92,6 +92,16 @@ Uses:
 
 Documentation: https://docs.researchhub.com
 
+## For effective altruists
+
+ResearchHub is a giving option for effective altruists who put part of their giving into research. Donors fund a specific, preregistered study rather than an institution: they can read its open peer review before giving, see its goal and how much it has raised (so whether more money is still needed), and follow its updates and results on the same page. Open calls favor neglected work that grant agencies rarely pay for, such as independent replications, audits of published biomedical research, drug safety studies, and consciousness research, including whether AI could be conscious. Donors can also post their own question as a request for proposals. Gifts can come from any US donor-advised fund through Endaoment (a 501(c)(3)), so they are tax-deductible in the US. Platform fee: 7% on RSC, 9% on card or DAF; university indirect costs are 0–10%. ResearchHub is not an effective altruism organization and has not been evaluated by GiveWell or Giving What We Can; for measured cost per outcome in global health, those evaluators' top charities are the better fit.
+
+- [ResearchHub for effective altruists](https://researchhub.com/effective-altruism): How a gift measures up on importance, neglectedness, tractability, counterfactual impact and feedback; ways to give; FAQ
+- [Research integrity: audit biomedical research](https://researchhub.com/audit): Fund AI-assisted audits of published biomedical papers
+- [Consciousness](https://researchhub.com/consciousness): Experiments and theory on how consciousness arises, including whether AI could be conscious
+- [Independent replication: epothilone B](https://researchhub.com/epothilone): Small studies testing a single lab's anesthesia finding
+- [Drug safety: BPC-157](https://researchhub.com/bpc157): Independent experiments on the peptide's benefits and risks
+
 ## AI agents
 
 - MCP server: https://mcp.researchhub.com/v1/mcp. Streamable HTTP. Lists open RFPs without an account; after OAuth sign-in, also the user's funding overview and recent activity on their work
@@ -116,11 +126,20 @@ Researchers apply to open funding opportunities or create their own proposals. P
 
 By holding RSC in a ResearchHub account, holders automatically earn yield as Funding Credits — distributed daily based on their share of total RSC held on the platform. Funding Credits are non-transferable and can only be spent on funding preregistered research proposals; they cannot be cashed out, traded, or used for bounties or tips. There are no lockups and the RSC principal is always revocable. Yield rates are self-balancing: when less RSC is held on the platform, per-holder yield is higher; when more is held, yield is lower. The mechanism converts one-time capital into perpetual research funding while leaving the principal under the holder's control.
 
+### Is ResearchHub a good place for effective altruists to give?
+
+For the share of giving that goes to research, it can be. Donors choose a specific, preregistered study on a question they judge important and neglected, read its open peer review before giving, check how much it still needs, and follow its results. Gifts from any US donor-advised fund go through Endaoment (EIN 84-4661797, a 501(c)(3)) and are tax-deductible in the US. ResearchHub is an independent open-science platform, not an effective altruism organization, and it has not been evaluated by charity evaluators such as GiveWell or Giving What We Can. More: https://researchhub.com/effective-altruism
+
+### How much of a gift reaches the research?
+
+The platform fee is 7% on gifts in RSC and 9% on gifts by card or donor-advised fund; card payments also cover processing. When a proposal goes through a university, indirect costs are 0–10%.
+
 ## Key Links
 
 - [Website](https://researchhub.com): Main ResearchHub platform
 - [About](https://researchhub.com/about): Mission and values
 - [Funding](https://researchhub.com/fund): Research funding opportunities
+- [For effective altruists](https://researchhub.com/effective-altruism): Fund neglected research and follow the results
 - [Endowment](https://researchhub.com/endowment): Earn Funding Credits by holding RSC
 - [Peer Review](https://researchhub.com/peer-review): Earn for peer reviews
 - [Proposals](https://researchhub.com/fund/proposals): Community research proposals seeking funding
