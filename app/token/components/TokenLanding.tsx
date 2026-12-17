@@ -4,6 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { AboutSection } from './AboutSection';
 import { EndowmentSection } from './EndowmentSection';
+import { FundedSection } from './FundedSection';
 import { FundSection } from './FundSection';
 import { Hero } from './Hero';
 import { FOCUS, FRAME, useStartEarning } from './parts';
@@ -12,7 +13,7 @@ import { FOCUS, FRAME, useStartEarning } from './parts';
  * ResearchCoin's landing page, in the quiet homepage's manner: the blue
  * square and the coin with what ResearchCoin is for, then the endowment
  * with its live figures, open RFPs to fund,
- * ResearchHub's record, and one closing line.
+ * the scientists ResearchHub has funded, ResearchHub's record, and one closing line.
  */
 export function TokenLanding() {
   const startEarning = useStartEarning();
@@ -22,6 +23,7 @@ export function TokenLanding() {
       <Hero />
       <EndowmentSection />
       <FundSection />
+      <FundedSection />
       <AboutSection />
 
       {/* Closing */}
