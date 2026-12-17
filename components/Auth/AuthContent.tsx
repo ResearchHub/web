@@ -22,6 +22,8 @@ interface AuthContentProps {
   entryTitle?: ReactNode;
   entryNote?: ReactNode;
   emailLabel?: string;
+  /** Why to sign in now, in place of the first screen's usual line. */
+  reason?: string;
 }
 
 export default function AuthContent({
@@ -38,6 +40,7 @@ export default function AuthContent({
   entryTitle,
   entryNote,
   emailLabel,
+  reason,
 }: AuthContentProps) {
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
   const [email, setEmail] = useState('');
@@ -83,6 +86,7 @@ export default function AuthContent({
           entryTitle={entryTitle}
           entryNote={entryNote}
           emailLabel={emailLabel}
+          reason={reason}
         />
       )}
       {screen === 'LOGIN' && (

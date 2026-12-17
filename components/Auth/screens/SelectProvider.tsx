@@ -31,6 +31,8 @@ interface SelectProviderProps {
   entryTitle?: ReactNode;
   entryNote?: ReactNode;
   emailLabel?: string;
+  /** Why to sign in now, in place of the usual line under the heading. */
+  reason?: string;
 }
 
 function GoogleGlyph() {
@@ -72,6 +74,7 @@ export default function SelectProvider({
   entryTitle,
   entryNote,
   emailLabel,
+  reason,
 }: SelectProviderProps) {
   const emailInputRef = useAutoFocus<HTMLInputElement>(true);
   const { referralCode } = useReferral();
@@ -296,7 +299,7 @@ export default function SelectProvider({
       {showHeader && appearance === 'default' && (
         <AuthScreenHeader
           title="Log in or sign up"
-          subtitle="Fund, publish and review open science."
+          subtitle={reason ?? 'Fund, publish and review open science.'}
         />
       )}
 

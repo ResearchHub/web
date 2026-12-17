@@ -71,3 +71,34 @@ export const RFP_START_PRESETS: readonly { readonly label: string; readonly mess
       'I want to fund research that could lead to better treatments for depression and anxiety. Help me write an RFP for it.',
   },
 ];
+
+/**
+ * Opens the chat a new RFP's first message started, under that message.
+ * `beside`: the draft will show on the right; `alone`: the chat has the
+ * screen to itself, so the questions follow in the chat.
+ */
+export const RFP_OPENING_NOTE = {
+  beside:
+    'I’m turning this into a request for proposals (RFP): a page that asks scientists how they’d answer it. The draft will appear on the right.',
+  alone:
+    'I’m turning this into a request for proposals (RFP): a page that asks scientists how they’d answer it.',
+} as const;
+
+/** Under the sign-in form, for a visitor whose words wait to be drafted. */
+export const SIGN_IN_TO_DRAFT =
+  'Your question is saved. We’ll start the draft as soon as you’re in.';
+
+/**
+ * Asked while an RFP's first version is drafted: the Details the assistant
+ * may only fill in from the person's own word. `short` names the answer once
+ * there is one.
+ */
+export const FIRST_DRAFT_QUESTION_COPY = {
+  amount: { ask: 'How much could you put toward this?', short: 'Amount' },
+  from: { ask: 'Who is it from?', short: 'From' },
+  contact: { ask: 'Who should scientists contact?', short: 'Contact' },
+  visibility: { ask: 'Who can see the proposals?', short: 'Proposals' },
+} as const;
+
+/** Offered for the amount, in whole US dollars. */
+export const FIRST_DRAFT_AMOUNTS = [1000, 5000, 25000] as const;

@@ -26,6 +26,9 @@ import { DocumentPaneSkeleton } from '@/components/skeletons/AIModeSkeleton';
 import { useUpdateNote } from '@/hooks/useNote';
 import type { AgentChat } from '@/types/agentChat';
 import { cn } from '@/utils/styles';
+import { FirstDraftAnswersSync } from '../firstDraft/FirstDraftAnswersSync';
+import { FirstDraftQuestionDock } from '../firstDraft/FirstDraftQuestions';
+import type { FirstDraftQuestions } from '../firstDraft/useFirstDraftQuestions';
 import { EditingOnBehalfBanner } from './EditingOnBehalfBanner';
 import { Masthead } from './masthead/Masthead';
 import { useMastheadSlots } from './masthead/useMastheadSlots';
@@ -50,6 +53,16 @@ interface DocumentPaneProps {
    * assistant.
    */
   readonly hasChats?: boolean;
+  /**
+   * An RFP's place while the assistant is on its way to its first version:
+   * what to answer meanwhile. Null for anything else, which shows that the
+   * document is starting.
+   */
+  readonly firstDraft?: ReactNode;
+  /** What an RFP's first version asks of the person meanwhile; null for anything else. */
+  readonly questions?: FirstDraftQuestions | null;
+  /** Some of those are still unanswered once there is a page to see: ask under it. */
+  readonly askUnderPage?: boolean;
   /** At the pane's top-right corner: the draft's ⋯ menu. */
   readonly menu?: ReactNode;
   /**
@@ -88,6 +101,9 @@ export function DocumentPane({
   chat,
   assistantWorking = false,
   hasChats = true,
+  firstDraft = null,
+  questions = null,
+  askUnderPage = false,
   menu = null,
   held = false,
   onReady,
@@ -257,11 +273,19 @@ export function DocumentPane({
         publishConfirmation={<PublishDialog title={title} onRename={writeTitle} />}
         refreshedNote={document.details}
       >
+        {questions && (
+          <FirstDraftAnswersSync
+            questions={questions}
+            refreshedNote={document.details}
+            assistantWorking={writing || assistantWorking}
+          />
+        )}
         <div className={cn('relative flex h-full min-h-0 flex-col bg-white', className)}>
           {/* Above the content, so it does not scroll: the one sign of the
               assistant's work on the document, flashing and named while it
-              drafts, still while its changes wait to be accepted or rejected. */}
-          {(writing || assistantWorking) && (
+              drafts, still while its changes wait to be accepted or rejected. An
+              RFP's first-draft panel says what the assistant is doing itself. */}
+          {(writing || assistantWorking) && !(startingDocument && firstDraft) && (
             <span
               className={cn(
                 'absolute top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/90 py-1 pl-1.5 pr-2.5 text-xs font-medium text-primary-700 backdrop-blur-sm',
@@ -280,90 +304,95 @@ export function DocumentPane({
           )}
           {/* The draft's ⋯, in the corner over the page, so it does not scroll. */}
           {menu && <div className="absolute right-3 top-3 z-10 flex">{menu}</div>}
-          {/* The document is the pane: no gutter, no card, just the page. */}
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <EditingOnBehalfBanner className="mx-6 mt-4" />
-            <NoteReviewBanner review={review} className="mx-6 mt-4" />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            {/* The document is the pane: no gutter, no card, just the page. */}
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <EditingOnBehalfBanner className="mx-6 mt-4" />
+              <NoteReviewBanner review={review} className="mx-6 mt-4" />
 
-            {failedToLoad ? (
-              <div className="flex flex-col items-center gap-3 py-16 text-center">
-                <p className="text-sm text-gray-600">{error}</p>
-                <Button variant="outlined" size="sm" onClick={document.reload}>
-                  Try again
-                </Button>
-              </div>
-            ) : startingDocument ? (
-              <StartingDocument label={phaseLabel} />
-            ) : (
-              <>
-                {!showArticle && (
-                  <div className={DOCUMENT_PAGE_CLASS}>
-                    <DocumentPaneSkeleton />
-                  </div>
-                )}
-                {loadedContent && (
-                  <article
-                    className={cn(
-                      DOCUMENT_PAGE_CLASS,
-                      // Room for the last lines to scroll clear of the floating button.
-                      '!pb-28',
-                      !showArticle && 'hidden'
-                    )}
-                  >
-                    <Masthead slots={mastheadSlots} />
-                    {editorLostContent && (
-                      <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                        This document couldn’t be displayed here; nothing has been changed.
-                      </div>
-                    )}
-                    {status === 'empty' && review.review == null && hasChats && <EmptyDocument />}
-
-                    {/* Mounted once per note: the editor's content prop is only read on
-                    creation, and later versions arrive through the review. */}
-                    <div className={cn(writing && !document.hasWrittenVersion && 'hidden')}>
-                      <BlockEditorClientWrapper
-                        key={noteId ?? 'none'}
-                        content={loadedContent.content}
-                        contentJson={loadedContent.contentJson}
-                        editable
-                        locked={locked}
-                        requireTitle={false}
-                        autofocus={false}
-                        onUpdate={handleEditorUpdate}
-                        setEditor={setEditor}
-                      />
+              {failedToLoad ? (
+                <div className="flex flex-col items-center gap-3 py-16 text-center">
+                  <p className="text-sm text-gray-600">{error}</p>
+                  <Button variant="outlined" size="sm" onClick={document.reload}>
+                    Try again
+                  </Button>
+                </div>
+              ) : startingDocument ? (
+                (firstDraft ?? <StartingDocument label={phaseLabel} />)
+              ) : (
+                <>
+                  {!showArticle && (
+                    <div className={DOCUMENT_PAGE_CLASS}>
+                      <DocumentPaneSkeleton />
                     </div>
+                  )}
+                  {loadedContent && (
+                    <article
+                      className={cn(
+                        DOCUMENT_PAGE_CLASS,
+                        // Room for the last lines to scroll clear of the floating button.
+                        '!pb-28',
+                        !showArticle && 'hidden'
+                      )}
+                    >
+                      <Masthead slots={mastheadSlots} />
+                      {editorLostContent && (
+                        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                          This document couldn’t be displayed here; nothing has been changed.
+                        </div>
+                      )}
+                      {status === 'empty' && review.review == null && hasChats && <EmptyDocument />}
 
-                    {status === 'drafting' && draftText && (
-                      <DraftSection
-                        text={draftText}
-                        blocks={draftBlocks}
-                        editor={editor}
-                        key={document.draftKey}
-                        hasSavedContent={document.hasWrittenVersion}
-                      />
-                    )}
+                      {/* Mounted once per note: the editor's content prop is only read on
+                    creation, and later versions arrive through the review. */}
+                      <div className={cn(writing && !document.hasWrittenVersion && 'hidden')}>
+                        <BlockEditorClientWrapper
+                          key={noteId ?? 'none'}
+                          content={loadedContent.content}
+                          contentJson={loadedContent.contentJson}
+                          editable
+                          locked={locked}
+                          requireTitle={false}
+                          autofocus={false}
+                          onUpdate={handleEditorUpdate}
+                          setEditor={setEditor}
+                        />
+                      </div>
 
-                    {status === 'working' && document.hasWrittenVersion && (
-                      <InProgressRow label={phaseLabel ?? 'Working'} />
-                    )}
-                  </article>
-                )}
-              </>
-            )}
-          </div>
+                      {status === 'drafting' && draftText && (
+                        <DraftSection
+                          text={draftText}
+                          blocks={draftBlocks}
+                          editor={editor}
+                          key={document.draftKey}
+                          hasSavedContent={document.hasWrittenVersion}
+                        />
+                      )}
 
-          {review.review && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4">
-              <NoteReviewControls
-                changeCount={review.review.changeCount}
-                onAccept={accept}
-                onReject={review.reject}
-              />
+                      {status === 'working' && document.hasWrittenVersion && (
+                        <InProgressRow label={phaseLabel ?? 'Working'} />
+                      )}
+                    </article>
+                  )}
+                </>
+              )}
             </div>
-          )}
 
-          {showPublish && <PublishPill />}
+            {review.review && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-4">
+                <NoteReviewControls
+                  changeCount={review.review.changeCount}
+                  onAccept={accept}
+                  onReject={review.reject}
+                />
+              </div>
+            )}
+
+            {showPublish && <PublishPill />}
+          </div>
+          {questions && askUnderPage && !startingDocument && (
+            <FirstDraftQuestionDock questions={questions} />
+          )}
           {publishRequested && onPublishRequestHandled && (
             <PublishRequest state={publishRequestState} onHandled={onPublishRequestHandled} />
           )}
