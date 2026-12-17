@@ -43,7 +43,7 @@ export const AMOUNT = 'font-mono tabular-nums';
 export const MONEY_GREEN = 'text-green-700';
 
 /** An amount on a card, to the nearest $1,000 from $1,000 up: $850, $5K, $150K, $1.2M. */
-const cardUsd = (amount: number) => formatCompactAmount(amount, { wholeThousands: true });
+export const cardUsd = (amount: number) => formatCompactAmount(amount, { wholeThousands: true });
 
 /** The small dot between two facts on a line of a card. */
 export function CardDot() {
@@ -344,6 +344,7 @@ interface OpenFundingCardProps {
   readonly onApply?: () => void;
   /** Called when the card is opened. */
   readonly onOpen?: () => void;
+  readonly actions?: ReactNode;
 }
 
 /**
@@ -361,6 +362,7 @@ export function OpenFundingCard({
   onContribute,
   onApply,
   onOpen,
+  actions,
 }: OpenFundingCardProps) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
@@ -461,8 +463,11 @@ export function OpenFundingCard({
 
       {/* Contribute leads, as the pool card's Add to pool does on the RFP page. */}
       <RfpFoot amount={rfpAmount(content)}>
-        {onContribute && <CardContributeButton title={content.title} onClick={onContribute} />}
-        {onApply && (
+        {actions}
+        {!actions && onContribute && (
+          <CardContributeButton title={content.title} onClick={onContribute} />
+        )}
+        {!actions && onApply && (
           <Button
             variant="outlined"
             size="sm"

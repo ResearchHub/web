@@ -4,11 +4,15 @@ import { type ReactNode, useState } from 'react';
 import { useCachedState } from '@/hooks/useCachedState';
 import { type HomeSection, useHomeAnalytics } from './homeAnalytics';
 import { ListHeading, SortButtons } from './ListControls';
-import { OpenFundingGrid, RFP_SORTS, type RfpSort } from './OpenFundingGrid';
-import type { OpenFunding } from './useOpenFunding';
+import { HOME_RFP_SORTS, type HomeRfpSort, OpenFundingGrid } from './OpenFundingGrid';
+import { type OpenFunding, useFeaturedRfps } from './useOpenFunding';
 import { useSeenOnce } from './useSeenOnce';
 import { ProposalGrid } from './proposals/ProposalGrid';
-import { PROPOSAL_SORTS, type ProposalSort, useOpenProposals } from './proposals/useOpenProposals';
+import {
+  HOME_PROPOSAL_SORTS,
+  type ProposalSort,
+  useOpenProposals,
+} from './proposals/useOpenProposals';
 
 /** A homepage list's heading, reporting the section seen once the title is wholly on screen. */
 function SectionHeading({
@@ -37,14 +41,25 @@ function SectionHeading({
 export function MarketSection({ openFunding }: { readonly openFunding: OpenFunding }) {
   const analytics = useHomeAnalytics();
   // Back to the homepage keeps the orders picked.
-  const [rfpSort, setRfpSort] = useCachedState<RfpSort>('home:rfp-sort', 'newest');
+  const [rfpSort, setRfpSort] = useCachedState<HomeRfpSort>('home:rfp-sort', 'featured');
   const [proposalSort, setProposalSort] = useCachedState<ProposalSort>(
     'home:proposal-sort',
-    'best'
+    'featured'
   );
+  const featuredRfps = useFeaturedRfps();
+  const noFeaturedRfps = !featuredRfps.isLoading && featuredRfps.entries.length === 0;
+  const shownRfpSort = rfpSort === 'featured' && noFeaturedRfps ? 'newest' : rfpSort;
+  const rfpSorts = noFeaturedRfps
+    ? HOME_RFP_SORTS.filter((option) => option.key !== 'featured')
+    : HOME_RFP_SORTS;
   const [proposalsNear, setProposalsNear] = useState(false);
   const proposalsRef = useSeenOnce<HTMLElement>(() => setProposalsNear(true), '400px 0px');
   const proposals = useOpenProposals(proposalSort, proposalsNear);
+  const rfpSortsReady = !featuredRfps.isLoading;
+  const proposalSortsReady = proposalSort !== 'featured' || proposals.featuredKnown;
+  const proposalSorts = proposals.featuredEmpty
+    ? HOME_PROPOSAL_SORTS.filter((option) => option.key !== 'featured')
+    : HOME_PROPOSAL_SORTS;
 
   return (
     <>
@@ -54,18 +69,25 @@ export function MarketSection({ openFunding }: { readonly openFunding: OpenFundi
           title="Open RFPs"
           section="open_funding"
           sorts={
-            <SortButtons
-              label="Sort RFPs"
-              options={RFP_SORTS}
-              value={rfpSort}
-              onChange={(key) => {
-                setRfpSort(key);
-                analytics.sortChanged('rfps', key);
-              }}
-            />
+            rfpSortsReady && (
+              <SortButtons
+                label="Sort RFPs"
+                options={rfpSorts}
+                value={shownRfpSort}
+                onChange={(key) => {
+                  setRfpSort(key);
+                  analytics.sortChanged('rfps', key);
+                }}
+              />
+            )
           }
         />
-        <OpenFundingGrid openFunding={openFunding} sort={rfpSort} />
+        {shownRfpSort === 'featured' ? (
+          // Already in the moderators' order: the grid must not sort it again.
+          <OpenFundingGrid openFunding={featuredRfps} sort="newest" />
+        ) : (
+          <OpenFundingGrid openFunding={openFunding} sort={shownRfpSort} />
+        )}
       </section>
 
       <section
@@ -78,15 +100,17 @@ export function MarketSection({ openFunding }: { readonly openFunding: OpenFundi
           title="Proposals"
           section="proposals"
           sorts={
-            <SortButtons
-              label="Sort proposals"
-              options={PROPOSAL_SORTS}
-              value={proposalSort}
-              onChange={(key) => {
-                setProposalSort(key);
-                analytics.sortChanged('proposals', key);
-              }}
-            />
+            proposalSortsReady && (
+              <SortButtons
+                label="Sort proposals"
+                options={proposalSorts}
+                value={proposals.sort}
+                onChange={(key) => {
+                  setProposalSort(key);
+                  analytics.sortChanged('proposals', key);
+                }}
+              />
+            )
           }
         />
         <ProposalGrid proposals={proposals} />

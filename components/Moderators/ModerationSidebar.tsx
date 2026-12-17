@@ -12,6 +12,7 @@ import {
   Landmark,
   UserRoundSearch,
   Radar,
+  Star,
 } from 'lucide-react';
 import { SidebarNav, SidebarNavMenu, type SidebarNavItem } from '@/components/SidebarNav';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
@@ -42,6 +43,12 @@ const navigationItems: SidebarNavItem[] = [
     href: '/moderators/hidden-feed',
     icon: EyeOff,
     description: 'Restore documents hidden from feeds',
+  },
+  {
+    name: 'Featured',
+    href: '/moderators/featured',
+    icon: Star,
+    description: 'Order the homepage Featured lists',
   },
   {
     name: 'Journal',
