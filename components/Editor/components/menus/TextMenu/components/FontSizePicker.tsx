@@ -1,4 +1,4 @@
-import { DropdownButton, DropdownCategoryTitle } from '@/components/Editor/components/ui/Dropdown';
+import { DropdownButton } from '@/components/Editor/components/ui/Dropdown';
 import { Icon } from '@/components/Editor/components/ui/Icon';
 import { Surface } from '@/components/Editor/components/ui/Surface';
 import { Toolbar } from '@/components/Editor/components/ui/Toolbar';

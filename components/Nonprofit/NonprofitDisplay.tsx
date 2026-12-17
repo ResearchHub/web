@@ -1,7 +1,7 @@
 'use client';
 
 import { NonprofitOrg } from '@/types/nonprofit';
-import { Info, X, ExternalLink } from 'lucide-react';
+import { Info, X } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';

@@ -6,8 +6,6 @@ import { ActivityService, ActivityCommentType, ActivityScope } from '@/services/
 import { useCachedState } from '@/hooks/useCachedState';
 import { FEED_FRESH_FOR_MS } from '@/lib/navigationCache';
 
-export type ActivityTab = 'all' | 'peer_reviews' | 'financial';
-
 interface UseActivityFeedOptions {
   /** Author profile id, to read one author's activity instead of the site-wide feed. */
   authorId?: number;

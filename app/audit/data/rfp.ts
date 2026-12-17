@@ -170,19 +170,6 @@ export function formatDateShort(iso: string): string {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-/** "Open until 31 March 2027", "Open · rolling review", "Opening soon" or "Closed". */
-export function deadlineLabel(rfp: RfpView): string {
-  if (rfp.status === 'CLOSED') return 'Closed';
-  if (rfp.status === 'PENDING') return 'Opening soon';
-  return rfp.deadline ? `Open until ${formatDate(rfp.deadline)}` : 'Open · rolling review';
-}
-
-/** Whole days from now to the end of `iso` (UTC), never below zero. */
-export function daysLeft(iso: string): number {
-  const end = Date.parse(`${iso}T23:59:59Z`);
-  return Math.max(0, Math.ceil((end - Date.now()) / 86_400_000));
-}
-
 /** Where to talk to the team (Tyler's booking link, as on /give and /consciousness). */
 export const TALK_TO_TEAM = {
   bookingUrl: 'https://cal.com/tyler-diorio/15min',

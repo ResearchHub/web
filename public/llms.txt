@@ -10,7 +10,7 @@ Dynamic content follows these URL patterns: authors at `/author/{id}`, posts at 
 
 - [Home](https://researchhub.com/): Live feed of funding, peer review, and discussion activity across the platform
 - [About](https://researchhub.com/about): Mission, values, and vision
-- [Team](https://researchhub.com/team): The people behind ResearchHub
+- [Team](https://researchhub.com/about#team): The people behind ResearchHub
 - [Changelog](https://researchhub.com/changelog): Product updates
 
 ## Funding

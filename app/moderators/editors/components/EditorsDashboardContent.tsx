@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { TableContainer, SortableColumn, MobileTableCard } from '@/components/ui/Table';
+import { TableContainer, SortableColumn } from '@/components/ui/Table';
 import { Avatar } from '@/components/ui/Avatar';
 import { TransformedEditorData } from '@/types/editor';
 import { formatDistanceToNow } from 'date-fns';
@@ -18,7 +18,6 @@ import { Badge } from '@/components/ui/Badge';
 import { UpdateEditorModal } from './UpdateEditorModal';
 import Link from 'next/link';
 import { DeleteEditorModal } from './DeleteEditorModal';
-import { toast } from 'react-hot-toast';
 import { EditorMobileCard } from './EditorMobileCard';
 
 interface EditorsDashboardContentProps {

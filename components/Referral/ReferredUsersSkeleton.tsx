@@ -1,7 +1,5 @@
 'use client';
 
-import { Users } from 'lucide-react';
-
 export function ReferredUsersSkeleton() {
   return (
     <section className="bg-white p-6 rounded-lg shadow-md">

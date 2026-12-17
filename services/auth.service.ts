@@ -136,14 +136,6 @@ export class AuthService {
     return ApiClient.post<{ detail: string }>(`${this.BASE_PATH}/auth/mfa/totp/deactivate/`, data);
   }
 
-  static async getUser() {
-    return ApiClient.get<User>(`${this.BASE_PATH}/user/`);
-  }
-
-  static async logout() {
-    return ApiClient.post(`${this.BASE_PATH}/logout/`);
-  }
-
   static async fetchUserData(authToken: string): Promise<{ results: User[] }> {
     const url = `${process.env.NEXT_PUBLIC_API_URL}/api/user/`;
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import ShareModal, { ShareAction } from '@/components/modals/ShareModal';
 
 interface ShareModalContextType {

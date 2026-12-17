@@ -56,9 +56,6 @@ const SHADOW = 'rgb(var(--bp-text-rgb) / 0.11)';
    rat's nose, ears and tail; harm, in the red of blood. */
 const ROSE = '#efa3a9';
 const VESSEL = '#c7434d';
-
-/** A part's turn in its picture's sequence, and how far a sliding part travels. */
-export const turn = (i: number) => ({ '--i': i }) as CSSProperties;
 export const travel = (dx: number, dy = 0) =>
   ({ '--dx': `${dx}px`, '--dy': `${dy}px` }) as CSSProperties;
 
@@ -77,11 +74,6 @@ export const act = (from: string, at?: [number, number]) => ({
 /** Shown only before the change (never in the still), and only after it. */
 export const BEFORE = { className: 'bp-pic-before', opacity: 0 } as const;
 export const AFTER = { className: 'bp-pic-after' } as const;
-/** A part that shakes by `amp` degrees each way about `at`, then holds still. */
-export const shake = (amp: number, at: [number, number]) => ({
-  className: 'bp-pic-tremble',
-  style: { '--amp': `${amp}deg`, transformOrigin: `${at[0]}px ${at[1]}px` } as CSSProperties,
-});
 
 /** An item's picture: wide, to sit beside a few lines of text. */
 function Frame({ children }: { children: ReactNode }) {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileText, History, Search, X, ArrowRight, User, HelpCircle } from 'lucide-react';
+import { FileText, History, Search, X, User, HelpCircle } from 'lucide-react';
 import Icon from '@/components/ui/icons/Icon';
 import { cn } from '@/utils/styles';
 import { SearchSuggestion } from '@/types/search';

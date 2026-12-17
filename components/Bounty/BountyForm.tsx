@@ -1,33 +1,23 @@
 'use client';
 
-import { useState, useEffect, useRef, useId } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
 import { Checkbox } from '@/components/ui/form/Checkbox';
 import { PointKindIcon } from '@/components/work/KeyInsights/PointKindIcon';
 import { Search } from '@/components/Search/Search';
 import { SearchSuggestion } from '@/types/search';
-import {
-  ChevronDown,
-  Users,
-  MessageCircleQuestion,
-  Star,
-  Calendar,
-  MessageCircle,
-  RecycleIcon,
-} from 'lucide-react';
+import { ChevronDown, MessageCircleQuestion, Star, MessageCircle } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { cn } from '@/utils/styles';
 import { Currency } from '@/types/root';
 import { BountyType } from '@/types/bounty';
-import { BalanceInfo } from '@/components/modals/BalanceInfo';
 import { useUser } from '@/contexts/UserContext';
 import { CommentEditor, CommentEditorProps } from '@/components/Comment/CommentEditor';
 import { Switch } from '@headlessui/react';
 import { toast } from 'react-hot-toast';
 import { useComments } from '@/contexts/CommentContext';
-import { useCreateComment } from '@/hooks/useComments';
 import { CommentService } from '@/services/comment.service';
 import { RadioGroup as HeadlessRadioGroup, Listbox } from '@headlessui/react';
 import { useSession } from 'next-auth/react';
@@ -335,9 +325,7 @@ export function BountyForm({
   const [currency, setCurrency] = useState<Currency>('RSC');
   const [bountyLength, setBountyLength] = useState<BountyLength>('30');
   const [bountyType, setBountyType] = useState<BountyType>('REVIEW');
-  const [otherDescription, setOtherDescription] = useState('');
   const [isFeesExpanded, setIsFeesExpanded] = useState(false);
-  const [customDate, setCustomDate] = useState('');
   const [editorContent, setEditorContent] = useState<any>(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -346,9 +334,6 @@ export function BountyForm({
     Object.fromEntries(keyInsightPoints.map((p) => [p.id, p.question ?? '']))
   );
   const userBalance = user?.balance || 0;
-
-  const [{ data: commentData, isLoading: isCreatingBounty, error: bountyError }, createComment] =
-    useCreateComment();
 
   const [amountError, setAmountError] = useState<string | undefined>(undefined);
   const [hasInteractedWithAmount, setHasInteractedWithAmount] = useState(false);
@@ -551,17 +536,8 @@ export function BountyForm({
   const platformFee = Math.floor(rscAmount * 0.09);
   const daoFee = Math.floor(rscAmount * 0.02);
   const incFee = Math.floor(rscAmount * 0.07);
-  const baseAmount = rscAmount - platformFee;
   const totalCost = rscAmount + platformFee;
   const insufficientBalance = userBalance < rscAmount;
-  const hasAdditionalInfo = !!(
-    editorContent &&
-    editorContent.content &&
-    (Array.isArray(editorContent.content)
-      ? editorContent.content.length > 0
-      : Object.keys(editorContent.content).length > 0)
-  );
-  const isAmountTooLow = rscAmount < 10;
 
   // Function to proceed to payment step
   const handleProceedToPayment = () => {
@@ -582,86 +558,6 @@ export function BountyForm({
   const handleBackToDetails = () => {
     setStep('details');
   };
-
-  // Fee breakdown component
-  const FeeBreakdown = () => (
-    <div className="mt-4 space-y-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
-      <div className="flex justify-between text-sm">
-        <span className="text-gray-600">Base amount:</span>
-        <span className="font-medium">{baseAmount.toLocaleString()} RSC</span>
-      </div>
-      <div className="flex justify-between text-sm">
-        <div className="flex items-center">
-          <span className="text-gray-600">Platform fee (7%):</span>
-          <Tooltip content="This fee is used to maintain and improve the platform" position="top">
-            <span className="ml-1 cursor-help text-gray-400">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                className="w-4 h-4"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM8.94 6.94a.75.75 0 11-1.061-1.061 3 3 0 112.871 5.026v.345a.75.75 0 01-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 108.94 6.94zM10 15a1 1 0 100-2 1 1 0 000 2z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </span>
-          </Tooltip>
-        </div>
-        <span className="font-medium">{platformFee.toLocaleString()} RSC</span>
-      </div>
-      <div className="flex justify-between text-sm">
-        <div className="flex items-center">
-          <span className="text-gray-600">DAO fee (2%):</span>
-          <Tooltip content="This fee goes to the ResearchHub DAO treasury" position="top">
-            <span className="ml-1 cursor-help text-gray-400">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                className="w-4 h-4"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM8.94 6.94a.75.75 0 11-1.061-1.061 3 3 0 112.871 5.026v.345a.75.75 0 01-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 108.94 6.94zM10 15a1 1 0 100-2 1 1 0 000 2z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </span>
-          </Tooltip>
-        </div>
-        <span className="font-medium">{daoFee.toLocaleString()} RSC</span>
-      </div>
-      <div className="flex justify-between text-sm">
-        <div className="flex items-center">
-          <span className="text-gray-600">Inc fee (7%):</span>
-          <Tooltip content="This fee goes to ResearchHub Inc. to support operations" position="top">
-            <span className="ml-1 cursor-help text-gray-400">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                className="w-4 h-4"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM8.94 6.94a.75.75 0 11-1.061-1.061 3 3 0 112.871 5.026v.345a.75.75 0 01-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 108.94 6.94zM10 15a1 1 0 100-2 1 1 0 000 2z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </span>
-          </Tooltip>
-        </div>
-        <span className="font-medium">{incFee.toLocaleString()} RSC</span>
-      </div>
-      <div className="pt-2 border-t border-gray-200 flex justify-between font-medium">
-        <span>Total:</span>
-        <span>{rscAmount.toLocaleString()} RSC</span>
-      </div>
-    </div>
-  );
 
   return (
     <div className={className}>

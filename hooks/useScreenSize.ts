@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useMediaQuery } from './useMediaQuery';
 
 export const BREAKPOINTS = {

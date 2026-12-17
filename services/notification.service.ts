@@ -1,7 +1,6 @@
 import { ApiClient } from './client';
 import type {
   NotificationListResponse,
-  NotificationCountResponse,
   TransformedNotificationCountResponse,
 } from './types/notification.dto';
 import {

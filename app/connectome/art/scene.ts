@@ -68,14 +68,6 @@ export function mulberry(seed: number): () => number {
   };
 }
 
-export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-
-/** 0 before `a`, 1 after `b`, eased between. */
-export function ramp(t: number, a: number, b: number): number {
-  const x = clamp01((t - a) / (b - a));
-  return x * x * (3 - 2 * x);
-}
-
 const STEP = 1 / 60;
 
 /** Plays `scene` on `canvas` until disposed. */

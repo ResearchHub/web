@@ -58,8 +58,7 @@ export default async function Bpc157Page({
   if (!parseRfpTab(TABS, (await tabParams).tab)) notFound();
   const params = await searchParams;
   // Design review: `?hero=<id>` puts one of the hero's candidate figures on
-  // the page and shows the switcher between them (`/bpc157/heroes` has
-  // them side by side). Production always shows the page's own.
+  // the page and shows the switcher between them. Production always shows the page's own.
   const review = process.env.VERCEL_ENV !== 'production' && params.hero !== undefined;
   const hero = parseHero(review ? params.hero : undefined);
   const live = await loadLiveRfp(rfpPostId(params.rfp));

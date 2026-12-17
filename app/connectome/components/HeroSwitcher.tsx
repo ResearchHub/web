@@ -32,12 +32,6 @@ export function HeroSwitcher({ current }: { current: HeroId }) {
           {HEROES[id].name}
         </Link>
       ))}
-      <Link
-        href="/connectome/heroes"
-        className="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[var(--cn-accent)] hover:bg-[rgb(var(--cn-text-rgb)/0.1)]"
-      >
-        All side by side
-      </Link>
     </nav>
   );
 }
