@@ -66,13 +66,9 @@ export function HomePage({
     <HomeAudienceContext.Provider value={audience}>
       <PageLayout
         topBar="home"
-        bottomBanner={
-          <>
-            {/* An invitation to join, with Sign up: not for members. */}
-            {visitor && <HomeClosingBand />}
-            <HomeFooter />
-          </>
-        }
+        // An invitation to join, with Sign up: not for members.
+        bottomBanner={visitor ? <HomeClosingBand /> : undefined}
+        footer={<HomeFooter />}
       >
         {!heroClosed && (
           <HomeHeroBand audience={audience} onClose={visitor ? undefined : closeHero} />

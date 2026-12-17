@@ -1,20 +1,17 @@
-import { BookOpen, Info, LifeBuoy, type LucideIcon } from 'lucide-react';
 import { faXTwitter, faDiscord, faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 
-/** The help links in the ☰ menu's "Help & resources". */
-export const RESOURCE_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: 'Docs', href: 'https://docs.researchhub.com/', icon: BookOpen },
-  {
-    label: 'Support',
-    href: 'https://airtable.com/appuhMJaf1kb3ic8e/pagYeh6cB9sgiTIgx/form',
-    icon: LifeBuoy,
-  },
-  { label: 'About', href: 'https://www.researchhub.com/about', icon: Info },
-];
+/** "How ResearchHub works" in the help card (HelpMenuItems). */
+export const DOCS_URL = 'https://docs.researchhub.com/';
+/** "Report a problem" in the help card. */
+export const SUPPORT_FORM_URL = 'https://airtable.com/appuhMJaf1kb3ic8e/pagYeh6cB9sgiTIgx/form';
+/** Tyler's booking link, as on /give and the consciousness RFP. */
+export const BOOKING_URL = 'https://cal.com/tyler-diorio/15min';
+export const CONTACT_EMAIL = 'hello@researchhub.com';
+export const DISCORD_URL = 'https://discord.com/invite/ZcCYgcnUp5';
 
 export const SOCIAL_LINKS = [
   { label: 'X', href: 'https://x.com/researchhub', icon: faXTwitter },
-  { label: 'Discord', href: 'https://discord.com/invite/ZcCYgcnUp5', icon: faDiscord },
+  { label: 'Discord', href: DISCORD_URL, icon: faDiscord },
   { label: 'GitHub', href: 'https://github.com/ResearchHub', icon: faGithub },
   {
     label: 'LinkedIn',
@@ -23,9 +20,26 @@ export const SOCIAL_LINKS = [
   },
 ];
 
-export const LEGAL_LINKS = [
-  { label: 'Terms', href: 'https://www.researchhub.com/tos' },
-  { label: 'Privacy', href: 'https://www.researchhub.com/privacy' },
+/** About and the legal pages, at the foot of the help card. */
+export const ABOUT_LINKS = [
+  { label: 'About', href: '/about' },
+  { label: 'Terms', href: '/tos' },
+  { label: 'Privacy', href: '/privacy' },
+];
+
+/**
+ * The footer on every page (SiteFooter, and the homepage's HomeFooter): the
+ * site's places, Peer review and Journal among them, then About, the legal
+ * pages and an email to us. Help is the ? in the corner (HelpCorner).
+ */
+export const FOOTER_LINKS = [
+  { label: 'RFPs', href: '/fund' },
+  { label: 'Proposals', href: '/proposals' },
+  { label: 'Peer review', href: '/peer-review' },
+  { label: 'Journal', href: '/journal' },
+  { label: 'Agents', href: '/agents' },
+  ...ABOUT_LINKS,
+  { label: 'Contact', href: `mailto:${CONTACT_EMAIL}` },
 ];
 
 export const CURRENCIES = ['USD', 'RSC'] as const;

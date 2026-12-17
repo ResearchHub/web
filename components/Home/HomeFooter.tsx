@@ -1,39 +1,23 @@
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { LEGAL_LINKS, RESOURCE_LINKS, SOCIAL_LINKS } from '@/app/layouts/components/helpLinks';
+import { FOOTER_LINKS, SOCIAL_LINKS } from '@/app/layouts/components/helpLinks';
 import { cn } from '@/utils/styles';
 import { CLOSING_GROUND } from './HomeClosingBand';
-
-const SITE = 'https://www.researchhub.com';
-
-// The pages the ☰ menu's Help & resources links to, in its order, then the
-// legal ones. The site's own
-// open in the app, Docs and Support in a new tab.
-const FOOTER_LINKS = [
-  { label: 'What’s new', href: '/changelog' },
-  { label: 'AI Agents', href: '/agents' },
-  { label: 'Endowment', href: '/endowment' },
-  ...RESOURCE_LINKS,
-  ...LEGAL_LINKS,
-].map(({ label, href }) => ({
-  label,
-  href: href.startsWith(SITE) ? href.slice(SITE.length) : href,
-}));
 
 const LINK_CLASS =
   'rounded-sm transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60';
 
 /**
  * The homepage's last row, on the closing band's dark ground and as wide as
- * the page's content: Help & resources (What’s new, AI Agents, Endowment,
- * Docs, Support, About), Terms and Privacy, three to a row on phones, then
- * ResearchHub's social accounts and the copyright.
+ * the page's content: the footer every page has (FOOTER_LINKS, see
+ * SiteFooter), three to a row on phones, then ResearchHub's social accounts
+ * and the copyright. Room under it keeps the help corner's ? off its links.
  */
 export function HomeFooter() {
   return (
     <footer className={CLOSING_GROUND}>
       <div className="mx-auto max-w-[1320px] px-4 tablet:!px-8">
-        <div className="flex flex-col items-center gap-4 border-t border-white/10 py-6 text-[13px] text-white/55 tablet:!flex-row tablet:!justify-between">
+        <div className="flex flex-col items-center gap-4 border-t border-white/10 pb-[76px] pt-6 text-[13px] text-white/55 tablet:!flex-row tablet:!justify-between">
           <nav aria-label="Footer">
             <ul className="grid grid-cols-3 gap-x-6 gap-y-2 text-center tablet:!flex tablet:!flex-wrap tablet:!justify-center">
               {FOOTER_LINKS.map(({ label, href }) => (
@@ -43,7 +27,7 @@ export function HomeFooter() {
                       {label}
                     </Link>
                   ) : (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+                    <a href={href} className={LINK_CLASS}>
                       {label}
                     </a>
                   )}

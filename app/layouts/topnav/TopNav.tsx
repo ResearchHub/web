@@ -14,28 +14,31 @@ import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { useTopBarSlot } from '@/contexts/TopBarSlotContext';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
+import { HelpBarButton } from '../components/HelpCorner';
 import { PublishMenu } from '../PublishMenu';
 import { TopBarSearchButton } from '../topbar/TopBarSearchButton';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
-import { TopNavSiteMenu } from './TopNavSiteMenu';
 
 /** The flask alone, where the bar keeps its room for other things. */
 const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
- * The app's top bar, on every page. Everyone gets the ☰ menu and the logo on
- * the left. On the right come search, where the site had it and as wide, then
- * Log in and Sign up or, signed in, a + to publish, the moderation, wallet and
- * notification icons (TopNavIcons), and the avatar's menu, which holds My
- * funding. On a phone search is an icon and the bar keeps the + and the
- * avatar, whose menu holds the icons' places too.
+ * The app's top bar, on every page: the logo on the left. On the right come
+ * search, where the site had it and as wide, then Log in and Sign up or,
+ * signed in, a + to publish, the moderation, wallet and notification icons
+ * (TopNavIcons), and the avatar's menu, which holds My funding and the
+ * currency. On a phone search is an icon and the bar keeps the + and the
+ * avatar, whose menu holds the icons' places too, and Sign up, which opens
+ * the same sign-in as Log in. Help and Contact us are the ? in the page's
+ * bottom left corner (HelpCorner), Peer review and Journal are in its footer
+ * (SiteFooter).
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
  * right under the bar, and search off for visitors, whom that page leads to
  * its prompt and Sign up. A detail page's way back is on the page, under the
- * menu (PageBack). The workspace keeps the bar to the document it has open,
- * its own controls and the account (see TopBarSlotContext).
+ * logo (PageBack). The workspace keeps the bar to the document it has open,
+ * its own controls, the help ? and the account (see TopBarSlotContext).
  */
 export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home' }) {
   const { user, isLoading } = useUser();
@@ -75,11 +78,6 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
         )}
       >
         <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
-          {/* There while the user loads too, so the logo never moves over. */}
-          <TopNavSiteMenu
-            signedIn={Boolean(user)}
-            onLogIn={!isLoading && !user ? logIn : undefined}
-          />
           {/* The full logo fits beside the bar's buttons from 360px up, signed in or
               out; otherwise, or beside what the workspace has open, the flask alone. */}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
@@ -122,6 +120,9 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
           )}
 
           {slot?.trailing && <div className="flex shrink-0 items-center">{slot.trailing}</div>}
+
+          {/* The workspace's panes fill the screen, so its help is up here. */}
+          {inWorkspace && <HelpBarButton />}
 
           {user && !inWorkspace && (
             <>
