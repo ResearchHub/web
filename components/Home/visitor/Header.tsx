@@ -18,8 +18,8 @@ const LINK = cn(
 );
 
 /**
- * The logo and the Explore menu (SiteNav, square here), then the agents,
- * (for a funder) a call with us, Log in and Sign up. It stays at the top
+ * The logo and the Explore menu (SiteNav, square here, which lists Agents),
+ * then (for a funder) a call with us, Log in and Sign up. It stays at the top
  * while the page scrolls. Help is the ? in the corner (HelpCorner); the
  * site's places are in Explore and the footer.
  */
@@ -38,9 +38,6 @@ export function Header({ className }: { readonly className?: string }) {
         <SiteNav shape="square" />
       </div>
       <nav className="ml-auto flex items-center gap-7">
-        <Link href={HEADER.agents.href} className={LINK}>
-          {HEADER.agents.label}
-        </Link>
         {side === 'fund' && (
           <a href={CONCIERGE.bookingUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
             {HEADER.talk}
