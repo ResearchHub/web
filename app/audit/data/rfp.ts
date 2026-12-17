@@ -3,6 +3,8 @@ import { isGrantActive, type Grant } from '@/types/grant';
 import config from './rfp.config.json';
 import { menuWork, rfpProposals, type RfpProposal } from '@/components/RfpLanding/liveRfp';
 import type { ProposalsTheme } from '@/components/RfpLanding/proposalsTheme';
+import type { RfpTabsTheme } from '@/components/RfpLanding/tabs/theme';
+import { DISCUSSION_TAB, type RfpTabsConfig } from '@/components/RfpLanding/tabs/tabs';
 
 /**
  * The literature-audit RFP: which ResearchHub post it is, and the figures the
@@ -25,6 +27,13 @@ export function rfpPostId(preview?: string | string[]): number | null {
   if (Number.isInteger(fromEnv) && fromEnv > 0) return fromEnv;
   return isProductionDeploy ? config.productionPostId : null;
 }
+
+/**
+ * The page's tabs once its RFP is loaded: the call, the discussion (the RFP
+ * post's comments), the proposals and, on phones, the activity, each at its
+ * own address under /audit.
+ */
+export const TABS: RfpTabsConfig = { base: '/audit', discussion: DISCUSSION_TAB };
 
 /**
  * The campaign's own terms, which the grant does not hold.
@@ -189,4 +198,28 @@ export const PROPOSALS_THEME: ProposalsTheme = {
   'line-2': 'var(--a-line-2)',
   accent: 'var(--a-red)',
   'ground-2': 'var(--a-paper-2)',
+};
+
+/**
+ * The tabs, the activity and the discussion in the proof-sheet colours: paper
+ * for the ground, the sheet for panels, the check's blue for the filled
+ * button, the red pencil for what is live, and the buttons' squarer corners.
+ */
+export const TABS_THEME: RfpTabsTheme = {
+  ground: 'var(--a-paper)',
+  'ground-rgb': 'var(--a-paper-rgb)',
+  panel: 'var(--a-sheet)',
+  text: 'var(--a-ink)',
+  'text-rgb': 'var(--a-ink-rgb)',
+  soft: 'var(--a-soft)',
+  mute: 'var(--a-mute)',
+  line: 'var(--a-line)',
+  'line-2': 'var(--a-line-2)',
+  accent: 'var(--a-blue)',
+  'on-accent': '#fff',
+  mark: 'var(--a-red)',
+  live: 'var(--a-red)',
+  money: 'var(--a-red)',
+  proposal: 'var(--a-soft)',
+  radius: '6px',
 };

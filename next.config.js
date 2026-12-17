@@ -37,24 +37,37 @@ const rfpLandings = require('./components/RfpLanding/landings.json');
  * Landing pages registered in `components/RfpLanding/landings.json` (/knots
  * and any built since): each RFP's own page sends visitors to its landing
  * page, as above. The post is picked the same way, and by the same file, as
- * `landingRfpPostId` in `components/RfpLanding/liveRfp.ts`.
+ * `landingRfpPostId` in `components/RfpLanding/liveRfp.ts`. A page with tabs
+ * names its discussion tab's segment (`discussion`), so links to the RFP's
+ * comments open that tab.
  */
-const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(({ slug, envVar, productionPostId }) => {
-  const postId =
-    process.env[envVar] ||
-    (process.env.VERCEL_ENV === 'production' && productionPostId != null
-      ? String(productionPostId)
-      : null);
-  if (!postId) return [];
-  return [
-    {
-      source: `/rfp/${postId}/:path*`,
-      missing: [{ type: 'query', key: 'view' }],
-      destination: `/${slug}`,
-      permanent: false,
-    },
-  ];
-});
+const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(
+  ({ slug, envVar, productionPostId, discussion }) => {
+    const postId =
+      process.env[envVar] ||
+      (process.env.VERCEL_ENV === 'production' && productionPostId != null
+        ? String(productionPostId)
+        : null);
+    if (!postId) return [];
+    return [
+      ...(discussion
+        ? [
+            {
+              source: `/rfp/${postId}/:slug/conversation`,
+              destination: `/${slug}/${discussion}`,
+              permanent: false,
+            },
+          ]
+        : []),
+      {
+        source: `/rfp/${postId}/:path*`,
+        missing: [{ type: 'query', key: 'view' }],
+        destination: `/${slug}`,
+        permanent: false,
+      },
+    ];
+  }
+);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -79,9 +92,15 @@ const nextConfig = {
           },
         ]
       : []),
-    // The audit RFP's own page sends visitors to its landing page, the same way.
+    // The audit RFP's own page sends visitors to its landing page, the same
+    // way, and its comments to the Discussion tab.
     ...(AUDIT_RFP_POST_ID
       ? [
+          {
+            source: `/rfp/${AUDIT_RFP_POST_ID}/:slug/conversation`,
+            destination: '/audit/discussion',
+            permanent: false,
+          },
           {
             source: `/rfp/${AUDIT_RFP_POST_ID}/:path*`,
             missing: [{ type: 'query', key: 'view' }],

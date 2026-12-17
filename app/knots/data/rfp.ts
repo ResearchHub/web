@@ -7,6 +7,8 @@ import {
 } from '@/components/RfpLanding/liveRfp';
 import type { Work } from '@/types/work';
 import type { ProposalsTheme } from '@/components/RfpLanding/proposalsTheme';
+import type { RfpTabsTheme } from '@/components/RfpLanding/tabs/theme';
+import { DISCUSSION_TAB, type RfpTabsConfig } from '@/components/RfpLanding/tabs/tabs';
 
 /**
  * The Knots of Existence RFP: which ResearchHub post it is, and what the page
@@ -21,6 +23,18 @@ import type { ProposalsTheme } from '@/components/RfpLanding/proposalsTheme';
 export function rfpPostId(preview?: string | string[]): number | null {
   return landingRfpPostId('knots', preview);
 }
+
+/**
+ * The page's tabs once its RFP is loaded: the call, the discussion (the RFP
+ * post's comments), the submissions (the letters of intent, at
+ * /knots/proposals as on every RFP page) and, on phones, the activity, each
+ * at its own address under /knots.
+ */
+export const TABS: RfpTabsConfig = {
+  base: '/knots',
+  discussion: DISCUSSION_TAB,
+  proposalsLabel: 'Submissions',
+};
 
 /**
  * The page asks first for letters of intent. The RFP also has a funding
@@ -68,4 +82,27 @@ export const PROPOSALS_THEME: ProposalsTheme = {
   'line-2': 'var(--k-line-2)',
   accent: 'var(--k-amber)',
   'ground-2': 'var(--k-night-2)',
+};
+
+/**
+ * The tabs, the activity and the discussion in the page's thermal colours:
+ * the night for the ground, heat where money comes in, cool for a letter.
+ */
+export const TABS_THEME: RfpTabsTheme = {
+  ground: 'var(--k-night)',
+  'ground-rgb': 'var(--k-night-rgb)',
+  panel: 'var(--k-night-2)',
+  text: 'var(--k-text)',
+  'text-rgb': 'var(--k-text-rgb)',
+  soft: 'var(--k-soft)',
+  mute: 'var(--k-mute)',
+  line: 'var(--k-line)',
+  'line-2': 'var(--k-line-2)',
+  accent: 'var(--k-warm)',
+  'on-accent': '#1c0f06',
+  mark: 'var(--k-amber)',
+  live: 'var(--k-warm)',
+  money: 'var(--k-amber)',
+  proposal: 'var(--k-cold)',
+  radius: '9999px',
 };

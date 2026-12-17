@@ -13,9 +13,11 @@ requests · seeing a live RFP locally · the older pages.
 
 ```
 layout.tsx            fonts, metadata, robots, the shell
-page.tsx              loads the RFP on the server, assembles the sections, wraps them in LiveRfpActions
+[[...tab]]/page.tsx   loads the RFP on the server, assembles the sections and, with the RFP loaded,
+                      the tabs (RfpTabs), wrapped in LiveRfpActions; each tab's title for sharing
 <slug>.css            the identity and every animation, scoped under .<slug>
-data/rfp.ts           which post, the page's view of it, the tax line, a raise's goal, the booking link
+data/rfp.ts           which post, the page's view of it, the tabs (TABS), the tax line, a raise's goal,
+                      the booking link
 data/content.ts       every word of the page's own, the contribute panel's words, the workspace guide
 art/scene.ts          the runner that plays the hero's figure
 art/hero.ts           the hero's figure
@@ -24,16 +26,17 @@ heroes/page.tsx       review: every hero option side by side (/<slug>/heroes)
 heroes/[hero]/page.tsx  review: one option alone
 components/
   <Slug>Shell.tsx     <main class="<slug>"> and the buttons' state before the RFP loads
-  Hero.tsx            the hero's layout
+  Hero.tsx            the hero's layout, with its own header or under the tabs (underTabs)
   BackedBy.tsx        the funder, above the headline
   HeroArt.tsx         loads and starts the figure, and sets any label it asks for
   HeroSwitcher.tsx    review: the options, on the page with ?hero=<id>
   ScaledFrame.tsx     review: a page shown small, for the options' sheet
-  HeroCard.tsx        the box: amount raised, backers (or a raise's goal and track), buttons, tax line
+  HeroCard.tsx        the box: amount raised (or a raise's goal and track), who is in so far
+                      (HeroPeople), buttons, tax line
   Faces.tsx           the backers' faces, or the funder's logo
   Track.tsx           a raise's two-part progress track
-  Actions.tsx         the apply and fund buttons, the apply link, "How to apply"
-  ActionDock.tsx      the bar pinned at the bottom
+  Actions.tsx         the apply, fund and discuss buttons, the apply link, "How to apply"
+  ActionDock.tsx      the bar pinned at the bottom (useActionDock)
   AdminMenu.tsx       "More", for those who may edit the RFP
   Parts.tsx           Wrap, Section, SectionHead, Lead, ON_DARK
   SideScroller.tsx    a row that scrolls sideways
@@ -53,7 +56,8 @@ lucide for control icons, Tailwind's `mobile` 480, `tablet` 768,
 ## The kit (`components/RfpLanding`), which you do not copy or change
 
 - `landings.json`: the registry. One entry per page: `slug`, `envVar`,
-  `productionPostId`.
+  `productionPostId`, and `discussion` (the Discussion tab's segment) on a
+  page with tabs.
 - `liveRfp.ts`: `landingRfpPostId(slug, preview)` picks the post for this
   environment; `loadLiveRfp(postId)` loads it (one `PostService.get`, on the
   server, null on any failure); `liveRfpView(work)` turns it into what a
@@ -62,7 +66,17 @@ lucide for control icons, Tailwind's `mobile` 480, `tablet` 768,
 - `LiveRfpActions.tsx`: `PendingRfpActions` (both buttons only say the call
   opens soon), `LiveRfpActions` (the real flows) and `useRfpActions()` for a
   page's own buttons.
-- `useOnScreen.ts`: whether the hero's buttons are on screen, for the bar.
+- `RfpProposals.tsx`: `RfpProposalsSection` (the Proposals tab, `asTab`)
+  and `HeroPeople`, the box's line of backers and applicants.
+- `tabs/`: the tabs. `tabs.ts` (the config, `DISCUSSION_TAB`, addresses,
+  `HERO_CTA_ATTR`; plain, so server pages read it), `RfpTabs.tsx` (the
+  tabs, the docked activity and the bar's place), `RfpTabsBar.tsx` (back,
+  logo, the RFP's menu), `theme.ts` (a page's colours as `--rt-*`),
+  `metadata.ts` (`rfpTabMetadata` for `generateMetadata`), `useActionDock.ts`
+  (when the bar at the bottom shows, and where it sits beside the
+  activity), `RfpTabsContext.ts` (`useOptionalRfpTabs`, for a Discuss
+  button), `activity/` and `discussion/`.
+- `useOnScreen.ts`: whether an element is on screen.
 - `useSideScroll.ts`: which edges of a sideways row have more to see, and a
   step for its arrow buttons.
 
@@ -162,8 +176,10 @@ reads when it helps draft.
   the env variable anywhere else, and `?rfp=<post id>` to preview any post
   outside production;
 - `next.config.js` redirects the RFP's own page, `/rfp/<id>/<slug>`, to the
-  landing page (`?view=rfp` still opens the original);
-- `app/sitemap.ts` lists the landing page and leaves the RFP's own URL out.
+  landing page (`?view=rfp` still opens the original), and its comments,
+  `/rfp/<id>/<slug>/conversation`, to the Discussion tab;
+- `app/sitemap.ts` lists the landing page and its Discussion tab, and
+  leaves the RFP's own URL out.
 
 At launch, set `productionPostId` to the live post's id. Both the registry
 and `next.config.js` are read when the server starts: restart the dev server
@@ -182,12 +198,20 @@ after changing either.
 
 ## Network requests
 
-The page makes one request, on the server: the `PostService.get` the RFP's
-own page already makes. The amount, funder, backers, counts and status all
-come from that one response. Keep it that way.
+The call itself makes one request, on the server: the `PostService.get` the
+RFP's own page already makes. The amount, funder, backers, counts, status
+and the proposals all come from that one response.
 
-If a section seems to need more data (a list of applications, activity),
-first see whether the post's response already holds it. If it does not,
+The tabs add two, both reads the RFP's own page makes too:
+
+- `GET /api/activity_feed/?grant_id=<grant>&scope=grants&page_size=100`,
+  once per visit, in the browser, for the docked activity, the Activity tab
+  and the Discussion tab's faces;
+- `GET /api/researchhubpost/<id>/comments/`, when the Discussion tab first
+  opens (and `create_rh_comment` when someone posts).
+
+Keep it to these. If a section seems to need more data, first see whether
+the post's response already holds it. If it does not,
 `AGENTS.md` asks you to prefer extending the endpoint over a second request,
 and to call out any added request in your report: which endpoint, where it
 fires, and why the data could not come from the existing response.
@@ -220,12 +244,20 @@ hand-off) cannot be exercised through the read-only bridge. Check that the
 apply button navigates to the workspace and the fund button opens the panel;
 leave real submissions to staging.
 
-Then the redirect: with the env variable set, `/rfp/<post id>/<any-slug>`
-goes to `/<slug>`, and adding `?view=rfp` opens the original.
+Then the redirects: with the env variable set, `/rfp/<post id>/<any-slug>`
+goes to `/<slug>`, `/rfp/<post id>/<any-slug>/conversation` to
+`/<slug>/discussion`, and adding `?view=rfp` opens the original.
+
+And the tabs: `/<slug>/discussion` and `/<slug>/proposals` open on their
+own, with their own titles; clicking between tabs does not reload; an
+unknown tab (`/<slug>/nope`) is a 404.
 
 ## The older pages
 
 `/consciousness` and `/audit` were built before the kit. Each carries its
 own copy of this logic in `data/rfp.ts` and `*RfpActions.tsx`, its own
-`rfp.config.json`, and its own redirect in `next.config.js`. Leave them
-unless asked to migrate them, and do not model a new page on their files.
+`rfp.config.json`, and its own redirect in `next.config.js`. /audit uses the
+shared tabs; /consciousness, where they were first built, still has its own
+copy of them (`RfpTabs.tsx`, `TabLinks.tsx`, `activity/` and `theories/` in
+`app/consciousness/components`). Leave them unless asked
+to migrate them, and do not model a new page on their files.

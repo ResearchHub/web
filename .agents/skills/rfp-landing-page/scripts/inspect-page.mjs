@@ -222,16 +222,27 @@ function audit() {
   };
 }
 
-/** The bar pinned to the bottom once the hero has scrolled away, if there is one. */
+/**
+ * The bar pinned to the bottom once the hero has scrolled away, if there is
+ * one. With the tabs, the pinned element has no height of its own on wide
+ * screens (so the activity beside the call runs to the bottom); its shown
+ * bar is then the one measured. Only bars on the screen count: the activity
+ * column's own sticky rows wait below it until the call scrolls up.
+ */
 function dock() {
   const bars = [...document.querySelectorAll('body *')].filter((el) => {
     const cs = getComputedStyle(el);
     if (cs.position !== 'sticky' && cs.position !== 'fixed') return false;
-    const r = el.getBoundingClientRect();
+    let r = el.getBoundingClientRect();
+    if (r.height < 1) {
+      const shown = [...el.children].find((c) => c.getClientRects().length > 0);
+      if (shown) r = shown.getBoundingClientRect();
+    }
     return (
       r.height > 30 &&
       r.height < 240 &&
       r.bottom > innerHeight - 60 &&
+      r.bottom < innerHeight + 4 &&
       r.top > innerHeight * 0.5 &&
       Number(cs.opacity) > 0.5
     );

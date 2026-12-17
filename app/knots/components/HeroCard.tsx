@@ -3,22 +3,18 @@ import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
 import { formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
 import { PROPOSALS_THEME, TAX_DEDUCTIBLE_LINE, type RfpView } from '../data/rfp';
-import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { HeroPeople } from '@/components/RfpLanding/RfpProposals';
 
 /**
  * The box under the hero's paragraph, as on /consciousness: what has been
  * raised for the call, who put it up (with their logo, linked to their
- * profile), how many others have added to it and how many letters are in,
- * the hero's buttons (`children`) and the tax line as a footer. Before the
+ * profile), who is in so far on one line (the backers, and the letters,
+ * which open their tab), the hero's buttons (`children`) and the tax line
+ * as a footer. Before the
  * RFP is loaded it only says the call opens soon.
  */
 export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode }) {
   const loaded = rfp.grantId != null;
-  const counts = [rfp.backerCount > 0 && plural(rfp.backerCount, 'backer', 'backers')].filter(
-    Boolean
-  );
   return (
     <div
       className="k-rise mt-7 w-full max-w-[520px] overflow-hidden rounded-[20px] border border-[color:var(--k-line-2)] bg-[rgb(var(--k-night-rgb)/0.74)] text-left shadow-[0_24px_60px_-36px_rgb(0_0_0/0.9)] backdrop-blur-md tablet:mt-9"
@@ -64,21 +60,18 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
               ) : (
                 <span className="font-semibold text-[var(--k-text)]">{rfp.funder.name}</span>
               )}
-              {counts.length > 0 && (
-                <span className="block tabular-nums text-[13.5px] text-[var(--k-mute)]">
-                  {counts.join(' · ')}
-                </span>
-              )}
             </span>
           </p>
         )}
 
-        <ProposalsPreview
-          proposals={rfp.proposals}
-          count={rfp.proposalCount}
-          noun={{ one: 'letter', many: 'letters' }}
-          theme={PROPOSALS_THEME}
-        />
+        {loaded && (
+          <HeroPeople
+            rfp={rfp}
+            noun={{ one: 'letter', many: 'letters' }}
+            theme={PROPOSALS_THEME}
+            ringClass="ring-[var(--k-night)]"
+          />
+        )}
         {children}
       </div>
       <p className="flex items-center gap-2 border-t border-[color:var(--k-line)] bg-[rgb(var(--k-warm-rgb)/0.08)] px-5 py-3 text-[12.5px] leading-snug text-[var(--k-soft)] tablet:px-6">
