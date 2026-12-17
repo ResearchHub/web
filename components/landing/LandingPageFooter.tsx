@@ -23,6 +23,8 @@ export function LandingPageFooter() {
 
   const resourceLinks = [
     { label: 'About', href: '/about' },
+    { label: 'Effective altruism', href: '/effective-altruism' },
+    { label: 'AI agents', href: '/agents' },
     { label: 'Documentation', href: 'https://docs.researchhub.com/' },
     { label: 'Foundation', href: 'https://researchhub.foundation/' },
   ];
