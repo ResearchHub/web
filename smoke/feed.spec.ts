@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test('the activity feed renders content from the API', async ({ page }) => {
-  await page.goto('/activity');
+test('home feed renders content from the API', async ({ page }) => {
+  await page.goto('/');
 
   // Feed cards only exist once /api/activity_feed/ has returned records, so an
   // unreachable API fails this assertion. ActivityService swallows fetch errors

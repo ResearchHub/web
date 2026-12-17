@@ -11,7 +11,7 @@ import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { formatCompactAmount } from '@/utils/currency';
 import { cn } from '@/utils/styles';
 import { buildWorkUrl } from '@/utils/url';
-import { ALL_RFPS, JOIN } from './content';
+import { ALL_RFPS, JOIN, JOIN_CTA } from './content';
 import { AT_SQUARE, AT_TEXT, AT_WORD, FRAME, SQUARE_GRID, WORD } from './parts';
 import { KindBadge } from './KindBadge';
 import { useVisitor } from './side';
@@ -37,12 +37,14 @@ export const openRfps = (entries: readonly FeedEntry[], count = SHOWN): readonly
     .slice(0, count);
 
 /**
- * One RFP: its cover, drawn in the side's colour. Hovered or focused, the
+ * One RFP: its cover, drawn in the side's colour, its title, its money, and
+ * Contribute (a funder) or Apply (a scientist). The whole of it links to the
+ * RFP's page, where that is done; nothing opens here. Hovered or focused, the
  * cover comes through in its own colours, under a shade that keeps the words
  * readable.
  */
 function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: () => void }) {
-  const { tone } = useVisitor();
+  const { side, tone } = useVisitor();
   const content = entry.content as FeedGrantContent;
   const { usd } = rfpAmount(content);
   return (
@@ -87,12 +89,24 @@ function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: ()
       <h3 className="line-clamp-4 text-[4.5cqmin] font-semibold leading-[1.12] tracking-[-0.03em] [overflow-wrap:anywhere]">
         {content.grant.shortTitle || content.title}
       </h3>
-      <p className="flex items-end justify-between gap-2 text-[4.5cqmin] font-semibold leading-none">
-        <span className={cn(AMOUNT, 'tracking-[-0.04em]')}>
-          {formatCompactAmount(usd, { wholeThousands: true })}
+      <div>
+        <p className="flex items-end justify-between gap-2 text-[4.5cqmin] font-semibold leading-none">
+          <span className={cn(AMOUNT, 'tracking-[-0.04em]')}>
+            {formatCompactAmount(usd, { wholeThousands: true })}
+          </span>
+          {isAwardMechanism(content.grant.fundingMechanism) && <KindBadge kind="prize" onDark />}
+        </p>
+        {/* Looks like a button; the tile is the link. */}
+        <span
+          className={cn(
+            'mt-[2.4cqmin] inline-flex items-center gap-[1cqmin] bg-white px-[2.4cqmin] py-[1.3cqmin] text-[max(12px,3.2cqmin)] font-semibold leading-none transition-opacity group-hover:opacity-90',
+            tone.ink
+          )}
+        >
+          {JOIN_CTA[side]}
+          <ArrowRight className="h-[1.1em] w-[1.1em]" strokeWidth={2.25} aria-hidden />
         </span>
-        {isAwardMechanism(content.grant.fundingMechanism) && <KindBadge kind="prize" onDark />}
-      </p>
+      </div>
     </Link>
   );
 }

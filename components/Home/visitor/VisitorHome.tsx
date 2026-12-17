@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
-import { useHomeAnalytics } from '../homeAnalytics';
+import { HomeAudienceContext, useHomeAnalytics } from '../homeAnalytics';
 import { useOpenFunding } from '../useOpenFunding';
 import {
   PITCH,
@@ -52,16 +51,15 @@ const JOIN_COUNT = 4;
 const MATCH_COUNT = 12;
 
 /**
- * What `/` serves a signed-out visitor: how funding works here, in one picture,
+ * The Square, at `/start`: how funding works here, in one picture,
  * for a funder (blue) or a scientist (green), following a real RFP. One square
  * is the budget or the work, and it changes meaning at each step: it holds the
  * prompt, is cut in three or found among many, and gets reviewed. Open RFPs
  * to add to or apply to come after.
  */
-export function VisitorHome() {
+function Page() {
   const { user, isLoading: isUserLoading } = useUser();
-  const router = useRouter();
-  const analytics = useHomeAnalytics('visitor');
+  const analytics = useHomeAnalytics();
   const viewSent = useRef(false);
   const [side, setSide] = useState<Side>('fund');
   // A funder's pick on the Plan step: the example as an open call or as a prize.
@@ -130,11 +128,6 @@ export function VisitorHome() {
     analytics.landingPageViewed();
   }, [isUserLoading, user, analytics]);
 
-  // Signing in here reloads `/`, which gives members their own homepage.
-  useEffect(() => {
-    if (user) router.refresh();
-  }, [user, router]);
-
   return (
     <VisitorContext.Provider value={visitor}>
       <MotionConfig reducedMotion="user">
@@ -156,7 +149,8 @@ export function VisitorHome() {
                       AT_SQUARE
                     )}
                   >
-                    <SideTabs onSide={switchSide} lifted={step > 0} />
+                    {/* For now the floating switch on every screen, the first included. */}
+                    <SideTabs onSide={switchSide} lifted />
                     <Square step={step}>
                       <Ask
                         prompt={prompt}
@@ -304,5 +298,14 @@ export function VisitorHome() {
         </div>
       </MotionConfig>
     </VisitorContext.Provider>
+  );
+}
+
+/** The Square, its events tagged `start` so they are told apart from the homepage's. */
+export function VisitorHome() {
+  return (
+    <HomeAudienceContext.Provider value="start">
+      <Page />
+    </HomeAudienceContext.Provider>
   );
 }

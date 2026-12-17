@@ -143,6 +143,9 @@ export interface JoinWords {
  * The open RFPs, after the last step, by `?join=` while the word is picked:
  * now, a Explore, b Contribute (a scientist's stays Apply, the site's own verbs).
  */
+/** On each RFP of the last screen: what its link leads to doing, on the RFP's own page. */
+export const JOIN_CTA: Record<Side, string> = { fund: 'Contribute', need_funding: 'Apply' };
+
 export const JOIN: Record<'now' | 'a' | 'b', Record<Side, JoinWords>> = {
   now: {
     fund: {

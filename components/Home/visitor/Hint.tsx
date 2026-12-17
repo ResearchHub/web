@@ -23,13 +23,15 @@ const GAP = 8;
  * border in the page's colour, a heading in that colour. It opens just
  * above the words, from their left edge, or with `aboveParent` above the
  * nearest positioned parent (a list), from its left edge, so it covers none of
- * the list. It narrows where the page ends.
+ * the list, or with `centred` centred over the words. It narrows where the
+ * page ends.
  */
 export function Hint({
   label,
   title,
   children,
   aboveParent = false,
+  centred = false,
   onColour = false,
   className,
   panelClassName,
@@ -39,6 +41,8 @@ export function Hint({
   readonly children: ReactNode;
   /** Open above the nearest positioned parent rather than above the words. */
   readonly aboveParent?: boolean;
+  /** Centred over the words rather than from their left edge. */
+  readonly centred?: boolean;
   /** Set on the square's colour: the dotted underline in white. */
   readonly onColour?: boolean;
   readonly className?: string;
@@ -54,11 +58,15 @@ export function Hint({
     if (timer.current) clearTimeout(timer.current);
     const from = aboveParent ? words.current?.offsetParent : words.current;
     const box = from?.getBoundingClientRect();
-    if (box)
+    if (box) {
+      const middle = box.left + box.width / 2;
       setRoom({
-        width: window.innerWidth - box.left - EDGE,
+        width: centred
+          ? 2 * Math.min(middle - EDGE, window.innerWidth - middle - EDGE)
+          : window.innerWidth - box.left - EDGE,
         height: box.top - GAP - CLEAR_TOP,
       });
+    }
     setOpen(true);
   };
   const hide = () => {
@@ -107,7 +115,8 @@ export function Hint({
             // Where the window is short, a long card scrolls rather than reach under the header.
             style={room ? { maxWidth: room.width, maxHeight: room.height } : undefined}
             className={cn(
-              'absolute bottom-full left-0 z-30 mb-2 block overflow-y-auto overscroll-contain border-[3px] bg-white p-4 text-navy',
+              'absolute bottom-full z-30 mb-2 block overflow-y-auto overscroll-contain border-[3px] bg-white p-4 text-navy',
+              centred ? 'left-1/2 -translate-x-1/2' : 'left-0',
               tone.border,
               panelClassName
             )}

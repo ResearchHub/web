@@ -23,19 +23,22 @@ export type HomeTab = 'rfps' | 'proposals' | 'funders' | 'scientists';
 /** Amplitude cuts a string property value at 1024 characters. */
 const PROMPT_MAX_CHARS = 1000;
 
-/** Which homepage its parts are on. HomePage sets it for everything under it. */
-export const HomeAudienceContext = createContext<HomeAudience>('visitor');
+/** Which page an event came from: one of the two homepages, or the Square at `/start`. */
+export type EventAudience = HomeAudience | 'start';
+
+/** Which page its parts are on. HomePage, and the Square, set it for everything under them. */
+export const HomeAudienceContext = createContext<EventAudience>('visitor');
 
 /**
  * Every event the homepage sends, and what each one carries. Each also says
- * which homepage it came from (`audience`: `visitor` for the landing page,
- * `member` for the members' homepage) and whether the person was signed in
+ * which page it came from (`audience`: `visitor` for the landing page,
+ * `member` for the members' homepage, `start` for the Square at `/start`) and whether the person was signed in
  * when it happened: a visitor who later signs up has their earlier events
  * joined to their account, so the user id cannot tell the two apart
  * afterwards. Contribute and Apply on an RFP card also send the RFP funnel's
  * events, with `page: 'home'`.
  */
-function homeEvents(audience: HomeAudience, signedIn: boolean) {
+function homeEvents(audience: EventAudience, signedIn: boolean) {
   const log = (event: LogEventValue, properties?: Record<string, unknown>) =>
     void AnalyticsService.logEvent(event, { ...properties, audience, signed_in: signedIn });
 
@@ -83,7 +86,7 @@ function homeEvents(audience: HomeAudience, signedIn: boolean) {
  * The homepage's events, tagged with the homepage the caller is on. HomePage,
  * which sets that for the parts under it, passes its own `audience`.
  */
-export function useHomeAnalytics(audience?: HomeAudience) {
+export function useHomeAnalytics(audience?: EventAudience) {
   const signedIn = useUser().user != null;
   const fromPage = useContext(HomeAudienceContext);
   const page = audience ?? fromPage;
