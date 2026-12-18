@@ -390,10 +390,14 @@ export function WorkspacePage() {
       return (
         <>
           {proposed.link.length > 0 && (
-            <OpenAlexSuggestionCard records={proposed.link} intent="link" />
+            <OpenAlexSuggestionCard execution={execution} records={proposed.link} intent="link" />
           )}
           {proposed.remove.length > 0 && (
-            <OpenAlexSuggestionCard records={proposed.remove} intent="remove" />
+            <OpenAlexSuggestionCard
+              execution={execution}
+              records={proposed.remove}
+              intent="remove"
+            />
           )}
           {execution.id === cardExecutionId && (
             <DocumentCard

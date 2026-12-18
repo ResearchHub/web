@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { ApiError } from '@/services/types';
 import { ResearcherProfileService } from '@/services/researcherProfile.service';
-import type { OpenAlexAuthor, OpenAlexInstitution } from '@/types/researcherProfile';
+import type {
+  OpenAlexAuthor,
+  OpenAlexInstitution,
+  OpenAlexCardChoice,
+  OpenAlexOutcomes,
+} from '@/types/researcherProfile';
 
 /** One owner per account surface. The workspace shares this state across turns. */
 export function useResearcherProfile(enabled = true) {
@@ -11,6 +16,8 @@ export function useResearcherProfile(enabled = true) {
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
+  // Keep new confirmations visible until the transcript is fetched again.
+  const [confirmed, setConfirmed] = useState<Record<string, OpenAlexOutcomes>>({});
 
   useEffect(() => {
     if (!enabled) return;
@@ -29,16 +36,24 @@ export function useResearcherProfile(enabled = true) {
     };
   }, [attempt, enabled]);
 
-  async function write(ids: string[], expectedIds?: string[]) {
+  async function write(request: string[] | OpenAlexCardChoice) {
     if (pending.current || !authors) return false;
     pending.current = true;
     setSaving(true);
     try {
-      const saved = await ResearcherProfileService.save(ids, expectedIds);
-      setAuthors(saved);
-      toast.success(
-        saved.length ? 'OpenAlex profile saved to your account' : 'OpenAlex profile disconnected'
-      );
+      const expectedIds = authors.map((author) => author.id);
+      if (Array.isArray(request)) {
+        const saved = await ResearcherProfileService.save(request, expectedIds);
+        setAuthors(saved);
+        toast.success(
+          saved.length ? 'OpenAlex profile saved to your account' : 'OpenAlex profile disconnected'
+        );
+      } else {
+        const result = await ResearcherProfileService.confirmCard(request, expectedIds);
+        setAuthors(result.authors);
+        const key = `${request.executionId}:${request.intent}`;
+        setConfirmed((previous) => ({ ...previous, [key]: result.outcomes }));
+      }
       return true;
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
@@ -63,12 +78,9 @@ export function useResearcherProfile(enabled = true) {
     authors,
     failed,
     saving,
-    save: (ids: string[]) =>
-      write(
-        ids,
-        authors?.map((author) => author.id)
-      ),
-    append: (ids: string[]) => write(ids),
+    save: (ids: string[]) => write(ids),
+    confirmCard: (request: OpenAlexCardChoice) => write(request),
+    confirmed,
     retry: () => setAttempt((value) => value + 1),
   };
 }

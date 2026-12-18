@@ -13,7 +13,7 @@ import type { JSONContent } from '@tiptap/core';
 
 import type { AgentFile } from './agentFile';
 import type { EffortLevel } from './agentModels';
-import type { RawOpenAlexAuthor } from './researcherProfile';
+import type { RawOpenAlexAuthor, OpenAlexOutcomes, OpenAlexIntent } from './researcherProfile';
 
 export type ExecutionStatus =
   | 'PENDING'
@@ -175,6 +175,8 @@ export interface ChatExecutionError {
 }
 
 export interface ChatExecution {
+  /** The user's confirmed choices for this turn, even after later account edits. */
+  openalex_decisions?: Partial<Record<OpenAlexIntent, OpenAlexOutcomes>>;
   id: number;
   attempt: number;
   status: ExecutionStatus;

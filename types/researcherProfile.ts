@@ -1,5 +1,14 @@
 import { createTransformer } from './transformer';
 
+export type OpenAlexIntent = 'link' | 'remove';
+export type OpenAlexOutcomes = Record<string, 'kept' | 'linked' | 'removed' | 'skipped'>;
+
+export interface OpenAlexCardChoice {
+  executionId: number;
+  intent: OpenAlexIntent;
+  choices: Record<string, boolean>;
+}
+
 export interface OpenAlexInstitution {
   id: string;
   name: string;
