@@ -314,6 +314,9 @@ export function ProfileInformationForm({
                 );
               })}
             {openAlexRow}
+            {useAccordion && openAlexRow && (
+              <p className="pl-11 text-xs text-gray-500">Your OpenAlex selection is private.</p>
+            )}
           </div>
         </div>
       );

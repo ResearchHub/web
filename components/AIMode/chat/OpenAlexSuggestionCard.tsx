@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useUser } from '@/contexts/UserContext';
 import { Button } from '@/components/ui/Button';
 import { AuthorDetails, MAX_RECORDS } from '@/components/modals/OpenAlexPickerModal';
 import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
@@ -102,7 +103,8 @@ export function OpenAlexSuggestionCard({
       )}
       {tooMany && (
         <p className="mt-3 text-sm text-red-600">
-          An account can link up to {MAX_RECORDS} records. Untick some, or remove one in Settings.
+          An account can link up to {MAX_RECORDS} records. Untick some, or remove one under Edit
+          Profile → Social Presence.
         </p>
       )}
       {!active && (
@@ -134,6 +136,8 @@ function ConfirmedRecords({
   readonly records: OpenAlexAuthor[];
   readonly outcomes: OpenAlexOutcomes;
 }) {
+  const { user } = useUser();
+  const authorId = user?.authorProfile?.id;
   return (
     <section
       aria-label="Saved OpenAlex choices"
@@ -156,11 +160,18 @@ function ConfirmedRecords({
         ))}
       </ul>
       <p className="mt-2 text-xs text-gray-500">
-        These were your choices for this message. Manage your current records in{' '}
-        <Link className="text-primary-600 hover:underline" href="/settings">
-          Settings
-        </Link>
-        .
+        These were your choices for this message.{' '}
+        {authorId ? (
+          <>
+            Manage your records on{' '}
+            <Link className="text-primary-600 hover:underline" href={`/author/${authorId}`}>
+              your author page
+            </Link>{' '}
+            under Edit Profile → Social Presence.
+          </>
+        ) : (
+          'Manage your records from the researcher profile button in chat.'
+        )}
       </p>
     </section>
   );

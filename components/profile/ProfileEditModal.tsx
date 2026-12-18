@@ -158,7 +158,7 @@ function ProfileEditor({
   );
 }
 
-// The homepage, workspace and account settings share this compact version of Edit Profile.
+// The homepage and workspace share this compact version of Edit Profile.
 export function ConnectResearcherProfileModal({
   profile,
   onClose,
