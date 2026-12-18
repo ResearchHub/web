@@ -1,6 +1,7 @@
 'use client';
 
 import { FC, ReactNode, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { cn } from '@/utils/styles';
 
@@ -20,9 +21,10 @@ interface BaseMenuProps {
    * For the top bar's menus. On phones the menu spans the screen's width (8px
    * in from each edge) on a grey surface, for content laid out in white cards
    * (see `PHONE_CARD`); from tablet up it is the usual white popover, so
-   * `className` sets the look there with `tablet:!` classes. At every width it
-   * leaves the page live (non-modal), so a tap on the bar's next button
-   * closes this menu and opens that one.
+   * `className` sets the look there with `tablet:!` classes. On phones it also
+   * dims the page behind it (`PhoneScrim`). At every width it leaves the page
+   * live (non-modal), so a tap on the bar's next button closes this menu and
+   * opens that one.
    */
   phonePanel?: boolean;
 }
@@ -37,6 +39,23 @@ export const PHONE_CARD =
 /** A `phonePanel` menu's grey surface; also search's panel on phones. */
 export const PHONE_PANEL =
   'w-[calc(100vw-16px)] rounded-2xl border-0 bg-gray-100 p-2 shadow-2xl ring-1 ring-black/10 tablet:!w-auto tablet:!rounded-xl tablet:!border tablet:!bg-white tablet:!p-1.5 tablet:!shadow-lg tablet:!ring-0';
+
+/**
+ * Dims the page on phones while a top-bar panel is open, so the panel reads as
+ * a layer above it. Taps go through it to the page: one on the bar's next
+ * button switches menus, and one anywhere else closes the panel as an outside
+ * tap. Render it only while the panel is open.
+ */
+export function PhoneScrim() {
+  return createPortal(
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 animate-scrim-in bg-gray-900/30 tablet:!hidden"
+      style={{ zIndex: 99999 }}
+    />,
+    document.body
+  );
+}
 
 export const BaseMenu: FC<BaseMenuProps> = ({
   children,
@@ -76,6 +95,7 @@ export const BaseMenu: FC<BaseMenuProps> = ({
         {trigger}
       </DropdownMenu.Trigger>
 
+      {phonePanel && isOpen && <PhoneScrim />}
       <DropdownMenu.Portal>
         {/*
           Grows out of the trigger at every screen width. On a phone it stays
