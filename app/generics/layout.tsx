@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Cutive_Mono, DM_Serif_Display } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { GenericsShell } from './components/GenericsShell';
 import './generics.css';
 
@@ -40,5 +41,11 @@ export const metadata: Metadata = {
 };
 
 export default function GenericsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <GenericsShell fontClassName={FONTS}>{children}</GenericsShell>;
+  return (
+    <>
+      <GenericsShell fontClassName={FONTS}>{children}</GenericsShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

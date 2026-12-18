@@ -1,16 +1,13 @@
 'use client';
 
 import { HomeClosingBand } from '@/components/Home/HomeClosingBand';
-import { HomeFooter } from '@/components/Home/HomeFooter';
 import { useUser } from '@/contexts/UserContext';
 
-/** The homepage's end: the dark band with Sign up for someone signed out, then the footer links. */
+/**
+ * The homepage's dark band with Sign up, for someone signed out. The site's
+ * footer (SiteFooter) follows it, as on every page (PageLayout).
+ */
 export function GiveFooter() {
   const { user, isLoading } = useUser();
-  return (
-    <>
-      {!isLoading && !user && <HomeClosingBand logSignUp={false} />}
-      <HomeFooter />
-    </>
-  );
+  return !isLoading && !user && <HomeClosingBand logSignUp={false} />;
 }

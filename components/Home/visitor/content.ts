@@ -238,7 +238,6 @@ export const ORCID = {
 
 /** At the top right, before Log in and Sign up. */
 export const HEADER = {
-  agents: { label: 'Agents', href: '/agents' },
   /** Funders only: a call with a person. */
   talk: 'Talk to us',
 } as const;

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
-import { LandingPageFooter } from '@/components/landing/LandingPageFooter';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { SITE_CONFIG } from '@/lib/metadata';
 import { generateFAQStructuredData } from '@/lib/structured-data';
 import { AboutContainer } from '@/app/about/components/AboutContainer';
@@ -206,7 +206,7 @@ export default function EffectiveAltruismPage() {
         </AboutContainer>
       </section>
 
-      <LandingPageFooter />
+      <SiteFooter />
     </>
   );
 }

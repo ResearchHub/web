@@ -14,8 +14,7 @@ import { BAR_ICON_BUTTON } from './topnav/TopNavIcons';
 /**
  * The top bar's + beside its other icons, to publish: a Request for Proposal
  * or a Proposal, either of which leads straight to a new draft in the
- * workspace for that side of the money. The ☰ menu offers the same (see
- * PublishMenuItems).
+ * workspace for that side of the money.
  */
 export function PublishMenu() {
   return (

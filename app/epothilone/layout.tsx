@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { JetBrains_Mono, Spectral } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { EpothiloneShell } from './components/EpothiloneShell';
 import './epothilone.css';
 
@@ -36,5 +37,11 @@ export const metadata: Metadata = {
 };
 
 export default function EpothiloneLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <EpothiloneShell fontClassName={FONTS}>{children}</EpothiloneShell>;
+  return (
+    <>
+      <EpothiloneShell fontClassName={FONTS}>{children}</EpothiloneShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

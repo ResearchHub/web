@@ -8,6 +8,7 @@ import {
   Space_Grotesk,
 } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { OrchShell } from './components/OrchShell';
 import './orch.css';
 
@@ -76,5 +77,11 @@ export const metadata: Metadata = {
 };
 
 export default function OrchOrLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <OrchShell fontClassName={FONT_VARS}>{children}</OrchShell>;
+  return (
+    <>
+      <OrchShell fontClassName={FONT_VARS}>{children}</OrchShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

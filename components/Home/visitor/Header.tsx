@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { TopNavSiteMenu } from '@/app/layouts/topnav/TopNavSiteMenu';
+import { SiteNav } from '@/app/layouts/topnav/SiteNav';
+import { Icon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 import { CONCIERGE } from '@/constants/concierge';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
@@ -18,8 +19,10 @@ const LINK = cn(
 );
 
 /**
- * The site's ☰ menu and logo, then the agents, (for a funder) a call with
- * us, Log in and Sign up. It stays at the top while the page scrolls.
+ * The logo and the Explore menu (SiteNav, square here, which lists Agents),
+ * then (for a funder) a call with us, Log in and Sign up. It stays at the top
+ * while the page scrolls. Help and the site's places are in Explore, and the
+ * places in the footer too.
  */
 export function Header({ className }: { readonly className?: string }) {
   const { side } = useVisitor();
@@ -28,17 +31,16 @@ export function Header({ className }: { readonly className?: string }) {
 
   return (
     <header className={cn('flex h-16 items-center bg-white', className)}>
-      {/* Down a little, so the ☰ lines up with the logo's word rather than its flask. */}
-      <span className="flex translate-y-1">
-        <TopNavSiteMenu signedIn={false} onLogIn={logIn} />
-      </span>
-      <Link href="/" aria-label="ResearchHub home" className={cn('ml-3 rounded-sm', FOCUS)}>
-        <Logo size={28} loading="eager" />
+      <Link href="/" aria-label="ResearchHub home" className={cn('rounded-sm', FOCUS)}>
+        {/* Phones get the flask alone. */}
+        <Icon name="flaskFrame" size={30} color="#3971ff" className="block tablet:!hidden" />
+        <Logo size={28} loading="eager" className="hidden tablet:!block" />
       </Link>
+      {/* From tablet up 4px down, to line up with the wordmark (see SiteNav). */}
+      <div className="ml-4 flex items-center tablet:!ml-6 tablet:translate-y-1">
+        <SiteNav shape="square" />
+      </div>
       <nav className="ml-auto flex items-center gap-7">
-        <Link href={HEADER.agents.href} className={LINK}>
-          {HEADER.agents.label}
-        </Link>
         {side === 'fund' && (
           <a href={CONCIERGE.bookingUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
             {HEADER.talk}
