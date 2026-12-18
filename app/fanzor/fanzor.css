@@ -348,8 +348,7 @@
   .fanzor .fz-pic-draw {
     stroke-linecap: butt;
     stroke-dasharray: 1;
-    animation: fz-pic-draw 6s ease-in-out infinite both;
-    animation-delay: calc(var(--i, 0) * 0.5s + var(--n, 0) * 0.45s);
+    animation: fz-pic-draw 7s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
   }
   .fanzor .fz-pic-act {
     transform-box: view-box;
@@ -358,25 +357,26 @@
   .fanzor .fz-pic-after {
     animation: fz-pic-after 7s ease-in-out infinite both;
   }
+  /* The pen and the line it draws must arrive together. */
+  .fanzor .fz-seq .fz-pic-draw,
   .fanzor .fz-seq .fz-pic-act,
   .fanzor .fz-seq .fz-pic-after {
-    animation-delay: calc(var(--n, 0) * 0.7s);
+    animation-delay: var(--fz-delay, calc(var(--n, 0) * 0.7s));
     animation-fill-mode: both;
+  }
+  .fanzor .fz-timeline-icon {
+    --fz-delay: calc(var(--n) * 1.3s - 1.25s);
   }
 }
 @keyframes fz-pic-draw {
-  0% {
+  0%,
+  20%,
+  100% {
     stroke-dashoffset: 1;
-    opacity: 1;
   }
-  38%,
+  36%,
   88% {
     stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
   }
 }
 @keyframes fz-pic-act {
