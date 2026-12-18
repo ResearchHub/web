@@ -10,7 +10,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
 import { MENU_ROW } from '../components/HelpMenuItems';
 import { CONCIERGE } from '@/constants/concierge';
-import { DOCS_URL } from '../components/helpLinks';
+import { openWelcome } from '@/components/modals/Welcome/openWelcome';
 import { ExploreTile, ExploreVisual, type ExploreVisualKey } from './ExploreVisuals';
 
 type Place = {
@@ -76,12 +76,11 @@ const PLACES: ReadonlyArray<Place> = [
 ];
 
 /**
- * Help, in a quieter row under the places: the docs and a 15 minute call with
- * us (both in a new tab), and the changelog. Plain links, so opening the menu
- * fetches nothing for them. Our email is in the footer (SiteFooter).
+ * Help, in a quieter row under the places: How it works, which opens the
+ * welcome card's walkthrough (openWelcome), the changelog, and a 15 minute
+ * call with us in a new tab. Our email is in the footer (SiteFooter).
  */
-const HELP = [
-  { label: 'How it works', href: DOCS_URL, newTab: true },
+const HELP_LINKS = [
   { label: 'What’s new', href: '/changelog', newTab: false },
   { label: 'Talk to us', href: CONCIERGE.bookingUrl, newTab: true },
 ] as const;
@@ -171,7 +170,10 @@ export function SiteNav({ shape = 'round' }: { readonly shape?: keyof typeof SHA
           'mt-2 grid grid-cols-3 tablet:!mt-1.5 tablet:!flex tablet:!items-center tablet:!rounded-none tablet:!border-t tablet:!border-gray-100 tablet:!pt-1.5'
         )}
       >
-        {HELP.map(({ label, href, newTab }) => (
+        <DropdownMenu.Item onSelect={openWelcome} className={HELP_ROW}>
+          How it works
+        </DropdownMenu.Item>
+        {HELP_LINKS.map(({ label, href, newTab }) => (
           <DropdownMenu.Item key={label} asChild>
             {href.startsWith('/') ? (
               <Link href={href} className={HELP_ROW}>
