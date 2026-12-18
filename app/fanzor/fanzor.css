@@ -354,6 +354,9 @@
     transform-box: view-box;
     animation: fz-pic-act 7s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
   }
+  .fanzor .fz-guide {
+    animation: fz-guide 7s ease-in-out infinite both;
+  }
   .fanzor .fz-pic-after {
     animation: fz-pic-after 7s ease-in-out infinite both;
   }
@@ -390,6 +393,20 @@
   }
   100% {
     transform: var(--from);
+  }
+}
+@keyframes fz-guide {
+  0%,
+  12%,
+  100% {
+    transform: translate(-49px, -5px);
+  }
+  30% {
+    transform: translate(0, -5px);
+  }
+  36%,
+  88% {
+    transform: translate(0, 0);
   }
 }
 @keyframes fz-pic-after {

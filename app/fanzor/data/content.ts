@@ -64,7 +64,7 @@ export const ITEMS = [
   },
   {
     n: 2,
-    title: 'Does the guide pick the spot?',
+    title: 'Does it cut in the right place?',
     text: 'Fanzor normally uses a short piece of RNA as a guide to find a matching stretch of DNA. Does the fused protein still cut where the guide points?',
   },
   {

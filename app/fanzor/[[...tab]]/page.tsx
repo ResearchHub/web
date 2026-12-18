@@ -10,13 +10,11 @@ import { parseRfpTab } from '@/components/RfpLanding/tabs/tabs';
 import { ActionDock } from '../components/ActionDock';
 import { ApplyButton, FundButton, HowToApplyLink } from '../components/Actions';
 import { Hero } from '../components/Hero';
-import { HeroSwitcher } from '../components/HeroSwitcher';
 import { HowToApply } from '../components/HowToApply';
 import { Ideas } from '../components/Ideas';
 import { Items } from '../components/Items';
 import { PictureDefs } from '../components/Pictures';
 import { AboutResearchHub, CallDetails, Faq, Footer, References } from '../components/Sections';
-import { parseHero } from '../art/heroes';
 import {
   CALL_NAME,
   DOCUMENT_NAME,
@@ -57,11 +55,6 @@ export default async function FanzorPage({
 }) {
   if (!parseRfpTab(TABS, (await tabParams).tab)) notFound();
   const params = await searchParams;
-  // Design review: `?hero=<id>` puts one of the hero's candidate figures on
-  // the page and shows the switcher between them (`/fanzor/heroes` has
-  // them side by side). Production always shows the page's own.
-  const review = process.env.VERCEL_ENV !== 'production' && params.hero !== undefined;
-  const hero = parseHero(review ? params.hero : undefined);
   const live = await loadLiveRfp(rfpPostId(params.rfp));
   const rfp = rfpView(live?.work ?? null);
   const call = (
@@ -81,10 +74,9 @@ export default async function FanzorPage({
   if (!live) {
     return (
       <>
-        <Hero rfp={rfp} hero={hero} />
+        <Hero rfp={rfp} />
         {call}
         <ActionDock rfp={rfp} />
-        {review && <HeroSwitcher current={hero} />}
       </>
     );
   }
@@ -118,7 +110,7 @@ export default async function FanzorPage({
             callLink={<HowToApplyLink placement="hero" className="whitespace-nowrap" />}
           />
         }
-        hero={<Hero rfp={rfp} hero={hero} underTabs />}
+        hero={<Hero rfp={rfp} underTabs />}
         call={call}
         proposals={
           <RfpProposalsSection
@@ -133,7 +125,6 @@ export default async function FanzorPage({
         }
         dock={<ActionDock rfp={rfp} />}
       />
-      {review && <HeroSwitcher current={hero} />}
     </LiveRfpActions>
   );
 }

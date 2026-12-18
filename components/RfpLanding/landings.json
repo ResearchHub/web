@@ -46,7 +46,7 @@
   {
     "slug": "fanzor",
     "envVar": "FANZOR_RFP_POST_ID",
-    "productionPostId": null,
+    "productionPostId": 34075,
     "discussion": "discussion"
   }
 ]

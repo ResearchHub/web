@@ -247,29 +247,63 @@ function Fusion() {
     </>
   );
 }
+// The guide slides across the close-up, then settles over the highlighted span.
+// Both rows use the same positions so they line up at every scale.
 function Guide() {
+  const back = 'M22 99 C48 99 51 59 83 59 H197 C229 59 232 99 258 99';
+  const front = 'M22 59 C48 59 51 99 83 99 H197 C229 99 232 59 258 59';
+  const guide = 'M121 32C93 18 81 60 110 60H171Q190 60 184 37';
+  const rungs = 'M26 60L29 98M36 63L39 93M46 72L48 86M60 75L63 88M72 61L75 96M84 60L87 98';
+  const positions = [104, 116, 128, 140, 152, 164, 176];
   return (
-    <g transform="translate(140 85)">
-      <use href="#fz-dna" />
-      <circle {...AFTER} cy={-7} r={21} fill="url(#fz-glow)" />
-      <g {...act('translate(-63px, -3px)')}>
-        <use href="#fz-fold" transform="translate(-2 -51) rotate(-3) scale(.755)" />
-        <path
-          d="M-21 -46C-50 -65 -68 -17 -30 -17H26Q44 -17 52 -36"
-          {...OUT}
-          stroke={RUST}
-          strokeWidth={6.5}
-        />
-        <path
-          d="M-21 -46C-50 -65 -68 -17 -30 -17H26Q44 -17 52 -36"
-          {...OUT}
-          stroke={COPPER}
-          strokeWidth={4}
-        />
+    <g {...OUT}>
+      <rect
+        x={92}
+        y={52}
+        width={96}
+        height={53}
+        rx={12}
+        fill={mix(COPPER, PAPER, 10)}
+        stroke={COPPER}
+        strokeWidth={1.3}
+        strokeDasharray="2 4"
+        opacity=".58"
+      />
+      <g stroke={BLUE} strokeWidth={4.8}>
+        <path d={rungs} />
+        <path d={rungs} transform="translate(280 0) scale(-1 1)" />
       </g>
-      <g {...AFTER} stroke={COPPER} fill="none" strokeLinecap="round">
-        <path d="M-12 -15V-10M-4 -15V-5M4 -15V-5M12 -15V-10" strokeWidth="3.4" />
-        <path d="M-19 22V27H19V22" strokeWidth={2} />
+      <path d={back} strokeWidth={11} />
+      <path d={back} stroke="url(#fz-rear)" strokeWidth={7.5} />
+      {positions.map((x) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <path d="M-4 97V82Q-4 79 -1 79H1Q4 79 4 82V97Z" strokeWidth={1.5} fill={DEEP} />
+          <path d="M-1.6 83V94" {...GLINT} strokeWidth={1.5} opacity=".5" />
+        </g>
+      ))}
+      <path d={front} strokeWidth={11} />
+      <path d={front} stroke="url(#fz-front)" strokeWidth={7.5} />
+      <path d={front} transform="translate(0 -2)" {...GLINT} strokeWidth={1.4} opacity=".45" />
+      <g className="fz-guide">
+        <use href="#fz-fold" transform="translate(141 31) rotate(-4) scale(.675)" />
+        {positions.map((x) => (
+          <g key={x} transform={`translate(${x} 0)`}>
+            <path
+              d="M-4 60V71Q-4 74 -1 74H1Q4 74 4 71V60Z"
+              stroke={RUST}
+              strokeWidth={1.5}
+              fill={WARM}
+            />
+            <path d="M-1.6 63V70" {...GLINT} strokeWidth={1.5} opacity=".7" />
+          </g>
+        ))}
+        <path d={guide} stroke={RUST} strokeWidth={8.4} />
+        <path d={guide} stroke={COPPER} strokeWidth={5.4} />
+        <path d="M101 39Q96 57 111 58H168" {...GLINT} strokeWidth={1.2} opacity=".58" />
+      </g>
+      <g {...AFTER} stroke={COPPER}>
+        <path d="M104 76.5H176" strokeDasharray=".2 11.8" />
+        <path d="M99 108V114H181V108" />
       </g>
     </g>
   );

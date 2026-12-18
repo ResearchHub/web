@@ -30,7 +30,6 @@ export const metadata: Metadata = {
     default: `${CALL_NAME} — Request for proposals`,
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  robots: { index: false, follow: false },
 };
 
 export default function FanzorLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 import { BackButton } from '@/app/consciousness/components/BackButton';
 import { cn } from '@/utils/styles';
-import { DEFAULT_HERO, type HeroId } from '../art/heroes';
 import { DISCUSSION_COPY } from '@/components/RfpLanding/tabs/discussion/copy';
 import { DISCUSS_SHORT, FUND_LABEL, FUND_SHORT, HERO } from '../data/content';
 import { type RfpView } from '../data/rfp';
@@ -37,15 +36,7 @@ function responsiveLabel(label: string, compact: string) {
  * and tab row lie over the hero's top in place of its own header, and a
  * third button opens the discussion.
  */
-export function Hero({
-  rfp,
-  hero = DEFAULT_HERO,
-  underTabs = false,
-}: {
-  rfp: RfpView;
-  hero?: HeroId;
-  underTabs?: boolean;
-}) {
+export function Hero({ rfp, underTabs = false }: { rfp: RfpView; underTabs?: boolean }) {
   // Keep both secondary actions on one line, even on a 320px screen.
   const second = underTabs
     ? 'min-w-0 flex-1 px-1 !gap-1.5 text-[13px] min-[380px]:text-[14px] min-[900px]:text-[15px] min-[360px]:[&>svg]:hidden min-[900px]:[&>svg]:block'
@@ -60,7 +51,7 @@ export function Hero({
         underTabs && 'tablet:-mt-[calc(68px+var(--tabs-h))]'
       )}
     >
-      <HeroArt key={hero} hero={hero} />
+      <HeroArt />
 
       {!underTabs && (
         <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 pt-5 tablet:px-10 tablet:pt-6 content-lg:px-16">

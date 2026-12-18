@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/styles';
-import { loadHero, type HeroId } from '../art/heroes';
 
 /**
- * The hero's figure (`art/heroes.ts` says which), behind the text. Its
+ * The folded ribbons and DNA behind the headline. The
  * script loads after the page is interactive, and the canvas fades in once
  * the first frame is drawn. With reduced motion (or
  * `?fanzor-motion=reduce`) it draws one finished frame, and
@@ -13,7 +12,7 @@ import { loadHero, type HeroId } from '../art/heroes';
  * start (or with `?fanzor-art=off`) the hero keeps its plain ground and
  * still reads.
  */
-export function HeroArt({ hero }: { hero: HeroId }) {
+export function HeroArt() {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
@@ -30,8 +29,8 @@ export function HeroArt({ hero }: { hero: HeroId }) {
     const colour = (name: string) => css.getPropertyValue(`--fz-${name}`).trim();
     let handle: { dispose: () => void } | null = null;
     let cancelled = false;
-    loadHero(hero)
-      .then((createHero) => {
+    import('../art/hero')
+      .then(({ createHero }) => {
         if (cancelled) return;
         handle = createHero(canvas, {
           ground: colour('ground'),
@@ -50,7 +49,7 @@ export function HeroArt({ hero }: { hero: HeroId }) {
       cancelled = true;
       handle?.dispose();
     };
-  }, [hero]);
+  }, []);
 
   return (
     <div className="fz-art" aria-hidden>
