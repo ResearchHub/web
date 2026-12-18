@@ -9,9 +9,11 @@ import { isActiveExecutionStatus, type AgentChat, type ChatExecution } from '@/t
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import type { UseAgentChatListResult } from '@/hooks/useAgentChat';
 import { isPublishedNote, type Note } from '@/types/note';
+import { ResearcherProfileProvider } from '@/contexts/ResearcherProfileContext';
 import { useAIMode } from './AIModeContext';
 import { ChatPane, chatPaneContent } from './chat/ChatPane';
 import { DocumentCard } from './chat/DocumentCard';
+import { OpenAlexSuggestionCard, proposedRecords } from './chat/OpenAlexSuggestionCard';
 import { newDraftTitle } from './copy';
 import { RfpGuidePanel } from './start/RfpGuidePanel';
 import { DocumentPane } from './document/DocumentPane';
@@ -382,16 +384,32 @@ export function WorkspacePage() {
         ? 'drafting'
         : 'working'
       : null;
-  const renderDocumentCard = useCallback(
-    (execution: ChatExecution) =>
-      execution.id === cardExecutionId ? (
-        <DocumentCard
-          title={cardTitle}
-          published={published}
-          writing={cardWriting}
-          onOpen={openDocument}
-        />
-      ) : null,
+  const renderExecutionExtra = useCallback(
+    (execution: ChatExecution) => {
+      const proposed = proposedRecords(execution);
+      return (
+        <>
+          {proposed.link.length > 0 && (
+            <OpenAlexSuggestionCard execution={execution} records={proposed.link} intent="link" />
+          )}
+          {proposed.remove.length > 0 && (
+            <OpenAlexSuggestionCard
+              execution={execution}
+              records={proposed.remove}
+              intent="remove"
+            />
+          )}
+          {execution.id === cardExecutionId && (
+            <DocumentCard
+              title={cardTitle}
+              published={published}
+              writing={cardWriting}
+              onOpen={openDocument}
+            />
+          )}
+        </>
+      );
+    },
     [cardExecutionId, cardTitle, published, cardWriting, openDocument]
   );
 
@@ -438,15 +456,17 @@ export function WorkspacePage() {
         view={shownView}
         documentWidth={{ ...documentWidth, min: DOCUMENT_MIN_WIDTH, max: documentMaxWidth }}
         chat={
-          <ChatPane
-            state={state}
-            documentMissing={doc.missing}
-            // A draft a handed-over prompt started opens with its chat already
-            // showing that prompt: only the document waits for its editor.
-            held={!panes.revealed && noteId !== state.handOffNoteId}
-            renderExecutionExtra={renderDocumentCard}
-            guideInline={rfpGuide != null && !guideBeside}
-          />
+          <ResearcherProfileProvider>
+            <ChatPane
+              state={state}
+              documentMissing={doc.missing}
+              // A draft a handed-over prompt started opens with its chat already
+              // showing that prompt: only the document waits for its editor.
+              held={!panes.revealed && noteId !== state.handOffNoteId}
+              renderExecutionExtra={renderExecutionExtra}
+              guideInline={rfpGuide != null && !guideBeside}
+            />
+          </ResearcherProfileProvider>
         }
         aside={
           guideBeside && guideGrant ? <RfpGuidePanel guide={rfpGuide} grant={guideGrant} /> : null
