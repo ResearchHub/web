@@ -35,12 +35,6 @@ const PLACES: ReadonlyArray<Place> = [
     also: ['/proposals'],
   },
   {
-    label: 'Give',
-    about: 'Fund research from any donor-advised fund (DAF), by card or by wire.',
-    href: '/give',
-    visual: 'give',
-  },
-  {
     label: 'Peer review',
     about: 'Get paid $150 to review a proposal. See which ones need reviewers.',
     href: '/peer-review',
@@ -63,6 +57,12 @@ const PLACES: ReadonlyArray<Place> = [
     about: 'Connect Claude, ChatGPT or another AI agent to find funding and follow your research.',
     href: '/agents',
     visual: 'agents',
+  },
+  {
+    label: 'Give',
+    about: 'Fund research from any donor-advised fund (DAF), by card or by wire.',
+    href: '/give',
+    visual: 'give',
   },
 ];
 
