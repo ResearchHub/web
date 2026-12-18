@@ -31,20 +31,29 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
   const linked = authors ?? [];
   const linkedIds = linked.map((author) => author.id);
   const [searching, setSearching] = useState(false);
-  const [picked, setPicked] = useState<string[]>([]);
-  const full = linked.length + picked.length >= MAX_RECORDS;
+  // The selection being edited: linked records start ticked, and unticking
+  // one removes it when saved.
+  const [chosen, setChosen] = useState<string[]>([]);
+  const full = chosen.length >= MAX_RECORDS;
+  const changed =
+    chosen.length !== linkedIds.length || chosen.some((id) => !linkedIds.includes(id));
 
   async function save(ids: string[], close = true) {
     if ((await profile.save(ids)) && close) onClose();
   }
 
   function toggle(id: string) {
-    setPicked((ids) =>
-      ids.includes(id) ? ids.filter((value) => value !== id) : full ? ids : [...ids, id]
-    );
+    setChosen((ids) => {
+      if (ids.includes(id)) return ids.filter((value) => value !== id);
+      return full ? ids : [...ids, id];
+    });
   }
 
-  const count = picked.length > 1 ? `${picked.length} records` : 'record';
+  let action = 'Save changes';
+  if (saving) action = 'Saving…';
+  else if (!linked.length)
+    action = chosen.length > 1 ? `Use ${chosen.length} records` : 'Use this profile';
+  else if (!chosen.length) action = 'Remove all records';
 
   return (
     <BaseModal
@@ -56,34 +65,22 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
       title={
         searching
           ? linked.length
-            ? 'Add an OpenAlex record'
+            ? 'Edit your OpenAlex records'
             : 'Find your OpenAlex profile'
           : 'Researcher profile'
       }
       footer={
         searching && (
           <div className="flex justify-between gap-3">
-            <Button
-              variant="ghost"
-              disabled={saving}
-              onClick={() => {
-                setSearching(false);
-                setPicked([]);
-              }}
-            >
+            <Button variant="ghost" disabled={saving} onClick={() => setSearching(false)}>
               Back
             </Button>
             <Button
-              disabled={!picked.length || saving}
-              onClick={() => save([...linkedIds, ...picked])}
+              disabled={!changed || saving}
+              variant={linked.length && !chosen.length ? 'destructive' : 'default'}
+              onClick={() => save(chosen)}
             >
-              {saving
-                ? 'Saving…'
-                : linked.length
-                  ? `Add ${count}`
-                  : picked.length > 1
-                    ? `Use ${count}`
-                    : 'Use this profile'}
+              {action}
             </Button>
           </div>
         )
@@ -96,7 +93,8 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
             .join(' ')}
           university={account?.universityName}
           orcidConnected={account?.isOrcidConnected}
-          picked={picked}
+          linkedAuthors={linked}
+          chosen={chosen}
           linked={linkedIds}
           full={full}
           onToggle={toggle}
@@ -125,13 +123,16 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
                 <Button
                   variant="outlined"
                   size="sm"
-                  disabled={authors === undefined || saving || linked.length >= MAX_RECORDS}
-                  onClick={() => setSearching(true)}
+                  disabled={authors === undefined || saving}
+                  onClick={() => {
+                    setChosen(linkedIds);
+                    setSearching(true);
+                  }}
                 >
                   {authors === undefined
                     ? 'Loading…'
                     : linked.length
-                      ? 'Add record'
+                      ? 'Add or remove'
                       : 'Find profile'}
                 </Button>
               )}
@@ -190,9 +191,9 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
 }
 
 interface ChoiceProps {
-  /** Records chosen in this search, kept across searches. */
-  picked: string[];
-  /** Records already on the account. */
+  /** The selection being edited, kept across searches. */
+  chosen: string[];
+  /** Records on the account when the picker opened. */
   linked: string[];
   /** No more records fit on the account. */
   full: boolean;
@@ -204,19 +205,40 @@ function OpenAlexPicker({
   name,
   university,
   orcidConnected,
+  linkedAuthors,
   ...choice
-}: ChoiceProps & { name: string; university?: string; orcidConnected?: boolean }) {
+}: ChoiceProps & {
+  name: string;
+  university?: string;
+  orcidConnected?: boolean;
+  /** Pinned above the search, so any of them can be unticked whatever is searched. */
+  linkedAuthors: OpenAlexAuthor[];
+}) {
   const [query, setQuery] = useState(name);
   const filter = useInstitutionFilter(university ?? '');
   const orcid = useOrcidSuggestion(Boolean(orcidConnected));
   const term = query.trim();
   const direct = /^(?:https?:\/\/(?:www\.)?openalex\.org\/)?A\d+\/?$/i.test(term);
-  const suggestion = !direct && !filter.edited && query === name ? orcid?.data : null;
+  const suggestion =
+    !direct && !filter.edited && query === name && !choice.linked.includes(orcid?.data?.id ?? '')
+      ? orcid?.data
+      : null;
   const institutionId = direct ? undefined : filter.selected?.id;
   const resolving = !direct && !filter.edited && filter.query.trim().length >= 2 && !filter.lookup;
 
   return (
     <div className="space-y-3 text-sm text-gray-600">
+      {linkedAuthors.length > 0 && (
+        <section aria-label="Your linked records" className="space-y-3">
+          <p className="text-xs font-semibold text-gray-700">
+            Your linked records. Untick one to remove it.
+          </p>
+          {linkedAuthors.map((author) => (
+            <AuthorOption key={author.id} match={author} {...choice} />
+          ))}
+          <p className="pt-1 text-xs font-semibold text-gray-700">Find more records</p>
+        </section>
+      )}
       <label className="relative block">
         <span className="sr-only">Name or OpenAlex author ID</span>
         <Search className="absolute left-3 top-3 h-4 w-4 text-gray-500" aria-hidden />
@@ -336,7 +358,7 @@ function AuthorResults({
   return (
     <div className="space-y-3">
       {search.matches
-        .filter((match) => match.id !== suggestedId)
+        .filter((match) => match.id !== suggestedId && !choice.linked.includes(match.id))
         .map((match) => (
           <AuthorOption key={match.id} match={match} {...choice} />
         ))}
@@ -375,7 +397,7 @@ function AuthorResults({
 function AuthorOption({
   match,
   suggested,
-  picked,
+  chosen,
   linked,
   full,
   onToggle,
@@ -383,7 +405,7 @@ function AuthorOption({
 }: ChoiceProps & { match: OpenAlexAuthor; suggested?: boolean }) {
   const { ref, reply } = useRecentPublications(match.id);
   const isLinked = linked.includes(match.id);
-  const checked = isLinked || picked.includes(match.id);
+  const checked = chosen.includes(match.id);
   return (
     <div
       ref={ref}
@@ -392,23 +414,23 @@ function AuthorOption({
         checked ? 'border-primary-500 bg-primary-50' : 'border-gray-200'
       )}
     >
-      <label
-        className={cn(
-          'flex items-start gap-3 px-3 pt-3',
-          isLinked ? 'cursor-default' : 'cursor-pointer'
-        )}
-      >
+      <label className="flex cursor-pointer items-start gap-3 px-3 pt-3">
         <input
           type="checkbox"
-          disabled={saving || isLinked || (full && !checked)}
+          disabled={saving || (full && !checked)}
           checked={checked}
           onChange={() => onToggle(match.id)}
           className="mt-1 shrink-0 accent-primary-500"
         />
         <span className="min-w-0">
           {isLinked && (
-            <span className="mb-1 block text-xs font-semibold text-gray-700">
-              Already linked to your account
+            <span
+              className={cn(
+                'mb-1 block text-xs font-semibold',
+                checked ? 'text-gray-700' : 'text-red-600'
+              )}
+            >
+              {checked ? 'Linked to your account' : 'Will be removed when you save'}
             </span>
           )}
           {suggested && !isLinked && (
