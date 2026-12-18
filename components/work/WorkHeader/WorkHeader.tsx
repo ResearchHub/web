@@ -55,6 +55,17 @@ interface WorkHeaderProps {
     badges?: ReactNode;
   };
   /**
+   * Show the title at the top of the page's own column, with no cover or band
+   * behind it, the buttons beside it. Tabs, subtitle and primary action are
+   * left to the page, as with a cover.
+   */
+  inline?: {
+    /** The line over the title, e.g. the RFP it answers. */
+    lead?: ReactNode;
+    /** Beside the lead, e.g. "Fundraise closed"; unset, a foundation bounty's badge if it has one. */
+    badges?: ReactNode;
+  };
+  /**
    * The work's details open in a sheet from the header (WorkInsightsDrawer).
    * A page that has no such sheet leaves the button out.
    */
@@ -81,6 +92,7 @@ export function WorkHeader({
   tabs: tabsOverride,
   reviewsTabUrl: reviewsTabUrlOverride,
   cover,
+  inline,
   hideInsightsButton = false,
   insightsInSidebar = false,
   contentWidth = 'narrow',
@@ -171,7 +183,10 @@ export function WorkHeader({
     <WorkHeaderBountyEyebrow bountyDisplay={bountyDisplay} reviewsUrl={reviewsUrl} />
   ) : undefined;
 
-  const baseEyebrow = cover?.badges === undefined ? defaultEyebrow : cover.badges;
+  const badgesOverride = cover ? cover.badges : inline?.badges;
+  const baseEyebrow = badgesOverride === undefined ? defaultEyebrow : badgesOverride;
+  // A cover's or an inline title's buttons sit quietly beside it, on every screen.
+  const isQuiet = Boolean(cover || inline);
 
   // Papers, posts, and proposals carry their moderation state at the top level.
   // Grants are exempt (their post stays APPROVED; grant.status drives their own
@@ -196,7 +211,7 @@ export function WorkHeader({
   // On a cover the buttons share one white chip, so they drop their own fill.
   const btnClass = cn(
     'p-2 flex items-center justify-center rounded-lg text-gray-600 transition-colors',
-    cover ? 'hover:bg-gray-100' : 'bg-gray-100 hover:bg-gray-200'
+    isQuiet ? 'hover:bg-gray-100' : 'bg-gray-100 hover:bg-gray-200'
   );
 
   const shareButton = (
@@ -205,7 +220,7 @@ export function WorkHeader({
       aria-disabled={!canPublicShare}
       className={cn(
         btnClass,
-        !cover && '!hidden lg:!flex',
+        !isQuiet && '!hidden lg:!flex',
         !canPublicShare && 'opacity-50 cursor-not-allowed'
       )}
       aria-label={shareBlockReason ?? 'Share'}
@@ -215,7 +230,7 @@ export function WorkHeader({
   );
 
   const actionBar = (
-    <div className={cn('flex items-center', cover ? 'gap-0.5' : 'gap-3')}>
+    <div className={cn('flex items-center', isQuiet ? 'gap-0.5' : 'gap-3')}>
       {!hideInsightsButton && (
         <button
           onClick={() => setInsightsOpen(true)}
@@ -230,7 +245,7 @@ export function WorkHeader({
         shareButton
       ) : (
         <Tooltip content={shareBlockReason} position="bottom" width="w-52" theme="dark">
-          <span className={cn(!cover && 'hidden lg:inline-flex')}>{shareButton}</span>
+          <span className={cn(!isQuiet && 'hidden lg:inline-flex')}>{shareButton}</span>
         </Tooltip>
       )}
       <BaseMenu
@@ -241,7 +256,7 @@ export function WorkHeader({
           </button>
         }
       >
-        {!cover && (
+        {!isQuiet && (
           <div className="lg:hidden">
             <BaseMenuItem disabled={!canPublicShare} onSelect={shareAction}>
               <Share className="h-4 w-4 mr-2 shrink-0" />
@@ -266,7 +281,23 @@ export function WorkHeader({
 
   return (
     <>
-      {cover ? (
+      {inline ? (
+        <header className={cn('min-w-0', className)}>
+          {/* Share and the menu end the line over the title, so the title takes
+              the column's whole width. */}
+          <div className="mb-2.5 flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+              {inline.lead}
+              {resolvedEyebrow}
+            </div>
+            <div className="-my-2 -mr-2 shrink-0">{actionBar}</div>
+          </div>
+          {preTitle && <div className="mb-2">{preTitle}</div>}
+          <h1 className="text-pretty text-[28px] font-semibold leading-[1.15] tracking-tight text-gray-900 sm:text-[34px]">
+            {work.title}
+          </h1>
+        </header>
+      ) : cover ? (
         <WorkCover
           title={work.title}
           eyebrow={cover.eyebrow}
