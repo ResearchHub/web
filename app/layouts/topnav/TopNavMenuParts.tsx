@@ -4,12 +4,38 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Coins, type LucideIcon } from 'lucide-react';
+import { PHONE_CARD } from '@/components/ui/form/BaseMenu';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
+import { cn } from '@/utils/styles';
 import { MENU_ROW, MENU_SEPARATOR } from '../components/HelpMenuItems';
 import { CURRENCIES } from '../components/helpLinks';
 
 export function MenuSeparator({ className }: { readonly className?: string }) {
   return <DropdownMenu.Separator className={className ?? MENU_SEPARATOR} />;
+}
+
+/**
+ * Rows that belong together in a `phonePanel` menu: their own white card on
+ * phones, 8px below the card before; from tablet up, a hairline above them
+ * instead, unless they come first.
+ */
+export function MenuGroup({
+  first = false,
+  className,
+  children,
+}: {
+  readonly first?: boolean;
+  readonly className?: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <>
+      {!first && <MenuSeparator className={cn(MENU_SEPARATOR, 'hidden tablet:!block')} />}
+      <DropdownMenu.Group className={cn(PHONE_CARD, !first && 'mt-2 tablet:!mt-0', className)}>
+        {children}
+      </DropdownMenu.Group>
+    </>
+  );
 }
 
 /** A row that goes to a page of the app. */

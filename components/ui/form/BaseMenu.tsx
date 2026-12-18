@@ -16,7 +16,25 @@ interface BaseMenuProps {
   disabled?: boolean;
   sameWidth?: boolean;
   open?: boolean;
+  /**
+   * On phones, lift the menu off the page: dim the page behind it, span the
+   * screen's width (8px in from each edge) and sit on a grey surface, for
+   * content laid out in white cards (see `PHONE_CARD`). From tablet up it is
+   * the usual white popover, so `className` sets the look there with
+   * `tablet:!` classes.
+   */
+  phonePanel?: boolean;
 }
+
+/**
+ * A white card on a `phonePanel` menu's grey surface, holding a group of
+ * rows. From tablet up the card falls away and the rows sit on the menu.
+ */
+export const PHONE_CARD =
+  'rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/[0.04] tablet:!rounded-none tablet:!bg-transparent tablet:!p-0 tablet:!shadow-none tablet:!ring-0';
+
+const PHONE_PANEL =
+  'w-[calc(100vw-16px)] rounded-2xl border-0 bg-gray-100 p-2 shadow-2xl ring-1 ring-black/10 tablet:!w-auto tablet:!rounded-xl tablet:!border tablet:!bg-white tablet:!p-1.5 tablet:!shadow-lg tablet:!ring-0';
 
 export const BaseMenu: FC<BaseMenuProps> = ({
   children,
@@ -29,6 +47,7 @@ export const BaseMenu: FC<BaseMenuProps> = ({
   disabled = false,
   sameWidth = false,
   open,
+  phonePanel = false,
 }) => {
   const [isOpenInternal, setIsOpenInternal] = useState(false);
 
@@ -55,6 +74,18 @@ export const BaseMenu: FC<BaseMenuProps> = ({
         {trigger}
       </DropdownMenu.Trigger>
 
+      {/* Dims the page on phones, so the menu reads as a layer above it. A
+          tap on it lands outside the menu, which closes it. Its own portal,
+          as a portal holds one element. */}
+      {phonePanel && (
+        <DropdownMenu.Portal>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 animate-scrim-in bg-gray-900/30 tablet:!hidden"
+            style={{ zIndex: 99999 }}
+          />
+        </DropdownMenu.Portal>
+      )}
       <DropdownMenu.Portal>
         {/*
           Grows out of the trigger at every screen width. On a phone it stays
@@ -71,6 +102,7 @@ export const BaseMenu: FC<BaseMenuProps> = ({
             'origin-[var(--radix-dropdown-menu-content-transform-origin)] animate-menu-in data-[state=closed]:animate-menu-out',
             // Finger-sized rows on touch screens; mouse users keep the compact ones.
             '[@media(pointer:coarse)]:[&_[role^=menuitem]]:min-h-11',
+            phonePanel && PHONE_PANEL,
             className
           )}
           style={{
