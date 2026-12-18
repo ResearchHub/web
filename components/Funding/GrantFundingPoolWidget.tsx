@@ -284,6 +284,12 @@ export function GrantFundingPoolWidget({
       {!canApply && !isOpen && (
         <p className="mt-3 text-center text-xs text-white/60">This RFP is closed</p>
       )}
+
+      {fundingPool.amountRefunded.rsc > 0 && (
+        <p className="mt-1 text-center text-xs text-white/60">
+          {format(fundingPool.amountRefunded)} refunded to contributors
+        </p>
+      )}
     </FundingCard>
   );
 }
