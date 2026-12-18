@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
-import { MoreHorizontal, Trash2 } from 'lucide-react';
+import { History, MoreHorizontal, Trash2 } from 'lucide-react';
 import { DeleteDraftModal } from '@/components/modals/DeleteDraftModal';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { useFundingNotes } from '@/contexts/FundingNotesContext';
@@ -20,12 +20,15 @@ interface DraftMenuProps {
   readonly triggerClassName?: string;
   /** Which edge of the button the menu lines up with: its start, or its end at a right-hand corner. */
   readonly align?: 'start' | 'end';
+  /** Offers the draft's version history, where the place has it to show. */
+  readonly onShowHistory?: () => void;
 }
 
 /**
  * A draft's ⋯ menu, in the sidebar and at the open document's corner:
- * delete, behind a confirmation. The draft leaves the sidebar at once, and
- * deleting the one open in the workspace goes to My Funding.
+ * version history where the place shows it, and delete, behind a
+ * confirmation. The draft leaves the sidebar at once, and deleting the one
+ * open in the workspace goes to My Funding.
  */
 export function DraftMenu({
   noteId,
@@ -33,6 +36,7 @@ export function DraftMenu({
   isOpen = false,
   triggerClassName,
   align = 'start',
+  onShowHistory,
 }: DraftMenuProps) {
   const router = useRouter();
   const { remove } = useFundingNotes();
@@ -59,7 +63,7 @@ export function DraftMenu({
       <BaseMenu
         align={align}
         sideOffset={4}
-        className="w-40 rounded-xl p-1"
+        className="w-44 rounded-xl p-1"
         trigger={
           <button
             type="button"
@@ -74,6 +78,12 @@ export function DraftMenu({
           </button>
         }
       >
+        {onShowHistory && (
+          <BaseMenuItem onSelect={onShowHistory} className="gap-2">
+            <History className="h-3.5 w-3.5" aria-hidden="true" />
+            Version history
+          </BaseMenuItem>
+        )}
         <BaseMenuItem
           onSelect={() => setConfirming(true)}
           className="gap-2 text-red-600 focus:bg-red-50 focus:text-red-700"

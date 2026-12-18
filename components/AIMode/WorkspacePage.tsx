@@ -411,6 +411,10 @@ export function WorkspacePage() {
   // chat streams.
   const isDraft = listed?.isDraft === true;
   const draftTitle = docTitle?.trim() || 'Untitled';
+  // Held with the document it was opened for, like a publish request.
+  const [historyOpenFor, setHistoryOpenFor] = useState<number | null>(null);
+  const historyOpen = historyOpenFor != null && historyOpenFor === noteId;
+  const closeHistory = useCallback(() => setHistoryOpenFor(null), []);
   const draftMenu = useMemo(
     () =>
       isDraft && noteId != null ? (
@@ -420,6 +424,7 @@ export function WorkspacePage() {
           isOpen
           align="end"
           triggerClassName="h-8 w-8 bg-white/90 backdrop-blur-sm"
+          onShowHistory={() => setHistoryOpenFor(noteId)}
         />
       ) : null,
     [isDraft, noteId, draftTitle]
@@ -463,6 +468,8 @@ export function WorkspacePage() {
               onReady={panes.setDocumentReady}
               publishRequested={publishRequested}
               onPublishRequestHandled={handlePublishRequest}
+              historyOpen={historyOpen}
+              onHistoryClose={closeHistory}
             />
           ) : null
         }

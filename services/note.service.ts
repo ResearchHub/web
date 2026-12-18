@@ -3,6 +3,7 @@ import {
   buildNoteDetailsPayload,
   transformNote,
   transformNoteContent,
+  transformNoteHistory,
   transformNoteWithContent,
 } from '@/types/note';
 import type {
@@ -10,6 +11,7 @@ import type {
   NoteAccess,
   NoteContent,
   NoteDetailsUpdate,
+  NoteHistory,
   NoteWithContent,
 } from '@/types/note';
 import { ID } from '@/types/root';
@@ -46,6 +48,8 @@ export interface UpdateNoteContentParams {
   plain_text?: string;
   full_src?: string;
   full_json?: string;
+  /** The version this one was derived from; set by a restore. */
+  parent_version?: number;
 }
 
 export interface UpdateNoteParams {
@@ -266,6 +270,29 @@ export class NoteService {
     } catch (error) {
       throw new NoteError(
         extractApiErrorMessage(error, 'Failed to fetch note version'),
+        undefined,
+        error instanceof ApiError ? error.status : undefined
+      );
+    }
+  }
+
+  /**
+   * A note's version history, newest first and without content: fetch one
+   * with getNoteVersion to show or restore it. Runs of editor autosaves come
+   * folded into one entry.
+   * @throws {NoteError} When the request fails or parameters are invalid
+   */
+  static async getNoteHistory(noteId: ID): Promise<NoteHistory> {
+    if (!noteId) {
+      throw new NoteError('Missing note ID', 'INVALID_PARAMS');
+    }
+
+    try {
+      const response = await ApiClient.get<any>(`${this.BASE_PATH}/note/${noteId}/versions/`);
+      return transformNoteHistory(response);
+    } catch (error) {
+      throw new NoteError(
+        extractApiErrorMessage(error, 'Failed to fetch note history'),
         undefined,
         error instanceof ApiError ? error.status : undefined
       );
