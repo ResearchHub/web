@@ -9,8 +9,8 @@ import { CLOSING_BAND_SHADER } from './closingBandShader';
 import { useHomeAnalytics } from './homeAnalytics';
 import { useSeenOnce } from './useSeenOnce';
 
-/** The dark ground the closing band's shader draws on, which the footer under it keeps. */
-export const CLOSING_GROUND = 'bg-[#02040c]';
+/** The dark ground the closing band's shader draws on. */
+const CLOSING_GROUND = 'bg-[#02040c]';
 
 /**
  * The end of the homepage, about the hero's height: an invitation to join, in

@@ -5,6 +5,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   BadgeCheck,
   Bell,
+  Bot,
   FileText,
   HandCoins,
   LogOut,
@@ -26,7 +27,7 @@ import { signOutUser } from '@/utils/auth';
 import { formatBadgeCount, formatRSC } from '@/utils/number';
 import { cn } from '@/utils/styles';
 import { MENU_ROW } from '../components/HelpMenuItems';
-import { MenuLink, MenuSeparator } from './TopNavMenuParts';
+import { CurrencyRow, MenuLink, MenuSeparator } from './TopNavMenuParts';
 
 const COUNT_PILL =
   'rounded-full bg-primary-600 px-1.5 text-[10px] font-medium leading-4 text-white';
@@ -34,13 +35,13 @@ const COUNT_PILL =
 /**
  * The avatar's menu in the top bar. It opens with who is signed in (avatar,
  * name with the verified check, and email, as the site's menu had them), which
- * goes to their profile; then My funding, Drafts (in My funding), notifications
- * and settings;
- * moderation and Expert Finder for those who have them; Verify account for
- * those who haven't; then signing out. On a phone, where the bar has no wallet
- * or notification icon, it lists My wallet and the avatar carries the unread
- * count. The site's places, Publish and help are in the ☰ menu at the bar's
- * left.
+ * goes to their profile; then My funding, Drafts (in My funding), notifications,
+ * settings, connecting an AI agent through our MCP server (/agents) and the
+ * currency money is shown in; moderation and Expert Finder for those who have
+ * them; Verify account for those who haven't; then signing out. On a phone,
+ * where the bar has no wallet or notification icon, it lists My wallet and
+ * the avatar carries the unread count. Help and the site's places are in
+ * Explore (SiteNav), and the places in the footer too.
  */
 export function TopNavAccountMenu({
   user,
@@ -167,6 +168,19 @@ export function TopNavAccountMenu({
       <MenuLink href="/settings" icon={Settings}>
         Settings
       </MenuLink>
+      {/* How to connect Claude, ChatGPT or another agent to our MCP server. */}
+      <MenuLink
+        href="/agents"
+        icon={Bot}
+        trailing={
+          <span className="rounded bg-gray-100 px-1 text-[10px] font-semibold tracking-wide text-gray-500">
+            MCP
+          </span>
+        }
+      >
+        Connect an AI agent
+      </MenuLink>
+      <CurrencyRow />
 
       {canFindExperts && (
         <>

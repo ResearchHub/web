@@ -5,8 +5,8 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HomeAudienceContext, useHomeAnalytics } from '../homeAnalytics';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { FundedWall } from '../FundedWall';
-import { HomeFooter } from '../HomeFooter';
 import { useOpenFunding } from '../useOpenFunding';
 import {
   PITCH,
@@ -309,7 +309,7 @@ function Page() {
               </p>
               <FundedWall className="mt-12" />
             </section>
-            <HomeFooter />
+            <SiteFooter />
           </div>
         </div>
       </MotionConfig>

@@ -7,7 +7,6 @@ import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeClosingBand } from './HomeClosingBand';
-import { HomeFooter } from './HomeFooter';
 import { HomeAudienceContext, useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS, type HomeAudience } from './homeLayout';
 import { HomeHeroBand } from './hero/HomeHeroBand';
@@ -66,13 +65,8 @@ export function HomePage({
     <HomeAudienceContext.Provider value={audience}>
       <PageLayout
         topBar="home"
-        bottomBanner={
-          <>
-            {/* An invitation to join, with Sign up: not for members. */}
-            {visitor && <HomeClosingBand />}
-            <HomeFooter />
-          </>
-        }
+        // An invitation to join, with Sign up: not for members.
+        bottomBanner={visitor ? <HomeClosingBand /> : undefined}
       >
         {!heroClosed && (
           <HomeHeroBand audience={audience} onClose={visitor ? undefined : closeHero} />
