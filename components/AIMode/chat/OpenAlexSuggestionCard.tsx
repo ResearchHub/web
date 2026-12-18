@@ -77,12 +77,8 @@ export function OpenAlexSuggestionCard({
     >
       <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
       <p className="mt-1 text-xs text-gray-500">
-        {alreadyApplied
-          ? 'Your linked records have changed since this suggestion. Review the current selection before saving.'
-          : intent === 'link'
-            ? 'The assistant found these records. Check the ones that belong to you.'
-            : 'The assistant suggested removing these records. Check any you want to keep.'}{' '}
-        Only checked records from this list will be linked when you save.
+        {alreadyApplied ? CHANGED_SINCE : INTROS[intent]} Only checked records from this list will
+        be linked when you save.
       </p>
       <ul className="mt-3 space-y-2">
         {records.map((author) => (
@@ -169,6 +165,14 @@ function ConfirmedRecords({
     </section>
   );
 }
+
+const INTROS = {
+  link: 'The assistant found these records. Check the ones that belong to you.',
+  remove: 'The assistant suggested removing these records. Check any you want to keep.',
+} as const;
+
+const CHANGED_SINCE =
+  'Your linked records have changed since this suggestion. Review the current selection before saving.';
 
 const TITLES = {
   link: ['Is this your OpenAlex record?', 'Are these your OpenAlex records?'],
