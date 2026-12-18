@@ -56,7 +56,7 @@ export const IDEAS = [
 
 export const ITEMS_HEAD: Headline = { text: 'Did nature build a', emphasis: 'gene editor?' };
 export const ITEMS_LEAD =
-  'Scientists have built gene editors by joining two enzymes. Claude found six candidates that may already exist in nature.[[catalog]]';
+  'Scientists have built gene editors by joining two enzymes. Claude found six candidates that may already exist in nature.[[catalog]] So far this is a computational prediction from sequence data. We are looking for a lab to test whether these proteins exist as single fusions and whether both enzymes act at the same target site.';
 export const ITEMS = [
   {
     n: 1,
