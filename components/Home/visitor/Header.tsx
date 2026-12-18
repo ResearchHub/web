@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { SiteNav } from '@/app/layouts/topnav/SiteNav';
+import { Icon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 import { CONCIERGE } from '@/constants/concierge';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
@@ -31,10 +32,12 @@ export function Header({ className }: { readonly className?: string }) {
   return (
     <header className={cn('flex h-16 items-center bg-white', className)}>
       <Link href="/" aria-label="ResearchHub home" className={cn('rounded-sm', FOCUS)}>
-        <Logo size={28} loading="eager" />
+        {/* Phones get the flask alone. */}
+        <Icon name="flaskFrame" size={30} color="#3971ff" className="block tablet:!hidden" />
+        <Logo size={28} loading="eager" className="hidden tablet:!block" />
       </Link>
-      {/* 4px down, to line up with the wordmark (see SiteNav). */}
-      <div className="ml-4 flex translate-y-1 items-center tablet:!ml-6">
+      {/* From tablet up 4px down, to line up with the wordmark (see SiteNav). */}
+      <div className="ml-4 flex items-center tablet:!ml-6 tablet:translate-y-1">
         <SiteNav shape="square" />
       </div>
       <nav className="ml-auto flex items-center gap-7">
