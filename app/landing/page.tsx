@@ -3,9 +3,9 @@ import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { HomePage } from '@/components/Home/HomePage';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
-  title: 'Fund the science you want answered',
+  title: 'Fund research. Or get yours funded.',
   description:
-    'Describe what you want science to find out. ResearchHub drafts a request for proposals (RFP) that scientists can apply to, and you fund the best plan.',
+    'Say what you want to fund, or what you need funding to study. ResearchHub drafts the request for proposals (RFP) or the proposal from that one sentence.',
   url: '/',
 });
 
