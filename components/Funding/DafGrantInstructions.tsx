@@ -8,6 +8,7 @@ import { cn } from '@/utils/styles';
 import type { DafGrant } from '@/types/dafGrant';
 import { DafProviderLogo } from './DafProviderPicker';
 import {
+  CharitableFundLine,
   CopyFields,
   GiftStep,
   GiftSummary,
@@ -71,7 +72,7 @@ export function DafGrantInstructions({
         icon={<DafProviderLogo provider={grant.sponsor} className="h-10 w-10" />}
         title={`${grantUsd} from ${sponsor.url ? sponsor.name : 'your DAF'}`}
       >
-        It goes to ResearchHub&apos;s 501(c)(3) fund.
+        <CharitableFundLine />
       </GiftSummary>
 
       <ol className="space-y-6 text-sm text-gray-600">

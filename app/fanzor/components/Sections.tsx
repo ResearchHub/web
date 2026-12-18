@@ -1,7 +1,7 @@
 import { ArrowRight, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { APPLY_LABEL, DETAILS, FAQ, REFERENCES } from '../data/content';
 import { ApplyLink } from './Actions';
 import { Cited, ON_DARK, Section } from './Parts';
@@ -62,7 +62,7 @@ function Questions({ id, title, entries }: { id: string; title: string; entries:
 /**
  * Who hosts the call. The description is ResearchHub's own (researchhub.com
  * and /about) and is the same on every RFP page; the figures are the dated
- * track record the Giving page shows.
+ * track record in `constants/trackRecord.ts`.
  */
 export function AboutResearchHub() {
   const stats = [

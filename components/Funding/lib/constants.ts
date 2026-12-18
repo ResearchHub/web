@@ -102,6 +102,12 @@ export type DafProvider = 'ENDAOMENT' | DafSponsor;
 export const dafProviderPaymentMethod = (provider: DafProvider): DafPaymentMethod =>
   provider === 'ENDAOMENT' ? 'endaoment' : 'daf_grant';
 
+/**
+ * The ResearchHub Charitable Fund's public page at Endaoment. ResearchHub is a company; Endaoment,
+ * a 501(c)(3), holds the fund that DAF gifts and wires go to.
+ */
+export const RESEARCHHUB_FUND_URL = 'https://app.endaoment.org/researchhub';
+
 /** The 501(c)(3) a donor's DAF sponsor pays; it holds the ResearchHub Charitable Fund. */
 export const DAF_GRANT_PAYEE = { name: 'Endaoment', ein: '84-4661797' } as const;
 
