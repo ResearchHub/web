@@ -17,11 +17,12 @@ interface BaseMenuProps {
   sameWidth?: boolean;
   open?: boolean;
   /**
-   * On phones, lift the menu off the page: dim the page behind it, span the
-   * screen's width (8px in from each edge) and sit on a grey surface, for
-   * content laid out in white cards (see `PHONE_CARD`). From tablet up it is
-   * the usual white popover, so `className` sets the look there with
-   * `tablet:!` classes.
+   * For the top bar's menus. On phones the menu spans the screen's width (8px
+   * in from each edge) on a grey surface, for content laid out in white cards
+   * (see `PHONE_CARD`); from tablet up it is the usual white popover, so
+   * `className` sets the look there with `tablet:!` classes. At every width it
+   * leaves the page live (non-modal), so a tap on the bar's next button
+   * closes this menu and opens that one.
    */
   phonePanel?: boolean;
 }
@@ -33,7 +34,8 @@ interface BaseMenuProps {
 export const PHONE_CARD =
   'rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/[0.04] tablet:!rounded-none tablet:!bg-transparent tablet:!p-0 tablet:!shadow-none tablet:!ring-0';
 
-const PHONE_PANEL =
+/** A `phonePanel` menu's grey surface; also search's panel on phones. */
+export const PHONE_PANEL =
   'w-[calc(100vw-16px)] rounded-2xl border-0 bg-gray-100 p-2 shadow-2xl ring-1 ring-black/10 tablet:!w-auto tablet:!rounded-xl tablet:!border tablet:!bg-white tablet:!p-1.5 tablet:!shadow-lg tablet:!ring-0';
 
 export const BaseMenu: FC<BaseMenuProps> = ({
@@ -69,23 +71,11 @@ export const BaseMenu: FC<BaseMenuProps> = ({
   };
 
   return (
-    <DropdownMenu.Root open={isOpen} onOpenChange={handleOpenChange}>
+    <DropdownMenu.Root open={isOpen} onOpenChange={handleOpenChange} modal={!phonePanel}>
       <DropdownMenu.Trigger disabled={disabled} asChild>
         {trigger}
       </DropdownMenu.Trigger>
 
-      {/* Dims the page on phones, so the menu reads as a layer above it. A
-          tap on it lands outside the menu, which closes it. Its own portal,
-          as a portal holds one element. */}
-      {phonePanel && (
-        <DropdownMenu.Portal>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 animate-scrim-in bg-gray-900/30 tablet:!hidden"
-            style={{ zIndex: 99999 }}
-          />
-        </DropdownMenu.Portal>
-      )}
       <DropdownMenu.Portal>
         {/*
           Grows out of the trigger at every screen width. On a phone it stays

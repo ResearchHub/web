@@ -1,18 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ComponentProps, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { DraftSwitcher } from '@/components/AIMode/shell/DraftSwitcher';
 import { WORKSPACE_PATH } from '@/components/AIMode/workspaceUrl';
 import { SearchModal } from '@/components/Search/SearchModal';
+import { SearchPopover } from '@/components/Search/SearchPopover';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { useTopBarSlot } from '@/contexts/TopBarSlotContext';
 import { useUser } from '@/contexts/UserContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
 import { HelpBarButton } from '../components/HelpBarButton';
 import { PublishMenu } from '../PublishMenu';
@@ -47,6 +49,8 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
   const slot = useTopBarSlot();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const openSearch = () => setIsSearchOpen(true);
+  // Phones open search in a panel under its button, like the bar's menus.
+  const isPhone = useMediaQuery('(max-width: 767px)') === true;
   const rsc = useRscDelta(user);
   const logIn = () => showAuthModal();
 
@@ -99,18 +103,13 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
                 <SiteNav />
               </div>
               <span aria-hidden className="flex-1" />
-              {searchable && (
+              {searchable &&
                 // An icon at every width, to keep the bar clean; ⌘K opens it too.
-                <button
-                  type="button"
-                  onClick={openSearch}
-                  aria-label="Search"
-                  title="Search (⌘K)"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100"
-                >
-                  <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-                </button>
-              )}
+                (isPhone ? (
+                  <SearchPopover trigger={<SearchButton />} />
+                ) : (
+                  <SearchButton onClick={openSearch} />
+                ))}
             </>
           )}
 
@@ -153,7 +152,9 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
         </div>
       </div>
 
-      {searchable && <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />}
+      {searchable && !isPhone && (
+        <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      )}
     </>
   );
 }
@@ -176,5 +177,20 @@ function OpenTitle({ title }: { readonly title: string }) {
         <DraftSwitcher title={title} />
       )}
     </div>
+  );
+}
+
+/** The top bar's search icon; a trigger on phones, a button for the modal from tablet up. */
+function SearchButton(props: ComponentProps<'button'>) {
+  return (
+    <button
+      type="button"
+      aria-label="Search"
+      title="Search (⌘K)"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 data-[state=open]:bg-gray-100"
+      {...props}
+    >
+      <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+    </button>
   );
 }

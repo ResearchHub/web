@@ -78,11 +78,6 @@ export default {
           '0%': { opacity: '1', transform: 'scale(1)' },
           '100%': { opacity: '0', transform: 'scale(0.95)' },
         },
-        // The page dimming behind a menu on a phone.
-        'scrim-in': {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
         // Light streak sweeping across an element. The skew is baked in because
         // the animated transform would otherwise override a skew utility class.
         shimmer: {
@@ -138,7 +133,6 @@ export default {
         'take-off': 'take-off 0.8s both',
         'menu-in': 'menu-in 0.15s cubic-bezier(0.16, 1, 0.3, 1)',
         'menu-out': 'menu-out 0.1s ease-in both',
-        'scrim-in': 'scrim-in 0.2s ease-out',
         'text-shine': 'text-shine 2.25s cubic-bezier(0.25, 0.1, 0.25, 1) infinite',
         // Callers stagger each heart with their own delay and duration; `both`
         // keeps a heart hidden until its delay is up.
