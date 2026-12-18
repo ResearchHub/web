@@ -13,6 +13,7 @@ import type { JSONContent } from '@tiptap/core';
 
 import type { AgentFile } from './agentFile';
 import type { EffortLevel } from './agentModels';
+import type { RawOpenAlexAuthor } from './researcherProfile';
 
 export type ExecutionStatus =
   | 'PENDING'
@@ -87,6 +88,12 @@ export interface ChatToolCallActivity {
    * of the chat's ranked list the call left, so a table beside it can refetch.
    */
   list_version?: number | null;
+  /**
+   * Present only on a succeeded `suggest_openalex_records`: records the
+   * assistant believes are the user's. Nothing is saved until the user links
+   * them from the card the chat shows.
+   */
+  openalex_records?: RawOpenAlexAuthor[] | null;
   /** Citations (≤5), only on success. */
   sources?: ChatActivitySource[] | null;
 }

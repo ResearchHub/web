@@ -4,6 +4,10 @@ import { ApiError } from '@/services/types';
 import { ResearcherProfileService } from '@/services/researcherProfile.service';
 import type { OpenAlexAuthor, OpenAlexInstitution } from '@/types/researcherProfile';
 
+// Each mounted copy keeps its own state. A save tells the others, so the chat's
+// chip follows records linked from a suggestion card on the same page.
+const savedListeners = new Set<(authors: OpenAlexAuthor[]) => void>();
+
 /** The host keys this hook's component by account. */
 export function useResearcherProfile() {
   // OpenAlex can split one person across records, so an account links several.
@@ -28,11 +32,18 @@ export function useResearcherProfile() {
     };
   }, [attempt]);
 
+  useEffect(() => {
+    savedListeners.add(setAuthors);
+    return () => {
+      savedListeners.delete(setAuthors);
+    };
+  }, []);
+
   async function save(ids: string[]) {
     setSaving(true);
     try {
       const saved = await ResearcherProfileService.save(ids);
-      setAuthors(saved);
+      for (const listener of savedListeners) listener(saved);
       toast.success(
         saved.length ? 'OpenAlex profile saved to your account' : 'OpenAlex profile disconnected'
       );

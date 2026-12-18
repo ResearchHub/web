@@ -12,6 +12,7 @@ import { isPublishedNote, type Note } from '@/types/note';
 import { useAIMode } from './AIModeContext';
 import { ChatPane, chatPaneContent } from './chat/ChatPane';
 import { DocumentCard } from './chat/DocumentCard';
+import { OpenAlexSuggestionCard, suggestedRecords } from './chat/OpenAlexSuggestionCard';
 import { newDraftTitle } from './copy';
 import { RfpGuidePanel } from './start/RfpGuidePanel';
 import { DocumentPane } from './document/DocumentPane';
@@ -382,16 +383,23 @@ export function WorkspacePage() {
         ? 'drafting'
         : 'working'
       : null;
-  const renderDocumentCard = useCallback(
-    (execution: ChatExecution) =>
-      execution.id === cardExecutionId ? (
-        <DocumentCard
-          title={cardTitle}
-          published={published}
-          writing={cardWriting}
-          onOpen={openDocument}
-        />
-      ) : null,
+  const renderExecutionExtra = useCallback(
+    (execution: ChatExecution) => {
+      const suggested = suggestedRecords(execution);
+      return (
+        <>
+          {suggested.length > 0 && <OpenAlexSuggestionCard suggested={suggested} />}
+          {execution.id === cardExecutionId && (
+            <DocumentCard
+              title={cardTitle}
+              published={published}
+              writing={cardWriting}
+              onOpen={openDocument}
+            />
+          )}
+        </>
+      );
+    },
     [cardExecutionId, cardTitle, published, cardWriting, openDocument]
   );
 
@@ -444,7 +452,7 @@ export function WorkspacePage() {
             // A draft a handed-over prompt started opens with its chat already
             // showing that prompt: only the document waits for its editor.
             held={!panes.revealed && noteId !== state.handOffNoteId}
-            renderExecutionExtra={renderDocumentCard}
+            renderExecutionExtra={renderExecutionExtra}
             guideInline={rfpGuide != null && !guideBeside}
           />
         }

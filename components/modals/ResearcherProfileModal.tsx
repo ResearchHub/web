@@ -16,7 +16,7 @@ import type { OpenAlexAuthor } from '@/types/researcherProfile';
 import { cn } from '@/utils/styles';
 
 // Matches the backend's limit on records per account.
-const MAX_RECORDS = 10;
+export const MAX_RECORDS = 10;
 
 interface Props {
   profile: ReturnType<typeof useResearcherProfile>;
@@ -441,7 +441,7 @@ function AuthorOption({
   );
 }
 
-function AuthorDetails({ author }: { author: OpenAlexAuthor }) {
+export function AuthorDetails({ author }: { readonly author: OpenAlexAuthor }) {
   const metrics = [
     author.works != null && `${author.works.toLocaleString()} publications`,
     author.citations != null && `${author.citations.toLocaleString()} citations`,
