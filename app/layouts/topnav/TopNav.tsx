@@ -20,7 +20,7 @@ import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
 import { SiteNav } from './SiteNav';
 
-/** The flask alone, where the bar keeps its room for other things. */
+/** The flask alone: on phones, and beside what the workspace has open. */
 const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
@@ -78,19 +78,13 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
         )}
       >
         <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
-          {/* The full logo fits beside the bar's buttons from 360px up, signed in or
-              out; otherwise, or beside what the workspace has open, the flask alone. */}
+          {/* Phones get the flask alone; from tablet up, the full logo, or the
+              flask beside what the workspace has open. */}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
-            {inWorkspace ? (
-              FLASK
-            ) : (
-              <>
-                <span className="min-[360px]:!hidden">{FLASK}</span>
-                <span className="hidden min-[360px]:!block">
-                  <Logo size={32} loading="eager" />
-                </span>
-              </>
-            )}
+            <span className="tablet:!hidden">{FLASK}</span>
+            <span className="hidden tablet:!block">
+              {inWorkspace ? FLASK : <Logo size={32} loading="eager" />}
+            </span>
           </Link>
 
           {slot?.leftSlot ? (
@@ -99,9 +93,9 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
             <OpenTitle title={openTitle} />
           ) : (
             <>
-              {/* Explore, beside the logo; 4px down to line up with the
-                  wordmark (see SiteNav), not beside the flask alone. */}
-              <div className="ml-1.5 flex items-center min-[360px]:translate-y-1 tablet:!ml-3">
+              {/* Explore, beside the logo; from tablet up 4px down to line up
+                  with the wordmark (see SiteNav), centred on the phone flask. */}
+              <div className="ml-1.5 flex items-center tablet:!ml-3 tablet:translate-y-1">
                 <SiteNav />
               </div>
               <span aria-hidden className="flex-1" />

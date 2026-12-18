@@ -101,9 +101,10 @@ const ON = { round: 'bg-gray-200 text-gray-900', square: 'bg-navy/10' } as const
  * small scene of the row under the pointer (or keyboard) and says what it is;
  * it starts on the page you're on, else the first. Under them, a row of help
  * (HELP), in one line from tablet up and stacked on phones. Phones have no
- * hover, so they get the list alone. Its parent moves it 4px down
- * (translate-y-1), so its label lines up with the logo's wordmark, which sits
- * below the middle of the logo under the flask.
+ * hover, so they get the list alone. From tablet up its parent moves it 4px
+ * down (translate-y-1), so its label lines up with the logo's wordmark, which
+ * sits below the middle of the logo under the flask; phones show the flask
+ * alone, so there it stays centred.
  */
 export function SiteNav({ shape = 'round' }: { readonly shape?: keyof typeof SHAPE }) {
   const pathname = usePathname();
