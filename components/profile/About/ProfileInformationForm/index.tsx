@@ -11,7 +11,7 @@ import {
 import { Input } from '@/components/ui/form/Input';
 import { Textarea } from '@/components/ui/form/Textarea';
 import { Button } from '@/components/ui/Button';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { ProfileAboutEducationSection } from '@/components/profile/About/ProfileAboutEducationSection';
 import { ProfileAboutEducationModal } from '@/components/profile/About/ProfileAboutEducationModal';
 import type { EducationEntry } from '@/components/profile/About/types';
@@ -31,7 +31,9 @@ import { signIn } from 'next-auth/react';
 export type SocialLinkKey = 'linkedin' | 'google_scholar' | 'twitter' | 'orcid_id';
 
 interface ProfileInformationFormProps {
-  onSubmit: (data: ProfileInformationFormValues) => void;
+  onSubmit: (data: ProfileInformationFormValues, changed: boolean) => void;
+  /** Private OpenAlex selection is kept out of the public author fields. */
+  openAlexRow?: ReactNode;
   fields?: FormField[];
   /** Which of the social links to show; all of them by default. */
   socialLinks?: readonly SocialLinkKey[];
@@ -47,6 +49,7 @@ export function ProfileInformationForm({
   onSubmit,
   fields = ALL_PROFILE_FIELDS,
   socialLinks: shownSocialLinks,
+  openAlexRow,
   formId,
   showAvatar = true,
   useAccordion = false,
@@ -82,14 +85,20 @@ export function ProfileInformationForm({
     resolver: zodResolver(getProfileInformationSchema({ fields })),
     mode: 'onChange',
     defaultValues: {
-      education: authorProfile?.education || [],
+      education: fields.includes('education') ? authorProfile?.education || [] : [],
       first_name: authorProfile?.firstName || '',
       last_name: authorProfile?.lastName || '',
       headline: authorProfile?.headline || '',
       description: authorProfile?.description || '',
-      linkedin: authorProfile?.linkedin || '',
+      linkedin:
+        shownSocialLinks && !shownSocialLinks.includes('linkedin')
+          ? ''
+          : authorProfile?.linkedin || '',
       orcid_id: authorProfile?.orcidId || '',
-      twitter: authorProfile?.twitter || '',
+      twitter:
+        shownSocialLinks && !shownSocialLinks.includes('twitter')
+          ? ''
+          : authorProfile?.twitter || '',
       google_scholar: authorProfile?.googleScholar || '',
     },
   });
@@ -99,7 +108,7 @@ export function ProfileInformationForm({
 
   const {
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
     register,
     setValue,
     watch,
@@ -134,7 +143,7 @@ export function ProfileInformationForm({
 
   const handleRemoveEducation = (index: number) => {
     const newEducation = education.filter((_, i) => i !== index);
-    setValue('education', newEducation, { shouldValidate: true });
+    setValue('education', newEducation, { shouldValidate: true, shouldDirty: true });
   };
 
   const handleSaveEducation = (educationEntry: EducationEntry) => {
@@ -144,7 +153,7 @@ export function ProfileInformationForm({
         ...educationEntry,
         university: educationEntry.university ?? undefined,
       };
-      setValue('education', newEducation, { shouldValidate: true });
+      setValue('education', newEducation, { shouldValidate: true, shouldDirty: true });
     }
     setIsEducationModalOpen(false);
   };
@@ -155,21 +164,7 @@ export function ProfileInformationForm({
       is_public: i === index,
       university: edu.university ?? undefined,
     }));
-    setValue('education', newEducation, { shouldValidate: true });
-  };
-
-  // Watch all social link fields
-  const socialLinks = {
-    google_scholar: watch('google_scholar'),
-    linkedin: watch('linkedin'),
-    orcid_id: watch('orcid_id'),
-    twitter: watch('twitter'),
-  };
-
-  const handleSocialLinkChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setValue(e.target.name as keyof ProfileInformationFormValues, e.target.value, {
-      shouldValidate: true,
-    });
+    setValue('education', newEducation, { shouldValidate: true, shouldDirty: true });
   };
 
   // Avatar state and handlers
@@ -296,9 +291,7 @@ export function ProfileInformationForm({
                   return (
                     <Input
                       id={key}
-                      name={key}
-                      value={socialLinks[key] || ''}
-                      onChange={handleSocialLinkChange}
+                      {...register(key)}
                       error={errors[key]?.message}
                       placeholder={meta.label}
                       className="flex-grow"
@@ -320,6 +313,10 @@ export function ProfileInformationForm({
                   </div>
                 );
               })}
+            {openAlexRow}
+            {useAccordion && openAlexRow && (
+              <p className="pl-11 text-xs text-gray-500">Your OpenAlex selection is private.</p>
+            )}
           </div>
         </div>
       );
@@ -435,7 +432,11 @@ export function ProfileInformationForm({
 
         {/* The rest of the form */}
         <div className={`flex-1 w-full`}>
-          <form id={formId} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form
+            id={formId}
+            onSubmit={handleSubmit((data) => onSubmit(data, isDirty))}
+            className="space-y-6"
+          >
             <div className="flex flex-col sm:!flex-row gap-4">
               {fields.includes('first_name') && (
                 <div className="w-full sm:!w-1/2">

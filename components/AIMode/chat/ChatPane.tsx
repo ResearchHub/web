@@ -34,6 +34,7 @@ import { ChatTitleField } from './ChatTitleField';
 
 interface ChatPaneProps {
   readonly state: AIModeChatState;
+  readonly isProposal: boolean;
   /** The open document no longer exists. */
   readonly documentMissing: boolean;
   /**
@@ -108,6 +109,7 @@ function openChatContent(chat: AIModeChatState['chat']): ChatPaneContent {
  */
 export function ChatPane({
   state,
+  isProposal,
   documentMissing,
   held = false,
   renderExecutionExtra,
@@ -308,9 +310,9 @@ export function ChatPane({
       sendClassName={startScreen ? startComposerSendClass(state.intent) : undefined}
       placeholder={startScreen ? startComposerPlaceholder(state.intent) : undefined}
       toolbar={
-        // A researcher's context rides with the first message, like attachments.
-        startScreen && state.intent === 'need_funding' ? (
+        isProposal ? (
           <StartContextChips
+            showGrant={startScreen}
             selectedGrant={state.selectedGrant}
             onSelectGrant={state.setSelectedGrant}
           />
