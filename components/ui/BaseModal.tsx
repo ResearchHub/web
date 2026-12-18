@@ -41,6 +41,8 @@ interface BaseModalProps {
   footer?: ReactNode;
   headerAction?: ReactNode;
   className?: string; // Additional classes to override default styling
+  /** Classes for the dimmed page behind it, e.g. a deeper dim on phones. */
+  overlayClassName?: string;
   contentClassName?: string; // Additional classes for the scrollable content wrapper
   /** Optional banner image displayed above the header */
   headerImage?: string;
@@ -60,6 +62,7 @@ export const BaseModal: FC<BaseModalProps> = ({
   footer,
   headerAction,
   className,
+  overlayClassName,
   contentClassName,
   headerImage,
   headerImageHeight = 'h-[100px]',
@@ -109,7 +112,7 @@ export const BaseModal: FC<BaseModalProps> = ({
           leaveTo="opacity-0"
         >
           <div
-            className="fixed inset-0 bg-black/15"
+            className={cn('fixed inset-0 bg-black/15', overlayClassName)}
             onClick={(e) => {
               e.stopPropagation();
             }}
