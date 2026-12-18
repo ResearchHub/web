@@ -3,7 +3,7 @@ import { cn } from '@/utils/styles';
 import { REFERENCES, type Headline } from '../data/content';
 
 /** True when the page's ground is dark: the ResearchHub logo is then drawn white. */
-export const ON_DARK = true;
+export const ON_DARK = false;
 
 /** The page's column. */
 export function Wrap({ children, className }: { children: ReactNode; className?: string }) {

@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDays, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { APPLY_LABEL, CALL_FROM, FAQ, REFERENCES, TALK } from '../data/content';
 import { TALK_TO_TEAM } from '../data/rfp';
 import { ApplyLink } from './Actions';
@@ -93,7 +93,7 @@ export function Faq() {
 /**
  * Who hosts the call. The description is ResearchHub's own (researchhub.com
  * and /about) and is the same on every RFP page; the figures are the dated
- * track record the Giving page shows.
+ * track record in `constants/trackRecord.ts`.
  */
 export function AboutResearchHub() {
   const stats = [
@@ -129,7 +129,7 @@ export function AboutResearchHub() {
             {stats.map((s) => (
               <div key={s.label}>
                 <dt className="sr-only">{s.label}</dt>
-                <dd className="cn-display text-[34px] leading-none tabular-nums tablet:text-[40px]">
+                <dd className="cn-display text-[min(8.7vw,34px)] leading-none tabular-nums tablet:text-[40px]">
                   {s.value}
                 </dd>
                 <dd aria-hidden className="mt-2 text-[13px] text-[var(--cn-mute)]">

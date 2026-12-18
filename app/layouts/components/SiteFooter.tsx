@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { CONTACT_EMAIL, FOOTER_LINKS, SOCIAL_LINKS } from './helpLinks';
+import { CONTACT_EMAIL } from '@/constants/concierge';
+import { FOOTER_LINKS, SOCIAL_LINKS } from './helpLinks';
 
 const LINK_CLASS =
   'rounded-sm transition-colors hover:text-gray-900 focus-visible:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40';

@@ -1,21 +1,25 @@
+'use client';
+
 import Link from 'next/link';
 import { cn } from '@/utils/styles';
 import { HEROES, HERO_IDS, type HeroId } from '../art/heroes';
 
 /**
  * Design review only (`/connectome?hero=<id>`): steps the page through the
- * hero's candidate figures, and links to the sheet that shows them side by
- * side.
+ * hero's candidate figures, including the original dark studies.
  */
 export function HeroSwitcher({ current }: { current: HeroId }) {
   return (
     <nav
       aria-label="Hero options"
-      className="fixed left-1/2 top-3 z-50 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full border border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.86)] p-1 text-[12.5px] shadow-[0_14px_40px_-14px_rgb(0_0_0/0.9)] backdrop-blur-xl"
+      className="relative z-50 mx-auto mt-2 flex max-w-[calc(100vw-24px)] items-center gap-1 overflow-x-auto rounded-full border border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.86)] p-1 text-[12.5px] shadow-[0_14px_40px_-14px_rgb(var(--cn-text-rgb)/0.3)] backdrop-blur-xl tablet:fixed tablet:left-1/2 tablet:top-3 tablet:mt-0 tablet:max-w-[calc(100vw-460px)] tablet:-translate-x-1/2"
     >
       {HERO_IDS.map((id) => (
         <Link
           key={id}
+          ref={(link) => {
+            if (link && id === current) link.scrollIntoView({ block: 'nearest', inline: 'center' });
+          }}
           href={`/connectome?hero=${id}`}
           scroll={false}
           aria-current={id === current ? 'true' : undefined}

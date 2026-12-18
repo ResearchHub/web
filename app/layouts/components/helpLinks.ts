@@ -7,7 +7,6 @@ export const DOCS_URL = 'https://docs.researchhub.com/';
 export const SUPPORT_FORM_URL = 'https://airtable.com/appuhMJaf1kb3ic8e/pagYeh6cB9sgiTIgx/form';
 /** A 15 minute call with Tyler (CONCIERGE), as on /give and the consciousness RFP. */
 export const BOOKING_URL = CONCIERGE.bookingUrl;
-export const CONTACT_EMAIL = 'hello@researchhub.com';
 export const DISCORD_URL = 'https://discord.com/invite/ZcCYgcnUp5';
 
 export const SOCIAL_LINKS = [

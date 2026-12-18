@@ -333,7 +333,7 @@ call does not say; an entry open by default.
 ## About ResearchHub (`Sections.tsx`)
 
 The logo and heading on the left; on the right the one fixed paragraph,
-three totals from `TRACK_RECORD` (`app/giving/lib/trackRecord.ts`) with
+three totals from `TRACK_RECORD` (`constants/trackRecord.ts`) with
 their "As of" date, and "Read more about ResearchHub". Same words on every
 page. No subtitle under the heading.
 

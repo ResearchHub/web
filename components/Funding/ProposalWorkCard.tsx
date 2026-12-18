@@ -234,7 +234,6 @@ export const ProposalWorkCard: FC<ProposalWorkCardProps> = ({ entry, onNavigate 
           fundingPool={fundingPool}
           applicationId={applicationId}
           proposalTitle={work.title}
-          proposalHasNonprofit={isNonprofit}
           onSuccess={handleAllocateSuccess}
         />
       )}

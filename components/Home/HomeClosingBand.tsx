@@ -16,9 +16,11 @@ const CLOSING_GROUND = 'bg-[#02040c]';
  * The end of the homepage, about the hero's height: an invitation to join, in
  * a line, then Sign up, over waves of signal. The shader starts once the band
  * is near the view (until then, and without WebGL2, its dark ground shows),
- * draws only while on screen, and bends toward the mouse.
+ * draws only while on screen, and bends toward the mouse. Other pages that end
+ * the same way pass `logSignUp={false}`, so Sign up there isn't counted as the
+ * homepage's.
  */
-export function HomeClosingBand() {
+export function HomeClosingBand({ logSignUp = true }: { readonly logSignUp?: boolean } = {}) {
   const analytics = useHomeAnalytics();
   const { showAuthModal } = useAuthModalContext();
   const [near, setNear] = useState(false);
@@ -60,7 +62,7 @@ export function HomeClosingBand() {
           <Button
             variant="inverse"
             onClick={() => {
-              analytics.ctaClicked('sign_up');
+              if (logSignUp) analytics.ctaClicked('sign_up');
               showAuthModal();
             }}
             className="h-11 px-7 text-[15px] tablet:!h-12 tablet:!px-9 tablet:!text-base"

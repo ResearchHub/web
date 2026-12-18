@@ -80,7 +80,7 @@ export const PAYMENT_METHOD_LOOKS = {
 
 export interface PaymentMethodContext {
   isAward?: boolean;
-  /** Whether a donor-advised fund or a wire can pay here: they go to the nonprofit's fund */
+  /** Whether a donor-advised fund or a wire can pay here: everywhere but award proposals */
   offerDaf: boolean;
   walletAvailability: WalletAvailability;
 }

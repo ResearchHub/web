@@ -19,12 +19,12 @@ import { cn } from '@/utils/styles';
 export const INK = {
   fill: 'none',
   stroke: 'var(--cn-text)',
-  strokeOpacity: 0.62,
-  strokeWidth: 1.4,
+  strokeOpacity: 0.85,
+  strokeWidth: 1.85,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 } as const;
-export const FAINT = { ...INK, strokeOpacity: 0.24 } as const;
+export const FAINT = { ...INK, strokeOpacity: 0.38 } as const;
 export const ACCENT = { ...INK, stroke: 'var(--cn-accent)', strokeOpacity: 1 } as const;
 export const SECOND = { ...INK, stroke: 'var(--cn-ink-2)', strokeOpacity: 1 } as const;
 
@@ -591,30 +591,30 @@ function Cube() {
 }
 
 /* The shrew's outline, nose to the left. */
-const SHREW =
-  'M2 43C8 39 14 35 22 31C28 24 37 20 45 22C54 24 59 31 58 40C58 46 55 48 51 48L22 48C15 48 8 46 2 43Z';
+const SHREW = 'M4 34C14 34 15 19 31 24C49 15 60 31 55 43C53 51 26 51 17 44Q10 37 4 37Z';
 
 /* The Etruscan shrew: a long pointed snout, a small ear and eye, a short body, a thin tail; its brain lit. */
 function Shrew() {
   return (
     <>
-      <path d="M57 42C61 44 63 49 62 55" {...EDGE} strokeOpacity={0.55} />
-      <path d="M9 39L4 34M8 45L4 50" {...EDGE} strokeOpacity={0.4} strokeWidth={1.2} />
-      <path d={SHREW} {...SHAPE} fillOpacity={0.24} />
-      <path d={SHREW} {...EDGE} strokeOpacity={0.6} />
-      <path d="M24 48V52M29 48V52M45 48V52M50 48V52" {...EDGE} strokeOpacity={0.6} />
-      <circle cx={27.5} cy={28.5} r={3.8} fill="var(--cn-ground)" />
-      <circle cx={27.5} cy={28.5} r={3.8} {...SHAPE} fillOpacity={0.3} />
-      <circle cx={27.5} cy={28.5} r={3.8} {...EDGE} strokeOpacity={0.6} />
-      <circle cx={15.5} cy={37.5} r={1.3} fill="var(--cn-text)" fillOpacity={0.85} />
-      <ellipse
-        className="cn-pic-pulse"
-        cx={24.5}
-        cy={36}
-        rx={5.2}
-        ry={3.3}
-        transform="rotate(-16 24.5 36)"
-        fill="var(--cn-accent)"
+      <path
+        d="M53 41C63 37 66 54 47 51M19 49H24M38 50H44"
+        {...EDGE}
+        stroke="var(--cn-blush)"
+        strokeWidth={3}
+      />
+      <path d={SHREW} {...EDGE} fill="var(--cn-porcelain)" />
+      <path d="M8 36L2 32M10 38L3 41" {...EDGE} strokeWidth={1.2} />
+      <circle cx={4} cy={35} r={2.2} fill="var(--cn-blush)" />
+      <circle cx={31} cy={25} r={6} {...EDGE} fill="var(--cn-blush)" />
+      <circle cx={17} cy={32} r={2.5} fill="var(--cn-text)" />
+      <circle cx={16} cy={31} r={0.8} fill="var(--cn-ground-2)" />
+      <path
+        className="cn-pic-draw"
+        pathLength={1}
+        d="M22 39Q26 31 30 36T39 33"
+        {...ACCENT}
+        strokeWidth={2.8}
       />
     </>
   );

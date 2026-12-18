@@ -6,6 +6,7 @@ import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HomeAudienceContext, useHomeAnalytics } from '../homeAnalytics';
 import { SiteFooter } from '@/app/layouts/components/SiteFooter';
+import { FundedWall } from '../FundedWall';
 import { useOpenFunding } from '../useOpenFunding';
 import {
   PITCH,
@@ -55,7 +56,7 @@ const MATCH_COUNT = 12;
  * for a funder (blue) or a scientist (green), following a real RFP. One square
  * is the budget or the work, and it changes meaning at each step: it holds the
  * prompt, is cut in three or found among many, and gets reviewed. Open RFPs
- * to add to or apply to come after.
+ * to add to or apply to come after, then the scientists funded so far.
  */
 function Page() {
   const { user, isLoading: isUserLoading } = useUser();
@@ -293,6 +294,21 @@ function Page() {
           </main>
           <div className="flex min-h-svh snap-start snap-always flex-col">
             <Join rfps={open.slice(0, JOIN_COUNT)} isLoading={isLoading} />
+            <section
+              aria-labelledby="funded-people"
+              className={cn(FRAME, 'w-full py-16 tablet:py-24')}
+            >
+              <h2
+                id="funded-people"
+                className="text-[32px] font-semibold leading-none tracking-[-0.04em] tablet:text-[44px]"
+              >
+                The scientists we fund.
+              </h2>
+              <p className="mt-4 text-lg leading-snug text-navy/70">
+                At universities and institutes around the world.
+              </p>
+              <FundedWall className="mt-12" />
+            </section>
             <SiteFooter />
           </div>
         </div>

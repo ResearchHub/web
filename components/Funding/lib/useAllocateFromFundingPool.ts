@@ -11,7 +11,6 @@ export interface AllocateFromFundingPoolOption {
   fundingPool: FundingPool;
   applicationId: ID;
   dafHoldingUsd: number;
-  proposalHasNonprofit: boolean;
 }
 
 export function getPoolDafHoldingUsd(fundingPool?: FundingPool | null): number {
@@ -22,7 +21,6 @@ interface UseAllocateFromFundingPoolOptions {
   enabled: boolean;
   work?: Work | null;
   user?: User | null;
-  proposalHasNonprofit?: boolean;
 }
 
 interface UseAllocateFromFundingPoolResult {
@@ -37,7 +35,6 @@ export function useAllocateFromFundingPool({
   enabled,
   work,
   user,
-  proposalHasNonprofit = false,
 }: UseAllocateFromFundingPoolOptions): UseAllocateFromFundingPoolResult {
   const allocateFromPool = useMemo((): AllocateFromFundingPoolOption | null => {
     const linked = work?.linkedGrant;
@@ -58,8 +55,8 @@ export function useAllocateFromFundingPool({
       return null;
     }
 
-    return { fundingPool, applicationId, dafHoldingUsd, proposalHasNonprofit };
-  }, [enabled, work?.linkedGrant, user, proposalHasNonprofit]);
+    return { fundingPool, applicationId, dafHoldingUsd };
+  }, [enabled, work?.linkedGrant, user]);
 
   return { allocateFromPool };
 }

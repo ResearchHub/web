@@ -7,10 +7,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDiscord } from '@fortawesome/free-brands-svg-icons';
 import { ArrowUpRight, BookOpen, CalendarDays, LifeBuoy, Mail, Megaphone } from 'lucide-react';
 import { useChangelogSeen } from '@/components/changelog/useChangelogSeen';
+import { CONTACT_EMAIL } from '@/constants/concierge';
 import {
   ABOUT_LINKS,
   BOOKING_URL,
-  CONTACT_EMAIL,
   DISCORD_URL,
   DOCS_URL,
   SOCIAL_LINKS,

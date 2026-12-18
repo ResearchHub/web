@@ -30,7 +30,7 @@ interface PaymentMethodListProps {
   /** False shows every method, with balances replaced by "Sign in to use". */
   isSignedIn: boolean;
   walletAvailability: WalletAvailability;
-  /** Whether a donor-advised fund or a wire is offered: only with a nonprofit to receive it. */
+  /** Whether a donor-advised fund or a wire is offered: everywhere but award proposals. */
   offerDaf: boolean;
   isAward: boolean;
   dafProvider: DafProvider | null;
@@ -179,9 +179,6 @@ export function PaymentMethodList({
       id: 'funding_pool_daf',
       title: 'Funding pool (DAF)',
       icon: <Coins className="h-[22px] w-[22px] text-primary-600" />,
-      disabledReason: allocateFromPool.proposalHasNonprofit
-        ? undefined
-        : 'Only for nonprofit proposals',
       warning: amountInUsd > poolDafHoldingUsd ? 'More than the pool holds' : undefined,
     });
   }
