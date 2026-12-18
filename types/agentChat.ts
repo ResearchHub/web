@@ -94,6 +94,12 @@ export interface ChatToolCallActivity {
    * them from the card the chat shows.
    */
   openalex_records?: RawOpenAlexAuthor[] | null;
+  /**
+   * Present only on a succeeded `propose_openalex_removal`: linked records the
+   * assistant proposed removing. Nothing is removed until the user does it
+   * from the card the chat shows.
+   */
+  openalex_removals?: RawOpenAlexAuthor[] | null;
   /** Citations (≤5), only on success. */
   sources?: ChatActivitySource[] | null;
 }

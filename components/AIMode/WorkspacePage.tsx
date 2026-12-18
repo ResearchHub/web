@@ -13,7 +13,7 @@ import { ResearcherProfileProvider } from '@/contexts/ResearcherProfileContext';
 import { useAIMode } from './AIModeContext';
 import { ChatPane, chatPaneContent } from './chat/ChatPane';
 import { DocumentCard } from './chat/DocumentCard';
-import { OpenAlexSuggestionCard, suggestedRecords } from './chat/OpenAlexSuggestionCard';
+import { OpenAlexSuggestionCard, proposedRecords } from './chat/OpenAlexSuggestionCard';
 import { newDraftTitle } from './copy';
 import { RfpGuidePanel } from './start/RfpGuidePanel';
 import { DocumentPane } from './document/DocumentPane';
@@ -386,10 +386,15 @@ export function WorkspacePage() {
       : null;
   const renderExecutionExtra = useCallback(
     (execution: ChatExecution) => {
-      const suggested = suggestedRecords(execution);
+      const proposed = proposedRecords(execution);
       return (
         <>
-          {suggested.length > 0 && <OpenAlexSuggestionCard suggested={suggested} />}
+          {proposed.link.length > 0 && (
+            <OpenAlexSuggestionCard records={proposed.link} intent="link" />
+          )}
+          {proposed.remove.length > 0 && (
+            <OpenAlexSuggestionCard records={proposed.remove} intent="remove" />
+          )}
           {execution.id === cardExecutionId && (
             <DocumentCard
               title={cardTitle}

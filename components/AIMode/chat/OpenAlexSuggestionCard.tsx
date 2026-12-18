@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { AuthorDetails, MAX_RECORDS } from '@/components/modals/ResearcherProfileModal';
 import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
@@ -10,87 +9,78 @@ import { transformOpenAlexAuthor, type OpenAlexAuthor } from '@/types/researcher
 import { cn } from '@/utils/styles';
 
 interface OpenAlexSuggestionCardProps {
-  /** Records the assistant believes are the user's; none are saved yet. */
-  readonly suggested: OpenAlexAuthor[];
+  /** Records the assistant proposed; nothing changes until the user saves. */
+  readonly records: OpenAlexAuthor[];
+  /** Whether the assistant proposed linking these records or removing them. */
+  readonly intent: 'link' | 'remove';
 }
 
 /**
- * The assistant's suggested OpenAlex records, under the turn that found them.
- * The assistant can only suggest: records reach the account when the user
- * ticks them here and clicks, never from a reply in chat.
+ * OpenAlex records the assistant proposed linking to or removing from the
+ * account, under the turn that proposed them. Each checkbox means "on my
+ * account": a link card starts with every record ticked and a removal card
+ * with every record unticked, and the user can untick a linked record either
+ * way. Only the user's click changes the account, never a reply in chat.
  */
-export function OpenAlexSuggestionCard({ suggested }: OpenAlexSuggestionCardProps) {
+export function OpenAlexSuggestionCard({ records, intent }: OpenAlexSuggestionCardProps) {
   const profile = useSharedResearcherProfile();
   const linkedIds = (profile.authors ?? []).map((author) => author.id);
-  const open = suggested.filter((author) => !linkedIds.includes(author.id));
-  // Everything the assistant offered starts ticked; unticking is the user's call.
-  const [unticked, setUnticked] = useState<string[]>([]);
-  const picked = open.map((author) => author.id).filter((id) => !unticked.includes(id));
-  const tooMany = linkedIds.length + picked.length > MAX_RECORDS;
+  // The user's ticks, over the default the assistant proposed.
+  const [ticks, setTicks] = useState<Record<string, boolean>>({});
+  const wanted = (id: string) => ticks[id] ?? intent === 'link';
+  const toAdd = records.filter((a) => wanted(a.id) && !linkedIds.includes(a.id)).map((a) => a.id);
+  const toRemove = records
+    .filter((a) => !wanted(a.id) && linkedIds.includes(a.id))
+    .map((a) => a.id);
+  const tooMany = linkedIds.length - toRemove.length + toAdd.length > MAX_RECORDS;
   const loading = profile.authors === undefined && !profile.failed;
 
-  function toggle(id: string) {
-    setUnticked((ids) => (ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id]));
+  function save() {
+    // Adding alone appends on the server; a removal replaces the reviewed list.
+    if (!toRemove.length) return profile.append(toAdd);
+    return profile.save([...linkedIds.filter((id) => !toRemove.includes(id)), ...toAdd]);
   }
 
-  let action = 'Link to my account';
-  if (profile.saving) action = 'Linking…';
-  else if (picked.length > 1) action = `Link ${picked.length} records`;
+  let action = 'Save changes';
+  if (profile.saving) action = 'Saving…';
+  else if (!toRemove.length)
+    action = toAdd.length > 1 ? `Link ${toAdd.length} records` : 'Link to my account';
+  else if (!toAdd.length)
+    action = toRemove.length > 1 ? `Remove ${toRemove.length} records` : 'Remove from my account';
+
+  const several = records.length > 1;
+  const title =
+    intent === 'link'
+      ? several
+        ? 'Are these your OpenAlex records?'
+        : 'Is this your OpenAlex record?'
+      : several
+        ? 'Remove these OpenAlex records?'
+        : 'Remove this OpenAlex record?';
 
   return (
     <section
-      aria-label="Suggested OpenAlex records"
+      aria-label={title}
       className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
     >
-      <h3 className="text-sm font-semibold text-gray-900">
-        {suggested.length > 1
-          ? 'Are these your OpenAlex records?'
-          : 'Is this your OpenAlex record?'}
-      </h3>
+      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
       <p className="mt-1 text-xs text-gray-500">
-        The assistant found these. Nothing is saved until you link them, and you can change them
-        later in Settings.
+        {intent === 'link'
+          ? 'The assistant found these. Nothing is saved until you link them.'
+          : 'The assistant suggested removing these. Nothing changes until you remove them.'}{' '}
+        Ticked records stay on your account; you can change them later in Settings.
       </p>
       <ul className="mt-3 space-y-2">
-        {suggested.map((author) => {
-          const isLinked = linkedIds.includes(author.id);
-          return (
-            <li key={author.id}>
-              <label
-                className={cn(
-                  'flex items-start gap-3 rounded-lg border p-3',
-                  isLinked || picked.includes(author.id)
-                    ? 'border-primary-500 bg-primary-50'
-                    : 'border-gray-200',
-                  isLinked ? 'cursor-default' : 'cursor-pointer'
-                )}
-              >
-                {isLinked ? (
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
-                    aria-label="Linked"
-                  />
-                ) : (
-                  <input
-                    type="checkbox"
-                    disabled={profile.saving}
-                    checked={picked.includes(author.id)}
-                    onChange={() => toggle(author.id)}
-                    className="mt-1 shrink-0 accent-primary-500"
-                  />
-                )}
-                <span className="min-w-0">
-                  {isLinked && (
-                    <span className="mb-1 block text-xs font-semibold text-gray-700">
-                      Linked to your account
-                    </span>
-                  )}
-                  <AuthorDetails author={author} />
-                </span>
-              </label>
-            </li>
-          );
-        })}
+        {records.map((author) => (
+          <RecordRow
+            key={author.id}
+            author={author}
+            linked={linkedIds.includes(author.id)}
+            wanted={wanted(author.id)}
+            disabled={loading || profile.saving}
+            onToggle={() => setTicks((all) => ({ ...all, [author.id]: !wanted(author.id) }))}
+          />
+        ))}
       </ul>
       {profile.failed && (
         <p role="alert" className="mt-3 text-sm text-red-600">
@@ -105,11 +95,12 @@ export function OpenAlexSuggestionCard({ suggested }: OpenAlexSuggestionCardProp
           An account can link up to {MAX_RECORDS} records. Untick some, or remove one in Settings.
         </p>
       )}
-      {open.length > 0 && (
+      {(toAdd.length > 0 || toRemove.length > 0) && (
         <div className="mt-3 flex justify-end">
           <Button
-            disabled={loading || profile.failed || profile.saving || !picked.length || tooMany}
-            onClick={() => profile.append(picked)}
+            variant={toRemove.length && !toAdd.length ? 'destructive' : 'default'}
+            disabled={loading || profile.failed || profile.saving || tooMany}
+            onClick={save}
           >
             {action}
           </Button>
@@ -119,15 +110,66 @@ export function OpenAlexSuggestionCard({ suggested }: OpenAlexSuggestionCardProp
   );
 }
 
-/** Every record a turn's `suggest_openalex_records` calls offered, each once. */
-export function suggestedRecords(execution: ChatExecution): OpenAlexAuthor[] {
-  const records = new Map<string, OpenAlexAuthor>();
+function RecordRow({
+  author,
+  linked,
+  wanted,
+  disabled,
+  onToggle,
+}: {
+  readonly author: OpenAlexAuthor;
+  readonly linked: boolean;
+  readonly wanted: boolean;
+  readonly disabled: boolean;
+  readonly onToggle: () => void;
+}) {
+  let status: { text: string; className: string } | null = null;
+  if (linked && wanted) status = { text: 'Linked to your account', className: 'text-gray-700' };
+  else if (linked) status = { text: 'Will be removed', className: 'text-red-600' };
+  else if (!wanted) status = { text: 'Not on your account', className: 'text-gray-500' };
+
+  return (
+    <li>
+      <label
+        className={cn(
+          'flex cursor-pointer items-start gap-3 rounded-lg border p-3',
+          wanted ? 'border-primary-500 bg-primary-50' : 'border-gray-200'
+        )}
+      >
+        <input
+          type="checkbox"
+          disabled={disabled}
+          checked={wanted}
+          onChange={onToggle}
+          className="mt-1 shrink-0 accent-primary-500"
+        />
+        <span className="min-w-0">
+          {status && (
+            <span className={cn('mb-1 block text-xs font-semibold', status.className)}>
+              {status.text}
+            </span>
+          )}
+          <AuthorDetails author={author} />
+        </span>
+      </label>
+    </li>
+  );
+}
+
+/** A turn's proposed records, each once: those to link and those to remove. */
+export function proposedRecords(execution: ChatExecution) {
+  const link = new Map<string, OpenAlexAuthor>();
+  const remove = new Map<string, OpenAlexAuthor>();
   for (const item of execution.activity ?? []) {
     if (item.type !== 'tool_call' || item.status !== 'succeeded') continue;
     for (const raw of item.openalex_records ?? []) {
       const author = transformOpenAlexAuthor(raw);
-      if (!records.has(author.id)) records.set(author.id, author);
+      if (!link.has(author.id)) link.set(author.id, author);
+    }
+    for (const raw of item.openalex_removals ?? []) {
+      const author = transformOpenAlexAuthor(raw);
+      if (!remove.has(author.id)) remove.set(author.id, author);
     }
   }
-  return Array.from(records.values());
+  return { link: Array.from(link.values()), remove: Array.from(remove.values()) };
 }
