@@ -29,10 +29,16 @@ type Place = {
 const PLACES: ReadonlyArray<Place> = [
   {
     label: 'Funding',
-    about: 'Open calls for research and the proposals raising funds now. Apply, or fund one.',
+    about: 'Open RFPs and proposals raising funds now. Apply, or fund one.',
     href: '/fund',
     visual: 'funding',
     also: ['/proposals'],
+  },
+  {
+    label: 'Give',
+    about: 'Fund research from any donor-advised fund (DAF), by card or by wire.',
+    href: '/give',
+    visual: 'give',
   },
   {
     label: 'Peer review',

@@ -34,6 +34,7 @@ export const ABOUT_LINKS = [
  */
 export const FOOTER_LINKS = [
   { label: 'Funding', href: '/fund' },
+  { label: 'Give', href: '/give' },
   { label: 'Peer review', href: '/peer-review' },
   { label: 'Journal', href: '/journal' },
   { label: 'Token', href: '/token' },

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { BadgeCheck, Star } from 'lucide-react';
+import { BadgeCheck, HandHeart, Star } from 'lucide-react';
 import { cn } from '@/utils/styles';
 
 /**
@@ -7,7 +7,7 @@ import { cn } from '@/utils/styles';
  * the list: what you'll find there, drawn in the site's own pieces. Static, so
  * opening the menu fetches nothing but these few images.
  */
-export type ExploreVisualKey = 'funding' | 'peer-review' | 'journal' | 'token' | 'agents';
+export type ExploreVisualKey = 'funding' | 'give' | 'peer-review' | 'journal' | 'token' | 'agents';
 
 const FRAME = 'relative h-[104px] overflow-hidden rounded-lg ring-1 ring-black/5';
 
@@ -46,6 +46,30 @@ function Funding() {
         </span>
         Raising 67%
       </span>
+    </div>
+  );
+}
+
+/** A gift sent from a donor-advised fund, received. */
+function Give() {
+  return (
+    <div className={cn(FRAME, 'flex items-center justify-center bg-rose-50')}>
+      <div className={cn(CARD, 'w-44 p-2.5')}>
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-100">
+            <HandHeart className="h-4 w-4 text-rose-600" aria-hidden="true" />
+          </span>
+          <div className="leading-none">
+            <p className="text-[10px] font-medium text-gray-500">Grant from your DAF</p>
+            <p className="mt-1 text-[15px] font-semibold text-gray-900">$5,000</p>
+          </div>
+        </div>
+        <Lines widths={['w-full', 'w-3/4']} className="mt-2.5" />
+        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-green-50 px-1.5 py-0.5 text-[10px] font-semibold text-green-700 ring-1 ring-green-200">
+          <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+          Received
+        </span>
+      </div>
     </div>
   );
 }
@@ -142,6 +166,7 @@ function Agents() {
 
 const VISUALS: Record<ExploreVisualKey, () => React.JSX.Element> = {
   funding: Funding,
+  give: Give,
   'peer-review': PeerReview,
   journal: Journal,
   token: Token,

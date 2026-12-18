@@ -25,7 +25,7 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
  * The app's top bar, on every page: the logo on the left, then Explore
- * (SiteNav: Funding, Peer review, Journal, Token, Agents). On the
+ * (SiteNav: Funding, Give, Peer review, Journal, Token, Agents). On the
  * right come search, as an icon (or ⌘K), then Log in and Sign up or, signed
  * in, a + to publish, the moderation, wallet and notification icons
  * (TopNavIcons), and the avatar's menu, which holds My funding, the AI agent
