@@ -8,10 +8,18 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { BaseMenu } from '@/components/ui/form/BaseMenu';
 import { cn } from '@/utils/styles';
 import { MENU_ROW } from '../components/HelpMenuItems';
-import { CONTACT_EMAIL, DOCS_URL } from '../components/helpLinks';
+import { CONCIERGE } from '@/constants/concierge';
+import { DOCS_URL } from '../components/helpLinks';
 import { ExploreVisual, type ExploreVisualKey } from './ExploreVisuals';
 
-type Place = { label: string; about: string; href: string; visual: ExploreVisualKey };
+type Place = {
+  label: string;
+  about: string;
+  href: string;
+  visual: ExploreVisualKey;
+  /** Other pages it stands for, marked as current there too. */
+  also?: ReadonlyArray<string>;
+};
 
 /**
  * The Explore menu's places, in one list. Beside the list, the row under the
@@ -20,16 +28,11 @@ type Place = { label: string; about: string; href: string; visual: ExploreVisual
  */
 const PLACES: ReadonlyArray<Place> = [
   {
-    label: 'RFPs',
-    about: 'Open calls for research, each with funding behind it. Apply with a proposal.',
+    label: 'Funding',
+    about: 'Open calls for research and the proposals raising funds now. Apply, or fund one.',
     href: '/fund',
-    visual: 'rfps',
-  },
-  {
-    label: 'Proposals',
-    about: 'Research raising funds right now. Fund one, or post your own.',
-    href: '/proposals',
-    visual: 'proposals',
+    visual: 'funding',
+    also: ['/proposals'],
   },
   {
     label: 'Peer review',
@@ -58,14 +61,14 @@ const PLACES: ReadonlyArray<Place> = [
 ];
 
 /**
- * Help, in a quieter row under the places: the docs (in a new tab), the
- * changelog and an email to us. Plain links, so opening the menu fetches
- * nothing for them.
+ * Help, in a quieter row under the places: the docs and a 15 minute call with
+ * us (both in a new tab), and the changelog. Plain links, so opening the menu
+ * fetches nothing for them. Our email is in the footer (SiteFooter).
  */
 const HELP = [
   { label: 'How it works', href: DOCS_URL, newTab: true },
   { label: 'What’s new', href: '/changelog', newTab: false },
-  { label: 'Contact us', href: `mailto:${CONTACT_EMAIL}`, newTab: false },
+  { label: 'Talk to us', href: CONCIERGE.bookingUrl, newTab: true },
 ] as const;
 
 const HELP_ROW =
@@ -98,8 +101,9 @@ const ON = { round: 'bg-gray-200 text-gray-900', square: 'bg-navy/10' } as const
  */
 export function SiteNav({ shape = 'round' }: { readonly shape?: keyof typeof SHAPE }) {
   const pathname = usePathname();
-  const isOn = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const here = PLACES.find((place) => isOn(place.href));
+  const at = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const isOn = (place: Place) => [place.href, ...(place.also ?? [])].some(at);
+  const here = PLACES.find(isOn);
   const [shown, setShown] = useState<Place>(here ?? PLACES[0]);
 
   return (
@@ -121,8 +125,8 @@ export function SiteNav({ shape = 'round' }: { readonly shape?: keyof typeof SHA
             <DropdownMenu.Item key={place.label} asChild onFocus={() => setShown(place)}>
               <Link
                 href={place.href}
-                aria-current={isOn(place.href) ? 'page' : undefined}
-                className={cn(MENU_ROW, 'text-gray-900', isOn(place.href) && 'font-medium')}
+                aria-current={isOn(place) ? 'page' : undefined}
+                className={cn(MENU_ROW, 'text-gray-900', isOn(place) && 'font-medium')}
               >
                 {place.label}
               </Link>

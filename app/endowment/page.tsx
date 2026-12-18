@@ -5,7 +5,7 @@ import { EndowmentStatsBand } from './components/EndowmentStatsBand';
 import { EndowmentHowItWorks } from './components/EndowmentHowItWorks';
 import { EndowmentMultiplierSection } from './components/EndowmentMultiplierSection';
 import { EndowmentFAQ } from './components/EndowmentFAQ';
-import { LandingPageFooter } from '@/components/landing/LandingPageFooter';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 
 export default function EndowmentPage() {
   return (
@@ -16,7 +16,7 @@ export default function EndowmentPage() {
       <EndowmentHowItWorks />
       <EndowmentMultiplierSection />
       <EndowmentFAQ />
-      <LandingPageFooter />
+      <SiteFooter />
     </EndowmentReadyGate>
   );
 }

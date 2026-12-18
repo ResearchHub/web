@@ -7,7 +7,6 @@ import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeClosingBand } from './HomeClosingBand';
-import { HomeFooter } from './HomeFooter';
 import { HomeAudienceContext, useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS, type HomeAudience } from './homeLayout';
 import { HomeHeroBand } from './hero/HomeHeroBand';
@@ -68,7 +67,6 @@ export function HomePage({
         topBar="home"
         // An invitation to join, with Sign up: not for members.
         bottomBanner={visitor ? <HomeClosingBand /> : undefined}
-        footer={<HomeFooter />}
       >
         {!heroClosed && (
           <HomeHeroBand audience={audience} onClose={visitor ? undefined : closeHero} />

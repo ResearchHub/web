@@ -7,13 +7,7 @@ import { cn } from '@/utils/styles';
  * the list: what you'll find there, drawn in the site's own pieces. Static, so
  * opening the menu fetches nothing but these few images.
  */
-export type ExploreVisualKey =
-  | 'rfps'
-  | 'proposals'
-  | 'peer-review'
-  | 'journal'
-  | 'token'
-  | 'agents';
+export type ExploreVisualKey = 'funding' | 'peer-review' | 'journal' | 'token' | 'agents';
 
 const FRAME = 'relative h-[104px] overflow-hidden rounded-lg ring-1 ring-black/5';
 
@@ -31,8 +25,8 @@ function Lines({ widths, className }: { readonly widths: string[]; readonly clas
   );
 }
 
-/** Three open calls' covers, fanned out. */
-function Rfps() {
+/** Open calls' covers, fanned out, with one raising: what /fund has. */
+function Funding() {
   const cover =
     'absolute top-5 h-[60px] w-[104px] overflow-hidden rounded-md shadow-sm ring-1 ring-black/10';
   return (
@@ -46,34 +40,12 @@ function Rfps() {
       <div className={cn(cover, 'left-1/2 top-3 h-[68px] w-[118px] -translate-x-1/2 shadow-md')}>
         <Image src="/consciousness/og.jpg" alt="" fill sizes="118px" className="object-cover" />
       </div>
-      <span className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-primary-700 shadow-sm">
-        Open · Apply
+      <span className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-green-700 shadow-sm">
+        <span className="h-1 w-8 overflow-hidden rounded-full bg-gray-100">
+          <span className="block h-full w-2/3 rounded-full bg-green-500" />
+        </span>
+        Raising 67%
       </span>
-    </div>
-  );
-}
-
-/** A proposal's card, two thirds raised. */
-function Proposals() {
-  return (
-    <div className={cn(FRAME, 'flex items-center justify-center bg-green-50')}>
-      <div className={cn(CARD, 'w-44 p-2.5')}>
-        <div className="flex items-center gap-1.5">
-          <span className="h-4 w-4 rounded-full bg-primary-200" />
-          <span className="h-1.5 w-14 rounded-full bg-gray-200" />
-        </div>
-        <div className="mt-2 space-y-1">
-          <div className="h-2 w-36 rounded-full bg-gray-700" />
-          <div className="h-2 w-24 rounded-full bg-gray-700" />
-        </div>
-        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
-          <div className="h-full w-2/3 rounded-full bg-green-500" />
-        </div>
-        <div className="mt-1 flex justify-between text-[10px] font-medium">
-          <span className="text-green-700">Raising</span>
-          <span className="text-gray-400">67%</span>
-        </div>
-      </div>
     </div>
   );
 }
@@ -169,8 +141,7 @@ function Agents() {
 }
 
 const VISUALS: Record<ExploreVisualKey, () => React.JSX.Element> = {
-  rfps: Rfps,
-  proposals: Proposals,
+  funding: Funding,
   'peer-review': PeerReview,
   journal: Journal,
   token: Token,

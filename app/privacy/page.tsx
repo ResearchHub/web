@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
   title: 'Privacy Policy',
@@ -459,6 +460,7 @@ const PrivacyPage = () => {
           </div>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 };

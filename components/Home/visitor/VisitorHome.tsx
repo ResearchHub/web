@@ -5,7 +5,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
 import { HomeAudienceContext, useHomeAnalytics } from '../homeAnalytics';
-import { HomeFooter } from '../HomeFooter';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { useOpenFunding } from '../useOpenFunding';
 import {
   PITCH,
@@ -293,7 +293,7 @@ function Page() {
           </main>
           <div className="flex min-h-svh snap-start snap-always flex-col">
             <Join rfps={open.slice(0, JOIN_COUNT)} isLoading={isLoading} />
-            <HomeFooter />
+            <SiteFooter />
           </div>
         </div>
       </MotionConfig>

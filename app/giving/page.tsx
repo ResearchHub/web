@@ -1,4 +1,4 @@
-import { LandingPageFooter } from '@/components/landing/LandingPageFooter';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { GivingTuesdayHero } from '@/app/giving/components/GivingTuesdayHero';
 import { GivingTuesdayMatch } from '@/app/giving/components/GivingTuesdayMatch';
 import { GivingTuesdayTopics } from '@/app/giving/components/GivingTuesdayTopics';
@@ -13,7 +13,7 @@ export default function GivingTuesdayPage() {
       <GivingTuesdayTopics />
       <GivingTuesdayWhy />
       <GivingTuesdayFAQ />
-      <LandingPageFooter />
+      <SiteFooter />
     </>
   );
 }

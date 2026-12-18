@@ -1,11 +1,12 @@
+import { CONCIERGE } from '@/constants/concierge';
 import { faXTwitter, faDiscord, faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 
 /** "How it works" in Explore (SiteNav) and the workspace's help card (HelpMenuItems). */
 export const DOCS_URL = 'https://docs.researchhub.com/';
 /** "Report a problem" in the help card. */
 export const SUPPORT_FORM_URL = 'https://airtable.com/appuhMJaf1kb3ic8e/pagYeh6cB9sgiTIgx/form';
-/** Tyler's booking link, as on /give and the consciousness RFP. */
-export const BOOKING_URL = 'https://cal.com/tyler-diorio/15min';
+/** A 15 minute call with Tyler (CONCIERGE), as on /give and the consciousness RFP. */
+export const BOOKING_URL = CONCIERGE.bookingUrl;
 export const CONTACT_EMAIL = 'hello@researchhub.com';
 export const DISCORD_URL = 'https://discord.com/invite/ZcCYgcnUp5';
 
@@ -28,19 +29,17 @@ export const ABOUT_LINKS = [
 ];
 
 /**
- * The footer on every page (SiteFooter, the homepage's HomeFooter and the Square's Footer): the
- * site's places, Peer review and Journal among them, then About, the legal
- * pages and an email to us. Help is at the foot of Explore (SiteNav).
+ * The footer's links (SiteFooter, on every page): the site's places as
+ * Explore (SiteNav) lists them, then About and the legal pages. Our email
+ * follows them there; help is at the foot of Explore.
  */
 export const FOOTER_LINKS = [
-  { label: 'RFPs', href: '/fund' },
-  { label: 'Proposals', href: '/proposals' },
+  { label: 'Funding', href: '/fund' },
   { label: 'Peer review', href: '/peer-review' },
   { label: 'Journal', href: '/journal' },
   { label: 'Token', href: '/token' },
   { label: 'Agents', href: '/agents' },
   ...ABOUT_LINKS,
-  { label: 'Contact', href: `mailto:${CONTACT_EMAIL}` },
 ];
 
 export const CURRENCIES = ['USD', 'RSC'] as const;
