@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
 import { BackButton } from '@/app/consciousness/components/BackButton';
-import { DEFAULT_HERO, type HeroId } from '../art/heroes';
+import { cn } from '@/utils/styles';
+import { DEFAULT_HERO, isDaylight, type HeroId } from '../art/heroes';
 import { HERO } from '../data/content';
 import { RAISE, type RfpView } from '../data/rfp';
 import { ApplyButton, FundButton, HowToApplyLink } from './Actions';
@@ -24,30 +25,29 @@ import { Cited, HeadlineText, ON_DARK } from './Parts';
  * the figure, no strip of terms under the box.
  */
 export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId }) {
+  const night = !isDaylight(hero);
   return (
     <section
       aria-labelledby="connectome-title"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden"
+      className={cn(
+        'relative isolate flex min-h-[100svh] flex-col overflow-hidden',
+        night ? 'cn-night' : 'cn-daylight'
+      )}
     >
       <HeroArt key={hero} hero={hero} />
-      {/* Scrims so the type always reads over the figure. On phones, from
-          just above where the text starts (measured in screen heights, as the
-          text's own start is: the hero is taller than a phone's screen). On
-          wider screens, from below so the figure fades into the page, and a
-          narrow one from the left: the animal is fitted clear of the text
-          (see `fit` in art/hero.ts), so it only has its whiskers and its
-          glow to soften, and is gone by the gap beside the box, where the
-          nose points. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--cn-ground-rgb)/0.55)_0,rgb(var(--cn-ground-rgb)/0)_9svh,rgb(var(--cn-ground-rgb)/0)_30svh,rgb(var(--cn-ground-rgb)/0.9)_38svh,var(--cn-ground)_44svh)] tablet:bg-[linear-gradient(0deg,var(--cn-ground)_0%,rgb(var(--cn-ground-rgb)/0.72)_8%,rgb(var(--cn-ground-rgb)/0.3)_17%,rgb(var(--cn-ground-rgb)/0)_27%),linear-gradient(90deg,var(--cn-ground)_0%,rgb(var(--cn-ground-rgb)/0.94)_min(500px,40%),rgb(var(--cn-ground-rgb)/0)_min(690px,55%))]"
-      />
+      {/* Only the original full-bleed studies need scrims. */}
+      {night && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--cn-ground-rgb)/0.55)_0,rgb(var(--cn-ground-rgb)/0)_9svh,rgb(var(--cn-ground-rgb)/0)_30svh,rgb(var(--cn-ground-rgb)/0.9)_38svh,var(--cn-ground)_44svh)] tablet:bg-[linear-gradient(0deg,var(--cn-ground)_0%,rgb(var(--cn-ground-rgb)/0.72)_8%,rgb(var(--cn-ground-rgb)/0.3)_17%,rgb(var(--cn-ground-rgb)/0)_27%),linear-gradient(90deg,var(--cn-ground)_0%,rgb(var(--cn-ground-rgb)/0.94)_min(500px,40%),rgb(var(--cn-ground-rgb)/0)_min(690px,55%))]"
+        />
+      )}
 
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 pt-5 tablet:px-10 tablet:pt-6 content-lg:px-16">
         <div className="-ml-2.5 flex items-center gap-1 [--o-text-rgb:var(--cn-text-rgb)] [--o-text:var(--cn-text)]">
           <BackButton />
           <Link href="/" aria-label="ResearchHub home" className="flex h-10 items-center">
-            <Logo size={30} variant={ON_DARK ? 'white' : 'default'} />
+            <Logo size={30} variant={night || ON_DARK ? 'white' : 'default'} />
           </Link>
         </div>
         <div className="flex items-center gap-1.5">
@@ -59,18 +59,18 @@ export function Hero({ rfp, hero = DEFAULT_HERO }: { rfp: RfpView; hero?: HeroId
         </div>
       </header>
 
-      <div className="relative z-10 mt-auto flex w-full flex-col items-center px-5 pb-10 pt-[max(41svh,300px)] text-center tablet:my-auto tablet:w-[min(780px,58%)] tablet:items-start tablet:px-10 tablet:pb-16 tablet:pt-28 tablet:text-left content-lg:px-16">
+      <div className="relative z-10 mt-auto flex w-full flex-col items-center px-5 pb-10 pt-[var(--cn-art-height)] text-center tablet:my-auto tablet:w-[min(780px,58%)] tablet:items-start tablet:px-10 tablet:pb-16 tablet:pt-28 tablet:text-left content-lg:px-16">
         <BackedBy rfp={rfp} />
         <h1
           id="connectome-title"
-          className="cn-rise cn-display text-balance text-[clamp(46px,6.1vw,96px)] leading-[0.94]"
+          className="cn-rise cn-display text-balance text-[min(11.6vw,46px)] tablet:text-[clamp(46px,6.1vw,96px)] leading-[0.94]"
           style={{ '--i': 0 } as React.CSSProperties}
         >
           <HeadlineText head={HERO} />
         </h1>
 
         <p
-          className="cn-rise cn-prose mt-6 max-w-[32em] text-[16px] tablet:mt-8 tablet:text-[18.5px]"
+          className="cn-rise cn-prose mt-4 max-w-[32em] tablet:mt-8"
           style={{ '--i': 1 } as React.CSSProperties}
         >
           <Cited text={HERO.lead} />
