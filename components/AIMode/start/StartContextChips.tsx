@@ -32,12 +32,13 @@ export function StartContextChips({ selectedGrant, onSelectGrant }: StartContext
 }
 
 /** The services a profile can be connected to, in the order the chip names them. */
-const PROFILE_SOURCES = [
+export const PROFILE_SOURCES = [
   { key: 'scholar', label: 'Scholar', icon: faGoogleScholar, colorClass: 'text-[#4285F4]' },
   { key: 'orcid', label: 'ORCID', icon: faOrcid, colorClass: 'text-orcid-500' },
 ] as const;
 
-function ProfileChip() {
+/** Opens the profile modal to connect Scholar and ORCID; filled once either is. Also on the homepage's Get funding prompt. */
+export function ProfileChip() {
   const { user } = useUser();
   const [open, setOpen] = useState(false);
   const profile = user?.authorProfile;
@@ -86,7 +87,7 @@ function ProfileChip() {
 }
 
 /** The connected services' logos, overlapped like an avatar stack when there are two. */
-function SourceLogos({
+export function SourceLogos({
   sources,
 }: {
   readonly sources: readonly (typeof PROFILE_SOURCES)[number][];
@@ -109,7 +110,8 @@ function SourceLogos({
   );
 }
 
-function RfpChip({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
+/** Picks the open RFP a new proposal answers. Also on the homepage's Get funding prompt. */
+export function RfpChip({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -142,7 +144,7 @@ function RfpChip({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
   );
 }
 
-function Chip({
+export function Chip({
   icon: Icon,
   leading,
   label,

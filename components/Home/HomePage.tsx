@@ -15,16 +15,14 @@ import { MarketSection } from './MarketSection';
 import { useOpenFunding } from './useOpenFunding';
 
 /**
- * The homepage `/`, under the top bar's `home` variant. A band
- * of color holds the hero: the question and the prompt, with the ResearchHub
- * Process beside them for a signed-out visitor (the landing page) and alone,
- * with a one-line prompt, for a member, who can close the band for good
- * (`heroHidden`: the server found it closed). Under it, from 1024px up, open RFPs
- * and proposals raising now (a section each) on the left, and Latest activity
- * on the right, which reaches the top as the lists do and stays there until
- * they end. On smaller screens Latest activity comes after the cards. A row
- * of footer links ends the page, under a dark band with one line about
- * ResearchHub and Sign up for a visitor.
+ * The homepage `/`, under the top bar's `home` variant. From 1024px up, two
+ * columns: on the left, the hero on a pale blue panel (Fund research / Get
+ * funding, each with its own prompt), then open RFPs and proposals raising
+ * now (a section each); on the right, Latest activity, from the top of the
+ * page, stuck there while the lists scroll. A member can close the hero for
+ * good (`heroHidden`: the server found it closed). On smaller screens Latest
+ * activity comes after the cards. A row of footer links ends the page, under
+ * a dark band with one line about ResearchHub and Sign up for a visitor.
  */
 export function HomePage({
   audience,
@@ -68,16 +66,14 @@ export function HomePage({
         // An invitation to join, with Sign up: not for members.
         bottomBanner={visitor ? <HomeClosingBand /> : undefined}
       >
-        {!heroClosed && (
-          <HomeHeroBand audience={audience} onClose={visitor ? undefined : closeHero} />
-        )}
-        {/* As much space under the lists as over them, with the page's own 24px.
-            Without the band, the page's 24px alone is over them. */}
-        <section className={cn('pb-4 tablet:!pb-6', !heroClosed && 'pt-10 tablet:!pt-12')}>
-          {/* From 1024px up the lists and Latest activity start on one line. */}
+        <section className="pb-4 tablet:!pb-6">
+          {/* From 1024px up the hero and Latest activity start on one line. */}
           <div className={cn('grid grid-cols-1 items-start gap-x-9', HOME_COLUMNS)}>
             <div className="min-w-0">
-              <MarketSection openFunding={openFunding} />
+              {!heroClosed && <HomeHeroBand onClose={visitor ? undefined : closeHero} />}
+              <div className={cn(!heroClosed && 'mt-10 tablet:!mt-12')}>
+                <MarketSection openFunding={openFunding} />
+              </div>
             </div>
             <aside
               onClickCapture={(event) => {
