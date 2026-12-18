@@ -4,15 +4,10 @@ import { useState, useEffect, useRef } from 'react';
 import { Search as SearchIcon, X, ArrowLeft } from 'lucide-react';
 import { SearchSuggestions } from './SearchSuggestions';
 import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
-import { SearchSuggestion } from '@/types/search';
 import type { EntityType } from '@/types/search';
-import { useRouter } from 'next/navigation';
-import { navigateToAuthorProfile } from '@/utils/navigation';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
-import { PHONE_CARD } from '@/components/ui/form/BaseMenu';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { cn } from '@/utils/styles';
+import { useOpenSearchSuggestion } from '@/hooks/useOpenSearchSuggestion';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -25,8 +20,6 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(true);
-  const router = useRouter();
-  const isPhone = useMediaQuery('(max-width: 767px)') === true;
 
   // Get search suggestions
   const { loading, suggestions, hasLocalSuggestions, clearSearchHistory } = useSearchSuggestions({
@@ -45,31 +38,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }, [isOpen]);
 
-  // Handle suggestion selection
-  const handleSelect = (suggestion: SearchSuggestion) => {
-    try {
-      onClose(); // Close modal first
-
-      // Navigate based on suggestion type
-      if (suggestion.entityType === 'paper') {
-        if (suggestion.contentType === 'preregistration' && suggestion.id) {
-          router.push(`/proposal/${suggestion.id}/${suggestion.slug || ''}`);
-        } else if (suggestion.contentType && suggestion.contentType !== 'paper' && suggestion.id) {
-          router.push(`/post/${suggestion.id}`);
-        } else {
-          // Paper pages are retired.
-          router.push('/');
-        }
-      } else if (suggestion.entityType === 'user' || suggestion.entityType === 'author') {
-        navigateToAuthorProfile(suggestion.authorProfile.id);
-      } else if (suggestion.entityType === 'post') {
-        router.push(`/post/${suggestion.id}`);
-      }
-    } catch (error) {
-      console.error('Error handling search suggestion selection:', error);
-      router.push('/');
-    }
-  };
+  const handleSelect = useOpenSearchSuggestion(onClose);
 
   // A fresh query each time the modal opens.
   useEffect(() => {
@@ -89,83 +58,6 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   );
 
   const hasResults = Boolean(query.trim()) || suggestions.length > 0;
-
-  // Phones: a sheet at the top over the dimmed page, like the top bar's menus,
-  // with the field and each group of results in white cards on grey. Tapping
-  // the dimmed page below it closes it.
-  if (isPhone) {
-    return (
-      <BaseModal
-        isOpen={isOpen}
-        onClose={onClose}
-        showCloseButton={false}
-        padding="p-0"
-        initialFocus={inputRef}
-        className="h-[100dvh] origin-top bg-transparent shadow-none"
-        overlayClassName="bg-gray-900/30"
-      >
-        <div
-          className="flex h-full flex-col p-2"
-          onClick={(e) => e.target === e.currentTarget && onClose()}
-        >
-          <div className="flex max-h-full min-h-0 flex-col rounded-2xl bg-gray-100 p-2 shadow-2xl ring-1 ring-black/10">
-            <div className="flex items-center gap-1">
-              <label className={cn(PHONE_CARD, 'flex h-11 flex-1 items-center gap-2 px-3')}>
-                <SearchIcon className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
-                <input
-                  ref={inputRef}
-                  type="text"
-                  enterKeyHint="search"
-                  aria-label="Search"
-                  placeholder="Search posts and people"
-                  className="h-full min-w-0 flex-1 bg-transparent text-base text-gray-900 placeholder:text-gray-400 focus:outline-none"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onFocus={() => setIsFocused(true)}
-                />
-                {query && (
-                  <button
-                    type="button"
-                    aria-label="Clear search"
-                    onClick={() => {
-                      setQuery('');
-                      inputRef.current?.focus();
-                    }}
-                    className="-mr-1 rounded-full p-1 text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </label>
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-2 text-sm font-medium text-gray-600 hover:text-gray-900"
-              >
-                Cancel
-              </button>
-            </div>
-            <div className="mt-3 min-h-0 overflow-y-auto">
-              {hasResults ? (
-                <SearchSuggestions
-                  query={query}
-                  isFocused={isFocused}
-                  onSelect={handleSelect}
-                  displayMode="cards"
-                  loading={loading}
-                  suggestions={suggestions}
-                  hasLocalSuggestions={hasLocalSuggestions}
-                  clearSearchHistory={clearSearchHistory}
-                />
-              ) : (
-                <p className="px-3 pb-1 text-sm text-gray-500">Find posts and people by name.</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </BaseModal>
-    );
-  }
 
   return (
     <BaseModal
