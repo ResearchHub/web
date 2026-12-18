@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { PointKindIcon } from '@/components/work/KeyInsights/PointKindIcon';
@@ -13,6 +13,8 @@ import {
   buildPointAnswersDoc,
   EMPTY_ANSWER,
   isAnswered,
+  isSkipped,
+  needsNote,
   POINT_VERDICTS,
   type PointAnswer,
   type PointAnswers,
@@ -64,12 +66,15 @@ function writeDraft(key: string | undefined, draft: Draft | null) {
 
 function hasContent(draft: Draft | null): boolean {
   if (!draft) return false;
-  return Object.values(draft.answers ?? {}).some((a) => a.verdict || a.note.trim().length > 0);
+  return Object.values(draft.answers ?? {}).some(
+    (a) => a.verdict || a.skipped || a.note.trim().length > 0
+  );
 }
 
 /**
  * The review for a bounty that asks about key insight points: one card per
- * point with a verdict and a note, and no overall score. Nothing else goes
+ * point with a verdict and a note, and no overall score. Reviewers answer the
+ * points they can review and skip the rest; at least one needs an answer. Nothing else goes
  * in it; the rest of the discussion belongs on the Conversation tab.
  */
 export function PointAnswersEditor({
@@ -116,8 +121,9 @@ export function PointAnswersEditor({
   };
 
   const answeredCount = points.filter((p) => isAnswered(answers[p.id])).length;
-  const left = points.length - answeredCount;
-  const isComplete = left === 0;
+  const skippedCount = points.filter((p) => isSkipped(answers[p.id])).length;
+  const left = points.length - answeredCount - skippedCount;
+  const isComplete = left === 0 && answeredCount > 0;
 
   const reset = () => {
     isTouched.current = false;
@@ -160,8 +166,18 @@ export function PointAnswersEditor({
 
   const status =
     left > 0
-      ? `${left} ${left === 1 ? 'point still needs' : 'points still need'} a verdict and a note`
-      : 'Ready to submit';
+      ? `${left} ${left === 1 ? 'point needs' : 'points need'} an answer or Skip`
+      : answeredCount === 0
+        ? 'Answer at least one point'
+        : 'Ready to submit';
+  const COOLDOWN = 'You reviewed recently. You can submit once the wait ends.';
+  const counts = [
+    `${answeredCount} answered`,
+    skippedCount > 0 ? `${skippedCount} skipped` : null,
+    left > 0 ? `${left} left` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const form = (canReview: boolean, banner: React.ReactNode) => (
     <div
@@ -178,12 +194,9 @@ export function PointAnswersEditor({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800">
-        <span>
-          The editor asked about {points.length === 1 ? '1 point' : `${points.length} points`}.
-          Answer each one.
-        </span>
+        <span>Answer the points you know well. Skip any you're not confident about.</span>
         <span className="font-semibold" aria-live="polite">
-          {answeredCount} of {points.length} answered
+          {counts}
         </span>
       </div>
 
@@ -198,6 +211,7 @@ export function PointAnswersEditor({
               total={points.length}
               answer={answers[point.id] ?? EMPTY_ANSWER}
               onChange={(change) => setAnswer(point.id, change)}
+              canSkip={points.length > 1}
             />
           ))}
         </ol>
@@ -219,7 +233,11 @@ export function PointAnswersEditor({
       <div className="flex flex-col-reverse items-start justify-between gap-2 border-t border-gray-200 px-4 py-2.5 mobile:!flex-row mobile:!items-center">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600">
           {isDraftSaved && <span>Draft saved</span>}
-          <span className={cn(isComplete && 'font-medium text-teal-700')}>{status}</span>
+          {isComplete && !editing && !canReview ? (
+            <span className="font-medium text-amber-700">{COOLDOWN}</span>
+          ) : (
+            <span className={cn(isComplete && 'font-medium text-teal-700')}>{status}</span>
+          )}
         </div>
         <div className="flex gap-2">
           {onCancel ? (
@@ -240,7 +258,7 @@ export function PointAnswersEditor({
             size="sm"
             onClick={submit}
             disabled={!isComplete || isSubmitting || (!editing && !canReview)}
-            tooltip={!isComplete ? status : undefined}
+            tooltip={!isComplete ? status : !editing && !canReview ? COOLDOWN : undefined}
           >
             {isSubmitting ? 'Submitting…' : editing ? 'Save' : 'Submit'}
           </Button>
@@ -276,17 +294,44 @@ function PointCard({
   total,
   answer,
   onChange,
+  canSkip,
 }: {
   point: RequestedPoint;
   index: number;
   total: number;
   answer: PointAnswer;
   onChange: (change: Partial<PointAnswer>) => void;
+  /** A single point is the whole review, so it cannot be skipped. */
+  canSkip: boolean;
 }) {
   const titleId = useId();
   const noteId = useId();
   const done = isAnswered(answer);
   const context = point.question || point.description;
+
+  if (isSkipped(answer)) {
+    return (
+      <li
+        aria-labelledby={titleId}
+        className="flex items-center gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5"
+      >
+        <SkipForward aria-hidden="true" className="h-4 w-4 shrink-0 text-gray-400" />
+        <span id={titleId} className="min-w-0 flex-1 truncate text-sm text-gray-600">
+          {point.label}
+        </span>
+        <span className="text-[13px] text-gray-500">Skipped</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => onChange({ skipped: false })}
+          className="h-7 px-2 text-[13px] text-gray-700"
+        >
+          Undo
+        </Button>
+      </li>
+    );
+  }
 
   return (
     <li
@@ -338,13 +383,33 @@ function PointCard({
             />
           ))}
         </div>
+        {canSkip && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onChange({ skipped: true })}
+            className="ml-auto h-8 gap-1.5 px-2.5 text-[13px] text-gray-600"
+          >
+            <SkipForward aria-hidden="true" className="h-3.5 w-3.5" />
+            Skip
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-col gap-1">
         <label htmlFor={noteId} className="text-[13px] font-semibold text-gray-700">
           Your note
+          {!needsNote(answer.verdict) && (
+            <span className="font-normal text-gray-500"> (optional)</span>
+          )}
         </label>
-        <NoteBox id={noteId} value={answer.note} onChange={(note) => onChange({ note })} />
+        <NoteBox
+          id={noteId}
+          value={answer.note}
+          onChange={(note) => onChange({ note })}
+          placeholder={needsNote(answer.verdict) ? 'Explain your verdict' : 'Anything to add'}
+        />
       </div>
     </li>
   );
@@ -363,10 +428,12 @@ function NoteBox({
   id,
   value,
   onChange,
+  placeholder,
 }: {
   id: string;
   value: string;
   onChange: (value: string) => void;
+  placeholder: string;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
@@ -385,7 +452,7 @@ function NoteBox({
         onChange={(e) => onChange(e.target.value)}
         rows={4}
         maxLength={NOTE_MAX}
-        placeholder="Explain your verdict"
+        placeholder={placeholder}
         className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-[15px] leading-[22px] text-gray-900 placeholder:text-gray-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
       />
       {value.length >= NOTE_WARN_AT && (

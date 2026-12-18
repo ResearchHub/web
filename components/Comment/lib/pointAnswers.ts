@@ -4,10 +4,11 @@ import type { KeyInsightItemType } from '@/types/aiPeerReview';
 import type { CommentContent } from './types';
 
 /**
- * A review on a bounty with key insight points answers each point: a
- * `sectionHeader` block with the point's id and the reviewer's verdict, then
- * the reviewer's note up to the next header. The backend reads the answers
- * from that doc on save (`key_insight_answers` on the API).
+ * A review on a bounty with key insight points answers the points the
+ * reviewer can review: a `sectionHeader` block with the point's id and the
+ * reviewer's verdict, then the reviewer's note up to the next header. Skipped
+ * points get no block. The backend reads the answers from that doc on save
+ * (`key_insight_answers` on the API).
  */
 
 export type PointVerdict = 'agree' | 'partly' | 'disagree';
@@ -35,14 +36,26 @@ export interface RequestedPoint {
 export interface PointAnswer {
   verdict: PointVerdict | null;
   note: string;
+  /** The reviewer left this point to others. */
+  skipped?: boolean;
 }
 
 export type PointAnswers = Record<number, PointAnswer>;
 
 export const EMPTY_ANSWER: PointAnswer = { verdict: null, note: '' };
 
+/** A note is needed for Partly valid and Not valid; Valid can stand alone. */
+export function needsNote(verdict: PointVerdict | null): boolean {
+  return verdict !== 'agree';
+}
+
 export function isAnswered(answer: PointAnswer | undefined): boolean {
-  return !!answer?.verdict && answer.note.trim().length > 0;
+  if (!answer?.verdict || answer.skipped) return false;
+  return !needsNote(answer.verdict) || answer.note.trim().length > 0;
+}
+
+export function isSkipped(answer: PointAnswer | undefined): boolean {
+  return !!answer?.skipped;
 }
 
 /** A note's paragraphs, with single line breaks kept inside each one. */
@@ -61,27 +74,29 @@ function noteNodes(note: string): JSONContent[] {
     }));
 }
 
-/** The review's doc: one block per point, then its note. */
+/** The review's doc: one block per answered point, then its note. */
 export function buildPointAnswersDoc(
   points: RequestedPoint[],
   answers: PointAnswers
 ): CommentContent {
   return {
     type: 'doc',
-    content: points.flatMap((point) => [
-      {
-        type: 'sectionHeader',
-        attrs: {
-          sectionId: `point-${point.id}`,
-          title: point.label,
-          description: point.question ?? '',
-          rating: 0,
-          keyInsightItemId: point.id,
-          verdict: answers[point.id]?.verdict ?? null,
+    content: points
+      .filter((point) => !isSkipped(answers[point.id]))
+      .flatMap((point) => [
+        {
+          type: 'sectionHeader',
+          attrs: {
+            sectionId: `point-${point.id}`,
+            title: point.label,
+            description: point.question ?? '',
+            rating: 0,
+            keyInsightItemId: point.id,
+            verdict: answers[point.id]?.verdict ?? null,
+          },
         },
-      },
-      ...noteNodes(answers[point.id]?.note ?? ''),
-    ]),
+        ...noteNodes(answers[point.id]?.note ?? ''),
+      ]),
   } as CommentContent;
 }
 

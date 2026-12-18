@@ -195,7 +195,8 @@ export function requestedReviewPoints(review: ProposalReview | null | undefined)
 
 /**
  * The points an award on this bounty decides: those in review on it, with the
- * editor flow on. The backend refuses the award unless each gets an outcome.
+ * editor flow on. Each answered point needs an outcome; one nobody answered
+ * may be left, and goes back to needs review.
  */
 export function awardDecisionPoints(
   review: ProposalReview | null | undefined,
@@ -248,21 +249,45 @@ export function pointsForPaidReviews(
 }
 
 /**
- * The points a tip on this review can decide: still open (in review, or back
- * to needs review after the bounty closed) and answered by this review.
+ * The points a tip on this review can decide: those still open (in review, or
+ * back to needs review after the bounty closed) that this review answered, and
+ * the rest of the bounty's points in review that it skipped. Empty when the
+ * review answered none.
  */
 export function tipDecisionPoints(
   review: ProposalReview | null | undefined,
   commentId: number
 ): KeyInsightItem[] {
   if (!review?.editorFlowEnabled) return [];
-  return (review.keyInsight?.items ?? [])
+  const open = (review.keyInsight?.items ?? []).filter(
+    (i) => i.state === 'in_review' || i.state === 'needs_review'
+  );
+  const answered = open.filter((i) => i.checks.some((c) => c.commentId === commentId));
+  const bounties = new Set(answered.map((i) => i.bountyId).filter((id) => id != null));
+  return open
     .filter(
       (i) =>
-        (i.state === 'in_review' || i.state === 'needs_review') &&
-        i.checks.some((c) => c.commentId === commentId)
+        answered.includes(i) ||
+        (i.state === 'in_review' && i.bountyId != null && bounties.has(i.bountyId))
     )
     .sort((a, b) => a.order - b.order || a.id - b.id);
+}
+
+/**
+ * The pre-set decisions on a tip: this review's verdict on each point it
+ * answered ("partly" counts as valid). A skipped point starts empty.
+ */
+export function reviewOutcomes(
+  points: KeyInsightItem[],
+  commentId: number
+): Record<number, KeyInsightOutcome> {
+  return Object.fromEntries(
+    points.flatMap((p) => {
+      const check = p.checks.find((c) => c.commentId === commentId);
+      if (!check) return [];
+      return [[p.id, check.verdict === 'disagree' ? 'not_confirmed' : 'confirmed']];
+    })
+  );
 }
 
 /** The pre-set decisions: the reviewers' majority, nothing on a tie. */

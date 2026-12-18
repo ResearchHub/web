@@ -3,8 +3,9 @@
 import { Dialog, Transition } from '@headlessui/react';
 import { Fragment, useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { PointDecisions } from '@/components/work/KeyInsights/PointDecisions';
-import { suggestedOutcomes } from '@/components/work/KeyInsights/keyInsights';
+import { TipDecisions } from '@/components/work/KeyInsights/PointDecisions';
+import { reviewOutcomes } from '@/components/work/KeyInsights/keyInsights';
+import { Avatar } from '@/components/ui/Avatar';
 import { AiPeerReviewService, outcomesError } from '@/services/aiPeerReview.service';
 import type { KeyInsightItem, KeyInsightOutcome } from '@/types/aiPeerReview';
 import { Button } from '@/components/ui/Button';
@@ -25,20 +26,23 @@ interface TipContentModalProps {
   contentId: number; // ID of the content being tipped
   feedContentType: FeedContentType; // Type of content being tipped
   recipientName?: string; // Optional: Name of the recipient for display
+  recipientImage?: string;
   /**
-   * Key insight points this review answered that are still open (editor
+   * Key insight points still open on the bounty this review answered (editor
    * flow): the tipper can decide them, saved after the tip goes through.
    */
   pointDecisions?: { reviewId: number; points: KeyInsightItem[] };
 }
 
-/** Under the points: how many the tip will decide; the rest stay open. */
+/** Above the button: how many concerns the tip decides; the rest stay in review. */
 function decisionStatus(decided: number, total: number): string {
-  if (decided === 0) return 'No points decided. They stay open.';
-  if (decided === total)
-    return total === 1 ? 'The point is decided.' : `All ${total} points are decided.`;
+  if (decided === 0)
+    return total === 1
+      ? 'No decision. The concern stays in review.'
+      : `No decisions. All ${total} concerns stay in review.`;
+  if (decided === total) return total === 1 ? '1 decided' : `All ${total} decided`;
   const left = total - decided;
-  return `${decided} of ${total} points decided. ${left} ${left === 1 ? 'stays' : 'stay'} undecided.`;
+  return `${decided} decided · ${left} ${left === 1 ? 'stays' : 'stay'} in review`;
 }
 
 // Currency Input Component (reusable, slightly modified label)
@@ -113,6 +117,7 @@ export function TipContentModal({
   contentId,
   feedContentType,
   recipientName, // Optional recipient name
+  recipientImage,
   pointDecisions,
 }: TipContentModalProps) {
   const router = useRouter();
@@ -121,7 +126,7 @@ export function TipContentModal({
   // Pre-set when the modal opens; the ids keep a fresh page object from undoing picks.
   const pointKey = points.map((p) => p.id).join(',');
   useEffect(() => {
-    if (isOpen) setOutcomes(suggestedOutcomes(points));
+    if (isOpen) setOutcomes(reviewOutcomes(points, contentId));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, pointKey]);
   const decided = points.filter((p) => outcomes[p.id]);
@@ -277,68 +282,122 @@ export function TipContentModal({
                   points.length > 0 ? 'max-w-2xl' : 'max-w-lg'
                 )}
               >
-                <div className="p-6">
-                  {/* Header */}
-                  <ModalHeader title="Send a Tip" onClose={onClose} subtitle={modalSubtitle} />
-
-                  <div className="space-y-6">
-                    {/* Amount Input */}
-                    <div>
-                      <CurrencyInput
-                        value={getFormattedInputValue()}
-                        onChange={handleAmountChange}
-                        error={amountError}
-                      />
-                      {!amountError && usdEquivalent && (
-                        <div className="mt-1.5 text-sm text-gray-500">{usdEquivalent}</div>
-                      )}
-                    </div>
-
-                    {/* Balance Info */}
-                    <div>
-                      <BalanceInfo amount={inputAmount} showWarning={insufficientBalance} />
-                    </div>
-
-                    {points.length > 0 && (
-                      <div className="-mx-6 border-t border-gray-200 px-6 pt-4">
-                        <PointDecisions
-                          points={points}
-                          outcomes={outcomes}
-                          onChange={handleOutcome}
-                          mode="tip"
-                        />
+                {points.length > 0 ? (
+                  <div className="p-6">
+                    <ModalHeader title="Send a tip" onClose={onClose} />
+                    <div className="flex flex-col gap-5">
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-xl border border-gray-200 px-3 py-2.5">
+                          <Avatar
+                            src={recipientImage || undefined}
+                            alt={recipientName || 'Reviewer'}
+                            size="xs"
+                            disableTooltip
+                          />
+                          <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-gray-900">
+                            {recipientName || 'Reviewer'}
+                          </span>
+                          <label className="flex items-center gap-2 text-[13px] text-gray-600">
+                            Tip
+                            <span className="inline-flex h-[30px] items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 text-[12.5px] focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500">
+                              <input
+                                name="amount"
+                                type="text"
+                                inputMode="numeric"
+                                value={getFormattedInputValue()}
+                                onChange={handleAmountChange}
+                                placeholder="0"
+                                className="w-16 border-0 bg-transparent p-0 text-right text-[13.5px] font-semibold tabular-nums text-gray-900 outline-none focus:ring-0"
+                              />
+                              <span>RSC</span>
+                            </span>
+                          </label>
+                        </div>
+                        {amountError && <p className="text-xs text-red-500">{amountError}</p>}
+                        <BalanceInfo amount={inputAmount} showWarning={insufficientBalance} />
                       </div>
-                    )}
 
-                    {/* Error Alert */}
-                    {error && <Alert variant="error">{error}</Alert>}
+                      <TipDecisions
+                        points={points}
+                        outcomes={outcomes}
+                        onChange={handleOutcome}
+                        commentId={contentId}
+                      />
 
-                    {points.length > 0 && (
-                      <p className="text-[13px] text-gray-700">
+                      {error && <Alert variant="error">{error}</Alert>}
+                    </div>
+                    <div className="-mx-6 -mb-6 mt-5 flex flex-col gap-2.5 border-t border-gray-200 bg-gray-50 px-6 pb-5 pt-3.5">
+                      <span className="text-[13px] text-gray-700">
                         {decisionStatus(decided.length, points.length)}
-                      </p>
-                    )}
-
-                    {/* Tip Button */}
-                    <Button
-                      type="button"
-                      variant="default"
-                      disabled={
-                        isTipping ||
-                        !inputAmount ||
-                        inputAmount <= 0 ||
-                        insufficientBalance ||
-                        !!amountError
-                      }
-                      className="w-full h-12 text-base"
-                      onClick={handleTip}
-                    >
-                      {isTipping
-                        ? 'Sending Tip...'
-                        : `Send ${inputAmount > 0 ? inputAmount.toLocaleString() : ''} RSC Tip${decided.length > 0 ? ' and save decisions' : ''}`}
-                    </Button>
+                      </span>
+                      <Button
+                        type="button"
+                        variant="default"
+                        disabled={
+                          isTipping ||
+                          !inputAmount ||
+                          inputAmount <= 0 ||
+                          insufficientBalance ||
+                          !!amountError
+                        }
+                        className="w-full"
+                        onClick={handleTip}
+                      >
+                        {isTipping
+                          ? 'Sending tip...'
+                          : decided.length > 0
+                            ? 'Send tip and save decisions'
+                            : 'Send tip'}
+                      </Button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="p-6">
+                    {/* Header */}
+                    <ModalHeader title="Send a Tip" onClose={onClose} subtitle={modalSubtitle} />
+
+                    <div className="space-y-6">
+                      {/* Amount Input */}
+                      <div>
+                        <CurrencyInput
+                          value={getFormattedInputValue()}
+                          onChange={handleAmountChange}
+                          error={amountError}
+                        />
+                        {!amountError && usdEquivalent && (
+                          <div className="mt-1.5 text-sm text-gray-500">{usdEquivalent}</div>
+                        )}
+                      </div>
+
+                      {/* Balance Info */}
+                      <div>
+                        <BalanceInfo amount={inputAmount} showWarning={insufficientBalance} />
+                      </div>
+
+                      {/* Error Alert */}
+                      {error && <Alert variant="error">{error}</Alert>}
+
+                      {/* Tip Button */}
+                      <Button
+                        type="button"
+                        variant="default"
+                        disabled={
+                          isTipping ||
+                          !inputAmount ||
+                          inputAmount <= 0 ||
+                          insufficientBalance ||
+                          !!amountError
+                        }
+                        className="w-full h-12 text-base"
+                        onClick={handleTip}
+                      >
+                        {isTipping
+                          ? 'Sending Tip...'
+                          : `Send ${inputAmount > 0 ? inputAmount.toLocaleString() : ''} RSC Tip`}
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </Dialog.Panel>
             </Transition.Child>
           </div>
