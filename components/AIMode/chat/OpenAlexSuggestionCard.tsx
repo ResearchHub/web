@@ -41,22 +41,8 @@ export function OpenAlexSuggestionCard({ records, intent }: OpenAlexSuggestionCa
     return profile.save([...linkedIds.filter((id) => !toRemove.includes(id)), ...toAdd]);
   }
 
-  let action = 'Save changes';
-  if (profile.saving) action = 'Saving…';
-  else if (!toRemove.length)
-    action = toAdd.length > 1 ? `Link ${toAdd.length} records` : 'Link to my account';
-  else if (!toAdd.length)
-    action = toRemove.length > 1 ? `Remove ${toRemove.length} records` : 'Remove from my account';
-
-  const several = records.length > 1;
-  const title =
-    intent === 'link'
-      ? several
-        ? 'Are these your OpenAlex records?'
-        : 'Is this your OpenAlex record?'
-      : several
-        ? 'Remove these OpenAlex records?'
-        : 'Remove this OpenAlex record?';
+  const action = profile.saving ? 'Saving…' : actionLabel(toAdd.length, toRemove.length);
+  const title = cardTitle(intent, records.length > 1);
 
   return (
     <section
@@ -108,6 +94,21 @@ export function OpenAlexSuggestionCard({ records, intent }: OpenAlexSuggestionCa
       )}
     </section>
   );
+}
+
+const TITLES = {
+  link: ['Is this your OpenAlex record?', 'Are these your OpenAlex records?'],
+  remove: ['Remove this OpenAlex record?', 'Remove these OpenAlex records?'],
+} as const;
+
+function cardTitle(intent: 'link' | 'remove', several: boolean) {
+  return TITLES[intent][several ? 1 : 0];
+}
+
+function actionLabel(adding: number, removing: number) {
+  if (adding && removing) return 'Save changes';
+  if (removing) return removing > 1 ? `Remove ${removing} records` : 'Remove from my account';
+  return adding > 1 ? `Link ${adding} records` : 'Link to my account';
 }
 
 function RecordRow({
