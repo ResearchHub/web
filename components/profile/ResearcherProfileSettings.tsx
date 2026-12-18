@@ -16,7 +16,9 @@ export function ResearcherProfileSettings() {
 function AccountProfile() {
   const profile = useResearcherProfile();
   const [open, setOpen] = useState(false);
-  const { author, failed } = profile;
+  const { authors, failed } = profile;
+  const primary = authors?.[0];
+  const extra = (authors?.length ?? 1) - 1;
 
   return (
     <section aria-label="Researcher profile" className="rounded-lg border border-gray-200 bg-white">
@@ -33,15 +35,22 @@ function AccountProfile() {
             <p role="alert" className="text-sm text-red-600">
               Couldn’t load your OpenAlex profile.
             </p>
-          ) : author === undefined ? (
+          ) : authors === undefined ? (
             <p role="status" className="text-sm text-gray-500">
               Loading profile…
             </p>
           ) : (
             <p className="break-words text-sm text-gray-600">
-              {author
-                ? [author.name, author.institutions[0], author.id].filter(Boolean).join(' · ')
-                : 'Choose the author record that lists your publications.'}
+              {primary
+                ? [
+                    primary.name,
+                    primary.institutions[0],
+                    primary.id,
+                    extra > 0 && `${extra} more record${extra > 1 ? 's' : ''}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : 'Choose the author records that list your publications.'}
             </p>
           )}
           <p className="mt-1 text-xs text-gray-500">
@@ -51,10 +60,10 @@ function AccountProfile() {
         <Button
           type="button"
           variant="outlined"
-          disabled={!failed && author === undefined}
+          disabled={!failed && authors === undefined}
           onClick={failed ? profile.retry : () => setOpen(true)}
         >
-          {failed ? 'Retry' : author ? 'Manage OpenAlex' : 'Connect OpenAlex'}
+          {failed ? 'Retry' : primary ? 'Manage OpenAlex' : 'Connect OpenAlex'}
         </Button>
       </div>
       {open && <ResearcherProfileModal profile={profile} onClose={() => setOpen(false)} />}

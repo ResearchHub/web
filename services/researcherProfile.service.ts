@@ -6,19 +6,21 @@ import {
 } from '@/types/researcherProfile';
 
 const BASE = '/api/user/';
-type ProfileResponse = { author: RawOpenAlexAuthor | null };
+type ProfileResponse = { authors: RawOpenAlexAuthor[] };
 
 export class ResearcherProfileService {
+  /** The account's OpenAlex records, primary first. */
   static async get() {
-    const { author } = await ApiClient.get<ProfileResponse>(BASE + 'researcher-profile/');
-    return author && transformOpenAlexAuthor(author);
+    const { authors } = await ApiClient.get<ProfileResponse>(BASE + 'researcher-profile/');
+    return authors.map(transformOpenAlexAuthor);
   }
 
-  static async save(id: string | null) {
-    const { author } = await ApiClient.patch<ProfileResponse>(BASE + 'researcher-profile/', {
-      openalex_author_id: id,
+  /** Replace the account's records; an empty list disconnects OpenAlex. */
+  static async save(ids: string[]) {
+    const { authors } = await ApiClient.patch<ProfileResponse>(BASE + 'researcher-profile/', {
+      openalex_author_ids: ids,
     });
-    return author && transformOpenAlexAuthor(author);
+    return authors.map(transformOpenAlexAuthor);
   }
 
   static async search(query: string, page: number, institutionId?: string) {
@@ -39,7 +41,9 @@ export class ResearcherProfileService {
   }
 
   static async orcidSuggestion() {
-    const { author } = await ApiClient.get<ProfileResponse>(BASE + 'openalex/orcid/');
+    const { author } = await ApiClient.get<{ author: RawOpenAlexAuthor | null }>(
+      BASE + 'openalex/orcid/'
+    );
     return author && transformOpenAlexAuthor(author);
   }
 

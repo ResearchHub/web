@@ -6,7 +6,8 @@ import type { OpenAlexAuthor, OpenAlexInstitution } from '@/types/researcherProf
 
 /** The host keys this hook's component by account. */
 export function useResearcherProfile() {
-  const [author, setAuthor] = useState<OpenAlexAuthor | null>();
+  // OpenAlex can split one person across records, so an account links several.
+  const [authors, setAuthors] = useState<OpenAlexAuthor[]>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -16,7 +17,7 @@ export function useResearcherProfile() {
     setFailed(false);
     ResearcherProfileService.get().then(
       (result) => {
-        if (active) setAuthor(result);
+        if (active) setAuthors(result);
       },
       () => {
         if (active) setFailed(true);
@@ -27,13 +28,13 @@ export function useResearcherProfile() {
     };
   }, [attempt]);
 
-  async function save(id: string | null) {
+  async function save(ids: string[]) {
     setSaving(true);
     try {
-      const saved = await ResearcherProfileService.save(id);
-      setAuthor(saved);
+      const saved = await ResearcherProfileService.save(ids);
+      setAuthors(saved);
       toast.success(
-        saved ? 'OpenAlex profile saved to your account' : 'OpenAlex profile disconnected'
+        saved.length ? 'OpenAlex profile saved to your account' : 'OpenAlex profile disconnected'
       );
       return true;
     } catch (error) {
@@ -48,7 +49,7 @@ export function useResearcherProfile() {
     }
   }
 
-  return { author, failed, saving, save, retry: () => setAttempt((value) => value + 1) };
+  return { authors, failed, saving, save, retry: () => setAttempt((value) => value + 1) };
 }
 
 /** Discard late replies when a query changes or the picker closes. */

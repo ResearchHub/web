@@ -50,6 +50,8 @@ export function ProfileChip() {
   const { user } = useUser();
   const [modal, setModal] = useState<'profile' | 'links' | null>(null);
   const researcher = useResearcherProfile();
+  const primary = researcher.authors?.[0];
+  const extra = (researcher.authors?.length ?? 1) - 1;
   const profile = user?.authorProfile;
   const authorId = profile?.id;
   const connected = PROFILE_SOURCES.filter(({ key }) =>
@@ -59,9 +61,9 @@ export function ProfileChip() {
   return (
     <>
       <Chip
-        set={Boolean(researcher.author) || connected.length > 0}
+        set={Boolean(primary) || connected.length > 0}
         leading={
-          researcher.author ? (
+          primary ? (
             <Check className="h-3 w-3 shrink-0" aria-hidden />
           ) : connected.length > 0 ? (
             <SourceLogos sources={connected} />
@@ -69,10 +71,12 @@ export function ProfileChip() {
             <Plug className="h-3 w-3 shrink-0 text-gray-500" aria-hidden="true" />
           )
         }
-        label={researcher.author ? 'OpenAlex' : 'Researcher profile'}
+        label={primary ? 'OpenAlex' : 'Researcher profile'}
         title={
-          researcher.author
-            ? 'OpenAlex · ' + researcher.author.name
+          primary
+            ? 'OpenAlex · ' +
+              primary.name +
+              (extra > 0 ? ` + ${extra} more record${extra > 1 ? 's' : ''}` : '')
             : connected.length
               ? 'Connected to ' +
                 connected.map(({ label }) => label).join(', ') +
