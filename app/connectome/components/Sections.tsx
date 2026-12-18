@@ -129,7 +129,7 @@ export function AboutResearchHub() {
             {stats.map((s) => (
               <div key={s.label}>
                 <dt className="sr-only">{s.label}</dt>
-                <dd className="cn-display text-[34px] leading-none tabular-nums tablet:text-[40px]">
+                <dd className="cn-display text-[min(8.7vw,34px)] leading-none tabular-nums tablet:text-[40px]">
                   {s.value}
                 </dd>
                 <dd aria-hidden className="mt-2 text-[13px] text-[var(--cn-mute)]">

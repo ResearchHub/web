@@ -77,7 +77,7 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
   const loaded = rfp.grantId != null;
   return (
     <div
-      className="cn-rise mt-7 w-full max-w-[520px] overflow-hidden rounded-[20px] border border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.74)] text-left shadow-[0_24px_60px_-36px_rgb(0_0_0/0.5)] backdrop-blur-md tablet:mt-9"
+      className="cn-rise mt-5 w-full max-w-[520px] overflow-hidden rounded-[20px] border border-[color:var(--cn-line)] bg-[var(--cn-ground-2)] text-left shadow-[0_18px_48px_-26px_rgb(var(--cn-mark-rgb)/0.3)] tablet:mt-9"
       style={{ '--i': 2 } as React.CSSProperties}
     >
       <div className="p-5 tablet:p-6">
