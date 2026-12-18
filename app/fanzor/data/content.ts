@@ -1,6 +1,7 @@
 import type { RfpGuide } from '@/components/AIMode/rfpGuide';
 import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
 import { formatUsd } from '@/components/RfpLanding/liveRfp';
+import { FANZOR_GOAL_USD } from './campaign';
 import { TAX_LINE } from './rfp';
 
 // Checked 17 December 2026 against ResearchHub post 34075, Claude Conjecture
@@ -28,7 +29,7 @@ export const HERO: Headline & { lead: string } = {
   lead: 'Claude spotted a possible gene editor in marine algae. Can an enzyme fused to Fanzor change DNA where Fanzor cuts it? Propose a lab test.',
 };
 
-export const AWARD = formatUsd(120_000);
+export const AWARD = formatUsd(FANZOR_GOAL_USD);
 export const IDEAS_HEAD: Headline = { text: 'From conjecture', emphasis: 'to evidence.' };
 export const IDEAS = [
   {
@@ -204,7 +205,7 @@ export const FAQ = [
   },
   {
     q: 'Is this an Anthropic grant?',
-    a: 'ResearchHub aims to raise $120,000 and award it to a researcher in parallel with Anthropic’s Claude Conjectures grant program. The grants are independent, so we can compare costs, speed and openness.[[program]]',
+    a: `ResearchHub aims to raise ${AWARD} and award it to a researcher in parallel with Anthropic’s Claude Conjectures grant program. The grants are independent, so we can compare costs, speed and openness.[[program]]`,
   },
 ];
 
