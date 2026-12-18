@@ -7,10 +7,16 @@ import { useResearcherProfile } from '@/hooks/useResearcherProfile';
 const ProfileContext = createContext<ReturnType<typeof useResearcherProfile> | null>(null);
 
 /** One account load and one write in flight for the composer and all suggestion cards. */
-export function ResearcherProfileProvider({ children }: { readonly children: ReactNode }) {
+export function ResearcherProfileProvider({
+  children,
+  enabled,
+}: {
+  readonly children: ReactNode;
+  readonly enabled: boolean;
+}) {
   const { user } = useUser();
   return (
-    <AccountProvider key={user?.id} enabled={!!user}>
+    <AccountProvider key={user?.id} enabled={enabled && !!user}>
       {children}
     </AccountProvider>
   );

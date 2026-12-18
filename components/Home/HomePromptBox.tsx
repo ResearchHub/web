@@ -48,8 +48,11 @@ export function HomePromptBox({ side }: { readonly side: FundingIntent }) {
     }
   };
 
-  const onSubmit = (event?: FormEvent) => {
-    event?.preventDefault();
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    // Forms in portaled dialogs (such as Edit Profile) bubble through the
+    // React tree. Only the prompt's own submission should start a draft.
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
     if (sending) return;
     const typed = value.trim();
     if (!typed) {
