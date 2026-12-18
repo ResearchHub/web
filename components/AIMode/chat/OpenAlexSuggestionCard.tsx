@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
-import { AuthorDetails, MAX_RECORDS } from '@/components/modals/ResearcherProfileModal';
+import { AuthorDetails, MAX_RECORDS } from '@/components/modals/OpenAlexPickerModal';
 import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
 import { isActiveExecutionStatus, type ChatExecution } from '@/types/agentChat';
 import {

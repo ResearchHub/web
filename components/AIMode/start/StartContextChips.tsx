@@ -3,11 +3,11 @@
 import { useState, type ReactNode } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogleScholar, faOrcid } from '@fortawesome/free-brands-svg-icons';
-import { Check, Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
-import { ResearcherProfileModal } from '@/components/modals/ResearcherProfileModal';
+import { Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
+import Image from 'next/image';
 import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
-import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
+import { ConnectResearcherProfileModal } from '@/components/profile/ProfileEditModal';
 import { useUser } from '@/contexts/UserContext';
 import type { SelectedGrantDetails } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
@@ -43,67 +43,43 @@ export function StartContextChips({
 export const PROFILE_SOURCES = [
   { key: 'scholar', label: 'Scholar', icon: faGoogleScholar, colorClass: 'text-[#4285F4]' },
   { key: 'orcid', label: 'ORCID', icon: faOrcid, colorClass: 'text-orcid-500' },
+  { key: 'openalex', label: 'OpenAlex' },
 ] as const;
 
-/** Opens the profile modal to connect Scholar and ORCID; filled once either is. Also on the homepage's Get funding prompt. */
+/** Opens the same three connections on the homepage and in chat. */
 export function ProfileChip() {
   const { user } = useUser();
-  const [modal, setModal] = useState<'profile' | 'links' | null>(null);
+  const [open, setOpen] = useState(false);
   const researcher = useSharedResearcherProfile();
-  const primary = researcher.authors?.[0];
-  const extra = (researcher.authors?.length ?? 1) - 1;
   const profile = user?.authorProfile;
-  const authorId = profile?.id;
-  const connected = PROFILE_SOURCES.filter(({ key }) =>
-    key === 'scholar' ? Boolean(profile?.googleScholar) : Boolean(profile?.isOrcidConnected)
-  );
+  const connected = PROFILE_SOURCES.filter(({ key }) => {
+    if (key === 'scholar') return !!profile?.googleScholar;
+    if (key === 'orcid') return !!profile?.isOrcidConnected;
+    return !!researcher.authors?.length;
+  });
+  const names = connected.map((source) => source.label).join(', ');
 
   return (
     <>
       <Chip
-        set={Boolean(primary) || connected.length > 0}
+        set={connected.length > 0}
         leading={
-          primary ? (
-            <Check className="h-3 w-3 shrink-0" aria-hidden />
-          ) : connected.length > 0 ? (
+          connected.length ? (
             <SourceLogos sources={connected} />
           ) : (
             <Plug className="h-3 w-3 shrink-0 text-gray-500" aria-hidden="true" />
           )
         }
-        label={primary ? 'OpenAlex' : 'Researcher profile'}
+        label={names || 'Researcher profile'}
         title={
-          primary
-            ? 'OpenAlex · ' +
-              primary.name +
-              (extra > 0 ? ` + ${extra} more record${extra > 1 ? 's' : ''}` : '')
-            : connected.length
-              ? 'Connected to ' +
-                connected.map(({ label }) => label).join(', ') +
-                ' · Manage researcher profile'
-              : 'Connect your researcher profile'
+          names
+            ? `Connected to ${names} · Manage researcher profile`
+            : 'Connect your researcher profile'
         }
-        onClick={() => setModal('profile')}
+        onClick={() => setOpen(true)}
       />
-      {modal === 'profile' && (
-        <ResearcherProfileModal
-          profile={researcher}
-          onClose={() => setModal(null)}
-          onEditLinks={authorId != null ? () => setModal('links') : undefined}
-        />
-      )}
-      {authorId != null && (
-        <ProfileEditModal
-          isOpen={modal === 'links'}
-          onClose={() => setModal(null)}
-          authorId={authorId}
-          fields={['social_links']}
-          socialLinks={['orcid_id', 'google_scholar']}
-          title="Connect your researcher profile"
-          description="Connecting your profile will provide the AI model with more context about your expertise."
-          showSectionTitles={false}
-          maxWidth="max-w-lg"
-        />
+      {open && (
+        <ConnectResearcherProfileModal profile={researcher} onClose={() => setOpen(false)} />
       )}
     </>
   );
@@ -126,7 +102,11 @@ export function SourceLogos({
           )}
           style={{ zIndex: sources.length - index }}
         >
-          <FontAwesomeIcon icon={source.icon} className={cn('h-3 w-3', source.colorClass)} />
+          {source.key === 'openalex' ? (
+            <Image src="/logos/openalex.png" width={12} height={12} unoptimized alt="" />
+          ) : (
+            <FontAwesomeIcon icon={source.icon} className={cn('h-3 w-3', source.colorClass)} />
+          )}
         </span>
       ))}
     </span>

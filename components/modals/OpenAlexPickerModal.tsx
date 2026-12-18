@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useUser } from '@/contexts/UserContext';
-import { CheckCircle2, ExternalLink, Landmark, Search, X } from 'lucide-react';
+import { ExternalLink, Landmark, Search, X } from 'lucide-react';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
 import {
@@ -10,7 +10,6 @@ import {
   useRecentPublications,
   useOrcidSuggestion,
   useInstitutionFilter,
-  type useResearcherProfile,
 } from '@/hooks/useResearcherProfile';
 import type { OpenAlexAuthor } from '@/types/researcherProfile';
 import { cn } from '@/utils/styles';
@@ -19,29 +18,21 @@ import { cn } from '@/utils/styles';
 export const MAX_RECORDS = 10;
 
 interface Props {
-  profile: ReturnType<typeof useResearcherProfile>;
-  onClose: () => void;
-  onEditLinks?: () => void;
+  readonly selection: OpenAlexAuthor[];
+  readonly onClose: () => void;
+  readonly onApply: (records: OpenAlexAuthor[]) => void;
 }
 
-export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props) {
+/** Stage the choice in the parent profile form until Save Changes. */
+export function OpenAlexPickerModal({ selection, onClose, onApply }: Props) {
   const { user } = useUser();
   const account = user?.authorProfile;
-  const { authors, saving } = profile;
-  const linked = authors ?? [];
-  const linkedIds = linked.map((author) => author.id);
-  // A new server snapshot (including after a conflict) invalidates the draft.
-  const [editing, setEditing] = useState<OpenAlexAuthor[]>();
-  const searching = editing !== undefined && editing === authors;
-  const [chosen, setChosen] = useState<OpenAlexAuthor[]>([]);
-  const chosenIds = chosen.map((author) => author.id);
+  const linkedIds = selection.map((author) => author.id);
+  const [chosen, setChosen] = useState(selection);
   const full = chosen.length >= MAX_RECORDS;
   const changed =
-    chosen.length !== linkedIds.length || chosenIds.some((id, index) => id !== linkedIds[index]);
-
-  async function save(ids: string[], close = true) {
-    if ((await profile.save(ids)) && close) onClose();
-  }
+    chosen.length !== selection.length ||
+    chosen.some((author, index) => author.id !== linkedIds[index]);
 
   function toggle(author: OpenAlexAuthor) {
     setChosen((records) => {
@@ -53,149 +44,45 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
       // Undo must restore the original primary and order, even after new picks.
       const keep = new Set([...records.map((record) => record.id), author.id]);
       return [
-        ...linked.filter((item) => keep.has(item.id)),
+        ...selection.filter((item) => keep.has(item.id)),
         ...records.filter((item) => !linkedIds.includes(item.id)),
       ];
     });
   }
 
-  let action = 'Save changes';
-  if (saving) action = 'Saving…';
-  else if (!linked.length)
-    action = chosen.length > 1 ? `Use ${chosen.length} records` : 'Use this profile';
-  else if (!chosen.length) action = 'Remove all records';
-
   return (
     <BaseModal
       isOpen
-      onClose={() => {
-        if (!saving) onClose();
-      }}
+      onClose={onClose}
       maxWidth="max-w-lg"
-      title={
-        searching
-          ? linked.length
-            ? 'Edit your OpenAlex records'
-            : 'Find your OpenAlex profile'
-          : 'Researcher profile'
-      }
+      title={selection.length ? 'Edit your OpenAlex records' : 'Find your OpenAlex profile'}
       footer={
-        searching && (
-          <div className="flex justify-between gap-3">
-            <Button variant="ghost" disabled={saving} onClick={() => setEditing(undefined)}>
-              Back
-            </Button>
-            <Button
-              disabled={!changed || saving}
-              variant={linked.length && !chosen.length ? 'destructive' : 'default'}
-              onClick={() => save(chosenIds)}
-            >
-              {action}
-            </Button>
-          </div>
-        )
+        <div className="flex justify-between gap-3">
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="button" disabled={!changed} onClick={() => onApply(chosen)}>
+            {chosen.length === 0
+              ? 'Remove all records'
+              : chosen.length === 1
+                ? 'Use this profile'
+                : `Use ${chosen.length} records`}
+          </Button>
+        </div>
       }
     >
-      {searching ? (
-        <OpenAlexPicker
-          name={[account?.firstName || user?.firstName, account?.lastName || user?.lastName]
-            .filter(Boolean)
-            .join(' ')}
-          university={account?.universityName}
-          orcidConnected={account?.isOrcidConnected}
-          linkedAuthors={linked}
-          chosen={chosen}
-          linked={linkedIds}
-          full={full}
-          onToggle={toggle}
-          saving={saving}
-        />
-      ) : (
-        <>
-          <p className="mb-4 text-sm text-gray-600">
-            Save your OpenAlex profile to your ResearchHub account. The assistant uses your papers
-            to summarize your research interests and methods. Your selection stays private and
-            doesn’t claim publications on your public profile.
-          </p>
-          <div className="rounded-xl border border-gray-200 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 font-medium">
-                {linked.length > 0 && (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
-                )}{' '}
-                OpenAlex
-              </span>
-              {profile.failed ? (
-                <Button variant="outlined" size="sm" onClick={profile.retry}>
-                  Retry
-                </Button>
-              ) : (
-                <Button
-                  variant="outlined"
-                  size="sm"
-                  disabled={authors === undefined || saving}
-                  onClick={() => {
-                    setChosen(linked);
-                    setEditing(authors);
-                  }}
-                >
-                  {authors === undefined
-                    ? 'Loading…'
-                    : linked.length
-                      ? 'Add or remove'
-                      : 'Find profile'}
-                </Button>
-              )}
-            </div>
-            {profile.failed && (
-              <p role="alert" className="text-sm text-red-600">
-                Couldn’t load your selection.
-              </p>
-            )}
-            {linked.length > 0 && (
-              <div className="mt-3 space-y-3">
-                {linked.map((author, index) => (
-                  <div key={author.id} className={cn(index > 0 && 'border-t border-gray-100 pt-3')}>
-                    <AuthorDetails author={author} />
-                    {linked.length > 1 && (
-                      <Button
-                        variant="link"
-                        className="mt-1 text-xs text-gray-600"
-                        disabled={saving}
-                        onClick={() =>
-                          save(
-                            linkedIds.filter((id) => id !== author.id),
-                            false
-                          )
-                        }
-                      >
-                        Remove this record
-                      </Button>
-                    )}
-                  </div>
-                ))}
-                <p className="text-xs text-gray-500">
-                  OpenAlex sometimes splits one person’s papers across several records. Add each
-                  record that lists your papers.
-                </p>
-                <Button
-                  variant="link"
-                  className="text-xs text-red-600"
-                  disabled={saving}
-                  onClick={() => save([])}
-                >
-                  {saving ? 'Saving…' : 'Disconnect OpenAlex'}
-                </Button>
-              </div>
-            )}
-          </div>
-          {onEditLinks && (
-            <Button variant="ghost" className="mt-3 w-full" disabled={saving} onClick={onEditLinks}>
-              Manage ORCID and Google Scholar
-            </Button>
-          )}
-        </>
-      )}
+      <OpenAlexPicker
+        name={[account?.firstName || user?.firstName, account?.lastName || user?.lastName]
+          .filter(Boolean)
+          .join(' ')}
+        university={account?.universityName}
+        orcidConnected={account?.isOrcidConnected}
+        linkedAuthors={selection}
+        chosen={chosen}
+        linked={linkedIds}
+        full={full}
+        onToggle={toggle}
+      />
     </BaseModal>
   );
 }
@@ -208,7 +95,6 @@ interface ChoiceProps {
   /** No more records fit on the account. */
   full: boolean;
   onToggle: (author: OpenAlexAuthor) => void;
-  saving: boolean;
 }
 
 function SelectedRecords({
@@ -216,7 +102,6 @@ function SelectedRecords({
   linkedAuthors,
   full,
   onToggle,
-  saving,
 }: ChoiceProps & { linkedAuthors: OpenAlexAuthor[] }) {
   const removed = linkedAuthors.filter((author) => !chosen.some((item) => item.id === author.id));
   if (!chosen.length && !removed.length) return null;
@@ -247,7 +132,7 @@ function SelectedRecords({
               </div>
               <button
                 type="button"
-                disabled={saving || (removing && full)}
+                disabled={removing && full}
                 className="flex shrink-0 items-center gap-1 rounded px-2 py-1.5 hover:bg-gray-100 disabled:opacity-50"
                 aria-label={action + ' ' + author.name + ' ' + author.id}
                 onClick={() => onToggle(author)}
@@ -297,7 +182,6 @@ function OpenAlexPicker({
           type="search"
           value={query}
           maxLength={150}
-          disabled={choice.saving}
           placeholder="Name or OpenAlex author ID"
           onChange={(event) => {
             setQuery(event.target.value);
@@ -313,7 +197,6 @@ function OpenAlexPicker({
               aria-label="Filter by institution"
               value={filter.query}
               maxLength={150}
-              disabled={choice.saving}
               placeholder="Filter by institution"
               onChange={(event) => {
                 filter.setQuery(event.target.value);
@@ -329,7 +212,6 @@ function OpenAlexPicker({
               <button
                 type="button"
                 aria-label="Clear institution"
-                disabled={choice.saving}
                 className="absolute right-0 top-0 flex h-10 w-10 items-center justify-center rounded-lg hover:bg-gray-100"
                 onClick={() => {
                   filter.setQuery('');
@@ -355,7 +237,6 @@ function OpenAlexPicker({
                       <button
                         key={item.id}
                         type="button"
-                        disabled={choice.saving}
                         className="block w-full px-3 py-2 text-left text-sm hover:bg-primary-50 focus:bg-primary-50"
                         onClick={() => {
                           filter.choose(item);
@@ -373,8 +254,8 @@ function OpenAlexPicker({
         </div>
       )}
       <p className="text-xs">
-        Search by name or paste an OpenAlex author ID or URL. OpenAlex sometimes splits one person’s
-        papers across several records: select each one that lists your papers.
+        Search by name or paste an OpenAlex ID or URL. Select all records that list your papers.
+        These choices stay private and help the assistant understand your research.
       </p>
       {orcid?.failed && !direct && (
         <p className="text-xs">
@@ -423,12 +304,7 @@ function AuthorResults({
           </Button>
         </p>
       ) : search.hasMore ? (
-        <Button
-          className="w-full"
-          variant="outlined"
-          disabled={choice.saving}
-          onClick={search.more}
-        >
+        <Button className="w-full" variant="outlined" onClick={search.more}>
           Show more results
         </Button>
       ) : (
@@ -451,7 +327,6 @@ function AuthorOption({
   chosen,
   full,
   onToggle,
-  saving,
 }: ChoiceProps & { match: OpenAlexAuthor; suggested?: boolean }) {
   const { ref, reply } = useRecentPublications(match.id);
   const checked = chosen.some((author) => author.id === match.id);
@@ -466,7 +341,7 @@ function AuthorOption({
       <label className="flex cursor-pointer items-start gap-3 px-3 pt-3">
         <input
           type="checkbox"
-          disabled={saving || (full && !checked)}
+          disabled={full && !checked}
           checked={checked}
           onChange={() => onToggle(match)}
           className="mt-1 shrink-0 accent-primary-500"
