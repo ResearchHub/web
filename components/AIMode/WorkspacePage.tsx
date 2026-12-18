@@ -9,9 +9,11 @@ import { isActiveExecutionStatus, type AgentChat, type ChatExecution } from '@/t
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import type { UseAgentChatListResult } from '@/hooks/useAgentChat';
 import { isPublishedNote, type Note } from '@/types/note';
+import { ResearcherProfileProvider } from '@/contexts/ResearcherProfileContext';
 import { useAIMode } from './AIModeContext';
 import { ChatPane, chatPaneContent } from './chat/ChatPane';
 import { DocumentCard } from './chat/DocumentCard';
+import { OpenAlexSuggestionCard, proposedRecords } from './chat/OpenAlexSuggestionCard';
 import { newDraftTitle } from './copy';
 import { RfpGuidePanel } from './start/RfpGuidePanel';
 import { DocumentPane } from './document/DocumentPane';
@@ -327,6 +329,16 @@ export function WorkspacePage() {
   // chat. When the document is in the way (the assistant's changes wait to
   // be accepted or rejected), the document comes into view instead.
   const loadedNote = doc.details ?? doc.content;
+  // Intent describes the next draft. A reopened document can be the opposite kind.
+  const documentType =
+    loadedNote?.documentType ??
+    loadedNote?.post?.documentType ??
+    listed?.note.documentType ??
+    listed?.note.post?.documentType;
+  const isProposal =
+    target.kind === 'new'
+      ? state.intent === 'need_funding'
+      : documentType?.toUpperCase() === 'PREREGISTRATION';
   const published = loadedNote != null && isPublishedNote(loadedNote);
   // A draft proposal that answers an RFP is submitted, not published.
   const applying = loadedNote?.selectedGrant != null;
@@ -382,16 +394,42 @@ export function WorkspacePage() {
         ? 'drafting'
         : 'working'
       : null;
-  const renderDocumentCard = useCallback(
-    (execution: ChatExecution) =>
-      execution.id === cardExecutionId ? (
-        <DocumentCard
-          title={cardTitle}
-          published={published}
-          writing={cardWriting}
-          onOpen={openDocument}
-        />
-      ) : null,
+  // Existing chat suggestions still need the shared account state, even without a chip.
+  const needsProfile =
+    isProposal ||
+    !!state.chat.chat?.executions.some((execution) =>
+      execution.activity?.some(
+        (item) =>
+          item.type === 'tool_call' &&
+          (item.openalex_records?.length || item.openalex_removals?.length)
+      )
+    );
+  const renderExecutionExtra = useCallback(
+    (execution: ChatExecution) => {
+      const proposed = proposedRecords(execution);
+      return (
+        <>
+          {proposed.link.length > 0 && (
+            <OpenAlexSuggestionCard execution={execution} records={proposed.link} intent="link" />
+          )}
+          {proposed.remove.length > 0 && (
+            <OpenAlexSuggestionCard
+              execution={execution}
+              records={proposed.remove}
+              intent="remove"
+            />
+          )}
+          {execution.id === cardExecutionId && (
+            <DocumentCard
+              title={cardTitle}
+              published={published}
+              writing={cardWriting}
+              onOpen={openDocument}
+            />
+          )}
+        </>
+      );
+    },
     [cardExecutionId, cardTitle, published, cardWriting, openDocument]
   );
 
@@ -438,15 +476,18 @@ export function WorkspacePage() {
         view={shownView}
         documentWidth={{ ...documentWidth, min: DOCUMENT_MIN_WIDTH, max: documentMaxWidth }}
         chat={
-          <ChatPane
-            state={state}
-            documentMissing={doc.missing}
-            // A draft a handed-over prompt started opens with its chat already
-            // showing that prompt: only the document waits for its editor.
-            held={!panes.revealed && noteId !== state.handOffNoteId}
-            renderExecutionExtra={renderDocumentCard}
-            guideInline={rfpGuide != null && !guideBeside}
-          />
+          <ResearcherProfileProvider enabled={needsProfile}>
+            <ChatPane
+              state={state}
+              isProposal={isProposal}
+              documentMissing={doc.missing}
+              // A draft a handed-over prompt started opens with its chat already
+              // showing that prompt: only the document waits for its editor.
+              held={!panes.revealed && noteId !== state.handOffNoteId}
+              renderExecutionExtra={renderExecutionExtra}
+              guideInline={rfpGuide != null && !guideBeside}
+            />
+          </ResearcherProfileProvider>
         }
         aside={
           guideBeside && guideGrant ? <RfpGuidePanel guide={rfpGuide} grant={guideGrant} /> : null
