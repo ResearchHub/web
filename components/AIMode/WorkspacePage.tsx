@@ -329,6 +329,16 @@ export function WorkspacePage() {
   // chat. When the document is in the way (the assistant's changes wait to
   // be accepted or rejected), the document comes into view instead.
   const loadedNote = doc.details ?? doc.content;
+  // Intent describes the next draft. A reopened document can be the opposite kind.
+  const documentType =
+    loadedNote?.documentType ??
+    loadedNote?.post?.documentType ??
+    listed?.note.documentType ??
+    listed?.note.post?.documentType;
+  const isProposal =
+    target.kind === 'new'
+      ? state.intent === 'need_funding'
+      : documentType?.toUpperCase() === 'PREREGISTRATION';
   const published = loadedNote != null && isPublishedNote(loadedNote);
   // A draft proposal that answers an RFP is submitted, not published.
   const applying = loadedNote?.selectedGrant != null;
@@ -384,6 +394,16 @@ export function WorkspacePage() {
         ? 'drafting'
         : 'working'
       : null;
+  // Existing chat suggestions still need the shared account state, even without a chip.
+  const needsProfile =
+    isProposal ||
+    !!state.chat.chat?.executions.some((execution) =>
+      execution.activity?.some(
+        (item) =>
+          item.type === 'tool_call' &&
+          (item.openalex_records?.length || item.openalex_removals?.length)
+      )
+    );
   const renderExecutionExtra = useCallback(
     (execution: ChatExecution) => {
       const proposed = proposedRecords(execution);
@@ -456,9 +476,10 @@ export function WorkspacePage() {
         view={shownView}
         documentWidth={{ ...documentWidth, min: DOCUMENT_MIN_WIDTH, max: documentMaxWidth }}
         chat={
-          <ResearcherProfileProvider>
+          <ResearcherProfileProvider enabled={needsProfile}>
             <ChatPane
               state={state}
+              isProposal={isProposal}
               documentMissing={doc.missing}
               // A draft a handed-over prompt started opens with its chat already
               // showing that prompt: only the document waits for its editor.
