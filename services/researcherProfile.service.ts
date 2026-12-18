@@ -15,10 +15,13 @@ export class ResearcherProfileService {
     return authors.map(transformOpenAlexAuthor);
   }
 
-  /** Replace the account's records; an empty list disconnects OpenAlex. */
-  static async save(ids: string[]) {
+  /** Suggestions append on the server. A replacement must match the reviewed list. */
+  static async save(ids: string[], expectedIds?: string[]) {
     const { authors } = await ApiClient.patch<ProfileResponse>(BASE + 'researcher-profile/', {
       openalex_author_ids: ids,
+      ...(expectedIds === undefined
+        ? { mode: 'append' }
+        : { mode: 'replace', expected_ids: expectedIds }),
     });
     return authors.map(transformOpenAlexAuthor);
   }

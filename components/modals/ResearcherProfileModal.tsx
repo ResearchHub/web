@@ -30,22 +30,32 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
   const { authors, saving } = profile;
   const linked = authors ?? [];
   const linkedIds = linked.map((author) => author.id);
-  const [searching, setSearching] = useState(false);
-  // The selection being edited: linked records start ticked, and unticking
-  // one removes it when saved.
-  const [chosen, setChosen] = useState<string[]>([]);
+  // A new server snapshot (including after a conflict) invalidates the draft.
+  const [editing, setEditing] = useState<OpenAlexAuthor[]>();
+  const searching = editing !== undefined && editing === authors;
+  const [chosen, setChosen] = useState<OpenAlexAuthor[]>([]);
+  const chosenIds = chosen.map((author) => author.id);
   const full = chosen.length >= MAX_RECORDS;
   const changed =
-    chosen.length !== linkedIds.length || chosen.some((id) => !linkedIds.includes(id));
+    chosen.length !== linkedIds.length || chosenIds.some((id, index) => id !== linkedIds[index]);
 
   async function save(ids: string[], close = true) {
     if ((await profile.save(ids)) && close) onClose();
   }
 
-  function toggle(id: string) {
-    setChosen((ids) => {
-      if (ids.includes(id)) return ids.filter((value) => value !== id);
-      return full ? ids : [...ids, id];
+  function toggle(author: OpenAlexAuthor) {
+    setChosen((records) => {
+      if (records.some((record) => record.id === author.id)) {
+        return records.filter((record) => record.id !== author.id);
+      }
+      if (records.length >= MAX_RECORDS) return records;
+      if (!linkedIds.includes(author.id)) return [...records, author];
+      // Undo must restore the original primary and order, even after new picks.
+      const keep = new Set([...records.map((record) => record.id), author.id]);
+      return [
+        ...linked.filter((item) => keep.has(item.id)),
+        ...records.filter((item) => !linkedIds.includes(item.id)),
+      ];
     });
   }
 
@@ -72,13 +82,13 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
       footer={
         searching && (
           <div className="flex justify-between gap-3">
-            <Button variant="ghost" disabled={saving} onClick={() => setSearching(false)}>
+            <Button variant="ghost" disabled={saving} onClick={() => setEditing(undefined)}>
               Back
             </Button>
             <Button
               disabled={!changed || saving}
               variant={linked.length && !chosen.length ? 'destructive' : 'default'}
-              onClick={() => save(chosen)}
+              onClick={() => save(chosenIds)}
             >
               {action}
             </Button>
@@ -125,8 +135,8 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
                   size="sm"
                   disabled={authors === undefined || saving}
                   onClick={() => {
-                    setChosen(linkedIds);
-                    setSearching(true);
+                    setChosen(linked);
+                    setEditing(authors);
                   }}
                 >
                   {authors === undefined
@@ -192,13 +202,64 @@ export function ResearcherProfileModal({ profile, onClose, onEditLinks }: Props)
 
 interface ChoiceProps {
   /** The selection being edited, kept across searches. */
-  chosen: string[];
+  chosen: OpenAlexAuthor[];
   /** Records on the account when the picker opened. */
   linked: string[];
   /** No more records fit on the account. */
   full: boolean;
-  onToggle: (id: string) => void;
+  onToggle: (author: OpenAlexAuthor) => void;
   saving: boolean;
+}
+
+function SelectedRecords({
+  chosen,
+  linkedAuthors,
+  full,
+  onToggle,
+  saving,
+}: ChoiceProps & { linkedAuthors: OpenAlexAuthor[] }) {
+  const removed = linkedAuthors.filter((author) => !chosen.some((item) => item.id === author.id));
+  if (!chosen.length && !removed.length) return null;
+  return (
+    <section
+      aria-label="Selected records"
+      className="sticky top-0 z-10 rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-sm"
+    >
+      <h3 aria-live="polite" className="mb-1 text-xs font-semibold text-gray-900">
+        Selected records ({chosen.length} of {MAX_RECORDS})
+      </h3>
+      <ul className="max-h-[22dvh] overflow-y-auto">
+        {[...chosen, ...removed].map((author) => {
+          const removing = removed.includes(author);
+          const action = removing ? 'Undo removal' : 'Remove';
+          return (
+            <li key={author.id} className="flex items-center gap-2 py-1 text-xs">
+              <div className="min-w-0 flex-1">
+                <div
+                  className={cn('truncate font-medium text-gray-900', removing && 'line-through')}
+                >
+                  {author.name}
+                </div>
+                <div className="truncate">
+                  {author.id}
+                  {author.institutions[0] && ' · ' + author.institutions[0]}
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={saving || (removing && full)}
+                className="flex shrink-0 items-center gap-1 rounded px-2 py-1.5 hover:bg-gray-100 disabled:opacity-50"
+                aria-label={action + ' ' + author.name + ' ' + author.id}
+                onClick={() => onToggle(author)}
+              >
+                {removing ? 'Undo' : <X className="h-4 w-4" aria-hidden />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 function OpenAlexPicker({
@@ -211,7 +272,7 @@ function OpenAlexPicker({
   name: string;
   university?: string;
   orcidConnected?: boolean;
-  /** Pinned above the search, so any of them can be unticked whatever is searched. */
+  /** Keep removals available to undo while the picker is open. */
   linkedAuthors: OpenAlexAuthor[];
 }) {
   const [query, setQuery] = useState(name);
@@ -228,17 +289,7 @@ function OpenAlexPicker({
 
   return (
     <div className="space-y-3 text-sm text-gray-600">
-      {linkedAuthors.length > 0 && (
-        <section aria-label="Your linked records" className="space-y-3">
-          <p className="text-xs font-semibold text-gray-700">
-            Your linked records. Untick one to remove it.
-          </p>
-          {linkedAuthors.map((author) => (
-            <AuthorOption key={author.id} match={author} {...choice} />
-          ))}
-          <p className="pt-1 text-xs font-semibold text-gray-700">Find more records</p>
-        </section>
-      )}
+      <SelectedRecords {...choice} linkedAuthors={linkedAuthors} />
       <label className="relative block">
         <span className="sr-only">Name or OpenAlex author ID</span>
         <Search className="absolute left-3 top-3 h-4 w-4 text-gray-500" aria-hidden />
@@ -398,14 +449,12 @@ function AuthorOption({
   match,
   suggested,
   chosen,
-  linked,
   full,
   onToggle,
   saving,
 }: ChoiceProps & { match: OpenAlexAuthor; suggested?: boolean }) {
   const { ref, reply } = useRecentPublications(match.id);
-  const isLinked = linked.includes(match.id);
-  const checked = chosen.includes(match.id);
+  const checked = chosen.some((author) => author.id === match.id);
   return (
     <div
       ref={ref}
@@ -419,21 +468,11 @@ function AuthorOption({
           type="checkbox"
           disabled={saving || (full && !checked)}
           checked={checked}
-          onChange={() => onToggle(match.id)}
+          onChange={() => onToggle(match)}
           className="mt-1 shrink-0 accent-primary-500"
         />
         <span className="min-w-0">
-          {isLinked && (
-            <span
-              className={cn(
-                'mb-1 block text-xs font-semibold',
-                checked ? 'text-gray-700' : 'text-red-600'
-              )}
-            >
-              {checked ? 'Linked to your account' : 'Will be removed when you save'}
-            </span>
-          )}
-          {suggested && !isLinked && (
+          {suggested && (
             <span className="mb-1 block text-xs font-semibold text-emerald-700">
               Suggested from your connected ORCID
             </span>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { AuthorDetails, MAX_RECORDS } from '@/components/modals/ResearcherProfileModal';
-import { useResearcherProfile } from '@/hooks/useResearcherProfile';
+import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
 import type { ChatExecution } from '@/types/agentChat';
 import { transformOpenAlexAuthor, type OpenAlexAuthor } from '@/types/researcherProfile';
 import { cn } from '@/utils/styles';
@@ -20,7 +20,7 @@ interface OpenAlexSuggestionCardProps {
  * ticks them here and clicks, never from a reply in chat.
  */
 export function OpenAlexSuggestionCard({ suggested }: OpenAlexSuggestionCardProps) {
-  const profile = useResearcherProfile();
+  const profile = useSharedResearcherProfile();
   const linkedIds = (profile.authors ?? []).map((author) => author.id);
   const open = suggested.filter((author) => !linkedIds.includes(author.id));
   // Everything the assistant offered starts ticked; unticking is the user's call.
@@ -109,7 +109,7 @@ export function OpenAlexSuggestionCard({ suggested }: OpenAlexSuggestionCardProp
         <div className="mt-3 flex justify-end">
           <Button
             disabled={loading || profile.failed || profile.saving || !picked.length || tooMany}
-            onClick={() => profile.save([...linkedIds, ...picked])}
+            onClick={() => profile.append(picked)}
           >
             {action}
           </Button>

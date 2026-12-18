@@ -4,19 +4,16 @@ import { ApiError } from '@/services/types';
 import { ResearcherProfileService } from '@/services/researcherProfile.service';
 import type { OpenAlexAuthor, OpenAlexInstitution } from '@/types/researcherProfile';
 
-// Each mounted copy keeps its own state. A save tells the others, so the chat's
-// chip follows records linked from a suggestion card on the same page.
-const savedListeners = new Set<(authors: OpenAlexAuthor[]) => void>();
-
-/** The host keys this hook's component by account. */
-export function useResearcherProfile() {
-  // OpenAlex can split one person across records, so an account links several.
+/** One owner per account surface. The workspace shares this state across turns. */
+export function useResearcherProfile(enabled = true) {
   const [authors, setAuthors] = useState<OpenAlexAuthor[]>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
+  const pending = useRef(false);
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     setFailed(false);
     ResearcherProfileService.get().then(
@@ -30,37 +27,50 @@ export function useResearcherProfile() {
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, enabled]);
 
-  useEffect(() => {
-    savedListeners.add(setAuthors);
-    return () => {
-      savedListeners.delete(setAuthors);
-    };
-  }, []);
-
-  async function save(ids: string[]) {
+  async function write(ids: string[], expectedIds?: string[]) {
+    if (pending.current || !authors) return false;
+    pending.current = true;
     setSaving(true);
     try {
-      const saved = await ResearcherProfileService.save(ids);
-      for (const listener of savedListeners) listener(saved);
+      const saved = await ResearcherProfileService.save(ids, expectedIds);
+      setAuthors(saved);
       toast.success(
         saved.length ? 'OpenAlex profile saved to your account' : 'OpenAlex profile disconnected'
       );
       return true;
     } catch (error) {
-      toast.error(
-        error instanceof ApiError && error.status === 429
-          ? 'You’ve reached the hourly limit for profile changes. Try again later.'
-          : 'Could not update your OpenAlex profile. Please try again.'
-      );
+      if (error instanceof ApiError && error.status === 409) {
+        setAuthors(undefined);
+        setAttempt((value) => value + 1);
+        toast.error('Your linked records changed elsewhere. Review the latest list and try again.');
+      } else {
+        toast.error(
+          error instanceof ApiError && error.status === 429
+            ? 'You’ve reached the hourly limit for profile changes. Try again later.'
+            : 'Could not update your OpenAlex profile. Please try again.'
+        );
+      }
       return false;
     } finally {
+      pending.current = false;
       setSaving(false);
     }
   }
 
-  return { authors, failed, saving, save, retry: () => setAttempt((value) => value + 1) };
+  return {
+    authors,
+    failed,
+    saving,
+    save: (ids: string[]) =>
+      write(
+        ids,
+        authors?.map((author) => author.id)
+      ),
+    append: (ids: string[]) => write(ids),
+    retry: () => setAttempt((value) => value + 1),
+  };
 }
 
 /** Discard late replies when a query changes or the picker closes. */

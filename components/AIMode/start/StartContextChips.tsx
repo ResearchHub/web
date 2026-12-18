@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogleScholar, faOrcid } from '@fortawesome/free-brands-svg-icons';
 import { Check, Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
 import { ResearcherProfileModal } from '@/components/modals/ResearcherProfileModal';
-import { useResearcherProfile } from '@/hooks/useResearcherProfile';
+import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
 import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
 import { useUser } from '@/contexts/UserContext';
@@ -49,7 +49,7 @@ export const PROFILE_SOURCES = [
 export function ProfileChip() {
   const { user } = useUser();
   const [modal, setModal] = useState<'profile' | 'links' | null>(null);
-  const researcher = useResearcherProfile();
+  const researcher = useSharedResearcherProfile();
   const primary = researcher.authors?.[0];
   const extra = (researcher.authors?.length ?? 1) - 1;
   const profile = user?.authorProfile;
