@@ -34,7 +34,7 @@ function Sheet() {
       <div
         role="img"
         aria-label={`A ${DOCUMENT_NAME} in ${APPLY_PARTS.length} parts: ${APPLY_PARTS.map((part) => part.title.toLowerCase()).join(', ')}.`}
-        className="relative -rotate-[1.6deg] rounded-[5px] bg-[var(--cn-sheet)] px-7 pb-9 pt-7 text-[var(--cn-sheet-ink)] shadow-[0_40px_90px_-30px_rgb(0_0_0/0.55)] tablet:px-9 tablet:pb-11 tablet:pt-8"
+        className="relative -rotate-[1.6deg] rounded-[5px] bg-[var(--cn-sheet)] px-7 pb-9 pt-7 text-[var(--cn-sheet-ink)] shadow-[0_40px_90px_-30px_rgb(var(--cn-text-rgb)/0.28)] tablet:px-9 tablet:pb-11 tablet:pt-8"
       >
         <div className="flex items-center justify-between border-b border-[color:color-mix(in_srgb,var(--cn-sheet-ink)_15%,transparent)] pb-3">
           <span className="font-[family-name:var(--cn-label)] text-[9.5px] uppercase tracking-[0.12em]">

@@ -19,6 +19,8 @@ export interface HeroOptions {
   text: string;
   accent: string;
   ink2: string;
+  porcelain: string;
+  blush: string;
   /** The tracer hues, for wires traced a while ago. */
   tracers: string[];
   /** Draw one finished frame and stop (reduced motion). */
