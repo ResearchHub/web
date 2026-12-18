@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Courier_Prime, Instrument_Serif } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { LostlightShell } from './components/LostlightShell';
 import './lostlight.css';
 
@@ -37,5 +38,11 @@ export const metadata: Metadata = {
 };
 
 export default function LostlightLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <LostlightShell fontClassName={FONTS}>{children}</LostlightShell>;
+  return (
+    <>
+      <LostlightShell fontClassName={FONTS}>{children}</LostlightShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

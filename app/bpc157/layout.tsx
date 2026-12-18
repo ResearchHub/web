@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Azeret_Mono, Bodoni_Moda } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { Bpc157Shell } from './components/Bpc157Shell';
 import './bpc157.css';
 
@@ -35,5 +36,11 @@ export const metadata: Metadata = {
 };
 
 export default function Bpc157Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <Bpc157Shell fontClassName={FONTS}>{children}</Bpc157Shell>;
+  return (
+    <>
+      <Bpc157Shell fontClassName={FONTS}>{children}</Bpc157Shell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Red_Hat_Display, Red_Hat_Mono } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { ConnectomeShell } from './components/ConnectomeShell';
 import './connectome.css';
 
@@ -39,5 +40,11 @@ export const metadata: Metadata = {
 };
 
 export default function ConnectomeLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <ConnectomeShell fontClassName={FONTS}>{children}</ConnectomeShell>;
+  return (
+    <>
+      <ConnectomeShell fontClassName={FONTS}>{children}</ConnectomeShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

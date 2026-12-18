@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Cormorant, DM_Mono } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { KnotsShell } from './components/KnotsShell';
 import './knots.css';
 
@@ -36,5 +37,11 @@ export const metadata: Metadata = {
 };
 
 export default function KnotsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <KnotsShell fontClassName={`${serif.variable} ${mono.variable}`}>{children}</KnotsShell>;
+  return (
+    <>
+      <KnotsShell fontClassName={`${serif.variable} ${mono.variable}`}>{children}</KnotsShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

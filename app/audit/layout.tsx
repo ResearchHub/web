@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { IBM_Plex_Mono, Newsreader } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { AuditShell } from './components/AuditShell';
 import './audit.css';
 
@@ -37,5 +38,11 @@ export const metadata: Metadata = {
 };
 
 export default function AuditLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <AuditShell fontClassName={`${serif.variable} ${mono.variable}`}>{children}</AuditShell>;
+  return (
+    <>
+      <AuditShell fontClassName={`${serif.variable} ${mono.variable}`}>{children}</AuditShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }
