@@ -1,0 +1,152 @@
+/**
+ * What plays the hero's figure: a scene that can be stepped and drawn, and
+ * the loop that runs it on a canvas. A scene knows nothing of frames,
+ * resizing or visibility; `play` sizes the canvas, feeds it the pointer,
+ * pauses it off screen and in a hidden tab, and, where motion is not
+ * welcome (or a moment is asked for), runs it forward to one telling frame
+ * and stops.
+ */
+
+export interface HeroOptions {
+  /**
+   * The page's colours, read from its CSS, so the figure sits in the page:
+   * the ground, the text colour, the accent and the
+   * second ink. A figure draws with these and with shades of them, not with
+   * a palette of its own.
+   */
+  ground: string;
+  text: string;
+  accent: string;
+  ink2: string;
+  /** Draw one finished frame and stop (reduced motion). */
+  still?: boolean;
+  /** Review: hold the figure this many seconds into its play. */
+  at?: number | null;
+  onReady?: () => void;
+}
+
+export interface HeroHandle {
+  dispose: () => void;
+}
+
+/** A hero figure's entry point: start it on `canvas`, or throw if it cannot run. */
+export type HeroStart = (canvas: HTMLCanvasElement, options: HeroOptions) => HeroHandle;
+
+export interface Scene {
+  resize(width: number, height: number): void;
+  step(dt: number): void;
+  draw(): void;
+  /** The pointer, in CSS pixels from the canvas's top left. */
+  pointer?(x: number, y: number): void;
+  /** The pointer has left the figure, or has not moved for a few seconds. */
+  pointerOut?(): void;
+  dispose?(): void;
+  /** How many seconds into its own play a still frame says the most. */
+  stillAt: number;
+}
+
+export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/** 0 before `a`, 1 after `b`, eased between. */
+export function ramp(t: number, a: number, b: number): number {
+  const x = clamp01((t - a) / (b - a));
+  return x * x * (3 - 2 * x);
+}
+
+const STEP = 1 / 60;
+
+/** Plays `scene` on `canvas` until disposed. */
+export function play(canvas: HTMLCanvasElement, scene: Scene, options: HeroOptions): HeroHandle {
+  const held = options.at != null && Number.isFinite(options.at) ? options.at : null;
+  const frozen = options.still || held != null;
+
+  const size = () => {
+    // Twice the pixels is as sharp as a figure needs; more only costs frames.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, canvas.clientWidth);
+    const height = Math.max(1, canvas.clientHeight);
+    const w = Math.round(width * dpr);
+    const h = Math.round(height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    scene.resize(width, height);
+  };
+
+  let ready = false;
+  const markReady = () => {
+    if (ready) return;
+    ready = true;
+    options.onReady?.();
+  };
+
+  let frame = 0;
+  let last = 0;
+  let visible = true;
+  const loop = (now: number) => {
+    frame = requestAnimationFrame(loop);
+    if (!visible || document.hidden) {
+      last = now;
+      return;
+    }
+    // A throttled tab sends frames far apart: never jump more than a little.
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : STEP);
+    last = now;
+    scene.step(dt);
+    scene.draw();
+    markReady();
+  };
+
+  let idle: ReturnType<typeof setTimeout> | undefined;
+  const pointerOut = () => {
+    clearTimeout(idle);
+    scene.pointerOut?.();
+  };
+  const onPointer = (event: PointerEvent) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+      pointerOut();
+      return;
+    }
+    scene.pointer?.(x, y);
+    clearTimeout(idle);
+    idle = setTimeout(pointerOut, 3000);
+  };
+
+  size();
+  const resizeObserver = new ResizeObserver(() => {
+    size();
+    if (frozen) scene.draw();
+  });
+  resizeObserver.observe(canvas);
+  const intersection = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+  });
+  intersection.observe(canvas);
+
+  if (frozen) {
+    const until = held ?? scene.stillAt;
+    for (let t = 0; t < Math.min(until, 60); t += STEP) scene.step(STEP);
+    scene.draw();
+    markReady();
+  } else {
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('pointerdown', onPointer, { passive: true });
+    frame = requestAnimationFrame(loop);
+  }
+
+  return {
+    dispose: () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      intersection.disconnect();
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('pointerdown', onPointer);
+      clearTimeout(idle);
+      scene.dispose?.();
+    },
+  };
+}

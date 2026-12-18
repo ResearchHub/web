@@ -42,5 +42,11 @@
     "slug": "megaliths",
     "envVar": "MEGALITHS_RFP_POST_ID",
     "productionPostId": null
+  },
+  {
+    "slug": "fanzor",
+    "envVar": "FANZOR_RFP_POST_ID",
+    "productionPostId": 34075,
+    "discussion": "discussion"
   }
 ]
