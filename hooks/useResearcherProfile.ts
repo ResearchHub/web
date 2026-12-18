@@ -63,7 +63,7 @@ export function useResearcherProfile(enabled = true) {
       } else {
         toast.error(
           error instanceof ApiError && error.status === 429
-            ? 'You’ve reached the hourly limit for profile changes. Try again later.'
+            ? 'Too many profile updates. Try again in a minute.'
             : 'Could not update your OpenAlex profile. Please try again.'
         );
       }
