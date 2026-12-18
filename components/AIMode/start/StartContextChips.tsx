@@ -9,6 +9,7 @@ import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext'
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
 import { ConnectResearcherProfileModal } from '@/components/profile/ProfileEditModal';
 import { useUser } from '@/contexts/UserContext';
+import type { AuthorProfile } from '@/types/authorProfile';
 import type { SelectedGrantDetails } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { cn } from '@/utils/styles';
@@ -46,17 +47,24 @@ export const PROFILE_SOURCES = [
   { key: 'openalex', label: 'OpenAlex' },
 ] as const;
 
+/** The services a researcher has connected. Also behind the homepage's + menu. */
+export function connectedSources(
+  profile: AuthorProfile | undefined,
+  openAlexRecords: readonly unknown[] | undefined
+) {
+  return PROFILE_SOURCES.filter(({ key }) => {
+    if (key === 'scholar') return !!profile?.googleScholar;
+    if (key === 'orcid') return !!profile?.isOrcidConnected;
+    return !!openAlexRecords?.length;
+  });
+}
+
 /** Opens the same three connections on the homepage and in chat. */
 export function ProfileChip() {
   const { user } = useUser();
   const [open, setOpen] = useState(false);
   const researcher = useSharedResearcherProfile();
-  const profile = user?.authorProfile;
-  const connected = PROFILE_SOURCES.filter(({ key }) => {
-    if (key === 'scholar') return !!profile?.googleScholar;
-    if (key === 'orcid') return !!profile?.isOrcidConnected;
-    return !!researcher.authors?.length;
-  });
+  const connected = connectedSources(user?.authorProfile, researcher.authors);
   const names = connected.map((source) => source.label).join(', ');
 
   return (

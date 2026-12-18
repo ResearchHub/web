@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { useUser } from '@/contexts/UserContext';
@@ -10,7 +10,6 @@ import { HomeClosingBand } from './HomeClosingBand';
 import { HomeAudienceContext, useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS, type HomeAudience } from './homeLayout';
 import { HomeHeroBand } from './hero/HomeHeroBand';
-import { heroHiddenHere, rememberHeroHidden } from './hero/heroHidden';
 import { MarketSection } from './MarketSection';
 import { useOpenFunding } from './useOpenFunding';
 
@@ -19,30 +18,18 @@ import { useOpenFunding } from './useOpenFunding';
  * columns: on the left, the hero on a pale blue panel (Fund research / Get
  * funding, each with its own prompt), then open RFPs and proposals raising
  * now (a section each); on the right, Latest activity, from the top of the
- * page, stuck there while the lists scroll. A member can close the hero for
- * good (`heroHidden`: the server found it closed). On smaller screens Latest
- * activity comes after the cards. A row of footer links ends the page, under
+ * page, stuck there while the lists scroll. The hero is the page's primary
+ * action, so it can't be closed. On smaller screens Latest activity comes
+ * after the cards. A row of footer links ends the page, under
  * a dark band with one line about ResearchHub and Sign up for a visitor.
  */
-export function HomePage({
-  audience,
-  heroHidden = false,
-}: {
-  readonly audience: HomeAudience;
-  readonly heroHidden?: boolean;
-}) {
+export function HomePage({ audience }: { readonly audience: HomeAudience }) {
   const { user, isLoading: isUserLoading } = useUser();
   const router = useRouter();
   const analytics = useHomeAnalytics(audience);
   const openFunding = useOpenFunding();
   const visitor = audience === 'visitor';
   const viewSent = useRef(false);
-  const [heroClosed, setHeroClosed] = useState(() => !visitor && (heroHidden || heroHiddenHere()));
-  const closeHero = () => {
-    rememberHeroHidden();
-    setHeroClosed(true);
-    analytics.heroClosed();
-  };
 
   // The page view, once a load, when it is known whether someone is signed in
   // (a refetch of the user makes that unknown again for a moment). A visitor
@@ -70,8 +57,8 @@ export function HomePage({
           {/* From 1024px up the hero and Latest activity start on one line. */}
           <div className={cn('grid grid-cols-1 items-start gap-x-9', HOME_COLUMNS)}>
             <div className="min-w-0">
-              {!heroClosed && <HomeHeroBand onClose={visitor ? undefined : closeHero} />}
-              <div className={cn(!heroClosed && 'mt-10 tablet:!mt-12')}>
+              <HomeHeroBand />
+              <div className="mt-10 tablet:!mt-12">
                 <MarketSection openFunding={openFunding} />
               </div>
             </div>

@@ -7,7 +7,7 @@ export const HOME_COLUMNS = PAGE_COLUMNS;
 export const HOME_COLUMN_LABEL = 'text-xs font-semibold uppercase tracking-wider text-gray-500';
 
 /**
- * Who the homepage is for. Both get the hero; a member can close it, and
- * a visitor gets a band inviting them to sign up at the end of the page.
+ * Who the homepage is for. Both get the hero; a visitor also gets a band
+ * inviting them to sign up at the end of the page.
  */
 export type HomeAudience = 'visitor' | 'member';
