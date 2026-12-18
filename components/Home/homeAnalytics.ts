@@ -47,8 +47,6 @@ function homeEvents(audience: EventAudience, signedIn: boolean) {
     landingPageViewed: () => log(LogEvent.HOME_LANDING_PAGE_VIEWED),
     /** A member got their homepage, once a page load: what the members' other events are rates of. */
     memberPageViewed: () => log(LogEvent.HOME_MEMBER_PAGE_VIEWED),
-    /** A member closed the hero band with its X; it stays closed in that browser. */
-    heroClosed: () => log(LogEvent.HOME_HERO_CLOSED),
     promptStarted: () => log(LogEvent.HOME_PROMPT_STARTED),
     /**
      * Sent on Draft it, before a visitor is asked to sign in; a member goes
