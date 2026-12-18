@@ -1,0 +1,9 @@
+body{background:linear-gradient(150deg,#ffd9a0,#ffb3c6 55%,#b9c8ff)}
+.card{position:absolute;background:#fff;border-radius:22px;padding:20px;box-shadow:0 40px 70px -20px #1d1b2c66,0 4px 10px #1d1b2c22}
+.hd{background:var(--blue);color:#fff;border-radius:8px;padding:30px 38px 32px}
+.hd .s{font-size:38px;font-weight:500}.hd .h{font-size:118px;margin-top:6px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.t{height:236px;overflow:hidden;position:relative}.t svg{width:100%;height:100%}
+.btn{background:var(--blue);color:#fff;border-radius:10px;padding:26px 40px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:46px;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:20px 4px 0}
+.study{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.05}
+.ft{border-top:3px solid #ebe8f0;margin:22px -20px 0;padding:22px 24px 2px;display:flex;justify-content:space-between;align-items:center;gap:34px}

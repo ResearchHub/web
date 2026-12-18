@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><script src=lib.js></script>
+<body><canvas class=abs id=k width=2160 height=2700 style="width:1080px;height:1350px"></canvas>
+<img class="abs logo" id=lg style="right:56px;bottom:48px" src="../../public/icons/white_logo.png"><div class="abs cta" style="font-size:42px;left:60px;bottom:56px;color:#fffaf2">Add your theory of consciousness</div>
+<div class=grain style="opacity:.35"></div>
+<script>
+const W=1080,H=1350,EX=540,EY=800;
+const BG=['#e8336f','#3971ff','#ffc83d','#12985a'],SK=['#ff8fb0','#8fb2ff','#ffe29a','#7fd0a6'];
+// one iris, drawn once: thousands of fine fibres, then reused at every depth
+function iris(R,pal){const c=document.createElement('canvas');c.width=c.height=R*2;const g=c.getContext('2d'),r=rng(9);g.translate(R,R);
+ const b=g.createRadialGradient(0,0,R*.5,0,0,R);b.addColorStop(0,pal[0]);b.addColorStop(.4,pal[1]);b.addColorStop(.82,pal[2]);b.addColorStop(1,pal[3]);g.fillStyle=b;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.save();g.clip();
+ for(let i=0;i<2600;i++){const a=r()*6.2832,r0=R*(.5+.22*r()*r()),r1=R*(.68+.32*r()),w=(r()-.5)*.05,l=r();g.strokeStyle=l>.55?`rgba(255,250,235,${.06+.30*r()})`:`rgba(12,10,50,${.08+.28*r()})`;g.lineWidth=R*(.0015+.005*r());g.beginPath();g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);const m=(r0+r1)/2;g.quadraticCurveTo(Math.cos(a+w)*m,Math.sin(a+w)*m,Math.cos(a+w*.3)*r1,Math.sin(a+w*.3)*r1);g.stroke()}
+ const s=g.createRadialGradient(0,0,R*.82,0,0,R);s.addColorStop(0,'rgba(10,8,40,0)');s.addColorStop(1,'rgba(10,8,40,.75)');g.fillStyle=s;g.fillRect(-R,-R,2*R,2*R);g.restore();return c}
+const IR=[['#ffe27a','#ffb52e','#1f8f9a','#0c3a66'],['#ffb3a0','#ff6b4a','#c22459','#55103f'],['#bfe0ff','#4d8dff','#2b3fc0','#16165a'],['#ffd9e6','#ff6f9f','#a0268a','#3a0f55']].map(p=>iris(700,p));
+function eye(g,n){ // one whole ad, in a 1080×1350 frame
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip();g.fillStyle=BG[n%4];g.fillRect(0,0,W,H);
+ g.fillStyle=n%4==2?C.ink:C.white;g.font='800 152px "Bricolage Grotesque"';g.letterSpacing='-5px';g.fillText('Who is',56,178);g.fillText('looking at this?',56,322);
+ const L=[-10,838],Rr=[1090,800],up=new Path2D(`M${L}C210 408 800 372 ${Rr}C830 1190 260 1210 ${L}Z`);
+ // lid crease
+ g.fillStyle=SK[n%4];g.globalAlpha=.55;g.fill(new Path2D(`M-40 800C170 320 820 280 1120 752L1090 800C800 372 210 408 ${L}Z`));g.globalAlpha=1;
+ g.save();g.clip(up);const wg=g.createRadialGradient(EX,EY,250,EX,EY,620);wg.addColorStop(0,'#fffdf8');wg.addColorStop(.7,'#f7ead9');wg.addColorStop(1,'#e2b7b0');g.fillStyle=wg;g.fillRect(-50,300,1200,950);
+ const R=338;g.drawImage(IR[n%4],EX-R,EY-R,2*R,2*R);
+ const P=226;g.fillStyle='#07060f';g.beginPath();g.arc(EX,EY,P,0,7);g.fill();
+ if(n<6){const h=352,s=h/H;g.save();g.translate(EX,EY);g.scale(s,s);g.translate(-W/2,-H/2);g.beginPath();g.roundRect(0,0,W,H,90);g.clip();eye(g,n+1);g.restore()}
+ const sh=g.createLinearGradient(0,470,0,690);sh.addColorStop(0,'rgba(20,8,40,.62)');sh.addColorStop(1,'rgba(20,8,40,0)');g.fillStyle=sh;g.fillRect(-50,300,1200,420);
+ g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.ellipse(EX-226,EY-150,44,60,.6,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(EX+232,EY+150,24,34,.6,0,7);g.fill();g.restore();
+ g.strokeStyle=C.ink;g.lineCap='round';g.lineWidth=26;g.stroke(new Path2D(`M${L}C210 408 800 372 ${Rr}`));g.lineWidth=9;g.stroke(new Path2D(`M${L}C260 1210 830 1190 ${Rr}`));
+ g.restore()}
+document.fonts.load('800 152px "Bricolage Grotesque"').then(()=>{const g=k.getContext('2d');g.scale(2,2);eye(g,0);document.body.dataset.ready=1});
+</script>

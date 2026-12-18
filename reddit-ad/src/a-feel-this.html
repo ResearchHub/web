@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><script src=lib.js></script>
+<style>
+#sky{inset:716px 0 0 0;overflow:hidden;background:linear-gradient(180deg,#4a3fb0 0%,#8b4bb8 14%,#e8336f 36%,#ff7a45 52%,#ffc83d 64%)}
+#sun{left:540px;top:232px;width:400px;height:400px;margin:-200px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff6cf,#ffe07a 60%,#ffcf4d);}
+#glow{left:-60px;top:-430px;width:1200px;height:1200px;background:radial-gradient(circle,#ffe68af2 17%,#ffc04dc0 26%,#ff8a4580 38%,#ff8a4500 62%)}
+#sea{left:0;right:0;top:250px;bottom:0;overflow:hidden;background:linear-gradient(180deg,#f0503f 0,#c22f78 26%,#5a2b99 62%,#2b2275 100%)}
+</style>
+<body>
+<div class="abs h" style="left:60px;top:54px;font-size:154px">How does this</div>
+<img class=abs id=brain style="left:224px;top:186px;width:640px;filter:drop-shadow(0 26px 22px #1d1b2c44)">
+<div class=abs id=sky><div class=abs id=glow></div><div class=abs id=sun></div><div class=abs id=sea><canvas id=w width=1080 height=420></canvas></div></div>
+
+<div class="abs h" style="left:60px;top:1026px;font-size:206px;color:#fffaf2">feel this?</div>
+<div class="abs" style="left:64px;right:60px;bottom:54px;display:flex;justify-content:space-between;align-items:center;color:#fffaf2"><span class=cta style="font-size:42px">What’s your theory of consciousness?</span><img class=logo src="../../public/icons/white_logo.png"></div>
+<div class=grain></div>
+<script>
+const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data,a=[24,20,44],m=[126,118,140],b=[250,243,230];
+for(let i=0;i<p.length;i+=4){const v=Math.min(1,p[i]/255*1.04);for(let k=0;k<3;k++)p[i+k]=v<.5?a[k]+(m[k]-a[k])*v*2:m[k]+(b[k]-m[k])*(v-.5)*2}
+g.putImageData(d,0,0);const u=c.toDataURL();brain.src=u;document.body.dataset.ready=1};im.src=BRAIN;
+const g=w.getContext('2d'),r=rng(4);for(let i=0;i<15;i++){const y=6+i*i*.5,k=i/15,W=(230-120*k)+r()*150*(1-k*.3);g.fillStyle=`rgba(255,${222-60*k},${120-30*k},${.95-.85*k})`;g.beginPath();const x=540+(r()-.5)*60*(1+k);g.ellipse(x,y,W,3+7*k,0,0,7);g.fill()}
+</script>

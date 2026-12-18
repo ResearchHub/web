@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><style>@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@1,9..144,400;0,9..144,600&display=block");.study{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.025em}.btn{background:var(--blue);color:#fff;border-radius:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap}.W{color:#fffaf2}</style><script src=lib.js></script><script src=band.js></script><body data-dark=1><style>body{background:#111}</style>
+<canvas class=abs id=c width=540 height=550 style="left:0;top:0;width:1080px;height:1100px;image-rendering:pixelated"></canvas>
+<div class="abs h W" style="left:60px;top:900px;width:960px;font-size:84px;text-shadow:0 4px 30px #000">It's just noise.<br><span style="color:#ffc83d">So why do you see a face?</span></div>
+<script>const g=c.getContext('2d'),im=g.createImageData(540,550),r=rng(12);
+const f=(x,y)=>{const e=(ex,ey,rx,ry)=>Math.exp(-(((x-ex)/rx)**2+((y-ey)/ry)**2));return -.55*(e(205,230,34,26)+e(335,230,34,26))-.45*Math.exp(-(((y-330-((x-270)/90)**2*-16)/9)**2))*(Math.abs(x-270)<95)};
+for(let y=0;y<550;y++)for(let x=0;x<540;x++){let v=.5+(r()-.5)*.95+f(x,y)*.55+Math.sin(y*.9)*.04;v=Math.max(0,Math.min(1,v));const k=(y*540+x)*4;im.data[k]=im.data[k+1]=im.data[k+2]=v*235;im.data[k+3]=255}
+g.putImageData(im,0,0);ready()</script>

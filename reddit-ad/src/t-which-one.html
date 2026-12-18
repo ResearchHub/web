@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script>
+<style>.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.two .t{height:590px}.lb{position:absolute;left:16px;bottom:16px;background:#fff;color:var(--ink);font-weight:600;font-size:36px;padding:6px 16px 8px;border-radius:9px}</style>
+<body>
+<div class=card style="left:60px;top:50px;width:960px">
+<div class=hd style="padding-bottom:36px"><div class=s>Click each image that applies</div><div class=h style="font-size:112px">Which one is<br>conscious?</div></div>
+<div class=two id=g></div>
+<div class=study style="font-size:50px;padding:26px 14px 0">Both? Neither? Not sure?</div>
+FOOTER</div>
+<div class=grain style="opacity:.25"></div>
+<script>
+document.querySelector('.card').innerHTML=document.querySelector('.card').innerHTML.replace('FOOTER',FOOT('Add experiment'));
+document.getElementById('g').innerHTML=`<div class=t style="background:#3971ff"><svg viewBox="0 0 300 330" preserveAspectRatio="xMidYMax meet"><path d="${headD(160,190,290)}" fill="${P}"/></svg><span class=lb>Person</span></div>
+<div class=t style="background:#1d1b2c"><svg viewBox="0 0 300 330" preserveAspectRatio="xMidYMid meet"><g transform="translate(-118 2) scale(1)">${T[4][1].replace('translate(-124 -25)','translate(0 0)')}</g></svg><span class=lb>AI</span></div>`;
+document.fonts.ready.then(()=>document.body.dataset.ready=1)</script>

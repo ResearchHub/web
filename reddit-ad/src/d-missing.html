@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><script src=lib.js></script>
+<style>
+body{background:linear-gradient(160deg,#6d95ff 0%,#3971ff 45%,#2450d8 100%)}
+#p{left:158px;top:44px;width:844px;height:1226px;zoom:.93;transform:rotate(-2.1deg);filter:drop-shadow(0 4px 3px #0a123c55) drop-shadow(0 34px 34px #0a123c66)}
+#p>.sheet{position:absolute;inset:0 0 222px 0;background:linear-gradient(100deg,#fbfaf6,#f1efe8 48%,#fbfaf6 52%,#f3f1ea)}
+.tab{position:absolute;bottom:0;height:224px;width:140.7px;background:linear-gradient(180deg,#f6f4ee,#fbfaf6 30%,#eeebe2);border-left:2px dashed #b9b4a8;transform-origin:50% 0}
+.tab span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-family:'Bricolage Grotesque';font-weight:700;font-size:38px;line-height:1.05;letter-spacing:-.02em;text-align:center}
+.st{position:absolute;width:64px;height:8px;border-radius:4px;background:linear-gradient(180deg,#f4f4f8,#8e90a2);box-shadow:0 3px 3px #0005}
+</style><body>
+<div class=abs id=p><div class=sheet>
+<div class=h style="text-align:center;font-size:206px;padding-top:44px;letter-spacing:-.036em">Missing</div>
+<canvas class=abs id=k width=1200 height=920 style="left:122px;top:262px;width:600px;height:460px"></canvas>
+<div class=h style="position:absolute;left:0;right:0;top:752px;text-align:center;font-size:78px;letter-spacing:-.03em;line-height:.98">An explanation<br>of consciousness</div>
+<div style="position:absolute;left:0;right:0;top:922px;text-align:center;font-size:38px;font-weight:600">Last seen behind your eyes</div>
+</div><div id=tabs></div><i class=st style="left:46px;top:30px;transform:rotate(-14deg)"></i><i class=st style="right:46px;top:34px;transform:rotate(18deg)"></i></div>
+<img class="abs logo" style="right:52px;bottom:44px" src="../../public/icons/white_logo.png">
+<div class=grain style="opacity:.4"></div>
+<script>
+tabs.innerHTML=[0,1,2,3,4,5].map(i=>i==2||i==4?'':`<div class=tab style="left:${i*140.7}px;transform:rotate(${[1.4,-1,0,2.4,0,-2][i]}deg) skewX(${[0,1,0,-1.5,0,1][i]}deg)"><span>Add your<br>theory</span></div>`).join('')+[2,4].map(i=>`<svg class=abs style="left:${i*140.7}px;bottom:188px" width=141 height=36><path d="M0 0H141V${i==2?20:9}L118 ${i==2?14:22}L92 24L66 12L38 26L16 ${i==2?10:20}L0 24Z" fill="#f3f1ea"/></svg>`).join('');
+// the photo: a head on a photocopier, with a hole where the answer should be
+const g=k.getContext('2d'),W=1200,H=920,t=document.createElement('canvas');t.width=W;t.height=H;const q=t.getContext('2d');
+const bg=q.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#8d8d8d');bg.addColorStop(1,'#d6d6d6');q.fillStyle=bg;q.fillRect(0,0,W,H);
+const hd=new Path2D(headD(610,470,860));q.save();q.shadowColor='#000';q.shadowBlur=50;q.shadowOffsetX=26;const hg=q.createLinearGradient(330,0,960,0);hg.addColorStop(0,'#4d4d4d');hg.addColorStop(.6,'#1c1c1c');hg.addColorStop(1,'#000');q.fillStyle=hg;q.fill(hd);q.restore();
+const paint=()=>{
+ const d=q.getImageData(0,0,W,H).data;g.fillStyle='#fdfdfb';g.fillRect(0,0,W,H);g.fillStyle='#141414';const c=7.6,a=.6,ca=Math.cos(a),sa=Math.sin(a);
+ for(let i=-125;i<125;i++)for(let j=-125;j<125;j++){const x=W/2+(i*ca-j*sa)*c,y=H/2+(i*sa+j*ca)*c;if(x<0||y<0||x>=W||y>=H)continue;const v=d[((y|0)*W+(x|0))*4]/255,r=c*.74*Math.sqrt(1-v);if(r>.5){g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+
+ // the hole itself is cut clean, after the photocopying
+ const B=[[62,262],[72,190],[120,122],[200,72],[300,46],[405,48],[505,80],[585,140],[632,215],[640,285],[612,335],[560,352],[500,352],[440,372],[380,402],[300,420],[225,414],[178,384],[168,350],[130,338],[84,312]].map(([x,y])=>[380+x*.80,112+y*.80]);
+ g.fillStyle='#fdfdfb';g.fill(new Path2D(smoothD(B)));g.fillStyle='#141414';g.font='800 270px "Bricolage Grotesque"';g.textAlign='center';g.fillText('?',664,392);
+ document.body.dataset.ready=1};
+document.fonts.load('800 250px "Bricolage Grotesque"').then(paint);
+</script>

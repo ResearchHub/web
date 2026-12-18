@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><style>@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Rye&display=block");.study{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.025em}.btn{background:var(--blue);color:#fff;border-radius:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap}</style><script src=lib.js></script><script src=band.js></script><style>body{background:#f1ead9}</style><body>
+<canvas class=abs id=c width=1080 height=900 style="left:108px;top:176px;width:864px;height:720px"></canvas>
+<div class="abs h" style="left:60px;top:60px;width:960px;font-size:104px">What do you see?</div>
+<div class="abs h" style="left:60px;top:950px;width:960px;font-size:74px;color:#7a2a4a">Now explain the seeing.</div>
+<script>const g=c.getContext('2d'),r=rng(31),W=540,Hh=900,blobs=[];for(let i=0;i<70;i++){const y=90+r()*700,x=r()*380*(1-Math.abs(y-440)/520)+4;blobs.push([x,y,8+r()*30*(1-x/520)])}
+const im=g.createImageData(1080,900);for(let y=0;y<900;y++)for(let x=0;x<W;x++){let v=0;for(const [bx,by,br] of blobs){const dx=x-bx,dy=y-by;v+=br*br/(dx*dx+dy*dy+1)}
+v+=Math.sin(x*.05+y*.031)*.12+Math.sin(y*.09)*.08;const a=v>1.5?1:v>1.47?(v-1.47)/.03:0;for(const X of [W-1-x+0,W+x]){const k=(y*1080+X)*4;im.data[k]=29;im.data[k+1]=27;im.data[k+2]=44;im.data[k+3]=a*255}}
+g.putImageData(im,0,0);ready()</script>

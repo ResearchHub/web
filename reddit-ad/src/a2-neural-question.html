@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><style>@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Rye&display=block");.study{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.025em}.btn{background:var(--blue);color:#fff;border-radius:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap}</style><script src=lib.js></script><script src=band.js></script><style>body{background:#0b0a1a}</style><body data-dark=1>
+<canvas class=abs id=c width=1080 height=1100 style="left:0;top:0"></canvas>
+<div class="abs h" style="left:60px;top:60px;width:960px;color:#fffaf2;font-size:104px">What is it like<br>to be you?</div>
+<script>const g=c.getContext('2d'),o=document.createElement('canvas');o.width=1080;o.height=1100;const q=o.getContext('2d');
+document.fonts.ready.then(()=>{q.font='800 1000px "Bricolage Grotesque"';q.textAlign='center';q.fillText('?',560,1060);const d=q.getImageData(0,0,1080,1100).data,r=rng(5),P=[];
+while(P.length<190){const x=r()*1080|0,y=r()*1100|0;if(d[(y*1080+x)*4+3]>128)P.push([x,y])}
+g.globalCompositeOperation='lighter';for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const dx=P[i][0]-P[j][0],dy=P[i][1]-P[j][1],D=Math.hypot(dx,dy);if(D<120){g.strokeStyle=`rgba(${i%3?'110,150,255':'255,80,140'},${.9*(1-D/120)})`;g.lineWidth=3.4;g.beginPath();g.moveTo(...P[i]);g.lineTo(...P[j]);g.stroke()}}
+for(const [i,p] of P.entries()){const R=5+r()*7,gr=g.createRadialGradient(p[0],p[1],0,p[0],p[1],R*2.6);const col=i%3?'120,160,255':'255,90,140';gr.addColorStop(0,`rgba(${col},.9)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.arc(p[0],p[1],R*2.6,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(p[0],p[1],R*.7,0,7);g.fill()}
+ready()})</script>

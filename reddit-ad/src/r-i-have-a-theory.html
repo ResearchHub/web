@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script>
+<style>body{background:radial-gradient(120% 80% at 50% 30%,#4a3fd0,#2b2275 60%,#17123f)}
+.row{display:flex;align-items:center;gap:44px;height:196px;padding:0 50px;border-bottom:3px solid #ebe8f0}.row:last-child{border:0}
+.bx{width:112px;height:112px;border-radius:10px;border:5px solid #c3c0cf;background:#fff;position:relative;flex:none}.row .h{font-size:92px;font-weight:700;letter-spacing:-.03em}</style>
+<body>
+<div class="abs h" style="left:70px;top:96px;color:#fff;font-size:156px;letter-spacing:-.045em">Are you<br>conscious?</div>
+<div class=card style="left:60px;top:476px;width:960px;padding:10px 20px 20px">
+<div class=row><div class=bx></div><div class=h>Yes</div></div>
+<div class=row><div class=bx></div><div class=h>I think so</div></div>
+<div class=row style="background:#eef3ff;margin:0 -20px;padding:0 70px;border:0"><div class=bx style="border-color:#3971ff"><svg viewBox="0 0 100 100" style="position:absolute;left:-14px;top:-38px;width:150px;height:150px"><path d="M14 54L38 78L90 14" fill=none stroke="#3971ff" stroke-width=14 stroke-linecap=round stroke-linejoin=round /></svg></div><div class=h style="color:var(--blue)">I have a theory</div></div>
+FOOTER</div>
+<div class=grain style="opacity:.3"></div>
+<script>document.querySelector('.card').innerHTML=document.querySelector('.card').innerHTML.replace('FOOTER',FOOT());document.fonts.ready.then(()=>document.body.dataset.ready=1)</script>
