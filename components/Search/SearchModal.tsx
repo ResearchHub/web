@@ -4,12 +4,10 @@ import { useState, useEffect, useRef } from 'react';
 import { Search as SearchIcon, X, ArrowLeft } from 'lucide-react';
 import { SearchSuggestions } from './SearchSuggestions';
 import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
-import { SearchSuggestion } from '@/types/search';
 import type { EntityType } from '@/types/search';
-import { useRouter } from 'next/navigation';
-import { navigateToAuthorProfile } from '@/utils/navigation';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
+import { useOpenSearchSuggestion } from '@/hooks/useOpenSearchSuggestion';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -22,7 +20,6 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(true);
-  const router = useRouter();
 
   // Get search suggestions
   const { loading, suggestions, hasLocalSuggestions, clearSearchHistory } = useSearchSuggestions({
@@ -41,31 +38,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }, [isOpen]);
 
-  // Handle suggestion selection
-  const handleSelect = (suggestion: SearchSuggestion) => {
-    try {
-      onClose(); // Close modal first
-
-      // Navigate based on suggestion type
-      if (suggestion.entityType === 'paper') {
-        if (suggestion.contentType === 'preregistration' && suggestion.id) {
-          router.push(`/proposal/${suggestion.id}/${suggestion.slug || ''}`);
-        } else if (suggestion.contentType && suggestion.contentType !== 'paper' && suggestion.id) {
-          router.push(`/post/${suggestion.id}`);
-        } else {
-          // Paper pages are retired.
-          router.push('/');
-        }
-      } else if (suggestion.entityType === 'user' || suggestion.entityType === 'author') {
-        navigateToAuthorProfile(suggestion.authorProfile.id);
-      } else if (suggestion.entityType === 'post') {
-        router.push(`/post/${suggestion.id}`);
-      }
-    } catch (error) {
-      console.error('Error handling search suggestion selection:', error);
-      router.push('/');
-    }
-  };
+  const handleSelect = useOpenSearchSuggestion(onClose);
 
   // A fresh query each time the modal opens.
   useEffect(() => {
@@ -83,6 +56,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       <SearchIcon className="h-5 w-5 text-gray-600" />
     </div>
   );
+
+  const hasResults = Boolean(query.trim()) || suggestions.length > 0;
 
   return (
     <BaseModal
@@ -128,7 +103,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
 
       {/* Search Results */}
       <div className="flex-1 overflow-y-auto md:!max-h-96 md:!min-h-[300px] md:!flex-none">
-        {query.trim() || suggestions.length > 0 ? (
+        {hasResults ? (
           <SearchSuggestions
             query={query}
             isFocused={isFocused}

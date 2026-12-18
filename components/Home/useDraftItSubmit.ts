@@ -4,7 +4,9 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { handOffPrompt, type HandOffChoices } from '@/components/AIMode/promptHandoff';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
+import { handOffRfp } from '@/components/AIMode/rfpHandoff';
 import { newDraftTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
+import type { SelectedGrantDetails } from '@/types/grant';
 
 /** If the workspace has not opened by then, Draft it can be pressed again. */
 const RETRY_AFTER_MS = 6000;
@@ -15,7 +17,8 @@ const RETRY_AFTER_MS = 6000;
  * handed over, where they go out as the first message. The workspace creates
  * the draft and its chat, exactly as if they had been typed there; a
  * signed-out visitor signs in there first and the words wait for them.
- * `choices` (a scientist's ORCID and privacy) go with the words.
+ * `choices` (a scientist's ORCID and privacy) go with the words, and `grant`
+ * (the RFP a proposal answers) opens the workspace with it already picked.
  */
 export function useDraftItSubmit(intent: FundingIntent = 'fund') {
   const router = useRouter();
@@ -30,12 +33,13 @@ export function useDraftItSubmit(intent: FundingIntent = 'fund') {
     return () => clearTimeout(timer);
   }, [sending]);
 
-  const submit = (text: string, choices?: HandOffChoices) => {
+  const submit = (text: string, choices?: HandOffChoices, grant?: SelectedGrantDetails | null) => {
     const prompt = text.trim();
     if (sending || !prompt) return;
     setSending(true);
     handOffPrompt(prompt, intent, choices);
-    router.push(workspaceHref(newDraftTarget(intent)));
+    if (grant) handOffRfp(grant);
+    router.push(workspaceHref(newDraftTarget(intent, grant?.id)));
   };
 
   return { sending, submit };
