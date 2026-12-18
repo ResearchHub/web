@@ -84,7 +84,16 @@ const PART_CLASS = cn(
  * padded taller than the 8px bar so it is easy to land on, and its tooltip
  * names who put it in. What the parts leave of the bar is an empty track.
  */
-export function FundingBar({ parts, label }: { parts: FundingBarPart[]; label: string }) {
+export function FundingBar({
+  parts,
+  label,
+  trackClassName = 'bg-white/15',
+}: {
+  parts: FundingBarPart[];
+  label: string;
+  /** The empty track's colour: faint white on the navy card by default. */
+  trackClassName?: string;
+}) {
   const filled = parts.filter((part) => part.percent > 0);
   const trackPercent = 100 - filled.reduce((sum, part) => sum + part.percent, 0);
   // Parts that add up to the whole bar can miss 100 by a rounding error.
@@ -115,7 +124,8 @@ export function FundingBar({ parts, label }: { parts: FundingBarPart[]; label: s
         <span className="flex py-2" style={{ width: `${trackPercent}%` }}>
           <span
             className={cn(
-              'block h-2 w-full rounded-r-full bg-white/15',
+              'block h-2 w-full rounded-r-full',
+              trackClassName,
               filled.length === 0 && 'rounded-l-full'
             )}
           />
