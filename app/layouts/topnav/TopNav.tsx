@@ -18,6 +18,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
 import { HelpBarButton } from '../components/HelpBarButton';
 import { PublishMenu } from '../PublishMenu';
+import { TopBarBackButton, backFallbackAt } from './TopBarBack';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
 import { SiteNav } from './SiteNav';
@@ -38,9 +39,10 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
  * right under the bar, and search off for visitors, whom that page leads to
- * its prompt and Sign up. A detail page's way back is on the page, under the
- * logo (PageBack). The workspace keeps the bar to the document it has open,
- * its own controls, the help ? and the account (see TopBarSlotContext).
+ * its prompt and Sign up. A detail page (an RFP, a proposal, a profile...)
+ * gets its way back here, left of the logo (TopBarBack). The workspace keeps
+ * the bar to the document it has open, its own controls, the help ? and the
+ * account (see TopBarSlotContext).
  */
 export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home' }) {
   const { user, isLoading } = useUser();
@@ -53,6 +55,7 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
   const isPhone = useMediaQuery('(max-width: 767px)') === true;
   const rsc = useRscDelta(user);
   const logIn = () => showAuthModal();
+  const backFallback = backFallbackAt(pathname);
 
   // Known from the address, so search and the rest never show in the
   // workspace, not even for a moment while it loads.
@@ -82,6 +85,7 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
         )}
       >
         <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
+          {backFallback && <TopBarBackButton fallbackHref={backFallback} />}
           {/* Phones get the flask alone; from tablet up, the full logo, or the
               flask beside what the workspace has open. */}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
