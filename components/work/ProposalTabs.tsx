@@ -1,5 +1,6 @@
 'use client';
 
+import { Sparkles } from 'lucide-react';
 import { useActiveBountyAmount } from '@/components/Bounty/lib/useActiveBountyAmount';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Tabs, type Tab } from '@/components/ui/Tabs';
@@ -79,11 +80,27 @@ export function ProposalTabs({ work, metadata, updatesCount }: ProposalTabsProps
   const { activeTab, selectTab } = useSelectWorkTab(work);
   const { showUSD } = useCurrencyPreference();
   const bountyAmount = useActiveBountyAmount(metadata.bounties);
+  // The AI's insights get a tab of their own, once it has written them.
+  const hasInsightsTab =
+    work.aiPeerReview?.status === 'completed' && Boolean(work.aiPeerReview.keyInsight);
 
   const discussionCount =
     (work.peerReviews?.length ?? 0) + (metadata.metrics.conversationComments ?? 0);
   const tabs: Tab[] = [
     { id: 'paper', label: 'Proposal' },
+    ...(hasInsightsTab
+      ? [
+          {
+            id: 'insights',
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-primary-500" aria-hidden />
+                AI insights
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
       id: 'conversation',
       label: 'Discussion',

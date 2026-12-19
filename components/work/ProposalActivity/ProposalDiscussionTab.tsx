@@ -39,10 +39,12 @@ function ReviewSummary({
   work,
   metadata,
   onWriteReview,
+  onComment,
 }: {
   work: Work;
   metadata: WorkMetadata;
   onWriteReview: () => void;
+  onComment: () => void;
 }) {
   const bounty = usePeerReviewReward(metadata.bounties || []);
   const reviews = work.peerReviews ?? [];
@@ -92,13 +94,23 @@ function ReviewSummary({
             <b className="font-semibold text-gray-900">{bounty}</b> for a peer review
           </span>
         )}
-        <button
-          type="button"
-          onClick={onWriteReview}
-          className="h-9 rounded-full bg-gray-900 px-4 text-[13.5px] font-semibold text-white hover:bg-gray-800"
-        >
-          Write a review
-        </button>
+        {/* Two ways in, named for what each one makes. */}
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onWriteReview}
+            className="h-9 whitespace-nowrap rounded-lg bg-gray-900 px-4 text-[13.5px] font-semibold text-white hover:bg-gray-800"
+          >
+            Write a review
+          </button>
+          <button
+            type="button"
+            onClick={onComment}
+            className="h-9 rounded-lg border border-gray-300 bg-white px-4 text-[13.5px] font-semibold text-gray-900 hover:bg-gray-50"
+          >
+            Comment
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -106,11 +118,13 @@ function ReviewSummary({
 
 /**
  * A proposal's reviews and comments in one tab: where the reviews stand, then
- * the reviews, then the comments, each with its editor. A filter narrows it to
+ * the reviews, then the comments. The comments' editor is always open; the
+ * review editor opens from Write a review, under a heading that says so. A filter narrows it to
  * either; the activity beside the page opens it at a given one.
  */
 export function ProposalDiscussionTab({ work, metadata }: { work: Work; metadata: WorkMetadata }) {
-  const { filter, setFilter, openDiscussion } = useProposalDiscussion();
+  const { filter, setFilter, openDiscussion, isWritingReview, setIsWritingReview } =
+    useProposalDiscussion();
   const storageKey = useStorageKey('rh-comments');
   const reviewCount = work.peerReviews?.length ?? 0;
   const commentCount = metadata.metrics.conversationComments ?? 0;
@@ -121,11 +135,14 @@ export function ProposalDiscussionTab({ work, metadata }: { work: Work; metadata
     { id: 'comment', label: `Comments · ${commentCount}` },
   ];
 
-  const go = (kind: 'review' | 'comment') => openDiscussion({ kind });
-
   return (
     <div className="min-w-0 pb-8">
-      <ReviewSummary work={work} metadata={metadata} onWriteReview={() => go('review')} />
+      <ReviewSummary
+        work={work}
+        metadata={metadata}
+        onWriteReview={() => openDiscussion({ kind: 'review', write: true })}
+        onComment={() => openDiscussion({ kind: 'comment' })}
+      />
 
       <div className="mt-4 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">
         {filters.map((f) => (
@@ -153,8 +170,23 @@ export function ProposalDiscussionTab({ work, metadata }: { work: Work; metadata
         className={cn(SECTION_CLASS, 'mt-6', filter === 'comment' && 'hidden')}
       >
         <SectionLabel>Reviews</SectionLabel>
+        {isWritingReview ? (
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[15px] font-semibold text-gray-900">Your review</p>
+            <button
+              type="button"
+              onClick={() => setIsWritingReview(false)}
+              className="text-[13.5px] font-medium text-gray-500 hover:text-gray-800"
+            >
+              Cancel
+            </button>
+          </div>
+        ) : (
+          <ReviewStatusBanner bounties={metadata.bounties || []} />
+        )}
         <CommentFeed
           key={`review-feed-${work.id}`}
+          hideEditor={!isWritingReview}
           unifiedDocumentId={work.unifiedDocumentId || null}
           documentId={work.id}
           contentType={work.contentType}

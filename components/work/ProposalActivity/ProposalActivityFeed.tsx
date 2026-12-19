@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { CircleDollarSign, MessageCircle, PenLine, Star } from 'lucide-react';
 import { ActivityCardCompact } from '@/components/Activity/cards/ActivityCardCompact';
@@ -18,18 +18,9 @@ import { cn } from '@/utils/styles';
 import { useProposalDiscussion } from './ProposalDiscussion';
 import {
   isAboutProposal,
-  matchesFilter,
   proposalActivityKind,
-  type ProposalActivityFilter,
   type ProposalActivityKind,
 } from './proposalActivityKind';
-
-const FILTERS: { id: ProposalActivityFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'money', label: 'Funding' },
-  { id: 'review', label: 'Reviews' },
-  { id: 'comment', label: 'Comments' },
-];
 
 /** Entries a page of the grant's feed holds; this proposal's are some of them. */
 const PAGE_SIZE = 100;
@@ -142,21 +133,23 @@ interface ProposalActivityFeedProps {
   metadata: WorkMetadata;
   /** Called before a row takes the reader elsewhere, e.g. to close the phone's sheet. */
   onNavigate?: () => void;
+  /** Without side padding, for a list that sits on the page rather than in a box. */
+  flush?: boolean;
   className?: string;
 }
 
 /**
  * Everything that happened on a proposal, newest first: money given, reviews,
- * comments and updates, with filters over it. Adding to it starts from the
+ * comments and updates. Adding to it starts from the
  * Review button in the card above it.
  */
 export function ProposalActivityFeed({
   work,
   metadata,
   onNavigate,
+  flush = false,
   className,
 }: ProposalActivityFeedProps) {
-  const [filter, setFilter] = useState<ProposalActivityFilter>('all');
   const { openDiscussion } = useProposalDiscussion();
   const showTab = useShowProposalTab(work);
 
@@ -185,13 +178,12 @@ export function ProposalActivityFeed({
   }, [isLoading, isLoadingMore, hasMore, own.length, page, loadMore]);
 
   const rows = useMemo(() => {
-    const shown = own.filter(({ kind }) => matchesFilter(kind, filter));
-    const kindOf = new Map(shown.map(({ entry, kind }) => [entry.id, kind]));
-    return collapseRepeats(shown.map(({ entry }) => entry)).map((row) => ({
+    const kindOf = new Map(own.map(({ entry, kind }) => [entry.id, kind]));
+    return collapseRepeats(own.map(({ entry }) => entry)).map((row) => ({
       ...row,
       kind: kindOf.get(row.entry.id) ?? 'other',
     }));
-  }, [own, filter]);
+  }, [own]);
 
   const open = (kind: 'review' | 'comment' | 'update', commentId?: number) => {
     onNavigate?.();
@@ -203,26 +195,12 @@ export function ProposalActivityFeed({
 
   return (
     <div className={cn('flex min-h-0 flex-col', className)}>
-      <div className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={cn(
-              'h-7 shrink-0 rounded-full px-2.5 text-[12.5px] font-medium transition-colors',
-              filter === f.id
-                ? 'bg-gray-900 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-gray-200 px-4 pb-4 pt-3 [scrollbar-width:thin]">
+      <div
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto pb-4 pt-1 [scrollbar-width:thin]',
+          !flush && 'px-4'
+        )}
+      >
         {isFilling && rows.length === 0 && (
           <p className="py-10 text-center text-sm text-gray-400">Loading…</p>
         )}

@@ -69,13 +69,22 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
           >
             <Star className="h-3 w-3 fill-current" aria-hidden="true" />
             {formatReviewScore(reviewScore)}
-            {reviewCount > 0 && ` · ${reviewCount} review${pluralizeSuffix(reviewCount)}`}
+            {/* Shorter on phones, so the chips keep to one line. */}
+            {reviewCount > 0 && (
+              <>
+                <span className="tablet:hidden"> ({reviewCount})</span>
+                <span className="hidden tablet:inline">
+                  {` · ${reviewCount} review${pluralizeSuffix(reviewCount)}`}
+                </span>
+              </>
+            )}
           </button>
         )}
         {postedDate && (
           // Formatted in the server's time zone first; the browser's can read a day apart.
           <span suppressHydrationWarning className={BYLINE_CHIP_CLASS}>
-            Posted {formatTimestamp(postedDate, false)}
+            <span className="hidden tablet:inline">Posted </span>
+            {formatTimestamp(postedDate, false)}
           </span>
         )}
         {work.isPublic === false && (

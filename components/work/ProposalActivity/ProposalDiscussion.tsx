@@ -21,6 +21,8 @@ interface DiscussionTarget {
   kind?: 'review' | 'comment';
   /** A comment or review to scroll to and outline. */
   commentId?: number;
+  /** Open the review editor too: only Write a review and Review for $150 do. */
+  write?: boolean;
 }
 
 interface DiscussionContextValue {
@@ -28,6 +30,13 @@ interface DiscussionContextValue {
   setFilter: (filter: DiscussionFilter) => void;
   /** Opens the Discussion tab, at a comment, at its reviews or comments, or at its top. */
   openDiscussion: (target?: DiscussionTarget) => void;
+  /**
+   * Whether the review editor is open. It stays closed until asked for, so
+   * the tab's one open editor is the comments', and a comment never ends up
+   * a review by mistake.
+   */
+  isWritingReview: boolean;
+  setIsWritingReview: (open: boolean) => void;
 }
 
 const DiscussionContext = createContext<DiscussionContextValue | null>(null);
@@ -69,9 +78,11 @@ export function ProposalDiscussion({ work, children }: { work: Work; children: R
   const [filter, setFilter] = useState<DiscussionFilter>(() =>
     activeTab === 'reviews' ? 'review' : 'all'
   );
+  const [isWritingReview, setIsWritingReview] = useState(false);
 
   const openDiscussion = useCallback(
-    ({ kind, commentId }: DiscussionTarget = {}) => {
+    ({ kind, commentId, write }: DiscussionTarget = {}) => {
+      if (write) setIsWritingReview(true);
       // A comment shows under its own part or under All; a part opens on itself.
       if (commentId != null) {
         setFilter((current) => (current === 'all' || current === kind ? current : 'all'));
@@ -94,7 +105,10 @@ export function ProposalDiscussion({ work, children }: { work: Work; children: R
     [activeTab, showTab]
   );
 
-  const value = useMemo(() => ({ filter, setFilter, openDiscussion }), [filter, openDiscussion]);
+  const value = useMemo(
+    () => ({ filter, setFilter, openDiscussion, isWritingReview, setIsWritingReview }),
+    [filter, openDiscussion, isWritingReview]
+  );
 
   return <DiscussionContext.Provider value={value}>{children}</DiscussionContext.Provider>;
 }

@@ -147,11 +147,13 @@ export function WorkHeaderProposal({ work, metadata }: WorkHeaderProposalProps) 
 
   const isClosed = fundraise ? getEffectiveStatus(fundraise) === 'CLOSED' : false;
 
+  // Null, not undefined, when open: no "Peer review for $150" eyebrow either.
+  // The funding card's Review button already offers the bounty.
   const closedBadge = isClosed ? (
     <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
       Fundraise closed
     </span>
-  ) : undefined;
+  ) : null;
 
   return (
     <>

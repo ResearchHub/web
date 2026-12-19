@@ -3,8 +3,18 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 
-/** `activity` is a phone-only tab with no route of its own: the dock shows it on wide screens. */
-export type TabType = 'paper' | 'updates' | 'reviews' | 'bounties' | 'conversation' | 'activity';
+/**
+ * `activity` is a phone-only tab with no route of its own: the dock shows it on
+ * wide screens. `insights`, the AI's read of a proposal, has no route either.
+ */
+export type TabType =
+  | 'paper'
+  | 'updates'
+  | 'reviews'
+  | 'bounties'
+  | 'conversation'
+  | 'activity'
+  | 'insights';
 
 interface WorkTabContextValue {
   activeTab: TabType;

@@ -7,7 +7,6 @@ import { WorkMetadata } from '@/services/metadata.service';
 import { Comment } from '@/types/comment';
 import { CommentFeed } from '@/components/Comment/CommentFeed';
 import { DocumentSections } from './DocumentSections';
-import { ProposalCoverFigure } from './ProposalCoverFigure';
 import { ProposalActivityFeed } from './ProposalActivity/ProposalActivityFeed';
 import { AuthorPosts } from '@/components/Comment/components/AuthorPosts';
 import { PostVideoCallout } from './components/PostVideoCallout';
@@ -138,14 +137,6 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
         case 'paper':
           return (
             <div>
-              {/* The AI's summary of the proposal, before the proposal itself. */}
-              {!showNewKeyInsights && (
-                <AiPeerReviewSection
-                  aiPeerReview={work.aiPeerReview}
-                  variant="inShort"
-                  className="mb-2"
-                />
-              )}
               {/*
               Render the rich callout *or* the AuthorPosts section, never both.
               The callout is the empty-state surface for authors who haven't
@@ -174,11 +165,6 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
                 emptyText="No content available"
                 isOpenByDefault={showNewKeyInsights ? openAbstract : undefined}
                 openOnDesktop
-                outline
-                // The authors' own image: over the Contents beside the text
-                // where they show, else the proposal's first figure.
-                lead={<ProposalCoverFigure work={work} />}
-                outlineLead={<ProposalCoverFigure work={work} rail />}
               />
             </div>
           );
@@ -192,6 +178,14 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
               </div>
               <div className="hidden lg:block">{contentFor('paper')}</div>
             </>
+          );
+        case 'insights':
+          return (
+            <AiPeerReviewSection
+              aiPeerReview={work.aiPeerReview}
+              className="pt-6"
+              key="insights-tab"
+            />
           );
         case 'updates':
           return (

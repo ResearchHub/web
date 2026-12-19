@@ -23,8 +23,8 @@ function workTabUrl(work: Work, tab: TabType): string {
     slug: work.slug,
     // Questions are posts with a route of their own.
     contentType: work.postType === 'QUESTION' ? 'question' : work.contentType,
-    // Activity has no route: its address is the work's own.
-    tab: tab === 'paper' || tab === 'activity' ? undefined : tab,
+    // Activity and Insights have no route: their address is the work's own.
+    tab: tab === 'paper' || tab === 'activity' || tab === 'insights' ? undefined : tab,
   });
   const currentParams = new URLSearchParams(window.location.search);
   const keptParams = new URLSearchParams();
