@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { CommentLoader } from '@/components/Comment/CommentLoader';
 import { CommentProvider, useComments } from '@/contexts/CommentContext';
+import { COMMENTS_PAGE_SIZE } from '@/services/comment.service';
 import type { CommentSort } from '@/types/comment';
 import { cn } from '@/utils/styles';
 import { useRfpTabs } from '../RfpTabs';
@@ -112,7 +113,7 @@ function TheoriesContent({ documentId }: { documentId: number }) {
           onClick={() => loadMore()}
           className="mt-6 text-[15px] font-medium underline decoration-[color:var(--o-line-2)] underline-offset-4 hover:decoration-current"
         >
-          Show {Math.min(remaining, 15)} more
+          Show {Math.min(remaining, COMMENTS_PAGE_SIZE)} more
         </button>
       )}
     </div>
