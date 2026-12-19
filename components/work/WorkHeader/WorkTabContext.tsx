@@ -3,7 +3,8 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 
-export type TabType = 'paper' | 'updates' | 'reviews' | 'bounties' | 'conversation';
+/** `activity` is a phone-only tab with no route of its own: the dock shows it on wide screens. */
+export type TabType = 'paper' | 'updates' | 'reviews' | 'bounties' | 'conversation' | 'activity';
 
 interface WorkTabContextValue {
   activeTab: TabType;

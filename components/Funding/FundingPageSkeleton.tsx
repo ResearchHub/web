@@ -45,7 +45,7 @@ function BylineSkeleton() {
 }
 
 /**
- * An RFP or a proposal page while it loads: the cover, the tabs, the byline
+ * An RFP page while it loads: the cover, the tabs, the byline
  * and the body, and a sidebar of the navy funding card over a card of rows
  * (activity or reviews). Each part holds the real one's place, so nothing
  * moves when the page arrives.

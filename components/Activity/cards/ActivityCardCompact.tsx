@@ -46,6 +46,8 @@ interface ActivityCardCompactProps {
    * "commented on" and the title, such as "posted" + "a theory".
    */
   ownComment?: { verb: string; label: string; href: string } | null;
+  /** Sentence only: the time, shortened, at the right of the line instead of under it. */
+  timeAside?: boolean;
 }
 
 function isEntryAboutDocument(entry: FeedEntry, documentId: ID): boolean {
@@ -70,6 +72,7 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   repeatCount = 1,
   avatarMark,
   ownComment,
+  timeAside = false,
 }) => {
   const { title, href } = getEntryMeta(entry);
 
@@ -184,7 +187,7 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
           {avatarMark}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="line-clamp-3 text-sm leading-5">
+          <div className={cn('text-sm leading-5', timeAside ? 'line-clamp-2' : 'line-clamp-3')}>
             <ActivityHeaderActionText
               message={ownComment ? { ...message, verb: ownComment.verb } : message}
               trailing={amounts}
@@ -215,13 +218,20 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
               </>
             )}
           </div>
-          <Tooltip content={new Date(entry.timestamp).toLocaleString()}>
-            <span className="mt-0.5 block w-fit cursor-default text-xs text-gray-400">
-              {formatTimeAgo(entry.timestamp)}
-              {repeatCount > 1 && ` · ${repeatCount} times`}
-            </span>
-          </Tooltip>
+          {!timeAside && (
+            <Tooltip content={new Date(entry.timestamp).toLocaleString()}>
+              <span className="mt-0.5 block w-fit cursor-default text-xs text-gray-400">
+                {formatTimeAgo(entry.timestamp)}
+                {repeatCount > 1 && ` · ${repeatCount} times`}
+              </span>
+            </Tooltip>
+          )}
         </div>
+        {timeAside && (
+          <span className="mt-0.5 shrink-0 text-xs leading-5 text-gray-400">
+            {formatTimeAgoShort(entry.timestamp)}
+          </span>
+        )}
       </div>
     );
   }
