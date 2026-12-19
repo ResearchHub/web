@@ -193,6 +193,12 @@ interface ChatTranscriptProps {
   readonly renderExecutionExtra?: (execution: ChatExecution) => ReactNode;
   /** What to offer under a failed turn's error, inside its box (see ExecutionProgress). */
   readonly renderFailureActions?: (execution: ChatExecution) => ReactNode;
+  /**
+   * Under the chat's first message, before its turn: what the host has to say
+   * about what that message started. The same from the message's optimistic
+   * echo on, so nothing moves as the real one takes its place.
+   */
+  readonly openingNote?: ReactNode;
 }
 
 export function ChatTranscript({
@@ -200,8 +206,15 @@ export function ChatTranscript({
   pendingSend,
   renderExecutionExtra,
   renderFailureActions,
+  openingNote = null,
 }: ChatTranscriptProps) {
   const entries = useMemo(() => buildTranscript(chat, pendingSend), [chat, pendingSend]);
+  const openingKey = entries.find(
+    (entry) => entry.kind === 'user' || entry.kind === 'pending-user'
+  )?.key;
+  // The message keeps its place in the list as the server's copy takes over
+  // from its echo, so a field in the opening note keeps its focus.
+  const keyOf = (entry: TranscriptEntry) => (entry.key === openingKey ? 'opening' : entry.key);
 
   return (
     // Turns are separated by whitespace alone now that neither the assistant
@@ -212,11 +225,10 @@ export function ChatTranscript({
         switch (entry.kind) {
           case 'user':
             return (
-              <UserBubble
-                key={entry.key}
-                text={entry.message.content}
-                attachments={entry.message.attachments}
-              />
+              <Fragment key={keyOf(entry)}>
+                <UserBubble text={entry.message.content} attachments={entry.message.attachments} />
+                {entry.key === openingKey && openingNote}
+              </Fragment>
             );
           case 'pending-user':
             // Two siblings, not one wrapper: the echo stands in for a user
@@ -225,8 +237,9 @@ export function ChatTranscript({
             // they took the within-turn 12px where the real pair takes 20px,
             // and the placeholder dropped 8px the moment the refetch landed.
             return (
-              <Fragment key={entry.key}>
+              <Fragment key={keyOf(entry)}>
                 <UserBubble text={entry.text} attachments={entry.attachments} />
+                {entry.key === openingKey && openingNote}
                 <PendingThinkingRow />
               </Fragment>
             );

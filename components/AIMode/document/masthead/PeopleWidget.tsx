@@ -16,9 +16,9 @@ import { joinNames, type MastheadWidgetConfig } from './mastheadWidgets';
 import { useLeaveToCommit } from './useLeaveToCommit';
 
 /** An RFP's contacts are users; a work's authors are author profiles. */
-const getContactId = (user: UserSuggestion) => user.id!.toString();
+export const getContactId = (user: UserSuggestion) => user.id!.toString();
 
-const renderPerson = (option: MultiSelectOption, { focus }: { focus: boolean }) => (
+export const renderPerson = (option: MultiSelectOption, { focus }: { focus: boolean }) => (
   <div
     className={cn(
       'flex h-10 cursor-pointer items-center gap-2.5 rounded-[7px] px-2 text-sm text-gray-900',

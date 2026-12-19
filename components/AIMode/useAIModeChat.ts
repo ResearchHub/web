@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { toast } from 'react-hot-toast';
 import { useAIMode } from './AIModeContext';
-import { untitledDraftTitle } from './copy';
+import { SIGN_IN_TO_DRAFT, untitledDraftTitle } from './copy';
 import { genericRfpGuide, type RfpGuide } from './rfpGuide';
 import {
   clearHandedOffPrompt,
@@ -129,6 +129,8 @@ export interface AIModeChatState extends ChatSession {
    * already shows the prompt, so it is not held back for the document.
    */
   readonly handOffNoteId: number | null;
+  /** The chat a new draft's first message started, while this page has been open; null before. */
+  readonly startedChatId: number | null;
 }
 
 /**
@@ -214,6 +216,7 @@ export function useAIModeChat(): AIModeChatState {
   const pendingNoteRef = useRef<Note | null>(null);
   // A prompt handed over from the homepage, once it has gone out (see below).
   const [sentHandOff, setSentHandOff] = useState<SentHandOff | null>(null);
+  const [startedChatId, setStartedChatId] = useState<number | null>(null);
   const startScreenKey = target.kind === 'new' ? intent : null;
   useEffect(() => {
     pendingNoteRef.current = null;
@@ -287,6 +290,7 @@ export function useAIModeChat(): AIModeChatState {
       // The RFP went with the draft it was picked for.
       setSelectedGrant(null);
       setSentHandOff((sent) => (sent && sent.noteId == null ? { ...sent, noteId: note.id } : sent));
+      setStartedChatId(created.conversation_id);
       selectTarget(documentTarget(note.id, created.conversation_id));
     },
     [selectTarget]
@@ -458,7 +462,7 @@ export function useAIModeChat(): AIModeChatState {
         // A new email account signs in from its verification link, often in
         // another tab: that page comes back here, where the prompt waits.
         rememberReturnPath(`${window.location.pathname}${window.location.search}`);
-        showAuthModal();
+        showAuthModal(undefined, SIGN_IN_TO_DRAFT);
       }
       return;
     }
@@ -579,5 +583,6 @@ export function useAIModeChat(): AIModeChatState {
     signedOut,
     handOffPrompt,
     handOffNoteId: sentHandOff?.noteId ?? null,
+    startedChatId,
   };
 }
