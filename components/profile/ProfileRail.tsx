@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSyncOrcid } from '@/components/Orcid/lib/hooks/useSyncOrcid';
 import { useUser } from '@/contexts/UserContext';
 import type { AuthorProfile } from '@/types/authorProfile';
 import type { AuthorProfileSummary } from '@/types/authorProfileSummary';
@@ -11,13 +10,12 @@ import { ProfileActions } from './ProfileActions';
 import { ProfileEditModal } from './ProfileEditModal';
 import { ProfileFundingPrivacy } from './ProfileFundingPrivacy';
 import { ProfileIdentity } from './ProfileIdentity';
-import { ProfileModerationScore } from './ProfileModerationScore';
 import { ProfileNumbers } from './ProfileNumbers';
 import type { ProfileSection } from './profileSections';
 
 /**
- * The person, in the profile's left column: who they are, the author's own
- * and moderators' actions, their numbers (with, for the author, whether others
+ * The person, in the profile's left column: who they are, with the author's
+ * own and moderators' actions beside the photo, their numbers (with, for the author, whether others
  * see what they gave), then their bio and links. Below
  * 1024px, where this column sits above the work, the bio and links come right
  * after who they are, and the numbers after them in one strip.
@@ -28,6 +26,7 @@ export function ProfileRail({
   isSummaryLoading,
   refetchAuthorInfo,
   onOpen,
+  onOpenModeration,
   onFundingGivenPublicChange,
 }: {
   readonly author: AuthorProfile;
@@ -35,13 +34,16 @@ export function ProfileRail({
   readonly isSummaryLoading: boolean;
   readonly refetchAuthorInfo: () => Promise<void>;
   readonly onOpen: (section: ProfileSection) => void;
+  /** Opens the Moderation tab; unset for those without it. */
+  readonly onOpenModeration?: () => void;
   readonly onFundingGivenPublicChange: (isPublic: boolean) => Promise<void>;
 }) {
   const { user: currentUser } = useUser();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const isOwnProfile = currentUser?.authorProfile?.id === author.id;
   const isModerator = !!currentUser?.isModerator;
-  const { sync: syncAuthorship, isSyncing } = useSyncOrcid({ onSuccess: refetchAuthorInfo });
+  // A moderator's tools are for other people's profiles.
+  const moderates = isModerator && !isOwnProfile;
 
   useEffect(() => {
     if (!isOwnProfile) setIsEditModalOpen(false);
@@ -49,25 +51,24 @@ export function ProfileRail({
 
   return (
     <>
-      <ProfileIdentity author={author} summary={summary} />
-
-      {(isOwnProfile || isModerator) && (
-        <div className="mt-4 flex flex-col gap-2">
+      <ProfileIdentity
+        author={author}
+        summary={summary}
+        actions={
           <ProfileActions
             authorId={author.id}
             authorName={author.fullName}
             canEdit={isOwnProfile}
-            canDelete={isModerator}
-            isOrcidConnected={Boolean(author.isOrcidConnected)}
+            canDelete={moderates}
             onEditClick={() => setIsEditModalOpen(true)}
-            onSyncClick={syncAuthorship}
-            isSyncing={isSyncing}
+            moderation={
+              moderates && author.userId && onOpenModeration
+                ? { userId: author.userId.toString(), onOpen: onOpenModeration }
+                : undefined
+            }
           />
-          {isModerator && author.userId && (
-            <ProfileModerationScore userId={author.userId.toString()} />
-          )}
-        </div>
-      )}
+        }
+      />
 
       <div className="mt-3 lg:!hidden">
         <ProfileAbout author={author} isOwnProfile={isOwnProfile} compact />
