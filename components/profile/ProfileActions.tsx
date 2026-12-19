@@ -23,7 +23,7 @@ interface ProfileActionsProps {
 }
 
 /**
- * The viewer's actions on a profile, beside its photo: Edit profile for the
+ * The viewer's actions on a profile, under its photo: Edit profile for the
  * author; for a moderator on someone else's, their risk score (opening the
  * Moderation tab) and a menu with Delete author. Nothing for anyone else.
  */

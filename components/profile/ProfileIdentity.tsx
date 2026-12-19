@@ -21,10 +21,9 @@ function primaryEducation(educations: readonly Education[] = []): string {
 
 /**
  * Who the person is: a large photo, which opens bigger, with the viewer's
- * `actions` (Edit profile, moderators' tools) level with its foot on the
- * right; then the name with its tick, their roles side by side on the line
- * under it, their headline, and one line with their degree and when they
- * joined.
+ * `actions` (Edit profile, moderators' tools) on a row right under it; then
+ * the name with its tick, their roles side by side on the line under it,
+ * their headline, and one line with their degree and when they joined.
  */
 export function ProfileIdentity({
   author,
@@ -42,7 +41,7 @@ export function ProfileIdentity({
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <div className="flex w-full items-end justify-between gap-3">
+      <div className="flex flex-col items-start gap-3">
         <ProfilePhoto src={author.profileImage} name={author.fullName} />
         {actions}
       </div>
