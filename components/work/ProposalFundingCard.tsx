@@ -123,7 +123,6 @@ export function ProposalFundingCard({
         {summary.isActive && (
           <FundButton
             data-testid="proposal-fund"
-            icon={null}
             size="lg"
             className={cn(PILL, 'h-11 flex-1 text-[15px]')}
           >

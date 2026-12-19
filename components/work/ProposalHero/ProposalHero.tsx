@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { DOCUMENT_CONTAINER } from '@/app/layouts/pageWidth';
-import { PageBackButton, usePageBack } from '@/app/layouts/components/PageBack';
 import { WorkHeader } from '@/components/work/WorkHeader/WorkHeader';
 import { ProposalByline } from '@/components/work/ProposalByline';
 import type { WorkMetadata } from '@/services/metadata.service';
@@ -36,12 +35,6 @@ export function ProposalHero({
   badges,
   lead,
 }: ProposalHeroProps) {
-  const pageBack = usePageBack();
-  // Where the margin beside the page has no room for the way back, the hero holds it.
-  const back = pageBack ? (
-    <PageBackButton onClick={pageBack.goBack} className={pageBack.headerClass} />
-  ) : null;
-
   return (
     <section aria-label="Proposal" className="hidden tablet:block">
       <WorkHeader
@@ -56,7 +49,6 @@ export function ProposalHero({
               <div className="lg:-mr-8 lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_480px]">
                 <div className="min-w-0 self-center">
                   <div className="flex items-center gap-3">
-                    {back}
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
                       {lead}
                       {resolvedBadges}
