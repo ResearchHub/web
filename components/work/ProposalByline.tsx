@@ -23,7 +23,21 @@ import { cn } from '@/utils/styles';
  * chips for the nonprofit the money goes to, its review score, which opens
  * the reviews, when it was posted, whether it went in privately, and its DOI.
  */
-export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkMetadata }) {
+export function ProposalByline({
+  work,
+  metadata,
+  inHero = false,
+  className,
+}: {
+  work: Work;
+  metadata: WorkMetadata;
+  /**
+   * In the hero across the page (ProposalHero). The column's own byline shows
+   * on phones only, where there is no hero.
+   */
+  inHero?: boolean;
+  className?: string;
+}) {
   const { openDiscussion } = useProposalDiscussion();
 
   const lead = work.authors[0]?.authorProfile;
@@ -33,7 +47,7 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
   const postedDate = work.publishedDate || work.createdDate;
 
   return (
-    <div className="mt-4">
+    <div className={cn('mt-4', !inHero && 'tablet:hidden', className)}>
       {lead && (
         <div className="flex items-center gap-3">
           {/* The tooltip and link around the avatar are the flex item, and they

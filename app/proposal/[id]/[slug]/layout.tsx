@@ -76,6 +76,9 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
         <ProposalDiscussion work={work}>
           <PageLayout
             contentWidth="document"
+            // From tablet up, the hero across the page, over the column and
+            // the funding card.
+            topBanner={<WorkHeaderProposal work={work} metadata={metadata} placement="banner" />}
             rightSidebarBare
             rightSidebar={
               <ProposalSidebar

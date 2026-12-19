@@ -8,11 +8,11 @@ import { useGrantAllocateContext } from '@/components/Funding/GrantPageContext';
 import { cn } from '@/utils/styles';
 
 interface FundButtonProps {
-  /** "Fund", or "Add to pool" on an RFP's pool card. */
+  /** "Fund", or an award's own label. */
   children: ReactNode;
   size?: ButtonProps['size'];
   className?: string;
-  /** None by default, as for every Contribute and Apply; an award passes a trophy. */
+  /** None by default: the site's calls to action are words alone. */
   icon?: LucideIcon | null;
   'data-testid'?: string;
 }

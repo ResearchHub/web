@@ -202,7 +202,7 @@ function PrimaryAction({
     fundraise,
   });
   return canAward ? (
-    <FundButton size="lg" icon={Trophy} className={BUTTON}>
+    <FundButton size="lg" className={BUTTON}>
       {awardActionLabel(fundraise)}
     </FundButton>
   ) : null;

@@ -46,12 +46,9 @@ export function ProposalSidebar({
           actions={review}
         />
       )}
-      {/*
-        Its top edge level with the top of the title's capitals, under the
-        "In response to" line: 22px, measured at 40px Inter.
-      */}
+      {/* Under the hero, its top edge level with the tabs. */}
       {fundraise && !isAward && (
-        <div className="shrink-0" style={{ marginTop: 22 }}>
+        <div className="shrink-0">
           <ProposalFundingCard
             work={work}
             metadata={metadata}

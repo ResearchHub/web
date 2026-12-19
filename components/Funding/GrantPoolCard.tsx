@@ -12,7 +12,7 @@ import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { useUser } from '@/contexts/UserContext';
 
 /**
- * The RFP's funding pool (a prize RFP's prize pool) with Add to pool and
+ * The RFP's funding pool (a prize RFP's prize pool) with Fund and
  * Apply, at the top of its right sidebar. An RFP without a pool gets a plain
  * Apply button instead.
  */
