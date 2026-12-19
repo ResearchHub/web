@@ -26,7 +26,6 @@ import {
   type PaymentMethodType,
   type StripePaymentContext,
 } from '@/components/Funding';
-import { getPoolDafHoldingUsd } from '@/components/Funding/lib/useAllocateFromFundingPool';
 import {
   dafProviderPaymentMethod,
   type DafProvider,
@@ -47,13 +46,12 @@ import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
 import { BaseModal } from '@/components/ui/BaseModal';
-import { PinnedFooter, type PinnedFooterContainer } from '@/components/ui/PinnedFooter';
+import { type PinnedFooterContainer } from '@/components/ui/PinnedFooter';
 import { SwipeableDrawer } from '@/components/ui/SwipeableDrawer';
 import { SidePanel } from '@/components/ui/SidePanel';
 import { cn } from '@/utils/styles';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { EndaomentProvider } from '@/contexts/EndaomentContext';
-import { useNonprofitByFundraiseId } from '@/hooks/useNonprofitByFundraiseId';
 import { getAvailableAndPromotionalRscBalance } from '@/components/ResearchCoin/lib/promotionalBalance';
 
 import AuthContent from '@/components/Auth/AuthContent';
@@ -79,11 +77,6 @@ interface ContributeModalCommonProps {
    * Progress figures to show instead of the fundraise's own (e.g. app/pool campaigns).
    */
   progressOverride?: { currentAmountUsd: number; goalAmountUsd: number };
-  /**
-   * Whether to offer the Endaoment donor-advised fund option. In fundingPool
-   * mode the pool decides (`fundingPool.acceptsDaf`).
-   */
-  allowDafPayment?: boolean;
   /**
    * Award proposals. RSC, the RFP pool, and Stripe (card, Apple Pay, Google
    * Pay) stay: a Stripe charge buys RSC into the escrow. Donor-advised funds
@@ -199,7 +192,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const isPoolMode = props.mode === 'fundingPool';
   const fundraise = !isPoolMode ? props.fundraise : undefined;
   const fundingPool = isPoolMode ? props.fundingPool : undefined;
-  const allowDafPayment = isPoolMode ? !!fundingPool?.acceptsDaf : (props.allowDafPayment ?? true);
+  // Every proposal takes DAF gifts; an RFP pool says whether it does (all but award RFPs).
+  const allowDafPayment = isPoolMode ? !!fundingPool?.acceptsDaf : true;
   const isAward = !isPoolMode && isAwardProp;
   const poolName = isPoolMode && isAwardProp ? 'prize pool' : 'funding pool';
 
@@ -210,22 +204,15 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   // The drawer leaves little room above the amount, so a phone gets the title line instead.
   const topContent = isMobile ? undefined : topContentProp;
 
-  const linkedPoolHasDaf = !isPoolMode && getPoolDafHoldingUsd(work?.linkedGrant?.fundingPool) > 0;
-  // Skipping the id entirely when DAF is off avoids the hook's nonprofit-link
-  // and EIN-search round trips on every open.
-  const { nonprofit, isLoading: isNonprofitLoading } = useNonprofitByFundraiseId(
-    (allowDafPayment || linkedPoolHasDaf) && fundraise ? fundraise.id : undefined
-  );
   // Grant creators/mods can allocate from the linked RFP pool on proposal fundraises.
   const { allocateFromPool } = useAllocateFromFundingPool({
     enabled: isOpen && !isPoolMode && !!work?.linkedGrant,
     work,
     user,
-    proposalHasNonprofit: nonprofit !== null,
   });
-  const hasNonprofit = allowDafPayment && (isPoolMode || nonprofit !== null);
-  // A DAF grant or wire goes to the nonprofit's fund, so both are listed only once one is found.
-  const offerEndaoment = hasNonprofit && (isPoolMode || !isNonprofitLoading);
+  // DAF gifts and wires land in the ResearchHub Charitable Fund at Endaoment, whether or not the
+  // proposal has a nonprofit, so they're listed wherever DAF is allowed.
+  const offerEndaoment = allowDafPayment;
   const contributionSuccessMessage =
     successMessage ??
     (isPoolMode
@@ -889,10 +876,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       error={error}
       walletAvailability={walletAvailability}
       offerEndaoment={offerEndaoment}
-      // The list waits for what adds rows to it (the nonprofit behind DAF and wire) or picks one
-      // (the balances), so it appears once, whole.
-      isLoadingMethods={(!isPoolMode && isNonprofitLoading) || isUserLoading}
-      hasNonprofit={hasNonprofit}
+      // The list waits for what picks a row (the balances), so it appears once, whole.
+      isLoadingMethods={isUserLoading}
       isAward={isAward}
       onConfirmPayment={handleConfirmPayment}
       onPaymentRequestSuccess={handlePaymentRequestSuccess}

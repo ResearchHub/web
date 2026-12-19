@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Alegreya, Azeret_Mono } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { MegalithsShell } from './components/MegalithsShell';
 import './megaliths.css';
 
@@ -40,5 +41,11 @@ export const metadata: Metadata = {
 };
 
 export default function MegalithsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <MegalithsShell fontClassName={FONTS}>{children}</MegalithsShell>;
+  return (
+    <>
+      <MegalithsShell fontClassName={FONTS}>{children}</MegalithsShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

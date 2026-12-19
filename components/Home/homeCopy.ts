@@ -3,36 +3,49 @@
  * components.
  */
 
-/** Rotated through as the prompt box's placeholder. */
-export const HOME_PROMPT_EXAMPLES: readonly string[] = [
-  'Fund early-career labs testing antivirals for long COVID',
-  'Find out why some people age more slowly',
-  'Cheap tests for microplastics in tap water',
-  'Better early detection for pancreatic cancer',
-];
+import type { FundingIntent } from '@/components/Funding/fundingDirection';
+
+/** The hero's headline, for both sides: the accent is set in the side's color. */
+export const HOME_HEADLINE = { start: 'Fund research.', accent: 'Or get yours funded.' };
 
 /**
- * The members' one-line prompt's placeholder: one example, standing still,
- * short enough to show whole on a phone.
+ * The hero's two sides, one tab each. The box starts the sentence (`stem`),
+ * so what is typed after it reads as a request, not a search; the two are
+ * handed over together. The examples are rotated through as the box's
+ * placeholder: as many on each side, so a switch never lands past the end.
  */
-export const HOME_MEMBER_PROMPT_EXAMPLE = 'What slows down aging?';
-
-/** What the hero says under its question. */
-export const HOME_FUNDER_LINE =
-  'Describe a question in a sentence. We’ll draft a request for proposals (RFP) for scientists to apply to.';
-
-/** The heading over the steps. */
-export const HOME_STEPS_TITLE = 'The ResearchHub Process';
-
-/** What happens on ResearchHub, in order. Nobody is named as the one with the idea or the money. */
-export const HOME_STEPS = [
-  { id: 'idea', title: 'Idea', text: 'Anyone can post a question for science.' },
+export const HOME_SIDES: Record<
+  FundingIntent,
   {
-    id: 'proposals',
-    title: 'Proposals + peer review',
-    text: 'Scientists propose how they’d answer it.',
+    readonly tab: string;
+    readonly stem: string;
+    readonly examples: readonly string[];
+    readonly action: string;
+    readonly empty: string;
+  }
+> = {
+  fund: {
+    tab: 'Fund research',
+    stem: 'I want to fund research on',
+    examples: [
+      'antivirals for long COVID',
+      'why some people age more slowly',
+      'cheap tests for microplastics in tap water',
+      'early detection of pancreatic cancer',
+    ],
+    action: 'Draft RFP',
+    empty: 'Say what you want to fund first.',
   },
-  { id: 'funding', title: 'Funding', text: 'The strongest proposals get funded.' },
-] as const;
-
-export type HomeStepId = (typeof HOME_STEPS)[number]['id'];
+  need_funding: {
+    tab: 'Get funding',
+    stem: 'I need funding to study',
+    examples: [
+      'how tendons heal',
+      'anesthesia and microtubules',
+      'old photographic sky plates',
+      'gut microbes and sleep',
+    ],
+    action: 'Draft proposal',
+    empty: 'Say what you want to study first.',
+  },
+};

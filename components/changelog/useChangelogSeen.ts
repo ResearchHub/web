@@ -6,7 +6,7 @@ import { PostService } from '@/services/post.service';
 
 /**
  * One request for the latest entry per page load, however many places ask
- * (the ☰ menu's What's new, each time it opens). A failed request is
+ * (the help card's What's new, each time it opens). A failed request is
  * forgotten so the next one tries again.
  */
 let latestChangelog: ReturnType<typeof PostService.getLatestChangelog> | null = null;

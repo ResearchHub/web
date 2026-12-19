@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { CircleCheck } from 'lucide-react';
-import { BackerFaces } from './Pool';
 import {
   CAMPAIGN,
   formatDate,
@@ -10,12 +9,13 @@ import {
   type RfpView,
   PROPOSALS_THEME,
 } from '../data/rfp';
-import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
+import { HeroPeople } from '@/components/RfpLanding/RfpProposals';
 
 /**
  * Everything under the hero's paragraph, in one card, as on /consciousness:
- * the amount raised, one track in two parts, the backers and proposals, the
- * hero's buttons (`children`) and a footer line. Phase 1 (raising the pool)
+ * the amount raised, one track in two parts, who is in so far on one line
+ * (the backers, and the proposals, which open their tab), the hero's
+ * buttons (`children`) and a footer line. Phase 1 (raising the pool)
  * fills as money comes in; Phase 2 (the audits) waits, hatched.
  */
 export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode }) {
@@ -62,27 +62,12 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
             Phase 2 - Audits
           </p>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-[13.5px] text-[var(--a-soft)]">
-          <BackerFaces rfp={rfp} size={22} />
-          <span className="tabular-nums">
-            {rfp.backerCount > 0
-              ? `${rfp.backerCount} ${rfp.backerCount === 1 ? 'backer' : 'backers'}`
-              : 'Be the first backer'}
-          </span>
-          {rfp.proposalCount === 0 && (
-            <>
-              <span aria-hidden className="opacity-50">
-                ·
-              </span>
-              <span>No proposals yet</span>
-            </>
-          )}
-        </div>
-        <ProposalsPreview
-          proposals={rfp.proposals}
-          count={rfp.proposalCount}
+        <HeroPeople
+          rfp={rfp}
           noun={{ one: 'proposal', many: 'proposals' }}
           theme={PROPOSALS_THEME}
+          ringClass="ring-[var(--a-sheet)]"
+          className="mt-4"
         />
         {children}
       </div>

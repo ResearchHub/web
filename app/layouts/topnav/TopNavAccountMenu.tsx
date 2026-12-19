@@ -5,6 +5,8 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import {
   BadgeCheck,
   Bell,
+  Bot,
+  ChevronRight,
   FileText,
   HandCoins,
   LogOut,
@@ -26,7 +28,7 @@ import { signOutUser } from '@/utils/auth';
 import { formatBadgeCount, formatRSC } from '@/utils/number';
 import { cn } from '@/utils/styles';
 import { MENU_ROW } from '../components/HelpMenuItems';
-import { MenuLink, MenuSeparator } from './TopNavMenuParts';
+import { CurrencyRow, MenuGroup, MenuLink } from './TopNavMenuParts';
 
 const COUNT_PILL =
   'rounded-full bg-primary-600 px-1.5 text-[10px] font-medium leading-4 text-white';
@@ -34,13 +36,14 @@ const COUNT_PILL =
 /**
  * The avatar's menu in the top bar. It opens with who is signed in (avatar,
  * name with the verified check, and email, as the site's menu had them), which
- * goes to their profile; then My funding, Drafts (in My funding), notifications
- * and settings;
- * moderation and Expert Finder for those who have them; Verify account for
- * those who haven't; then signing out. On a phone, where the bar has no wallet
- * or notification icon, it lists My wallet and the avatar carries the unread
- * count. The site's places, Publish and help are in the ☰ menu at the bar's
- * left.
+ * goes to their profile; then My funding, Drafts (in My funding), notifications,
+ * settings, connecting an AI agent through our MCP server (/agents) and the
+ * currency money is shown in; moderation and Expert Finder for those who have
+ * them; Verify account for those who haven't; then signing out. On a phone,
+ * where the bar has no wallet or notification icon, it lists My wallet and
+ * the avatar carries the unread count. Help and the site's places are in
+ * Explore (SiteNav), and the places in the footer too. On a phone it spans
+ * the screen over the dimmed page, each group a white card (MenuGroup).
  */
 export function TopNavAccountMenu({
   user,
@@ -79,12 +82,17 @@ export function TopNavAccountMenu({
       </span>
     </>
   );
+  // On phones the profile row is a card of its own, so a chevron says it opens.
+  const toProfile = (
+    <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 tablet:!hidden" aria-hidden="true" />
+  );
 
   return (
     <BaseMenu
       align="end"
       sideOffset={6}
-      className="w-72 rounded-xl p-1.5 shadow-lg"
+      phonePanel
+      className="tablet:!w-72"
       trigger={
         <button
           type="button"
@@ -106,71 +114,90 @@ export function TopNavAccountMenu({
         </button>
       }
     >
-      {authorId != null ? (
-        <DropdownMenu.Item asChild>
-          <Link href={`/author/${authorId}`} className={cn(MENU_ROW, 'gap-3 py-2.5')}>
-            {signedInAs}
-          </Link>
-        </DropdownMenu.Item>
-      ) : (
-        <div className="flex items-center gap-3 px-2.5 py-2.5">{signedInAs}</div>
-      )}
+      <MenuGroup first>
+        {authorId != null ? (
+          <DropdownMenu.Item asChild>
+            <Link href={`/author/${authorId}`} className={cn(MENU_ROW, 'gap-3 py-2.5')}>
+              {signedInAs}
+              {toProfile}
+            </Link>
+          </DropdownMenu.Item>
+        ) : (
+          <div className="flex items-center gap-3 px-2.5 py-2.5">{signedInAs}</div>
+        )}
+      </MenuGroup>
 
-      <MenuSeparator />
-      <MenuLink href="/my-funding" icon={HandCoins}>
-        My funding
-      </MenuLink>
-      {hasDrafts && (
-        <DropdownMenu.Item
-          asChild
-          onSelect={() => {
-            // Already on My funding, a client navigation does not remount the
-            // section; elsewhere the hash scrolls to it.
-            if (window.location.pathname === '/my-funding') {
-              window.dispatchEvent(new Event(SHOW_DRAFTS_EVENT));
-            }
-          }}
-        >
-          <Link href="/my-funding#drafts" className={MENU_ROW}>
-            <FileText className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-            <span className="min-w-0 flex-1 truncate">Drafts</span>
-            {draftsStatus === 'ready' && (
-              <span className="text-xs tabular-nums text-gray-400">{drafts.length}</span>
+      <MenuGroup>
+        <MenuLink href="/my-funding" icon={HandCoins}>
+          My funding
+        </MenuLink>
+        {hasDrafts && (
+          <DropdownMenu.Item
+            asChild
+            onSelect={() => {
+              // Already on My funding, a client navigation does not remount the
+              // section; elsewhere the hash scrolls to it.
+              if (window.location.pathname === '/my-funding') {
+                window.dispatchEvent(new Event(SHOW_DRAFTS_EVENT));
+              }
+            }}
+          >
+            <Link href="/my-funding#drafts" className={MENU_ROW}>
+              <FileText className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate">Drafts</span>
+              {draftsStatus === 'ready' && (
+                <span className="text-xs tabular-nums text-gray-400">{drafts.length}</span>
+              )}
+            </Link>
+          </DropdownMenu.Item>
+        )}
+        {/* From tablet up the bar's wallet icon goes there instead. */}
+        <DropdownMenu.Item asChild onSelect={onOpenWallet}>
+          <Link href="/wallet" className={cn(MENU_ROW, 'tablet:!hidden')}>
+            {/* The ResearchCoin mark, as on the bar's wallet icon from tablet up. */}
+            <Icon name="rscThin" size={16} className="shrink-0" />
+            <span className="min-w-0 flex-1 truncate">My wallet</span>
+            {rscDelta > 0 && (
+              <span className="rounded-full bg-green-100 px-1.5 text-[11px] font-semibold leading-4 text-green-700">
+                +{formatRSC({ amount: Math.round(rscDelta * 100) / 100, shorten: true })} RSC
+              </span>
             )}
           </Link>
         </DropdownMenu.Item>
-      )}
-      {/* From tablet up the bar's wallet icon goes there instead. */}
-      <DropdownMenu.Item asChild onSelect={onOpenWallet}>
-        <Link href="/wallet" className={cn(MENU_ROW, 'tablet:!hidden')}>
-          {/* The ResearchCoin mark, as on the bar's wallet icon from tablet up. */}
-          <Icon name="rscThin" size={16} className="shrink-0" />
-          <span className="min-w-0 flex-1 truncate">My wallet</span>
-          {rscDelta > 0 && (
-            <span className="rounded-full bg-green-100 px-1.5 text-[11px] font-semibold leading-4 text-green-700">
-              +{formatRSC({ amount: Math.round(rscDelta * 100) / 100, shorten: true })} RSC
+        <MenuLink
+          href="/notifications"
+          icon={Bell}
+          trailing={
+            unreadCount > 0 ? (
+              <span className={COUNT_PILL}>{formatBadgeCount(unreadCount)}</span>
+            ) : undefined
+          }
+        >
+          Notifications
+        </MenuLink>
+      </MenuGroup>
+
+      <MenuGroup>
+        <MenuLink href="/settings" icon={Settings}>
+          Settings
+        </MenuLink>
+        {/* How to connect Claude, ChatGPT or another agent to our MCP server. */}
+        <MenuLink
+          href="/agents"
+          icon={Bot}
+          trailing={
+            <span className="rounded bg-gray-100 px-1 text-[10px] font-semibold tracking-wide text-gray-500">
+              MCP
             </span>
-          )}
-        </Link>
-      </DropdownMenu.Item>
-      <MenuLink
-        href="/notifications"
-        icon={Bell}
-        trailing={
-          unreadCount > 0 ? (
-            <span className={COUNT_PILL}>{formatBadgeCount(unreadCount)}</span>
-          ) : undefined
-        }
-      >
-        Notifications
-      </MenuLink>
-      <MenuLink href="/settings" icon={Settings}>
-        Settings
-      </MenuLink>
+          }
+        >
+          Connect an AI agent
+        </MenuLink>
+        <CurrencyRow />
+      </MenuGroup>
 
       {canFindExperts && (
-        <>
-          <MenuSeparator />
+        <MenuGroup>
           {isModerator && (
             <MenuLink
               href="/moderators"
@@ -187,28 +214,28 @@ export function TopNavAccountMenu({
           <MenuLink href="/expert-finder" icon={UserSearch}>
             Expert Finder
           </MenuLink>
-        </>
+        </MenuGroup>
       )}
 
       {!user.isVerified && (
-        <>
-          <MenuSeparator />
+        <MenuGroup>
           <DropdownMenu.Item className={MENU_ROW} onSelect={() => openVerificationModal()}>
             <BadgeCheck className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
             <span className="flex-1">Verify account</span>
           </DropdownMenu.Item>
-        </>
+        </MenuGroup>
       )}
 
-      <MenuSeparator />
-      <DropdownMenu.Item
-        className={MENU_ROW}
-        onSelect={() => signOutUser()}
-        data-testid="user-menu-signout"
-      >
-        <LogOut className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-        <span className="flex-1">Log out</span>
-      </DropdownMenu.Item>
+      <MenuGroup>
+        <DropdownMenu.Item
+          className={MENU_ROW}
+          onSelect={() => signOutUser()}
+          data-testid="user-menu-signout"
+        >
+          <LogOut className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+          <span className="flex-1">Log out</span>
+        </DropdownMenu.Item>
+      </MenuGroup>
     </BaseMenu>
   );
 }

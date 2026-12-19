@@ -18,8 +18,8 @@ import { ApplyButton, FundButton } from './components/Actions';
  * The landing page for a call to map the whole brain of the Etruscan shrew,
  * wire by wire: the first such map of a mammal. It asks a reader to submit a
  * proposal for one step of the map or all of it, or to fund it. There is no
- * RFP post yet, so its box says "Opening soon". The look is a connectomics
- * render: fine pale wires on blue-black, magenta for what has been traced.
+ * RFP post yet, so its box says "Opening soon". The daylight illustrations
+ * use magenta for what has been traced.
  *
  * The page stands in for the RFP's own page and shares the other RFP landing
  * pages' plumbing (`components/RfpLanding`). All text is server-rendered;
@@ -33,14 +33,14 @@ export default async function ConnectomePage({
 }) {
   const params = await searchParams;
   // Design review: `?hero=<id>` puts one of the hero's candidate figures on
-  // the page and shows the switcher between them (`/connectome/heroes` has
-  // them side by side). Production always shows the page's own.
+  // the page and shows the switcher between them. Production always shows the page's own.
   const review = process.env.VERCEL_ENV !== 'production' && params.hero !== undefined;
   const hero = parseHero(review ? params.hero : undefined);
   const live = await loadLiveRfp(rfpPostId(params.rfp));
   const rfp = rfpView(live?.work ?? null);
   const page = (
     <>
+      {review && <HeroSwitcher current={hero} />}
       <PictureDefs />
       <Hero rfp={rfp} hero={hero} />
       <Ideas />
@@ -60,7 +60,6 @@ export default async function ConnectomePage({
       <References />
       <ActionDock rfp={rfp} />
       <Footer rfpHref={rfp.rfpHref} />
-      {review && <HeroSwitcher current={hero} />}
     </>
   );
   if (!live) return page;

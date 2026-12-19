@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Globe2, Link2 } from 'lucide-react';
 import { Work } from '@/types/work';
 import { WorkMetadata } from '@/services/metadata.service';
@@ -9,7 +9,7 @@ import { ConfirmationModal } from '@/components/ui/form/ConfirmationModal';
 import { ContributeToFundraiseModal } from '@/components/modals/ContributeToFundraiseModal';
 import { useFundPanel } from '@/components/Funding/FundPanelContext';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
-import { CoverBadge } from '@/components/work/WorkCover';
+import { getLinkedGrantLink } from '@/components/work/lib/linkedGrant';
 import { WorkCoverCard } from '@/components/work/WorkCoverCard';
 import { ShareLinkModal } from '@/components/modals/ShareLinkModal';
 import { useShareModalContext } from '@/contexts/ShareContext';
@@ -21,15 +21,15 @@ import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 import { buildWorkUrl } from '@/utils/url';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import toast from 'react-hot-toast';
+import { RfpHoverCard } from './RfpHoverCard';
 import { WorkHeader } from './WorkHeader';
 
 interface WorkHeaderProposalProps {
   work: Work;
   metadata: WorkMetadata;
-  preTitle?: ReactNode;
 }
 
-/** Who proposes it, for the cover's top line: the lead author, and how many more. */
+/** Who proposes it, for the phone cover's and the Fund panel's top line: the lead author, and how many more. */
 function proposerLabel(work: Work): string | undefined {
   const [lead, ...others] = work.authors;
   if (!lead) return undefined;
@@ -37,12 +37,26 @@ function proposerLabel(work: Work): string | undefined {
   return others.length > 0 ? `${name} and ${others.length} more` : name;
 }
 
+/** The RFP a proposal answers, as the line over its title. */
+function InResponseTo({ work }: { work: Work }) {
+  const { title, href } = getLinkedGrantLink(work);
+  if (!title) return null;
+  const name =
+    href && work.linkedGrant ? (
+      <RfpHoverCard grant={work.linkedGrant} title={title} href={href} />
+    ) : (
+      <span className="font-medium text-gray-900">{title}</span>
+    );
+  return <p className="min-w-0 text-[13.5px] leading-5 text-gray-500">In response to {name}</p>;
+}
+
 /**
- * The proposal page's cover. The byline, tabs and funding card live in the
- * page beneath it; this keeps the Fund panel they open, and the proposal's
- * own menu actions (share link, make public).
+ * The proposal's title at the top of the page's reading column, with the RFP
+ * it answers over it. The byline, tabs and funding card live in the page
+ * beneath it; this keeps the Fund panel they open, and the proposal's own
+ * menu actions (share link, make public).
  */
-export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderProposalProps) {
+export function WorkHeaderProposal({ work, metadata }: WorkHeaderProposalProps) {
   const { isFundPanelOpen, resume, closeFundPanel } = useFundPanel();
   // Funding ends on the panel's thank-you screen; the share prompt waits for it to close.
   const hasJustFundedRef = useRef(false);
@@ -96,7 +110,6 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
   };
 
   const proposer = proposerLabel(displayedWork);
-  const lead = displayedWork.authors[0]?.authorProfile;
 
   const handleMakePublic = async () => {
     setIsMakingPublic(true);
@@ -134,23 +147,46 @@ export function WorkHeaderProposal({ work, metadata, preTitle }: WorkHeaderPropo
 
   const isClosed = fundraise ? getEffectiveStatus(fundraise) === 'CLOSED' : false;
 
-  const closedBadge = isClosed ? <CoverBadge>Fundraise closed</CoverBadge> : undefined;
+  const closedBadge = isClosed ? (
+    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+      Fundraise closed
+    </span>
+  ) : undefined;
 
   return (
     <>
-      <WorkHeader
-        work={displayedWork}
-        metadata={metadata}
-        additionalMenuItems={additionalMenuItems}
-        preTitle={preTitle}
-        cover={{
-          imageUrl: displayedWork.image,
-          eyebrow: proposer,
-          eyebrowFace: lead && { name: lead.fullName, image: lead.profileImage },
-          badges: closedBadge,
-        }}
-        hideInsightsButton
-      />
+      {/* Phones: production's cover, the image edge to edge at the top with the
+            way back on it and the title on a navy band, then the RFP it answers.
+            No author eyebrow: the byline right below names them. */}
+      <div className="-mx-4 -mt-4 tablet:hidden">
+        <WorkHeader
+          work={displayedWork}
+          metadata={metadata}
+          additionalMenuItems={additionalMenuItems}
+          cover={{
+            imageUrl: displayedWork.image,
+            badges: closedBadge,
+          }}
+          hideInsightsButton
+        />
+        <div className="px-4 pt-3 empty:hidden">
+          <InResponseTo work={displayedWork} />
+        </div>
+      </div>
+
+      {/* Wider: the title at the top of the column, the RFP over it. */}
+      <div className="hidden tablet:block">
+        <WorkHeader
+          work={displayedWork}
+          metadata={metadata}
+          additionalMenuItems={additionalMenuItems}
+          inline={{
+            lead: <InResponseTo work={displayedWork} />,
+            badges: closedBadge,
+          }}
+          hideInsightsButton
+        />
+      </div>
 
       {fundraise && isActive && (
         <ContributeToFundraiseModal

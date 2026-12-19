@@ -97,7 +97,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       inert={!shown}
     >
       {/* Wide screens: a floating bar. */}
-      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-3.5 rounded-full border border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.86)] py-2 pl-3 pr-2 shadow-[0_22px_60px_-20px_rgb(0_0_0/0.45)] backdrop-blur-xl tablet:flex">
+      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-3.5 rounded-full border border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.86)] py-2 pl-3 pr-2 shadow-[0_22px_60px_-20px_rgb(var(--cn-text-rgb)/0.24)] backdrop-blur-xl tablet:flex">
         <Faces rfp={rfp} size={32} />
         <div className="min-w-0 flex-1 pl-0.5">
           <p className="truncate text-[14.5px] text-[var(--cn-soft)]">

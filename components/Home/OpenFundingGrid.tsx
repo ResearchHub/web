@@ -24,6 +24,13 @@ export const RFP_SORTS: readonly { readonly key: RfpSort; readonly label: string
   { key: 'fewest', label: 'Fewest proposals' },
 ];
 
+export type HomeRfpSort = 'featured' | RfpSort;
+
+export const HOME_RFP_SORTS: readonly { readonly key: HomeRfpSort; readonly label: string }[] = [
+  { key: 'featured', label: 'Featured' },
+  ...RFP_SORTS,
+];
+
 const grantOf = (entry: FeedEntry) => (entry.content as FeedGrantContent).grant;
 /** By the amount on each card, so Most funding orders what a visitor reads. */
 const amountOf = (entry: FeedEntry) => rfpAmount(entry.content as FeedGrantContent).usd;
@@ -95,6 +102,7 @@ export function OpenFundingGrid({
   page = 'home',
   empty = 'No open RFPs right now.',
   coversFirst = true,
+  actions,
 }: {
   readonly openFunding: OpenFunding;
   readonly sort: RfpSort;
@@ -103,6 +111,7 @@ export function OpenFundingGrid({
   readonly empty?: ReactNode;
   /** Loads the first covers straight away: false for a grid below the fold. */
   readonly coversFirst?: boolean;
+  readonly actions?: (entry: FeedEntry) => ReactNode;
 }) {
   const { entries, isLoading } = openFunding;
   // Pools a contribution here just changed, by grant: the cards show the new
@@ -165,6 +174,7 @@ export function OpenFundingGrid({
               entry={entry}
               priority={coversFirst && index < 3}
               onOpen={() => analytics?.cardOpened('rfp', entry.content.id, index)}
+              actions={actions?.(entry)}
               onContribute={
                 isGrantActive(grantOf(entry)) && grantOf(entry).fundingPool?.status === 'OPEN'
                   ? () => openContribute(entry, index)

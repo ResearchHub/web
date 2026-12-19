@@ -20,11 +20,15 @@ function countBadgeClass(variant: TabsVariant, isActive: boolean) {
   return undefined;
 }
 
-interface Tab {
+export interface Tab {
   id: string;
   label: React.ReactNode;
   /** Shown in a small badge after the label; none for 0. */
   count?: number | string;
+  /** After the label and count, e.g. the faces of the people behind the tab. */
+  after?: React.ReactNode;
+  /** On the tab itself, e.g. to show it only on some screens. */
+  className?: string;
   href?: string;
   scroll?: boolean;
   highlight?: boolean;
@@ -91,7 +95,8 @@ const TabItem: React.FC<{
       'tablet:!h-[54px] tablet:!flex-none tablet:!px-0 tablet:!text-base',
       isActive ? 'border-b-navy text-navy' : 'border-transparent text-gray-500 hover:text-gray-900',
     ],
-    disabled && 'cursor-not-allowed pointer-events-none'
+    disabled && 'cursor-not-allowed pointer-events-none',
+    tab.className
   );
 
   // Page tabs show labels and counts only.
@@ -105,6 +110,7 @@ const TabItem: React.FC<{
       {tab.count != null && tab.count !== 0 && (
         <CountBadge count={tab.count} className={countBadgeClass(variant, isActive)} />
       )}
+      {tab.after}
     </>
   );
 

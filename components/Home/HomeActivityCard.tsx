@@ -15,7 +15,7 @@ import { HOME_COLUMN_LABEL } from './homeLayout';
 const UNBOXED = 'rounded-none border-0 bg-transparent px-0 pt-0.5 shadow-none';
 
 /** Enough rows to fill the panel on a tall screen; the rest are on the Activity page. */
-const ACTIVITY_PAGE_SIZE = 15;
+const ACTIVITY_ROWS = 15;
 
 /**
  * Recent activity across ResearchHub, one sentence a row, then See all
@@ -24,8 +24,10 @@ const ACTIVITY_PAGE_SIZE = 15;
  * them, on smaller screens, a plain list.
  */
 export function HomeActivityCard() {
-  const { entries, isLoading, error } = useActivityFeed({ pageSize: ACTIVITY_PAGE_SIZE });
-  const rows = useMemo(() => collapseRepeats(entries), [entries]);
+  // The feed's default page: the API serves only 20-entry pages from its warm
+  // cache (a 15-entry page took ~1.5s on every load), and /activity shares it.
+  const { entries, isLoading, error } = useActivityFeed();
+  const rows = useMemo(() => collapseRepeats(entries.slice(0, ACTIVITY_ROWS)), [entries]);
 
   if (isLoading && entries.length === 0) {
     return <SidebarCardSkeleton rows={6} className={UNBOXED} />;

@@ -11,7 +11,6 @@ import { FeedItemHeader } from '@/components/Feed/FeedItemHeader';
 import { FeedItemActions } from '@/components/Feed/FeedItemActions';
 import { CardWrapper } from './CardWrapper';
 import { cn } from '@/utils/styles';
-import { stripHtml } from '@/utils/stringUtils';
 import { BountyInfoSummary } from '@/components/Bounty/BountyInfoSummary';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -48,14 +47,6 @@ export interface BaseFeedItemProps {
   }>;
 }
 
-// Badge component interface
-export interface BadgeSectionProps {
-  contentType: string;
-  topics?: Array<{ name: string; slug?: string; imageUrl?: string }>;
-  className?: string;
-  onClick?: (e: React.MouseEvent) => void;
-}
-
 // Title component interface
 export interface TitleSectionProps {
   title: string;
@@ -64,29 +55,9 @@ export interface TitleSectionProps {
   onClick?: () => void;
 }
 
-// Content component interface
-export interface ContentSectionProps {
-  content: string;
-  maxLength?: number;
-  className?: string;
-}
-
 // Metadata component interface
 export interface MetadataSectionProps {
   children: ReactNode;
-  className?: string;
-}
-
-// CTA component interface
-export interface CTASectionProps {
-  children: ReactNode;
-  className?: string;
-}
-
-// Status component interface
-export interface StatusSectionProps {
-  status?: 'open' | 'closed' | 'expired' | 'active' | 'inactive';
-  statusText?: string;
   className?: string;
 }
 

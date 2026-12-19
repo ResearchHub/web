@@ -4,7 +4,6 @@ import { FC } from 'react';
 import { Avatar } from './Avatar';
 import { Tooltip } from './Tooltip';
 import { cn } from '@/utils/styles';
-import { AuthorTooltip } from './AuthorTooltip';
 import { getSingularLabel } from '@/utils/stringUtils';
 
 interface AvatarStackProps {

@@ -11,6 +11,7 @@ import { GoogleAnalytics } from '@next/third-parties/google';
 import { Analytics } from '@vercel/analytics/react';
 import Clarity from '@/components/Clarity';
 import WebMcpTools from '@/components/WebMcpTools';
+import { JsonLd } from '@/components/JsonLd';
 import SiteBoundary from '@/components/providers/SiteBoundary';
 import XInAppBrowser from '@/components/XInAppBrowser';
 
@@ -32,7 +33,16 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.description,
-  keywords: ['research', 'science', 'academic', 'collaboration', 'open science'],
+  keywords: [
+    'research',
+    'science',
+    'academic',
+    'collaboration',
+    'open science',
+    'research funding',
+    'effective altruism',
+    'metascience',
+  ],
   authors: [{ name: SITE_CONFIG.name }],
   creator: SITE_CONFIG.name,
   publisher: SITE_CONFIG.name,
@@ -77,9 +87,6 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  other: {
-    'application/ld+json': JSON.stringify(generateOrganizationStructuredData()),
-  },
 };
 
 export default async function RootLayout({
@@ -92,6 +99,7 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <JsonLd data={generateOrganizationStructuredData()} />
         <XInAppBrowser />
         <SiteBoundary
           session={session}

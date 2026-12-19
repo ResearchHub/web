@@ -1,16 +1,15 @@
 'use client';
 
-import { ContentFormat, Comment } from '@/types/comment';
+import { ContentFormat } from '@/types/comment';
 import { ContentType } from '@/types/work';
 import 'highlight.js/styles/atom-one-dark.css';
 import React, { ReactNode, useState } from 'react';
 import { ChevronDown, ChevronRight, ChevronUp, Star } from 'lucide-react';
 import { verdictLabel } from './lib/pointAnswers';
 import { VerdictChip } from './VerdictChip';
-import { Button } from '@/components/ui/Button';
 import { cn } from '@/utils/styles';
 import { parseContent, extractTextFromTipTap } from './lib/commentContentUtils';
-import { renderQuillContent, truncateContent, SectionHeaderProps } from './lib/renderUtils';
+import { SectionHeaderProps } from './lib/renderUtils';
 import TipTapRenderer from './lib/TipTapRenderer';
 import { CommentContent } from './lib/types';
 import QuillRenderer from './lib/QuillRenderer';
@@ -193,75 +192,6 @@ export const CommentReadOnly = ({
 
     if (renderedContent.length === 0) {
       return null;
-    }
-
-    if (contentFormat === 'QUILL_EDITOR') {
-      try {
-        // Group list items for better HTML representation
-        let htmlContent = '';
-        let currentListType: string | null = null;
-        let isInList = false;
-
-        // Process each op and build a better HTML representation
-        parsedContent.ops?.forEach((op: any) => {
-          if (typeof op.insert === 'string') {
-            const attributes = op.attributes || {};
-
-            // Handle list items
-            if (attributes.list) {
-              // Start a new list if needed
-              if (!isInList || currentListType !== attributes.list) {
-                // Close previous list if any
-                if (isInList) {
-                  htmlContent += currentListType === 'ordered' ? '</ol>' : '</ul>';
-                }
-
-                // Start new list
-                htmlContent +=
-                  attributes.list === 'ordered'
-                    ? '<ol class="debug-ordered-list">'
-                    : '<ul class="debug-bullet-list">';
-                isInList = true;
-                currentListType = attributes.list;
-              }
-
-              // Add list item with formatting
-              let itemContent = op.insert;
-              if (attributes.bold) itemContent = `<strong>${itemContent}</strong>`;
-              if (attributes.italic) itemContent = `<em>${itemContent}</em>`;
-              if (attributes.link) itemContent = `<a href="${attributes.link}">${itemContent}</a>`;
-
-              htmlContent += `<li>${itemContent}</li>`;
-            } else {
-              // Close any open list
-              if (isInList) {
-                htmlContent += currentListType === 'ordered' ? '</ol>' : '</ul>';
-                isInList = false;
-                currentListType = null;
-              }
-
-              // Handle normal text with formatting
-              let textContent = op.insert;
-              if (attributes.bold) textContent = `<strong>${textContent}</strong>`;
-              if (attributes.italic) textContent = `<em>${textContent}</em>`;
-              if (attributes.link) textContent = `<a href="${attributes.link}">${textContent}</a>`;
-
-              if (op.insert === '\n') {
-                htmlContent += '<br/>';
-              } else {
-                htmlContent += textContent;
-              }
-            }
-          }
-        });
-
-        // Close any remaining list
-        if (isInList) {
-          htmlContent += currentListType === 'ordered' ? '</ol>' : '</ul>';
-        }
-      } catch (error) {
-        console.error('[CommentReadOnly] Error creating HTML debug output:', error);
-      }
     }
 
     // Only show the Read more button if content should be truncated and showReadMoreButton is true

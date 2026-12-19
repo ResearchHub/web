@@ -1,13 +1,12 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType } from '@/types/work';
 import { CommentEditor } from './CommentEditor';
 import { PointAnswersEditor } from './PointAnswersEditor';
 import { pointAnswersError, readPointAnswers } from './lib/pointAnswers';
 import 'highlight.js/styles/atom-one-dark.css';
-import { useSession } from 'next-auth/react';
 import { toast } from 'react-hot-toast';
 import { useComments } from '@/contexts/CommentContext';
 import LoadMoreReplies from './LoadMoreReplies';
@@ -371,7 +370,8 @@ export const CommentItem = ({
   };
 
   return (
-    <div id={`comment-${comment.id}`} data-testid="comment-item">
+    // Clear of the top bar and the tabs stuck under it when linked to.
+    <div id={`comment-${comment.id}`} data-testid="comment-item" className="scroll-mt-[120px]">
       {/* Debug information for comment ID */}
       {showDebugInfo && (
         <div className="bg-gray-100 p-2 mb-2 rounded-md border border-gray-300">

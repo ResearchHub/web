@@ -1,41 +1,46 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ComponentProps, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { DraftSwitcher } from '@/components/AIMode/shell/DraftSwitcher';
 import { WORKSPACE_PATH } from '@/components/AIMode/workspaceUrl';
 import { SearchModal } from '@/components/Search/SearchModal';
+import { SearchPopover } from '@/components/Search/SearchPopover';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import { useTopBarSlot } from '@/contexts/TopBarSlotContext';
 import { useUser } from '@/contexts/UserContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
+import { HelpBarButton } from '../components/HelpBarButton';
 import { PublishMenu } from '../PublishMenu';
-import { TopBarSearchButton } from '../topbar/TopBarSearchButton';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
-import { TopNavSiteMenu } from './TopNavSiteMenu';
+import { SiteNav } from './SiteNav';
 
-/** The flask alone, where the bar keeps its room for other things. */
+/** The flask alone: on phones, and beside what the workspace has open. */
 const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
 
 /**
- * The app's top bar, on every page. Everyone gets the ☰ menu and the logo on
- * the left. On the right come search, where the site had it and as wide, then
- * Log in and Sign up or, signed in, a + to publish, the moderation, wallet and
- * notification icons (TopNavIcons), and the avatar's menu, which holds My
- * funding. On a phone search is an icon and the bar keeps the + and the
- * avatar, whose menu holds the icons' places too.
+ * The app's top bar, on every page: the logo on the left, then Explore
+ * (SiteNav: Funding, Peer review, Journal, Token, Agents, Give). On the
+ * right come search, as an icon (or ⌘K), then Log in and Sign up or, signed
+ * in, a + to publish, the moderation, wallet and notification icons
+ * (TopNavIcons), and the avatar's menu, which holds My funding, the AI agent
+ * connection and the currency. On a phone the bar keeps the + and the
+ * avatar, whose menu holds the icons' places too, and Sign up, which opens
+ * the same sign-in as Log in. Help and Contact us are at the foot of
+ * Explore; the site's places are in the page's footer too (SiteFooter).
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
  * right under the bar, and search off for visitors, whom that page leads to
  * its prompt and Sign up. A detail page's way back is on the page, under the
- * menu (PageBack). The workspace keeps the bar to the document it has open,
- * its own controls and the account (see TopBarSlotContext).
+ * logo (PageBack). The workspace keeps the bar to the document it has open,
+ * its own controls, the help ? and the account (see TopBarSlotContext).
  */
 export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home' }) {
   const { user, isLoading } = useUser();
@@ -44,6 +49,8 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
   const slot = useTopBarSlot();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const openSearch = () => setIsSearchOpen(true);
+  // Phones open search in a panel under its button, like the bar's menus.
+  const isPhone = useMediaQuery('(max-width: 767px)') === true;
   const rsc = useRscDelta(user);
   const logIn = () => showAuthModal();
 
@@ -75,24 +82,13 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
         )}
       >
         <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
-          {/* There while the user loads too, so the logo never moves over. */}
-          <TopNavSiteMenu
-            signedIn={Boolean(user)}
-            onLogIn={!isLoading && !user ? logIn : undefined}
-          />
-          {/* The full logo fits beside the bar's buttons from 360px up, signed in or
-              out; otherwise, or beside what the workspace has open, the flask alone. */}
+          {/* Phones get the flask alone; from tablet up, the full logo, or the
+              flask beside what the workspace has open. */}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
-            {inWorkspace ? (
-              FLASK
-            ) : (
-              <>
-                <span className="min-[360px]:!hidden">{FLASK}</span>
-                <span className="hidden min-[360px]:!block">
-                  <Logo size={32} loading="eager" />
-                </span>
-              </>
-            )}
+            <span className="tablet:!hidden">{FLASK}</span>
+            <span className="hidden tablet:!block">
+              {inWorkspace ? FLASK : <Logo size={32} loading="eager" />}
+            </span>
           </Link>
 
           {slot?.leftSlot ? (
@@ -101,27 +97,26 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
             <OpenTitle title={openTitle} />
           ) : (
             <>
+              {/* Explore, beside the logo; from tablet up 4px down to line up
+                  with the wordmark (see SiteNav), centred on the phone flask. */}
+              <div className="ml-1.5 flex items-center tablet:!ml-3 tablet:translate-y-1">
+                <SiteNav />
+              </div>
               <span aria-hidden className="flex-1" />
-              {searchable && (
-                <>
-                  {/* Where the site had it and as wide: on the right, 240px. */}
-                  <div className="hidden shrink-0 tablet:!block">
-                    <TopBarSearchButton onClick={openSearch} />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={openSearch}
-                    aria-label="Search"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 tablet:!hidden"
-                  >
-                    <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </button>
-                </>
-              )}
+              {searchable &&
+                // An icon at every width, to keep the bar clean; ⌘K opens it too.
+                (isPhone ? (
+                  <SearchPopover trigger={<SearchButton />} />
+                ) : (
+                  <SearchButton onClick={openSearch} />
+                ))}
             </>
           )}
 
           {slot?.trailing && <div className="flex shrink-0 items-center">{slot.trailing}</div>}
+
+          {/* The workspace's panes fill the screen, so its help is up here. */}
+          {inWorkspace && <HelpBarButton />}
 
           {user && !inWorkspace && (
             <>
@@ -157,7 +152,9 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
         </div>
       </div>
 
-      {searchable && <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />}
+      {searchable && !isPhone && (
+        <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      )}
     </>
   );
 }
@@ -180,5 +177,20 @@ function OpenTitle({ title }: { readonly title: string }) {
         <DraftSwitcher title={title} />
       )}
     </div>
+  );
+}
+
+/** The top bar's search icon; a trigger on phones, a button for the modal from tablet up. */
+function SearchButton(props: ComponentProps<'button'>) {
+  return (
+    <button
+      type="button"
+      aria-label="Search"
+      title="Search (⌘K)"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 data-[state=open]:bg-gray-100"
+      {...props}
+    >
+      <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+    </button>
   );
 }

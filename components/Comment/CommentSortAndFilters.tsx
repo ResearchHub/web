@@ -1,10 +1,9 @@
 import { FC } from 'react';
-import { CommentFilter, CommentSort, CommentType } from '@/types/comment';
+import { CommentSort, CommentType } from '@/types/comment';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { Button } from '@/components/ui/Button';
-import { ChevronDown, Star, Clock, ArrowUp, MessageCircle, Filter } from 'lucide-react';
+import { ChevronDown, Star, Clock, ArrowUp } from 'lucide-react';
 import { useComments } from '@/contexts/CommentContext';
-import { BountyFilterType } from '@/contexts/CommentContext';
 
 type SortOption = {
   label: string;
@@ -27,14 +26,10 @@ export const CommentSortAndFilters: FC<CommentSortAndFiltersProps> = ({
   commentType = 'GENERIC_COMMENT',
   commentCount,
 }) => {
-  const { sortBy, setSortBy, bountyFilter, setBountyFilter } = useComments();
+  const { sortBy, setSortBy } = useComments();
 
   const handleSortChange = (newSort: CommentSort) => {
     setSortBy(newSort);
-  };
-
-  const handleBountyFilterChange = (newFilter: BountyFilterType) => {
-    setBountyFilter(newFilter);
   };
 
   return (

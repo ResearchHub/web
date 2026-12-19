@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDatePicker from 'react-datepicker';
-import { Calendar } from 'lucide-react';
 import { cn } from '@/utils/styles';
 import 'react-datepicker/dist/react-datepicker.css';
 

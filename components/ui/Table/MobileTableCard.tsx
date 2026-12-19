@@ -1,4 +1,3 @@
-import { ReactNode } from 'react';
 import { cn } from '@/utils/styles';
 
 export interface MobileTableCardProps {

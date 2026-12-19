@@ -16,7 +16,7 @@ import { Bounty } from '@/types/bounty';
 import { BountyDetailsModal } from '@/components/Bounty/BountyInfo';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
-import { getBountyDisplayAmount, isExpiringSoon } from '@/components/Bounty/lib/bountyUtil';
+import { getBountyDisplayAmount } from '@/components/Bounty/lib/bountyUtil';
 import { cn } from '@/utils/styles';
 import { formatCurrency } from '@/utils/currency';
 import { isDeadlineInFuture, getRemainingDays } from '@/utils/date';

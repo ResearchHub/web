@@ -1,5 +1,4 @@
 import React, { FC, useState, MouseEvent } from 'react';
-import { StaticImageData } from 'next/image';
 import {
   Mail,
   Linkedin,

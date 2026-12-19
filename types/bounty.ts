@@ -1,5 +1,4 @@
 import { CommentType, ContentFormat } from './comment';
-import { BaseTransformer } from './transformer';
 import { User, transformUser } from './user';
 
 export type BountyType = 'REVIEW' | 'ANSWER' | 'BOUNTY' | 'GENERIC_COMMENT';

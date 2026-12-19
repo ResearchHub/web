@@ -6,7 +6,6 @@ import { cn } from '@/utils/styles';
 import { formatDateShort, formatUsd, formatUsdShort, type RfpView } from '../data/rfp';
 import { AddToPoolButton, SubmitProposalButton, useOrchActions } from './OrchActions';
 import { BackerFaces, PoolBar } from './PoolPanel';
-import { LiveDot } from './activity/LiveDot';
 import { useRfpActivity } from './activity/RfpActivity';
 import { useRfpTabs } from './RfpTabs';
 

@@ -13,6 +13,7 @@ import { usePageLayoutState } from './hooks/usePageLayoutState';
 import { TopNavContainer } from './components/TopNavContainer';
 import { PullToRefresh } from './components/PullToRefresh';
 import { PageBack, backFallbackAt } from './components/PageBack';
+import { SiteFooter } from './components/SiteFooter';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { EDGE_SIDEBAR_COLUMNS, PAGE_BOX, PAGE_COLUMNS, type ContentWidth } from './pageWidth';
 
@@ -22,6 +23,12 @@ interface PageLayoutProps {
   topBanner?: ReactNode;
   /** Full width under the page, inside the scrollport, as `topBanner` is over it. */
   bottomBanner?: ReactNode;
+  /**
+   * The page's last row, under `bottomBanner`, at the bottom of the screen
+   * when the page is shorter: the site's footer (SiteFooter) unless the page
+   * brings its own, as the homepage does on its closing band.
+   */
+  footer?: ReactNode;
   /**
    * Tabs under the banner, as wide as the page. A sibling of the page box
    * rather than inside it, so they can stick to the top across the whole page
@@ -96,6 +103,7 @@ function PageLayoutInner({
   className,
   topBanner,
   bottomBanner,
+  footer = <SiteFooter />,
   pageTabs,
   contentWidth = 'default',
   rightSidebar,
@@ -171,50 +179,58 @@ function PageLayoutInner({
                 full-bleed page never scrolls, so it has nothing to pull down. */}
             <PullToRefresh scrollContainerRef={scrollContainerRef} />
 
-            <PageBack fallbackHref={backFallback} contentWidth={contentWidth}>
-              {topBanner && <div className="w-full">{topBanner}</div>}
-              {pageTabs}
+            {/* At least as tall as the screen, so a short page's footer sits at
+                its bottom. The page itself is in a block of its own, laid out
+                as it would be without the footer. */}
+            <div className="flex min-h-full flex-col">
+              <div className="flex-1">
+                <PageBack fallbackHref={backFallback} contentWidth={contentWidth}>
+                  {topBanner && <div className="w-full">{topBanner}</div>}
+                  {pageTabs}
 
-              <div className={PAGE_BOX[contentWidth]}>
-                {hasSidebar ? (
-                  <div
-                    className={cn(
-                      'lg:grid',
-                      atEdge ? EDGE_SIDEBAR_COLUMNS : cn('lg:gap-x-9', PAGE_COLUMNS)
-                    )}
-                  >
-                    {main}
-                    {/* As tall as the main column, so what's in it can stick.
-                      Its top lines up with the main column's content, or on
-                      a document page sits 40px down. */}
-                    <aside
-                      className={cn(
-                        'hidden min-w-0 lg:block',
-                        contentWidth === 'document' ? 'pt-10' : 'pt-6'
-                      )}
-                    >
+                  <div className={PAGE_BOX[contentWidth]}>
+                    {hasSidebar ? (
                       <div
                         className={cn(
-                          'sticky overflow-y-auto scrollbar-on-hover',
-                          sidebarStick({
-                            atEdge,
-                            hasPageTabs: Boolean(pageTabs),
-                            bare: rightSidebarBare,
-                          }),
-                          !rightSidebarBare && 'rounded-xl bg-gray-50/80 p-4'
+                          'lg:grid',
+                          atEdge ? EDGE_SIDEBAR_COLUMNS : cn('lg:gap-x-9', PAGE_COLUMNS)
                         )}
                       >
-                        {isWide !== false && rightSidebar}
+                        {main}
+                        {/* As tall as the main column, so what's in it can stick.
+                            Its top lines up with the main column's content, or on
+                            a document page sits 40px down. */}
+                        <aside
+                          className={cn(
+                            'hidden min-w-0 lg:block',
+                            contentWidth === 'document' ? 'pt-10' : 'pt-6'
+                          )}
+                        >
+                          <div
+                            className={cn(
+                              'sticky overflow-y-auto scrollbar-on-hover',
+                              sidebarStick({
+                                atEdge,
+                                hasPageTabs: Boolean(pageTabs),
+                                bare: rightSidebarBare,
+                              }),
+                              !rightSidebarBare && 'rounded-xl bg-gray-50/80 p-4'
+                            )}
+                          >
+                            {isWide !== false && rightSidebar}
+                          </div>
+                        </aside>
                       </div>
-                    </aside>
+                    ) : (
+                      main
+                    )}
                   </div>
-                ) : (
-                  main
-                )}
-              </div>
-            </PageBack>
+                </PageBack>
 
-            {bottomBanner && <div className="w-full">{bottomBanner}</div>}
+                {bottomBanner && <div className="w-full">{bottomBanner}</div>}
+              </div>
+              {footer}
+            </div>
           </div>
         )}
       </div>

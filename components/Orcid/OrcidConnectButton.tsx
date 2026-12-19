@@ -23,6 +23,7 @@ export function OrcidConnectButton({
 
   return (
     <Button
+      type="button"
       onClick={connect}
       disabled={isConnecting}
       variant={variant}

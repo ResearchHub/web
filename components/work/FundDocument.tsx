@@ -1,23 +1,26 @@
 'use client';
 
-import { useCallback, useMemo, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Work } from '@/types/work';
 import { WorkMetadata } from '@/services/metadata.service';
 import { Comment } from '@/types/comment';
 import { CommentFeed } from '@/components/Comment/CommentFeed';
 import { DocumentSections } from './DocumentSections';
+import { ProposalCoverFigure } from './ProposalCoverFigure';
+import { ProposalActivityFeed } from './ProposalActivity/ProposalActivityFeed';
 import { AuthorPosts } from '@/components/Comment/components/AuthorPosts';
 import { PostVideoCallout } from './components/PostVideoCallout';
 import { useStorageKey } from '@/utils/storageKeys';
 import { useUser } from '@/contexts/UserContext';
-import { ReviewStatusBanner } from '@/components/Bounty/ReviewStatusBanner';
 import { NewlyCreatedProposalModal } from '@/components/modals/NewlyCreatedProposalModal';
 import { useShareModalContext } from '@/contexts/ShareContext';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { useWorkTab } from './WorkHeader/WorkTabContext';
 import { ProposalKeyInsights } from './KeyInsights/ProposalKeyInsights';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
+import { AiPeerReviewSection } from './components/AiPeerReviewSection';
+import { ProposalDiscussionTab } from './ProposalActivity/ProposalDiscussionTab';
 
 interface FundDocumentProps {
   work: Work;
@@ -130,11 +133,20 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
 
   // The tabs sit above this in the layout; this is the open tab's content.
   const renderTabContent = useMemo(() => {
-    switch (activeTab) {
-      case 'paper':
-        return (
-          <div>
-            {/*
+    const contentFor = (tab: typeof activeTab): ReactNode => {
+      switch (tab) {
+        case 'paper':
+          return (
+            <div>
+              {/* The AI's summary of the proposal, before the proposal itself. */}
+              {!showNewKeyInsights && (
+                <AiPeerReviewSection
+                  aiPeerReview={work.aiPeerReview}
+                  variant="inShort"
+                  className="mb-2"
+                />
+              )}
+              {/*
               Render the rich callout *or* the AuthorPosts section, never both.
               The callout is the empty-state surface for authors who haven't
               posted yet and haven't dismissed the prompt; once they post or
@@ -142,109 +154,92 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
               "+ New post" affordance in its header.
               Gated behind `?exp_posts` while the surface is being validated.
             */}
-            {isAuthorPostsExpEnabled &&
-              (isCurrentUserAuthor && !isVideoCtaDismissed && authorPosts.length === 0 ? (
-                <PostVideoCallout
-                  proposalTitle={work.title}
-                  onShowGuide={handleShowVideoGuide}
-                  onDismiss={persistVideoCtaDismissal}
-                />
-              ) : (
-                <AuthorPosts
-                  posts={authorPosts}
-                  documentId={work.id}
-                  contentType={work.contentType}
-                  documentAuthors={work.authors}
-                />
-              ))}
-            <DocumentSections
-              content={work.previewContent || content}
-              emptyText="No content available"
-              isOpenByDefault={showNewKeyInsights ? openAbstract : undefined}
-              openOnDesktop
-            />
-          </div>
-        );
-      case 'updates':
-        return (
-          <div className="space-y-6" key="updates-tab">
-            <CommentFeed
-              documentId={work.id}
-              unifiedDocumentId={work.unifiedDocumentId || null}
-              contentType={work.contentType}
-              commentType="AUTHOR_UPDATE"
-              key={`update-feed-${work.id}`}
-              hideEditor={!isCurrentUserAuthor}
-              workAuthors={work.authors}
-              editorProps={{
-                placeholder: 'Write an update...',
-                commentType: 'AUTHOR_UPDATE',
-                storageKey: `${storageKey}-update-feed-${work.id}`,
-              }}
-              work={work}
-            />
-          </div>
-        );
-      case 'reviews':
-        return (
-          <div className="space-y-6" key="reviews-tab">
-            <CommentFeed
-              unifiedDocumentId={work.unifiedDocumentId || null}
-              documentId={work.id}
-              contentType={work.contentType}
-              commentType="REVIEW"
-              key={`review-feed-${work.id}`}
-              workAuthors={work.authors}
-              belowEditor={<ReviewStatusBanner bounties={metadata.bounties || []} />}
-              editorProps={{
-                placeholder: 'Write your review...',
-                initialRating: 0,
-                commentType: 'REVIEW',
-                storageKey: `${storageKey}-review-feed-${work.id}`,
-              }}
-              work={work}
-            />
-          </div>
-        );
-      case 'bounties':
-        return (
-          <div className="space-y-6" key="bounties-tab">
-            <CommentFeed
-              unifiedDocumentId={work.unifiedDocumentId || null}
-              documentId={work.id}
-              contentType={work.contentType}
-              commentType="BOUNTY"
-              renderCommentActions={false}
-              hideEditor={true}
-              key={`bounty-feed-${work.id}`}
-              workAuthors={work.authors}
-              editorProps={{
-                storageKey: `${storageKey}-bounty-feed-${work.id}`,
-              }}
-              work={work}
-            />
-          </div>
-        );
-      case 'conversation':
-        return (
-          <div className="space-y-6" key="conversation-tab">
-            <CommentFeed
-              unifiedDocumentId={work.unifiedDocumentId || null}
-              documentId={work.id}
-              contentType={work.contentType}
-              commentType="GENERIC_COMMENT"
-              key={`comment-feed-${work.id}`}
-              workAuthors={work.authors}
-              editorProps={{
-                storageKey: `${storageKey}-comment-feed-${work.id}`,
-              }}
-              work={work}
-            />
-          </div>
-        );
-      default:
-        return null;
-    }
+              {isAuthorPostsExpEnabled &&
+                (isCurrentUserAuthor && !isVideoCtaDismissed && authorPosts.length === 0 ? (
+                  <PostVideoCallout
+                    proposalTitle={work.title}
+                    onShowGuide={handleShowVideoGuide}
+                    onDismiss={persistVideoCtaDismissal}
+                  />
+                ) : (
+                  <AuthorPosts
+                    posts={authorPosts}
+                    documentId={work.id}
+                    contentType={work.contentType}
+                    documentAuthors={work.authors}
+                  />
+                ))}
+              <DocumentSections
+                content={work.previewContent || content}
+                emptyText="No content available"
+                isOpenByDefault={showNewKeyInsights ? openAbstract : undefined}
+                openOnDesktop
+                outline
+                // The authors' own image: over the Contents beside the text
+                // where they show, else the proposal's first figure.
+                lead={<ProposalCoverFigure work={work} />}
+                outlineLead={<ProposalCoverFigure work={work} rail />}
+              />
+            </div>
+          );
+        case 'activity':
+          // Below lg only, where the tab shows; wider, the sidebar has the
+          // activity and the tab is hidden, so the proposal shows instead.
+          return (
+            <>
+              <div className="-mx-4 pt-4 tablet:!mx-0 lg:hidden" key="activity-tab">
+                <ProposalActivityFeed work={work} metadata={metadata} />
+              </div>
+              <div className="hidden lg:block">{contentFor('paper')}</div>
+            </>
+          );
+        case 'updates':
+          return (
+            <div className="space-y-6" key="updates-tab">
+              <CommentFeed
+                documentId={work.id}
+                unifiedDocumentId={work.unifiedDocumentId || null}
+                contentType={work.contentType}
+                commentType="AUTHOR_UPDATE"
+                key={`update-feed-${work.id}`}
+                hideEditor={!isCurrentUserAuthor}
+                workAuthors={work.authors}
+                editorProps={{
+                  placeholder: 'Write an update...',
+                  commentType: 'AUTHOR_UPDATE',
+                  storageKey: `${storageKey}-update-feed-${work.id}`,
+                }}
+                work={work}
+              />
+            </div>
+          );
+        case 'reviews':
+        case 'conversation':
+          return <ProposalDiscussionTab work={work} metadata={metadata} />;
+        case 'bounties':
+          return (
+            <div className="space-y-6" key="bounties-tab">
+              <CommentFeed
+                unifiedDocumentId={work.unifiedDocumentId || null}
+                documentId={work.id}
+                contentType={work.contentType}
+                commentType="BOUNTY"
+                renderCommentActions={false}
+                hideEditor={true}
+                key={`bounty-feed-${work.id}`}
+                workAuthors={work.authors}
+                editorProps={{
+                  storageKey: `${storageKey}-bounty-feed-${work.id}`,
+                }}
+                work={work}
+              />
+            </div>
+          );
+        default:
+          return null;
+      }
+    };
+    return contentFor(activeTab);
   }, [
     activeTab,
     work,
@@ -260,7 +255,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
   ]);
 
   return (
-    <div className="mt-2">
+    <div className="mt-5">
       {/* Outside the tab's content, so it stays put across tabs on a phone. */}
       {showNewKeyInsights && (
         <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="main" />

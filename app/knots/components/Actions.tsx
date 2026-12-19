@@ -1,8 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
+import { ArrowDown, ArrowRight, MessageCircle, Plus } from 'lucide-react';
 import { useRfpActions } from '@/components/RfpLanding/LiveRfpActions';
+import { DISCUSSION_COPY } from '@/components/RfpLanding/tabs/discussion/copy';
+import { useOptionalRfpTabs } from '@/components/RfpLanding/tabs/RfpTabsContext';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { cn } from '@/utils/styles';
 import { HOW_TO_APPLY_ID, WRITE_LETTER_LABEL } from '../data/content';
@@ -73,6 +75,36 @@ export function FundButton({
       className={cn('k-btn k-btn-line', SIZES[size], className)}
     >
       <Plus aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+      {label}
+    </button>
+  );
+}
+
+/**
+ * Opens the Discussion tab with its box ready to type in: lined like the
+ * fund button, or plain words (`quiet`) in the bar. Only with the tabs,
+ * which the page has once its RFP is loaded.
+ */
+export function DiscussButton({
+  size = 'md',
+  label = DISCUSSION_COPY.start,
+  quiet = false,
+  className,
+}: {
+  size?: Size;
+  label?: string;
+  quiet?: boolean;
+  className?: string;
+}) {
+  const tabs = useOptionalRfpTabs();
+  if (!tabs?.config.discussion) return null;
+  return (
+    <button
+      type="button"
+      onClick={tabs.startDiscussion}
+      className={cn('k-btn', quiet ? 'k-btn-ghost' : 'k-btn-line', SIZES[size], className)}
+    >
+      <MessageCircle aria-hidden className="h-4 w-4" strokeWidth={2.2} />
       {label}
     </button>
   );

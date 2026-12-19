@@ -1,6 +1,6 @@
 import { hexToRgb } from '../../theme';
 import { INK, RGB, T, rgba, tint } from './inks';
-import { clamp, phoneArt, smoothstep } from './heroKit';
+import { clamp, phoneArt } from './heroKit';
 import { HEAD, smoothClosed } from './heroMoments';
 import { easeInOut } from './pathKit';
 import type { PaperDraw, PaperFigure } from './paperFigure';

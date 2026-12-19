@@ -164,9 +164,6 @@ export function TheoryComposer({ documentId }: { documentId: number }) {
         className={cn(FIELD, 'mt-2')}
       />
       <div className="mt-5 flex flex-wrap items-center justify-end gap-x-3 gap-y-3">
-        {!user && (
-          <p className="mr-auto text-[13.5px] text-[var(--o-mute)]">You sign in when you add it.</p>
-        )}
         {!theory.trim() && !test.trim() && (
           <button
             type="button"

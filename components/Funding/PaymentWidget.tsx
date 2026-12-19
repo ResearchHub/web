@@ -103,21 +103,11 @@ interface PaymentWidgetProps {
   /** Opens the screen where the donor picks another DAF */
   onChangeDafProvider?: () => void;
   /**
-   * Whether the fundraise has a non-profit org attached. Without one the
-   * DAF options are listed but disabled.
-   */
-  hasNonprofit?: boolean;
-  /**
    * Award proposals. RSC, the RFP pool, and Stripe (card, Apple Pay, Google
    * Pay) stay. A Stripe charge is an RSC purchase that lands in the escrow.
    */
   isAward?: boolean;
 }
-
-const NO_NONPROFIT_REASON =
-  "This proposal isn't linked to a nonprofit, so it can't accept donor-advised fund donations.";
-const NO_NONPROFIT_WIRE_REASON =
-  "This proposal isn't linked to a nonprofit, so it can't accept donations by wire.";
 
 /** Endaoment's second line, by connection state. */
 function getEndaomentDescription(connected: boolean, fund: EndaomentFund | null): string {
@@ -151,7 +141,6 @@ export function PaymentWidget({
   offerEndaoment = false,
   dafProvider = null,
   onChangeDafProvider,
-  hasNonprofit = false,
   isAward = false,
 }: PaymentWidgetProps) {
   const selectedMethod = selectedPaymentMethod ?? null;
@@ -207,7 +196,6 @@ export function PaymentWidget({
 
   const endaomentDescription = getEndaomentDescription(connected, selectedEndaomentFund);
   const getDafDescription = () => {
-    if (!hasNonprofit) return 'Not available for this proposal';
     if (!dafProvider) return PAYMENT_METHOD_LOOKS.daf.description;
     if (dafProvider === 'ENDAOMENT' && connected) return `Endaoment · ${endaomentDescription}`;
     return dafProviderName(dafProvider);
@@ -245,9 +233,6 @@ export function PaymentWidget({
       id: 'funding_pool_daf',
       title: 'Funding pool (DAF)',
       description: `$${formatWhole(fundingPoolDafHoldingUsd)} available`,
-      disabledReason: allocateFromPool?.proposalHasNonprofit
-        ? undefined
-        : 'Only for nonprofit proposals',
       icon: <Coins className="h-[22px] w-[22px] text-primary-600" />,
       badge: 'No fee',
     },
@@ -267,19 +252,16 @@ export function PaymentWidget({
       id: 'daf',
       title: PAYMENT_METHOD_LOOKS.daf.title,
       description: getDafDescription(),
-      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_REASON,
-      icon:
-        hasNonprofit && dafProvider ? (
-          <DafProviderLogo provider={dafProvider} className="h-[22px] w-[22px] rounded-sm" />
-        ) : (
-          PAYMENT_METHOD_LOOKS.daf.icon(ICON_SIZE)
-        ),
+      icon: dafProvider ? (
+        <DafProviderLogo provider={dafProvider} className="h-[22px] w-[22px] rounded-sm" />
+      ) : (
+        PAYMENT_METHOD_LOOKS.daf.icon(ICON_SIZE)
+      ),
     },
     {
       id: 'wire',
       title: PAYMENT_METHOD_LOOKS.wire.title,
       description: PAYMENT_METHOD_LOOKS.wire.description,
-      disabledReason: hasNonprofit ? undefined : NO_NONPROFIT_WIRE_REASON,
       icon: PAYMENT_METHOD_LOOKS.wire.icon(ICON_SIZE),
     },
     ...(['credit_card', 'apple_pay', 'google_pay', 'paypal'] as const).map((id) => ({

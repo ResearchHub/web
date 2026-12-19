@@ -6,8 +6,6 @@ import { ActivityService, ActivityCommentType, ActivityScope } from '@/services/
 import { useCachedState } from '@/hooks/useCachedState';
 import { FEED_FRESH_FOR_MS } from '@/lib/navigationCache';
 
-export type ActivityTab = 'all' | 'peer_reviews' | 'financial';
-
 interface UseActivityFeedOptions {
   /** Author profile id, to read one author's activity instead of the site-wide feed. */
   authorId?: number;
@@ -16,6 +14,8 @@ interface UseActivityFeedOptions {
   commentTypes?: readonly ActivityCommentType[];
   scope?: ActivityScope;
   grantId?: number | string;
+  /** One document's activity; with `grantId`, its part of the grant's. */
+  unifiedDocumentId?: number | string;
   disableCache?: boolean;
   enabled?: boolean;
   /** Site-wide feed only; the service's default otherwise. */
@@ -41,6 +41,7 @@ export function useActivityFeed({
   commentTypes,
   scope,
   grantId,
+  unifiedDocumentId,
   disableCache = false,
   enabled = true,
   pageSize,
@@ -52,9 +53,10 @@ export function useActivityFeed({
     commentTypes?.join(',') ?? '',
     scope ?? '',
     grantId ?? '',
+    unifiedDocumentId ?? '',
     pageSize ?? '',
   ].join(':');
-  const siteWide = authorId == null && grantId == null;
+  const siteWide = authorId == null && grantId == null && unifiedDocumentId == null;
   const [loaded, setLoaded] = useCachedState<Loaded | null>(cacheKey, null, {
     freshFor: siteWide && !disableCache ? FEED_FRESH_FOR_MS : 0,
   });
@@ -77,8 +79,15 @@ export function useActivityFeed({
             scope,
             disableCache,
           })
-        : ActivityService.getActivity({ page: pageNumber, pageSize, scope, grantId, disableCache }),
-    [authorId, contentType, commentTypes, scope, grantId, disableCache, pageSize]
+        : ActivityService.getActivity({
+            page: pageNumber,
+            pageSize,
+            scope,
+            grantId,
+            unifiedDocumentId,
+            disableCache,
+          }),
+    [authorId, contentType, commentTypes, scope, grantId, unifiedDocumentId, disableCache, pageSize]
   );
 
   const fetchInitial = useCallback(async () => {

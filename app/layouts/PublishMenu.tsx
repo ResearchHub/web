@@ -1,7 +1,7 @@
 'use client';
 
 import { Plus } from 'lucide-react';
-import { BaseMenu } from '@/components/ui/form/BaseMenu';
+import { BaseMenu, PHONE_CARD } from '@/components/ui/form/BaseMenu';
 import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import {
   FundingDraftMenuItems,
@@ -14,8 +14,8 @@ import { BAR_ICON_BUTTON } from './topnav/TopNavIcons';
 /**
  * The top bar's + beside its other icons, to publish: a Request for Proposal
  * or a Proposal, either of which leads straight to a new draft in the
- * workspace for that side of the money. The ☰ menu offers the same (see
- * PublishMenuItems).
+ * workspace for that side of the money. On phones it opens like Explore and
+ * the avatar menu: a grey panel over the dimmed page, its rows in a white card.
  */
 export function PublishMenu() {
   return (
@@ -32,9 +32,12 @@ export function PublishMenu() {
       }
       align="end"
       sideOffset={6}
-      className="w-[320px] p-1 rounded-xl"
+      phonePanel
+      className="tablet:!w-[320px] tablet:!p-1"
     >
-      <PublishMenuItems />
+      <div className={PHONE_CARD}>
+        <PublishMenuItems />
+      </div>
     </BaseMenu>
   );
 }

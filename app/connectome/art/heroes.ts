@@ -1,13 +1,9 @@
 import type { HeroStart } from './scene';
 
-/**
- * The hero's candidate figures. One is the page's own (`DEFAULT_HERO`); the
- * rest are for design review: `/connectome/heroes` shows them side by side,
- * and `/connectome?hero=<id>` puts one on the page. Once one is chosen, the
- * others and this choice can go. All four are one scene (`art/hero.ts`),
- * the same animal and brain seen from four places.
- */
-export const HERO_IDS = ['above', 'whole', 'profile', 'face', 'map'] as const;
+/** Keep the original dark studies in the preview picker for comparison. */
+export const DAYLIGHT = ['lens', 'slides', 'atlas'] as const;
+export type DaylightId = (typeof DAYLIGHT)[number];
+export const HERO_IDS = ['above', 'whole', 'profile', 'face', 'map', ...DAYLIGHT] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
 export interface HeroInfo {
@@ -52,9 +48,31 @@ export const HEROES: Record<HeroId, HeroInfo> = {
     pointer:
       'The cursor traces cells in the map; the shrew looks at the cursor, sniffs, and flicks an ear when a cell lights.',
   },
+  lens: {
+    letter: 'I',
+    name: 'Tracing lens',
+    idea: 'A porcelain shrew looks up at a magnified map of its brain.',
+    pointer: 'Point to a connection to trace its path through the lens.',
+  },
+  slides: {
+    letter: 'J',
+    name: 'Glass slides',
+    idea: 'The map comes into focus as a stack of glass sections lines up.',
+    pointer: 'Move across the glass to reveal the traced connections.',
+  },
+  atlas: {
+    letter: 'K',
+    name: 'Field atlas',
+    idea: 'The shrew sits beside a foldout map of its brain.',
+    pointer: 'Point to a route to draw it in ink across the paper.',
+  },
 };
 
-export const DEFAULT_HERO: HeroId = 'above';
+export const DEFAULT_HERO: HeroId = 'slides';
+
+export function isDaylight(id: HeroId): id is DaylightId {
+  return DAYLIGHT.some((option) => option === id);
+}
 
 export function parseHero(value: string | string[] | undefined | null): HeroId {
   return typeof value === 'string' && (HERO_IDS as readonly string[]).includes(value)
@@ -64,5 +82,6 @@ export function parseHero(value: string | string[] | undefined | null): HeroId {
 
 /** Loads the figure's drawing code, on its own, when the hero needs it. */
 export async function loadHero(id: HeroId): Promise<HeroStart> {
+  if (isDaylight(id)) return (await import('./daylight')).daylightHero(id);
   return (await import('./hero')).heroFrom(id);
 }

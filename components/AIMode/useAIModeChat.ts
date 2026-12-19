@@ -5,7 +5,12 @@ import { toast } from 'react-hot-toast';
 import { useAIMode } from './AIModeContext';
 import { SIGN_IN_TO_DRAFT, untitledDraftTitle } from './copy';
 import { genericRfpGuide, type RfpGuide } from './rfpGuide';
-import { clearHandedOffPrompt, readHandedOffPrompt } from './promptHandoff';
+import {
+  clearHandedOffPrompt,
+  forgetOrcidChoice,
+  readHandedOffChoices,
+  readHandedOffPrompt,
+} from './promptHandoff';
 import { readHandedOffRfp, readHandedOffRfpGuide } from './rfpHandoff';
 import { rememberWorkspaceView } from './shell/workspaceView';
 import { useFundingIntent } from './start/useFundingIntent';
@@ -16,6 +21,9 @@ import {
   DOCUMENT_TYPE_BY_INTENT,
 } from '@/components/Funding/createFundingDraft';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
+import { connectOrcidAccount } from '@/components/Orcid/lib/services/orcid.service';
+import { useOrcidCallback } from '@/components/Orcid/lib/hooks/useOrcidCallback';
+import { clearReturnPath, rememberReturnPath } from '@/utils/authReturn';
 import { useAuthModalContext } from '@/contexts/AuthModalContext';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { useFundingNotes } from '@/contexts/FundingNotesContext';
@@ -215,8 +223,11 @@ export function useAIModeChat(): AIModeChatState {
   }, [startScreenKey]);
   const draftInitRef = useRef({ intent, selectedGrant, orgSlug: selectedOrg?.slug ?? null });
   draftInitRef.current = { intent, selectedGrant, orgSlug: selectedOrg?.slug ?? null };
+  // The visibility a prompt from the homepage came with, for the draft it starts.
+  const handOffIsPublicRef = useRef<boolean | undefined>(undefined);
   const createDraft = useCallback(async () => {
     const { intent: side, selectedGrant: grant, orgSlug } = draftInitRef.current;
+    const isPublic = handOffIsPublicRef.current;
     if (!orgSlug) throw new Error('No organization to create the draft in');
     return createFundingDraft({
       orgSlug,
@@ -225,9 +236,14 @@ export function useAIModeChat(): AIModeChatState {
       // Only its author sees it until it is published.
       grouping: 'PRIVATE',
       selectedGrantId: grant?.id ?? null,
+      details:
+        side === 'need_funding' && isPublic != null
+          ? { preregistrationSettings: { isPublic } }
+          : undefined,
       existingNote: pendingNoteRef.current,
       onNoteCreated: (created) => {
         pendingNoteRef.current = created;
+        handOffIsPublicRef.current = undefined;
         addDraft(created);
       },
     });
@@ -415,12 +431,18 @@ export function useAIModeChat(): AIModeChatState {
   // visitor is asked to log in first; the prompt waits in the tab until they
   // are back signed in, and is sent then.
   const handOffRef = useRef<'idle' | 'shown' | 'asked' | 'sent'>('idle');
-  // Only the RFP start screen it was handed to: the homepage asks for funding.
-  const onRfpStartScreen = target.kind === 'new' && intent === 'fund';
+  // Asked for with it: their ORCID, connected on ORCID's own page before the
+  // prompt goes out. The prompt waits in the tab and is sent on the way back.
+  const [orcidStep, setOrcidStep] = useState<'idle' | 'leaving' | 'done'>('idle');
+  // Back from ORCID's page: say how it went, as the profile page does.
+  useOrcidCallback();
+  // Only on the start screen it was handed to: the homepage's funders get the
+  // RFP one, its scientists the proposal one.
+  const onStartScreen = target.kind === 'new';
   const { send: sessionSend, sendBlocked, composerBusy, draft: composerDraft } = session;
   useEffect(() => {
-    if (!onRfpStartScreen || userLoading || handOffRef.current === 'sent') return;
-    const prompt = readHandedOffPrompt();
+    if (!onStartScreen || userLoading || handOffRef.current === 'sent') return;
+    const prompt = readHandedOffPrompt(intent);
     if (prompt == null) return;
     if (handOffRef.current === 'idle') {
       setDraft(prompt);
@@ -437,19 +459,42 @@ export function useAIModeChat(): AIModeChatState {
     if (signedOut) {
       if (handOffRef.current !== 'asked') {
         handOffRef.current = 'asked';
+        // A new email account signs in from its verification link, often in
+        // another tab: that page comes back here, where the prompt waits.
+        rememberReturnPath(`${window.location.pathname}${window.location.search}`);
         showAuthModal(undefined, SIGN_IN_TO_DRAFT);
       }
+      return;
+    }
+    if (orcidStep === 'leaving') return;
+    const choices = readHandedOffChoices(intent);
+    if (orcidStep === 'idle' && choices.connectOrcid && !user?.authorProfile?.isOrcidConnected) {
+      setOrcidStep('leaving');
+      forgetOrcidChoice(intent);
+      void connectOrcidAccount(window.location.href).then((result) => {
+        if (result.success) {
+          window.location.href = result.authUrl;
+          return;
+        }
+        toast.error('Couldn’t connect ORCID. You can connect it from your profile.');
+        setOrcidStep('done');
+      });
       return;
     }
     if (selectedOrg == null || sendBlocked || composerBusy) return;
     handOffRef.current = 'sent';
     clearHandedOffPrompt();
+    clearReturnPath();
+    handOffIsPublicRef.current = choices.isPublic;
     setSentHandOff({ text: prompt, noteId: null, stage: 'sending' });
     void sessionSend(prompt);
   }, [
-    onRfpStartScreen,
+    onStartScreen,
+    intent,
     userLoading,
     signedOut,
+    user,
+    orcidStep,
     selectedOrg,
     sendBlocked,
     composerBusy,
@@ -465,19 +510,16 @@ export function useAIModeChat(): AIModeChatState {
   // prompt in its box, if the draft can't be started (its notice says why),
   // if the day's allowance is spent, or if the prompt still waits to go out
   // after HANDOFF_WAIT_MS.
+  const readWaitingPrompt = useCallback(() => readHandedOffPrompt(intent), [intent]);
   const waitingPrompt = useSyncExternalStore(
     subscribeToNothing,
-    readHandedOffPrompt,
+    readWaitingPrompt,
     noPromptOnServer
   );
   const { notice, researchAI } = session;
   const allowanceSpent = researchAI.budget != null && researchAI.isSubmissionBlocked();
   const waiting =
-    onRfpStartScreen &&
-    sentHandOff == null &&
-    waitingPrompt != null &&
-    !signedOut &&
-    !allowanceSpent;
+    onStartScreen && sentHandOff == null && waitingPrompt != null && !signedOut && !allowanceSpent;
   const [handOffStalled, setHandOffStalled] = useState(false);
   useEffect(() => {
     if (!waiting) return;
@@ -489,7 +531,7 @@ export function useAIModeChat(): AIModeChatState {
     (chat.chat?.messages.length ?? 0) > 0 ||
     (chat.chat?.executions.length ?? 0) > 0;
   // The start screen stays the target until the page opens the new draft.
-  const onItsWay = sentHandOff?.stage === 'sending' && onRfpStartScreen;
+  const onItsWay = sentHandOff?.stage === 'sending' && onStartScreen;
   const onItsDraft = sentHandOff?.noteId != null && sentHandOff.noteId === noteId;
   let handOffPrompt: string | null = null;
   if (notice == null && sentHandOff != null) {

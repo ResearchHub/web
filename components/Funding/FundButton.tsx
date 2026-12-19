@@ -12,8 +12,8 @@ interface FundButtonProps {
   children: ReactNode;
   size?: ButtonProps['size'];
   className?: string;
-  /** Coins for a fundraise. An award passes a trophy. */
-  icon?: LucideIcon;
+  /** Coins for a fundraise. An award passes a trophy; null for none. */
+  icon?: LucideIcon | null;
   'data-testid'?: string;
 }
 
@@ -41,7 +41,7 @@ export function FundButton({
       onClick={open}
       className={cn('gap-2', className)}
     >
-      <Icon className="h-4 w-4" />
+      {Icon && <Icon className="h-4 w-4" />}
       {children}
     </Button>
   );

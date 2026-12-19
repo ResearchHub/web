@@ -6,7 +6,6 @@ import type {
   EditorType,
 } from '@/types/editor';
 import { transformEditorsPaginated } from '@/types/editor';
-import { Hub } from '@/types/hub';
 
 // Service-specific error class
 export class EditorServiceError extends Error {
@@ -100,23 +99,6 @@ export class EditorService {
     } catch (error) {
       console.error('Error fetching active contributors:', error);
       throw new EditorServiceError('Failed to fetch active contributors. Please try again.', error);
-    }
-  }
-
-  /**
-   * Fetches available hubs for filtering
-   * @returns Promise with list of hubs
-   * @throws {EditorServiceError} When fetch fails
-   * @example
-   * const hubs = await EditorService.fetchHubs();
-   */
-  static async fetchHubs(): Promise<Hub[]> {
-    try {
-      const response = await ApiClient.get<any>(`${this.HUB_PATH}/`);
-      return response.results;
-    } catch (error) {
-      console.error('Error fetching hubs:', error);
-      throw new EditorServiceError('Failed to fetch hubs. Please try again.', error);
     }
   }
 
