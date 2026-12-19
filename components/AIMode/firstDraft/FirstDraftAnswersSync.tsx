@@ -28,8 +28,8 @@ interface FirstDraftAnswersSyncProps {
 /**
  * Puts what was answered while the RFP or proposal was drafted into its
  * Details, as if it had been entered in the document's header, and saves them
- * at once, so the assistant (an RFP's `read_rfp_details`) and the publish
- * dialog both have them.
+ * at once, so the assistant (`read_rfp_details`, `read_proposal_details`) and
+ * the publish dialog both have them.
  * Reports back what the header has. Rendered inside the publishing form. An
  * answer given before the document had loaded waits for it.
  *
