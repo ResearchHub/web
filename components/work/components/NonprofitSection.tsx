@@ -52,7 +52,9 @@ export function NonprofitSection({ fundraiseId, className, asChip }: NonprofitSe
     >
       <Landmark className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span className="truncate">
-        Nonprofit · <span className="font-semibold">{nonprofit.name}</span>
+        {/* The landmark says it on phones, where the chips must keep to one line. */}
+        <span className="hidden tablet:inline">Nonprofit · </span>
+        <span className="font-semibold">{nonprofit.name}</span>
       </span>
     </button>
   );

@@ -68,7 +68,6 @@ export function Proposals({
               proposals={rfp.proposals}
               count={rfp.proposalCount}
               noun={{ one: 'proposal', many: 'proposals' }}
-              rfpHref={rfp.rfpHref}
               theme={PROPOSALS_THEME}
               headingClass={H2}
             />

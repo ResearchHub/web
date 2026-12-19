@@ -226,9 +226,8 @@ dozen, ask whether some should be left out; do not decide it yourself.
 the Proposals tab (`asTab`).
 
 **In it:** on the left the count as the headline ("2 proposals so far.", in
-the page's display face), the newest six (applicant's face, title, name, and
-how far a proposal's own fundraise has come), "See all" on the RFP's page
-past six, and the apply button. On the right what has been raised, who
+the page's display face), every proposal (applicant's face, title, name, and
+how far a proposal's own fundraise has come), and the apply button. On the right what has been raised, who
 funded the call, the fund button, the top backers with what each gave, and
 a link to the RFP's page. The hero box's proposals line opens this tab. With
 no proposals yet the headline invites the first ("No proposals yet. The

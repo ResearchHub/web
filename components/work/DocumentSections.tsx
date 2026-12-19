@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ZoomableImages } from '@/components/ui/ZoomableImages';
 import { PostBlockEditor } from '@/components/work/PostBlockEditor';
@@ -57,97 +57,6 @@ interface DocumentSectionsProps {
    * no longer folds it; narrower screens keep the toggles.
    */
   openOnDesktop?: boolean;
-  /**
-   * From 1280px up, a list of the sections at the left of the text, stuck as
-   * it scrolls, marking the one being read; a click goes to its section.
-   */
-  outline?: boolean;
-  /** Above the text, across its column. */
-  lead?: ReactNode;
-  /**
-   * In place of `lead` where the contents show: at the top of their column,
-   * scrolling away as the contents stay.
-   */
-  outlineLead?: ReactNode;
-}
-
-/**
- * The document's contents, beside it: each section's title, the one being
- * read marked. Which one is being read: the last whose heading has passed the
- * top third of the screen.
- */
-function SectionOutline({
-  titles,
-  ids,
-  lead,
-}: {
-  titles: string[];
-  ids: string[];
-  lead?: ReactNode;
-}) {
-  const [current, setCurrent] = useState(0);
-
-  useEffect(() => {
-    // On scroll rather than on crossings: a fast scroll can jump past a
-    // heading without it ever crossing a band, and the page scrolls inside a
-    // container, so listen in the capture phase to hear it.
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const line = window.innerHeight / 3;
-      let last = 0;
-      ids.forEach((id, index) => {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) last = index;
-      });
-      setCurrent(last);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      document.removeEventListener('scroll', onScroll, { capture: true });
-      window.removeEventListener('resize', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [ids]);
-
-  return (
-    <nav aria-label="Contents" className="hidden xl:block">
-      {lead}
-      <div className="sticky top-[calc(54px+1.5rem)] pt-4">
-        <p className="mb-2 px-2.5 text-[13px] font-semibold text-gray-900">Contents</p>
-        <ol className="flex flex-col gap-0.5">
-          {titles.map((title, index) => (
-            <li key={ids[index]}>
-              <button
-                type="button"
-                aria-current={current === index ? 'location' : undefined}
-                onClick={() =>
-                  document
-                    .getElementById(ids[index])
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                }
-                className={cn(
-                  'block w-full rounded-md px-2.5 py-1.5 text-left text-[13.5px] leading-[19px] transition-colors',
-                  current === index
-                    ? 'bg-primary-50 font-semibold text-primary-700'
-                    : index < current
-                      ? 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
-                )}
-              >
-                {title}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </nav>
-  );
 }
 
 /**
@@ -160,9 +69,6 @@ export function DocumentSections({
   emptyText,
   isOpenByDefault = openFirstSection,
   openOnDesktop = false,
-  outline = false,
-  lead,
-  outlineLead,
 }: DocumentSectionsProps) {
   const idPrefix = useId();
   const { body, intro, sections } = useMemo(() => splitSections(content ?? ''), [content]);
@@ -185,12 +91,9 @@ export function DocumentSections({
 
   if (sections.length === 0) {
     return (
-      <>
-        {lead}
-        <ZoomableImages className="py-6">
-          <PostBlockEditor content={body} className={BODY_CLASS} />
-        </ZoomableImages>
-      </>
+      <ZoomableImages className="py-6">
+        <PostBlockEditor content={body} className={BODY_CLASS} />
+      </ZoomableImages>
     );
   }
 
@@ -216,8 +119,8 @@ export function DocumentSections({
         const bodyId = `${idPrefix}-section-${index}`;
         return (
           <section key={index} className="border-b border-gray-200">
-            {/* Clear of the tabs stuck over the page when the outline goes here. */}
-            <h2 id={headingIds[index]} className="scroll-mt-[70px]">
+            {/* Clear of the tabs stuck over the page; the page's outline finds it by its mark. */}
+            <h2 id={headingIds[index]} data-section-heading className="scroll-mt-[70px]">
               {/* Inert while every section is open: there is nothing to fold. */}
               <button
                 type="button"
@@ -255,25 +158,5 @@ export function DocumentSections({
     </ZoomableImages>
   );
 
-  if (!outline || sections.length < 2) {
-    return (
-      <>
-        {lead}
-        {text}
-      </>
-    );
-  }
-  return (
-    <>
-      {lead && <div className="xl:hidden">{lead}</div>}
-      <div className="xl:grid xl:grid-cols-[184px_minmax(0,1fr)] xl:gap-8">
-        <SectionOutline
-          titles={sections.map((s) => s.title)}
-          ids={headingIds}
-          lead={outlineLead ?? lead}
-        />
-        {text}
-      </div>
-    </>
-  );
+  return text;
 }
