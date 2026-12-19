@@ -24,7 +24,7 @@ interface RfpPoolContributePanelProps {
 
 /**
  * Adding to an RFP's pool, in the side panel, opened on the RFP's cover. The
- * RFP page's Add to pool and the homepage cards' Contribute open this.
+ * RFP page's Fund and the homepage cards' Fund open this.
  */
 export function RfpPoolContributePanel({
   isOpen,

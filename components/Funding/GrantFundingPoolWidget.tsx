@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { FileUp, Info, Lock } from 'lucide-react';
+import { Info, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { FaceStack } from '@/components/ui/FaceStack';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -59,7 +59,7 @@ interface GrantFundingPoolWidgetProps {
 /**
  * One card for both audiences of an RFP: researchers apply, funders add to the
  * pool. The total leads; the bar and its legend split it between the funders,
- * in indigo with their faces and the RFP's own funder first, and Donate.gg, in
+ * in blue with their faces and the RFP's own funder first, and Donate.gg, in
  * sky, when the RFP is listed there. The info tooltip
  * explains what a funding pool is, with what has been allocated and, for
  * managers, what is left to allocate.
@@ -180,7 +180,7 @@ export function GrantFundingPoolWidget({
     >
       <button
         type="button"
-        className="flex items-center text-white/50 transition-colors hover:text-white/80"
+        className="flex items-center text-gray-400 transition-colors hover:text-gray-600"
         aria-label={`How the ${poolName.toLowerCase()} works`}
         data-testid="grant-funding-pool-info"
       >
@@ -204,7 +204,7 @@ export function GrantFundingPoolWidget({
         parts={[
           {
             percent: fundersWidth,
-            colorClassName: 'bg-indigo-300',
+            colorClassName: 'bg-primary-600',
             tipWidth: 'w-64',
             tip: (
               <BackersTip
@@ -220,7 +220,7 @@ export function GrantFundingPoolWidget({
           },
           {
             percent: shares.donateWidth,
-            colorClassName: 'bg-sky-300',
+            colorClassName: 'bg-sky-400',
             tip: donateGg && `Via ${donateSource} · ${format(donateGg)}`,
           },
         ]}
@@ -235,16 +235,16 @@ export function GrantFundingPoolWidget({
         {hasFunders && (
           <div className="contents">
             <span className="flex w-5 justify-center" aria-hidden="true">
-              <span className="h-2 w-2 rounded-sm bg-indigo-300" />
+              <span className="h-2 w-2 rounded-sm bg-primary-600" />
             </span>
             <dt
-              className="flex min-w-0 items-center gap-2 text-white/80"
+              className="flex min-w-0 items-center gap-2 font-medium text-gray-900"
               data-testid="grant-funding-pool-backers"
             >
               <span className="truncate">{fundersText}</span>
-              <FaceStack faces={backers} ringClassName="ring-navy" />
+              <FaceStack faces={backers} ringClassName="ring-primary-50" />
             </dt>
-            <dd className="font-mono font-semibold tabular-nums text-indigo-200">
+            <dd className="font-mono font-semibold tabular-nums text-gray-700">
               {format(fundersAmount)}
             </dd>
           </div>
@@ -253,36 +253,38 @@ export function GrantFundingPoolWidget({
       </dl>
       {donateGg && <DonateGgCoinModeration coins={donateGg.coins} />}
 
-      {/* Add to pool carries the card in the brand blue: these links get shared
-          with funders. Apply is the same size in white, so the two never read as
-          one flow. */}
+      {/* As on a proposal's card: Fund in the brand blue, Apply in white with a
+          gray outline under it. */}
       {isOpen && (
-        <FundButton data-testid="grant-contribute" className="mt-4 w-full font-semibold">
-          Add to pool
+        <FundButton
+          data-testid="grant-contribute"
+          size="lg"
+          className="mt-4 h-12 w-full rounded-lg px-4 text-[15px] font-semibold"
+        >
+          Fund
         </FundButton>
       )}
 
       {canApply && (
         <Button
           data-testid="grant-submit-proposal"
-          variant="inverse"
+          variant="outlined"
           onClick={onApply}
-          className="mt-2 w-full gap-2"
+          className="mt-2 h-11 w-full rounded-lg text-[14px] font-semibold text-gray-900"
         >
-          <FileUp className="h-4 w-4" />
           Apply
         </Button>
       )}
 
       {canApply && isPrivate && (
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-white/60">
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-gray-500">
           <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
           Your proposal will be submitted privately
         </p>
       )}
 
       {!canApply && !isOpen && (
-        <p className="mt-3 text-center text-xs text-white/60">This RFP is closed</p>
+        <p className="mt-3 text-center text-xs text-gray-500">This RFP is closed</p>
       )}
     </FundingCard>
   );
@@ -361,13 +363,13 @@ function DonateGgLegendRows({
     <>
       <div className="contents">
         <span className="flex w-5 justify-center" aria-hidden="true">
-          <span className="h-2 w-2 rounded-sm bg-sky-300" />
+          <span className="h-2 w-2 rounded-sm bg-sky-400" />
         </span>
-        <dt className="text-white/80">Via Donate.gg</dt>
-        <dd className="font-mono font-semibold tabular-nums">{format(donateGg)}</dd>
+        <dt className="font-medium text-gray-900">Via Donate.gg</dt>
+        <dd className="font-mono font-semibold tabular-nums text-gray-700">{format(donateGg)}</dd>
       </div>
       {shown.map((row) => (
-        <div key={row.key} className="contents text-xs text-white/60">
+        <div key={row.key} className="contents text-xs text-gray-500">
           <span aria-hidden="true" />
           <dt className="truncate pl-2 font-mono" title={row.label}>
             {row.label}
@@ -383,7 +385,7 @@ function DonateGgLegendRows({
               type="button"
               aria-expanded={expanded}
               onClick={() => setExpanded((open) => !open)}
-              className="text-white/60 underline-offset-2 hover:text-white hover:underline"
+              className="text-gray-500 underline-offset-2 hover:text-gray-900 hover:underline"
             >
               {expanded ? 'Show less' : `Show ${rows.length - LISTED_COINS} more`}
             </button>

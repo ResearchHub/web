@@ -104,7 +104,6 @@ function Rfp({ entry, onOpen }: { readonly entry: FeedEntry; readonly onOpen: ()
           )}
         >
           {JOIN_CTA[side]}
-          <ArrowRight className="h-[1.1em] w-[1.1em]" strokeWidth={2.25} aria-hidden />
         </span>
       </div>
     </Link>
