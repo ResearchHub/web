@@ -193,6 +193,13 @@ export class AuthorService {
     return transformAuthorProfileSummary(response);
   }
 
+  /** Whether visitors to the author's profile see what they gave. Only the author may set it. */
+  static async setFundingGivenPublic(authorId: number, isPublic: boolean): Promise<void> {
+    await ApiClient.patch(`${this.AUTHORS_PATH}/${authorId}/`, {
+      is_funding_given_public: isPublic,
+    });
+  }
+
   /** The proposals and RFPs the author gave to, one row per work, largest gift first. */
   static async getFundingGiven(
     authorId: number,

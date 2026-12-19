@@ -9,6 +9,7 @@ import { cn } from '@/utils/styles';
 import { ProfileAbout } from './ProfileAbout';
 import { ProfileActions } from './ProfileActions';
 import { ProfileEditModal } from './ProfileEditModal';
+import { ProfileFundingPrivacy } from './ProfileFundingPrivacy';
 import { ProfileIdentity } from './ProfileIdentity';
 import { ProfileModerationScore } from './ProfileModerationScore';
 import { ProfileNumbers } from './ProfileNumbers';
@@ -16,7 +17,8 @@ import type { ProfileSection } from './profileSections';
 
 /**
  * The person, in the profile's left column: who they are, the author's own
- * and moderators' actions, their numbers, then their bio and links. Below
+ * and moderators' actions, their numbers (with, for the author, whether others
+ * see what they gave), then their bio and links. Below
  * 1024px, where this column sits above the work, the bio and links come right
  * after who they are, and the numbers after them in one strip.
  */
@@ -26,12 +28,14 @@ export function ProfileRail({
   isSummaryLoading,
   refetchAuthorInfo,
   onOpen,
+  onFundingGivenPublicChange,
 }: {
   readonly author: AuthorProfile;
   readonly summary: AuthorProfileSummary | null;
   readonly isSummaryLoading: boolean;
   readonly refetchAuthorInfo: () => Promise<void>;
   readonly onOpen: (section: ProfileSection) => void;
+  readonly onFundingGivenPublicChange: (isPublic: boolean) => Promise<void>;
 }) {
   const { user: currentUser } = useUser();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -71,7 +75,17 @@ export function ProfileRail({
 
       {summary ? (
         <div className="mt-4 lg:!mt-[18px]">
-          <ProfileNumbers summary={summary} onOpen={onOpen} />
+          <ProfileNumbers
+            summary={summary}
+            isGivingPrivate={isOwnProfile && !summary.isFundingGivenPublic}
+            onOpen={onOpen}
+          />
+          {isOwnProfile && summary.fundedCount > 0 && (
+            <ProfileFundingPrivacy
+              isPublic={summary.isFundingGivenPublic}
+              onChange={onFundingGivenPublicChange}
+            />
+          )}
         </div>
       ) : (
         isSummaryLoading && <ProfileNumbersSkeleton />

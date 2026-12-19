@@ -54,7 +54,11 @@ export default function AuthorProfilePage({ params }: { params: Promise<{ id: st
   const { user: currentUser, isLoading: isUserLoading, error: userError, refreshUser } = useUser();
   const authorId = toNumberOrNull(resolvedParams.id);
   const [{ author: user, isLoading, error }, refetchAuthorInfo] = useAuthorInfo(authorId);
-  const { summary, isLoading: isSummaryLoading } = useAuthorProfileSummary(authorId);
+  const {
+    summary,
+    isLoading: isSummaryLoading,
+    setFundingGivenPublic,
+  } = useAuthorProfileSummary(authorId);
   useOrcidCallback({ onSuccess: refreshUser });
   useXConnectCallback();
 
@@ -163,6 +167,7 @@ export default function AuthorProfilePage({ params }: { params: Promise<{ id: st
               isSummaryLoading={isSummaryLoading}
               refetchAuthorInfo={refetchAuthorInfo}
               onOpen={openSection}
+              onFundingGivenPublicChange={setFundingGivenPublic}
             />
           ) : (
             <ProfileRailSkeleton />

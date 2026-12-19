@@ -25,11 +25,16 @@ export interface AuthorProfileSummary {
   readonly peerReviewsCount: number;
   /** Their comments, replies and updates, reviews aside. */
   readonly commentsCount: number;
-  /** Proposals and RFPs they gave to. */
+  /**
+   * Proposals and RFPs they gave to. Like `giftsCount` and `given`, zero for
+   * visitors when the person keeps what they gave private.
+   */
   readonly fundedCount: number;
   readonly giftsCount: number;
   readonly given: ProfileMoney;
   readonly roles: ProfileRoles;
+  /** Whether visitors see what they gave; the person always does. */
+  readonly isFundingGivenPublic: boolean;
 }
 
 const toMoney = (raw: any): ProfileMoney => ({
@@ -52,6 +57,7 @@ export const transformAuthorProfileSummary = createTransformer<any, AuthorProfil
       isFunder: Boolean(raw?.roles?.is_funder),
       isEditor: Boolean(raw?.roles?.is_editor),
     },
+    isFundingGivenPublic: raw?.is_funding_given_public ?? true,
   })
 );
 

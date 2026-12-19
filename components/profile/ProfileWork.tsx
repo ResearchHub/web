@@ -6,6 +6,7 @@ import { OpenFundingGrid } from '@/components/Home/OpenFundingGrid';
 import { ShowMoreButton } from '@/components/Home/ListControls';
 import { useFeedPages } from '@/components/Home/useFeedPages';
 import { ProposalGrid } from '@/components/Home/proposals/ProposalGrid';
+import { useUser } from '@/contexts/UserContext';
 import { useActivityFeed } from '@/hooks/useActivityFeed';
 import type { AuthorProfile } from '@/types/authorProfile';
 import type { AuthorProfileSummary } from '@/types/authorProfileSummary';
@@ -13,6 +14,7 @@ import { formatDate } from '@/utils/date';
 import { cn } from '@/utils/styles';
 import { useAuthorFundingGiven } from './hooks/useAuthorFundingGiven';
 import { ProfileFundingList } from './ProfileFundingList';
+import { OnlyYouCanSeeThis } from './ProfileFundingPrivacy';
 import { ProfileCommentList } from './ProfileCommentList';
 import { nameToUse, ProfileEmpty } from './ProfileEmpty';
 import { plural, type ProfileSection, type ProfileTab, sectionCount } from './profileSections';
@@ -60,6 +62,9 @@ export function ProfileWork({
   readonly tab: ProfileTab;
   readonly onOpen: (section: ProfileSection) => void;
 }) {
+  const { user: currentUser } = useUser();
+  const isGivingPrivate =
+    currentUser?.authorProfile?.id === author.id && !summary.isFundingGivenPublic;
   const userId = author.userId;
   const shows = (section: ProfileSection) =>
     userId != null && sections.includes(section) && (tab === 'overview' || tab === section);
@@ -128,6 +133,7 @@ export function ProfileWork({
       case 'funding':
         return (
           <>
+            {isGivingPrivate && <OnlyYouCanSeeThis />}
             <ProfileFundingList
               rows={overview ? funding.rows.slice(0, limit) : funding.rows}
               isLoading={funding.isLoading}
