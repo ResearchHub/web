@@ -7,7 +7,11 @@ import { Avatar } from '@/components/ui/Avatar';
 
 const PHOTO_SIZE = 112;
 
-/** Google sign-in photos come 96px across; ask Google for one big enough to open. */
+/**
+ * Google sign-in photos come 96px across; ask Google for one big enough to
+ * open. Google refuses these when the request names the page it came from,
+ * so the large photo is fetched with no referrer.
+ */
 const largerPhoto = (src: string) =>
   src.includes('googleusercontent.com') ? src.replace(/=s\d+-c$/, '=s960-c') : src;
 
@@ -25,6 +29,8 @@ export function ProfilePhoto({
   readonly name: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  // If the larger copy fails, the viewer shows the photo the page already has.
+  const [largeFailed, setLargeFailed] = useState(false);
   const photo = src?.trim();
 
   if (!photo) {
@@ -72,7 +78,9 @@ export function ProfilePhoto({
               <Dialog.Title className="sr-only">{name}</Dialog.Title>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={largerPhoto(photo)}
+                src={largeFailed ? photo : largerPhoto(photo)}
+                onError={() => setLargeFailed(true)}
+                referrerPolicy="no-referrer"
                 alt={name}
                 className="aspect-square w-[min(480px,calc(100vw-48px),calc(100dvh-120px))] rounded-full bg-gray-100 object-cover"
               />
