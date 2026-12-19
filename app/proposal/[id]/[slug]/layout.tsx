@@ -13,6 +13,9 @@ import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants'
 import { ProposalByline } from '@/components/work/ProposalByline';
 import { ProposalTabs } from '@/components/work/ProposalTabs';
 import { ProposalActionBar } from '@/components/work/ProposalActionBar';
+import { ProposalCategory } from '@/components/work/ProposalCategory';
+import { ProposalLatestUpdates } from '@/components/work/ProposalLatestUpdates';
+import { ProposalOutline } from '@/components/work/ProposalOutline';
 import { ProposalSidebar } from '@/components/work/ProposalSidebar';
 import { ProposalDiscussion } from '@/components/work/ProposalActivity/ProposalDiscussion';
 import { getProposalMetadata, getProposalOrNotFound } from '@/components/work/proposalRouteServer';
@@ -87,11 +90,20 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
             <JsonLd data={buildWorkStructuredData(work, `/proposal/${id}/${slug}`)} />
             <WorkHeaderProposal work={work} metadata={metadata} />
             <ProposalByline work={work} metadata={metadata} />
+            <ProposalCategory work={work} />
             {metadata.fundraising && (
               <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />
             )}
             <ProposalTabs work={work} metadata={metadata} updatesCount={authorPosts.length} />
             <Suspense>{children}</Suspense>
+            {/* The newest updates, from the fetch above. */}
+            <ProposalLatestUpdates
+              work={work}
+              updates={authorPosts.slice(0, 3)}
+              updatesCount={authorPosts.length}
+            />
+            {/* The contents, in the margin left of the text. */}
+            <ProposalOutline />
             <ProposalActionBar
               work={work}
               metadata={metadata}

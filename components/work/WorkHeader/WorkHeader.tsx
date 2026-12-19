@@ -293,7 +293,7 @@ export function WorkHeader({
             <div className="-my-2 -mr-2 shrink-0">{actionBar}</div>
           </div>
           {preTitle && <div className="mb-2">{preTitle}</div>}
-          <h1 className="text-pretty text-[28px] font-semibold leading-[1.15] tracking-tight text-gray-900 sm:text-[34px]">
+          <h1 className="text-pretty text-[32px] font-semibold leading-[1.1] tracking-tight text-gray-900 sm:text-[40px]">
             {work.title}
           </h1>
         </header>

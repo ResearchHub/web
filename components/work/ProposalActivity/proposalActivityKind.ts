@@ -7,9 +7,8 @@ import { getActivityWork } from '@/components/Activity/lib/activityWork.utils';
 import type { FeedEntry } from '@/types/feed';
 import type { ID } from '@/types/root';
 
-/** What happened on a proposal, for its row, its mark and the filters. */
+/** What happened on a proposal, for its row and its mark. */
 export type ProposalActivityKind = 'money' | 'review' | 'comment' | 'update' | 'other';
-export type ProposalActivityFilter = 'all' | 'money' | 'review' | 'comment';
 
 export function proposalActivityKind(entry: FeedEntry): ProposalActivityKind {
   if (hasActivityAmount(getActivityAmounts(entry))) return 'money';
@@ -18,10 +17,6 @@ export function proposalActivityKind(entry: FeedEntry): ProposalActivityKind {
   if (comment?.kind === 'update') return 'update';
   if (comment) return 'comment';
   return 'other';
-}
-
-export function matchesFilter(kind: ProposalActivityKind, filter: ProposalActivityFilter) {
-  return filter === 'all' || kind === filter;
 }
 
 /**

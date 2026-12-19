@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { CircleDollarSign, MessageCircle, PenLine, Star } from 'lucide-react';
 import { ActivityCardCompact } from '@/components/Activity/cards/ActivityCardCompact';
@@ -15,21 +15,12 @@ import type { Work } from '@/types/work';
 import { formatTimeAgoShort } from '@/utils/date';
 import { formatReviewScore } from '@/utils/number';
 import { cn } from '@/utils/styles';
-import { useProposalDiscussion } from './ProposalDiscussion';
+import { useProposalDiscussion, type CommenterFace } from './ProposalDiscussion';
 import {
   isAboutProposal,
-  matchesFilter,
   proposalActivityKind,
-  type ProposalActivityFilter,
   type ProposalActivityKind,
 } from './proposalActivityKind';
-
-const FILTERS: { id: ProposalActivityFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'money', label: 'Funding' },
-  { id: 'review', label: 'Reviews' },
-  { id: 'comment', label: 'Comments' },
-];
 
 /** Entries a page of the grant's feed holds; this proposal's are some of them. */
 const PAGE_SIZE = 100;
@@ -72,6 +63,12 @@ const VERB: Record<'review' | 'comment' | 'update', string> = {
 };
 
 /** The comment behind an entry, to scroll to in the Discussion tab. */
+/** The review behind a review entry, as the proposal's own list of reviews names it. */
+function reviewIdOf(entry: FeedEntry): number | undefined {
+  const raw = entry.raw as { content_object?: { review?: { id?: number } | null } } | undefined;
+  return raw?.content_object?.review?.id ?? undefined;
+}
+
 function commentIdOf(entry: FeedEntry): number | undefined {
   if (entry.contentType !== 'COMMENT') return undefined;
   return (entry.content as FeedCommentContent).comment?.id;
@@ -79,15 +76,18 @@ function commentIdOf(entry: FeedEntry): number | undefined {
 
 /**
  * A comment, review or update as one line: who did what, and when. The row
- * opens it where it is read in full: the Discussion tab, at it, or Updates.
+ * opens it where it is read in full: the Reviews or Discussion tab, at it, or Updates.
  */
 function DiscussionRow({
   entry,
   kind,
+  isAssessed,
   onOpen,
 }: {
   entry: FeedEntry;
   kind: 'review' | 'comment' | 'update';
+  /** Whether the review counts toward the score; the feed doesn't say, the proposal does. */
+  isAssessed: boolean;
   onOpen: () => void;
 }) {
   const comment = getActivityComment(entry);
@@ -123,12 +123,18 @@ function DiscussionRow({
           <span className="font-semibold text-gray-900">{comment.author.fullName}</span>
         )}{' '}
         {isReply ? 'replied' : VERB[kind]}
-        {comment.score != null && (
-          <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 align-[1px] text-[12px] font-semibold text-amber-800">
-            <Star className="h-2.5 w-2.5 fill-current" aria-hidden />
-            {formatReviewScore(comment.score)}
-          </span>
-        )}
+        {/* A review the foundation hasn't assessed yet doesn't count toward the score. */}
+        {comment.score != null &&
+          (isAssessed ? (
+            <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 align-[1px] text-[12px] font-semibold text-amber-800">
+              <Star className="h-2.5 w-2.5 fill-current" aria-hidden />
+              {formatReviewScore(comment.score)}
+            </span>
+          ) : (
+            <span className="ml-1.5 rounded-full bg-gray-100 px-1.5 align-[1px] text-[12px] font-medium text-gray-500">
+              Pending
+            </span>
+          ))}
       </p>
       <span className="pointer-events-none relative shrink-0 text-xs text-gray-400">
         {formatTimeAgoShort(entry.timestamp)}
@@ -142,22 +148,24 @@ interface ProposalActivityFeedProps {
   metadata: WorkMetadata;
   /** Called before a row takes the reader elsewhere, e.g. to close the phone's sheet. */
   onNavigate?: () => void;
+  /** Without side padding, for a list that sits on the page rather than in a box. */
+  flush?: boolean;
   className?: string;
 }
 
 /**
  * Everything that happened on a proposal, newest first: money given, reviews,
- * comments and updates, with filters over it. Adding to it starts from the
+ * comments and updates. Adding to it starts from the
  * Review button in the card above it.
  */
 export function ProposalActivityFeed({
   work,
   metadata,
   onNavigate,
+  flush = false,
   className,
 }: ProposalActivityFeedProps) {
-  const [filter, setFilter] = useState<ProposalActivityFilter>('all');
-  const { openDiscussion } = useProposalDiscussion();
+  const { openDiscussion, setCommenters } = useProposalDiscussion();
   const showTab = useShowProposalTab(work);
 
   // The grant's feed when the proposal answers an RFP, narrowed to this
@@ -168,6 +176,12 @@ export function ProposalActivityFeed({
     pageSize: PAGE_SIZE,
     enabled: work.unifiedDocumentId != null,
   });
+
+  // The feed's reviews carry no assessment; the proposal's own list does, by review id.
+  const assessedReviewIds = useMemo(
+    () => new Set((work.peerReviews ?? []).filter((r) => r.isAssessed).map((r) => r.id)),
+    [work.peerReviews]
+  );
 
   const own = useMemo(
     () =>
@@ -185,13 +199,12 @@ export function ProposalActivityFeed({
   }, [isLoading, isLoadingMore, hasMore, own.length, page, loadMore]);
 
   const rows = useMemo(() => {
-    const shown = own.filter(({ kind }) => matchesFilter(kind, filter));
-    const kindOf = new Map(shown.map(({ entry, kind }) => [entry.id, kind]));
-    return collapseRepeats(shown.map(({ entry }) => entry)).map((row) => ({
+    const kindOf = new Map(own.map(({ entry, kind }) => [entry.id, kind]));
+    return collapseRepeats(own.map(({ entry }) => entry)).map((row) => ({
       ...row,
       kind: kindOf.get(row.entry.id) ?? 'other',
     }));
-  }, [own, filter]);
+  }, [own]);
 
   const open = (kind: 'review' | 'comment' | 'update', commentId?: number) => {
     onNavigate?.();
@@ -199,30 +212,30 @@ export function ProposalActivityFeed({
     else openDiscussion({ kind, commentId });
   };
 
+  // The commenters' faces, newest first and once each, for the Discussion tab.
+  useEffect(() => {
+    const seen = new Set<number>();
+    const faces: CommenterFace[] = [];
+    for (const { entry, kind } of own) {
+      if (kind !== 'comment') continue;
+      const author = getActivityComment(entry)?.author;
+      if (!author || seen.has(author.id)) continue;
+      seen.add(author.id);
+      faces.push({ src: author.profileImage ?? '', alt: author.fullName || 'Commenter' });
+    }
+    setCommenters(faces);
+  }, [own, setCommenters]);
+
   const isFilling = isLoading || (isLoadingMore && own.length < ENOUGH_ROWS);
 
   return (
     <div className={cn('flex min-h-0 flex-col', className)}>
-      <div className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={cn(
-              'h-7 shrink-0 rounded-full px-2.5 text-[12.5px] font-medium transition-colors',
-              filter === f.id
-                ? 'bg-gray-900 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto border-t border-gray-200 px-4 pb-4 pt-3 [scrollbar-width:thin]">
+      <div
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto pb-4 pt-1 [scrollbar-width:thin]',
+          !flush && 'px-4'
+        )}
+      >
         {isFilling && rows.length === 0 && (
           <p className="py-10 text-center text-sm text-gray-400">Loading…</p>
         )}
@@ -235,6 +248,7 @@ export function ProposalActivityFeed({
               key={entry.id}
               entry={entry}
               kind={kind}
+              isAssessed={assessedReviewIds.has(reviewIdOf(entry) ?? -1)}
               onOpen={() => open(kind, commentIdOf(entry))}
             />
           ) : (
