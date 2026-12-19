@@ -15,7 +15,7 @@ import type { Work } from '@/types/work';
 import { formatTimeAgoShort } from '@/utils/date';
 import { formatReviewScore } from '@/utils/number';
 import { cn } from '@/utils/styles';
-import { useProposalDiscussion } from './ProposalDiscussion';
+import { useProposalDiscussion, type CommenterFace } from './ProposalDiscussion';
 import {
   isAboutProposal,
   proposalActivityKind,
@@ -63,6 +63,12 @@ const VERB: Record<'review' | 'comment' | 'update', string> = {
 };
 
 /** The comment behind an entry, to scroll to in the Discussion tab. */
+/** The review behind a review entry, as the proposal's own list of reviews names it. */
+function reviewIdOf(entry: FeedEntry): number | undefined {
+  const raw = entry.raw as { content_object?: { review?: { id?: number } | null } } | undefined;
+  return raw?.content_object?.review?.id ?? undefined;
+}
+
 function commentIdOf(entry: FeedEntry): number | undefined {
   if (entry.contentType !== 'COMMENT') return undefined;
   return (entry.content as FeedCommentContent).comment?.id;
@@ -70,15 +76,18 @@ function commentIdOf(entry: FeedEntry): number | undefined {
 
 /**
  * A comment, review or update as one line: who did what, and when. The row
- * opens it where it is read in full: the Discussion tab, at it, or Updates.
+ * opens it where it is read in full: the Reviews or Discussion tab, at it, or Updates.
  */
 function DiscussionRow({
   entry,
   kind,
+  isAssessed,
   onOpen,
 }: {
   entry: FeedEntry;
   kind: 'review' | 'comment' | 'update';
+  /** Whether the review counts toward the score; the feed doesn't say, the proposal does. */
+  isAssessed: boolean;
   onOpen: () => void;
 }) {
   const comment = getActivityComment(entry);
@@ -114,12 +123,18 @@ function DiscussionRow({
           <span className="font-semibold text-gray-900">{comment.author.fullName}</span>
         )}{' '}
         {isReply ? 'replied' : VERB[kind]}
-        {comment.score != null && (
-          <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 align-[1px] text-[12px] font-semibold text-amber-800">
-            <Star className="h-2.5 w-2.5 fill-current" aria-hidden />
-            {formatReviewScore(comment.score)}
-          </span>
-        )}
+        {/* A review the foundation hasn't assessed yet doesn't count toward the score. */}
+        {comment.score != null &&
+          (isAssessed ? (
+            <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-1.5 align-[1px] text-[12px] font-semibold text-amber-800">
+              <Star className="h-2.5 w-2.5 fill-current" aria-hidden />
+              {formatReviewScore(comment.score)}
+            </span>
+          ) : (
+            <span className="ml-1.5 rounded-full bg-gray-100 px-1.5 align-[1px] text-[12px] font-medium text-gray-500">
+              Pending
+            </span>
+          ))}
       </p>
       <span className="pointer-events-none relative shrink-0 text-xs text-gray-400">
         {formatTimeAgoShort(entry.timestamp)}
@@ -150,7 +165,7 @@ export function ProposalActivityFeed({
   flush = false,
   className,
 }: ProposalActivityFeedProps) {
-  const { openDiscussion } = useProposalDiscussion();
+  const { openDiscussion, setCommenters } = useProposalDiscussion();
   const showTab = useShowProposalTab(work);
 
   // The grant's feed when the proposal answers an RFP, narrowed to this
@@ -161,6 +176,12 @@ export function ProposalActivityFeed({
     pageSize: PAGE_SIZE,
     enabled: work.unifiedDocumentId != null,
   });
+
+  // The feed's reviews carry no assessment; the proposal's own list does, by review id.
+  const assessedReviewIds = useMemo(
+    () => new Set((work.peerReviews ?? []).filter((r) => r.isAssessed).map((r) => r.id)),
+    [work.peerReviews]
+  );
 
   const own = useMemo(
     () =>
@@ -191,6 +212,20 @@ export function ProposalActivityFeed({
     else openDiscussion({ kind, commentId });
   };
 
+  // The commenters' faces, newest first and once each, for the Discussion tab.
+  useEffect(() => {
+    const seen = new Set<number>();
+    const faces: CommenterFace[] = [];
+    for (const { entry, kind } of own) {
+      if (kind !== 'comment') continue;
+      const author = getActivityComment(entry)?.author;
+      if (!author || seen.has(author.id)) continue;
+      seen.add(author.id);
+      faces.push({ src: author.profileImage ?? '', alt: author.fullName || 'Commenter' });
+    }
+    setCommenters(faces);
+  }, [own, setCommenters]);
+
   const isFilling = isLoading || (isLoadingMore && own.length < ENOUGH_ROWS);
 
   return (
@@ -213,6 +248,7 @@ export function ProposalActivityFeed({
               key={entry.id}
               entry={entry}
               kind={kind}
+              isAssessed={assessedReviewIds.has(reviewIdOf(entry) ?? -1)}
               onOpen={() => open(kind, commentIdOf(entry))}
             />
           ) : (

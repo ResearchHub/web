@@ -5,7 +5,10 @@ import { Avatar } from '@/components/ui/Avatar';
 import { AuthorList } from '@/components/ui/AuthorList';
 import { useProposalDiscussion } from '@/components/work/ProposalActivity/ProposalDiscussion';
 import { BYLINE_CHIP_CLASS, BYLINE_LINK_CHIP_CLASS } from '@/components/work/lib/bylineChip';
-import { getWorkReviewScore } from '@/components/work/lib/reviewScore';
+import {
+  getAssessedReviewScore,
+  splitReviewsByAssessment,
+} from '@/components/work/lib/reviewScore';
 import { NonprofitSection } from '@/components/work/components/NonprofitSection';
 import { toAuthorListAuthors } from '@/components/work/lib/workAuthors';
 import type { WorkMetadata } from '@/services/metadata.service';
@@ -24,8 +27,9 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
   const { openDiscussion } = useProposalDiscussion();
 
   const lead = work.authors[0]?.authorProfile;
-  const reviewScore = getWorkReviewScore(work, metadata);
-  const reviewCount = work.peerReviews?.length ?? 0;
+  // Only assessed reviews count; pending ones wait on the Reviews tab.
+  const reviewScore = getAssessedReviewScore(work);
+  const reviewCount = splitReviewsByAssessment(work).assessed.length;
   const postedDate = work.publishedDate || work.createdDate;
 
   return (

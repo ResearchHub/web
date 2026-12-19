@@ -20,6 +20,7 @@ import { ProposalKeyInsights } from './KeyInsights/ProposalKeyInsights';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { AiPeerReviewSection } from './components/AiPeerReviewSection';
 import { ProposalDiscussionTab } from './ProposalActivity/ProposalDiscussionTab';
+import { ProposalReviewsTab } from './ProposalActivity/ProposalReviewsTab';
 
 interface FundDocumentProps {
   work: Work;
@@ -208,8 +209,9 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
             </div>
           );
         case 'reviews':
+          return <ProposalReviewsTab work={work} metadata={metadata} />;
         case 'conversation':
-          return <ProposalDiscussionTab work={work} metadata={metadata} />;
+          return <ProposalDiscussionTab work={work} />;
         case 'bounties':
           return (
             <div className="space-y-6" key="bounties-tab">
