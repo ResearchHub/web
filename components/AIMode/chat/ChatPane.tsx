@@ -50,9 +50,9 @@ interface ChatPaneProps {
    */
   readonly guideInline?: boolean;
   /**
-   * Under the first message of the chat a new RFP started (on this page,
-   * or from the homepage): what that message set off, and where the chat has
-   * the screen to itself, the RFP's questions. Null elsewhere.
+   * Under the first message of the chat a new RFP or proposal started (on
+   * this page, or from the homepage): what that message set off, and where the
+   * chat has the screen to itself, the draft's questions. Null elsewhere.
    */
   readonly openingNote?: ReactNode;
 }

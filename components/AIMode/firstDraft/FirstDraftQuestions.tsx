@@ -1,21 +1,22 @@
 'use client';
 
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from 'react';
-import { Check, Users, X, type LucideIcon } from 'lucide-react';
+import { Check, Globe, Lock, Users, X, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { SearchableUserSelect } from '@/components/ui/form/SearchableUserSelect';
 import { GRANT_APPLICATION_VISIBILITY_OPTIONS } from '@/components/Notebook/PublishingForm/components/GrantApplicationVisibilitySection';
+import type { SelectOption } from '@/components/Notebook/PublishingForm/schema';
 import { cn } from '@/utils/styles';
-import { FIRST_DRAFT_AMOUNTS, FIRST_DRAFT_QUESTION_COPY } from '../copy';
+import { FIRST_DRAFT_AMOUNTS, FIRST_DRAFT_GOALS, FIRST_DRAFT_QUESTION_COPY } from '../copy';
 import { formatAmount } from '../document/masthead/mastheadWidgets';
 import { APPLICATION_ICONS } from '../document/VisibilityChoices';
 import { EDITING_FIELD_CLASS, EDITING_INPUT_CLASS } from '../document/masthead/MastheadLine';
 import { getContactId, renderPerson } from '../document/masthead/PeopleWidget';
 import {
-  FIRST_DRAFT_QUESTIONS,
+  type ApplicationVisibility,
+  type FirstDraftKind,
   type FirstDraftQuestion,
   type FirstDraftQuestions,
-  type ProposalVisibility,
 } from './useFirstDraftQuestions';
 
 /** Whole dollars, with room for any amount a fund would name. */
@@ -24,10 +25,13 @@ const MAX_AMOUNT_DIGITS = 12;
 const MAX_ORGANIZATION_LENGTH = 200;
 
 /** The two plain ways first, then the one that leaves it to each applicant. */
-const VISIBILITY_CHOICES: readonly ProposalVisibility[] = ['PUBLIC', 'PRIVATE', 'OPTIONAL'];
-const VISIBILITY_CHOICE_LABELS: Record<ProposalVisibility, string> = Object.fromEntries(
+const VISIBILITY_CHOICES: readonly ApplicationVisibility[] = ['PUBLIC', 'PRIVATE', 'OPTIONAL'];
+const VISIBILITY_CHOICE_LABELS: Record<ApplicationVisibility, string> = Object.fromEntries(
   GRANT_APPLICATION_VISIBILITY_OPTIONS.map((option) => [option.value, option.label])
-) as Record<ProposalVisibility, string>;
+) as Record<ApplicationVisibility, string>;
+
+/** What the questions are for, as their region is named and their thanks say. */
+const DRAFT_NOUN: Record<FirstDraftKind, string> = { rfp: 'RFP', proposal: 'proposal' };
 
 interface FirstDraftQuestionListProps {
   readonly questions: FirstDraftQuestions;
@@ -50,9 +54,9 @@ export function FirstDraftQuestionList({
   canLeave,
   compact = false,
 }: FirstDraftQuestionListProps) {
-  const { current, labelOf, reopen } = questions;
+  const { kind, list, current, labelOf, reopen } = questions;
   return (
-    <section aria-label="Questions for your RFP">
+    <section aria-label={`Questions for your ${DRAFT_NOUN[kind]}`}>
       <h2
         className={cn(
           'text-balance font-serif tracking-tight text-gray-900',
@@ -65,7 +69,7 @@ export function FirstDraftQuestionList({
         {!compact && 'You can change these later. '}Nothing is public until you publish.
       </p>
       <ol className={compact ? 'mt-3.5' : 'mt-6'}>
-        {FIRST_DRAFT_QUESTIONS.map((question, index) => {
+        {list.map((question, index) => {
           const open = question === current;
           const label = open ? null : labelOf(question);
           const copy = FIRST_DRAFT_QUESTION_COPY[question];
@@ -121,7 +125,7 @@ export function FirstDraftQuestionList({
       </ol>
       {current == null && (
         <p className="border-t border-gray-200 py-[15px] text-[15px] leading-relaxed text-gray-600">
-          Thanks. These go on your RFP.
+          Thanks. These go on your {DRAFT_NOUN[kind]}.
           {writing &&
             canLeave &&
             ' You can leave this page and find the draft later in the menu, under Drafts.'}
@@ -137,11 +141,11 @@ export function FirstDraftQuestionList({
  * header and the publish dialog ask for the same details.
  */
 export function FirstDraftQuestionDock({ questions }: { readonly questions: FirstDraftQuestions }) {
-  const { current, remaining, answerLater } = questions;
+  const { kind, list, current, remaining, answerLater } = questions;
   if (current == null) return null;
   return (
     <section
-      aria-label="Questions for your RFP"
+      aria-label={`Questions for your ${DRAFT_NOUN[kind]}`}
       className="mx-4 mb-4 shrink-0 rounded-2xl border border-gray-200 bg-white px-4 pb-4 pt-3 shadow-[0_18px_40px_-16px_rgba(11,21,48,0.35)] animate-in fade-in slide-in-from-bottom-2 duration-300 tablet:!mx-8 tablet:!px-5"
     >
       <div className="flex items-center gap-3">
@@ -150,7 +154,7 @@ export function FirstDraftQuestionDock({ questions }: { readonly questions: Firs
         </p>
         {remaining > 0 && (
           <span className="shrink-0 text-sm text-gray-500">
-            {remaining} of {FIRST_DRAFT_QUESTIONS.length} left
+            {remaining} of {list.length} left
           </span>
         )}
         <button
@@ -196,11 +200,14 @@ function AnswerChoices({
   if (typing) {
     switch (question) {
       case 'amount':
-        return <AmountField questions={questions} />;
+      case 'goal':
+        return <AmountField question={question} questions={questions} />;
       case 'from':
         return <OrganizationField questions={questions} />;
       case 'contact':
         return <ContactField questions={questions} opensUpward={opensUpward} />;
+      case 'coauthors':
+        return <CoauthorsField questions={questions} opensUpward={opensUpward} />;
     }
   }
 
@@ -253,6 +260,37 @@ function AnswerChoices({
           </p>
         </>
       )}
+      {question === 'goal' && (
+        <>
+          {FIRST_DRAFT_GOALS.map((goal) => (
+            <Choice key={goal} onClick={() => answer({ goal: String(goal) })}>
+              {formatAmount(String(goal))}
+            </Choice>
+          ))}
+          <Choice onClick={openField}>Other</Choice>
+          <Choice onClick={() => answer({ goal: '' })}>Not sure yet</Choice>
+        </>
+      )}
+      {question === 'coauthors' && (
+        <>
+          <Choice onClick={() => answer({ coauthors: [] })}>Just me</Choice>
+          <Choice onClick={openField}>Add co-authors</Choice>
+        </>
+      )}
+      {question === 'access' && (
+        <>
+          <Choice icon={Globe} onClick={() => answer({ isPublic: true })}>
+            Public
+          </Choice>
+          <Choice icon={Lock} onClick={() => answer({ isPublic: false })}>
+            Private
+          </Choice>
+          <p className="w-full text-sm leading-relaxed text-gray-500">
+            Anyone can read and co-fund a public proposal. Only the RFP’s funder and peer reviewers
+            see a private one.
+          </p>
+        </>
+      )}
     </div>
   );
 }
@@ -280,11 +318,15 @@ function Choice({
   );
 }
 
-function AmountField({ questions }: AnswerProps) {
+/** An RFP's amount or a proposal's funding goal, in whole dollars. */
+function AmountField({
+  question,
+  questions,
+}: AnswerProps & { readonly question: 'amount' | 'goal' }) {
   const { typed, type, answer } = questions;
   const digits = typed?.text ?? '';
   return (
-    <TypedField onSave={() => answer({ amount: digits })} canSave={digits !== ''} onBack={type}>
+    <TypedField onSave={() => answer({ [question]: digits })} canSave={digits !== ''} onBack={type}>
       <span className="font-medium text-gray-900">$</span>
       <input
         autoFocus
@@ -295,7 +337,7 @@ function AmountField({ questions }: AnswerProps) {
         value={digits && Number(digits).toLocaleString('en-US')}
         onChange={(event) =>
           type({
-            question: 'amount',
+            question,
             text: event.target.value
               .replaceAll(/\D/g, '')
               .replace(/^0+/, '')
@@ -396,6 +438,62 @@ function ContactField({ questions, opensUpward }: AnswerProps & { readonly opens
       </div>
       <BackButton onClick={() => type(null)} />
     </div>
+  );
+}
+
+/**
+ * Co-authors, as many as there are, then Save. The person asking is an
+ * author already, so picking them adds nothing.
+ */
+function CoauthorsField({
+  questions,
+  opensUpward,
+}: AnswerProps & { readonly opensUpward: boolean }) {
+  const { typed, type, answer } = questions;
+  const labelId = useId();
+  const people = typed?.question === 'coauthors' ? (typed.people ?? []) : [];
+  const pick = (next: readonly SelectOption[]) =>
+    type({ question: 'coauthors', text: '', people: next });
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (people.length > 0) answer({ coauthors: people });
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') type(null);
+      }}
+      className="flex flex-wrap items-start gap-2"
+    >
+      <div role="group" aria-labelledby={labelId} className="min-w-[200px] max-w-[360px] flex-1">
+        <span id={labelId} className="sr-only">
+          Search for co-authors on ResearchHub
+        </span>
+        <SearchableUserSelect
+          value={people.map((person) => ({ value: person.value, label: person.label }))}
+          onChange={(next) => pick(next.map(({ value, label }) => ({ value, label })))}
+          autoFocus
+          placeholder="Search ResearchHub by name…"
+          placeholderWhenFilled="Add another…"
+          leading={<Users className="ml-1 h-4 w-4 shrink-0 text-gray-600" aria-hidden="true" />}
+          className="min-h-11 items-center rounded-lg border-primary-600 ring-[3px] ring-primary-600/15 focus-within:border-primary-600 focus-within:ring-[3px] focus-within:ring-primary-600/15"
+          renderOption={renderPerson}
+          optionsClassName={cn(
+            'rounded-[10px] border border-gray-200 p-1.5 shadow-xl ring-0',
+            opensUpward ? 'bottom-full mb-1.5 mt-0' : 'mt-1.5'
+          )}
+        />
+      </div>
+      <Button
+        type="submit"
+        variant="dark"
+        disabled={people.length === 0}
+        className="h-11 rounded-[10px]"
+      >
+        Save
+      </Button>
+      <BackButton onClick={() => type(null)} />
+    </form>
   );
 }
 

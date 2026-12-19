@@ -84,21 +84,34 @@ export const RFP_OPENING_NOTE = {
     'I’m turning this into a request for proposals (RFP): a page that asks scientists how they’d answer it.',
 } as const;
 
+/** The same, for a new proposal's first message. */
+export const PROPOSAL_OPENING_NOTE = {
+  beside:
+    'I’m turning this into a research proposal: the plan funders read before they back it. The draft will appear on the right.',
+  alone: 'I’m turning this into a research proposal: the plan funders read before they back it.',
+} as const;
+
 /** Under the sign-in form, for a visitor whose words wait to be drafted. */
 export const SIGN_IN_TO_DRAFT =
   'Your question is saved. We’ll start the draft as soon as you’re in.';
 
 /**
- * Asked while an RFP's first version is drafted: the Details the assistant
- * may only fill in from the person's own word. `short` names the answer once
- * there is one.
+ * Asked while a new RFP's or proposal's first version is drafted: the
+ * Details only the person knows, which the assistant would otherwise leave
+ * empty or guess. `short` names the answer once there is one.
  */
 export const FIRST_DRAFT_QUESTION_COPY = {
   amount: { ask: 'How much could you put toward this?', short: 'Amount' },
   from: { ask: 'Who is it from?', short: 'From' },
   contact: { ask: 'Who should scientists contact?', short: 'Contact' },
   visibility: { ask: 'Who can see the proposals?', short: 'Proposals' },
+  goal: { ask: 'How much are you raising?', short: 'Funding goal' },
+  coauthors: { ask: 'Who else is on this proposal?', short: 'Co-authors' },
+  access: { ask: 'Who can see this proposal?', short: 'Visibility' },
 } as const;
 
-/** Offered for the amount, in whole US dollars. */
+/** Offered for an RFP's amount, in whole US dollars. */
 export const FIRST_DRAFT_AMOUNTS = [1000, 5000, 25000] as const;
+
+/** Offered for a proposal's funding goal, in whole US dollars. */
+export const FIRST_DRAFT_GOALS = [10000, 25000, 50000] as const;

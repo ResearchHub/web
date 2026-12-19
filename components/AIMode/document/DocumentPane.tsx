@@ -54,12 +54,12 @@ interface DocumentPaneProps {
    */
   readonly hasChats?: boolean;
   /**
-   * An RFP's place while the assistant is on its way to its first version:
-   * what to answer meanwhile. Null for anything else, which shows that the
-   * document is starting.
+   * A new RFP's or proposal's place while the assistant is on its way to its
+   * first version: what to answer meanwhile. Null for anything else, which
+   * shows that the document is starting.
    */
   readonly firstDraft?: ReactNode;
-  /** What an RFP's first version asks of the person meanwhile; null for anything else. */
+  /** What a new RFP's or proposal's first version asks of the person meanwhile; null otherwise. */
   readonly questions?: FirstDraftQuestions | null;
   /** Some of those are still unanswered once there is a page to see: ask under it. */
   readonly askUnderPage?: boolean;
@@ -283,8 +283,8 @@ export function DocumentPane({
         <div className={cn('relative flex h-full min-h-0 flex-col bg-white', className)}>
           {/* Above the content, so it does not scroll: the one sign of the
               assistant's work on the document, flashing and named while it
-              drafts, still while its changes wait to be accepted or rejected. An
-              RFP's first-draft panel says what the assistant is doing itself. */}
+              drafts, still while its changes wait to be accepted or rejected. A
+              first draft's questions panel says what the assistant is doing itself. */}
           {(writing || assistantWorking) && !(startingDocument && firstDraft) && (
             <span
               className={cn(

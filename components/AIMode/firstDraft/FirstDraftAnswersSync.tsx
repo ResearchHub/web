@@ -6,6 +6,7 @@ import { usePublishingController } from '@/components/Notebook/PublishingForm';
 import type { PublishingFormData } from '@/components/Notebook/PublishingForm/schema';
 import { usePublishingHost } from '@/contexts/PublishingHostContext';
 import type { NoteWithContent } from '@/types/note';
+import { joinNames } from '../document/masthead/mastheadWidgets';
 import type { FirstDraftAnswers, FirstDraftQuestions } from './useFirstDraftQuestions';
 
 const WRITE = { shouldDirty: true, shouldValidate: true } as const;
@@ -25,9 +26,10 @@ interface FirstDraftAnswersSyncProps {
 }
 
 /**
- * Puts what was answered while the RFP was drafted into its Details, as if
- * it had been entered in the document's header, and saves them at once, so
- * the assistant's `read_rfp_details` and the publish dialog both have them.
+ * Puts what was answered while the RFP or proposal was drafted into its
+ * Details, as if it had been entered in the document's header, and saves them
+ * at once, so the assistant (an RFP's `read_rfp_details`) and the publish
+ * dialog both have them.
  * Reports back what the header has. Rendered inside the publishing form. An
  * answer given before the document had loaded waits for it.
  *
@@ -45,7 +47,8 @@ export function FirstDraftAnswersSync({
   const { getValues, setValue } = useFormContext<PublishingFormData>();
   const budget = useWatch<PublishingFormData, 'budget'>({ name: 'budget' });
   const organization = useWatch<PublishingFormData, 'organization'>({ name: 'organization' });
-  const { unsaved, markSaved, setDetails } = questions;
+  const authors = useWatch<PublishingFormData, 'authors'>({ name: 'authors' });
+  const { unsaved, markSaved, setDetails, meAsAuthor } = questions;
 
   // The form fills itself from a loaded note in an effect that runs after this
   // component's own, so what is written here waits one render more.
@@ -56,11 +59,21 @@ export function FirstDraftAnswersSync({
 
   /** Writes the answers the form doesn't already have; says whether it wrote any. */
   const write = useCallback(
-    ({ amount, from, contact, visibility }: FirstDraftAnswers): boolean => {
+    ({
+      amount,
+      from,
+      contact,
+      visibility,
+      goal,
+      coauthors,
+      isPublic,
+    }: FirstDraftAnswers): boolean => {
       let wrote = false;
-      // "Not sure yet" is no answer to write: it leaves whatever is there.
-      if (amount && amount !== (getValues('budget') ?? '')) {
-        setValue('budget', amount, WRITE);
+      // An RFP's amount and a proposal's goal are the same field. "Not sure
+      // yet" is no answer to write: it leaves whatever is there.
+      const budget = amount || goal;
+      if (budget && budget !== (getValues('budget') ?? '')) {
+        setValue('budget', budget, WRITE);
         wrote = true;
       }
       if (from != null && from !== (getValues('organization') ?? '')) {
@@ -76,6 +89,22 @@ export function FirstDraftAnswersSync({
       }
       if (visibility != null && visibility !== getValues('applicationVisibility')) {
         setValue('applicationVisibility', visibility, WRITE);
+        wrote = true;
+      }
+      // Added to the authors already there, the person asking among them;
+      // "Just me" takes no one away.
+      if (coauthors != null && coauthors.length > 0) {
+        const current = getValues('authors');
+        const added = coauthors.filter(
+          (person) => !current.some((author) => author.value === person.value)
+        );
+        if (added.length > 0) {
+          setValue('authors', [...current, ...added], WRITE);
+          wrote = true;
+        }
+      }
+      if (isPublic != null && isPublic !== (getValues('isPublic') !== false)) {
+        setValue('isPublic', isPublic, WRITE);
         wrote = true;
       }
       return wrote;
@@ -115,12 +144,14 @@ export function FirstDraftAnswersSync({
 
   useEffect(() => {
     if (!ready || noteId == null) return;
+    const others = (authors ?? []).filter((author) => author.value !== meAsAuthor);
     setDetails({
       noteId,
       amount: budget || null,
       organization: organization?.trim() || null,
+      coauthors: joinNames(others.map((author) => author.label)) || null,
     });
-  }, [ready, noteId, budget, organization, setDetails]);
+  }, [ready, noteId, budget, organization, authors, meAsAuthor, setDetails]);
 
   return null;
 }

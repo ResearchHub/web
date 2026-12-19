@@ -12,10 +12,10 @@ interface FirstDraftInChatProps {
 }
 
 /**
- * The RFP's questions inside the chat, where it has the screen to itself: on
- * a phone, or in the Chat view. The turn's own progress shows under it, as
- * for any turn. The card stays with its answers once the draft is there, as
- * part of the conversation.
+ * A first draft's questions inside the chat, where it has the screen to
+ * itself: on a phone, or in the Chat view. The turn's own progress shows
+ * under it, as for any turn. The card stays with its answers once the draft
+ * is there, as part of the conversation.
  */
 export function FirstDraftInChat({ questions, writing, canLeave }: FirstDraftInChatProps) {
   return (
