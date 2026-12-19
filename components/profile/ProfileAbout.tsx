@@ -7,8 +7,8 @@ import { ProfileLinks, profileLinksOf } from './ProfileLinks';
 
 /** Past this many characters the bio is cut short behind Show more. */
 const BIO_SHOWN = 280;
-/** The same in the compact header, where the bio sits above everything else. */
-const COMPACT_BIO_SHOWN = 160;
+/** The same in the compact header on narrower screens, where it is most of what a visitor reads first. */
+const COMPACT_BIO_SHOWN = 360;
 
 /**
  * The bio, cut short when it's long, then the author's links. With neither, a

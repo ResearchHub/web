@@ -9,7 +9,7 @@ import { plural, type ProfileSection } from './profileSections';
 interface NumberRow {
   readonly section: ProfileSection;
   readonly label: string;
-  readonly sub: string;
+  readonly sub?: string;
   readonly value: string;
   readonly isMoney?: boolean;
   /** Shown only to the author, who keeps it from visitors. */
@@ -18,7 +18,7 @@ interface NumberRow {
 
 /**
  * The person's numbers, each opening the tab that lists them: what they gave,
- * what their proposals raised, their RFPs' budget and their reviews. Numbers
+ * what their proposals raised, their RFPs' budget and their peer reviews. Numbers
  * with nothing in them are left out.
  *
  * Below 1024px they share one strip, each number over its name, so one to four
@@ -71,8 +71,7 @@ export function ProfileNumbers({
   if (summary.peerReviewsCount > 0) {
     rows.push({
       section: 'reviews',
-      label: 'Reviews',
-      sub: 'of proposals',
+      label: 'Peer-reviews',
       value: summary.peerReviewsCount.toLocaleString(),
     });
   }
@@ -100,7 +99,7 @@ export function ProfileNumbers({
                   />
                 )}
               </span>
-              <span className="hidden text-xs text-gray-500 lg:!block">{row.sub}</span>
+              {row.sub && <span className="hidden text-xs text-gray-500 lg:!block">{row.sub}</span>}
             </span>
             <span
               className={cn(
@@ -119,7 +118,7 @@ export function ProfileNumbers({
 }
 
 /** The numbers a profile usually leads with, shown as dashes until there are some. */
-const EMPTY_LABELS = ['Funded research', 'Received funding', 'Reviews'] as const;
+const EMPTY_LABELS = ['Funded research', 'Received funding', 'Peer-reviews'] as const;
 
 function NoNumbersYet() {
   return (

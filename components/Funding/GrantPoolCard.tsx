@@ -1,6 +1,6 @@
 'use client';
 
-import { FileUp, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { GrantFundingPoolWidget } from '@/components/Funding/GrantFundingPoolWidget';
 import { useGrantPage } from '@/components/Funding/GrantPageContext';
@@ -58,10 +58,9 @@ export function GrantPoolCard() {
         variant="default"
         size="lg"
         onClick={applyToRfp}
-        className="w-full gap-2"
+        className="w-full"
       >
         Apply
-        <FileUp className="h-5 w-5" />
       </Button>
       {applicationVisibility === 'PRIVATE' && (
         <div className="flex items-center justify-center gap-1.5 text-xs text-gray-500">

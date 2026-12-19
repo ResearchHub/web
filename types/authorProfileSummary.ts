@@ -11,6 +11,8 @@ export interface ProfileRoles {
   /** Gave $1,000 or more, or posted an RFP. */
   readonly isFunder: boolean;
   readonly isEditor: boolean;
+  /** More than two of their peer reviews were assessed by the Foundation. */
+  readonly isPeerReviewer: boolean;
 }
 
 /** What an author has given, published and reviewed, as their profile counts it. */
@@ -23,6 +25,8 @@ export interface AuthorProfileSummary {
   /** The RFPs' combined budgets. */
   readonly rfpBudget: ProfileMoney;
   readonly peerReviewsCount: number;
+  /** Those of their peer reviews the Foundation's editors assessed. */
+  readonly assessedPeerReviewsCount: number;
   /** Their comments, replies and updates, reviews aside. */
   readonly commentsCount: number;
   /**
@@ -49,6 +53,7 @@ export const transformAuthorProfileSummary = createTransformer<any, AuthorProfil
     rfpsCount: raw?.rfps_count ?? 0,
     rfpBudget: toMoney(raw?.rfp_budget),
     peerReviewsCount: raw?.peer_reviews_count ?? 0,
+    assessedPeerReviewsCount: raw?.assessed_peer_reviews_count ?? 0,
     commentsCount: raw?.comments_count ?? 0,
     fundedCount: raw?.funded_count ?? 0,
     giftsCount: raw?.gifts_count ?? 0,
@@ -56,6 +61,7 @@ export const transformAuthorProfileSummary = createTransformer<any, AuthorProfil
     roles: {
       isFunder: Boolean(raw?.roles?.is_funder),
       isEditor: Boolean(raw?.roles?.is_editor),
+      isPeerReviewer: Boolean(raw?.roles?.is_peer_reviewer),
     },
     isFundingGivenPublic: raw?.is_funding_given_public ?? true,
   })

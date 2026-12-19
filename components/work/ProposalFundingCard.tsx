@@ -198,7 +198,7 @@ export function ProposalFundingCard({
       {(summary.isActive || actions) && (
         <div className="mt-4 flex flex-col gap-2">
           {summary.isActive && (
-            <FundButton data-testid="proposal-fund" icon={null} className="w-full font-semibold">
+            <FundButton data-testid="proposal-fund" className="w-full font-semibold">
               Fund
             </FundButton>
           )}

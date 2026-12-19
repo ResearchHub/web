@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { FileUp, Info, Lock } from 'lucide-react';
+import { Info, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { FaceStack } from '@/components/ui/FaceStack';
 import { Tooltip } from '@/components/ui/Tooltip';
@@ -267,9 +267,8 @@ export function GrantFundingPoolWidget({
           data-testid="grant-submit-proposal"
           variant="inverse"
           onClick={onApply}
-          className="mt-2 w-full gap-2"
+          className="mt-2 w-full"
         >
-          <FileUp className="h-4 w-4" />
           Apply
         </Button>
       )}

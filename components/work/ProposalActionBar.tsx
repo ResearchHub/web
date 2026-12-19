@@ -165,7 +165,7 @@ function PrimaryAction({
   if (!isAward) {
     if (summary.isActive) {
       return (
-        <FundButton size="lg" icon={null} className={BUTTON}>
+        <FundButton size="lg" className={BUTTON}>
           Fund
         </FundButton>
       );

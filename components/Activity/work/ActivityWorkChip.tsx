@@ -157,7 +157,7 @@ export const ActivityWorkChip: FC<ActivityWorkChipProps> = ({
     return (
       <div
         className={cn(
-          'flex min-h-[88px] overflow-hidden rounded-xl bg-gray-50 transition-colors hover:bg-gray-100',
+          'flex min-h-[100px] overflow-hidden rounded-xl bg-gray-50 transition-colors hover:bg-gray-100',
           className
         )}
       >
@@ -169,28 +169,31 @@ export const ActivityWorkChip: FC<ActivityWorkChipProps> = ({
           onClick={onNavigate}
           tabIndex={-1}
           aria-hidden
-          className="group relative w-24 flex-shrink-0 tablet:w-28"
+          className="group relative w-24 flex-shrink-0 tablet:!w-32"
         >
-          <Thumb work={work} cover={cover} className="absolute inset-0" sizes="112px" />
+          <Thumb work={work} cover={cover} className="absolute inset-0" sizes="128px" />
         </Link>
-        {/* Title, whose it is, then its rating and money, each on a line of its
-            own. The action joins the last line from tablet up; on a phone there
-            is no room, and the post's words above open the same thing. */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-2.5 pl-3 pr-3">
+        {/* The title, then set apart under it whose it is, and its rating and
+            money, each on a line of its own. The action joins the last line from
+            tablet up; on a phone there is no room, and the post's words above
+            open the same thing. */}
+        <div className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-3 tablet:!px-4">
           <Link href={work.href} onClick={onNavigate} className="group block">
-            <div className="line-clamp-2 text-sm font-semibold leading-[19px] text-gray-900 group-hover:underline">
+            <div className="line-clamp-2 text-[14.5px] font-semibold leading-5 tracking-[-0.005em] text-gray-900 group-hover:underline">
               {work.title}
             </div>
           </Link>
-          <OwnerLine cover={cover} />
-          <div
-            className={cn(
-              'flex min-h-4 items-center gap-3',
-              cover.stats.length === 0 && 'hidden tablet:!flex'
-            )}
-          >
-            <StatsLine cover={cover} />
-            <div className="-my-2 ml-auto hidden tablet:!block">{action}</div>
+          <div className="mt-2.5 flex flex-col gap-1.5">
+            <OwnerLine cover={cover} />
+            <div
+              className={cn(
+                'flex min-h-4 items-center gap-3',
+                cover.stats.length === 0 && 'hidden tablet:!flex'
+              )}
+            >
+              <StatsLine cover={cover} />
+              <div className="-my-2 ml-auto hidden tablet:!block">{action}</div>
+            </div>
           </div>
         </div>
       </div>

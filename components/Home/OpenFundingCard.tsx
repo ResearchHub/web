@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Coins, FileUp, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
@@ -64,9 +64,8 @@ export function CardContributeButton({
       size="sm"
       onClick={onClick}
       aria-label={`Contribute to ${title}`}
-      className="relative z-[1] h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+      className="relative z-[1] h-7 px-2.5 text-[13px] font-semibold"
     >
-      <Coins className="h-3.5 w-3.5" aria-hidden />
       Contribute
     </Button>
   );
@@ -473,9 +472,8 @@ export function OpenFundingCard({
             size="sm"
             onClick={onApply}
             aria-label={`Apply to ${content.title}`}
-            className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+            className="h-7 px-2.5 text-[13px] font-semibold"
           >
-            <FileUp className="h-3.5 w-3.5" aria-hidden />
             Apply
           </Button>
         )}

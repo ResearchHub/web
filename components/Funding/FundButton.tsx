@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Coins, type LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Button, type ButtonProps } from '@/components/ui/Button';
 import { useFundPanel } from '@/components/Funding/FundPanelContext';
 import { useGrantAllocateContext } from '@/components/Funding/GrantPageContext';
@@ -12,17 +12,17 @@ interface FundButtonProps {
   children: ReactNode;
   size?: ButtonProps['size'];
   className?: string;
-  /** Coins for a fundraise. An award passes a trophy; null for none. */
+  /** None by default, as for every Contribute and Apply; an award passes a trophy. */
   icon?: LucideIcon | null;
   'data-testid'?: string;
 }
 
-/** Opens the page's Fund panel: the coins and a label, in the brand blue. */
+/** Opens the page's Fund panel: a label in the brand blue. */
 export function FundButton({
   children,
   size,
   className,
-  icon: Icon = Coins,
+  icon: Icon = null,
   ...props
 }: FundButtonProps) {
   const { openFundPanel } = useFundPanel();

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ComponentType, ReactNode } from 'react';
-import { ShieldCheck, Sprout } from 'lucide-react';
+import { FileCheck, PartyPopper, ShieldCheck, Sprout } from 'lucide-react';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { useMoneyFormat } from '@/components/Funding/dashboard/lib/useMoneyFormat';
 import type { AuthorProfile } from '@/types/authorProfile';
@@ -41,7 +41,8 @@ const NEW_MEMBER_DAYS = 30;
 
 /**
  * The chips under a name, side by side, each explaining itself on hover:
- * Funder and Editor, and New member for the first month after joining.
+ * Funder, Editor, Peer reviewer (left out for an editor, whose chip says more)
+ * and New member, for an account in its first month.
  */
 export function ProfileRoleChips({
   author,
@@ -54,8 +55,11 @@ export function ProfileRoleChips({
   const hubs = author.editorOfHubs ?? [];
   const isEditor = hubs.length > 0 || Boolean(author.isHubEditor);
   const isFunder = Boolean(summary?.roles.isFunder);
-  const isNew = !!author.createdDate && isWithinDays(author.createdDate, NEW_MEMBER_DAYS);
-  if (!isFunder && !isEditor && !isNew) return null;
+  const isPeerReviewer = Boolean(summary?.roles.isPeerReviewer) && !isEditor;
+  // An imported author nobody has claimed is not a member, however new the record.
+  const isNew =
+    author.isClaimed && !!author.createdDate && isWithinDays(author.createdDate, NEW_MEMBER_DAYS);
+  if (!isFunder && !isEditor && !isPeerReviewer && !isNew) return null;
 
   const gave =
     summary && summary.given.usd > 0
@@ -63,6 +67,12 @@ export function ProfileRoleChips({
       : '';
   const posted = summary && summary.rfpsCount > 0 ? plural(summary.rfpsCount, 'RFP') : '';
   const funderTip = gave && posted ? `${gave} · posted ${posted}` : gave || `Posted ${posted}`;
+  const assessed = summary?.assessedPeerReviewsCount ?? 0;
+  const written = summary?.peerReviewsCount ?? 0;
+  const reviewerTip =
+    written > assessed
+      ? `${plural(written, 'peer review')}, ${assessed} assessed by ResearchHub Foundation editors`
+      : `${plural(assessed, 'peer review')} assessed by ResearchHub Foundation editors`;
   const hubNames = hubs.map((hub) => hub.name);
   const editorLabel =
     hubNames.length === 0
@@ -91,9 +101,17 @@ export function ProfileRoleChips({
           className="bg-indigo-50 text-blue-900"
         />
       )}
+      {isPeerReviewer && (
+        <RoleChip
+          icon={FileCheck}
+          label="Peer reviewer"
+          tip={reviewerTip}
+          className="bg-amber-50 text-amber-800"
+        />
+      )}
       {isNew && (
         <RoleChip
-          icon={Sprout}
+          icon={PartyPopper}
           label="New member"
           tip={`Joined ResearchHub in the last ${NEW_MEMBER_DAYS} days`}
           className="bg-slate-100 text-slate-700"
