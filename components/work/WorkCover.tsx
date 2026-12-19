@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
-import { PageBackButton, usePageBack } from '@/app/layouts/components/PageBack';
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/utils/styles';
 
@@ -88,10 +87,6 @@ export function WorkCover({
   preTitle,
   className,
 }: WorkCoverProps) {
-  // The page's way back sits on the corner wherever the margin beside the
-  // page has no room for it (PageBack).
-  const pageBack = usePageBack();
-
   return (
     <div className={cn(COVER_ROW, 'tablet:!pt-6', className)}>
       {/* The tracker renders nothing for most works; empty:hidden drops its spacing then. */}
@@ -127,7 +122,7 @@ export function WorkCover({
             Above the title band, which comes later and would otherwise take
             their taps. A phone's cover without an image has the row in the
             flow, over the band. */}
-        {(badges || actions || pageBack) && (
+        {(badges || actions) && (
           <div
             className={cn(
               'pointer-events-none z-10 flex flex-wrap-reverse items-end gap-2',
@@ -136,17 +131,8 @@ export function WorkCover({
                 : 'relative px-3 pt-3 tablet:absolute tablet:inset-x-3 tablet:top-3 tablet:p-0'
             )}
           >
-            {(badges || pageBack) && (
-              <div className="pointer-events-auto flex items-center gap-1.5">
-                {pageBack && (
-                  <PageBackButton
-                    onClick={pageBack.goBack}
-                    onImage
-                    className={pageBack.headerClass}
-                  />
-                )}
-                {badges}
-              </div>
+            {badges && (
+              <div className="pointer-events-auto flex items-center gap-1.5">{badges}</div>
             )}
             {actions && (
               <div className="pointer-events-auto ml-auto rounded-xl bg-white/90 p-1 shadow-sm backdrop-blur">

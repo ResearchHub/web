@@ -9,7 +9,7 @@ import type { CommentType } from '@/types/comment';
 
 export type ActivityDocumentType = 'PREREGISTRATION' | 'GRANT' | 'DISCUSSION';
 
-export type ActivityScope = 'grants' | 'peer_reviews' | 'financial';
+export type ActivityScope = 'grants' | 'peer_reviews' | 'comments' | 'financial';
 
 export type ActivityCommentType = CommentType | 'PEER_REVIEW';
 
