@@ -13,6 +13,9 @@ import {
 import { ID } from '@/types/root';
 import { mapAppContentTypeToApiType } from '@/utils/contentTypeMapping';
 
+/** Top-level comments per page on every comment list (the API allows up to 500). */
+export const COMMENTS_PAGE_SIZE = 50;
+
 interface FetchCommentsOptions {
   documentId: number;
   contentType: ContentType;
@@ -153,7 +156,7 @@ export class CommentService {
     filter,
     sort = 'BEST',
     page,
-    pageSize = 15,
+    pageSize = COMMENTS_PAGE_SIZE,
     childPageSize = 9,
     ascending = false,
     privacyType = 'PUBLIC',
