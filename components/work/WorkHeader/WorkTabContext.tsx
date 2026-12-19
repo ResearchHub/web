@@ -38,6 +38,7 @@ export function useWorkTab() {
 }
 
 const ROUTED_TABS: TabType[] = ['updates', 'conversation', 'reviews', 'bounties'];
+const ROUTELESS_TABS: TabType[] = ['activity', 'insights'];
 
 /**
  * Which tab a work's route opens on: `/<type>/<id>/<slug>/<tab>` for each
@@ -58,7 +59,11 @@ export function WorkTabProvider({ children }: { children: ReactNode }) {
   const [tabPath, setTabPath] = useState(pathname);
   if (pathname !== tabPath) {
     setTabPath(pathname);
-    setActiveTab(getTabFromPath(pathname));
+    const tabFromPath = getTabFromPath(pathname);
+    // A tab with no route (Activity, Insights) moves the address to the
+    // work's own page as it opens; that move keeps it open.
+    const keepsRoutelessTab = tabFromPath === 'paper' && ROUTELESS_TABS.includes(activeTab);
+    if (!keepsRoutelessTab) setActiveTab(tabFromPath);
   }
 
   return (
