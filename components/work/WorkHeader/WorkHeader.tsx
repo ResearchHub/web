@@ -66,6 +66,11 @@ interface WorkHeaderProps {
     badges?: ReactNode;
   };
   /**
+   * Lay the header out yourself: gets Share and the menu, quiet as beside an
+   * inline title, and the badges, and returns the header (a proposal's hero).
+   */
+  renderHeader?: (parts: { actions: ReactNode; badges: ReactNode }) => ReactNode;
+  /**
    * The work's details open in a sheet from the header (WorkInsightsDrawer).
    * A page that has no such sheet leaves the button out.
    */
@@ -93,6 +98,7 @@ export function WorkHeader({
   reviewsTabUrl: reviewsTabUrlOverride,
   cover,
   inline,
+  renderHeader,
   hideInsightsButton = false,
   insightsInSidebar = false,
   contentWidth = 'narrow',
@@ -184,9 +190,10 @@ export function WorkHeader({
   ) : undefined;
 
   const badgesOverride = cover ? cover.badges : inline?.badges;
+  // A header laid out by the page passes its badges in through `inline`.
   const baseEyebrow = badgesOverride === undefined ? defaultEyebrow : badgesOverride;
   // A cover's or an inline title's buttons sit quietly beside it, on every screen.
-  const isQuiet = Boolean(cover || inline);
+  const isQuiet = Boolean(cover || inline || renderHeader);
 
   // Papers, posts, and proposals carry their moderation state at the top level.
   // Grants are exempt (their post stays APPROVED; grant.status drives their own
@@ -281,7 +288,9 @@ export function WorkHeader({
 
   return (
     <>
-      {inline ? (
+      {renderHeader ? (
+        renderHeader({ actions: actionBar, badges: resolvedEyebrow })
+      ) : inline ? (
         <header className={cn('min-w-0', className)}>
           {/* Share and the menu end the line over the title, so the title takes
               the column's whole width. */}

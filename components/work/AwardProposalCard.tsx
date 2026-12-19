@@ -239,11 +239,7 @@ export function AwardProposalCard({
         </Button>
       ) : (
         canFund && (
-          <FundButton
-            data-testid="proposal-fund"
-            icon={Trophy}
-            className="mt-4 w-full font-semibold"
-          >
+          <FundButton data-testid="proposal-fund" className="mt-4 w-full font-semibold">
             {awardActionLabel(fundraise)}
           </FundButton>
         )
