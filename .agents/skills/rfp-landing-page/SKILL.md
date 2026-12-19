@@ -93,7 +93,7 @@ One-line footer
 
 DISCUSSION, /<slug>/discussion: the RFP post's comments. "Ask a question
   about this call, or share an idea", a box to write in, then the comments
-PROPOSALS, /<slug>/proposals: the list (newest six, "See all" past six)
+PROPOSALS, /<slug>/proposals: every proposal, newest first,
   beside what has been raised and the top backers with their amounts; the
   box's proposals line opens it
 ACTIVITY, /<slug>/activity, phones only: the docked column as a tab
