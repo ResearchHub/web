@@ -1,16 +1,19 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Clock, FileText } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { ContributorModal } from '@/components/modals/ContributorModal';
-import { FaceStack } from '@/components/ui/FaceStack';
 import { BackersTip, FundingBar } from '@/components/Funding/FundingCard';
 import { FundButton } from '@/components/Funding/FundButton';
 import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants';
 import { useFundraiseSummary } from '@/components/Funding/lib/useFundraiseSummary';
+import { Avatar } from '@/components/ui/Avatar';
+import type { WorkMetadata } from '@/services/metadata.service';
 import type { Fundraise } from '@/types/funding';
+import type { Work } from '@/types/work';
 import { cn } from '@/utils/styles';
+import { ProposalReviewButton } from './ProposalActivity/ProposalReviewButton';
 
 type Summary = ReturnType<typeof useFundraiseSummary>;
 
@@ -33,180 +36,160 @@ function proposalStage(summary: Summary, updatesCount = 0, hasReport = false): P
   return updatesCount > 0 || hasReport ? 'progress' : 'funded';
 }
 
-/** Four stops over the card: those reached filled, the current one named in bold. */
-function StageRail({ stage }: { stage: ProposalStage }) {
-  const at = STAGES.findIndex((s) => s.id === stage);
-  return (
-    <div role="img" aria-label={`Stage: ${STAGES[at].label}`}>
-      <div className="flex gap-1">
-        {STAGES.map((s, i) => (
-          <div
-            key={s.id}
-            className={cn('h-1 flex-1 rounded-full', i <= at ? 'bg-primary-600' : 'bg-primary-100')}
-          />
-        ))}
-      </div>
-      <div className="mt-1.5 flex justify-between text-[11px]">
-        {STAGES.map((s, i) => (
-          <span
-            key={s.id}
-            className={i === at ? 'font-semibold text-primary-700' : 'text-gray-400'}
-          >
-            {s.label}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
+/** The card's buttons, at one height, slightly rounded as the site's own. */
+const PILL =
+  'flex h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-semibold';
+const PILL_OUTLINE =
+  'h-11 rounded-lg border border-gray-300 bg-white px-4 text-[14px] font-semibold text-gray-900 transition-colors hover:bg-gray-50';
+
+interface ProposalFundingCardProps {
+  work: Work;
+  metadata: WorkMetadata;
+  fundraise: Fundraise;
+  /** The authors' updates: one moves a funded proposal on to "In progress". */
+  updatesCount?: number;
+  className?: string;
 }
 
 /**
- * The proposal's registered report, under the stage it moved the proposal to.
- * `/report/<id>` finds the report's own address.
- */
-function ReportLink({ reportId }: { reportId: number }) {
-  return (
-    <Link
-      href={`/report/${reportId}`}
-      className="group mt-3 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-[13px] ring-1 ring-inset ring-primary-100 transition-colors hover:ring-primary-300"
-    >
-      <FileText className="h-3.5 w-3.5 shrink-0 text-primary-600" aria-hidden />
-      <span className="min-w-0 flex-1 truncate font-medium text-gray-900">Registered report</span>
-      <span className="flex shrink-0 items-center gap-1 text-primary-700">
-        Read
-        <ArrowRight
-          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-          aria-hidden
-        />
-      </span>
-    </Link>
-  );
-}
-
-/**
- * The right end of the funders row: how long is left while it raises, and
- * "Funded" once the goal is met, when the deadline no longer matters.
- */
-function Closing({ summary }: { summary: Summary }) {
-  if (summary.isGoalMet) {
-    return (
-      <span className="inline-flex items-center gap-1 font-semibold text-primary-700">
-        <Check className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden />
-        Funded
-      </span>
-    );
-  }
-  if (!summary.timeLeft) {
-    return <span className="font-mono font-semibold text-primary-700">{summary.percent}%</span>;
-  }
-  return (
-    // Counted from the server's clock first; the browser's can tip it over.
-    <span
-      suppressHydrationWarning
-      className="inline-flex items-center gap-1 whitespace-nowrap text-gray-500"
-    >
-      <Clock className="h-3.5 w-3.5" aria-hidden />
-      {summary.timeLeft.replace(/^Ends in (.*)$/, '$1 left')}
-    </span>
-  );
-}
-
-/**
- * A proposal's fundraise as the light blue card at the top of its sidebar:
- * where the proposal is (Raising, Funded, In progress, Results), with its
- * registered report under the stages once there is one, what it has
- * raised against its goal, the bar, whose hover lists the funders, their
- * faces, which open the full list, how long is left, Fund, and any `actions`
- * under it.
+ * The sidebar's funding card: raised over the goal, the bar (its hover lists
+ * the funders) and where the proposal stands, Fund and Review, then the top
+ * three funders; See all opens the rest. The signed-in donor's DAF gifts on
+ * their way show under it.
  */
 export function ProposalFundingCard({
+  work,
+  metadata,
   fundraise,
-  actions,
   updatesCount,
-  registeredReportId,
-}: {
-  fundraise: Fundraise;
-  /** More buttons under Fund, such as Review. */
-  actions?: ReactNode;
-  /** The authors' updates, which move a funded proposal to In progress. */
-  updatesCount?: number;
-  /** The proposal's registered report, once it has one. */
-  registeredReportId?: number | null;
-}) {
+  className,
+}: ProposalFundingCardProps) {
   const summary = useFundraiseSummary(fundraise);
+  const stage = proposalStage(summary, updatesCount, Boolean(work.registeredReportId));
   const [isFundersListOpen, setIsFundersListOpen] = useState(false);
-  const hasFunders = summary.funders.length > 0;
+  const stageLabel = STAGES.find((s) => s.id === stage)?.label;
+  const timeLeft = summary.timeLeft?.replace(/^Ends in (.*)$/, '$1 left');
 
   return (
-    <div
-      data-testid="proposal-funding"
-      className="rounded-xl bg-gradient-to-b from-primary-50 to-white p-4 ring-1 ring-inset ring-primary-100"
+    <section
+      aria-label="Fund this proposal"
+      className={cn('shrink-0 rounded-lg bg-primary-50 p-4', className)}
     >
-      <StageRail stage={proposalStage(summary, updatesCount, Boolean(registeredReportId))} />
-      {registeredReportId && <ReportLink reportId={registeredReportId} />}
-
-      <p className="mt-4 flex items-baseline gap-2">
-        <span className="font-mono text-[28px] font-semibold tracking-tight text-gray-900">
+      <div className="flex items-end justify-between gap-4">
+        <p className="min-w-0 font-mono text-[20px] font-semibold leading-tight tracking-tight text-primary-700">
           {summary.raised}
-        </span>
-        <span className="text-sm text-gray-500">of {summary.goal}</span>
-      </p>
-
-      <FundingBar
-        label={`${summary.percent}% of the goal raised`}
-        trackClassName="bg-primary-100"
-        parts={[
-          {
-            percent: summary.barPercent,
-            colorClassName: 'bg-primary-600',
-            tipWidth: 'w-64',
-            tip: (
-              <BackersTip
-                heading={
-                  <>
-                    {summary.fundersText} gave <span className="font-mono">{summary.raised}</span>
-                  </>
-                }
-                backers={summary.funders}
-                total={summary.funderCount}
-              />
-            ),
-          },
-        ]}
-      />
-
-      <div className="mt-0.5 flex items-center justify-between gap-3 text-[13px]">
-        {hasFunders ? (
-          <button
-            type="button"
-            onClick={() => setIsFundersListOpen(true)}
-            className="flex min-w-0 items-center gap-2 text-gray-600 transition-colors hover:text-gray-900"
-          >
-            <FaceStack faces={summary.funders} ringClassName="ring-primary-50" linked={false} />
-            <span className="truncate">{summary.fundersText}</span>
-          </button>
-        ) : (
-          <span className="truncate text-gray-500">
-            {summary.isActive ? 'Be the first funder' : 'No funders'}
+        </p>
+        <p className="min-w-0 pb-0.5 text-right text-[13px] text-gray-600">
+          of <span className="font-mono font-semibold text-gray-900">{summary.goal}</span>
+        </p>
+      </div>
+      <div className="mt-1">
+        <FundingBar
+          label={`${summary.percent}% of the goal raised`}
+          trackClassName="bg-white"
+          parts={[
+            {
+              percent: summary.barPercent,
+              colorClassName: 'bg-primary-600',
+              tipWidth: 'w-64',
+              tip: (
+                <BackersTip
+                  heading={
+                    <>
+                      {summary.fundersText} gave <span className="font-mono">{summary.raised}</span>
+                    </>
+                  }
+                  backers={summary.funders}
+                  total={summary.funderCount}
+                />
+              ),
+            },
+          ]}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-3 text-[12.5px] text-gray-600">
+        {summary.isGoalMet ? (
+          <span className="inline-flex items-center gap-1 font-semibold text-primary-700">
+            <Check className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden />
+            {stageLabel}
           </span>
+        ) : (
+          <span suppressHydrationWarning>{timeLeft ?? stageLabel}</span>
         )}
-        <Closing summary={summary} />
+        <span>{summary.percent}% raised</span>
+      </div>
+
+      <div className="mt-4 flex gap-2">
+        {summary.isActive && (
+          <FundButton
+            data-testid="proposal-fund"
+            size="lg"
+            className={cn(PILL, 'h-11 flex-1 text-[15px]')}
+          >
+            Fund
+          </FundButton>
+        )}
+        <ProposalReviewButton
+          metadata={metadata}
+          className={cn(PILL_OUTLINE, 'flex-1 whitespace-nowrap px-3')}
+        />
+      </div>
+      {work.registeredReportId && (
+        <div className="mt-3 flex justify-center">
+          <Link
+            href={`/report/${work.registeredReportId}`}
+            className="group flex items-center gap-1 text-[13px] font-medium text-primary-700 hover:text-primary-800"
+          >
+            Registered report
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+      )}
+
+      <div className="mt-4 border-t border-primary-100 pt-3">
+        {summary.funders.length > 0 ? (
+          <>
+            <ul className="flex flex-col gap-2">
+              {summary.funders.slice(0, 3).map((funder) => (
+                <li key={funder.id} className="flex items-center gap-2.5">
+                  <div className="shrink-0">
+                    <Avatar
+                      src={funder.image}
+                      alt={funder.name}
+                      size="xs"
+                      authorId={funder.authorId}
+                    />
+                  </div>
+                  <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-gray-900">
+                    {funder.name}
+                  </p>
+                  <p className="shrink-0 font-mono text-[13px] font-semibold text-gray-700">
+                    {funder.amount}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {/* The rest, past the three shown. */}
+            {summary.funderCount > 3 && (
+              <button
+                type="button"
+                onClick={() => setIsFundersListOpen(true)}
+                className="mt-2 text-[13px] font-semibold text-primary-700 hover:text-primary-800"
+              >
+                See all {summary.funderCount}
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="text-[13px] text-gray-600">
+            {summary.isActive ? 'No funders yet. Be the first.' : 'No funders'}
+          </p>
+        )}
       </div>
 
       <RecommendedDafGrants fundraiseId={fundraise.id} onLight />
 
-      {(summary.isActive || actions) && (
-        <div className="mt-4 flex flex-col gap-2">
-          {summary.isActive && (
-            <FundButton data-testid="proposal-fund" className="w-full font-semibold">
-              Fund
-            </FundButton>
-          )}
-          {actions}
-        </div>
-      )}
-
-      {hasFunders && (
+      {summary.funders.length > 0 && (
         <ContributorModal
           isOpen={isFundersListOpen}
           onClose={() => setIsFundersListOpen(false)}
@@ -218,6 +201,6 @@ export function ProposalFundingCard({
           rscToUsdRate={summary.rscToUsdRate}
         />
       )}
-    </div>
+    </section>
   );
 }

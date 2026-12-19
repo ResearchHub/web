@@ -1,5 +1,6 @@
 'use client';
 
+import { Sparkles } from 'lucide-react';
 import { useActiveBountyAmount } from '@/components/Bounty/lib/useActiveBountyAmount';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Tabs, type Tab } from '@/components/ui/Tabs';
@@ -9,7 +10,7 @@ import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 import { cn } from '@/utils/styles';
-import { isDiscussionTab } from './ProposalActivity/ProposalDiscussion';
+import { useProposalDiscussion } from './ProposalActivity/ProposalDiscussion';
 
 interface ProposalTabsProps {
   work: Work;
@@ -19,7 +20,7 @@ interface ProposalTabsProps {
 
 /**
  * The reviewers' faces, newest first, once each: the proposal already carries
- * them. Commenters would need the comments, which load with the tab.
+ * them. The commenters come from the activity beside the page.
  */
 function reviewerFaces(work: Work) {
   const seen = new Set<number>();
@@ -69,26 +70,46 @@ function TabFaces({ faces }: { faces: { src: string; alt: string }[] }) {
 }
 
 /**
- * Proposal, Discussion and Updates, over the reading column, stuck to the top
- * as it scrolls; Activity too, below the width where the sidebar shows it. Discussion holds the reviews and the comments together, at
- * the `conversation` address; the old `reviews` one opens it on its reviews.
- * A bounties address still opens its own feed, as a fourth tab while it is
- * open.
+ * Proposal, Reviews, Discussion and Updates, over the reading column, stuck to
+ * the top as it scrolls; AI insights once the AI has written them, and
+ * Activity below the width where the sidebar shows it. A bounties address
+ * still opens its own feed, as a further tab while it is open.
  */
 export function ProposalTabs({ work, metadata, updatesCount }: ProposalTabsProps) {
   const { activeTab, selectTab } = useSelectWorkTab(work);
+  const { commenters } = useProposalDiscussion();
   const { showUSD } = useCurrencyPreference();
   const bountyAmount = useActiveBountyAmount(metadata.bounties);
+  // The AI's insights get a tab of their own, once it has written them.
+  const hasInsightsTab =
+    work.aiPeerReview?.status === 'completed' && Boolean(work.aiPeerReview.keyInsight);
 
-  const discussionCount =
-    (work.peerReviews?.length ?? 0) + (metadata.metrics.conversationComments ?? 0);
   const tabs: Tab[] = [
     { id: 'paper', label: 'Proposal' },
+    ...(hasInsightsTab
+      ? [
+          {
+            id: 'insights',
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-primary-500" aria-hidden />
+                AI insights
+              </span>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: 'reviews',
+      label: 'Reviews',
+      count: work.peerReviews?.length,
+      after: <TabFaces faces={reviewerFaces(work)} />,
+    },
     {
       id: 'conversation',
       label: 'Discussion',
-      count: discussionCount,
-      after: <TabFaces faces={reviewerFaces(work)} />,
+      count: metadata.metrics.conversationComments,
+      after: <TabFaces faces={commenters} />,
     },
     { id: 'updates', label: 'Updates', count: updatesCount },
     // Where the sidebar shows the activity beside the page, it needs no tab.
@@ -123,7 +144,7 @@ export function ProposalTabs({ work, metadata, updatesCount }: ProposalTabsProps
       >
         <Tabs
           variant="page"
-          activeTab={isDiscussionTab(activeTab) ? 'conversation' : activeTab}
+          activeTab={activeTab}
           onTabChange={(tab) => selectTab(tab as TabType)}
           tabs={tabs}
         />
