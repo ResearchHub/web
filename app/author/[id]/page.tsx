@@ -100,8 +100,8 @@ export default function AuthorProfilePage({ params }: { params: Promise<{ id: st
     });
   };
 
-  // A number in the left column opens its kind's tab (the risk score,
-  // Moderation), scrolled to where the tabs show if they're out of sight.
+  // A number in the left column opens its kind's tab (and the Moderation
+  // menu opens Moderation), scrolled to where the tabs show if they're out of sight.
   const workRef = useRef<HTMLDivElement>(null);
   const openSection = (section: ProfileSection | 'moderation') => {
     changeTab(tabs.includes(section) ? section : tabs[0]);
