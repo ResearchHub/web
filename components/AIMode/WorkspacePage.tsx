@@ -20,6 +20,7 @@ import { DocumentPane } from './document/DocumentPane';
 import {
   PublishAction,
   SUBMIT_APPLICATION_LABEL,
+  SUBMIT_APPLICATION_SHORT_LABEL,
   type PublishRequestOutcome,
 } from './document/PublishPill';
 import { useAIModeDocument, type AIModeDocument } from './document/useAIModeDocument';
@@ -358,14 +359,25 @@ export function WorkspacePage() {
     () =>
       documentHidden ? (
         <PublishAction
-          label={published ? 'Update' : applying ? SUBMIT_APPLICATION_LABEL : 'Publish'}
+          label={
+            published
+              ? 'Update'
+              : applying
+                ? isBelowTablet
+                  ? SUBMIT_APPLICATION_SHORT_LABEL
+                  : SUBMIT_APPLICATION_LABEL
+                : 'Publish'
+          }
           busy={false}
           // Not while the assistant writes: the document would only say to wait.
           disabled={loadedNote == null || writing}
           onClick={requestPublish}
           size="sm"
           testId="workspace-topbar-publish"
-          className={isBelowTablet ? 'h-8 gap-1.5 pl-3 pr-3.5 text-[13px]' : undefined}
+          // On a phone a short word alone, so it fits beside the view switch
+          // down to 360px wide.
+          icon={!isBelowTablet}
+          className={isBelowTablet ? 'h-8 px-3.5 text-[13px]' : undefined}
         />
       ) : null,
     [documentHidden, published, applying, loadedNote, writing, requestPublish, isBelowTablet]
