@@ -14,6 +14,7 @@ import { formatReviewScore } from '@/utils/number';
 import { useStorageKey } from '@/utils/storageKeys';
 import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
+import { PendingReviewChip } from './PendingReviewChip';
 import { PROPOSAL_REVIEW_EDITOR_ID } from './ProposalDiscussion';
 
 type PeerReview = NonNullable<Work['peerReviews']>[number];
@@ -27,9 +28,7 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
         {profile.fullName}
       </span>
       {pending ? (
-        <span className="rounded-full bg-gray-200/70 px-2 py-0.5 text-[11.5px] font-medium text-gray-600">
-          Pending
-        </span>
+        <PendingReviewChip className="bg-gray-200/70 px-2 py-0.5 text-[11.5px] text-gray-600" />
       ) : (
         review.score > 0 && (
           <span className="font-semibold text-gray-900">★ {formatReviewScore(review.score)}</span>

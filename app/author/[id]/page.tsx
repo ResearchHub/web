@@ -100,10 +100,10 @@ export default function AuthorProfilePage({ params }: { params: Promise<{ id: st
     });
   };
 
-  // A number in the left column opens its kind's tab, scrolled to where the
-  // tabs show if they're out of sight.
+  // A number in the left column opens its kind's tab (and the Moderation
+  // menu opens Moderation), scrolled to where the tabs show if they're out of sight.
   const workRef = useRef<HTMLDivElement>(null);
-  const openSection = (section: ProfileSection) => {
+  const openSection = (section: ProfileSection | 'moderation') => {
     changeTab(tabs.includes(section) ? section : tabs[0]);
     const work = workRef.current;
     if (!work) return;
@@ -167,6 +167,7 @@ export default function AuthorProfilePage({ params }: { params: Promise<{ id: st
               isSummaryLoading={isSummaryLoading}
               refetchAuthorInfo={refetchAuthorInfo}
               onOpen={openSection}
+              onOpenModeration={canModerate ? () => openSection('moderation') : undefined}
               onFundingGivenPublicChange={setFundingGivenPublic}
             />
           ) : (

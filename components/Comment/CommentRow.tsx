@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { AuthorBadge } from '@/components/ui/AuthorBadge';
+import { PendingReviewChip } from '@/components/work/ProposalActivity/PendingReviewChip';
 import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -95,6 +96,12 @@ export const CommentRow: FC<CommentRowProps> = ({
   const isVerified = createdBy.isVerified || author?.isVerified;
   const isReview = comment.commentType === 'REVIEW';
   const canTip = isFoundationUser(user?.id) && !isCurrentUserAuthor;
+  // Proposals' reviews count toward the score only once assessed; until then they say so.
+  const isPendingAssessment =
+    isReview &&
+    !comment.isAssessed &&
+    !comment.isRemoved &&
+    (work?.contentType ?? workContentType) === 'preregistration';
   const isAssessedByFoundation =
     isReview &&
     comment.isAssessed &&
@@ -168,6 +175,9 @@ export const CommentRow: FC<CommentRowProps> = ({
               )}
               {isVerified && <VerifiedBadge size="sm" showTooltip />}
               {isWorkAuthor && <AuthorBadge size="sm" />}
+              {isPendingAssessment && (
+                <PendingReviewChip className="whitespace-nowrap px-2 py-1 text-xs" />
+              )}
               {isEditor && <EditorBadge hubs={author?.editorOfHubs} size="sm" />}
               {isReview && (
                 <span className="flex items-center gap-1 text-xs text-gray-500">

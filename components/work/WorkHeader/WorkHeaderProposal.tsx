@@ -229,6 +229,7 @@ export function WorkHeaderProposal({
           cover={{
             imageUrl: displayedWork.image,
             badges: closedBadge,
+            zoomable: true,
           }}
           hideInsightsButton
         />

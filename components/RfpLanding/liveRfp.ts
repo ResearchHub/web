@@ -330,6 +330,16 @@ export function menuWork(work: Work): Work {
           contacts: (grant.contacts ?? []).map((c) => ({
             authorProfile: { id: c.authorProfile?.id },
           })),
+          // The moderator refund and DAF refund CSV items need the pool.
+          fundingPool: grant.fundingPool
+            ? {
+                id: grant.fundingPool.id,
+                status: grant.fundingPool.status,
+                acceptsDaf: grant.fundingPool.acceptsDaf,
+                amountHolding: grant.fundingPool.amountHolding,
+                dafAmountHolding: grant.fundingPool.dafAmountHolding,
+              }
+            : undefined,
         }
       : undefined,
   };

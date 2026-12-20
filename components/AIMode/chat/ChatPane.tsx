@@ -49,6 +49,12 @@ interface ChatPaneProps {
    * narrow for it to stand beside the chat.
    */
   readonly guideInline?: boolean;
+  /**
+   * Under the first message of the chat a new RFP or proposal started (on
+   * this page, or from the homepage): what that message set off, and where the
+   * chat has the screen to itself, the draft's questions. Null elsewhere.
+   */
+  readonly openingNote?: ReactNode;
 }
 
 /**
@@ -114,6 +120,7 @@ export function ChatPane({
   held = false,
   renderExecutionExtra,
   guideInline = false,
+  openingNote = null,
 }: ChatPaneProps) {
   const {
     chatId,
@@ -332,7 +339,9 @@ export function ChatPane({
   const body = (): ReactNode => {
     // Until the chat it starts has it (and while that chat opens).
     if (handOffSend && (content === 'start' || content === 'loading' || content === 'empty')) {
-      return <ChatTranscript chat={HANDOFF_CHAT} pendingSend={handOffSend} />;
+      return (
+        <ChatTranscript chat={HANDOFF_CHAT} pendingSend={handOffSend} openingNote={openingNote} />
+      );
     }
     switch (content) {
       case 'blocked':
@@ -401,6 +410,7 @@ export function ChatPane({
         pendingSend={chat.pendingSend}
         renderExecutionExtra={renderExecutionExtra}
         renderFailureActions={renderFailureActions}
+        openingNote={openingNote}
       />
     );
   };

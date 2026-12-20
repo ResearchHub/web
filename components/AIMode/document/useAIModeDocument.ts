@@ -114,6 +114,13 @@ function chatHasEditedNote(chat: AgentChat | null): boolean {
   );
 }
 
+/** A draft as the pane shows it. */
+interface ShownDraft {
+  readonly key: string;
+  readonly text: string;
+  readonly blocks: JSONContent[] | null;
+}
+
 /** The `edit_note` draft the active turn is composing, if any. */
 function currentEditDraft(
   execution: ChatExecution | null
@@ -222,10 +229,6 @@ export function useAIModeDocument({
     if (wasWorking && !assistantWorking) void refreshDetails();
   }, [assistantWorking, refreshDetails]);
 
-  const draft = currentEditDraft(latestExecution);
-  const draftText = draft?.text || null;
-  const draftBlocks = Array.isArray(draft?.blocks) ? draft.blocks : null;
-  const draftKey = `${latestExecution?.stream?.id}:${draft?.id}`;
   const turnActive = latestExecution != null && isActiveExecutionStatus(latestExecution.status);
   const phaseLabel = turnActive ? (latestExecution?.phase?.label ?? null) : null;
 
@@ -235,6 +238,30 @@ export function useAIModeDocument({
     (content != null && content.versionId > 0) ||
     (noteId != null && userWroteNoteId === noteId) ||
     chatHasEditedNote(chat);
+
+  // The stream drops a draft the moment it is complete, a beat before the
+  // version it becomes is saved. The first version has nothing under it to
+  // show meanwhile, so its draft stays up until that version exists.
+  const streamedDraft = currentEditDraft(latestExecution);
+  const lastDraftRef = useRef<{ executionId: number; draft: ShownDraft } | null>(null);
+  const liveDraft: ShownDraft | null = streamedDraft?.text
+    ? {
+        key: `${latestExecution?.stream?.id}:${streamedDraft.id}`,
+        text: streamedDraft.text,
+        blocks: Array.isArray(streamedDraft.blocks) ? streamedDraft.blocks : null,
+      }
+    : null;
+  useEffect(() => {
+    if (liveDraft != null && latestExecution != null) {
+      lastDraftRef.current = { executionId: latestExecution.id, draft: liveDraft };
+    }
+  });
+  const lastDraft =
+    turnActive && !hasWrittenVersion && lastDraftRef.current?.executionId === latestExecution.id
+      ? lastDraftRef.current.draft
+      : null;
+  const draft = liveDraft ?? lastDraft;
+  const draftText = draft?.text ?? null;
 
   const rename = useCallback(
     (title: string) => {
@@ -304,8 +331,8 @@ export function useAIModeDocument({
     hasWrittenVersion,
     markUserWrote,
     draftText,
-    draftBlocks,
-    draftKey,
+    draftBlocks: draft?.blocks ?? null,
+    draftKey: draft?.key ?? '',
     phaseLabel,
     reload: fetchNote,
   };

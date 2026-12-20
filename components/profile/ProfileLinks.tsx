@@ -56,12 +56,13 @@ export function profileLinksOf(author: AuthorProfile): ProfileLink[] {
     });
   }
   if (author.isXConnected && author.twitter) {
+    // The logo already says X, so the handle is the name.
     const handle = lastPathPart(author.twitter);
     links.push({
       key: 'x',
       icon: <FontAwesomeIcon icon={faXTwitter} className="h-[18px] w-[18px] text-black" />,
-      label: 'X',
-      handle: handle ? `@${handle}` : '',
+      label: handle ? `@${handle}` : 'X profile',
+      handle: '',
       href: withProtocol(author.twitter),
     });
   }

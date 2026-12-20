@@ -79,6 +79,8 @@ export function PublishPill() {
 
 /** Publish, for a draft proposal that answers an RFP. */
 export const SUBMIT_APPLICATION_LABEL = 'Submit application';
+/** The same, in a phone's top bar, which has no room for the whole of it. */
+export const SUBMIT_APPLICATION_SHORT_LABEL = 'Submit';
 
 type PublishingController = ReturnType<typeof usePublishingController>;
 
@@ -152,7 +154,8 @@ export function PublishRequest({
  * The blue button: a paper plane and its label. On hover it lifts, the blue
  * runs into indigo, a streak of light crosses it and the plane takes off and
  * lands again; with reduced motion only the colours change. While the
- * publish is under way a spinner stands in for the plane.
+ * publish is under way a spinner stands in for the plane. Without its icon,
+ * the label alone.
  */
 export function PublishAction({
   label,
@@ -160,6 +163,7 @@ export function PublishAction({
   disabled,
   onClick,
   size,
+  icon = true,
   testId = 'workspace-publish',
   className,
 }: {
@@ -169,6 +173,8 @@ export function PublishAction({
   readonly onClick: () => void;
   /** The floating pill, or the button inside the published pill and the top bar. */
   readonly size: 'lg' | 'sm';
+  /** The plane (or the spinner) before the label; off where only a word fits. */
+  readonly icon?: boolean;
   readonly testId?: string;
   readonly className?: string;
 }) {
@@ -212,22 +218,24 @@ export function PublishAction({
           />
         </>
       )}
-      <span
-        className={cn(
-          'relative flex shrink-0 items-center justify-center',
-          large ? 'h-4 w-4' : 'h-3.5 w-3.5'
-        )}
-      >
-        {busy ? (
-          <Loader size="sm" className="h-full w-full" />
-        ) : (
-          <Send
-            aria-hidden="true"
-            strokeWidth={2.25}
-            className={cn('h-full w-full', lively && 'motion-safe:group-hover:animate-take-off')}
-          />
-        )}
-      </span>
+      {icon && (
+        <span
+          className={cn(
+            'relative flex shrink-0 items-center justify-center',
+            large ? 'h-4 w-4' : 'h-3.5 w-3.5'
+          )}
+        >
+          {busy ? (
+            <Loader size="sm" className="h-full w-full" />
+          ) : (
+            <Send
+              aria-hidden="true"
+              strokeWidth={2.25}
+              className={cn('h-full w-full', lively && 'motion-safe:group-hover:animate-take-off')}
+            />
+          )}
+        </span>
+      )}
       <span className="relative whitespace-nowrap">{label}</span>
     </button>
   );

@@ -23,6 +23,8 @@ interface SelectProviderProps {
   setIsLoading?: (isLoading: boolean) => void;
   /** URL to redirect to after OAuth login */
   callbackUrl?: string;
+  /** Why to sign in now, in place of the usual line under the heading. */
+  reason?: string;
 }
 
 export default function SelectProvider({
@@ -36,6 +38,7 @@ export default function SelectProvider({
   showHeader = true,
   setIsLoading,
   callbackUrl,
+  reason,
 }: SelectProviderProps) {
   const emailInputRef = useAutoFocus<HTMLInputElement>(true);
   const { referralCode } = useReferral();
@@ -98,7 +101,7 @@ export default function SelectProvider({
       {showHeader && (
         <AuthScreenHeader
           title="Log in or sign up"
-          subtitle="Fund, publish and review open science."
+          subtitle={reason ?? 'Fund, publish and review open science.'}
         />
       )}
 
