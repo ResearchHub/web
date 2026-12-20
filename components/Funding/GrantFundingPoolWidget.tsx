@@ -288,7 +288,7 @@ export function GrantFundingPoolWidget({
       )}
 
       {fundingPool.amountRefunded.rsc > 0 && (
-        <p className="mt-1 text-center text-xs text-white/60">
+        <p className="mt-1 text-center text-xs text-gray-500">
           {format(fundingPool.amountRefunded)} refunded to contributors
         </p>
       )}
