@@ -61,6 +61,16 @@ export interface KeyInsightItem {
   fixNote: string | null;
   /** Editors only: the reviewers' majority; `null` on a tie or without answers. */
   suggestedOutcome: KeyInsightOutcome | null;
+  /** Added after a proposal update, because the update introduced it or it is urgent. */
+  newInUpdate: boolean;
+}
+
+/** How one proposal update changed the concerns: "2 resolved · 1 new · 3 open". */
+export interface KeyInsightUpdate {
+  at: string;
+  resolved: number;
+  new: number;
+  open: number;
 }
 
 export type KeyInsightOutcome = 'confirmed' | 'not_confirmed';
@@ -93,6 +103,8 @@ export interface KeyInsightData {
   recheckedAt: string | null;
   /** The proposal's authors and editors: weaknesses resolved by updates, and still open. */
   weaknessCounts: { resolved: number; open: number } | null;
+  /** The proposal's authors and editors: one entry per proposal update, newest first. */
+  updates: KeyInsightUpdate[];
 }
 
 export type KeyInsightRecheckStatus = 'pending' | 'done' | 'skipped_limit' | 'failed';
@@ -187,6 +199,20 @@ function transformWeaknessCounts(raw: unknown): KeyInsightData['weaknessCounts']
   return resolved === null || open === null ? null : { resolved, open };
 }
 
+function transformUpdates(raw: unknown): KeyInsightUpdate[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((u) => {
+    if (u == null || typeof u !== 'object') return [];
+    const o = u as Record<string, unknown>;
+    const at = strOrNull(o.at);
+    const resolved = numOrNull(o.resolved);
+    const added = numOrNull(o.new);
+    const open = numOrNull(o.open);
+    if (!at || resolved === null || added === null || open === null) return [];
+    return [{ at, resolved, new: added, open }];
+  });
+}
+
 function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightItem | null {
   const itemTypeRaw = raw.item_type;
   if (itemTypeRaw !== 'strength' && itemTypeRaw !== 'weakness') return null;
@@ -210,6 +236,7 @@ function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightIte
     fixSuggestedAt: strOrNull(raw.fix_suggested_at),
     fixNote: strOrNull(raw.fix_note),
     suggestedOutcome: oneOf(raw.suggested_outcome, ['confirmed', 'not_confirmed'] as const),
+    newInUpdate: raw.new_in_update === true,
   };
 }
 
@@ -260,6 +287,7 @@ export function transformKeyInsight(raw: unknown): KeyInsightData | null {
     recheckStatus: oneOf(o.recheck_status, ['pending', 'done', 'skipped_limit', 'failed'] as const),
     recheckedAt: strOrNull(o.rechecked_at),
     weaknessCounts: transformWeaknessCounts(o.weakness_counts),
+    updates: transformUpdates(o.updates),
   };
 }
 

@@ -28,6 +28,7 @@ import {
   decidedChecks,
   inactiveNote,
   plural,
+  updateLine,
   verdictCounts,
   VERDICT_LABELS,
   type KeyInsightsView,
@@ -231,7 +232,12 @@ export function KeyInsightsDetails({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-100 px-4 py-2.5 text-xs text-gray-600">
-        <span>{stamp}</span>
+        <span>
+          {stamp}
+          {view.lastUpdate && (
+            <span className="text-gray-500"> · {updateLine(view.lastUpdate)}</span>
+          )}
+        </span>
         <button
           type="button"
           onClick={() => onShowTab('reviews')}
@@ -365,6 +371,11 @@ function InsightRow({
             <span className="sr-only">{isStrength ? 'Strength: ' : 'Concern: '}</span>
             {label || description}
           </span>
+          {item.newInUpdate && !inactive && !chip && (
+            <span className="inline-flex items-center whitespace-nowrap rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700">
+              New in this update
+            </span>
+          )}
           {chip && (
             <span
               className={cn(

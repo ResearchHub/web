@@ -2,6 +2,7 @@ import type {
   KeyInsightCheck,
   KeyInsightItem,
   KeyInsightOutcome,
+  KeyInsightUpdate,
   ProposalReview,
 } from '@/types/aiPeerReview';
 import { formatDate } from '@/utils/date';
@@ -31,6 +32,8 @@ export interface KeyInsightsView {
   bountyId: number | null;
   /** A run is going: the last completed insights stay, marked "Updating". */
   isUpdating: boolean;
+  /** The authors and editors: how the last proposal update changed the concerns. */
+  lastUpdate: KeyInsightUpdate | null;
 }
 
 const RUNNING = ['pending', 'processing'];
@@ -88,12 +91,23 @@ export function buildKeyInsightsView(
     isUpdating:
       RUNNING.includes(review.status) ||
       (keyInsight.status !== null && RUNNING.includes(keyInsight.status)),
+    lastUpdate: keyInsight.updates[0] ?? null,
   };
 }
 
 /** Every point a reader sees, for "Show all N". */
 export function shownCount(view: KeyInsightsView): number {
   return view.strengths.length + view.weaknesses.length + view.inReview.length;
+}
+
+/** "Last update: 2 resolved · 1 new · 3 open", leaving out what is zero but the open count. */
+export function updateLine(update: KeyInsightUpdate): string {
+  const parts = [
+    update.resolved > 0 ? `${update.resolved} resolved` : null,
+    update.new > 0 ? `${update.new} new` : null,
+    `${update.open} open`,
+  ].filter(Boolean);
+  return `Last update: ${parts.join(' · ')}`;
 }
 
 export function plural(count: number, one: string, many: string): string {
