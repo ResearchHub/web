@@ -1,9 +1,9 @@
-import { Button } from '@/components/ui/Button';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXTwitter, faLinkedin, faBluesky } from '@fortawesome/free-brands-svg-icons';
 import { Link, Check } from 'lucide-react';
-import { useState } from 'react';
-import { ShareAction, SHARE_CONFIGS } from '@/components/modals/ShareModal'; // adjust import as needed
+import { type ReactNode, useState } from 'react';
+import { cn } from '@/utils/styles';
+import { ShareAction, SHARE_CONFIGS } from '@/components/modals/ShareModal';
 import AnalyticsService, { LogEvent, LogEventValue } from '@/services/analytics.service';
 
 interface SocialShareButtonsProps {
@@ -86,73 +86,64 @@ export function SocialShareButtons({
     }
   };
 
-  const buttons = [
-    ...(showCopyButton
-      ? [
-          {
-            key: 'copy',
-            component: (
-              <Button
-                key="copy"
-                variant="outlined"
-                className="w-full relative"
-                onClick={() => handleShare('copy')}
-              >
-                {copied ? <Check className="h-4 w-4" /> : <Link className="h-4 w-4" />}
-                {copied && (
-                  <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-gray-700 text-white text-xs px-2 py-1 rounded">
-                    Copied!
-                  </span>
-                )}
-              </Button>
-            ),
-          },
-        ]
-      : []),
+  // A tile per place: the brand's mark on its colour, and its name.
+  const targets: {
+    key: 'linkedin' | 'x' | 'bluesky' | 'copy';
+    label: string;
+    icon: ReactNode;
+    tone: string;
+  }[] = [
     {
-      key: 'linkedin',
-      component: (
-        <Button
-          key="linkedin"
-          variant="outlined"
-          className="w-full"
-          onClick={() => handleShare('linkedin')}
-        >
-          <FontAwesomeIcon icon={faLinkedin} size="lg" />
-        </Button>
-      ),
+      key: 'x',
+      label: 'X',
+      icon: <FontAwesomeIcon icon={faXTwitter} className="h-4 w-4" />,
+      tone: 'bg-black',
     },
     {
-      key: 'twitter',
-      component: (
-        <Button
-          key="twitter"
-          variant="outlined"
-          className="w-full"
-          onClick={() => handleShare('x')}
-        >
-          <FontAwesomeIcon icon={faXTwitter} size="lg" />
-        </Button>
-      ),
+      key: 'linkedin',
+      label: 'LinkedIn',
+      icon: <FontAwesomeIcon icon={faLinkedin} className="h-4 w-4" />,
+      tone: 'bg-[#0A66C2]',
     },
     {
       key: 'bluesky',
-      component: (
-        <Button
-          key="bluesky"
-          variant="outlined"
-          className="w-full"
-          onClick={() => handleShare('bluesky')}
-        >
-          <FontAwesomeIcon icon={faBluesky} size="lg" />
-        </Button>
-      ),
+      label: 'Bluesky',
+      icon: <FontAwesomeIcon icon={faBluesky} className="h-4 w-4" />,
+      tone: 'bg-[#1185FE]',
     },
+    ...(showCopyButton
+      ? [
+          {
+            key: 'copy' as const,
+            label: copied ? 'Copied' : 'Copy link',
+            icon: copied ? <Check className="h-4 w-4" /> : <Link className="h-4 w-4" />,
+            tone: 'bg-gray-700',
+          },
+        ]
+      : []),
   ];
 
   return (
-    <div className={`mt-2 grid gap-3 w-full ${showCopyButton ? 'grid-cols-4' : 'grid-cols-3'}`}>
-      {buttons.map((button) => button.component)}
+    <div className={cn('grid w-full gap-2', showCopyButton ? 'grid-cols-4' : 'grid-cols-3')}>
+      {targets.map((target) => (
+        <button
+          key={target.key}
+          type="button"
+          onClick={() => handleShare(target.key)}
+          className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2 py-2.5 text-sm sm:flex-row sm:gap-2.5 sm:px-3 font-medium text-gray-800 transition-colors hover:border-gray-300 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        >
+          <span
+            className={cn(
+              'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white',
+              target.tone
+            )}
+            aria-hidden="true"
+          >
+            {target.icon}
+          </span>
+          {target.label}
+        </button>
+      ))}
     </div>
   );
 }
