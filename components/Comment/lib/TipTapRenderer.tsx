@@ -224,10 +224,11 @@ const TipTapRenderer: React.FC<TipTapRendererProps> = ({
   // whose anchor text equals the href become `richLink` nodes so they
   // render with the same inline preview + hover surface as freshly pasted
   // links. Idempotent — already-converted docs pass through unchanged.
-  // Skip when link previews are disabled.
+  // With link previews off, those chips become plain links instead, so a
+  // URL pasted inside prose (saved as bare text) is still clickable.
   documentContent = showLinkPreviews
     ? normalizeRichLinks(documentContent)
-    : demoteRichLinks(documentContent);
+    : demoteRichLinks(normalizeRichLinks(documentContent));
 
   // If truncation is enabled, extract the full text to check length
   let shouldTruncate = false;
