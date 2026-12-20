@@ -21,6 +21,7 @@ import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
 import { buildWorkUrl } from '@/utils/url';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import toast from 'react-hot-toast';
+import { OtherProposals } from './OtherProposals';
 import { RfpHoverCard } from './RfpHoverCard';
 import { WorkHeader } from './WorkHeader';
 import { ProposalHero } from '@/components/work/ProposalHero/ProposalHero';
@@ -54,7 +55,12 @@ function InResponseTo({ work }: { work: Work }) {
     ) : (
       <span className="font-medium text-gray-900">{title}</span>
     );
-  return <p className="min-w-0 text-[13.5px] leading-5 text-gray-500">In response to {name}</p>;
+  return (
+    <p className="min-w-0 text-[13.5px] leading-5 text-gray-500">
+      In response to {name}
+      <OtherProposals work={work} />
+    </p>
+  );
 }
 
 /**
@@ -223,6 +229,7 @@ export function WorkHeaderProposal({
           cover={{
             imageUrl: displayedWork.image,
             badges: closedBadge,
+            zoomable: true,
           }}
           hideInsightsButton
         />

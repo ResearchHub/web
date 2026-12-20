@@ -102,7 +102,10 @@ export interface Backer {
 
 /** A proposal sent to the RFP, from its grant's applications. */
 export interface RfpProposal {
+  /** The application's id. */
   id: number;
+  /** The proposal's post. */
+  postId: number;
   title: string;
   href: string;
   /** The proposal's cover image, when it has one. */
@@ -134,6 +137,7 @@ export function rfpProposals(grant: Grant | undefined | null): RfpProposal[] {
     return [
       {
         id: a.id,
+        postId: a.preregistrationPostId,
         title,
         href: buildWorkUrl({
           id: a.preregistrationPostId,
@@ -326,6 +330,16 @@ export function menuWork(work: Work): Work {
           contacts: (grant.contacts ?? []).map((c) => ({
             authorProfile: { id: c.authorProfile?.id },
           })),
+          // The moderator refund and DAF refund CSV items need the pool.
+          fundingPool: grant.fundingPool
+            ? {
+                id: grant.fundingPool.id,
+                status: grant.fundingPool.status,
+                acceptsDaf: grant.fundingPool.acceptsDaf,
+                amountHolding: grant.fundingPool.amountHolding,
+                dafAmountHolding: grant.fundingPool.dafAmountHolding,
+              }
+            : undefined,
         }
       : undefined,
   };

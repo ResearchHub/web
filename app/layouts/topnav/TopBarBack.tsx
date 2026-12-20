@@ -2,6 +2,7 @@
 
 import { ArrowLeft } from 'lucide-react';
 import { useSmartBack } from '@/hooks/useSmartBack';
+import { cn } from '@/utils/styles';
 
 /**
  * The detail pages, opened from a feed, a list or a link, by address, each
@@ -23,6 +24,9 @@ export function backFallbackAt(pathname: string): string | null {
   return DETAIL_PAGES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? null;
 }
 
+/** The way back's footprint, its icon in line with the page's left edge. */
+const BACK_SPACE = '-ml-2 h-9 w-9 shrink-0';
+
 /**
  * The way back, first in the top bar: a plain arrow like the bar's other icon
  * buttons, its icon in line with the page's left edge. From tablet up it sits
@@ -37,9 +41,17 @@ export function TopBarBackButton({ fallbackHref }: { readonly fallbackHref: stri
       onClick={goBack}
       aria-label="Back"
       title="Back"
-      className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 tablet:translate-y-1"
+      className={cn(
+        BACK_SPACE,
+        'flex items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-gray-100 tablet:translate-y-1'
+      )}
     >
       <ArrowLeft className="h-5 w-5" aria-hidden="true" />
     </button>
   );
+}
+
+/** The way back's place, empty, on pages without one, so the logo sits where it does with it. */
+export function TopBarBackSpace() {
+  return <span aria-hidden className={BACK_SPACE} />;
 }

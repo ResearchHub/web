@@ -10,6 +10,8 @@ import {
   Search,
   RotateCcw,
   UserRoundPlus,
+  Undo2,
+  FileDown,
 } from 'lucide-react';
 import { BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { Work } from '@/types/work';
@@ -18,6 +20,7 @@ import { useAuthenticatedAction } from '@/contexts/AuthModalContext';
 import { useRouter } from 'next/navigation';
 import { useCloseFundraise, useCompleteFundraise, useReopenFundraise } from '@/hooks/useFundraise';
 import { GrantModerationService } from '@/services/grant-moderation.service';
+import { FundingPoolService } from '@/services/funding-pool.service';
 import { handleDownload } from '@/utils/download';
 import { documentTarget, workspaceHref } from '@/components/AIMode/workspaceUrl';
 import { FundraiseModalConfig } from './WorkHeaderModals';
@@ -55,6 +58,7 @@ export function useWorkHeaderMenuItems({
   const [isCloseGrantModalOpen, setIsCloseGrantModalOpen] = useState(false);
   const [isClosingGrant, setIsClosingGrant] = useState(false);
   const [isInviteExpertsModalOpen, setIsInviteExpertsModalOpen] = useState(false);
+  const [isRefundPoolModalOpen, setIsRefundPoolModalOpen] = useState(false);
 
   const grant = work.grant;
   const canCloseGrant =
@@ -62,6 +66,40 @@ export function useWorkHeaderMenuItems({
     work.contentType === 'funding_request' &&
     grant?.status === 'OPEN' &&
     !!grant?.id;
+  // A pool can be refunded once its RFP is closed (or completed) and it still
+  // holds money. A passed deadline doesn't count. The backend checks the same.
+  const pool = grant?.fundingPool;
+  const isGrantClosed = grant?.status === 'CLOSED' || grant?.status === 'COMPLETED';
+  const canRefundPool =
+    isModerator &&
+    work.contentType === 'funding_request' &&
+    isGrantClosed &&
+    !!pool?.id &&
+    (pool.amountHolding.rsc > 0 || pool.dafAmountHolding.usd > 0);
+  const canDownloadDafRefunds =
+    isModerator &&
+    work.contentType === 'funding_request' &&
+    !!pool?.id &&
+    pool.status === 'CLOSED' &&
+    pool.acceptsDaf;
+
+  const downloadDafRefunds = useCallback(async () => {
+    if (!pool?.id) return;
+    try {
+      const blob = await FundingPoolService.getDafRefundsCsv(pool.id);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `funding_pool_${pool.id}_daf_refunds.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Could not download the DAF refunds');
+    }
+  }, [pool?.id]);
+
   const canInviteExperts =
     work.contentType === 'funding_request' && grant?.status === 'OPEN' && !!grant?.id && canEdit;
 
@@ -199,6 +237,24 @@ export function useWorkHeaderMenuItems({
           <span>Close RFP</span>
         </BaseMenuItem>
       )}
+      {canRefundPool && (
+        <BaseMenuItem
+          onSelect={() =>
+            executeAuthenticatedAction(() => {
+              setIsRefundPoolModalOpen(true);
+            })
+          }
+        >
+          <Undo2 className="h-4 w-4 mr-2" />
+          <span>Refund pool contributors</span>
+        </BaseMenuItem>
+      )}
+      {canDownloadDafRefunds && (
+        <BaseMenuItem onSelect={downloadDafRefunds}>
+          <FileDown className="h-4 w-4 mr-2" />
+          <span>Download DAF refunds</span>
+        </BaseMenuItem>
+      )}
       {isModerator && work.contentType === 'preregistration' && metadata.fundraising?.id && (
         <>
           <BaseMenuItem
@@ -278,5 +334,8 @@ export function useWorkHeaderMenuItems({
     showInviteExpertsModal: isInviteExpertsModalOpen,
     closeInviteExpertsModal: () => setIsInviteExpertsModalOpen(false),
     inviteExpertsGrantId: grant?.id,
+    showRefundPoolModal: isRefundPoolModalOpen,
+    closeRefundPoolModal: () => setIsRefundPoolModalOpen(false),
+    refundPoolId: canRefundPool ? pool?.id : undefined,
   };
 }

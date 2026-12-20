@@ -104,6 +104,9 @@ function Menu({
         showInviteExpertsModal={menu.showInviteExpertsModal}
         onCloseInviteExpertsModal={menu.closeInviteExpertsModal}
         inviteExpertsGrantId={menu.inviteExpertsGrantId}
+        showRefundPoolModal={menu.showRefundPoolModal}
+        onCloseRefundPoolModal={menu.closeRefundPoolModal}
+        refundPoolId={menu.refundPoolId}
       />
     </>
   );

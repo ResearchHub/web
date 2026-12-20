@@ -3,12 +3,12 @@
 import { Fragment, useRef, useEffect, useState } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import Confetti from 'react-confetti';
-import { PartyPopper, Copy, Share } from 'lucide-react';
+import { PartyPopper, Copy, Share, Check, Link2, X } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
 import SocialShareButtons from '@/components/SocialShareButtons';
 import SharePostPreview from '@/components/SharePostPreview';
 import { FULL_DRAWER_HEIGHT, SwipeableDrawer } from '@/components/ui/SwipeableDrawer';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import { cn } from '@/utils/styles';
 import { useGeneratedSharePost } from '@/hooks/useGeneratedSharePost';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 
@@ -190,28 +190,28 @@ export default function ShareModal({
     onClose();
   };
 
+  // The link in a quiet field, with the copy button at its end.
   const copyLinkRow = (
-    <div className="mt-1 flex rounded-md shadow-sm">
+    <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 py-1.5 pl-3 pr-1.5">
+      <Link2 className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
       <input
         type="text"
         name="share-url"
         id="share-url"
-        className="focus:ring-blue-500 focus:border-blue-500 flex-1 rounded-none rounded-l-md text-sm border border-gray-300 bg-gray-50 p-2"
+        aria-label="Link"
+        className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-gray-700 focus:outline-none focus:ring-0"
         value={url}
+        onFocus={(event) => event.target.select()}
         readOnly
       />
-      <button
-        onClick={handleCopy}
-        className="relative -ml-px inline-flex items-center space-x-2 px-4 py-2 rounded-r-md border border-gray-300 bg-rhBlue-500 text-white text-sm font-medium hover:bg-rhBlue-600 focus:outline-none focus:ring-1 focus:ring-rhBlue-500 focus:border-rhBlue-500"
-      >
-        <Copy size={16} />
-        <span>Copy</span>
-        {copied && (
-          <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-gray-700 text-white text-xs px-2 py-1 rounded">
-            Copied!
-          </span>
+      <Button size="md" onClick={handleCopy} className="shrink-0 gap-1.5">
+        {copied ? (
+          <Check className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <Copy className="h-4 w-4" aria-hidden="true" />
         )}
-      </button>
+        {copied ? 'Copied' : 'Copy link'}
+      </Button>
     </div>
   );
 
@@ -226,67 +226,42 @@ export default function ShareModal({
     />
   );
 
-  // The same content in the phone's drawer and the desktop's dialog. The
-  // drawer's header carries the title, so its body starts on the description.
+  // The same body in the phone's drawer and the desktop's dialog: the post
+  // to share (an AI draft for proposals and RFPs), where to share it, and
+  // the link. The drawer's header carries the title; the dialog's own header
+  // also carries the description.
   const shareContent = (
-    <>
-      {isMobile ? (
-        displayData && !hasAiPost && <p className="mb-6 text-gray-500">{displayData.description}</p>
-      ) : (
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-14 w-14 flex items-center justify-center rounded-full bg-blue-100">
-            <config.IconComponent size={36} color="#3B82F6" />
-          </div>
-
-          {displayData && (
-            <>
-              <h2 className="text-2xl font-bold text-gray-800">{displayData.title}</h2>
-              {!hasAiPost && <p className="text-gray-500 mt-2 px-4">{displayData.description}</p>}
-            </>
-          )}
-        </div>
+    <div className="space-y-6">
+      {isMobile && displayData && !hasAiPost && (
+        <p className="text-sm text-gray-600">{displayData.description}</p>
       )}
 
-      {hasAiPost ? (
-        <>
-          <div className={cn(!isMobile && 'mt-6')}>
-            <SharePostPreview
-              text={previewText}
-              isGenerated={generated.text !== null}
-              docTitle={docTitle}
-              url={url}
-              imageUrl={previewImageUrl}
-              onChange={setDraft}
-            />
-          </div>
-
-          <div className="mt-6">
-            <p className="text-sm font-medium text-gray-700 text-center">Share on:</p>
-            <SocialShareButtons
-              action={action}
-              docTitle={docTitle}
-              url={url}
-              text={previewText ?? fallbackText}
-              addUtm={false}
-            />
-          </div>
-
-          <div className="mt-6">
-            <p className="text-sm font-medium text-gray-700 text-center">Or copy the link:</p>
-            {copyLinkRow}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className={cn(!isMobile && 'mt-6')}>{copyLinkRow}</div>
-
-          <div className="mt-6">
-            <p className="text-sm font-medium text-gray-700 text-center">Or share directly on:</p>
-            <SocialShareButtons action={action} docTitle={docTitle} url={url} />
-          </div>
-        </>
+      {hasAiPost && (
+        <SharePostPreview
+          text={previewText}
+          isGenerated={generated.text !== null}
+          docTitle={docTitle}
+          url={url}
+          imageUrl={previewImageUrl}
+          onChange={setDraft}
+        />
       )}
-    </>
+
+      <section>
+        <h3 className="mb-2 text-sm font-medium text-gray-900">Share to</h3>
+        <SocialShareButtons
+          action={action}
+          docTitle={docTitle}
+          url={url}
+          {...(hasAiPost ? { text: previewText ?? fallbackText, addUtm: false } : {})}
+        />
+      </section>
+
+      <section>
+        <h3 className="mb-2 text-sm font-medium text-gray-900">Or copy the link</h3>
+        {copyLinkRow}
+      </section>
+    </div>
   );
 
   // Phones get the whole screen, as a sheet that swipes down to close. Every
@@ -330,7 +305,7 @@ export default function ShareModal({
         </Transition.Child>
 
         <div className="fixed inset-0 overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 text-center">
+          <div className="flex min-h-full items-center justify-center p-4">
             <Transition.Child
               as={Fragment}
               enter="ease-out duration-300"
@@ -342,24 +317,35 @@ export default function ShareModal({
             >
               <Dialog.Panel
                 ref={modalRef}
-                className="bg-white rounded-lg shadow-xl w-full max-w-md p-8 relative overflow-hidden"
+                className="relative w-full max-w-[560px] overflow-hidden rounded-2xl bg-white text-left shadow-xl"
               >
                 {confetti}
-                <button
-                  onClick={handleClose}
-                  className="absolute top-3 right-3 p-2 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 focus:outline-none transition-colors duration-200 z-10"
-                >
-                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                </button>
+                <div className="flex items-start gap-3 border-b border-gray-100 px-6 pb-4 pt-5">
+                  {/* A celebration gets its icon; a plain share needs none. */}
+                  {action !== 'USER_SHARED_DOCUMENT' && (
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+                      <config.IconComponent className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <Dialog.Title className="text-lg font-semibold text-gray-900">
+                      {displayData?.title}
+                    </Dialog.Title>
+                    {displayData && !hasAiPost && (
+                      <p className="mt-1 text-sm text-gray-600">{displayData.description}</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    aria-label="Close"
+                    className="-mr-2 -mt-1 shrink-0 rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none"
+                  >
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
 
-                {shareContent}
+                <div className="px-6 pb-6 pt-5">{shareContent}</div>
               </Dialog.Panel>
             </Transition.Child>
           </div>

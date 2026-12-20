@@ -1,6 +1,11 @@
 import { ApiClient } from './client';
 import { roundRscAmount } from './lib/serviceUtils';
-import { FundingPool, transformFundingPool } from '@/types/grant';
+import {
+  FundingPool,
+  FundingPoolRefundPreview,
+  transformFundingPool,
+  transformFundingPoolRefundPreview,
+} from '@/types/grant';
 import { ID } from '@/types/root';
 
 export interface CreateFundingPoolContributionParams {
@@ -104,5 +109,38 @@ export class FundingPoolService {
       application_id: params.applicationId,
     });
     return transformFundingPool(response);
+  }
+
+  /**
+   * Moderators only: what a refund would return to each contributor.
+   * Changes nothing.
+   *
+   * @param poolId - Funding pool id
+   */
+  static async getRefundPreview(poolId: ID): Promise<FundingPoolRefundPreview> {
+    const response = await ApiClient.get<any>(`${this.POOL_BASE_PATH}/${poolId}/refund_preview/`);
+    return transformFundingPoolRefundPreview(response);
+  }
+
+  /**
+   * Moderators only: close the pool and return its unallocated money to
+   * contributors. Takes no input; the backend works out who gets what.
+   *
+   * @param poolId - Funding pool id
+   * @returns The updated funding pool
+   */
+  static async refund(poolId: ID): Promise<FundingPool> {
+    const response = await ApiClient.post<any>(`${this.POOL_BASE_PATH}/${poolId}/refund/`, {});
+    return transformFundingPool(response);
+  }
+
+  /**
+   * Moderators only: CSV of refunded donor-advised fund gifts, for staff to
+   * return through Endaoment.
+   *
+   * @param poolId - Funding pool id
+   */
+  static async getDafRefundsCsv(poolId: ID): Promise<Blob> {
+    return ApiClient.getBlob(`${this.POOL_BASE_PATH}/${poolId}/daf_refunds.csv/`);
   }
 }

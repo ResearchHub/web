@@ -16,6 +16,8 @@ interface AuthContentProps {
   modalView?: boolean;
   /** URL to redirect to after Google OAuth login */
   callbackUrl?: string;
+  /** Why to sign in now, in place of the first screen's usual line. */
+  reason?: string;
 }
 
 export default function AuthContent({
@@ -26,6 +28,7 @@ export default function AuthContent({
   showHeader = true,
   modalView = false,
   callbackUrl,
+  reason,
 }: AuthContentProps) {
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
   const [email, setEmail] = useState('');
@@ -62,6 +65,7 @@ export default function AuthContent({
           onContinue={() => setScreen('LOGIN')}
           onSignup={() => setScreen('SIGNUP')}
           isLoading={isLoading}
+          reason={reason}
         />
       )}
       {screen === 'LOGIN' && (

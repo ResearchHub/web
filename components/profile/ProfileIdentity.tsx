@@ -1,10 +1,11 @@
 'use client';
 
-import { Avatar } from '@/components/ui/Avatar';
+import type { ReactNode } from 'react';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import type { AuthorProfile, Education } from '@/types/authorProfile';
 import type { AuthorProfileSummary } from '@/types/authorProfileSummary';
 import { formatDate } from '@/utils/date';
+import { ProfilePhoto } from './ProfilePhoto';
 import { ProfileRoleChips } from './ProfileRoleChips';
 
 /** The education a profile leads with: the one marked public, else the first. */
@@ -19,16 +20,19 @@ function primaryEducation(educations: readonly Education[] = []): string {
 }
 
 /**
- * Who the person is: a large photo, then the name with its tick, their roles
- * side by side on the line under it, their headline, and one line with their
- * degree and when they joined.
+ * Who the person is: a large photo, which opens bigger, with the viewer's
+ * `actions` (Edit profile, moderators' tools) on a row right under it; then
+ * the name with its tick, their roles side by side on the line under it,
+ * their headline, and one line with their degree and when they joined.
  */
 export function ProfileIdentity({
   author,
   summary,
+  actions,
 }: {
   readonly author: AuthorProfile;
   readonly summary: AuthorProfileSummary | null;
+  readonly actions?: ReactNode;
 }) {
   const facts = [
     primaryEducation(author.education),
@@ -37,7 +41,10 @@ export function ProfileIdentity({
 
   return (
     <div className="flex flex-col items-start gap-4">
-      <Avatar src={author.profileImage} alt={author.fullName} size={112} disableTooltip />
+      <div className="flex flex-col items-start gap-3">
+        <ProfilePhoto src={author.profileImage} name={author.fullName} />
+        {actions}
+      </div>
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="inline-flex items-center gap-1.5 text-[22px] font-bold leading-tight tracking-tight text-navy lg:!text-2xl">
           {author.fullName}
