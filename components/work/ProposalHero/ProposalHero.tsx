@@ -63,7 +63,7 @@ export function ProposalHero({
                 <div className="min-w-0 self-start">
                   {/* Trimmed to the capitals' top, where supported, so the
                       letters and the picture start on one line. */}
-                  <h1 className="text-pretty text-[26px] font-semibold leading-[1.15] tracking-tight text-gray-900 lg:text-[28px] lg:[text-box:trim-start_cap_alphabetic]">
+                  <h1 className="text-pretty text-[28px] font-semibold leading-[1.15] tracking-tight text-gray-900 lg:text-[32px] lg:[text-box:trim-start_cap_alphabetic]">
                     {work.title}
                   </h1>
                   <ProposalByline work={work} metadata={metadata} inHero className="mt-3" />
