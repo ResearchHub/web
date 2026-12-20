@@ -616,7 +616,7 @@ export function getActivityCta(entry: FeedEntry, work: ActivityWork): ActivityCt
     return pool?.status === 'OPEN'
       ? {
           kind: 'fund-pool',
-          label: 'Add to pool',
+          label: 'Fund',
           fundingPool: pool,
           organization: work.grant?.organization || undefined,
           isPrize: isAwardFeedEntry(entry),

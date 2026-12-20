@@ -6,7 +6,8 @@ import { useSession } from 'next-auth/react';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 
 interface AuthModalContextType {
-  showAuthModal: (onSuccess?: () => void) => void;
+  /** `reason` takes the place of the form's usual line under its heading: why to sign in now. */
+  showAuthModal: (onSuccess?: () => void, reason?: string) => void;
   hideAuthModal: () => void;
 }
 
@@ -23,9 +24,11 @@ export function useAuthModalContext() {
 export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | undefined>();
+  const [reason, setReason] = useState<string | undefined>();
 
-  const showAuthModal = useCallback((onSuccess?: () => void) => {
+  const showAuthModal = useCallback((onSuccess?: () => void, why?: string) => {
     setIsOpen(true);
+    setReason(why);
     AnalyticsService.logEvent(LogEvent.AUTH_MODAL_OPENED);
     setPendingAction(() => onSuccess);
   }, []);
@@ -46,7 +49,12 @@ export function AuthModalProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthModalContext.Provider value={{ showAuthModal, hideAuthModal }}>
       {children}
-      <AuthModal isOpen={isOpen} onClose={hideAuthModal} onSuccess={handleSuccess} />
+      <AuthModal
+        isOpen={isOpen}
+        onClose={hideAuthModal}
+        onSuccess={handleSuccess}
+        reason={reason}
+      />
     </AuthModalContext.Provider>
   );
 }

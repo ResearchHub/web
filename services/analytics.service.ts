@@ -66,7 +66,6 @@ export const LogEvent = {
   // what each carries.
   HOME_LANDING_PAGE_VIEWED: 'home_landing_page_viewed',
   HOME_MEMBER_PAGE_VIEWED: 'home_member_page_viewed',
-  HOME_HERO_CLOSED: 'home_hero_closed',
   HOME_PROMPT_STARTED: 'home_prompt_started',
   HOME_PROMPT_SUBMITTED: 'home_prompt_submitted',
   HOME_PROMPT_EMPTY: 'home_prompt_empty',

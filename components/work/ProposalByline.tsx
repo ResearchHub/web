@@ -1,18 +1,15 @@
 'use client';
 
-import Link from 'next/link';
 import { Lock, Star } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { AuthorList } from '@/components/ui/AuthorList';
-import { useShowProposalTab } from '@/components/work/lib/workTabs';
-import { useWorkTab } from '@/components/work/WorkHeader/WorkTabContext';
+import { useProposalDiscussion } from '@/components/work/ProposalActivity/ProposalDiscussion';
+import { BYLINE_CHIP_CLASS, BYLINE_LINK_CHIP_CLASS } from '@/components/work/lib/bylineChip';
 import {
-  BYLINE_BOX_CLASS,
-  BYLINE_CHIP_CLASS,
-  BYLINE_LINK_CHIP_CLASS,
-} from '@/components/work/lib/bylineChip';
-import { getLinkedGrantLink } from '@/components/work/lib/linkedGrant';
-import { getWorkReviewScore } from '@/components/work/lib/reviewScore';
+  getAssessedReviewScore,
+  splitReviewsByAssessment,
+} from '@/components/work/lib/reviewScore';
+import { NonprofitSection } from '@/components/work/components/NonprofitSection';
 import { toAuthorListAuthors } from '@/components/work/lib/workAuthors';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
@@ -22,26 +19,35 @@ import { pluralizeSuffix } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
 
 /**
- * Over a proposal's Proposal tab: who proposes it, with the lead author's
- * face, then chips for its review score, when it was posted, the RFP it
- * answers (below lg, where the sidebar is hidden), whether it went in
- * privately, and its DOI. The other tabs open straight on their content.
+ * Under a proposal's title: who proposes it, with the lead author's face, then
+ * chips for the nonprofit the money goes to, its review score, which opens
+ * the reviews, when it was posted, whether it went in privately, and its DOI.
  */
-export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkMetadata }) {
-  const showTab = useShowProposalTab(work);
-  const { activeTab } = useWorkTab();
+export function ProposalByline({
+  work,
+  metadata,
+  inHero = false,
+  className,
+}: {
+  work: Work;
+  metadata: WorkMetadata;
+  /**
+   * In the hero across the page (ProposalHero). The column's own byline shows
+   * on phones only, where there is no hero.
+   */
+  inHero?: boolean;
+  className?: string;
+}) {
+  const { openDiscussion } = useProposalDiscussion();
 
   const lead = work.authors[0]?.authorProfile;
-  const reviewScore = getWorkReviewScore(work, metadata);
-  const reviewCount = work.peerReviews?.length ?? 0;
+  // Only assessed reviews count; pending ones wait on the Reviews tab.
+  const reviewScore = getAssessedReviewScore(work);
+  const reviewCount = splitReviewsByAssessment(work).assessed.length;
   const postedDate = work.publishedDate || work.createdDate;
 
-  const { title: grantTitle, href: grantHref } = getLinkedGrantLink(work);
-
-  if (activeTab !== 'paper') return null;
-
   return (
-    <div className={BYLINE_BOX_CLASS}>
+    <div className={cn('mt-4', !inHero && 'tablet:hidden', className)}>
       {lead && (
         <div className="flex items-center gap-3">
           {/* The tooltip and link around the avatar are the flex item, and they
@@ -68,10 +74,12 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
       )}
 
       <div className="mt-3 flex flex-wrap gap-1.5">
+        {/* Where the money goes, when a nonprofit receives it; opens its details. */}
+        {metadata.fundraising && <NonprofitSection fundraiseId={metadata.fundraising.id} asChip />}
         {reviewScore !== undefined && (
           <button
             type="button"
-            onClick={() => showTab('reviews')}
+            onClick={() => openDiscussion({ kind: 'review' })}
             className={cn(
               BYLINE_CHIP_CLASS,
               'bg-amber-100 font-semibold text-amber-800 hover:bg-amber-200'
@@ -79,28 +87,26 @@ export function ProposalByline({ work, metadata }: { work: Work; metadata: WorkM
           >
             <Star className="h-3 w-3 fill-current" aria-hidden="true" />
             {formatReviewScore(reviewScore)}
-            {reviewCount > 0 && ` · ${reviewCount} review${pluralizeSuffix(reviewCount)}`}
+            {/* Shorter on phones, so the chips keep to one line. */}
+            {reviewCount > 0 && (
+              <>
+                <span className="tablet:hidden"> ({reviewCount})</span>
+                <span className="hidden tablet:inline">
+                  {` · ${reviewCount} review${pluralizeSuffix(reviewCount)}`}
+                </span>
+              </>
+            )}
           </button>
         )}
         {postedDate && (
           // Formatted in the server's time zone first; the browser's can read a day apart.
           <span suppressHydrationWarning className={BYLINE_CHIP_CLASS}>
-            Posted {formatTimestamp(postedDate, false)}
+            <span className="hidden tablet:inline">Posted </span>
+            {formatTimestamp(postedDate, false)}
           </span>
         )}
-        {/* From lg up the sidebar's RFP card names it; below, the sidebar is hidden. */}
-        {grantTitle &&
-          (grantHref ? (
-            <Link href={grantHref} className={cn(BYLINE_LINK_CHIP_CLASS, 'lg:hidden')}>
-              <span className="truncate">{grantTitle}</span>
-            </Link>
-          ) : (
-            <span className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
-              <span className="truncate">{grantTitle}</span>
-            </span>
-          ))}
         {work.isPublic === false && (
-          <span className={cn(BYLINE_CHIP_CLASS, 'bg-amber-50 text-amber-800')}>
+          <span className={BYLINE_CHIP_CLASS}>
             <Lock className="h-3 w-3" aria-hidden="true" />
             Submitted privately
           </span>

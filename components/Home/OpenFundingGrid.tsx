@@ -55,8 +55,11 @@ const funderOf = (entry: FeedEntry) => {
   return content.grant.organization || content.organization || '';
 };
 
-/** Where a grid of cards is: the homepage, My funding before the user has any, or /fund and /proposals. */
-export type CardGridPage = 'home' | 'my_funding' | 'fund';
+/**
+ * Where a grid of cards is: the homepage, My funding before the user has any,
+ * /fund and /proposals, or an author's profile.
+ */
+export type CardGridPage = 'home' | 'my_funding' | 'fund' | 'profile';
 
 /** Apply, as the RFP page's: a new proposal in the workspace with this RFP picked. */
 async function applyFromCard(

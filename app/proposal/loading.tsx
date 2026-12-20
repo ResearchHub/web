@@ -1,5 +1,5 @@
-import { FundingPageSkeleton } from '@/components/Funding/FundingPageSkeleton';
+import { ProposalPageSkeleton } from '@/components/work/ProposalPageSkeleton';
 
 export default function ProposalLoading() {
-  return <FundingPageSkeleton />;
+  return <ProposalPageSkeleton />;
 }

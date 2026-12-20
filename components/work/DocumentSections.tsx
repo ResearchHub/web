@@ -80,6 +80,10 @@ export function DocumentSections({
   // out open on desktop (the `lg:` classes below) and the text fills in after.
   const isDesktop = useMediaQuery('(min-width: 1024px)') === true;
   const allOpen = openOnDesktop && isDesktop;
+  const headingIds = useMemo(
+    () => sections.map((_, index) => `${idPrefix}-heading-${index}`),
+    [sections, idPrefix]
+  );
 
   if (!content) {
     return <p className="text-gray-500 py-12 text-center">{emptyText}</p>;
@@ -103,8 +107,8 @@ export function DocumentSections({
     setRendered((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
   };
 
-  return (
-    <ZoomableImages className="pb-6">
+  const text = (
+    <ZoomableImages className="min-w-0 pb-6">
       {intro && (
         <div className="border-b border-gray-200 py-4">
           <PostBlockEditor content={intro} className={BODY_CLASS} />
@@ -115,7 +119,8 @@ export function DocumentSections({
         const bodyId = `${idPrefix}-section-${index}`;
         return (
           <section key={index} className="border-b border-gray-200">
-            <h2>
+            {/* Clear of the tabs stuck over the page; the page's outline finds it by its mark. */}
+            <h2 id={headingIds[index]} data-section-heading className="scroll-mt-[70px]">
               {/* Inert while every section is open: there is nothing to fold. */}
               <button
                 type="button"
@@ -152,4 +157,6 @@ export function DocumentSections({
       })}
     </ZoomableImages>
   );
+
+  return text;
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { AuthorTooltip } from '@/components/ui/AuthorTooltip';
 import { AvatarStack } from '@/components/ui/AvatarStack';
@@ -248,29 +248,25 @@ function ProposalRow({ p }: { p: RfpProposal }) {
 }
 
 /**
- * The proposals as a list: the count as the headline, the newest six, "See
- * all" on the RFP's page past six, and `action` (the page's apply button)
- * under them. With none yet, the headline invites the first.
+ * The proposals as a list: the count as the headline, every proposal, and
+ * `action` (the page's apply button) under them. With none yet, the headline
+ * invites the first.
  */
 export function ProposalList({
   proposals,
   count,
   noun,
-  rfpHref,
   theme,
   headingClass,
   action,
-  shown = 6,
 }: {
   proposals: RfpProposal[];
   count: number;
   noun: Noun;
-  rfpHref: string | null;
   theme: string | ProposalsTheme;
   /** The headline's classes: the page's display face and size. */
   headingClass: string;
   action?: ReactNode;
-  shown?: number;
 }) {
   return (
     <div style={themeStyle(theme)}>
@@ -287,22 +283,10 @@ export function ProposalList({
       </h2>
       {proposals.length > 0 && (
         <ul className="mt-8 divide-y divide-[color:var(--rp-line)] border-y border-[color:var(--rp-line)]">
-          {proposals.slice(0, shown).map((p) => (
+          {proposals.map((p) => (
             <ProposalRow key={p.id} p={p} />
           ))}
         </ul>
-      )}
-      {rfpHref && count > shown && (
-        <Link
-          href={rfpHref}
-          className="group mt-5 inline-flex items-center gap-2 text-[15px] font-medium text-[var(--rp-text)] underline decoration-[color:var(--rp-line-2)] underline-offset-4 hover:decoration-current"
-        >
-          See all {plural(count, noun)} on the RFP page
-          <ArrowRight
-            aria-hidden
-            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-          />
-        </Link>
       )}
       {action && <div className="mt-8">{action}</div>}
     </div>
@@ -494,7 +478,6 @@ export function RfpProposalsSection({
             proposals={rfp.proposals}
             count={rfp.proposalCount}
             noun={noun}
-            rfpHref={rfp.rfpHref}
             theme={theme}
             headingClass={cn(displayClass, 'text-[clamp(32px,4vw,52px)] leading-[1.04]')}
             action={pool ? apply : marked(apply)}

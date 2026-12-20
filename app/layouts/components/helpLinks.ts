@@ -1,7 +1,7 @@
 import { CONCIERGE } from '@/constants/concierge';
 import { faXTwitter, faDiscord, faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 
-/** "How it works" in Explore (SiteNav) and the workspace's help card (HelpMenuItems). */
+/** "How it works" in the workspace's help card (HelpMenuItems); Explore's opens the welcome card. */
 export const DOCS_URL = 'https://docs.researchhub.com/';
 /** "Report a problem" in the help card. */
 export const SUPPORT_FORM_URL = 'https://airtable.com/appuhMJaf1kb3ic8e/pagYeh6cB9sgiTIgx/form';

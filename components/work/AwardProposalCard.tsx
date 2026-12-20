@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { Check, PenLine, Trophy } from 'lucide-react';
 import { FundButton } from '@/components/Funding/FundButton';
 import { Button } from '@/components/ui/Button';
-import { FundingCard } from '@/components/Funding/FundingCard';
 import { formatFundingAmount } from '@/components/Funding/lib/fundingAmounts';
 import {
   awardActionLabel,
@@ -36,7 +35,8 @@ interface TimelineStep {
 }
 
 /**
- * A prize proposal's sidebar card. It shows the RFP's prize and that nobody
+ * A prize proposal's sidebar card, light blue like the funding card other
+ * proposals get. It shows the RFP's prize and that nobody
  * fundraises on the proposal. Once money is in, the amount is what it received
  * and Awarded is done, even while the payout is still waiting. Its last step
  * is the authors' updates. The button is whoever is looking's next move: an
@@ -50,6 +50,7 @@ export function AwardProposalCard({
   publishedDate,
   updatesCount = 0,
   latestUpdateDate,
+  actions,
 }: {
   work: Work;
   fundraise: Fundraise;
@@ -58,6 +59,8 @@ export function AwardProposalCard({
   /** The authors' updates on the proposal, from the page's own fetch of them. */
   updatesCount?: number;
   latestUpdateDate?: string;
+  /** More buttons under the card's own, such as Review. */
+  actions?: ReactNode;
 }) {
   const { user } = useUser();
   const showTab = useShowProposalTab(work);
@@ -120,7 +123,7 @@ export function AwardProposalCard({
         <button
           type="button"
           onClick={() => showTab('updates')}
-          className="underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white/70"
+          className="underline decoration-gray-300 underline-offset-2 transition-colors hover:text-gray-900 hover:decoration-gray-500"
         >
           {updatesCount === 1 ? '1 update' : `${updatesCount} updates`}
         </button>
@@ -133,21 +136,24 @@ export function AwardProposalCard({
   ];
 
   return (
-    <FundingCard
-      label="Competitor"
-      aside={
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-white/10 text-white">
+    <div
+      data-testid="proposal-award"
+      className="rounded-xl bg-gradient-to-b from-primary-50 to-white p-4 ring-1 ring-inset ring-primary-100"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-primary-700">
+          Competitor
+        </span>
+        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-primary-100 text-primary-700">
           <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="sr-only">Prize</span>
         </span>
-      }
-      testId="proposal-award"
-    >
+      </div>
       <p className="mt-2 flex items-baseline gap-2 leading-none">
-        <span className="font-mono text-[30px] font-semibold tracking-tight tabular-nums">
+        <span className="font-mono text-[28px] font-semibold tracking-tight text-gray-900 tabular-nums">
           {headline}
         </span>
-        <span className="text-sm text-white/60">{headlineLabel}</span>
+        <span className="text-sm text-gray-500">{headlineLabel}</span>
       </p>
       <ol className="mt-4">
         {steps.map((step, index) => {
@@ -157,13 +163,13 @@ export function AwardProposalCard({
           const isLast = index === steps.length - 1;
           return (
             <li key={step.key} className={cn('relative flex gap-3', !isLast && 'pb-4')}>
-              {/* The rail to the next step, green while both ends are done. */}
+              {/* The rail to the next step, blue while both ends are done. */}
               {!isLast && (
                 <span
                   aria-hidden="true"
                   className={cn(
                     'absolute bottom-0 left-[9px] top-5 w-px',
-                    step.done && steps[index + 1].done ? 'bg-emerald-400/60' : 'bg-white/15'
+                    step.done && steps[index + 1].done ? 'bg-primary-300' : 'bg-gray-200'
                   )}
                 />
               )}
@@ -172,10 +178,10 @@ export function AwardProposalCard({
                 className={cn(
                   'relative mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full',
                   step.done
-                    ? 'bg-emerald-400 text-navy'
+                    ? 'bg-primary-600 text-white'
                     : isOpen
-                      ? 'border-2 border-white/70'
-                      : 'border border-white/25'
+                      ? 'border-2 border-gray-400 bg-white'
+                      : 'border border-gray-200 bg-white'
                 )}
               >
                 {step.done && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -186,10 +192,10 @@ export function AwardProposalCard({
                     className={cn(
                       'text-sm leading-5',
                       isOpen
-                        ? 'font-semibold text-white'
+                        ? 'font-semibold text-gray-900'
                         : step.disabled
-                          ? 'text-white/40'
-                          : 'text-white'
+                          ? 'text-gray-400'
+                          : 'text-gray-700'
                     )}
                   >
                     {step.label}
@@ -200,7 +206,7 @@ export function AwardProposalCard({
                   {step.date && (
                     <time
                       dateTime={step.date}
-                      className="shrink-0 text-xs tabular-nums text-white/50"
+                      className="shrink-0 text-xs tabular-nums text-gray-400"
                     >
                       {formatTimestamp(step.date, false)}
                     </time>
@@ -210,7 +216,7 @@ export function AwardProposalCard({
                   <p
                     className={cn(
                       'mt-0.5 text-[13px] leading-[18px]',
-                      step.disabled ? 'text-white/30' : 'text-white/60'
+                      step.disabled ? 'text-gray-300' : 'text-gray-500'
                     )}
                   >
                     {step.detail}
@@ -233,16 +239,13 @@ export function AwardProposalCard({
         </Button>
       ) : (
         canFund && (
-          <FundButton
-            data-testid="proposal-fund"
-            icon={Trophy}
-            className="mt-4 w-full font-semibold"
-          >
+          <FundButton data-testid="proposal-fund" className="mt-4 w-full font-semibold">
             {awardActionLabel(fundraise)}
           </FundButton>
         )
       )}
-    </FundingCard>
+      {actions && <div className={isAuthor || canFund ? 'mt-2' : 'mt-4'}>{actions}</div>}
+    </div>
   );
 }
 

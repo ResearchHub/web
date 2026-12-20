@@ -4,7 +4,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import { Search as SearchIcon, X } from 'lucide-react';
 import { SearchSuggestions } from './SearchSuggestions';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover';
-import { PHONE_CARD, PHONE_PANEL } from '@/components/ui/form/BaseMenu';
+import { PHONE_CARD, PHONE_PANEL, PhoneScrim } from '@/components/ui/form/BaseMenu';
 import { useSearchSuggestions } from '@/hooks/useSearchSuggestions';
 import { useOpenSearchSuggestion } from '@/hooks/useOpenSearchSuggestion';
 import type { EntityType } from '@/types/search';
@@ -15,7 +15,7 @@ const SEARCH_INDICES: EntityType[] = ['post', 'user'];
 /**
  * Search on a phone: the top bar's search button opens a panel below it, like
  * the bar's menus beside it, with the field and each group of results in white
- * cards on grey. It leaves the page live, so a tap on the bar's next button
+ * cards on grey, over a dimmed page. It leaves the page live, so a tap on the bar's next button
  * closes it and opens that one. Desktop opens `SearchModal` instead.
  */
 export function SearchPopover({ trigger }: { readonly trigger: ReactNode }) {
@@ -40,6 +40,7 @@ export function SearchPopover({ trigger }: { readonly trigger: ReactNode }) {
       }}
     >
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+      {open && <PhoneScrim />}
       <PopoverContent
         align="end"
         sideOffset={8}

@@ -2,6 +2,7 @@ import { ApiClient } from './client';
 import {
   FeedEntry,
   ActivityFeedApiResponse,
+  markReviewThreads,
   transformFeedEntry,
   RawApiFeedEntry,
 } from '@/types/feed';
@@ -9,7 +10,7 @@ import type { CommentType } from '@/types/comment';
 
 export type ActivityDocumentType = 'PREREGISTRATION' | 'GRANT' | 'DISCUSSION';
 
-export type ActivityScope = 'grants' | 'peer_reviews' | 'financial';
+export type ActivityScope = 'grants' | 'peer_reviews' | 'comments' | 'financial';
 
 export type ActivityCommentType = CommentType | 'PEER_REVIEW';
 
@@ -19,6 +20,8 @@ export interface GetActivityParams {
   documentType?: ActivityDocumentType;
   contentType?: string;
   grantId?: number | string;
+  /** One document's activity: its comments, reviews, updates and contributions. */
+  unifiedDocumentId?: number | string;
   scope?: ActivityScope;
   disableCache?: boolean;
 }
@@ -46,15 +49,17 @@ export class ActivityService {
     try {
       const response = await ApiClient.get<ActivityFeedApiResponse>(url);
 
-      const entries = response.results
-        .map((entry: RawApiFeedEntry) => {
-          try {
-            return transformFeedEntry(entry);
-          } catch {
-            return null;
-          }
-        })
-        .filter((entry): entry is FeedEntry => entry !== null);
+      const entries = markReviewThreads(
+        response.results
+          .map((entry: RawApiFeedEntry) => {
+            try {
+              return transformFeedEntry(entry);
+            } catch {
+              return null;
+            }
+          })
+          .filter((entry): entry is FeedEntry => entry !== null)
+      );
 
       return {
         entries,
@@ -75,6 +80,9 @@ export class ActivityService {
     if (params?.documentType) queryParams.append('document_type', params.documentType);
     if (params?.contentType) queryParams.append('content_type', params.contentType);
     if (params?.grantId) queryParams.append('grant_id', params.grantId.toString());
+    if (params?.unifiedDocumentId) {
+      queryParams.append('unified_document_id', params.unifiedDocumentId.toString());
+    }
     if (params?.scope) queryParams.append('scope', params.scope);
     if (params?.disableCache) queryParams.append('disable_cache', 'true');
 

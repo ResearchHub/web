@@ -23,3 +23,23 @@ function apiScore(work: Work, metadata?: WorkMetadata): number | undefined {
   if (metadataScore && metadataScore > 0) return metadataScore;
   return work.metrics?.reviewScore;
 }
+
+/**
+ * A work's reviews split by whether the foundation has assessed them. Only
+ * assessed reviews count toward the score, as in the API's own average; the
+ * others are pending.
+ */
+export function splitReviewsByAssessment(work: Work) {
+  const reviews = work.peerReviews ?? [];
+  return {
+    assessed: reviews.filter((review) => review.isAssessed),
+    pending: reviews.filter((review) => !review.isAssessed),
+  };
+}
+
+/** The average of a work's assessed reviews, or undefined while none has a score. */
+export function getAssessedReviewScore(work: Work): number | undefined {
+  const scored = splitReviewsByAssessment(work).assessed.filter((review) => review.score > 0);
+  if (scored.length === 0) return undefined;
+  return scored.reduce((total, review) => total + review.score, 0) / scored.length;
+}
