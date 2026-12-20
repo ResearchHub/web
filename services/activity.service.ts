@@ -2,6 +2,7 @@ import { ApiClient } from './client';
 import {
   FeedEntry,
   ActivityFeedApiResponse,
+  markReviewThreads,
   transformFeedEntry,
   RawApiFeedEntry,
 } from '@/types/feed';
@@ -48,15 +49,17 @@ export class ActivityService {
     try {
       const response = await ApiClient.get<ActivityFeedApiResponse>(url);
 
-      const entries = response.results
-        .map((entry: RawApiFeedEntry) => {
-          try {
-            return transformFeedEntry(entry);
-          } catch {
-            return null;
-          }
-        })
-        .filter((entry): entry is FeedEntry => entry !== null);
+      const entries = markReviewThreads(
+        response.results
+          .map((entry: RawApiFeedEntry) => {
+            try {
+              return transformFeedEntry(entry);
+            } catch {
+              return null;
+            }
+          })
+          .filter((entry): entry is FeedEntry => entry !== null)
+      );
 
       return {
         entries,

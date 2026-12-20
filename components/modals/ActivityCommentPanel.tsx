@@ -67,7 +67,7 @@ export const ActivityCommentPanel: FC<ActivityCommentPanelProps> = ({
 }) => {
   const { author, content, format, score, parent, createdDate } = comment;
   const headline = author.headline?.trim();
-  const href = getWorkHrefForComment(work, comment.kind);
+  const href = getWorkHrefForComment(work, comment.threadKind ?? comment.kind);
   const { body, players } = useMemo(() => splitPlayableLinks(content, format), [content, format]);
 
   return (

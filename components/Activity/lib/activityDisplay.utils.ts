@@ -241,12 +241,23 @@ function shouldLinkToUpdatesTab(entry: FeedEntry, workContentType?: ContentType)
   return (entry.content as FeedCommentContent).comment?.commentType === 'AUTHOR_UPDATE';
 }
 
+/** The kind of comment that starts the thread a reply sits in: the oldest parent the feed sends. */
+function threadRootType(parent?: ParentCommentPreview): string | undefined {
+  let root = parent;
+  while (root?.parentComment) root = root.parentComment;
+  return root?.commentType;
+}
+
 function resolveCommentWorkTab(
   entry: FeedEntry,
   comment: FeedCommentContent | null,
   workContentType?: ContentType
 ): CommentWorkTab {
   if (comment?.comment?.commentType === 'REVIEW') return 'reviews';
+  // Replies to a review live under it, on the Reviews tab.
+  if (comment?.comment?.inReviewThread || threadRootType(comment?.parentComment) === 'REVIEW') {
+    return 'reviews';
+  }
   if (entry.contentType === 'BOUNTY' || (comment?.bounties?.length ?? 0) > 0) return 'bounties';
   if (shouldLinkToUpdatesTab(entry, workContentType)) return 'updates';
   if (entry.contentType === 'COMMENT') return 'conversation';
@@ -733,6 +744,8 @@ export interface ActivityComment extends ActivityQuotedComment {
   score?: number;
   /** The comment this one replies to. */
   parent?: ActivityQuotedComment;
+  /** The kind of comment the thread starts with: `review` for a reply to a review. */
+  threadKind?: ActivityCommentKind;
 }
 
 function toCommentKind(commentType?: string): ActivityCommentKind {
@@ -773,6 +786,7 @@ export function getActivityComment(entry: FeedEntry): ActivityComment | null {
       content: review.content,
       format: review.contentFormat,
       kind: 'review',
+      threadKind: 'review',
       createdDate: review.createdDate ?? entry.timestamp,
     };
   }
@@ -782,6 +796,7 @@ export function getActivityComment(entry: FeedEntry): ActivityComment | null {
   const { comment } = commentContent;
   if (!comment?.content) return null;
   const kind = toCommentKind(comment.commentType);
+  const rootType = threadRootType(commentContent.parentComment);
   const score = commentContent.review?.score ?? comment.reviewScore;
   return {
     author: commentContent.createdBy,
@@ -791,6 +806,7 @@ export function getActivityComment(entry: FeedEntry): ActivityComment | null {
     score: kind === 'review' && score && score > 0 ? score : undefined,
     createdDate: entry.timestamp,
     parent: toQuotedParent(commentContent.parentComment),
+    threadKind: comment.inReviewThread ? 'review' : rootType ? toCommentKind(rootType) : kind,
   };
 }
 
