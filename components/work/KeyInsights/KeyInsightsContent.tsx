@@ -28,7 +28,6 @@ import {
   decidedChecks,
   inactiveNote,
   plural,
-  updateLine,
   verdictCounts,
   VERDICT_LABELS,
   type KeyInsightsView,
@@ -232,12 +231,7 @@ export function KeyInsightsDetails({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-100 px-4 py-2.5 text-xs text-gray-600">
-        <span>
-          {stamp}
-          {view.lastUpdate && (
-            <span className="text-gray-500"> · {updateLine(view.lastUpdate)}</span>
-          )}
-        </span>
+        <span>{stamp}</span>
         <button
           type="button"
           onClick={() => onShowTab('reviews')}
@@ -401,6 +395,12 @@ function InsightRow({
         ) : null}
         {inactive && inactiveNote(item) && (
           <p className="text-xs leading-4 text-gray-500">{inactiveNote(item)}</p>
+        )}
+        {/* What in the update fixed it, so an editor can check it and restore it if wrong. */}
+        {inactive && item.inactiveReason === 'resolved' && item.fixNote && (
+          <p className="text-pretty border-l-2 border-gray-200 pl-2.5 text-xs leading-[18px] text-gray-600">
+            {item.fixNote}
+          </p>
         )}
         {checks.length > 0 && <Answers checks={checks} onShowTab={onShowTab} />}
         {editor && !inactive && item.fixSuggestedAt && (
