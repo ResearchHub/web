@@ -61,8 +61,6 @@ export interface KeyInsightItem {
   fixNote: string | null;
   /** Editors only: the reviewers' majority; `null` on a tie or without answers. */
   suggestedOutcome: KeyInsightOutcome | null;
-  /** Added after a proposal update, because the update introduced it or it is urgent. */
-  newInUpdate: boolean;
 }
 
 export type KeyInsightOutcome = 'confirmed' | 'not_confirmed';
@@ -212,7 +210,6 @@ function transformKeyInsightItemRow(raw: Record<string, unknown>): KeyInsightIte
     fixSuggestedAt: strOrNull(raw.fix_suggested_at),
     fixNote: strOrNull(raw.fix_note),
     suggestedOutcome: oneOf(raw.suggested_outcome, ['confirmed', 'not_confirmed'] as const),
-    newInUpdate: raw.new_in_update === true,
   };
 }
 

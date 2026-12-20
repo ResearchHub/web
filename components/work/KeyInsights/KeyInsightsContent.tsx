@@ -365,11 +365,6 @@ function InsightRow({
             <span className="sr-only">{isStrength ? 'Strength: ' : 'Concern: '}</span>
             {label || description}
           </span>
-          {item.newInUpdate && !inactive && !chip && (
-            <span className="inline-flex items-center whitespace-nowrap rounded-full border border-primary-200 bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-700">
-              New in this update
-            </span>
-          )}
           {chip && (
             <span
               className={cn(
