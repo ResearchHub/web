@@ -130,7 +130,7 @@ export const ActivityPost: FC<ActivityPostProps> = ({
             </button>
           ) : (
             <Link
-              href={getWorkHrefForComment(work, comment?.kind ?? 'comment')}
+              href={getWorkHrefForComment(work, comment?.threadKind ?? comment?.kind ?? 'comment')}
               className={WORDS_CLASS}
             >
               {words}

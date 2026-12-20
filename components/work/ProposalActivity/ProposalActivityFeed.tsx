@@ -1,5 +1,6 @@
 'use client';
 
+import { PendingReviewChip } from './PendingReviewChip';
 import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { CircleDollarSign, MessageCircle, PenLine, Star } from 'lucide-react';
@@ -78,6 +79,14 @@ function commentIdOf(entry: FeedEntry): number | undefined {
  * A comment, review or update as one line: who did what, and when. The row
  * opens it where it is read in full: the Reviews or Discussion tab, at it, or Updates.
  */
+/** Which tab a row opens on: a reply to a review opens the Reviews tab, at the reply. */
+function openKindOf(
+  entry: FeedEntry,
+  kind: 'review' | 'comment' | 'update'
+): 'review' | 'comment' | 'update' {
+  return kind === 'comment' && getActivityComment(entry)?.threadKind === 'review' ? 'review' : kind;
+}
+
 function DiscussionRow({
   entry,
   kind,
@@ -131,9 +140,7 @@ function DiscussionRow({
               {formatReviewScore(comment.score)}
             </span>
           ) : (
-            <span className="ml-1.5 rounded-full bg-gray-100 px-1.5 align-[1px] text-[12px] font-medium text-gray-500">
-              Pending
-            </span>
+            <PendingReviewChip className="ml-1.5 px-1.5 align-[1px] text-[12px]" />
           ))}
       </p>
       <span className="pointer-events-none relative shrink-0 text-xs text-gray-400">
@@ -218,7 +225,10 @@ export function ProposalActivityFeed({
     const faces: CommenterFace[] = [];
     for (const { entry, kind } of own) {
       if (kind !== 'comment') continue;
-      const author = getActivityComment(entry)?.author;
+      const comment = getActivityComment(entry);
+      // A reply to a review is on the Reviews tab, not in the discussion.
+      if (comment?.threadKind === 'review') continue;
+      const author = comment?.author;
       if (!author || seen.has(author.id)) continue;
       seen.add(author.id);
       faces.push({ src: author.profileImage ?? '', alt: author.fullName || 'Commenter' });
@@ -249,7 +259,7 @@ export function ProposalActivityFeed({
               entry={entry}
               kind={kind}
               isAssessed={assessedReviewIds.has(reviewIdOf(entry) ?? -1)}
-              onOpen={() => open(kind, commentIdOf(entry))}
+              onOpen={() => open(openKindOf(entry, kind), commentIdOf(entry))}
             />
           ) : (
             <div key={entry.id} className="[&>div]:!py-2">
