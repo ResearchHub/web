@@ -1,5 +1,6 @@
 import {
-  getGrantBadgeAmount,
+  type DonateGg,
+  type DonateGgCoin,
   type FundingPool,
   type FundingPoolAmount,
   type FundingPoolContributor,
@@ -20,7 +21,19 @@ export function formatMoney(value: number, showUSD: boolean): string {
 }
 
 /** An amount kept in both currencies, in whichever the reader prefers. */
-export function formatFundingAmount(amount: FundingPoolAmount, showUSD: boolean): string {
+export function formatFundingAmount(
+  amount: FundingPoolAmount,
+  showUSD: boolean,
+  showCents = false
+): string {
+  if (showUSD && showCents) {
+    return amount.usd.toLocaleString('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    });
+  }
   return formatMoney(showUSD ? amount.usd : amount.rsc, showUSD);
 }
 
@@ -53,17 +66,95 @@ export function visiblePercent(percent: number): number {
   return percent > 0 ? Math.max(MIN_VISIBLE_PERCENT, percent) : 0;
 }
 
-/** An RFP's pool: the funder's award plus what backers added, and the backers' share. */
+/** The pool's Donate.gg share, when the RFP is listed there or has raised money there. */
+export function getShownDonateGg(pool: FundingPool): FundingPool['donateGg'] {
+  const donateGg = pool.donateGg;
+  return donateGg && (donateGg.live || donateGg.usd > 0) ? donateGg : null;
+}
+
+/** How a coin is named: its ticker the way traders write it, else its name. */
+export function coinLabel(coin: DonateGgCoin): string {
+  return coin.symbol ? `$${coin.symbol}` : (coin.name ?? '');
+}
+
+const NAMED_COINS = 2;
+
+/**
+ * Where the Donate.gg money came from: "$BIG", "$BIG and $SMOL" or "$BIG, $SMOL
+ * and 3 more". Donate.gg itself while no named coin has funded the RFP.
+ */
+export function donateGgSource(donateGg: DonateGg): string {
+  const labels = donateGg.coins.filter((coin) => !coin.hidden).map(coinLabel);
+  if (labels.length === 0) return 'Donate.gg';
+  if (labels.length <= NAMED_COINS) return labels.join(' and ');
+  return `${labels.slice(0, NAMED_COINS).join(', ')} and ${labels.length - NAMED_COINS} more`;
+}
+
+/** How many coins the pool card lists before "Show more". */
+export const LISTED_COINS = 3;
+
+/**
+ * The pool card's breakdown of the Donate.gg total: every coin it may name,
+ * biggest first, then "Other" for money no named coin accounts for (hidden or
+ * unnamed coins).
+ */
+export function donateGgBreakdown(donateGg: DonateGg): {
+  coins: { coin: DonateGgCoin; amount: FundingPoolAmount }[];
+  other: FundingPoolAmount;
+} {
+  const coins = donateGg.coins.flatMap((coin) =>
+    !coin.hidden && coin.amount ? [{ coin, amount: coin.amount }] : []
+  );
+  return { coins, other: donateGg.other };
+}
+
+/** Total contributions displayed on the RFP detail page. */
+export function getRfpRaised(pool: FundingPool): FundingPoolAmount {
+  return {
+    usd: pool.amountRaised.usd + (pool.donateGg?.usd ?? 0),
+    rsc: pool.amountRaised.rsc + (pool.donateGg?.rsc ?? 0),
+  };
+}
+
+/** Each source's share of a pool, in percent: exact for the bar, rounded for its label. */
+export interface PoolShares {
+  /** Bar widths. Backers keep a visible sliver unless Donate.gg also has a part. */
+  funderWidth: number;
+  communityWidth: number;
+  donateWidth: number;
+  /** Rounded shares; the funder takes the rest, so the three add up to 100. */
+  funderPercent: number;
+  communityPercent: number;
+  donatePercent: number;
+}
+
+/** An RFP's pool: the funder's award plus what backers added, and each source's share. */
 export function getPoolSplit(
   award: FundingPoolAmount,
   pool: FundingPool,
   showUSD: boolean
-): { total: FundingPoolAmount; communityPercent: number } {
-  const total = getGrantBadgeAmount({ amount: award, fundingPool: pool });
-  const raised = pool.amountRaised;
-  const totalShare = showUSD ? total.usd : total.rsc;
-  const raisedShare = showUSD ? raised.usd : raised.rsc;
-  return { total, communityPercent: totalShare > 0 ? (raisedShare / totalShare) * 100 : 0 };
+): { total: FundingPoolAmount; shares: PoolShares } {
+  const contributions = getRfpRaised(pool);
+  const total = { usd: award.usd + contributions.usd, rsc: award.rsc + contributions.rsc };
+  const currency = showUSD ? 'usd' : 'rsc';
+  const totalShare = total[currency];
+  const percentOf = (amount: number) => (totalShare > 0 ? (amount / totalShare) * 100 : 0);
+  const community = percentOf(pool.amountRaised[currency]);
+  const donate = percentOf(pool.donateGg?.[currency] ?? 0);
+  const communityWidth = donate > 0 ? community : visiblePercent(community);
+  const communityPercent = Math.round(community);
+  const donatePercent = Math.round(donate);
+  return {
+    total,
+    shares: {
+      funderWidth: Math.max(0, 100 - communityWidth - donate),
+      communityWidth,
+      donateWidth: donate,
+      funderPercent: Math.max(0, 100 - communityPercent - donatePercent),
+      communityPercent,
+      donatePercent,
+    },
+  };
 }
 
 /**

@@ -1,7 +1,6 @@
 import { AuthorProfile, transformAuthorProfile } from './authorProfile';
 import { ContentMetrics } from './metrics';
 import { Topic, transformTopic } from './topic';
-import { createTransformer } from './transformer';
 import { Work, transformPaper, transformPost, ContentType, type WorkGrantSummary } from './work';
 import { mapApiDocumentTypeToClientType, type ApiDocumentType } from '@/utils/contentTypeMapping';
 import { Bounty, BountyWithComment, transformBounty } from './bounty';
@@ -220,6 +219,11 @@ export interface FeedCommentContent extends BaseFeedContent {
       threadType: string;
       objectId: number;
     };
+    /**
+     * A reply somewhere under a peer review. The feed quotes only a reply's own
+     * parent, so `markReviewThreads` works this out from the page's other entries.
+     */
+    inReviewThread?: boolean;
   };
   isRemoved?: boolean;
   relatedDocumentId?: number | string;
@@ -1635,4 +1639,34 @@ export function mapFeedContentTypeToContentType(
     default:
       return undefined;
   }
+}
+
+/**
+ * Marks replies that sit under a peer review, however deep. A review and its
+ * replies share a thread, so a thread is a review's when the page holds the
+ * review itself or a reply quoting it as its parent.
+ */
+export function markReviewThreads(entries: FeedEntry[]): FeedEntry[] {
+  const reviewThreads = new Set<number>();
+  for (const entry of entries) {
+    if (entry.contentType !== 'COMMENT') continue;
+    const { comment, parentComment } = entry.content as FeedCommentContent;
+    const threadId = comment?.thread?.id;
+    if (threadId == null) continue;
+    if (comment.commentType === 'REVIEW' || parentComment?.commentType === 'REVIEW') {
+      reviewThreads.add(threadId);
+    }
+  }
+  if (reviewThreads.size === 0) return entries;
+  return entries.map((entry) => {
+    if (entry.contentType !== 'COMMENT') return entry;
+    const content = entry.content as FeedCommentContent;
+    const threadId = content.comment?.thread?.id;
+    if (content.comment.commentType === 'REVIEW' || threadId == null) return entry;
+    if (!reviewThreads.has(threadId)) return entry;
+    return {
+      ...entry,
+      content: { ...content, comment: { ...content.comment, inReviewThread: true } },
+    };
+  });
 }

@@ -4,6 +4,7 @@ import {
   statusLabel,
   type LiveRfpView,
 } from '@/components/RfpLanding/liveRfp';
+import { DISCUSSION_TAB, type RfpTabsConfig } from '@/components/RfpLanding/tabs/tabs';
 import type { Work } from '@/types/work';
 
 /**
@@ -20,6 +21,13 @@ import type { Work } from '@/types/work';
 export function rfpPostId(preview?: string | string[]): number | null {
   return landingRfpPostId('__slug__', preview);
 }
+
+/**
+ * The page's tabs once its RFP is loaded: the call, the discussion (the RFP
+ * post's comments), the proposals and, on phones, the activity, each at its
+ * own address under /__slug__.
+ */
+export const TABS: RfpTabsConfig = { base: '/__slug__', discussion: DISCUSSION_TAB };
 
 /**
  * Everything the page shows about the RFP: the amount raised, the funder,

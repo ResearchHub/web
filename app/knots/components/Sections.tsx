@@ -1,7 +1,7 @@
 import { ArrowRight, Plus } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
-import { TRACK_RECORD } from '@/app/giving/lib/trackRecord';
+import { TRACK_RECORD } from '@/constants/trackRecord';
 import { FAQ, REFERENCES, WRITE_LETTER_LABEL } from '../data/content';
 import { WriteLetterLink } from './Actions';
 import { DEFAULT_SEVEN, SEVEN, type SevenId } from '../art/seven';
@@ -128,7 +128,7 @@ export function Faq() {
 
 /**
  * Who hosts the call. The description is ResearchHub's own (researchhub.com
- * and /about); the figures are the dated track record the Giving page shows.
+ * and /about); the figures are the dated track record in `constants/trackRecord.ts`.
  */
 export function AboutResearchHub() {
   const stats = [

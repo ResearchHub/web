@@ -4,9 +4,12 @@ import { useState, type ReactNode } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogleScholar, faOrcid } from '@fortawesome/free-brands-svg-icons';
 import { Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
+import Image from 'next/image';
+import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
-import { ProfileEditModal } from '@/components/profile/ProfileEditModal';
+import { ConnectResearcherProfileModal } from '@/components/profile/ProfileEditModal';
 import { useUser } from '@/contexts/UserContext';
+import type { AuthorProfile } from '@/types/authorProfile';
 import type { SelectedGrantDetails } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { cn } from '@/utils/styles';
@@ -14,6 +17,7 @@ import { cn } from '@/utils/styles';
 interface StartContextChipsProps {
   /** The RFP the user means to apply to, chosen before the draft exists. */
   readonly selectedGrant: SelectedGrantDetails | null;
+  readonly showGrant?: boolean;
   readonly onSelectGrant: (grant: SelectedGrantDetails | null) => void;
 }
 
@@ -22,71 +26,75 @@ interface StartContextChipsProps {
  * in the composer's toolbar like attachments: their profile and the RFP they
  * are answering. Each starts as a dashed "add" chip and fills in once set.
  */
-export function StartContextChips({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
+export function StartContextChips({
+  selectedGrant,
+  onSelectGrant,
+  showGrant = true,
+}: StartContextChipsProps) {
+  const { user } = useUser();
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <ProfileChip />
-      <RfpChip selectedGrant={selectedGrant} onSelectGrant={onSelectGrant} />
+      {user && <ProfileChip key={user.id} />}
+      {showGrant && <RfpChip selectedGrant={selectedGrant} onSelectGrant={onSelectGrant} />}
     </div>
   );
 }
 
 /** The services a profile can be connected to, in the order the chip names them. */
-const PROFILE_SOURCES = [
+export const PROFILE_SOURCES = [
   { key: 'scholar', label: 'Scholar', icon: faGoogleScholar, colorClass: 'text-[#4285F4]' },
   { key: 'orcid', label: 'ORCID', icon: faOrcid, colorClass: 'text-orcid-500' },
+  { key: 'openalex', label: 'OpenAlex' },
 ] as const;
 
-function ProfileChip() {
+/** The services a researcher has connected. Also behind the homepage's + menu. */
+export function connectedSources(
+  profile: AuthorProfile | undefined,
+  openAlexRecords: readonly unknown[] | undefined
+) {
+  return PROFILE_SOURCES.filter(({ key }) => {
+    if (key === 'scholar') return !!profile?.googleScholar;
+    if (key === 'orcid') return !!profile?.isOrcidConnected;
+    return !!openAlexRecords?.length;
+  });
+}
+
+/** Opens the same three connections on the homepage and in chat. */
+export function ProfileChip() {
   const { user } = useUser();
   const [open, setOpen] = useState(false);
-  const profile = user?.authorProfile;
-  const authorId = profile?.id;
-  const connected = PROFILE_SOURCES.filter(({ key }) =>
-    key === 'scholar' ? Boolean(profile?.googleScholar) : Boolean(profile?.isOrcidConnected)
-  );
+  const researcher = useSharedResearcherProfile();
+  const connected = connectedSources(user?.authorProfile, researcher.authors);
+  const names = connected.map((source) => source.label).join(', ');
 
   return (
     <>
       <Chip
         set={connected.length > 0}
         leading={
-          connected.length > 0 ? (
+          connected.length ? (
             <SourceLogos sources={connected} />
           ) : (
             <Plug className="h-3 w-3 shrink-0 text-gray-500" aria-hidden="true" />
           )
         }
-        label={
-          connected.length > 0
-            ? connected.map(({ label }) => label).join(', ')
-            : 'Researcher profile'
-        }
+        label={names || 'Researcher profile'}
         title={
-          connected.length > 0 ? 'Edit your researcher profile' : 'Connect your researcher profile'
+          names
+            ? `Connected to ${names} · Manage researcher profile`
+            : 'Connect your researcher profile'
         }
         onClick={() => setOpen(true)}
-        disabled={authorId == null}
       />
-      {authorId != null && (
-        <ProfileEditModal
-          isOpen={open}
-          onClose={() => setOpen(false)}
-          authorId={authorId}
-          fields={['social_links']}
-          socialLinks={['orcid_id', 'google_scholar']}
-          title="Connect your researcher profile"
-          description="Connecting your profile will provide the AI model with more context about your expertise."
-          showSectionTitles={false}
-          maxWidth="max-w-lg"
-        />
+      {open && (
+        <ConnectResearcherProfileModal profile={researcher} onClose={() => setOpen(false)} />
       )}
     </>
   );
 }
 
 /** The connected services' logos, overlapped like an avatar stack when there are two. */
-function SourceLogos({
+export function SourceLogos({
   sources,
 }: {
   readonly sources: readonly (typeof PROFILE_SOURCES)[number][];
@@ -102,14 +110,19 @@ function SourceLogos({
           )}
           style={{ zIndex: sources.length - index }}
         >
-          <FontAwesomeIcon icon={source.icon} className={cn('h-3 w-3', source.colorClass)} />
+          {source.key === 'openalex' ? (
+            <Image src="/logos/openalex.png" width={12} height={12} unoptimized alt="" />
+          ) : (
+            <FontAwesomeIcon icon={source.icon} className={cn('h-3 w-3', source.colorClass)} />
+          )}
         </span>
       ))}
     </span>
   );
 }
 
-function RfpChip({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
+/** Picks the open RFP a new proposal answers. Also on the homepage's Get funding prompt. */
+export function RfpChip({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -142,7 +155,7 @@ function RfpChip({ selectedGrant, onSelectGrant }: StartContextChipsProps) {
   );
 }
 
-function Chip({
+export function Chip({
   icon: Icon,
   leading,
   label,
@@ -173,7 +186,7 @@ function Chip({
       data-testid={testId}
       className={cn(
         // A long RFP title truncates rather than pushing the send button off the row.
-        'inline-flex h-7 min-w-0 max-w-[300px] items-center rounded-full border text-xs font-medium transition-colors',
+        'inline-flex h-7 min-w-0 max-w-[min(100%,300px)] items-center rounded-full border text-xs font-medium transition-colors',
         set
           ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
           : 'border-dashed border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:bg-gray-50',

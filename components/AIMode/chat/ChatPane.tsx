@@ -34,6 +34,7 @@ import { ChatTitleField } from './ChatTitleField';
 
 interface ChatPaneProps {
   readonly state: AIModeChatState;
+  readonly isProposal: boolean;
   /** The open document no longer exists. */
   readonly documentMissing: boolean;
   /**
@@ -48,6 +49,12 @@ interface ChatPaneProps {
    * narrow for it to stand beside the chat.
    */
   readonly guideInline?: boolean;
+  /**
+   * Under the first message of the chat a new RFP or proposal started (on
+   * this page, or from the homepage): what that message set off, and where the
+   * chat has the screen to itself, the draft's questions. Null elsewhere.
+   */
+  readonly openingNote?: ReactNode;
 }
 
 /**
@@ -108,10 +115,12 @@ function openChatContent(chat: AIModeChatState['chat']): ChatPaneContent {
  */
 export function ChatPane({
   state,
+  isProposal,
   documentMissing,
   held = false,
   renderExecutionExtra,
   guideInline = false,
+  openingNote = null,
 }: ChatPaneProps) {
   const {
     chatId,
@@ -308,9 +317,9 @@ export function ChatPane({
       sendClassName={startScreen ? startComposerSendClass(state.intent) : undefined}
       placeholder={startScreen ? startComposerPlaceholder(state.intent) : undefined}
       toolbar={
-        // A researcher's context rides with the first message, like attachments.
-        startScreen && state.intent === 'need_funding' ? (
+        isProposal ? (
           <StartContextChips
+            showGrant={startScreen}
             selectedGrant={state.selectedGrant}
             onSelectGrant={state.setSelectedGrant}
           />
@@ -330,7 +339,9 @@ export function ChatPane({
   const body = (): ReactNode => {
     // Until the chat it starts has it (and while that chat opens).
     if (handOffSend && (content === 'start' || content === 'loading' || content === 'empty')) {
-      return <ChatTranscript chat={HANDOFF_CHAT} pendingSend={handOffSend} />;
+      return (
+        <ChatTranscript chat={HANDOFF_CHAT} pendingSend={handOffSend} openingNote={openingNote} />
+      );
     }
     switch (content) {
       case 'blocked':
@@ -399,6 +410,7 @@ export function ChatPane({
         pendingSend={chat.pendingSend}
         renderExecutionExtra={renderExecutionExtra}
         renderFailureActions={renderFailureActions}
+        openingNote={openingNote}
       />
     );
   };

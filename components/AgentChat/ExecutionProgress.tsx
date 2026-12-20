@@ -66,6 +66,17 @@ function liveRowLabel(items: ChatFeedItem[], streamingItem: ChatStreamItem | und
   return running ? humanizeLabel(running.label) : 'Thinking';
 }
 
+/**
+ * What a turn is doing right now, in the words its live row in the
+ * transcript has: the tool it is calling or composing, else "Thinking".
+ * Null for a turn that is not running.
+ */
+export function liveExecutionLabel(execution: ChatExecution | null): string | null {
+  if (execution == null || !isActiveExecutionStatus(execution.status)) return null;
+  const streamItems = execution.stream?.items ?? [];
+  return liveRowLabel([...(execution.activity ?? []), ...streamItems], streamItems.at(-1));
+}
+
 interface ExecutionProgressProps {
   readonly execution: ChatExecution;
   /**

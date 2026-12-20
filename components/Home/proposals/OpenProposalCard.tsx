@@ -33,10 +33,12 @@ export function OpenProposalCard({
   entry,
   onOpen,
   onContribute,
+  actions,
 }: {
   readonly entry: FeedEntry;
   readonly onOpen?: () => void;
   readonly onContribute?: () => void;
+  readonly actions?: ReactNode;
 }) {
   const content = entry.content as FeedPostContent;
   const href = buildWorkUrl({ id: content.id, slug: content.slug, contentType: 'preregistration' });
@@ -146,7 +148,8 @@ export function OpenProposalCard({
         <CardFoot
           money={{ raised: fundraise?.amountRaised.usd ?? 0, goal: goal > 0 ? goal : null }}
         >
-          {onContribute && <CardContributeButton title={content.title} onClick={onContribute} />}
+          {actions ??
+            (onContribute && <CardContributeButton title={content.title} onClick={onContribute} />)}
         </CardFoot>
       </div>
     </article>

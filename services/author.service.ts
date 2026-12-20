@@ -1,14 +1,11 @@
 import { ApiClient } from './client';
 import { User, transformUser } from '@/types/user';
-
-interface FollowResponse {
-  id: number;
-  content_type: string;
-  type: string;
-  object_id: number;
-  created_date: string;
-  updated_date: string;
-}
+import {
+  type AuthorProfileSummary,
+  type FundingGivenPage,
+  transformAuthorProfileSummary,
+  transformFundingGivenRow,
+} from '@/types/authorProfileSummary';
 
 interface AuthorProfileResponse {
   id: number;
@@ -48,19 +45,6 @@ export class AuthorService {
 
   // Cache to store previously fetched author data
   private static authorCache: Record<number, User> = {};
-
-  static async getFollowedAuthors(): Promise<number[]> {
-    const response = await ApiClient.get<FollowResponse[]>('/api/author/following/');
-    return response.map((follow) => follow.object_id);
-  }
-
-  static async followAuthor(authorId: number): Promise<void> {
-    await ApiClient.post(`${this.AUTHORS_PATH}/${authorId}/follow/`);
-  }
-
-  static async unfollowAuthor(authorId: number): Promise<void> {
-    await ApiClient.post(`${this.AUTHORS_PATH}/${authorId}/unfollow/`);
-  }
 
   /**
    * Soft-delete an author profile. The API also deactivates any linked user.
@@ -198,6 +182,37 @@ export class AuthorService {
       console.error(`Error updating author image via PATCH FormData for ID ${authorId}:`, error);
       throw error; // Re-throw
     }
+  }
+
+  /**
+   * What the author has given, published and reviewed, with the roles their
+   * profile shows. The same for every visitor; fresh for the author themself.
+   */
+  static async getProfileSummary(authorId: number): Promise<AuthorProfileSummary> {
+    const response = await ApiClient.get<any>(`${this.AUTHORS_PATH}/${authorId}/profile_summary/`);
+    return transformAuthorProfileSummary(response);
+  }
+
+  /** Whether visitors to the author's profile see what they gave. Only the author may set it. */
+  static async setFundingGivenPublic(authorId: number, isPublic: boolean): Promise<void> {
+    await ApiClient.patch(`${this.AUTHORS_PATH}/${authorId}/`, {
+      is_funding_given_public: isPublic,
+    });
+  }
+
+  /** The proposals and RFPs the author gave to, one row per work, largest gift first. */
+  static async getFundingGiven(
+    authorId: number,
+    { page = 1, pageSize = 20 }: { page?: number; pageSize?: number } = {}
+  ): Promise<FundingGivenPage> {
+    const response = await ApiClient.get<any>(
+      `${this.AUTHORS_PATH}/${authorId}/funding_given/?page=${page}&page_size=${pageSize}`
+    );
+    return {
+      rows: (response?.results ?? []).map(transformFundingGivenRow),
+      count: response?.count ?? 0,
+      hasMore: Boolean(response?.next),
+    };
   }
 
   /**

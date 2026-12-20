@@ -6,18 +6,29 @@ import { useFundingNotes } from '@/contexts/FundingNotesContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useResizableWidth } from '@/hooks/useResizableWidth';
 import { isActiveExecutionStatus, type AgentChat, type ChatExecution } from '@/types/agentChat';
+import { DOCUMENT_TYPE_BY_INTENT } from '@/components/Funding/createFundingDraft';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import type { UseAgentChatListResult } from '@/hooks/useAgentChat';
 import { isPublishedNote, type Note } from '@/types/note';
+import { ResearcherProfileProvider } from '@/contexts/ResearcherProfileContext';
 import { useAIMode } from './AIModeContext';
 import { ChatPane, chatPaneContent } from './chat/ChatPane';
 import { DocumentCard } from './chat/DocumentCard';
-import { newDraftTitle } from './copy';
+import { OpenAlexSuggestionCard, proposedRecords } from './chat/OpenAlexSuggestionCard';
+import { newDraftTitle, PROPOSAL_OPENING_NOTE, RFP_OPENING_NOTE } from './copy';
+import { FirstDraftInChat } from './firstDraft/FirstDraftInChat';
+import { FirstDraftPanel } from './firstDraft/FirstDraftPanel';
+import {
+  firstDraftQuestionsFor,
+  useFirstDraftQuestions,
+  type FirstDraftKind,
+} from './firstDraft/useFirstDraftQuestions';
 import { RfpGuidePanel } from './start/RfpGuidePanel';
 import { DocumentPane } from './document/DocumentPane';
 import {
   PublishAction,
   SUBMIT_APPLICATION_LABEL,
+  SUBMIT_APPLICATION_SHORT_LABEL,
   type PublishRequestOutcome,
 } from './document/PublishPill';
 import { useAIModeDocument, type AIModeDocument } from './document/useAIModeDocument';
@@ -39,6 +50,12 @@ const GUIDE_BESIDE_MIN_WIDTH = 1100;
 const DOCUMENT_MIN_WIDTH = 420;
 /** Share of the viewport the document opens at before the user drags it. */
 const DOCUMENT_DEFAULT_SHARE = 0.55;
+
+/** What a new draft's first message set off, said under it. */
+const OPENING_NOTE: Record<FirstDraftKind, { beside: string; alone: string }> = {
+  rfp: RFP_OPENING_NOTE,
+  proposal: PROPOSAL_OPENING_NOTE,
+};
 
 const WIDE_VIEWS: readonly WorkspaceView[] = ['chat', 'split', 'document'];
 const PHONE_VIEWS: readonly WorkspaceView[] = ['chat', 'document'];
@@ -327,6 +344,16 @@ export function WorkspacePage() {
   // chat. When the document is in the way (the assistant's changes wait to
   // be accepted or rejected), the document comes into view instead.
   const loadedNote = doc.details ?? doc.content;
+  // Intent describes the next draft. A reopened document can be the opposite kind.
+  const documentType =
+    loadedNote?.documentType ??
+    loadedNote?.post?.documentType ??
+    listed?.note.documentType ??
+    listed?.note.post?.documentType;
+  const isProposal =
+    target.kind === 'new'
+      ? state.intent === 'need_funding'
+      : documentType?.toUpperCase() === 'PREREGISTRATION';
   const published = loadedNote != null && isPublishedNote(loadedNote);
   // A draft proposal that answers an RFP is submitted, not published.
   const applying = loadedNote?.selectedGrant != null;
@@ -346,14 +373,25 @@ export function WorkspacePage() {
     () =>
       documentHidden ? (
         <PublishAction
-          label={published ? 'Update' : applying ? SUBMIT_APPLICATION_LABEL : 'Publish'}
+          label={
+            published
+              ? 'Update'
+              : applying
+                ? isBelowTablet
+                  ? SUBMIT_APPLICATION_SHORT_LABEL
+                  : SUBMIT_APPLICATION_LABEL
+                : 'Publish'
+          }
           busy={false}
           // Not while the assistant writes: the document would only say to wait.
           disabled={loadedNote == null || writing}
           onClick={requestPublish}
           size="sm"
           testId="workspace-topbar-publish"
-          className={isBelowTablet ? 'h-8 gap-1.5 pl-3 pr-3.5 text-[13px]' : undefined}
+          // On a phone a short word alone, so it fits beside the view switch
+          // down to 360px wide.
+          icon={!isBelowTablet}
+          className={isBelowTablet ? 'h-8 px-3.5 text-[13px]' : undefined}
         />
       ) : null,
     [documentHidden, published, applying, loadedNote, writing, requestPublish, isBelowTablet]
@@ -371,6 +409,70 @@ export function WorkspacePage() {
     [isBelowTablet, publishButton, viewSwitch]
   );
 
+  // ---- a new RFP's or proposal's way to its first version ----
+  // From the moment a prompt arrives from the homepage, before its draft
+  // exists, until the assistant starts writing it, the document's side asks
+  // for the Details only the person knows.
+  const handingOff = state.handOffPrompt != null && noteId == null;
+  const starting = handingOff || doc.starting;
+  const typeOfDraft = documentType?.toUpperCase();
+  const firstDraftKind: FirstDraftKind | null =
+    noteId == null || typeOfDraft == null
+      ? state.intent === 'fund'
+        ? 'rfp'
+        : state.intent === 'need_funding'
+          ? 'proposal'
+          : null
+      : typeOfDraft === DOCUMENT_TYPE_BY_INTENT.fund
+        ? 'rfp'
+        : typeOfDraft === DOCUMENT_TYPE_BY_INTENT.need_funding
+          ? 'proposal'
+          : null;
+  // The RFP a proposal answers decides some of what it is asked.
+  const answering = loadedNote?.selectedGrant ?? state.selectedGrant;
+  const firstDraftList = useMemo(
+    () => (firstDraftKind ? firstDraftQuestionsFor(firstDraftKind, answering) : []),
+    [firstDraftKind, answering]
+  );
+  const firstDraftExecution = noteId == null ? null : latestExecution;
+  // Whatever is left unanswered once the writing starts is asked under the
+  // page, or stays in the chat where the chat has the screen to itself.
+  const questions = useFirstDraftQuestions({
+    kind: firstDraftKind ?? 'rfp',
+    list: firstDraftList,
+    noteId,
+    startedNoteId: state.handOffNoteId,
+    asking: starting && firstDraftKind != null,
+  });
+  const draftQuestions = firstDraftKind != null && questions.asked && !published ? questions : null;
+  const hasPage = !doc.starting && (doc.status === 'drafting' || doc.hasWrittenVersion);
+  const firstDraft = draftQuestions ? (
+    <FirstDraftPanel questions={draftQuestions} execution={firstDraftExecution} />
+  ) : null;
+  const documentBeside = shownView === 'split' && !narrow && (showSwitch || handingOff);
+  const startedHere = handingOff || (state.chatId != null && state.chatId === state.startedChatId);
+  const firstDraftInChat =
+    draftQuestions && startedHere && !documentBeside && (starting || hasPage) ? (
+      <FirstDraftInChat
+        questions={draftQuestions}
+        writing={starting || turnActive}
+        canLeave={
+          firstDraftExecution != null && isActiveExecutionStatus(firstDraftExecution.status)
+        }
+      />
+    ) : null;
+  // The chat a new draft's first message started opens with what that
+  // message set off, in words; a chat opened later is past needing it.
+  const openingNote =
+    firstDraftKind != null && startedHere ? (
+      <>
+        <p className="px-0.5 text-md leading-relaxed text-gray-800">
+          {OPENING_NOTE[firstDraftKind][documentBeside ? 'beside' : 'alone']}
+        </p>
+        {firstDraftInChat}
+      </>
+    ) : null;
+
   // ---- the document's card in the chat, while the document is out of sight ----
   const cardExecutionId = documentHidden
     ? documentCardExecutionId(state.chat.chat, doc.status === 'drafting' ? latestExecution : null)
@@ -382,16 +484,42 @@ export function WorkspacePage() {
         ? 'drafting'
         : 'working'
       : null;
-  const renderDocumentCard = useCallback(
-    (execution: ChatExecution) =>
-      execution.id === cardExecutionId ? (
-        <DocumentCard
-          title={cardTitle}
-          published={published}
-          writing={cardWriting}
-          onOpen={openDocument}
-        />
-      ) : null,
+  // Existing chat suggestions still need the shared account state, even without a chip.
+  const needsProfile =
+    isProposal ||
+    !!state.chat.chat?.executions.some((execution) =>
+      execution.activity?.some(
+        (item) =>
+          item.type === 'tool_call' &&
+          (item.openalex_records?.length || item.openalex_removals?.length)
+      )
+    );
+  const renderExecutionExtra = useCallback(
+    (execution: ChatExecution) => {
+      const proposed = proposedRecords(execution);
+      return (
+        <>
+          {proposed.link.length > 0 && (
+            <OpenAlexSuggestionCard execution={execution} records={proposed.link} intent="link" />
+          )}
+          {proposed.remove.length > 0 && (
+            <OpenAlexSuggestionCard
+              execution={execution}
+              records={proposed.remove}
+              intent="remove"
+            />
+          )}
+          {execution.id === cardExecutionId && (
+            <DocumentCard
+              title={cardTitle}
+              published={published}
+              writing={cardWriting}
+              onOpen={openDocument}
+            />
+          )}
+        </>
+      );
+    },
     [cardExecutionId, cardTitle, published, cardWriting, openDocument]
   );
 
@@ -438,15 +566,19 @@ export function WorkspacePage() {
         view={shownView}
         documentWidth={{ ...documentWidth, min: DOCUMENT_MIN_WIDTH, max: documentMaxWidth }}
         chat={
-          <ChatPane
-            state={state}
-            documentMissing={doc.missing}
-            // A draft a handed-over prompt started opens with its chat already
-            // showing that prompt: only the document waits for its editor.
-            held={!panes.revealed && noteId !== state.handOffNoteId}
-            renderExecutionExtra={renderDocumentCard}
-            guideInline={rfpGuide != null && !guideBeside}
-          />
+          <ResearcherProfileProvider enabled={needsProfile}>
+            <ChatPane
+              state={state}
+              isProposal={isProposal}
+              documentMissing={doc.missing}
+              // A draft a handed-over prompt started opens with its chat already
+              // showing that prompt: only the document waits for its editor.
+              held={!panes.revealed && noteId !== state.handOffNoteId}
+              renderExecutionExtra={renderExecutionExtra}
+              guideInline={rfpGuide != null && !guideBeside}
+              openingNote={openingNote}
+            />
+          </ResearcherProfileProvider>
         }
         aside={
           guideBeside && guideGrant ? <RfpGuidePanel guide={rfpGuide} grant={guideGrant} /> : null
@@ -458,12 +590,18 @@ export function WorkspacePage() {
               chat={state.chat.chat}
               assistantWorking={state.anyTurnActive}
               hasChats={hasChats === true}
+              firstDraft={firstDraft}
+              questions={draftQuestions}
+              askUnderPage={hasPage && !questions.putOff}
               menu={draftMenu}
               held={!panes.revealed}
               onReady={panes.setDocumentReady}
               publishRequested={publishRequested}
               onPublishRequestHandled={handlePublishRequest}
             />
+          ) : handingOff && !narrow && firstDraft ? (
+            // Already in its place, so nothing moves once the draft exists.
+            <div className="h-full overflow-y-auto">{firstDraft}</div>
           ) : null
         }
       />

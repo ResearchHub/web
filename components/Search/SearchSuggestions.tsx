@@ -1,16 +1,18 @@
-import { useState } from 'react';
-import { FileText, History, Search, X, ArrowRight, User, HelpCircle } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { FileText, History, Search, X, User, HelpCircle } from 'lucide-react';
 import Icon from '@/components/ui/icons/Icon';
 import { cn } from '@/utils/styles';
 import { SearchSuggestion } from '@/types/search';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
+import { PHONE_CARD } from '@/components/ui/form/BaseMenu';
 
 interface SearchSuggestionsProps {
   query: string;
   isFocused?: boolean;
   onSelect?: (suggestion: SearchSuggestion) => void;
-  displayMode?: 'dropdown' | 'inline';
+  /** `cards`: the phone sheet's look, each group in its own white card on grey. */
+  displayMode?: 'dropdown' | 'inline' | 'cards';
   showSuggestionsOnFocus?: boolean;
   loading?: boolean;
   suggestions?: SearchSuggestion[];
@@ -154,6 +156,40 @@ export function SearchSuggestions({
         return <HelpCircle className="h-5 w-8 text-gray-500 mt-0.5 flex-shrink-0" />; // Default
       };
 
+      if (displayMode === 'cards') {
+        const kind = isUserSuggestion
+          ? safeGetHeadline()
+          : isGrantPost
+            ? 'Request for Proposal'
+            : isProposalRequest
+              ? 'Proposal'
+              : isPaperSuggestion
+                ? `${safeGetAuthorsList()}${safeGetPublishedYear()}`
+                : 'Post';
+        return (
+          <li key={suggestionKey}>
+            <button
+              type="button"
+              className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-gray-50 active:bg-gray-100"
+              onClick={() => handleSelect(suggestion)}
+            >
+              <span className="flex w-8 shrink-0 justify-center">{getSmallIcon()}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1">
+                  <span className="truncate text-sm font-medium leading-tight text-gray-900">
+                    {suggestion.displayName}
+                  </span>
+                  {isUserSuggestion && isUserVerified() && <VerifiedBadge size="sm" />}
+                </span>
+                {kind && (
+                  <span className="mt-0.5 block truncate text-xs text-gray-500">{kind}</span>
+                )}
+              </span>
+            </button>
+          </li>
+        );
+      }
+
       if (displayMode === 'inline') {
         return (
           <li key={suggestionKey}>
@@ -248,6 +284,47 @@ export function SearchSuggestions({
   const recentSuggestions = safeSuggestions.filter((s) => s.isRecent);
   const searchResults = safeSuggestions.filter((s) => !s.isRecent);
 
+  if (displayMode === 'cards') {
+    const people = searchResults.filter(
+      (s) => s.entityType === 'user' || s.entityType === 'author'
+    );
+    const posts = searchResults.filter((s) => s.entityType !== 'user' && s.entityType !== 'author');
+    return (
+      <div className="space-y-3">
+        {recentSuggestions.length > 0 && (
+          <CardGroup
+            label="Recent"
+            action={
+              !query &&
+              clearSearchHistory && (
+                <button
+                  type="button"
+                  onClick={clearSearchHistory}
+                  className="text-xs font-medium text-gray-500 hover:text-gray-700"
+                >
+                  Clear
+                </button>
+              )
+            }
+          >
+            {recentSuggestions.map(renderSuggestion)}
+          </CardGroup>
+        )}
+        {query && people.length > 0 && (
+          <CardGroup label="People">{people.map(renderSuggestion)}</CardGroup>
+        )}
+        {query && posts.length > 0 && (
+          <CardGroup label="Posts">{posts.map(renderSuggestion)}</CardGroup>
+        )}
+        {query && safeSuggestions.length === 0 && (
+          <p className="px-3 py-6 text-center text-sm text-gray-500">
+            {loading ? 'Searching…' : `Nothing found for “${query}”`}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -337,5 +414,26 @@ export function SearchSuggestions({
         </>
       )}
     </div>
+  );
+}
+
+/** A labelled white card of rows, on the phone sheet's grey. */
+function CardGroup({
+  label,
+  action,
+  children,
+}: {
+  readonly label: string;
+  readonly action?: ReactNode;
+  readonly children: ReactNode;
+}) {
+  return (
+    <section>
+      <div className="flex items-center justify-between px-3 pb-1.5">
+        <h3 className="text-xs font-medium text-gray-500">{label}</h3>
+        {action}
+      </div>
+      <ul className={PHONE_CARD}>{children}</ul>
+    </section>
   );
 }

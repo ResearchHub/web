@@ -37,34 +37,55 @@ const rfpLandings = require('./components/RfpLanding/landings.json');
  * Landing pages registered in `components/RfpLanding/landings.json` (/knots
  * and any built since): each RFP's own page sends visitors to its landing
  * page, as above. The post is picked the same way, and by the same file, as
- * `landingRfpPostId` in `components/RfpLanding/liveRfp.ts`.
+ * `landingRfpPostId` in `components/RfpLanding/liveRfp.ts`. A page with tabs
+ * names its discussion tab's segment (`discussion`), so links to the RFP's
+ * comments open that tab.
  */
-const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(({ slug, envVar, productionPostId }) => {
-  const postId =
-    process.env[envVar] ||
-    (process.env.VERCEL_ENV === 'production' && productionPostId != null
-      ? String(productionPostId)
-      : null);
-  if (!postId) return [];
-  return [
-    {
-      source: `/rfp/${postId}/:path*`,
-      missing: [{ type: 'query', key: 'view' }],
-      destination: `/${slug}`,
-      permanent: false,
-    },
-  ];
-});
+const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(
+  ({ slug, envVar, productionPostId, discussion }) => {
+    const postId =
+      process.env[envVar] ||
+      (process.env.VERCEL_ENV === 'production' && productionPostId != null
+        ? String(productionPostId)
+        : null);
+    if (!postId) return [];
+    return [
+      ...(discussion
+        ? [
+            {
+              source: `/rfp/${postId}/:slug/conversation`,
+              destination: `/${slug}/${discussion}`,
+              permanent: false,
+            },
+          ]
+        : []),
+      {
+        source: `/rfp/${postId}/:path*`,
+        missing: [{ type: 'query', key: 'view' }],
+        destination: `/${slug}`,
+        permanent: false,
+      },
+    ];
+  }
+);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
   redirects: async () => [
-    { source: '/future/constellation', destination: '/future', permanent: true },
+    // /give covers giving on ResearchHub, DAFs included.
+    { source: '/giving', destination: '/give', permanent: false },
+    { source: '/daf', destination: '/give#daf', permanent: false },
     // The consciousness RFP's own page sends visitors to its landing page.
     // `?view=rfp` still opens the RFP page, for its author and moderators.
+    // Its comments are the theories, so links to them open that tab.
     ...(CONSCIOUSNESS_RFP_POST_ID
       ? [
+          {
+            source: `/rfp/${CONSCIOUSNESS_RFP_POST_ID}/:slug/conversation`,
+            destination: '/consciousness/theories',
+            permanent: false,
+          },
           {
             source: `/rfp/${CONSCIOUSNESS_RFP_POST_ID}/:path*`,
             missing: [{ type: 'query', key: 'view' }],
@@ -73,9 +94,15 @@ const nextConfig = {
           },
         ]
       : []),
-    // The audit RFP's own page sends visitors to its landing page, the same way.
+    // The audit RFP's own page sends visitors to its landing page, the same
+    // way, and its comments to the Discussion tab.
     ...(AUDIT_RFP_POST_ID
       ? [
+          {
+            source: `/rfp/${AUDIT_RFP_POST_ID}/:slug/conversation`,
+            destination: '/audit/discussion',
+            permanent: false,
+          },
           {
             source: `/rfp/${AUDIT_RFP_POST_ID}/:path*`,
             missing: [{ type: 'query', key: 'view' }],
@@ -87,11 +114,6 @@ const nextConfig = {
     // Every registered RFP landing page, the same way.
     ...RFP_LANDING_REDIRECTS,
     // The page's first address, from its preview (PR #1298).
-    {
-      source: '/orch-or/figures',
-      destination: '/consciousness/figures',
-      permanent: true,
-    },
     {
       source: '/orch-or/:path*',
       destination: '/consciousness',
@@ -145,12 +167,6 @@ const nextConfig = {
     {
       source: '/referral',
       destination: '/',
-      permanent: false,
-    },
-    // The ResearchCoin page is the wallet ("My Wallet") now.
-    {
-      source: '/researchcoin',
-      destination: '/wallet',
       permanent: false,
     },
     // Proposals have their own list now; /fund is the RFPs.
@@ -361,6 +377,12 @@ const nextConfig = {
       {
         source: '/sitemap.xml',
         destination: '/sitemap-index.xml',
+      },
+      // The token's landing page answers at both addresses; the address bar
+      // keeps the one the visitor typed.
+      {
+        source: '/researchcoin',
+        destination: '/token',
       },
     ],
   }),

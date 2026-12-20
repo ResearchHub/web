@@ -2,7 +2,6 @@ import { createTransformer } from './transformer';
 import { buildWorkUrl, buildAuthorUrl } from '@/utils/url';
 import { mapApiDocumentTypeToClientType } from '@/utils/contentTypeMapping';
 import { AuthorProfile, extractHeadline } from './authorProfile';
-import { ID } from './root';
 import { ContentType } from './work';
 
 export type EntityType = 'user' | 'paper' | 'author' | 'post';
@@ -190,33 +189,3 @@ export const transformSearchSuggestion = createTransformer<any, SearchSuggestion
     } as SearchSuggestion;
   }
 });
-
-export interface AuthorSuggestion {
-  id: ID;
-  fullName?: string;
-  profileImage?: string;
-  institutions: Array<{
-    id: ID;
-    name: string;
-  }>;
-  headline?: string;
-  reputationHubs: string[];
-  userId?: ID;
-  createdDate?: string;
-  education: string[];
-}
-
-export function mapUserSuggestionToAuthorSuggestion(suggestion: UserSuggestion): AuthorSuggestion {
-  const profile = suggestion.authorProfile;
-  return {
-    id: profile?.id ?? suggestion.id!,
-    fullName: suggestion.displayName,
-    profileImage: profile?.profileImage,
-    headline: profile?.headline,
-    userId: profile?.userId,
-    createdDate: suggestion.createdDate,
-    institutions: [],
-    education: [],
-    reputationHubs: [],
-  };
-}

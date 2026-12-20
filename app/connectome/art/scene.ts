@@ -19,6 +19,8 @@ export interface HeroOptions {
   text: string;
   accent: string;
   ink2: string;
+  porcelain: string;
+  blush: string;
   /** The tracer hues, for wires traced a while ago. */
   tracers: string[];
   /** Draw one finished frame and stop (reduced motion). */
@@ -66,14 +68,6 @@ export function mulberry(seed: number): () => number {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-
-/** 0 before `a`, 1 after `b`, eased between. */
-export function ramp(t: number, a: number, b: number): number {
-  const x = clamp01((t - a) / (b - a));
-  return x * x * (3 - 2 * x);
 }
 
 const STEP = 1 / 60;

@@ -31,8 +31,6 @@ export const INK = {
 
 /** A part's turn in its picture's sequence, and how far a sliding part travels. */
 const turn = (i: number) => ({ '--i': i }) as CSSProperties;
-export const travel = (dx: number, dy = 0) =>
-  ({ '--dx': `${dx}px`, '--dy': `${dy}px` }) as CSSProperties;
 
 /** An item's picture: wide, to sit beside a few lines of text. */
 function Frame({ children }: { children: ReactNode }) {

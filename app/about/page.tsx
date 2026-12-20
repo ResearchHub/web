@@ -8,7 +8,7 @@ import { ResearchCoin } from './components/ResearchCoin';
 import { PartnershipSection } from './components/PartnershipSection';
 import { TeamSection } from './components/TeamSection';
 import { CTASection } from './components/CTASection';
-import { LandingPageFooter } from '@/components/landing/LandingPageFooter';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 
 const sections: ReadonlyArray<SubtabsSection> = [
   { id: 'about', label: 'About' },
@@ -34,7 +34,7 @@ const AboutPage = () => (
     </section>
 
     <CTASection />
-    <LandingPageFooter />
+    <SiteFooter />
   </>
 );
 

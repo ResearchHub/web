@@ -30,7 +30,12 @@ export function HeroArt({ hero }: { hero: HeroId }) {
     const touch =
       Number.isFinite(touchX) && Number.isFinite(touchY) ? { x: touchX, y: touchY } : null;
     const css = getComputedStyle(canvas);
-    const colour = (name: string) => css.getPropertyValue(`--cn-${name}`).trim();
+    // CSS minification shortens some hex values. Expand them before the
+    // canvas adds an alpha channel to make glass, reflections and shadows.
+    const colour = (name: string) => {
+      const hex = css.getPropertyValue(`--cn-${name}`).trim();
+      return hex.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
+    };
     let handle: { dispose: () => void } | null = null;
     let cancelled = false;
     loadHero(hero)
@@ -42,6 +47,8 @@ export function HeroArt({ hero }: { hero: HeroId }) {
           text: colour('text'),
           accent: colour('accent'),
           ink2: colour('ink-2'),
+          porcelain: colour('porcelain'),
+          blush: colour('blush'),
           tracers: [1, 2, 3, 4, 5].map((n) => colour(`trace-${n}`)),
           still,
           at,
@@ -63,7 +70,7 @@ export function HeroArt({ hero }: { hero: HeroId }) {
       ref={ref}
       aria-hidden
       className={cn(
-        'absolute inset-0 h-full w-full transition-opacity duration-[1400ms]',
+        'absolute inset-0 h-full w-full motion-safe:transition-opacity motion-safe:duration-700',
         ready ? 'opacity-100' : 'opacity-0'
       )}
     />

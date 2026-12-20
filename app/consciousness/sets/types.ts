@@ -10,15 +10,6 @@ export type PosterFigureId = FigureId | PosterOnlySceneId;
 export const isPosterOnly = (fig: string): fig is PosterOnlySceneId =>
   (POSTER_ONLY as string[]).includes(fig);
 
-export const FIGURE_IDS: FigureId[] = [
-  'hero',
-  'anesthesia',
-  'superradiance',
-  'wigner',
-  'spacetime',
-  'raster',
-];
-
 /**
  * What a set's live module renders: one figure filling its (positioned)
  * parent. `still` asks for a single frame at the set's still moment and no

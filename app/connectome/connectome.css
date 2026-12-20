@@ -1,42 +1,38 @@
 /* The /connectome page. Everything is scoped under .connectome.
 
-   The look is a connectomics render: a brain's wiring as fine pale lines on
-   black with a blue cast, the way a traced volume is shown on a screen.
+   A connectome on a daylight viewing table: navy ink on ice blue, with
+   white plates for the drawings and blue glass for the instruments.
    Headlines are Red Hat Display and labels Red Hat Mono.
 
-   The accent is hot magenta and means one thing: traced, a wire that has
+   The accent is magenta and means one thing: traced, a wire that has
    been mapped. It is on the filled button, the headline's last word and
    "Open"; in a picture it is on the part that has been traced, cut, imaged
    or checked. Numerals, links, the timeline and the tax line take the
-   quieter blue of `--cn-mark`. The hero's figure also uses the five tracer
-   hues below, which colour wires traced earlier. */
+   quieter blue of `--cn-mark`. */
 
 .connectome {
+  --cn-art-height: max(41svh, 300px);
   /* Ground: the page, and the raised surface pictures and boxes sit on. */
-  --cn-ground: #05080f;
-  --cn-ground-rgb: 5 8 15;
-  --cn-ground-2: #0b111d;
+  --cn-ground: #eff6ff;
+  --cn-ground-rgb: 239 246 255;
+  --cn-ground-2: #ffffff;
   /* Text: headlines and controls, body, small notes. */
-  --cn-text: #e9edf4;
-  --cn-text-rgb: 233 237 244;
-  --cn-soft: #aeb8c8;
-  --cn-mute: #7d889c;
+  --cn-text: #142c50;
+  --cn-text-rgb: 20 44 80;
+  --cn-soft: #3b526f;
+  --cn-mute: #536883;
   /* The accent, traced, and what sits on it. A second ink for pictures only. */
-  --cn-accent: #ff3fa4;
-  --cn-accent-rgb: 255 63 164;
-  --cn-on-accent: #1a020e;
-  --cn-ink-2: #45c8ff;
+  --cn-accent: #c41672;
+  --cn-accent-rgb: 196 22 114;
+  --cn-on-accent: #ffffff;
+  --cn-ink-2: #397bcb;
   /* What the format colours that is not one of the accent's three places. */
-  --cn-mark: #86b9ff;
-  --cn-mark-rgb: 134 185 255;
-  /* Tracer hues, for the hero's figure: wires traced a while ago. */
-  --cn-trace-1: #45c8ff;
-  --cn-trace-2: #6df0a2;
-  --cn-trace-3: #ffd45e;
-  --cn-trace-4: #9d83ff;
-  --cn-trace-5: #ff9a4a;
+  --cn-mark: #265ca2;
+  --cn-mark-rgb: 38 92 162;
+  --cn-porcelain: #ffede1;
+  --cn-blush: #e89986;
   /* The sheet of paper in "How to apply", and what is written on it. */
-  --cn-sheet: #eef1f6;
+  --cn-sheet: #ffffff;
   --cn-sheet-ink: #0d1422;
   --cn-line: rgb(var(--cn-text-rgb) / 0.11);
   --cn-line-2: rgb(var(--cn-text-rgb) / 0.24);
@@ -46,15 +42,53 @@
   --cn-label: var(--font-connectome-label), ui-monospace, Menlo, monospace;
   background: var(--cn-ground);
   color: var(--cn-text);
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 .connectome ::selection {
-  background: rgb(var(--cn-accent-rgb) / 0.35);
-  color: #fff;
+  background: rgb(var(--cn-accent-rgb) / 0.18);
+  color: var(--cn-text);
+}
+
+/* The original WebGL studies in the review picker use additive light. */
+.connectome .cn-night {
+  --cn-ground: #05080f;
+  --cn-ground-rgb: 5 8 15;
+  --cn-ground-2: #0b111d;
+  --cn-text: #e9edf4;
+  --cn-text-rgb: 233 237 244;
+  --cn-soft: #aeb8c8;
+  --cn-mute: #7d889c;
+  --cn-accent: #ff3fa4;
+  --cn-accent-rgb: 255 63 164;
+  --cn-on-accent: #1a020e;
+  --cn-mark: #86b9ff;
+  --cn-mark-rgb: 134 185 255;
+  --cn-trace-1: #45c8ff;
+  --cn-trace-2: #6df0a2;
+  --cn-trace-3: #ffd45e;
+  --cn-trace-4: #9d83ff;
+  --cn-trace-5: #ff9a4a;
+  background: var(--cn-ground);
+  color: var(--cn-text);
+  color-scheme: dark;
+}
+
+/* The canvas and copy share a boundary, even as mobile browser chrome moves. */
+@media (max-width: 767px) {
+  .connectome .cn-daylight {
+    --cn-art-height: max(210px, 40svh);
+  }
+  .connectome .cn-daylight canvas {
+    height: var(--cn-art-height);
+  }
+  .connectome .cn-prose.cn-rise {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
 }
 
 /* Headlines and numerals. */

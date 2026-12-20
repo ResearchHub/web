@@ -45,8 +45,8 @@ function BylineSkeleton() {
 }
 
 /**
- * An RFP or a proposal page while it loads: the cover, the tabs, the byline
- * and the body, and a sidebar of the navy funding card over a card of rows
+ * An RFP page while it loads: the cover, the tabs, the byline
+ * and the body, and a sidebar of the light blue pool card over a card of rows
  * (activity or reviews). Each part holds the real one's place, so nothing
  * moves when the page arrives.
  */
@@ -59,12 +59,19 @@ export function FundingPageSkeleton() {
       rightSidebarBare
       rightSidebar={
         <div className="flex flex-col gap-3">
-          <div className="animate-pulse space-y-3 rounded-lg bg-navy p-4">
-            <div className="h-3 w-16 rounded bg-white/15" />
-            <div className="h-7 w-40 rounded bg-white/15" />
-            <div className="h-2 w-full rounded-full bg-white/15" />
-            <div className="h-4 w-28 rounded bg-white/15" />
-            <div className="h-10 w-full rounded-lg bg-white/15" />
+          {/* The pool card, light blue: its label, the total, the bar, a
+              legend row, then Fund and Apply. */}
+          <div className="animate-pulse rounded-lg bg-primary-50 p-4">
+            <div className="h-3 w-24 rounded bg-primary-100" />
+            <div className="mt-2.5 h-6 w-32 rounded bg-primary-100" />
+            <div className="mt-3.5 h-2 w-full rounded-full bg-white" />
+            <div className="mt-3.5 flex items-center gap-2.5">
+              <div className="h-2 w-2 rounded-sm bg-primary-100" />
+              <div className="h-3.5 w-24 rounded bg-primary-100" />
+              <div className="ml-auto h-3.5 w-16 rounded bg-primary-100" />
+            </div>
+            <div className="mt-4 h-12 w-full rounded-lg bg-primary-200" />
+            <div className="mt-2 h-11 w-full rounded-lg border border-gray-200 bg-white" />
           </div>
           <SidebarCardSkeleton />
         </div>

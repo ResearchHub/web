@@ -9,10 +9,8 @@ import {
   transformExpertSearchListItem,
   transformGeneratedEmail,
   transformSavedTemplate,
-  transformInvitedExperts,
   transformProposalDraft,
   type ProposalDraft,
-  type InvitedExperts,
   type ExpertResult,
   type ExpertSearchCreated,
   type ExpertSearchResult,
@@ -323,17 +321,6 @@ export class ExpertFinderService {
     return transformUnifiedDocument(response.work);
   }
 
-  /**
-   * Fetch invited experts for a unified document.
-   * GET /api/research_ai/expert-finder/documents/:unifiedDocumentId/invited/
-   */
-  static async getDocumentInvited(unifiedDocumentId: number): Promise<InvitedExperts> {
-    const raw = await ApiClient.get<Record<string, unknown>>(
-      `${this.BASE_PATH}/documents/${unifiedDocumentId}/invited/`
-    );
-    return transformInvitedExperts(raw);
-  }
-
   // ── Proposal drafts ──────────────────────────────────────────────────────
 
   /**
@@ -439,42 +426,6 @@ export class ExpertFinderService {
 
   static async deleteEmail(emailId: number | string): Promise<void> {
     return ApiClient.deleteNoContent(`${this.BASE_PATH}/emails/${emailId}/`);
-  }
-
-  /**
-   * Send generated email(s) to experts via SES.
-   * POST /api/research_ai/expert-finder/emails/send/
-   */
-  static async sendEmails(payload: {
-    generated_email_ids: number[];
-    reply_to: string[];
-    cc?: string[];
-  }): Promise<{ sent: number }> {
-    assertExpertFinderOutreachEnabled();
-    const body: Record<string, unknown> = {
-      generated_email_ids: payload.generated_email_ids,
-      reply_to: payload.reply_to,
-    };
-    if (payload.cc != null && payload.cc.length > 0) body.cc = payload.cc;
-    const raw = await ApiClient.post<{ sent: number }>(`${this.BASE_PATH}/emails/send/`, body);
-    return { sent: raw.sent ?? 0 };
-  }
-
-  /**
-   * Send generated email(s) to the current user for preview/testing.
-   * POST /api/research_ai/expert-finder/emails/preview/
-   */
-  static async previewEmails(payload: {
-    generated_email_ids: number[];
-    reply_to: string[];
-  }): Promise<{ sent: number }> {
-    assertExpertFinderOutreachEnabled();
-    const body: Record<string, unknown> = {
-      generated_email_ids: payload.generated_email_ids,
-      reply_to: payload.reply_to,
-    };
-    const raw = await ApiClient.post<{ sent: number }>(`${this.BASE_PATH}/emails/preview/`, body);
-    return { sent: raw.sent ?? 0 };
   }
 
   // ── Saved templates ──────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 'use client';
 
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Landmark } from 'lucide-react';
 import { SidebarCard } from '@/components/ui/SidebarCard';
 import { NonprofitDisplay } from '@/components/Nonprofit';
 import { ID } from '@/types/root';
@@ -11,17 +11,24 @@ import { Fragment } from 'react';
 import { NonprofitOrg } from '@/types/nonprofit';
 import { Button } from '@/components/ui/Button';
 import { formatNonprofitAddress } from '@/components/Nonprofit/formatNonprofitAddress';
+import { BYLINE_LINK_CHIP_CLASS } from '@/components/work/lib/bylineChip';
+import { cn } from '@/utils/styles';
 
 interface NonprofitSectionProps {
   fundraiseId: ID;
   className?: string;
+  /**
+   * A chip for a byline ("Nonprofit · Durham Makerspace") that opens the
+   * nonprofit's details, instead of the card.
+   */
+  asChip?: boolean;
 }
 
 /**
  * The nonprofit a fundraise pays into, as a sidebar card. Most fundraises have
  * none, so the card waits for the answer rather than holding a place for it.
  */
-export function NonprofitSection({ fundraiseId, className }: NonprofitSectionProps) {
+export function NonprofitSection({ fundraiseId, className, asChip }: NonprofitSectionProps) {
   const [selectedNonprofit, setSelectedNonprofit] = useState<NonprofitOrg | null>(null);
   const [showEndaomentInfo, setShowEndaomentInfo] = useState(false);
 
@@ -36,34 +43,24 @@ export function NonprofitSection({ fundraiseId, className }: NonprofitSectionPro
     return null;
   }
 
-  return (
-    <SidebarCard
-      title="Nonprofit Recipient"
-      action={
-        <Button
-          className="text-gray-400 hover:text-gray-600"
-          onClick={() => setShowEndaomentInfo(true)}
-          variant="ghost"
-          size="icon"
-        >
-          <HelpCircle className="h-4 w-4" />
-        </Button>
-      }
-      className={className}
+  const chip = asChip && (
+    <button
+      type="button"
+      onClick={() => setSelectedNonprofit(nonprofit)}
+      title="Funds go to this nonprofit"
+      className={cn(BYLINE_LINK_CHIP_CLASS, 'bg-sky-50 text-sky-800 hover:bg-sky-100', className)}
     >
-      <div className="mt-2">
-        <NonprofitDisplay
-          nonprofit={nonprofit}
-          note={departmentLabName || ''}
-          onNoteChange={() => {}}
-          onInfoClick={() => setSelectedNonprofit(nonprofit)}
-          onClear={() => {}}
-          isInfoOpen={selectedNonprofit?.id === nonprofit.id}
-          readOnly={true}
-          allowClear={false}
-        />
-      </div>
+      <Landmark className="h-3 w-3 shrink-0" aria-hidden="true" />
+      <span className="truncate">
+        {/* The landmark says it on phones, where the chips must keep to one line. */}
+        <span className="hidden tablet:inline">Nonprofit · </span>
+        <span className="font-semibold">{nonprofit.name}</span>
+      </span>
+    </button>
+  );
 
+  const dialogs = (
+    <>
       {/* Nonprofit Info Dialog */}
       <Transition show={!!selectedNonprofit} as={Fragment}>
         <Dialog as="div" className="relative z-50" onClose={() => setSelectedNonprofit(null)}>
@@ -280,6 +277,47 @@ export function NonprofitSection({ fundraiseId, className }: NonprofitSectionPro
           </div>
         </Dialog>
       </Transition>
+    </>
+  );
+
+  if (asChip) {
+    return (
+      <>
+        {chip}
+        {dialogs}
+      </>
+    );
+  }
+
+  return (
+    <SidebarCard
+      title="Nonprofit Recipient"
+      action={
+        <Button
+          className="text-gray-400 hover:text-gray-600"
+          onClick={() => setShowEndaomentInfo(true)}
+          variant="ghost"
+          size="icon"
+        >
+          <HelpCircle className="h-4 w-4" />
+        </Button>
+      }
+      className={className}
+    >
+      <div className="mt-2">
+        <NonprofitDisplay
+          nonprofit={nonprofit}
+          note={departmentLabName || ''}
+          onNoteChange={() => {}}
+          onInfoClick={() => setSelectedNonprofit(nonprofit)}
+          onClear={() => {}}
+          isInfoOpen={selectedNonprofit?.id === nonprofit.id}
+          readOnly={true}
+          allowClear={false}
+        />
+      </div>
+
+      {dialogs}
     </SidebarCard>
   );
 }

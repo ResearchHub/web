@@ -97,7 +97,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       inert={!shown}
     >
       {/* Wide screens: a floating bar. */}
-      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-3.5 rounded-full border border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.86)] py-2 pl-3 pr-2 shadow-[0_22px_60px_-20px_rgb(0_0_0/0.45)] backdrop-blur-xl tablet:flex">
+      <div className="pointer-events-auto hidden w-full max-w-[920px] items-center gap-3.5 rounded-full border border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.86)] py-2 pl-3 pr-2 shadow-[0_22px_60px_-20px_rgb(var(--cn-text-rgb)/0.24)] backdrop-blur-xl tablet:flex">
         <Faces rfp={rfp} size={32} />
         <div className="min-w-0 flex-1 pl-0.5">
           <p className="truncate text-[14.5px] text-[var(--cn-soft)]">
@@ -128,7 +128,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
       </div>
 
       {/* Phones: a full-width bar. */}
-      <div className="pointer-events-auto w-full border-t border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.95)] px-4 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl tablet:hidden">
+      <div className="pointer-events-auto w-full border-t border-[color:var(--cn-line-2)] bg-[rgb(var(--cn-ground-rgb)/0.95)] px-4 pb-[max(calc(10px+env(safe-area-inset-bottom)),var(--covered-bottom,0px))] pt-2.5 backdrop-blur-xl tablet:hidden">
         <div className="mb-2 flex items-center justify-between gap-3 text-[13px] text-[var(--cn-soft)]">
           <span className="flex min-w-0 items-center gap-2">
             <Faces rfp={rfp} size={22} />

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useFrame, type RootState } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, Color, SRGBColorSpace, type Camera, type PerspectiveCamera } from 'three';
 import { THEMES } from '../../theme';
 
@@ -30,13 +30,6 @@ export function useSceneTime(still: boolean, stillT: number) {
     t.current = still ? stillT : t.current + Math.min(delta, 0.05);
   }, -1);
   return t;
-}
-
-/** Half the visible width and height at `dist` from the camera. */
-export function extent(state: RootState, dist: number) {
-  const halfH = dist * Math.tan(((FOV / 2) * Math.PI) / 180);
-  const aspect = state.size.width / Math.max(1, state.size.height);
-  return { halfW: halfH * aspect, halfH, aspect };
 }
 
 /** A slow, gentle turn of the camera round a target. */

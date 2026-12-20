@@ -12,14 +12,12 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
 import { Alert } from '@/components/ui/Alert';
 import { cn } from '@/utils/styles';
-import { ID } from '@/types/root';
 import { BalanceInfo } from './BalanceInfo';
 import { toast } from 'react-hot-toast';
 import { useUser } from '@/contexts/UserContext';
 import { useExchangeRate } from '@/contexts/ExchangeRateContext';
 import { FeedContentType } from '@/types/feed';
-import { useTip } from '@/hooks/useTip'; // Import the useTip hook
-import { formatRSC } from '@/utils/number';
+import { useTip } from '@/hooks/useTip';
 
 interface TipContentModalProps {
   isOpen: boolean;

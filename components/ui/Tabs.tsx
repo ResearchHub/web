@@ -20,11 +20,15 @@ function countBadgeClass(variant: TabsVariant, isActive: boolean) {
   return undefined;
 }
 
-interface Tab {
+export interface Tab {
   id: string;
   label: React.ReactNode;
   /** Shown in a small badge after the label; none for 0. */
   count?: number | string;
+  /** After the label and count, e.g. the faces of the people behind the tab. */
+  after?: React.ReactNode;
+  /** On the tab itself, e.g. to show it only on some screens. */
+  className?: string;
   href?: string;
   scroll?: boolean;
   highlight?: boolean;
@@ -91,7 +95,8 @@ const TabItem: React.FC<{
       'tablet:!h-[54px] tablet:!flex-none tablet:!px-0 tablet:!text-base',
       isActive ? 'border-b-navy text-navy' : 'border-transparent text-gray-500 hover:text-gray-900',
     ],
-    disabled && 'cursor-not-allowed pointer-events-none'
+    disabled && 'cursor-not-allowed pointer-events-none',
+    tab.className
   );
 
   // Page tabs show labels and counts only.
@@ -105,12 +110,14 @@ const TabItem: React.FC<{
       {tab.count != null && tab.count !== 0 && (
         <CountBadge count={tab.count} className={countBadgeClass(variant, isActive)} />
       )}
+      {tab.after}
     </>
   );
 
   const commonProps = {
     onClick: handleClick,
     className: styles,
+    'data-active': isActive || undefined,
     title: typeof tab.label === 'string' ? tab.label : undefined,
   };
 
@@ -155,6 +162,24 @@ export const Tabs: React.FC<TabsProps> = ({
     const timeout = setTimeout(checkScrollability, 100);
     return () => clearTimeout(timeout);
   }, [tabs, checkScrollability]);
+
+  // Bring the active tab out from under the edge fades, as when a link opens a
+  // tab far along a row that scrolls on phones. Only the row moves, never the page.
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const active = container?.querySelector<HTMLElement>('[data-active]');
+    if (!container || !active) return;
+    const row = container.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    const fade = 32;
+    const overflow =
+      tab.left < row.left + fade
+        ? tab.left - row.left - fade
+        : tab.right > row.right - fade
+          ? tab.right - row.right + fade
+          : 0;
+    if (overflow !== 0) container.scrollBy({ left: overflow, behavior: 'smooth' });
+  }, [activeTab, tabs.length]);
 
   const scroll = (direction: 'left' | 'right') => {
     const container = scrollContainerRef.current;

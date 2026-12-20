@@ -33,6 +33,7 @@ export interface AuthorProfile {
   description?: string;
   createdDate?: string;
   education?: Education[];
+  universityName?: string;
   twitter?: string | null;
   isXConnected?: boolean;
   facebook?: string | null;
@@ -91,6 +92,7 @@ export const transformAuthorProfile = createTransformer<any, AuthorProfile>((raw
     description: raw.description || undefined,
     createdDate: raw.created_date || undefined,
     education: raw.education || undefined,
+    universityName: raw.university?.name || undefined,
     twitter: raw.twitter || undefined,
     isXConnected: raw.is_x_connected || false,
     facebook: raw.facebook || undefined,

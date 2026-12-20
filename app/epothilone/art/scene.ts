@@ -72,18 +72,6 @@ export interface Scene {
   stillAt: number;
 }
 
-/** A small seeded generator, so a figure plays the same on every visit. */
-export function mulberry(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** 0 before `a`, 1 after `b`, eased between. */

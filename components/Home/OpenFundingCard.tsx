@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Coins, FileUp, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
@@ -43,14 +43,14 @@ export const AMOUNT = 'font-mono tabular-nums';
 export const MONEY_GREEN = 'text-green-700';
 
 /** An amount on a card, to the nearest $1,000 from $1,000 up: $850, $5K, $150K, $1.2M. */
-const cardUsd = (amount: number) => formatCompactAmount(amount, { wholeThousands: true });
+export const cardUsd = (amount: number) => formatCompactAmount(amount, { wholeThousands: true });
 
 /** The small dot between two facts on a line of a card. */
 export function CardDot() {
   return <span aria-hidden className="h-[3px] w-[3px] shrink-0 rounded-full bg-gray-400" />;
 }
 
-/** Contribute on a card, above its stretched link so the click is the button's. */
+/** Fund on a card, above its stretched link so the click is the button's. */
 export function CardContributeButton({
   title,
   onClick,
@@ -63,11 +63,10 @@ export function CardContributeButton({
       variant="dark"
       size="sm"
       onClick={onClick}
-      aria-label={`Contribute to ${title}`}
-      className="relative z-[1] h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+      aria-label={`Fund ${title}`}
+      className="relative z-[1] h-7 px-2.5 text-[13px] font-semibold"
     >
-      <Coins className="h-3.5 w-3.5" aria-hidden />
-      Contribute
+      Fund
     </Button>
   );
 }
@@ -288,11 +287,20 @@ export function rfpAmount(content: FeedGrantContent): RfpAmount {
 }
 
 /** The green dot on Raising funds, pulsing while the money comes in; still under reduced motion. */
-function RaisingDot() {
+export function RaisingDot({
+  fillClassName = 'bg-green-500',
+}: {
+  readonly fillClassName?: string;
+}) {
   return (
     <span aria-hidden className="relative mr-0.5 flex h-2 w-2">
-      <span className="absolute inset-0 animate-ping rounded-full bg-green-500 opacity-75 motion-reduce:hidden" />
-      <span className="relative h-2 w-2 rounded-full bg-green-500" />
+      <span
+        className={cn(
+          'absolute inset-0 animate-ping rounded-full opacity-75 motion-reduce:hidden',
+          fillClassName
+        )}
+      />
+      <span className={cn('relative h-2 w-2 rounded-full', fillClassName)} />
     </span>
   );
 }
@@ -329,12 +337,13 @@ interface OpenFundingCardProps {
   readonly entry: FeedEntry;
   /** Loads its cover straight away: the first cards on the page. */
   readonly priority?: boolean;
-  /** Opens the pool's Add to pool panel; absent when the RFP's pool is not open. */
+  /** Opens the pool's Fund panel; absent when the RFP's pool is not open. */
   readonly onContribute?: () => void;
   /** Starts a proposal for this RFP in the workspace. */
   readonly onApply?: () => void;
   /** Called when the card is opened. */
   readonly onOpen?: () => void;
+  readonly actions?: ReactNode;
 }
 
 /**
@@ -342,7 +351,7 @@ interface OpenFundingCardProps {
  * while it raises its money, or Closed once it no longer takes proposals; its
  * organization with the faces of everyone who added to its pool; its title;
  * how many proposals it has, once it has any; and under a hairline its one
- * amount, beside Contribute and Apply. The title's link stretches over the
+ * amount, beside Fund and Apply. The title's link stretches over the
  * whole card, so the card opens the RFP's page while the two buttons stay
  * buttons of their own.
  */
@@ -352,6 +361,7 @@ export function OpenFundingCard({
   onContribute,
   onApply,
   onOpen,
+  actions,
 }: OpenFundingCardProps) {
   const content = entry.content as FeedGrantContent;
   const { grant } = content;
@@ -450,18 +460,20 @@ export function OpenFundingCard({
         )}
       </div>
 
-      {/* Contribute leads, as the pool card's Add to pool does on the RFP page. */}
+      {/* Fund leads, as it does on the RFP page's pool card. */}
       <RfpFoot amount={rfpAmount(content)}>
-        {onContribute && <CardContributeButton title={content.title} onClick={onContribute} />}
-        {onApply && (
+        {actions}
+        {!actions && onContribute && (
+          <CardContributeButton title={content.title} onClick={onContribute} />
+        )}
+        {!actions && onApply && (
           <Button
             variant="outlined"
             size="sm"
             onClick={onApply}
             aria-label={`Apply to ${content.title}`}
-            className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+            className="h-7 px-2.5 text-[13px] font-semibold"
           >
-            <FileUp className="h-3.5 w-3.5" aria-hidden />
             Apply
           </Button>
         )}

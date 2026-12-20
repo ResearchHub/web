@@ -36,9 +36,8 @@ export function isCampaignRfp(preview?: string | string[]): boolean {
 
 /**
  * The campaign's own terms, which the grant does not hold: Phase 1's target
- * and end date (Kobe, 2026-11-17), the typical award, and the tax wording:
- * the short line for the hero and funding panel, the full note under the
- * funding total. Both say "qualifying": only money that reaches the fund at
+ * and end date (Kobe, 2026-11-17), the typical award, and the tax line,
+ * which says "qualifying" because only money that reaches the fund at
  * Endaoment is deductible, not a ResearchHub balance (call, 2026-11-20).
  */
 export const CAMPAIGN = {
@@ -46,8 +45,6 @@ export const CAMPAIGN = {
   goalBy: '2026-12-31',
   awardRangeLabel: '$50k – $250k',
   taxDeductibleLine: 'Tax deductible on qualifying contributions',
-  taxDeductibleNote:
-    'Qualifying contributions go to the ResearchHub Foundation’s fund at Endaoment, a 501(c)(3), and are generally tax-deductible in the US.',
 } as const;
 
 export interface Backer {
@@ -78,8 +75,6 @@ export interface RfpView {
   backerCount: number;
   /** Every backer by amount, largest first. */
   backers: Backer[];
-  /** Already paid out to funded proposals. */
-  distributedUsd: number;
   /** Proposals submitted to the RFP (its grant's applications). */
   proposalCount: number;
   /** Those proposals, newest first. */
@@ -88,7 +83,6 @@ export interface RfpView {
   /** The proposal deadline as an ISO date, or null for rolling review. */
   deadline: string | null;
   awardRangeLabel: string;
-  taxDeductibleNote: string;
 }
 
 /** The page's figures from the RFP post (`PostService.get`), or an empty pool. */
@@ -111,7 +105,6 @@ export function rfpView(work: Work | null): RfpView {
       avatarUrl: c.profileImage || null,
       authorId: c.authorProfileId,
     })),
-    distributedUsd: pool?.amountDistributed.usd ?? 0,
     proposalCount: grant?.applications?.length ?? 0,
     proposals: rfpProposals(grant),
     // No RFP loaded reads as opening soon, as the page's buttons then say.
@@ -124,7 +117,6 @@ export function rfpView(work: Work | null): RfpView {
           : 'CLOSED',
     deadline: grant?.endDate ? grant.endDate.slice(0, 10) : null,
     awardRangeLabel: CAMPAIGN.awardRangeLabel,
-    taxDeductibleNote: CAMPAIGN.taxDeductibleNote,
   };
 }
 
@@ -181,12 +173,6 @@ export function deadlineLabel(rfp: RfpView): string {
 export const TALK_TO_TEAM = {
   bookingUrl: 'https://cal.com/tyler-diorio/15min',
 };
-
-/** The deadline mid-sentence: "open until 31 March 2027". */
-export function deadlinePhrase(rfp: RfpView): string {
-  const label = deadlineLabel(rfp);
-  return label.charAt(0).toLowerCase() + label.slice(1);
-}
 
 /** The proposals pieces (`components/RfpLanding/RfpProposals.tsx`) in the page's colours. */
 export const PROPOSALS_THEME: ProposalsTheme = {

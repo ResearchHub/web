@@ -31,7 +31,6 @@ export function smoothstep(e0: number, e1: number, x: number) {
   return t * t * (3 - 2 * t);
 }
 export const fract = (x: number) => x - Math.floor(x);
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** A stateless hash in [0, 1) for integer pairs. */
 export function hash2(a: number, b: number) {
@@ -143,37 +142,6 @@ export function beadHatch(
   }
 }
 
-/**
- * Parallel hatching across a box, clipped to whatever path the caller has
- * set as the clip. Lines at `angle`, `spacing` px apart, slightly wavering
- * like a burin's cut.
- */
-export function hatchBox(
-  ink: Ink,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  angle: number,
-  spacing: number,
-  seed = 1
-) {
-  const cx = (x0 + x1) / 2;
-  const cy = (y0 + y1) / 2;
-  const R = Math.hypot(x1 - x0, y1 - y0) / 2;
-  const dx = Math.cos(angle);
-  const dy = Math.sin(angle);
-  const nx = -dy;
-  const ny = dx;
-  const n = Math.ceil((2 * R) / spacing);
-  for (let k = 0; k <= n; k++) {
-    const d = -R + k * spacing + noise1(k * 0.7, seed) * spacing * 0.12;
-    const px = cx + nx * d;
-    const py = cy + ny * d;
-    ink.seg(px - dx * R, py - dy * R, px + dx * R, py + dy * R);
-  }
-}
-
 // ---------------------------------------------------------------- washes
 
 /** A wobbly closed outline round (x, y): a brushed blot, not a circle. */
@@ -265,18 +233,6 @@ export class WashLayer {
     ctx.strokeStyle = rgba(c, a * 0.28);
     ctx.lineWidth = 1.6;
     ctx.stroke();
-  }
-
-  /** Soft radial wash, for light and halos. */
-  soft(x: number, y: number, r: number, c: Rgb, a: number) {
-    if (a <= 0.01 || r <= 0.5) return;
-    const { ctx } = this;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, rgba(c, a));
-    g.addColorStop(0.55, rgba(c, a * 0.5));
-    g.addColorStop(1, rgba(c, 0));
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
 
   /** Granulate what was painted and multiply it onto the plate. */

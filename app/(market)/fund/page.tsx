@@ -6,7 +6,8 @@ import { buildOpenGraphMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
   title: 'Request for Proposals',
-  description: 'Apply for research funding via proposals.',
+  description:
+    'Open requests for proposals (RFPs): fund a specific research question, or apply to answer one. Each call lists its scope, budget and deadline.',
   url: '/fund',
 });
 

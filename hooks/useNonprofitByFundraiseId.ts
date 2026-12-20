@@ -2,13 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { NonprofitService } from '@/services/nonprofit.service';
-import {
-  NonprofitOrg,
-  NonprofitDeployment,
-  NonprofitDetails,
-  NonprofitLink,
-  transformNonprofitDetailsToOrg,
-} from '@/types/nonprofit';
+import { NonprofitOrg, transformNonprofitDetailsToOrg } from '@/types/nonprofit';
 import { ID } from '@/types/root';
 
 interface UseNonprofitByFundraiseIdState {
@@ -38,7 +32,8 @@ export const useNonprofitByFundraiseId = (
   const [state, setState] = useState<UseNonprofitByFundraiseIdState>({
     nonprofit: null,
     departmentLabName: '',
-    isLoading: false,
+    // Given an ID, the hook fetches it on mount, so it starts out loading.
+    isLoading: initialFundraiseId != null,
     error: null,
   });
 

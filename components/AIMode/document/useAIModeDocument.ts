@@ -72,10 +72,19 @@ export interface AIModeDocument {
   readonly starting: boolean;
   readonly status: DocumentStatus;
   /**
-   * The assistant has written at least one version: the loaded note had one,
-   * or the chat's activity reports a succeeded edit_note since.
+   * Someone has written at least one version: the loaded note had one, the
+   * user has written in the editor since it loaded, or the chat's activity
+   * reports a succeeded edit_note since.
    */
   readonly hasWrittenVersion: boolean;
+  /**
+   * The editor reports here that the user wrote in it. A note opened empty
+   * and written by hand still loaded with no version, and without this the
+   * next message would read as the assistant writing its first version:
+   * the pane would swap the editor for the progress screen and remount it
+   * from that empty load.
+   */
+  readonly markUserWrote: () => void;
   /** Prose of the `edit_note` call being composed, paragraphs split by blank lines. */
   readonly draftText: string | null;
   readonly draftBlocks: JSONContent[] | null;
@@ -103,6 +112,13 @@ function chatHasEditedNote(chat: AgentChat | null): boolean {
         item.type === 'tool_call' && item.status === 'succeeded' && item.note_version_id != null
     )
   );
+}
+
+/** A draft as the pane shows it. */
+interface ShownDraft {
+  readonly key: string;
+  readonly text: string;
+  readonly blocks: JSONContent[] | null;
 }
 
 /** The `edit_note` draft the active turn is composing, if any. */
@@ -213,14 +229,39 @@ export function useAIModeDocument({
     if (wasWorking && !assistantWorking) void refreshDetails();
   }, [assistantWorking, refreshDetails]);
 
-  const draft = currentEditDraft(latestExecution);
-  const draftText = draft?.text || null;
-  const draftBlocks = Array.isArray(draft?.blocks) ? draft.blocks : null;
-  const draftKey = `${latestExecution?.stream?.id}:${draft?.id}`;
   const turnActive = latestExecution != null && isActiveExecutionStatus(latestExecution.status);
   const phaseLabel = turnActive ? (latestExecution?.phase?.label ?? null) : null;
 
-  const hasWrittenVersion = (content != null && content.versionId > 0) || chatHasEditedNote(chat);
+  const [userWroteNoteId, setUserWroteNoteId] = useState<number | null>(null);
+  const markUserWrote = useCallback(() => setUserWroteNoteId(noteId), [noteId]);
+  const hasWrittenVersion =
+    (content != null && content.versionId > 0) ||
+    (noteId != null && userWroteNoteId === noteId) ||
+    chatHasEditedNote(chat);
+
+  // The stream drops a draft the moment it is complete, a beat before the
+  // version it becomes is saved. The first version has nothing under it to
+  // show meanwhile, so its draft stays up until that version exists.
+  const streamedDraft = currentEditDraft(latestExecution);
+  const lastDraftRef = useRef<{ executionId: number; draft: ShownDraft } | null>(null);
+  const liveDraft: ShownDraft | null = streamedDraft?.text
+    ? {
+        key: `${latestExecution?.stream?.id}:${streamedDraft.id}`,
+        text: streamedDraft.text,
+        blocks: Array.isArray(streamedDraft.blocks) ? streamedDraft.blocks : null,
+      }
+    : null;
+  useEffect(() => {
+    if (liveDraft != null && latestExecution != null) {
+      lastDraftRef.current = { executionId: latestExecution.id, draft: liveDraft };
+    }
+  });
+  const lastDraft =
+    turnActive && !hasWrittenVersion && lastDraftRef.current?.executionId === latestExecution.id
+      ? lastDraftRef.current.draft
+      : null;
+  const draft = liveDraft ?? lastDraft;
+  const draftText = draft?.text ?? null;
 
   const rename = useCallback(
     (title: string) => {
@@ -288,9 +329,10 @@ export function useAIModeDocument({
     status,
     starting,
     hasWrittenVersion,
+    markUserWrote,
     draftText,
-    draftBlocks,
-    draftKey,
+    draftBlocks: draft?.blocks ?? null,
+    draftKey: draft?.key ?? '',
     phaseLabel,
     reload: fetchNote,
   };

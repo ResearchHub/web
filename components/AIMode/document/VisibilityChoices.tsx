@@ -16,7 +16,8 @@ const APPLICATION_DESCRIPTIONS: Record<ApplicationVisibility, string> = {
   PRIVATE: 'Only you and peer reviewers see proposals.',
 };
 
-const APPLICATION_ICONS: Record<ApplicationVisibility, LucideIcon> = {
+/** Each way's icon; the first-draft questions show the same ones. */
+export const APPLICATION_ICONS: Record<ApplicationVisibility, LucideIcon> = {
   PUBLIC: Globe,
   PRIVATE: Lock,
   OPTIONAL: User,

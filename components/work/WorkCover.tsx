@@ -1,9 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import Image from 'next/image';
 import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
-import { PageBackButton, usePageBack } from '@/app/layouts/components/PageBack';
+import { ImageLightbox } from '@/components/modals/ImageLightbox';
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/utils/styles';
 
@@ -20,6 +20,8 @@ interface WorkCoverProps {
   /** A small face before the eyebrow; without an image, the name's initials. */
   eyebrowFace?: CoverEyebrowFace;
   imageUrl?: string;
+  /** A click on the image opens it full screen. */
+  zoomable?: boolean;
   /** Badges pinned to the cover's top-left corner (pending review, closed). */
   badges?: ReactNode;
   /** Share and the menu, pinned to the top-right corner. */
@@ -83,14 +85,13 @@ export function WorkCover({
   eyebrow,
   eyebrowFace,
   imageUrl,
+  zoomable = false,
   badges,
   actions,
   preTitle,
   className,
 }: WorkCoverProps) {
-  // The page's way back sits on the corner wherever the margin beside the
-  // page has no room for it (PageBack).
-  const pageBack = usePageBack();
+  const [isImageOpen, setIsImageOpen] = useState(false);
 
   return (
     <div className={cn(COVER_ROW, 'tablet:!pt-6', className)}>
@@ -121,13 +122,23 @@ export function WorkCover({
             sizes="(min-width: 1012px) 980px, 100vw"
           />
         )}
+        {/* Over the picture, under the badges, actions and title band, which
+            keep their own taps. */}
+        {imageUrl && zoomable && (
+          <button
+            type="button"
+            onClick={() => setIsImageOpen(true)}
+            aria-label="View image full screen"
+            className="absolute inset-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+          />
+        )}
 
         {/* Badges on the left, actions on the right. Where both don't fit
             across, the actions keep the top and the badges wrap under them.
             Above the title band, which comes later and would otherwise take
             their taps. A phone's cover without an image has the row in the
             flow, over the band. */}
-        {(badges || actions || pageBack) && (
+        {(badges || actions) && (
           <div
             className={cn(
               'pointer-events-none z-10 flex flex-wrap-reverse items-end gap-2',
@@ -136,17 +147,8 @@ export function WorkCover({
                 : 'relative px-3 pt-3 tablet:absolute tablet:inset-x-3 tablet:top-3 tablet:p-0'
             )}
           >
-            {(badges || pageBack) && (
-              <div className="pointer-events-auto flex items-center gap-1.5">
-                {pageBack && (
-                  <PageBackButton
-                    onClick={pageBack.goBack}
-                    onImage
-                    className={pageBack.headerClass}
-                  />
-                )}
-                {badges}
-              </div>
+            {badges && (
+              <div className="pointer-events-auto flex items-center gap-1.5">{badges}</div>
             )}
             {actions && (
               <div className="pointer-events-auto ml-auto rounded-xl bg-white/90 p-1 shadow-sm backdrop-blur">
@@ -181,6 +183,13 @@ export function WorkCover({
           </h1>
         </div>
       </div>
+      {imageUrl && zoomable && (
+        <ImageLightbox
+          isOpen={isImageOpen}
+          image={{ src: imageUrl, alt: title }}
+          onClose={() => setIsImageOpen(false)}
+        />
+      )}
     </div>
   );
 }

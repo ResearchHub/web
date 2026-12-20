@@ -1,6 +1,5 @@
 'use client';
 
-import { FileUp } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { StickyActionBar } from '@/components/ui/StickyActionBar';
 import { FundButton } from '@/components/Funding/FundButton';
@@ -16,8 +15,7 @@ export function GrantActionBar() {
 
   return (
     <StickyActionBar besideSidebar>
-      <Button variant="outlined" size="lg" onClick={applyToRfp} className="flex-1 gap-2">
-        <FileUp className="h-4 w-4" />
+      <Button variant="outlined" size="lg" onClick={applyToRfp} className="flex-1">
         Apply
       </Button>
       {isPoolOpen && (

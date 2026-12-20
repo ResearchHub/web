@@ -1,4 +1,3 @@
-import { hash2 } from '../../visuals/palette';
 import { RGB, rgba } from './inks';
 import { clamp } from './heroKit';
 import { GLYPHS, glyph, type Glyph } from './heroMoments';
@@ -123,15 +122,4 @@ export function drawWaves(ctx: CanvasRenderingContext2D, dots: Dot[], cell: numb
     }
     ctx.fill();
   }
-}
-
-/** A place for the collapse this cycle, near the middle of an area. */
-export function collapseAt(
-  n: number,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number
-): [number, number] {
-  return [cx + (hash2(n, 21) - 0.5) * 2 * rx, cy + (hash2(n, 22) - 0.5) * 2 * ry];
 }

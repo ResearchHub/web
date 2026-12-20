@@ -30,11 +30,13 @@ export function ProposalGrid({
   proposals,
   page = 'home',
   empty = 'No proposals raising money right now.',
+  actions,
 }: {
   readonly proposals: OpenProposals;
   readonly page?: CardGridPage;
   /** What an empty grid says. */
   readonly empty?: ReactNode;
+  readonly actions?: (entry: FeedEntry) => ReactNode;
 }) {
   const homeAnalytics = useHomeAnalytics();
   const analytics = page === 'home' ? homeAnalytics : null;
@@ -70,6 +72,7 @@ export function ProposalGrid({
               key={entry.id}
               entry={entry}
               onOpen={() => analytics?.cardOpened('proposal', entry.content.id, index)}
+              actions={actions?.(entry)}
               onContribute={
                 (entry.content as FeedPostContent).fundraise?.status === 'OPEN'
                   ? () => openContribute(entry, index)

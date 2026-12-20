@@ -36,17 +36,18 @@ in that hand.
 
 ## The pages that exist
 
-| Route            | Look                                                                                                                                                            | Hero figure                                                                                                                                                                                                                                                        | Where it leaves the format                                                                                                                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/knots`         | A thermal camera at night: near-black, a cool-to-warm ramp where warm means released. Cormorant, DM Mono. Prefix `k`.                                           | WebGL: a thermal image of a back whose cold knots flood warm                                                                                                                                                                                                       | Nowhere. It is the format.                                                                                                                                                                            |
-| `/consciousness` | A risograph poster: warm paper, ResearchHub blue, pink. Bricolage Grotesque (and Fraunces). Prefix `o`.                                                         | Canvas: a microtubule, with moments of experience rising from it                                                                                                                                                                                                   | It raises money toward a goal (see "A page that raises toward a goal" in `references/layout.md`). It still has captions under its figures: older, do not copy.                                        |
-| `/audit`         | A marked-up proof: cream paper, red pencil, blue check. Newsreader, IBM Plex Mono. Prefix `a`.                                                                  | three.js: stacks of papers, some flagged red                                                                                                                                                                                                                       | Also a raise. It still has a numbered label over each section and footnoted small print: older, do not copy.                                                                                          |
-| `/lostlight`     | A glass plate on a light box: pale grey-green ground, blue-black ink, amber for a flash, under a dark night hero. Instrument Serif, Courier Prime. Prefix `ll`. | Canvas: the 1950 plate and one taken six days later, held up under the Milky Way with date tabs, nine flashes ringed, a magnifier and its twin lens touring them                                                                                                   | A prize competition: prizes in the box and a prize section right after the hero. Its row's figures are worked by the reader (`IdeaFigures.tsx`).                                                      |
-| `/bpc157`        | A weighing room in clinical daylight: pale steel-grey ground, slate ink, one warm amber that is the peptide itself. Bodoni Moda, Azeret Mono. Prefix `bp`.      | Canvas: a steel two-pan balance on a lab bench, Benefits and Risks engraved on its pans, rocking gently over a glowing vial of BPC-157                                                                                                                             | Nowhere.                                                                                                                                                                                              |
-| `/epothilone`    | A journal's figure page: pale sage, violet for the anesthetic, marigold for the drug. Spectral, JetBrains Mono. Prefix `eb`.                                    | Canvas 2D: the reported result as a results figure (extra seconds to lose the righting reflex: saline, epothilone B in mice and in rats) with an open dashed bar for the replication; the cursor sets where it might land and a note says what that would mean     | No scrims: the figure is one object with an edge of its own. The list is the call's three awards. The list opens with the three award ceilings in view, and "The call in detail" sits above the FAQs. |
-| `/generics`      | A pharmacy counter: mint-white, bottle green, emerald for "in trial". DM Serif Display, Cutive Mono. Prefix `gx`.                                               | WebGL: eleven pills on a lab bench, glassware out of focus behind; one at a time lifts and turns emerald, and the cursor picks one                                                                                                                                 | In review, not launched. No RFP yet: ResearchHub's own case.                                                                                                                                          |
-| `/connectome`    | A connectomics render: blue-black, magenta for "traced". Red Hat Display, Red Hat Mono. Prefix `cn`.                                                            | WebGL2: a glass shrew with its brain inside as wired cells, traced in colour; the cursor traces, and the nose turns toward it. Five options to choose from at `/connectome/heroes`: four views of it, and a whole mouse beside a floating map of its brain's wires | In review, not launched. No RFP yet: ResearchHub's own case. One labelled line per item.                                                                                                              |
-| `/longevity`     | An engineer's blueprint: cyanotype blue, white line, coral-gold for "repaired". Playfair Display, Space Mono. Prefix `lv`.                                      | WebGL: a person climbs a stair of years, each step marked with its age, to a post at 122; past it, gold steps keep arriving and the cursor lays them                                                                                                               | In review, not launched. No RFP yet: ResearchHub's own case. Squared corners.                                                                                                                         |
+| Route            | Look                                                                                                                                                            | Hero figure                                                                                                                                                                                                                                                    | Where it leaves the format                                                                                                                                                                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/knots`         | A thermal camera at night: near-black, a cool-to-warm ramp where warm means released. Cormorant, DM Mono. Prefix `k`.                                           | WebGL: a thermal image of a back whose cold knots flood warm                                                                                                                                                                                                   | Nowhere. It is the format. Its proposals are letters of intent, so that tab is "Submissions"; dark throughout (`dark`, `TABS_THEME`).                                                                                                                               |
+| `/consciousness` | A risograph poster: warm paper, ResearchHub blue, pink. Bricolage Grotesque (and Fraunces). Prefix `o`.                                                         | Canvas: a microtubule, with moments of experience rising from it                                                                                                                                                                                               | It raises money toward a goal (see "A page that raises toward a goal" in `references/layout.md`). It still has captions under its figures: older, do not copy. The tabs were first built here: its discussion is "Theories", and it still has its own copy of them. |
+| `/audit`         | A marked-up proof: cream paper, red pencil, blue check. Newsreader, IBM Plex Mono. Prefix `a`.                                                                  | three.js: stacks of papers, some flagged red                                                                                                                                                                                                                   | Also a raise. It still has a numbered label over each section and footnoted small print: older, do not copy.                                                                                                                                                        |
+| `/lostlight`     | A glass plate on a light box: pale grey-green ground, blue-black ink, amber for a flash, under a dark night hero. Instrument Serif, Courier Prime. Prefix `ll`. | Canvas: the 1950 plate and one taken six days later, held up under the Milky Way with date tabs, nine flashes ringed, a magnifier and its twin lens touring them                                                                                               | A prize competition: prizes in the box and a prize section right after the hero. Its row's figures are worked by the reader (`IdeaFigures.tsx`). Its proposals tab is "Submissions"; the bar and tabs take the night hero's colours (`heroClassName`).              |
+| `/bpc157`        | A weighing room in clinical daylight: pale steel-grey ground, slate ink, one warm amber that is the peptide itself. Bodoni Moda, Azeret Mono. Prefix `bp`.      | Canvas: a steel two-pan balance on a lab bench, Benefits and Risks engraved on its pans, rocking gently over a glowing vial of BPC-157                                                                                                                         | Nowhere.                                                                                                                                                                                                                                                            |
+| `/epothilone`    | A journal's figure page: pale sage, violet for the anesthetic, marigold for the drug. Spectral, JetBrains Mono. Prefix `eb`.                                    | Canvas 2D: the reported result as a results figure (extra seconds to lose the righting reflex: saline, epothilone B in mice and in rats) with an open dashed bar for the replication; the cursor sets where it might land and a note says what that would mean | No scrims: the figure is one object with an edge of its own. The list is the call's three awards. The list opens with the three award ceilings in view, and "The call in detail" sits above the FAQs.                                                               |
+| `/fanzor`        | Warm paper, blue protein ribbons and a copper guide. Source Serif 4 and Fragment Mono. Prefix `fz`.                                                             | WebGL shows the folds on a DNA strand. The pointer moves the focus along the strand.                                                                                                                                                                           | The proposed award and the live amount raised are separate. Four illustrations show the study without tying it to payments.                                                                                                                                         |
+| `/generics`      | A pharmacy counter: mint-white, bottle green, emerald for "in trial". DM Serif Display, Cutive Mono. Prefix `gx`.                                               | WebGL: eleven pills on a lab bench, glassware out of focus behind; one at a time lifts and turns emerald, and the cursor picks one                                                                                                                             | In review, not launched. No RFP yet: ResearchHub's own case.                                                                                                                                                                                                        |
+| `/connectome`    | A connectomics render: blue-black, magenta for "traced". Red Hat Display, Red Hat Mono. Prefix `cn`.                                                            | WebGL2: a glass shrew with its brain inside as wired cells, traced in colour; the cursor traces, and the nose turns toward it. Five options to choose from with `?hero=`: four views of it, and a whole mouse beside a floating map of its brain's wires       | In review, not launched. No RFP yet: ResearchHub's own case. One labelled line per item.                                                                                                                                                                            |
+| `/longevity`     | An engineer's blueprint: cyanotype blue, white line, coral-gold for "repaired". Playfair Display, Space Mono. Prefix `lv`.                                      | WebGL: a person climbs a stair of years, each step marked with its age, to a post at 122; past it, gold steps keep arriving and the cursor lays them                                                                                                           | In review, not launched. No RFP yet: ResearchHub's own case. Squared corners.                                                                                                                                                                                       |
 
 Run the first three and look at them on a desktop and a phone before
 designing another: they are the ones that launched. `/knots` is the one that went through the most review; where the
@@ -59,34 +60,50 @@ it is the same structure with nothing of another page's subject left in it.
 ## The format, top to bottom
 
 ```
-HERO, one screen                 ← logo                     How to apply ↓  (⋯)
-  (logo) Backed by <funder>                         ┌───────────────────┐
-  Headline, eight words or fewer                    │    THE FIGURE     │
-  One paragraph, two or three sentences             │  one lit thing in │
-  ┌──────────────────────────────────┐              │  its setting; it  │
-  │ $150,000 raised                  │              │  does what the    │
-  │ (faces) 5 backers                │              │  subject does and │
-  │ (faces) 2 proposals so far ↓     │              │  answers the      │
-  │ [ Apply → ]  [ + Fund ]          │              │  cursor           │
-  │ ✓ Tax deductible on qualifying…  │              └───────────────────┘
-  └──────────────────────────────────┘
-                                               (phones: figure on top, text below)
+With the RFP loaded the page is TABS, each at its own address (RfpTabs):
+  ← logo                                         How to apply ↓  (⋯)
+  The call · Discussion (+) · Proposals (faces) · Activity (phones only)
+  ── pinned at the top once scrolled to ──────────────────────────────
+
+THE CALL, /<slug>                                         ┊ ACTIVITY, docked
+HERO, one screen, under the bar and tabs                  ┊ beside the call
+  (logo) Backed by <funder>               ┌────────────┐  ┊ from tablet up:
+  Headline, eight words or fewer          │ THE FIGURE │  ┊ who funded,
+  One paragraph, two or three sentences   │ one lit    │  ┊ proposed or
+  ┌──────────────────────────────────┐    │ thing that │  ┊ commented,
+  │ $150,000 raised                  │    │ does what  │  ┊ newest first;
+  │ (faces) 5 backers (faces) 2 prop…│    │ the subject│  ┊ folds to faces
+  │ [          Apply →           ]   │    │ does and   │  ┊
+  │ [ + Fund ] [ Join the discussion]│    │ answers the│  ┊
+  │ ✓ Tax deductible on qualifying…  │    │ cursor     │  ┊
+  └──────────────────────────────────┘    └────────────┘  ┊
+                                (phones: bar and tabs, figure, then text)
 PRIZES, on a prize competition only: a podium of the places, what either answer means
 ONE TO THREE SECTIONS that set up the question, each a headline and pictures
   default: a row of ideas scrolled sideways: numeral, icon, name, a sentence or two
 THE LIST: what the call is looking for
   picture | text, sides alternating, one animated picture per item
   ends with an invitation and [ Apply → ]
-PROPOSALS: the list (newest six, "See all" past six) beside what has been
-  raised and the top backers with their amounts; the box's line links here
 HOW TO APPLY: the parts of an application as actions, beside a graphic  [ Apply → ]
   then what happens next: a timeline, a small picture per step, no dates
 FAQs: eight, one line each, opened for a short answer
 ABOUT RESEARCHHUB
 REFERENCES
 One-line footer
-A BAR pinned to the bottom once the hero's buttons scroll away:
-  faces or the funder's logo · amount raised · Open · How to apply · both buttons
+
+DISCUSSION, /<slug>/discussion: the RFP post's comments. "Ask a question
+  about this call, or share an idea", a box to write in, then the comments
+PROPOSALS, /<slug>/proposals: every proposal, newest first,
+  beside what has been raised and the top backers with their amounts; the
+  box's proposals line opens it
+ACTIVITY, /<slug>/activity, phones only: the docked column as a tab
+
+A BAR pinned to the bottom once the hero's buttons scroll away (on Proposals,
+  that tab's button): faces or the funder's logo · amount raised · Open ·
+  Join the discussion · both buttons (phones: Apply · Fund · Discuss)
+
+With no RFP yet: the call alone, its hero with a header of its own
+  (← logo … How to apply ↓), and the bar.
 ```
 
 `references/layout.md` says, for each of these, what it is for, what goes in
@@ -179,10 +196,18 @@ figure as its only option. **Restart the dev server afterwards:**
 the registry is read when the server starts. With `--raise` the box, the
 buttons and the bar take the raise's form, and "Talk to us" is added.
 
+Once the RFP loads, the page is already tabs: the call, Discussion,
+Proposals and the docked activity, from the shared kit
+(`components/RfpLanding/tabs`; "The tabs" in `references/layout.md`). The
+page passes its colours, its hero (with `underTabs`), the call's sections,
+the Proposals tab and its bar; it builds none of the tabs itself. A call
+with its own word for proposals names that tab in `TABS` (`proposalsLabel`).
+
 What is left is exactly the work that makes the page: its words, its look,
 its hero figure and its pictures. `grep -rn "TODO\|STARTER" app/<slug>`
 lists the places (two `TODO(launch)` lines stay until launch). Add or remove
-sections in `page.tsx` to fit the call; do not rebuild the plumbing.
+sections in `[[...tab]]/page.tsx` (the `call` fragment) to fit the call; do
+not rebuild the plumbing.
 
 ### 3. Write the words, in `data/content.ts`
 
@@ -356,9 +381,11 @@ too small to judge.
 
 The starter has already done most of this. `references/wiring.md` lists what
 it did and what remains: the workspace guide, the metadata, the env variable
-for previewing a live RFP, and the launch steps. The page must make no
-network request beyond the one the RFP's own page makes; if you add one,
-`AGENTS.md` requires calling it out.
+for previewing a live RFP, and the launch steps. The page makes the RFP
+post's request on the server and, with the tabs, the activity and (when
+Discussion opens) the comments in the browser; `references/wiring.md` lists
+them for your report. If you add another, `AGENTS.md` requires calling it
+out.
 
 ### 8. Check it
 
@@ -385,6 +412,11 @@ counts only tell you where to look. Then, by hand:
   status, and the bar at the bottom. The apply button opens the
   workspace with the guide beside the chat; the fund button opens the
   contribute panel.
+- **The tabs**: each tab's address opens it on its own (`/<slug>/discussion`,
+  `/<slug>/proposals`); clicking between them does not reload; the box's
+  proposals line opens Proposals; "Join the discussion" opens Discussion
+  with its box ready; the activity sits beside the call from tablet up and
+  is a tab on a phone; the bar at the bottom clears the activity.
 - **Stills**: run the inspector again with `--reduced-motion`. Every picture
   must still make its point as a still, and the hero must not be blank.
 - **The hero at three moments** (`?<slug>-t=<seconds>`), and with
@@ -404,8 +436,9 @@ counts only tell you where to look. Then, by hand:
   thumbnails: a glass head that looked fine small read as an open skull
   large, and a dial's extra hours were too thin to see.
 - **The small pictures**: one idea each, bold, moving, and no hands.
-- **A phone**: the figure sits above the headline, nothing overlaps, the row
-  swipes, the bar's two buttons fit.
+- **A phone**: the bar and tabs sit above the figure, the figure above the
+  headline, nothing overlaps, the row swipes, the tab row scrolls to the
+  open tab, the bottom bar's three buttons fit.
 - `npm run lint` and `npm run type-check`.
 
 Things that will mislead you:
@@ -421,6 +454,10 @@ Things that will mislead you:
   says "NOT LOADED"; wait and run it again.
 - `next dev` can rewrite `AGENTS.md` when it starts (a block between
   `BEGIN` and `END` markers). Restore the file before you commit.
+- After moving `page.tsx` into `[[...tab]]/`, a running server answers 404
+  until it restarts, and `npm run type-check` fails inside `.next/dev/types`
+  until that folder is deleted. If an edit to the kit does not show after a
+  restart either, stop the server, delete `.next` and start again.
 - In a fresh git worktree, copy the repo's `.npmrc` in before `npm ci`, use
   npm 11, and start the server with `./node_modules/.bin/next dev`.
 
@@ -458,19 +495,25 @@ Before launch: <the checklist items still open>
 - [ ] `productionPostId` is set in `components/RfpLanding/landings.json`.
       The sitemap then lists the page and drops the RFP's own URL.
 - [ ] `robots` is removed from `layout.tsx`: no `noindex` at launch.
-- [ ] A share image at `public/<slug>/og.jpg` (1200×630), a screenshot of
-      the hero with the box, the paragraph and the bar hidden, passed as
-      `image` in `layout.tsx`. No amount or status in it: they change and
-      the image does not.
-- [ ] On a production build, `/rfp/<id>/<slug>` redirects to the page and
+- [ ] A share image at `public/<slug>/og.jpg` (1200×630), passed as `image`
+      in `layout.tsx`. Make it with
+      `node .agents/skills/rfp-landing-page/scripts/share-image.mjs "http://localhost:<port>/<slug>"`:
+      it keeps the logo, the headline and the figure, and hides the box, the
+      paragraph and the bar, so no amount or status is in it. Open it at full
+      size; `--t <seconds>` holds the figure at a better moment, `--hide <css>`
+      hides anything left over. Then
+      `node .agents/skills/rfp-landing-page/scripts/check-share-images.mjs`
+      passes.
+- [ ] On a production build, `/rfp/<id>/<slug>` redirects to the page,
+      `/rfp/<id>/<slug>/conversation` to its Discussion tab, and
       `?view=rfp` still opens the original.
-- [ ] Those who may edit the RFP see the "More" menu in the hero.
+- [ ] Those who may edit the RFP see their tools in the bar's "More" menu.
 - [ ] The apply button reaches the workspace with the guide beside the chat,
       and the guide names the document as the call does.
 - [ ] The amount, the funder and the status on the page match the RFP.
 - [ ] One hero is chosen: it is `DEFAULT_HERO`, and the other options,
       `heroes/`, `HeroSwitcher`, `ScaledFrame` and the `?hero=` switch in
-      `page.tsx` are deleted.
+      `[[...tab]]/page.tsx` are deleted.
 - [ ] A row for the page is added to the table at the top of this file.
 
 ## Keeping this skill true

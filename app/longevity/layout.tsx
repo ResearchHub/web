@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Playfair_Display, Space_Mono } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { LongevityShell } from './components/LongevityShell';
 import './longevity.css';
 
@@ -40,5 +41,11 @@ export const metadata: Metadata = {
 };
 
 export default function LongevityLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <LongevityShell fontClassName={FONTS}>{children}</LongevityShell>;
+  return (
+    <>
+      <LongevityShell fontClassName={FONTS}>{children}</LongevityShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

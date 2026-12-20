@@ -23,8 +23,6 @@ interface Document {
 }
 
 export function generateDocumentStructuredData(document: Document) {
-  if (!document) return null;
-
   const headline = document.title || '';
   const truncatedHeadline = headline.length > 60 ? headline.substring(0, 57) + '...' : headline;
 
@@ -87,11 +85,11 @@ export function generateOrganizationStructuredData() {
     url: SITE_CONFIG.url,
     logo: `${SITE_CONFIG.url}/logo.png`,
     description:
-      'ResearchHub is an open platform designed to accelerate the speed and transparency of science through open-access publishing, paid peer review, and a transparent funding marketplace.',
+      'ResearchHub is an open platform designed to accelerate the speed and transparency of science through open-access publishing, paid peer review, and a transparent funding marketplace. Donors, including effective altruists, fund specific preregistered studies on neglected questions, by card, crypto, or any US donor-advised fund.',
     sameAs: [
       'https://x.com/researchhub',
       'https://github.com/ResearchHub',
-      'https://www.linkedin.com/company/researchhub',
+      'https://www.linkedin.com/company/researchhubtechnologies',
     ],
     foundingDate: '2019',
     knowsAbout: [
@@ -101,6 +99,10 @@ export function generateOrganizationStructuredData() {
       'Scientific Publishing',
       'Preregistration',
       'Reproducibility',
+      'Metascience',
+      'Effective Altruism',
+      'Science Philanthropy',
+      'Donor-Advised Funds',
     ],
     founders: [
       { '@type': 'Person', name: 'Brian Armstrong', jobTitle: 'Cofounder, CEO' },
@@ -114,7 +116,7 @@ export function generateOrganizationStructuredData() {
   };
 }
 
-export function buildProfileSEOMeta(profile: {
+interface ProfileStructuredDataInput {
   name: string;
   firstName?: string;
   lastName?: string;
@@ -122,8 +124,11 @@ export function buildProfileSEOMeta(profile: {
   image?: string;
   headline?: string;
   description?: string;
-}): Record<string, string> {
-  const jsonLd = {
+}
+
+/** schema.org ProfilePage for an author page. Render it with `<JsonLd>`. */
+export function buildProfileStructuredData(profile: ProfileStructuredDataInput) {
+  return {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
     mainEntity: {
@@ -137,11 +142,15 @@ export function buildProfileSEOMeta(profile: {
       ...(profile.description && { description: profile.description }),
     },
   };
+}
 
+/** Open Graph profile tags for an author page's `metadata.other`. */
+export function buildProfileSEOMeta(
+  profile: Pick<ProfileStructuredDataInput, 'firstName' | 'lastName'>
+): Record<string, string> {
   return {
     ...(profile.firstName && { 'profile:first_name': profile.firstName }),
     ...(profile.lastName && { 'profile:last_name': profile.lastName }),
-    'application/ld+json': JSON.stringify(jsonLd),
   };
 }
 

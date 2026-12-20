@@ -1,9 +1,8 @@
 'use client';
 
-import { useCallback, useState, useEffect, memo, useMemo, useRef } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType, Work } from '@/types/work';
-import { CommentItem } from './CommentItem';
 import { CommentEditor, CommentEditorProps } from './CommentEditor';
 import { Button } from '@/components/ui/Button';
 import { CommentProvider, useComments as useCommentsContext } from '@/contexts/CommentContext';

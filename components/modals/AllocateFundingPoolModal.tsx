@@ -22,7 +22,6 @@ interface AllocateFundingPoolModalProps {
   fundingPool: FundingPool;
   applicationId: ID;
   proposalTitle: string;
-  proposalHasNonprofit?: boolean;
   onSuccess: (updatedPool: FundingPool) => void;
 }
 
@@ -38,7 +37,6 @@ export function AllocateFundingPoolModal({
   fundingPool,
   applicationId,
   proposalTitle,
-  proposalHasNonprofit = false,
   onSuccess,
 }: AllocateFundingPoolModalProps) {
   const { showUSD: prefersUSD } = useCurrencyPreference();
@@ -47,8 +45,7 @@ export function AllocateFundingPoolModal({
   const holdingRsc = fundingPool.amountHolding.rsc;
   const dafHoldingUsd = fundingPool.dafAmountHolding.usd;
   const hasDafMoney = dafHoldingUsd > 0;
-  const canUseDaf = hasDafMoney && proposalHasNonprofit;
-  const defaultSource: PoolSource = holdingRsc <= 0 && canUseDaf ? 'daf' : 'rsc';
+  const defaultSource: PoolSource = holdingRsc <= 0 && hasDafMoney ? 'daf' : 'rsc';
   const [source, setSource] = useState<PoolSource>(defaultSource);
   const isDaf = source === 'daf';
 
@@ -231,7 +228,7 @@ export function AllocateFundingPoolModal({
                     exchangeRate: 1,
                     skipConversion: true,
                   }),
-                  disabledReason: proposalHasNonprofit ? undefined : 'Only for nonprofit proposals',
+                  disabledReason: undefined,
                 },
               ] satisfies {
                 value: PoolSource;

@@ -40,14 +40,14 @@ letting him pick. This file says when to do that and how.
 
 The starter ships it, with the page's own figure as its only entry:
 
-| File                          | What it does                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------------- |
-| `art/heroes.ts`               | The registry: each option's id, letter, name, a line on what it is and a line on the cursor   |
-| `heroes/page.tsx`             | `/<slug>/heroes`: every option running live at 1440 × 900 and 390 × 950, with those two lines |
-| `heroes/[hero]/page.tsx`      | `/<slug>/heroes/<id>`: one option alone with nothing under it (the sheet frames these)        |
-| `components/HeroSwitcher.tsx` | The pill of options shown on the page with `?hero=<id>`                                       |
-| `components/ScaledFrame.tsx`  | A page shown small, for the sheet                                                             |
-| `page.tsx`, `Hero`, `HeroArt` | Pass the chosen id down; production ignores `?hero=` and always shows `DEFAULT_HERO`          |
+| File                                     | What it does                                                                                  |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `art/heroes.ts`                          | The registry: each option's id, letter, name, a line on what it is and a line on the cursor   |
+| `heroes/page.tsx`                        | `/<slug>/heroes`: every option running live at 1440 × 900 and 390 × 950, with those two lines |
+| `heroes/[hero]/page.tsx`                 | `/<slug>/heroes/<id>`: one option alone with nothing under it (the sheet frames these)        |
+| `components/HeroSwitcher.tsx`            | The pill of options shown on the page with `?hero=<id>`                                       |
+| `components/ScaledFrame.tsx`             | A page shown small, for the sheet                                                             |
+| `[[...tab]]/page.tsx`, `Hero`, `HeroArt` | Pass the chosen id down; production ignores `?hero=` and always shows `DEFAULT_HERO`          |
 
 To add an option:
 
@@ -104,5 +104,5 @@ file, on one dev server. What kept that working:
   next note is often about the one he picked.
 - Once settled, delete the other options' files, `heroes/`, `HeroSwitcher`,
   `ScaledFrame`, the registry's extra entries and the `?hero=` switch in
-  `page.tsx`, and update the page's row in `SKILL.md`. The launch checklist
+  `[[...tab]]/page.tsx`, and update the page's row in `SKILL.md`. The launch checklist
   asks for this.

@@ -196,8 +196,6 @@ export const DEFAULT_SET: SetId = 'poster';
 /** The original palette, which the original figures read. */
 export const THEME = THEMES.ink;
 
-export type ThemeKey = keyof Theme;
-
 export function parseSet(value: unknown): SetId {
   const v = Array.isArray(value) ? value[0] : value;
   return (SET_IDS as readonly unknown[]).includes(v) ? (v as SetId) : DEFAULT_SET;

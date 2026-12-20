@@ -2,7 +2,6 @@
 
 import { FC } from 'react';
 import { Feather } from 'lucide-react';
-import { Tooltip } from './Tooltip';
 import { cn } from '@/utils/styles';
 
 interface AuthorBadgeProps {

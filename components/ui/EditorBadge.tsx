@@ -1,4 +1,4 @@
-import { FC, ReactNode } from 'react';
+import { FC } from 'react';
 import { Tooltip } from './Tooltip';
 import { cn } from '@/utils/styles';
 import { Hub } from '@/types/hub';

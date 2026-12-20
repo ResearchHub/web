@@ -1,6 +1,6 @@
 'use client';
 
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 import Link from 'next/link';
 import { Avatar } from '@/components/ui/Avatar';
 import { ActivityHeaderActionText } from './ActivityHeaderActionText';
@@ -39,6 +39,15 @@ interface ActivityCardCompactProps {
   sentence?: boolean;
   /** Sentence only: how many back-to-back entries this row stands for. */
   repeatCount?: number;
+  /** Sentence only: a small mark over the photo's corner, saying what kind of thing happened. */
+  avatarMark?: ReactNode;
+  /**
+   * Sentence only: the page's own words for a comment on it, in place of
+   * "commented on" and the title, such as "posted" + "a theory".
+   */
+  ownComment?: { verb: string; label: string; href: string } | null;
+  /** Sentence only: the time, shortened, at the right of the line instead of under it. */
+  timeAside?: boolean;
 }
 
 function isEntryAboutDocument(entry: FeedEntry, documentId: ID): boolean {
@@ -61,6 +70,9 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   rowLink = false,
   sentence = false,
   repeatCount = 1,
+  avatarMark,
+  ownComment,
+  timeAside = false,
 }) => {
   const { title, href } = getEntryMeta(entry);
 
@@ -70,8 +82,9 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   const rowHref = rowLink ? href : undefined;
   const isRowLink = Boolean(rowHref);
   /** A linked row needs no title link, nor does an entry about this very page. */
-  const hideTitle =
-    isRowLink || (currentDocumentId != null && isEntryAboutDocument(entry, currentDocumentId));
+  const isAboutThisPage =
+    currentDocumentId != null && isEntryAboutDocument(entry, currentDocumentId);
+  const hideTitle = isRowLink || isAboutThisPage;
 
   const message = getActivityHeaderMessage(entry);
   const actionIcon = getActionIcon(entry);
@@ -164,38 +177,61 @@ export const ActivityCardCompact: FC<ActivityCardCompactProps> = ({
   if (sentence) {
     return (
       <div className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0">
-        <div className="flex-shrink-0 pt-0.5">
+        <div className="relative mt-0.5 flex-shrink-0 self-start">
           <Avatar
             src={message.actor.profileImage}
             alt={message.actor.fullName || 'User'}
             size={28}
             authorId={message.actor.id}
           />
+          {avatarMark}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="line-clamp-3 text-sm leading-5">
+          <div className={cn('text-sm leading-5', timeAside ? 'line-clamp-2' : 'line-clamp-3')}>
             <ActivityHeaderActionText
-              message={message}
+              message={ownComment ? { ...message, verb: ownComment.verb } : message}
               trailing={amounts}
               isAuthor={shouldShowAuthorBadge(entry, message.actor.id)}
               quiet
             />
-            <span className="text-gray-500">: </span>
-            {href ? (
-              <Link href={href} className="font-semibold text-gray-900 hover:underline">
-                {title}
-              </Link>
-            ) : (
-              <span className="font-semibold text-gray-900">{title}</span>
+            {ownComment && (
+              <>
+                {' '}
+                <Link
+                  href={ownComment.href}
+                  className="font-semibold text-gray-900 hover:underline"
+                >
+                  {ownComment.label}
+                </Link>
+              </>
+            )}
+            {!isAboutThisPage && !ownComment && (
+              <>
+                <span className="text-gray-500">: </span>
+                {href ? (
+                  <Link href={href} className="font-semibold text-gray-900 hover:underline">
+                    {title}
+                  </Link>
+                ) : (
+                  <span className="font-semibold text-gray-900">{title}</span>
+                )}
+              </>
             )}
           </div>
-          <Tooltip content={new Date(entry.timestamp).toLocaleString()}>
-            <span className="mt-0.5 block w-fit cursor-default text-xs text-gray-400">
-              {formatTimeAgo(entry.timestamp)}
-              {repeatCount > 1 && ` · ${repeatCount} times`}
-            </span>
-          </Tooltip>
+          {!timeAside && (
+            <Tooltip content={new Date(entry.timestamp).toLocaleString()}>
+              <span className="mt-0.5 block w-fit cursor-default text-xs text-gray-400">
+                {formatTimeAgo(entry.timestamp)}
+                {repeatCount > 1 && ` · ${repeatCount} times`}
+              </span>
+            </Tooltip>
+          )}
         </div>
+        {timeAside && (
+          <span className="mt-0.5 shrink-0 text-xs leading-5 text-gray-400">
+            {formatTimeAgoShort(entry.timestamp)}
+          </span>
+        )}
       </div>
     );
   }

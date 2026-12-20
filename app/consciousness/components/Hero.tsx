@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { cn } from '@/utils/styles';
 import { AdminMenu } from '@/components/RfpLanding/AdminMenu';
 import { isLightSet, type SetId } from '../theme';
 import { SET_INFO } from '../sets/registry';
@@ -9,6 +10,7 @@ import { HeroFigure } from './Figure';
 import { AddToPoolButton, SubmitProposalButton } from './OrchActions';
 import { BackButton } from './BackButton';
 import { HeroCard } from './HeroCard';
+import { AddTheoryButton } from './theories/AddTheoryButton';
 import type { RfpView } from '../data/rfp';
 
 /**
@@ -18,7 +20,8 @@ import type { RfpView } from '../data/rfp';
 const SHOW_TALK_LINK = false;
 
 /**
- * The hero's two buttons, filling the card's width. Narrow screens drop the
+ * The hero's buttons, filling the card's width: side by side, or with the
+ * tabs, Fund on its own line above the other two. Narrow screens drop the
  * icons so both labels fit side by side; from tablet up the two are equal.
  */
 const CARD_CTA =
@@ -28,17 +31,23 @@ export function Hero({
   set = 'ink',
   hero = DEFAULT_HERO,
   rfp,
+  underTabs = false,
 }: {
   set?: SetId;
   hero?: HeroId;
   rfp: RfpView;
+  /** The page's header line and tabs lie over the hero's top, in place of its own header. */
+  underTabs?: boolean;
 }) {
   const words = SET_INFO[set].words;
 
   return (
     <section
       aria-labelledby="orch-title"
-      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden"
+      className={cn(
+        'relative isolate flex min-h-[100svh] flex-col overflow-hidden',
+        underTabs && '-mt-[calc(68px+var(--tabs-h))]'
+      )}
     >
       <HeroFigure set={set} hero={hero} />
       {/* Scrims so the type always reads over the figure: from below on
@@ -48,35 +57,41 @@ export function Hero({
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(var(--o-ink-rgb)/0)_22%,rgb(var(--o-ink-rgb)/0.85)_44%,var(--o-ink)_62%)] tablet:bg-[linear-gradient(90deg,var(--o-ink)_0%,rgb(var(--o-ink-rgb)/0.85)_30%,rgb(var(--o-ink-rgb)/0)_54%),linear-gradient(0deg,var(--o-ink)_0%,rgb(var(--o-ink-rgb)/0)_22%)]"
       />
       <div aria-hidden className="o-grain" />
-
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 pt-5 tablet:px-10 tablet:pt-6 content-lg:px-16">
-        <div className="-ml-2.5 flex items-center gap-1">
-          <BackButton />
-          <Link href="/" aria-label="ResearchHub home" className="flex h-10 items-center">
-            <Logo size={30} variant={isLightSet(set) ? undefined : 'white'} />
-          </Link>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <a
-            href="#how-it-works"
-            className="whitespace-nowrap text-[14.5px] font-medium text-[var(--o-text)] underline decoration-[color:var(--o-line-2)] underline-offset-4 hover:decoration-current"
-          >
-            <span className="tablet:hidden">Our process</span>
-            <span className="hidden tablet:inline">Learn about our process</span>
-          </a>
-          <AdminMenu
-            work={rfp.menuWork}
-            rfpHref={rfp.rfpHref}
-            className="text-[var(--o-text)] hover:bg-[rgb(var(--o-text-rgb)/0.08)]"
-          />
-        </div>
-      </header>
+      {!underTabs && (
+        <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 pt-5 tablet:px-10 tablet:pt-6 content-lg:px-16">
+          <div className="-ml-2.5 flex items-center gap-1">
+            <BackButton />
+            <Link href="/" aria-label="ResearchHub home" className="flex h-10 items-center">
+              <Logo size={30} variant={isLightSet(set) ? undefined : 'white'} />
+            </Link>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <a
+              href="#how-it-works"
+              className="whitespace-nowrap text-[14.5px] font-medium text-[var(--o-text)] underline decoration-[color:var(--o-line-2)] underline-offset-4 hover:decoration-current"
+            >
+              <span className="tablet:hidden">Our process</span>
+              <span className="hidden tablet:inline">Learn about our process</span>
+            </a>
+            <AdminMenu
+              work={rfp.menuWork}
+              rfpHref={rfp.rfpHref}
+              className="text-[var(--o-text)] hover:bg-[rgb(var(--o-text-rgb)/0.08)]"
+            />
+          </div>
+        </header>
+      )}
 
       {/* On phones the figure takes the top 40% of min(hero height, 2.16 ×
           width) (`phoneArt` in sets/poster/heroKit.ts), so the text starts at
           least that far down: 40svh alone puts the headline on the figure
           wherever the browser's bars make the viewport short. */}
-      <div className="relative z-10 mt-auto px-5 pb-12 pt-[max(40svh,min(86.4vw,380px))] tablet:my-auto tablet:w-[min(760px,62%)] tablet:px-10 tablet:py-24 content-lg:px-16">
+      <div
+        className={cn(
+          'relative z-10 mt-auto px-5 pb-12 pt-[max(40svh,min(86.4vw,380px))] tablet:my-auto tablet:w-[min(760px,62%)] tablet:px-10 content-lg:px-16',
+          underTabs ? 'tablet:pb-12 tablet:pt-[calc(93px+var(--tabs-h))]' : 'tablet:py-24'
+        )}
+      >
         <h1
           id="orch-title"
           className="o-rise o-serif max-w-[11em] text-balance text-[clamp(34px,4.4vw,64px)] leading-[1.02]"
@@ -95,8 +110,9 @@ export function Hero({
                 fit (under about 350px). No Share, Save or More here (Kobe,
                 2026-11-17): the RFP page keeps them. */}
             <div className="flex w-full flex-wrap gap-2 tablet:gap-3">
-              <AddToPoolButton size="lg" className={CARD_CTA} />
+              <AddToPoolButton size="lg" className={underTabs ? 'w-full' : CARD_CTA} />
               <SubmitProposalButton size="lg" className={CARD_CTA} />
+              {underTabs && <AddTheoryButton className={CARD_CTA} />}
             </div>
             {SHOW_TALK_LINK && (
               <a

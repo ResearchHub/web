@@ -2,8 +2,7 @@ import type { HeroStart } from './scene';
 
 /**
  * The hero's candidate figures. One is the page's own (`DEFAULT_HERO`); the
- * others are for design review: `/megaliths/heroes` shows them side by side
- * at a desktop and a phone size, and `/megaliths?hero=<id>` puts one on the
+ * others are for design review: `/megaliths?hero=<id>` puts one on the
  * page with a switcher. Production always shows the page's own.
  *
  * Each option is its own file and imports only the shared `paint.ts` and

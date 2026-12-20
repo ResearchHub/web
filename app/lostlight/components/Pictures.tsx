@@ -26,7 +26,6 @@ export const INK = {
 } as const;
 export const FAINT = { ...INK, strokeOpacity: 0.24 } as const;
 export const ACCENT = { ...INK, stroke: 'var(--ll-accent)', strokeOpacity: 1 } as const;
-export const SECOND = { ...INK, stroke: 'var(--ll-ink-2)', strokeOpacity: 1 } as const;
 
 /** A part's turn in its picture's sequence, and how far a sliding part travels. */
 const turn = (i: number) => ({ '--i': i }) as CSSProperties;

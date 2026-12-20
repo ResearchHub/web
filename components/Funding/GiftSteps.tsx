@@ -7,11 +7,33 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { CONCIERGE } from '@/constants/concierge';
 import { cn } from '@/utils/styles';
+import { RESEARCHHUB_FUND_URL } from './lib/constants';
 
 /**
  * The parts of a screen that walks a donor through sending a gift from elsewhere, a DAF grant
  * or a wire: a summary, numbered steps, fields to copy, and a call with our team as the other way.
  */
+
+/**
+ * Where a DAF gift or wire goes: the ResearchHub Charitable Fund, linked to its page at Endaoment,
+ * the 501(c)(3) that holds it. Worded so ResearchHub isn't taken for the nonprofit.
+ */
+export function CharitableFundLine({ prefix = 'It goes to' }: Readonly<{ prefix?: string }>) {
+  return (
+    <span>
+      {prefix} the{' '}
+      <a
+        href={RESEARCHHUB_FUND_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-2 hover:decoration-gray-500"
+      >
+        ResearchHub Charitable Fund
+      </a>
+      , held by Endaoment, a 501(c)(3).
+    </span>
+  );
+}
 
 /** How long a copy button shows its check. */
 const COPIED_MS = 2000;
@@ -111,7 +133,7 @@ export function CopyFields({ fields }: Readonly<{ fields: CopyField[] }>) {
 }
 
 /** A call with our chief of staff, offered as a person rather than a link. */
-function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
+export function CallCard({ onBook }: Readonly<{ onBook?: () => void }>) {
   return (
     <a
       href={CONCIERGE.bookingUrl}

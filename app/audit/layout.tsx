@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { IBM_Plex_Mono, Newsreader } from 'next/font/google';
 import { buildOpenGraphMetadata, SITE_CONFIG } from '@/lib/metadata';
+import { SiteFooter } from '@/app/layouts/components/SiteFooter';
 import { AuditShell } from './components/AuditShell';
 import './audit.css';
 
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
     description:
       'AI can now audit scientific papers at a fraction of the cost and time it once took. We are raising funds to audit biomedical research, so that the results science builds on hold up.',
     url: '/audit',
+    // The page's own hero at 1200×630, for link previews.
+    image: '/audit/og.jpg',
   }),
   title: {
     default: 'Auditing biomedical research: request for proposals',
@@ -35,5 +38,11 @@ export const metadata: Metadata = {
 };
 
 export default function AuditLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <AuditShell fontClassName={`${serif.variable} ${mono.variable}`}>{children}</AuditShell>;
+  return (
+    <>
+      <AuditShell fontClassName={`${serif.variable} ${mono.variable}`}>{children}</AuditShell>
+      {/* The site's footer, as on every page; the call's own credit line is above it. */}
+      <SiteFooter />
+    </>
+  );
 }

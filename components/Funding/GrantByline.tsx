@@ -3,9 +3,16 @@
 import { Avatar } from '@/components/ui/Avatar';
 import { FaceStack } from '@/components/ui/FaceStack';
 import { useGrantPage } from '@/components/Funding/GrantPageContext';
-import { formatFundingAmount, toBackers } from '@/components/Funding/lib/fundingAmounts';
+import {
+  formatFundingAmount,
+  getRfpRaised,
+  donateGgSource,
+  getShownDonateGg,
+  toBackers,
+} from '@/components/Funding/lib/fundingAmounts';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { BYLINE_BOX_CLASS, BYLINE_CHIP_CLASS } from '@/components/work/lib/bylineChip';
+import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { useFundraises } from '@/contexts/FundraiseContext';
 import { formatCurrency } from '@/utils/currency';
 import { formatTimestamp } from '@/utils/date';
@@ -31,11 +38,13 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
     isPending,
     fundingMechanism,
   } = useGrantPage();
+  const { showUSD } = useCurrencyPreference();
   const isPrize = isAwardMechanism(fundingMechanism);
 
   // One face per applicant, however many proposals they sent.
   const applicants = [...new Map(applications.map((a) => [a.profile.id, a.profile])).values()];
   const backerCount = fundingPool?.contributors.total ?? 0;
+  const donateGg = fundingPool ? getShownDonateGg(fundingPool) : null;
   const isClosed = !isActive && !isPending;
 
   if (activeTab !== 'details') return null;
@@ -82,13 +91,19 @@ export function GrantByline({ openedDate }: { openedDate?: string }) {
           // From lg up the sidebar's pool card shows the funders.
           <li className={cn(BYLINE_CHIP_CLASS, 'gap-1.5 lg:hidden')}>
             <FaceStack
-              faces={toBackers(fundingPool.contributors.top, true)}
+              faces={toBackers(fundingPool.contributors.top, showUSD)}
               ringClassName="ring-gray-100"
             />
             {backerCount} funder{pluralizeSuffix(backerCount)} ·{' '}
             <span className="font-mono font-semibold">
-              {formatFundingAmount(fundingPool.amountRaised, true)}
+              {formatFundingAmount(fundingPool.amountRaised, showUSD)}
             </span>
+          </li>
+        )}
+        {fundingPool && donateGg && (
+          <li className={cn(BYLINE_CHIP_CLASS, 'lg:hidden')}>
+            {formatFundingAmount(getRfpRaised(fundingPool), showUSD, true)} raised ·{' '}
+            {formatFundingAmount(donateGg, showUSD, true)} via {donateGgSource(donateGg)}
           </li>
         )}
         <li className={cn(BYLINE_CHIP_CLASS, applicants.length > 0 && 'gap-1.5')}>

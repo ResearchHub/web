@@ -22,6 +22,8 @@ export interface FundraiseSummary {
   goal: string;
   /** How much of the goal is raised, 0 to 100. */
   percent: number;
+  /** The goal is raised, even while the fundraise is still open. */
+  isGoalMet: boolean;
   /** The bar's fill: the percent, floored so a first small gift still shows. */
   barPercent: number;
   funderCount: number;
@@ -57,6 +59,9 @@ export function useFundraiseSummary(fundraise: Fundraise): FundraiseSummary {
       ? Math.min(100, (fundraise.amountRaised.rsc / fundraise.goalAmount.rsc) * 100)
       : 0;
 
+  // RSC amounts can differ in their last digits, so 99.99…% counts as met.
+  const isGoalMet = isCompleted || percent >= 99.99;
+
   // Contributions come in RSC and in dollars. A completed fundraise converts
   // them at the rate its goal was met at, so each funder's share adds up to it.
   const rate =
@@ -82,7 +87,8 @@ export function useFundraiseSummary(fundraise: Fundraise): FundraiseSummary {
     statusLabel: isCompleted ? 'Fully funded' : status === 'CLOSED' ? 'Closed' : undefined,
     raised: formatFundingAmount(raised, showUSD),
     goal: formatFundingAmount(goal, showUSD),
-    percent: Math.floor(percent),
+    percent: isGoalMet ? 100 : Math.floor(percent),
+    isGoalMet,
     barPercent: visiblePercent(percent),
     funderCount,
     fundersText: `${funderCount} funder${pluralizeSuffix(funderCount)}`,

@@ -3,7 +3,7 @@ import { cn } from '@/utils/styles';
 import { REFERENCES, type Headline } from '../data/content';
 
 /** True when the page's ground is dark: the ResearchHub logo is then drawn white. */
-export const ON_DARK = true;
+export const ON_DARK = false;
 
 /** The page's column. */
 export function Wrap({ children, className }: { children: ReactNode; className?: string }) {
@@ -21,14 +21,6 @@ const CITE = /\[\[([\w-]+)\]\]/g;
 /** The number a reference carries on the page, by its key; 0 when there is none. */
 function referenceNumber(key: string): number {
   return REFERENCES.findIndex((r) => r.key === key) + 1;
-}
-
-/** A sentence without its `[[key]]` marks, for metadata and the workspace guide. */
-export function plain(text: string): string {
-  return text
-    .replace(CITE, '')
-    .replace(/\s+([.,;:])/g, '$1')
-    .trim();
 }
 
 /**

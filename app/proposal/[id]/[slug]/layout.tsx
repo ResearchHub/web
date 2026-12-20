@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import { JsonLd } from '@/components/JsonLd';
+import { buildWorkStructuredData } from '@/lib/metadata-helpers';
 import { Metadata } from 'next';
 import { CommentService } from '@/services/comment.service';
 import { buildArticleMetadata } from '@/lib/metadata';
@@ -11,10 +13,12 @@ import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants'
 import { ProposalByline } from '@/components/work/ProposalByline';
 import { ProposalTabs } from '@/components/work/ProposalTabs';
 import { ProposalActionBar } from '@/components/work/ProposalActionBar';
+import { ProposalCategory } from '@/components/work/ProposalCategory';
+import { ProposalLatestUpdates } from '@/components/work/ProposalLatestUpdates';
+import { ProposalOutline } from '@/components/work/ProposalOutline';
 import { ProposalSidebar } from '@/components/work/ProposalSidebar';
+import { ProposalDiscussion } from '@/components/work/ProposalActivity/ProposalDiscussion';
 import { getProposalMetadata, getProposalOrNotFound } from '@/components/work/proposalRouteServer';
-import { RegisteredReportRouteTrackerLoader } from '@/components/work/RegisteredReportRouteTrackerLoader';
-import type { RegisteredReportTrackerStep } from '@/types/registeredReport';
 
 interface Props {
   params: Promise<{
@@ -50,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProposalSlugLayout({ params, children }: Props) {
-  const { id } = await params;
+  const { id, slug } = await params;
 
   const work = await getProposalOrNotFound(id);
 
@@ -61,82 +65,56 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
       contentType: work.contentType,
     }),
   ]);
-  const trackerWithoutReport: RegisteredReportTrackerStep[] | undefined =
-    metadata.fundraising?.status === 'COMPLETED' && !work.registeredReportId
-      ? [
-          {
-            stage: 'grant',
-            label: 'Request for Proposal',
-            exists: Boolean(work.linkedGrant?.postId),
-            postId: work.linkedGrant?.postId ?? null,
-            title: work.linkedGrant?.title ?? work.linkedGrant?.shortTitle ?? null,
-          },
-          {
-            stage: 'proposal',
-            label: 'Proposal',
-            exists: true,
-            postId: work.id,
-            title: work.title,
-          },
-          {
-            stage: 'registered_report',
-            label: 'Registered Report',
-            exists: false,
-            postId: null,
-            title: null,
-          },
-        ]
-      : undefined;
 
-  // A cover page, as the RFP page is: the cover with the tabs across the page
-  // under it, then the byline over each tab's content, with the funding card
-  // in the sidebar from 1024px up and a Fund bar along the bottom below that.
+  // A document page: the title, byline and tabs at the top of the reading
+  // column, the document with its contents beside it, and from 1024px up the
+  // dock at the right edge: the funding card over everything that happened on
+  // the proposal. Below that, Activity and Fund along the bottom.
   return (
     <WorkTabProvider>
       <FundPanelProvider>
-        <PageLayout
-          contentWidth="cover"
-          rightSidebarBare
-          topBanner={
-            <WorkHeaderProposal
-              work={work}
-              metadata={metadata}
-              preTitle={
-                <RegisteredReportRouteTrackerLoader
-                  currentStage="proposal"
-                  currentPostId={work.id}
-                  registeredReportId={work.registeredReportId}
-                  trackerWithoutReport={trackerWithoutReport}
-                />
-              }
-            />
-          }
-          pageTabs={
+        <ProposalDiscussion work={work}>
+          <PageLayout
+            contentWidth="document"
+            // From tablet up, the hero across the page, over the column and
+            // the funding card.
+            topBanner={<WorkHeaderProposal work={work} metadata={metadata} placement="banner" />}
+            rightSidebarBare
+            rightSidebar={
+              <ProposalSidebar
+                work={work}
+                metadata={metadata}
+                updatesCount={authorPosts.length}
+                // Newest first, so the first is the latest.
+                latestUpdateDate={authorPosts[0]?.createdDate}
+              />
+            }
+          >
+            <JsonLd data={buildWorkStructuredData(work, `/proposal/${id}/${slug}`)} />
+            <WorkHeaderProposal work={work} metadata={metadata} />
+            <ProposalByline work={work} metadata={metadata} />
+            <ProposalCategory work={work} />
+            {metadata.fundraising && (
+              <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />
+            )}
             <ProposalTabs work={work} metadata={metadata} updatesCount={authorPosts.length} />
-          }
-          rightSidebar={
-            <ProposalSidebar
+            <Suspense>{children}</Suspense>
+            {/* The newest updates, from the fetch above. */}
+            <ProposalLatestUpdates
               work={work}
-              metadata={metadata}
+              updates={authorPosts.slice(0, 3)}
               updatesCount={authorPosts.length}
-              // Newest first, so the first is the latest.
-              latestUpdateDate={authorPosts[0]?.createdDate}
             />
-          }
-        >
-          <ProposalByline work={work} metadata={metadata} />
-          {metadata.fundraising && (
-            <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />
-          )}
-          <Suspense>{children}</Suspense>
-          {metadata.fundraising && (
+            {/* The contents, in the margin left of the text. */}
+            <ProposalOutline />
             <ProposalActionBar
               work={work}
-              fundraise={metadata.fundraising}
+              metadata={metadata}
+              fundraise={metadata.fundraising ?? null}
               linkedGrant={work.linkedGrant}
             />
-          )}
-        </PageLayout>
+          </PageLayout>
+        </ProposalDiscussion>
       </FundPanelProvider>
     </WorkTabProvider>
   );

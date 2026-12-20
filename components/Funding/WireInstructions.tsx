@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { Eye, Landmark } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { PaymentIntentTarget } from '@/services/payment.service';
-import { CopyFields, GiftSummary, TalkToUsAlternative, type CopyField } from './GiftSteps';
+import {
+  CharitableFundLine,
+  CopyFields,
+  GiftSummary,
+  TalkToUsAlternative,
+  type CopyField,
+} from './GiftSteps';
 import { PlatformFeeNote } from './PlatformFeeNote';
 import { PAYMENT_FEES, WIRE_TRANSFER, wireMemo } from './lib/constants';
 
@@ -69,7 +75,7 @@ export function WireInstructions({
         title={`${formatUsd(totalUsd)} by wire`}
       >
         <PlatformFeeNote percentage={PAYMENT_FEES.wire}>
-          To ResearchHub&apos;s 501(c)(3)
+          <CharitableFundLine prefix="To" />
         </PlatformFeeNote>
       </GiftSummary>
 

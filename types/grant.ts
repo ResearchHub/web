@@ -42,12 +42,34 @@ export interface FundingPoolContributor {
   totalContribution: FundingPoolAmount;
 }
 
+/** A coin whose fees funded the RFP through Donate.gg, biggest giver first. */
+export interface DonateGgCoin {
+  id: number;
+  name: string | null;
+  symbol: string | null;
+  /** What the RFP got from it; null for a coin that has given to several RFPs. */
+  amount: FundingPoolAmount | null;
+  /** Hidden by a moderator: only moderators get it, to show it again. */
+  hidden: boolean;
+}
+
+export type DonateGg = FundingPoolAmount & {
+  live: boolean;
+  coins: DonateGgCoin[];
+  /** What no listed coin accounts for: hidden coins, withheld names, direct gifts. */
+  other: FundingPoolAmount;
+};
+
 export interface FundingPool {
   id: number;
   status: FundingPoolStatus;
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
+  /** RSC returned to contributors when a moderator refunded the pool. */
+  amountRefunded: FundingPoolAmount;
+  /** Partner-reported donations, outside the pool's allocatable balances. */
+  donateGg?: DonateGg | null;
   acceptsDaf: boolean;
   dafAmountRaised: FundingPoolUsdAmount;
   dafAmountHolding: FundingPoolUsdAmount;
@@ -56,6 +78,38 @@ export interface FundingPool {
   contributors: {
     total: number;
     top: FundingPoolContributor[];
+  };
+}
+
+/** One contributor's share of a pool refund, before it runs. */
+export interface FundingPoolRefundLine {
+  userId: number;
+  fullName: string;
+  rscAmount: number;
+  rscFee: number;
+  dafUsd: number;
+}
+
+/** What refunding a pool would return, from the moderator preview endpoint. */
+export interface FundingPoolRefundPreview {
+  rscAmount: number;
+  rscFee: number;
+  dafUsd: number;
+  contributors: FundingPoolRefundLine[];
+}
+
+export function transformFundingPoolRefundPreview(raw: any): FundingPoolRefundPreview {
+  return {
+    rscAmount: Number(raw?.rsc_amount ?? 0) || 0,
+    rscFee: Number(raw?.rsc_fee ?? 0) || 0,
+    dafUsd: (Number(raw?.daf_cents ?? 0) || 0) / 100,
+    contributors: (raw?.contributors ?? []).map((line: any) => ({
+      userId: line.user_id,
+      fullName: [line.first_name, line.last_name].filter(Boolean).join(' ').trim(),
+      rscAmount: Number(line.rsc_amount ?? 0) || 0,
+      rscFee: Number(line.rsc_fee ?? 0) || 0,
+      dafUsd: (Number(line.daf_cents ?? 0) || 0) / 100,
+    })),
   };
 }
 
@@ -96,6 +150,21 @@ export function transformFundingPool(raw: any): FundingPool {
     amountHolding: parseFundingPoolAmount(raw.amount_holding),
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
+    amountRefunded: parseFundingPoolAmount(raw.amount_refunded),
+    donateGg: raw.donate_gg
+      ? {
+          ...parseFundingPoolAmount(raw.donate_gg),
+          live: raw.donate_gg.live === true,
+          coins: (raw.donate_gg.coins ?? []).map((coin: any) => ({
+            id: coin.id,
+            name: coin.name ?? null,
+            symbol: coin.symbol ?? null,
+            amount: coin.amount ? parseFundingPoolAmount(coin.amount) : null,
+            hidden: coin.hidden === true,
+          })),
+          other: parseFundingPoolAmount(raw.donate_gg.other ?? raw.donate_gg),
+        }
+      : null,
     acceptsDaf: Boolean(raw.accepts_daf),
     dafAmountRaised: parseFundingPoolUsdAmount(raw.daf_amount_raised),
     dafAmountHolding: parseFundingPoolUsdAmount(raw.daf_amount_holding),
