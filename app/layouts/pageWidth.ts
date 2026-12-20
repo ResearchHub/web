@@ -47,6 +47,13 @@ export const COVER_CONTAINER = 'mx-auto w-full max-w-[1012px] px-4 tablet:!px-8'
  */
 export const EDGE_SIDEBAR_COLUMNS = 'lg:-mr-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-8';
 
+/**
+ * An author's profile, in DOCUMENT_CONTAINER: the person in a 290px column on
+ * the left from 1024px up, 56px from their work, which takes the rest. Use
+ * with `lg:grid`.
+ */
+export const PROFILE_COLUMNS = 'lg:grid-cols-[290px_minmax(0,1fr)] lg:gap-x-14';
+
 /** How wide a page is (PageLayout's `contentWidth`); the header over it follows. */
 export type ContentWidth = 'default' | 'narrow' | 'document' | 'cover';
 

@@ -46,6 +46,11 @@ export function isWithin24Hours(timestamp: string): boolean {
   return now.diff(time, 'hour') < 24;
 }
 
+/** Whether a timestamp falls within the last `days` days. */
+export function isWithinDays(timestamp: string, days: number): boolean {
+  return dayjs().diff(dayjs(timestamp), 'day') < days;
+}
+
 /**
  * Formats a timestamp based on how recent it is
  * If within 24 hours: shows relative time (e.g. "2h ago") unless useTimeAgo is false

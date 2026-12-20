@@ -6,7 +6,7 @@ import { cn } from '@/utils/styles';
 import { useProposalDiscussion } from './ProposalDiscussion';
 
 /**
- * An outlined Review button that opens the Discussion tab at the reviews,
+ * An outlined Review button that opens the Discussion tab at the review editor,
  * naming what a peer review pays while a bounty is open.
  */
 export function ProposalReviewButton({
@@ -27,7 +27,7 @@ export function ProposalReviewButton({
       type="button"
       onClick={() => {
         onNavigate?.();
-        openDiscussion({ kind: 'review' });
+        openDiscussion({ kind: 'review', write: true });
       }}
       className={cn(
         'flex h-10 w-full items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50',

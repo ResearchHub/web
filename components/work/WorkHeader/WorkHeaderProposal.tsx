@@ -23,10 +23,17 @@ import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import toast from 'react-hot-toast';
 import { RfpHoverCard } from './RfpHoverCard';
 import { WorkHeader } from './WorkHeader';
+import { ProposalHero } from '@/components/work/ProposalHero/ProposalHero';
 
 interface WorkHeaderProposalProps {
   work: Work;
   metadata: WorkMetadata;
+  /**
+   * `column`, the default: the phone cover at the top of the reading column,
+   * with the Fund panel. `banner`: from tablet up, the hero across the page
+   * over the column and the funding card (ProposalHero).
+   */
+  placement?: 'column' | 'banner';
 }
 
 /** Who proposes it, for the phone cover's and the Fund panel's top line: the lead author, and how many more. */
@@ -56,7 +63,11 @@ function InResponseTo({ work }: { work: Work }) {
  * beneath it; this keeps the Fund panel they open, and the proposal's own
  * menu actions (share link, make public).
  */
-export function WorkHeaderProposal({ work, metadata }: WorkHeaderProposalProps) {
+export function WorkHeaderProposal({
+  work,
+  metadata,
+  placement = 'column',
+}: WorkHeaderProposalProps) {
   const { isFundPanelOpen, resume, closeFundPanel } = useFundPanel();
   // Funding ends on the panel's thank-you screen; the share prompt waits for it to close.
   const hasJustFundedRef = useRef(false);
@@ -147,11 +158,57 @@ export function WorkHeaderProposal({ work, metadata }: WorkHeaderProposalProps) 
 
   const isClosed = fundraise ? getEffectiveStatus(fundraise) === 'CLOSED' : false;
 
+  // Null, not undefined, when open: no "Peer review for $150" eyebrow either.
+  // The funding card's Review button already offers the bounty.
   const closedBadge = isClosed ? (
     <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
       Fundraise closed
     </span>
-  ) : undefined;
+  ) : null;
+
+  const shareLinkModals = (
+    <>
+      {canShareLink && displayedWork.unifiedDocumentId != null && (
+        <ShareLinkModal
+          isOpen={isShareLinkModalOpen}
+          onClose={() => setIsShareLinkModalOpen(false)}
+          unifiedDocumentId={displayedWork.unifiedDocumentId}
+          proposalPath={buildWorkUrl({
+            id: displayedWork.id,
+            contentType: displayedWork.contentType,
+            slug: displayedWork.slug,
+          })}
+        />
+      )}
+
+      <ConfirmationModal
+        isOpen={isMakePublicModalOpen}
+        onClose={() => setIsMakePublicModalOpen(false)}
+        onConfirm={handleMakePublic}
+        title="Make this proposal public?"
+        description="Anyone will be able to view it. This cannot be undone."
+        confirmLabel={isMakingPublic ? 'Making public...' : 'Make public'}
+        isConfirming={isMakingPublic}
+      />
+    </>
+  );
+
+  // Over the page, from tablet up: the hero. Its menu keeps its own
+  // share-link and make-public dialogs; the Fund panel stays with the column.
+  if (placement === 'banner') {
+    return (
+      <>
+        <ProposalHero
+          work={displayedWork}
+          metadata={metadata}
+          additionalMenuItems={additionalMenuItems}
+          badges={closedBadge}
+          lead={<InResponseTo work={displayedWork} />}
+        />
+        {shareLinkModals}
+      </>
+    );
+  }
 
   return (
     <>
@@ -172,20 +229,6 @@ export function WorkHeaderProposal({ work, metadata }: WorkHeaderProposalProps) 
         <div className="px-4 pt-3 empty:hidden">
           <InResponseTo work={displayedWork} />
         </div>
-      </div>
-
-      {/* Wider: the title at the top of the column, the RFP over it. */}
-      <div className="hidden tablet:block">
-        <WorkHeader
-          work={displayedWork}
-          metadata={metadata}
-          additionalMenuItems={additionalMenuItems}
-          inline={{
-            lead: <InResponseTo work={displayedWork} />,
-            badges: closedBadge,
-          }}
-          hideInsightsButton
-        />
       </div>
 
       {fundraise && isActive && (
@@ -214,28 +257,7 @@ export function WorkHeaderProposal({ work, metadata }: WorkHeaderProposalProps) 
         />
       )}
 
-      {canShareLink && displayedWork.unifiedDocumentId != null && (
-        <ShareLinkModal
-          isOpen={isShareLinkModalOpen}
-          onClose={() => setIsShareLinkModalOpen(false)}
-          unifiedDocumentId={displayedWork.unifiedDocumentId}
-          proposalPath={buildWorkUrl({
-            id: displayedWork.id,
-            contentType: displayedWork.contentType,
-            slug: displayedWork.slug,
-          })}
-        />
-      )}
-
-      <ConfirmationModal
-        isOpen={isMakePublicModalOpen}
-        onClose={() => setIsMakePublicModalOpen(false)}
-        onConfirm={handleMakePublic}
-        title="Make this proposal public?"
-        description="Anyone will be able to view it. This cannot be undone."
-        confirmLabel={isMakingPublic ? 'Making public...' : 'Make public'}
-        isConfirming={isMakingPublic}
-      />
+      {shareLinkModals}
     </>
   );
 }

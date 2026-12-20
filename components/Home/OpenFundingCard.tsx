@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Coins, FileUp, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
@@ -50,7 +50,7 @@ export function CardDot() {
   return <span aria-hidden className="h-[3px] w-[3px] shrink-0 rounded-full bg-gray-400" />;
 }
 
-/** Contribute on a card, above its stretched link so the click is the button's. */
+/** Fund on a card, above its stretched link so the click is the button's. */
 export function CardContributeButton({
   title,
   onClick,
@@ -63,11 +63,10 @@ export function CardContributeButton({
       variant="dark"
       size="sm"
       onClick={onClick}
-      aria-label={`Contribute to ${title}`}
-      className="relative z-[1] h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+      aria-label={`Fund ${title}`}
+      className="relative z-[1] h-7 px-2.5 text-[13px] font-semibold"
     >
-      <Coins className="h-3.5 w-3.5" aria-hidden />
-      Contribute
+      Fund
     </Button>
   );
 }
@@ -338,7 +337,7 @@ interface OpenFundingCardProps {
   readonly entry: FeedEntry;
   /** Loads its cover straight away: the first cards on the page. */
   readonly priority?: boolean;
-  /** Opens the pool's Add to pool panel; absent when the RFP's pool is not open. */
+  /** Opens the pool's Fund panel; absent when the RFP's pool is not open. */
   readonly onContribute?: () => void;
   /** Starts a proposal for this RFP in the workspace. */
   readonly onApply?: () => void;
@@ -352,7 +351,7 @@ interface OpenFundingCardProps {
  * while it raises its money, or Closed once it no longer takes proposals; its
  * organization with the faces of everyone who added to its pool; its title;
  * how many proposals it has, once it has any; and under a hairline its one
- * amount, beside Contribute and Apply. The title's link stretches over the
+ * amount, beside Fund and Apply. The title's link stretches over the
  * whole card, so the card opens the RFP's page while the two buttons stay
  * buttons of their own.
  */
@@ -461,7 +460,7 @@ export function OpenFundingCard({
         )}
       </div>
 
-      {/* Contribute leads, as the pool card's Add to pool does on the RFP page. */}
+      {/* Fund leads, as it does on the RFP page's pool card. */}
       <RfpFoot amount={rfpAmount(content)}>
         {actions}
         {!actions && onContribute && (
@@ -473,9 +472,8 @@ export function OpenFundingCard({
             size="sm"
             onClick={onApply}
             aria-label={`Apply to ${content.title}`}
-            className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+            className="h-7 px-2.5 text-[13px] font-semibold"
           >
-            <FileUp className="h-3.5 w-3.5" aria-hidden />
             Apply
           </Button>
         )}

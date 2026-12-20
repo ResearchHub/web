@@ -117,6 +117,7 @@ const TabItem: React.FC<{
   const commonProps = {
     onClick: handleClick,
     className: styles,
+    'data-active': isActive || undefined,
     title: typeof tab.label === 'string' ? tab.label : undefined,
   };
 
@@ -161,6 +162,24 @@ export const Tabs: React.FC<TabsProps> = ({
     const timeout = setTimeout(checkScrollability, 100);
     return () => clearTimeout(timeout);
   }, [tabs, checkScrollability]);
+
+  // Bring the active tab out from under the edge fades, as when a link opens a
+  // tab far along a row that scrolls on phones. Only the row moves, never the page.
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const active = container?.querySelector<HTMLElement>('[data-active]');
+    if (!container || !active) return;
+    const row = container.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    const fade = 32;
+    const overflow =
+      tab.left < row.left + fade
+        ? tab.left - row.left - fade
+        : tab.right > row.right - fade
+          ? tab.right - row.right + fade
+          : 0;
+    if (overflow !== 0) container.scrollBy({ left: overflow, behavior: 'smooth' });
+  }, [activeTab, tabs.length]);
 
   const scroll = (direction: 'left' | 'right') => {
     const container = scrollContainerRef.current;

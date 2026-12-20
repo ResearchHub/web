@@ -7,8 +7,8 @@ import type { SelectedGrantDetails } from '@/types/grant';
  * Apply to an RFP: the workspace's start screen for a new proposal, with the
  * RFP handed over so it opens already picked, without asking the server for
  * what the page that called this has. The RFP page and the cards on the
- * homepage, /fund and My funding all start here; `page` says which in the RFP
- * funnel.
+ * homepage, /fund, My funding and profiles all start here; `page` says which
+ * in the RFP funnel.
  */
 export function applyToRfp({
   rfp,
@@ -17,7 +17,7 @@ export function applyToRfp({
   navigate,
 }: {
   readonly rfp: SelectedGrantDetails;
-  readonly page: 'rfp' | 'home' | 'my_funding' | 'fund';
+  readonly page: 'rfp' | 'home' | 'my_funding' | 'fund' | 'profile';
   /** Whether the RFP is accepting proposals, for the funnel. */
   readonly open: boolean;
   readonly navigate: (href: string) => void;

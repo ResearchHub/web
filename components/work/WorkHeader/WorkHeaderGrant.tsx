@@ -21,7 +21,7 @@ interface WorkHeaderGrantProps {
 
 /**
  * The RFP page's cover. The tabs, byline and pool card live in the page
- * beneath it; this keeps the Add to pool panel the pool card opens. Apply
+ * beneath it; this keeps the Fund panel the pool card opens. Apply
  * goes to the workspace instead.
  */
 export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantProps) {

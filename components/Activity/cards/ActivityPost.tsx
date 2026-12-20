@@ -39,6 +39,8 @@ interface ActivityPostProps {
   entry: FeedEntry;
   /** Author whose profile the post appears on. */
   profileAuthor?: AuthorProfile;
+  /** How the work box shows its cover: across the top, or as a thumbnail beside the title. */
+  workLayout?: 'cover' | 'thumbnail';
 }
 
 /**
@@ -46,7 +48,11 @@ interface ActivityPostProps {
  * cut to two lines, and the work in a small box with the one thing to do about it.
  * A reply names whose words it answers in the byline rather than quoting them.
  */
-export const ActivityPost: FC<ActivityPostProps> = ({ entry, profileAuthor }) => {
+export const ActivityPost: FC<ActivityPostProps> = ({
+  entry,
+  profileAuthor,
+  workLayout = 'cover',
+}) => {
   const work = getActivityWork(entry);
   const { showUSD } = useCurrencyPreference();
   const { exchangeRate } = useExchangeRate();
@@ -67,7 +73,10 @@ export const ActivityPost: FC<ActivityPostProps> = ({ entry, profileAuthor }) =>
     exchangeRate,
     isReview: comment?.kind === 'review',
   });
-  const fullExcerpt = cover.showComment && comment ? getCommentExcerpt(comment) : '';
+  // The feed lets an RFP's card speak for a comment on it, but on the person's
+  // own profile their words are the point, so they always show.
+  const showsWords = cover.showComment || Boolean(profileAuthor);
+  const fullExcerpt = showsWords && comment ? getCommentExcerpt(comment) : '';
   // The stars say the score, so a review's words start after its heading's.
   const excerpt = comment?.kind === 'review' ? withoutVerdictScore(fullExcerpt) : fullExcerpt;
   // A review's stars sit with its words, so the byline drops them.
@@ -133,6 +142,7 @@ export const ActivityPost: FC<ActivityPostProps> = ({ entry, profileAuthor }) =>
           cover={cover}
           cta={cta}
           onOpenComment={openComment}
+          layout={workLayout}
           className={words ? 'mt-2' : 'mt-1.5'}
         />
       </ActivityPostLayout>

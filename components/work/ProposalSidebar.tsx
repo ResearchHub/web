@@ -46,21 +46,25 @@ export function ProposalSidebar({
           actions={review}
         />
       )}
+      {/* Under the hero, its top edge level with the tabs. */}
       {fundraise && !isAward && (
-        <ProposalFundingCard
-          fundraise={fundraise}
-          updatesCount={updatesCount}
-          registeredReportId={work.registeredReportId}
-          actions={review}
-        />
+        <div className="shrink-0">
+          <ProposalFundingCard
+            work={work}
+            metadata={metadata}
+            fundraise={fundraise}
+            updatesCount={updatesCount}
+          />
+        </div>
       )}
       {!fundraise && review}
+      {/* On the page itself, no box: a heading over the list. */}
       <section
         aria-label="Activity on this proposal"
-        className="flex min-h-[360px] flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+        className="mt-3 flex min-h-[360px] flex-1 flex-col overflow-hidden"
       >
-        <h2 className="px-4 pb-2.5 pt-3.5 text-[15px] font-semibold text-gray-900">Activity</h2>
-        <ProposalActivityFeed work={work} metadata={metadata} className="flex-1" />
+        <h2 className="pb-2 text-[15px] font-semibold text-gray-900">Activity</h2>
+        <ProposalActivityFeed work={work} metadata={metadata} flush className="flex-1" />
       </section>
     </div>
   );

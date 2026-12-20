@@ -50,6 +50,12 @@ interface ActivityWorkChipProps {
   onOpenComment?: () => void;
   /** Fired when the reader follows the chip to the work. */
   onNavigate?: () => void;
+  /**
+   * `cover` puts the cover across the top; `thumbnail` puts a small one beside
+   * the title, for lists where height matters more than the art, and leaves the
+   * action to the post above it on a phone.
+   */
+  layout?: 'cover' | 'thumbnail';
   className?: string;
 }
 
@@ -80,6 +86,32 @@ function MetaLine({
         )}
       </span>
     </div>
+  );
+}
+
+/** Whose work it is, with the author's photo, on a line of its own. */
+function OwnerLine({ cover }: Readonly<{ cover: WorkCoverPresentation }>) {
+  const photo = cover.eyebrowAuthor?.profileImage;
+  if (!cover.owner) return null;
+  return (
+    <div className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-gray-500">
+      {photo && <Avatar src={photo} alt={cover.owner} size={16} disableTooltip />}
+      <span className="truncate">{cover.owner}</span>
+    </div>
+  );
+}
+
+/** The work's rating and money, joined by dots. */
+function StatsLine({ cover }: Readonly<{ cover: WorkCoverPresentation }>) {
+  return (
+    <span className="whitespace-pre text-xs leading-4 text-gray-500">
+      {cover.stats.map((stat, index) => (
+        <span key={stat.label}>
+          {index > 0 && ' · '}
+          <ChipStat stat={stat} />
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -114,8 +146,60 @@ export const ActivityWorkChip: FC<ActivityWorkChipProps> = ({
   cta,
   onOpenComment,
   onNavigate,
+  layout = 'cover',
   className,
 }) => {
+  const action = (
+    <ActivityCtaButton cta={cta} work={work} onOpenComment={onOpenComment} appearance="text" />
+  );
+
+  if (layout === 'thumbnail') {
+    return (
+      <div
+        className={cn(
+          'flex min-h-[100px] overflow-hidden rounded-xl bg-gray-50 transition-colors hover:bg-gray-100',
+          className
+        )}
+      >
+        {/* The cover fills the box's left edge, top to bottom, however tall the
+            text beside it runs. The title links to the same place; the cover is
+            a larger target for it. */}
+        <Link
+          href={work.href}
+          onClick={onNavigate}
+          tabIndex={-1}
+          aria-hidden
+          className="group relative w-24 flex-shrink-0 tablet:!w-32"
+        >
+          <Thumb work={work} cover={cover} className="absolute inset-0" sizes="128px" />
+        </Link>
+        {/* The title, then set apart under it whose it is, and its rating and
+            money, each on a line of its own. The action joins the last line from
+            tablet up; on a phone there is no room, and the post's words above
+            open the same thing. */}
+        <div className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-3 tablet:!px-4">
+          <Link href={work.href} onClick={onNavigate} className="group block">
+            <div className="line-clamp-2 text-[14.5px] font-semibold leading-5 tracking-[-0.005em] text-gray-900 group-hover:underline">
+              {work.title}
+            </div>
+          </Link>
+          <div className="mt-2.5 flex flex-col gap-1.5">
+            <OwnerLine cover={cover} />
+            <div
+              className={cn(
+                'flex min-h-4 items-center gap-3',
+                cover.stats.length === 0 && 'hidden tablet:!flex'
+              )}
+            >
+              <StatsLine cover={cover} />
+              <div className="-my-2 ml-auto hidden tablet:!block">{action}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -140,14 +224,7 @@ export const ActivityWorkChip: FC<ActivityWorkChipProps> = ({
           under it; from tablet up they share a line and the name shortens first. */}
       <div className="flex flex-col gap-x-3 pb-1.5 pl-3 pr-1.5 pt-1 tablet:flex-row tablet:items-center">
         <MetaLine cover={cover} className="pr-1.5 tablet:flex-1 tablet:pr-0" />
-        <div className="self-end tablet:ml-auto tablet:self-auto">
-          <ActivityCtaButton
-            cta={cta}
-            work={work}
-            onOpenComment={onOpenComment}
-            appearance="text"
-          />
-        </div>
+        <div className="self-end tablet:ml-auto tablet:self-auto">{action}</div>
       </div>
     </div>
   );

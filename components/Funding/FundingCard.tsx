@@ -18,8 +18,9 @@ interface FundingCardProps {
 }
 
 /**
- * The navy money card at the top of an RFP's or a proposal's sidebar: a small
- * label over the total, the bar, and whatever the card adds under them.
+ * The pale blue money card at the top of an RFP's sidebar, styled like the
+ * proposal's funding card: a small label over the total, the bar, and whatever
+ * the card adds under them.
  */
 export function FundingCard({
   label,
@@ -30,12 +31,15 @@ export function FundingCard({
   testId,
 }: FundingCardProps) {
   return (
-    <div data-testid={testId} className={cn('w-full rounded-lg bg-navy p-4 text-white', className)}>
+    <div
+      data-testid={testId}
+      className={cn('w-full rounded-lg bg-primary-50 p-4 text-gray-900', className)}
+    >
       <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-white/65">
+        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.07em] text-gray-500">
           {label}
           {status && (
-            <span className="font-semibold normal-case tracking-normal text-white/50">
+            <span className="font-semibold normal-case tracking-normal text-gray-400">
               · {status}
             </span>
           )}
@@ -51,10 +55,10 @@ export function FundingCard({
 export function FundingTotal({ amount, goal }: { amount: string; goal?: string }) {
   return (
     <p className="mt-1.5 flex items-baseline gap-2 leading-none">
-      <span className="font-mono text-[30px] font-semibold tracking-tight tabular-nums">
+      <span className="font-mono text-[20px] font-semibold tracking-tight tabular-nums text-primary-700">
         {amount}
       </span>
-      {goal && <span className="text-sm text-white/60">of {goal}</span>}
+      {goal && <span className="text-[13px] text-gray-600">of {goal}</span>}
     </p>
   );
 }
@@ -87,11 +91,11 @@ const PART_CLASS = cn(
 export function FundingBar({
   parts,
   label,
-  trackClassName = 'bg-white/15',
+  trackClassName = 'bg-white',
 }: {
   parts: FundingBarPart[];
   label: string;
-  /** The empty track's colour: faint white on the navy card by default. */
+  /** The empty track's colour: white on the pale blue card by default. */
   trackClassName?: string;
 }) {
   const filled = parts.filter((part) => part.percent > 0);

@@ -34,17 +34,17 @@ export function DonateGgCoinModeration({ coins }: Readonly<{ coins: DonateGgCoin
   };
 
   return (
-    <div className="mt-3 border-t border-white/10 pt-2 text-xs text-white/60">
+    <div className="mt-3 border-t border-primary-100 pt-2 text-xs text-gray-500">
       <p>Donate.gg coins (moderators)</p>
       <ul className="mt-1 space-y-1">
         {coins.map((coin) => (
           <li key={coin.id} className="flex items-center justify-between gap-2">
-            <span className={cn('truncate font-mono text-white/80', coin.hidden && 'line-through')}>
+            <span className={cn('truncate font-mono text-gray-700', coin.hidden && 'line-through')}>
               {coinLabel(coin)}
             </span>
             <button
               type="button"
-              className="shrink-0 underline hover:text-white disabled:opacity-50"
+              className="shrink-0 underline hover:text-gray-900 disabled:opacity-50"
               disabled={pendingId === coin.id}
               onClick={() => toggle(coin)}
             >
