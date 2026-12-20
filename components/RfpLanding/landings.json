@@ -52,7 +52,7 @@
   {
     "slug": "morning",
     "envVar": "MORNING_RFP_POST_ID",
-    "productionPostId": null,
+    "productionPostId": 34081,
     "discussion": "discussion"
   }
 ]
