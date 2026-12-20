@@ -21,8 +21,6 @@ export const metadata: Metadata = {
     image: '/morning/og.jpg',
   }),
   title: { default: CALL_NAME + ' | Request for proposals', template: `%s | ${SITE_CONFIG.name}` },
-  // TODO(launch): remove once the RFP is live and its `productionPostId` is set.
-  robots: { index: false, follow: false },
 };
 
 export default function MorningLayout({ children }: Readonly<{ children: React.ReactNode }>) {
