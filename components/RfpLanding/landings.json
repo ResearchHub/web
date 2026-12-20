@@ -48,5 +48,11 @@
     "envVar": "FANZOR_RFP_POST_ID",
     "productionPostId": 34075,
     "discussion": "discussion"
+  },
+  {
+    "slug": "morning",
+    "envVar": "MORNING_RFP_POST_ID",
+    "productionPostId": null,
+    "discussion": "discussion"
   }
 ]
