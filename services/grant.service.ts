@@ -1,5 +1,6 @@
 import { ApiClient } from './client';
 import { FeedEntry, transformFeedEntry, RawApiFeedEntry } from '@/types/feed';
+import { transformGrant, type Grant } from '@/types/grant';
 
 interface GrantFeedResponse {
   count: number;
@@ -76,5 +77,14 @@ export class GrantService {
         total: 0,
       };
     }
+  }
+
+  /**
+   * One grant with its proposals (`applications`), ranked as the RFP page
+   * shows them. Only proposals the viewer may see are included.
+   */
+  static async getGrant(id: number | string): Promise<Grant> {
+    const raw = await ApiClient.get<unknown>(`${this.BASE_PATH}/${id}/`);
+    return transformGrant(raw);
   }
 }
