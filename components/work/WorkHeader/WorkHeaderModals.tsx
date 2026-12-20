@@ -6,6 +6,7 @@ import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { TipContentModal } from '@/components/modals/TipContentModal';
 import { ReopenFundraiseModal } from '@/components/modals/ReopenFundraiseModal';
 import { InviteExpertsModal } from '@/components/modals/InviteExpertsModal';
+import { RefundFundingPoolModal } from '@/components/modals/RefundFundingPoolModal';
 import { ID } from '@/types/root';
 
 export interface FundraiseModalConfig {
@@ -38,6 +39,9 @@ export interface WorkHeaderModalsProps {
   showInviteExpertsModal?: boolean;
   onCloseInviteExpertsModal?: () => void;
   inviteExpertsGrantId?: ID;
+  showRefundPoolModal?: boolean;
+  onCloseRefundPoolModal?: () => void;
+  refundPoolId?: ID;
 }
 
 export function WorkHeaderModals({
@@ -62,6 +66,9 @@ export function WorkHeaderModals({
   showInviteExpertsModal = false,
   onCloseInviteExpertsModal,
   inviteExpertsGrantId,
+  showRefundPoolModal = false,
+  onCloseRefundPoolModal,
+  refundPoolId,
 }: WorkHeaderModalsProps) {
   return (
     <>
@@ -115,6 +122,13 @@ export function WorkHeaderModals({
           isOpen={showInviteExpertsModal}
           onClose={onCloseInviteExpertsModal}
           grantId={inviteExpertsGrantId}
+        />
+      )}
+      {refundPoolId && onCloseRefundPoolModal && (
+        <RefundFundingPoolModal
+          isOpen={showRefundPoolModal}
+          onClose={onCloseRefundPoolModal}
+          poolId={refundPoolId}
         />
       )}
     </>

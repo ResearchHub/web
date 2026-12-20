@@ -133,6 +133,9 @@ export function WorkHeader({
     showInviteExpertsModal,
     closeInviteExpertsModal,
     inviteExpertsGrantId,
+    showRefundPoolModal,
+    closeRefundPoolModal,
+    refundPoolId,
   } = useWorkHeaderMenuItems({
     work,
     metadata,
@@ -361,6 +364,9 @@ export function WorkHeader({
         showInviteExpertsModal={showInviteExpertsModal}
         onCloseInviteExpertsModal={closeInviteExpertsModal}
         inviteExpertsGrantId={inviteExpertsGrantId}
+        showRefundPoolModal={showRefundPoolModal}
+        onCloseRefundPoolModal={closeRefundPoolModal}
+        refundPoolId={refundPoolId}
       />
     </>
   );

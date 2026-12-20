@@ -66,6 +66,8 @@ export interface FundingPool {
   amountHolding: FundingPoolAmount;
   amountDistributed: FundingPoolAmount;
   amountRaised: FundingPoolAmount;
+  /** RSC returned to contributors when a moderator refunded the pool. */
+  amountRefunded: FundingPoolAmount;
   /** Partner-reported donations, outside the pool's allocatable balances. */
   donateGg?: DonateGg | null;
   acceptsDaf: boolean;
@@ -76,6 +78,38 @@ export interface FundingPool {
   contributors: {
     total: number;
     top: FundingPoolContributor[];
+  };
+}
+
+/** One contributor's share of a pool refund, before it runs. */
+export interface FundingPoolRefundLine {
+  userId: number;
+  fullName: string;
+  rscAmount: number;
+  rscFee: number;
+  dafUsd: number;
+}
+
+/** What refunding a pool would return, from the moderator preview endpoint. */
+export interface FundingPoolRefundPreview {
+  rscAmount: number;
+  rscFee: number;
+  dafUsd: number;
+  contributors: FundingPoolRefundLine[];
+}
+
+export function transformFundingPoolRefundPreview(raw: any): FundingPoolRefundPreview {
+  return {
+    rscAmount: Number(raw?.rsc_amount ?? 0) || 0,
+    rscFee: Number(raw?.rsc_fee ?? 0) || 0,
+    dafUsd: (Number(raw?.daf_cents ?? 0) || 0) / 100,
+    contributors: (raw?.contributors ?? []).map((line: any) => ({
+      userId: line.user_id,
+      fullName: [line.first_name, line.last_name].filter(Boolean).join(' ').trim(),
+      rscAmount: Number(line.rsc_amount ?? 0) || 0,
+      rscFee: Number(line.rsc_fee ?? 0) || 0,
+      dafUsd: (Number(line.daf_cents ?? 0) || 0) / 100,
+    })),
   };
 }
 
@@ -116,6 +150,7 @@ export function transformFundingPool(raw: any): FundingPool {
     amountHolding: parseFundingPoolAmount(raw.amount_holding),
     amountDistributed: parseFundingPoolAmount(raw.amount_distributed),
     amountRaised: parseFundingPoolAmount(raw.amount_raised),
+    amountRefunded: parseFundingPoolAmount(raw.amount_refunded),
     donateGg: raw.donate_gg
       ? {
           ...parseFundingPoolAmount(raw.donate_gg),
