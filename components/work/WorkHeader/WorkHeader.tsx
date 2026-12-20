@@ -53,6 +53,8 @@ interface WorkHeaderProps {
     eyebrowFace?: CoverEyebrowFace;
     /** In the cover's corner, e.g. "Closed"; unset, a foundation bounty's badge if it has one. */
     badges?: ReactNode;
+    /** A click on the image opens it full screen. */
+    zoomable?: boolean;
   };
   /**
    * Show the title at the top of the page's own column, with no cover or band
@@ -312,6 +314,7 @@ export function WorkHeader({
           eyebrow={cover.eyebrow}
           eyebrowFace={cover.eyebrowFace}
           imageUrl={cover.imageUrl}
+          zoomable={cover.zoomable}
           badges={resolvedEyebrow}
           actions={actionBar}
           preTitle={preTitle}

@@ -1,8 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import Image from 'next/image';
 import { COVER_ROW, COVER_ROW_BOX } from '@/app/layouts/pageWidth';
+import { ImageLightbox } from '@/components/modals/ImageLightbox';
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/utils/styles';
 
@@ -19,6 +20,8 @@ interface WorkCoverProps {
   /** A small face before the eyebrow; without an image, the name's initials. */
   eyebrowFace?: CoverEyebrowFace;
   imageUrl?: string;
+  /** A click on the image opens it full screen. */
+  zoomable?: boolean;
   /** Badges pinned to the cover's top-left corner (pending review, closed). */
   badges?: ReactNode;
   /** Share and the menu, pinned to the top-right corner. */
@@ -82,11 +85,14 @@ export function WorkCover({
   eyebrow,
   eyebrowFace,
   imageUrl,
+  zoomable = false,
   badges,
   actions,
   preTitle,
   className,
 }: WorkCoverProps) {
+  const [isImageOpen, setIsImageOpen] = useState(false);
+
   return (
     <div className={cn(COVER_ROW, 'tablet:!pt-6', className)}>
       {/* The tracker renders nothing for most works; empty:hidden drops its spacing then. */}
@@ -114,6 +120,16 @@ export function WorkCover({
             priority
             className="block h-auto w-full tablet:absolute tablet:inset-0 tablet:!h-full tablet:object-cover"
             sizes="(min-width: 1012px) 980px, 100vw"
+          />
+        )}
+        {/* Over the picture, under the badges, actions and title band, which
+            keep their own taps. */}
+        {imageUrl && zoomable && (
+          <button
+            type="button"
+            onClick={() => setIsImageOpen(true)}
+            aria-label="View image full screen"
+            className="absolute inset-0 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
           />
         )}
 
@@ -167,6 +183,13 @@ export function WorkCover({
           </h1>
         </div>
       </div>
+      {imageUrl && zoomable && (
+        <ImageLightbox
+          isOpen={isImageOpen}
+          image={{ src: imageUrl, alt: title }}
+          onClose={() => setIsImageOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -106,7 +106,7 @@ export function ProposalByline({
           </span>
         )}
         {work.isPublic === false && (
-          <span className={cn(BYLINE_CHIP_CLASS, 'bg-amber-50 text-amber-800')}>
+          <span className={BYLINE_CHIP_CLASS}>
             <Lock className="h-3 w-3" aria-hidden="true" />
             Submitted privately
           </span>
