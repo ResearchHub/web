@@ -220,8 +220,8 @@ export interface FeedCommentContent extends BaseFeedContent {
       objectId: number;
     };
     /**
-     * A reply somewhere under a peer review. The feed quotes only a reply's own
-     * parent, so `markReviewThreads` works this out from the page's other entries.
+     * A reply somewhere under a peer review. The activity feed says so; for older
+     * payloads `markReviewThreads` works it out from the page's other entries.
      */
     inReviewThread?: boolean;
   };
@@ -1059,6 +1059,8 @@ export const transformFeedEntry = (feedEntry: RawApiFeedEntry): FeedEntry => {
             score: transformedComment.score || 0,
             reviewScore: transformedComment.reviewScore || 0,
             isAssessed: transformedComment.isAssessed ?? false,
+            // Sent by the activity feed for a reply anywhere under a peer review.
+            inReviewThread: content_object.in_review_thread === true || undefined,
             thread: content_object.thread_id
               ? {
                   id: content_object.thread_id,
