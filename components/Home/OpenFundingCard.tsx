@@ -238,9 +238,16 @@ export function CardFoot({
 }
 
 /** The grid's placeholder while its cards load. */
-export function CardGridSkeleton({ count: cards = 6 }: { readonly count?: number }) {
+export function CardGridSkeleton({
+  count: cards = 6,
+  className = CARD_GRID,
+}: {
+  readonly count?: number;
+  /** The grid's columns, as the cards it stands in for. */
+  readonly className?: string;
+}) {
   return (
-    <div className={CARD_GRID} aria-busy>
+    <div className={className} aria-busy>
       {Array.from({ length: cards }, (_, i) => (
         <div key={i} className="overflow-hidden rounded-[14px] border border-gray-200 bg-white">
           <div className={cn(CARD_COVER, 'animate-pulse bg-gray-100')} />

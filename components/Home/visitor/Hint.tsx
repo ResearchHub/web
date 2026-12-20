@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/utils/styles';
-import { useVisitor } from './side';
+import { TONES, VisitorContext } from './side';
 
 /** How long the card waits before closing, so the pointer can cross to it. */
 const LINGER = 150;
@@ -24,7 +24,8 @@ const GAP = 8;
  * above the words, from their left edge, or with `aboveParent` above the
  * nearest positioned parent (a list), from its left edge, so it covers none of
  * the list, or with `centred` centred over the words. It narrows where the
- * page ends.
+ * page ends. Off /start, where no visitor has picked a side, it is the
+ * funder's blue.
  */
 export function Hint({
   label,
@@ -48,7 +49,7 @@ export function Hint({
   readonly className?: string;
   readonly panelClassName?: string;
 }) {
-  const { tone } = useVisitor();
+  const tone = useContext(VisitorContext)?.tone ?? TONES.fund;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [room, setRoom] = useState<{ width: number; height: number } | null>(null);
