@@ -51,7 +51,11 @@ export function TopBarBackButton({ fallbackHref }: { readonly fallbackHref: stri
   );
 }
 
-/** The way back's place, empty, on pages without one, so the logo sits where it does with it. */
+/**
+ * The way back's place, empty, on pages without one, so the logo sits where it
+ * does with it. Phones skip it: there the logo starts at the page's left edge,
+ * and a detail page's way back pushes it over.
+ */
 export function TopBarBackSpace() {
-  return <span aria-hidden className={BACK_SPACE} />;
+  return <span aria-hidden className={cn(BACK_SPACE, 'hidden tablet:!block')} />;
 }
