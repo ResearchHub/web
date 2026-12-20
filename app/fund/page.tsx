@@ -1,19 +1,20 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { RfpsPage } from '@/components/Home/RfpsPage';
+import { FundPage as FundPageView } from '@/components/Home/fund/FundPage';
 import { SHOW_ALL_RFPS_PARAM, isTrueParam } from '@/components/Funding/lib/adminFeedParams';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
-  title: 'Request for Proposals',
+  title: 'Fund science',
   description:
-    'Open requests for proposals (RFPs): fund a specific research question, or apply to answer one. Each call lists its scope, budget and deadline.',
+    'Fund an open request for proposals (RFP) on a research question, or give straight to a scientist raising money for a peer-reviewed proposal. Gifts by DAF, wire or check are tax deductible.',
   url: '/fund',
 });
 
 /**
- * Every RFP, where the homepage's See all RFPs leads: open ones, then closed
- * ones (RfpsPage). Off the site's menus. The switch a moderator sets in the
+ * Where the homepage's See all RFPs leads: the featured RFP, why give here,
+ * the other open RFPs, proposals raising now and the closed RFPs
+ * (FundPageView). Off the site's menus. The switch a moderator sets in the
  * shield menu is read here, from the URL.
  */
 export default async function FundPage({
@@ -59,7 +60,7 @@ export default async function FundPage({
           subject to a gift fee as specified by the researcher's university.
         </p>
       </section>
-      <RfpsPage showAllRfps={showAllRfps} />
+      <FundPageView showAllRfps={showAllRfps} />
     </>
   );
 }
