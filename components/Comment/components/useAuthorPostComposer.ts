@@ -14,6 +14,8 @@ type ComposerState = { mode: 'create' } | { mode: 'edit'; comment: Comment } | n
 interface UseAuthorPostComposerArgs {
   documentId: number;
   contentType: ContentType;
+  /** Called with a new post, before the page's own data catches up with it. */
+  onPosted?: (comment: Comment) => void;
 }
 
 export interface AuthorPostComposer {
@@ -29,6 +31,7 @@ export interface AuthorPostComposer {
 export function useAuthorPostComposer({
   documentId,
   contentType,
+  onPosted,
 }: UseAuthorPostComposerArgs): AuthorPostComposer {
   const router = useRouter();
   const [composer, setComposer] = useState<ComposerState>(null);
@@ -55,7 +58,7 @@ export function useAuthorPostComposer({
           mentions,
         });
       } else {
-        await CommentService.createComment({
+        const posted = await CommentService.createComment({
           workId: documentId,
           contentType,
           content: apiContent,
@@ -63,6 +66,7 @@ export function useAuthorPostComposer({
           commentType: 'AUTHOR_UPDATE',
           mentions,
         });
+        onPosted?.(posted);
       }
 
       toast.success(isEdit ? 'Post saved!' : 'Post shared!', { id: toastId });

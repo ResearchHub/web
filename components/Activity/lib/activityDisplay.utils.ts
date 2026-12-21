@@ -819,8 +819,17 @@ export function getActivityReview(entry: FeedEntry): ActivityComment | null {
 /** Text nodes that sit inline; everything else is a block that needs a gap after it. */
 const INLINE_PARENTS = new Set(['paragraph', 'heading', 'text']);
 
-/** Plain text of a TipTap tree, with a space between blocks so they don't run together. */
-function blockText(node: TipTapNode | TipTapTextNode): string {
+/**
+ * Plain text of a TipTap tree, with a space between blocks so they don't run
+ * together. Line breaks, mentions and link chips hold no text of their own: they
+ * give a new line, the name and the address they show.
+ */
+export function blockText(node: TipTapNode | TipTapTextNode): string {
+  if (node.type === 'hardBreak') return '\n';
+  if ('attrs' in node && node.type === 'mention') {
+    return node.attrs?.displayName || node.attrs?.label || '';
+  }
+  if ('attrs' in node && node.type === 'richLink') return node.attrs?.url ?? '';
   if (!('content' in node) || !node.content) return node.text ?? '';
   const separator = INLINE_PARENTS.has(node.type) ? '' : ' ';
   return node.content.map(blockText).join(separator);

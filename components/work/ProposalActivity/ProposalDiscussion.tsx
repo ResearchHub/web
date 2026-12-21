@@ -12,10 +12,12 @@ export const PROPOSAL_REVIEW_EDITOR_ID = 'proposal-reviews';
 const FLASH_MS = 2000;
 const FLASH = ['rounded-lg', 'outline', 'outline-2', 'outline-offset-4', 'outline-gray-900'];
 
+const TAB_OF_KIND = { review: 'reviews', update: 'updates', comment: 'conversation' } as const;
+
 interface DiscussionTarget {
-  /** Which tab to open: Reviews for a review, Discussion for a comment. */
-  kind?: 'review' | 'comment';
-  /** A comment or review to scroll to and outline. */
+  /** Which tab to open: Reviews for a review, Updates for an update, Discussion for a comment. */
+  kind?: keyof typeof TAB_OF_KIND;
+  /** A comment, review or update to scroll to and outline. */
   commentId?: number;
   /** Go to the review editor: the Review buttons beside the page do. */
   write?: boolean;
@@ -28,7 +30,7 @@ export interface CommenterFace {
 }
 
 interface DiscussionContextValue {
-  /** Opens the Reviews or Discussion tab, at a given review or comment, at the review editor, or at its top. */
+  /** Opens the Reviews, Updates or Discussion tab, at a given entry, at the review editor, or at its top. */
   openDiscussion: (target?: DiscussionTarget) => void;
   /**
    * The commenters, newest first, as the activity beside the page found them:
@@ -64,15 +66,15 @@ function scrollWhenShown(id: string, flash: boolean, triesLeft = 20) {
 /**
  * A way for the activity beside the page, the byline and the Review buttons
  * to open the proposal's Reviews or Discussion tab at a given review or
- * comment.
+ * comment, and for the update cards to open the Updates tab at one update.
  */
 export function ProposalDiscussion({ work, children }: { work: Work; children: ReactNode }) {
   const { activeTab } = useWorkTab();
   const showTab = useShowWorkTab(work);
 
   const openDiscussion = useCallback(
-    ({ kind, commentId, write }: DiscussionTarget = {}) => {
-      const tab = kind === 'review' || write ? 'reviews' : 'conversation';
+    ({ kind = 'comment', commentId, write }: DiscussionTarget = {}) => {
+      const tab = TAB_OF_KIND[write ? 'review' : kind];
       if (activeTab !== tab) showTab(tab);
 
       if (commentId != null) {

@@ -10,6 +10,7 @@ import { useWordCount } from './lib/hooks/useWordCount';
 import { EditorHeader } from './components/EditorHeader';
 import { EditorToolbar } from './components/EditorToolbar';
 import { EditorFooter } from './components/EditorFooter';
+import { SimpleEditorFooter } from './components/SimpleEditorFooter';
 import { EditorModals } from './components/EditorModals';
 import { CommentContent } from './lib/types';
 import { useIsMac } from '@/hooks/useIsMac';
@@ -18,6 +19,7 @@ import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { CollapsedCommentEditor } from './CollapsedCommentEditor';
 import { EmbedCarousel } from '@/components/Embed';
 import { extractDocEmbeds } from './lib/embedDoc';
+import { cn } from '@/utils/styles';
 
 const REVIEW_WORD_LIMIT = 3000;
 
@@ -46,6 +48,12 @@ export interface CommentEditorProps {
   showHeader?: boolean;
   isBountyReply?: boolean;
   isAuthor?: boolean;
+  /** Shown in place of the "name commenting" header. */
+  header?: React.ReactNode;
+  /** For a short post: no formatting bar, only image and link buttons beside Submit. */
+  isSimple?: boolean;
+  submitLabel?: string;
+  className?: string;
 }
 
 export const CommentEditor = ({
@@ -69,6 +77,10 @@ export const CommentEditor = ({
   showHeader = true,
   isBountyReply = false,
   isAuthor = false,
+  header,
+  isSimple = false,
+  submitLabel,
+  className,
 }: CommentEditorProps) => {
   const editorRef = useRef<HTMLDivElement>(null);
   const [isBountyReplyBannerDismissed, setIsBountyReplyBannerDismissed] = useState(false);
@@ -294,30 +306,38 @@ export const CommentEditor = ({
 
   const renderEditor = (canReview: boolean, banner: React.ReactNode = null) => (
     <div
-      className="relative border border-gray-200 rounded-lg overflow-hidden bg-white focus-within:ring-blue-500 focus-within:border-blue-500 transition-all duration-200"
+      className={cn(
+        'relative border border-gray-200 rounded-lg overflow-hidden bg-white focus-within:ring-blue-500 focus-within:border-blue-500 transition-all duration-200',
+        // The document editor's global styles put their own words in an empty editor.
+        isSimple && '[&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)]',
+        className
+      )}
       data-testid="comment-editor"
     >
       {/* User info header */}
-      {showHeader && (
-        <EditorHeader
-          isReview={isReview}
-          rating={rating}
-          onRatingChange={setRating}
-          isReadOnly={isReadOnly || editing}
-          isAuthor={isAuthor}
-        />
-      )}
+      {showHeader &&
+        (header ?? (
+          <EditorHeader
+            isReview={isReview}
+            rating={rating}
+            onRatingChange={setRating}
+            isReadOnly={isReadOnly || editing}
+            isAuthor={isAuthor}
+          />
+        ))}
 
       {/* Editor toolbar */}
-      <EditorToolbar
-        editor={editor}
-        onLinkAdd={handleLinkAdd}
-        onImageAdd={() => setIsImageModalOpen(true)}
-        onAddReviewCategory={handleAddReviewCategory}
-        isReview={isReview}
-        isReadOnly={isReadOnly}
-        compactToolbar={compactToolbar}
-      />
+      {!isSimple && (
+        <EditorToolbar
+          editor={editor}
+          onLinkAdd={handleLinkAdd}
+          onImageAdd={() => setIsImageModalOpen(true)}
+          onAddReviewCategory={handleAddReviewCategory}
+          isReview={isReview}
+          isReadOnly={isReadOnly}
+          compactToolbar={compactToolbar}
+        />
+      )}
 
       {/* Editor content */}
       <div ref={editorRef} className="relative comment-editor-content">
@@ -358,7 +378,20 @@ export const CommentEditor = ({
       </div>
 
       {/* Editor footer */}
-      {showFooter && (
+      {showFooter && isSimple && (
+        <SimpleEditorFooter
+          onImageAdd={() => setIsImageModalOpen(true)}
+          onLinkAdd={handleLinkAdd}
+          onCancel={() => {
+            onCancel?.();
+            clearDraft();
+          }}
+          onSubmit={handleSubmit}
+          submitLabel={submitLabel}
+          isSubmitting={isSubmitting}
+        />
+      )}
+      {showFooter && !isSimple && (
         <EditorFooter
           saveStatus={saveStatus}
           lastSaved={lastSaved}
