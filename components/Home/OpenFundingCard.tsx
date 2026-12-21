@@ -25,6 +25,10 @@ export const CARD_COVER = 'aspect-[2.8/1]';
 /** The two-column grid the homepage's cards sit in. */
 export const CARD_GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
 
+/** Three across on a wide screen, two on a tablet, one on a phone: a full-width page's cards (/fund, /journal, /peer-review). */
+export const CARD_GRID_WIDE =
+  'grid grid-cols-1 gap-4 tablet:!grid-cols-2 right-sidebar:!grid-cols-3';
+
 /** A card's frame, lifting on hover; its title's link is stretched over it. */
 export const CARD_SHELL =
   'group/card relative flex flex-col overflow-hidden rounded-[13px] border border-gray-200 bg-white transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gray-300 hover:shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary-500 has-[a:focus-visible]:ring-offset-2 motion-reduce:hover:translate-y-0';

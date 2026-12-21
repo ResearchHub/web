@@ -64,9 +64,14 @@ interface FeedContentProps {
   skeletonVariant?: FeedSkeletonVariant;
   /**
    * Lays the entries out in a grid (`className`, e.g. two cards across) in
-   * place of a list, with `skeleton` while they load.
+   * place of a list, with `skeleton` while they load, and `end` as the last
+   * cell once every page has loaded.
    */
-  grid?: { readonly className: string; readonly skeleton: ReactNode };
+  grid?: {
+    readonly className: string;
+    readonly skeleton: ReactNode;
+    readonly end?: ReactNode;
+  };
 }
 
 export const FeedContent: FC<FeedContentProps> = ({
@@ -176,6 +181,7 @@ export const FeedContent: FC<FeedContentProps> = ({
                   </React.Fragment>
                 );
               })}
+              {!hasMore && !showLoadingSkeletons && grid?.end}
             </EntriesLayout>
           )}
 

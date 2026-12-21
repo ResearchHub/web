@@ -2,7 +2,6 @@
 
 import { Sparkles } from 'lucide-react';
 import { useActiveBountyAmount } from '@/components/Bounty/lib/useActiveBountyAmount';
-import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Tabs, type Tab } from '@/components/ui/Tabs';
 import { PROPOSAL_TABS_ID, useSelectWorkTab } from '@/components/work/lib/workTabs';
 import type { TabType } from '@/components/work/WorkHeader/WorkTabContext';
@@ -11,62 +10,12 @@ import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 import { cn } from '@/utils/styles';
 import { useProposalDiscussion } from './ProposalActivity/ProposalDiscussion';
+import { TabFaces, reviewerFaces } from './TabFaces';
 
 interface ProposalTabsProps {
   work: Work;
   metadata: WorkMetadata;
   updatesCount: number;
-}
-
-/**
- * The reviewers' faces, newest first, once each: the proposal already carries
- * them. The commenters come from the activity beside the page.
- */
-function reviewerFaces(work: Work) {
-  const seen = new Set<number>();
-  const faces: { src: string; alt: string }[] = [];
-  // The AI review has a face of its own; only people show here.
-  const aiUserId = process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
-  for (const review of [...(work.peerReviews ?? [])].reverse()) {
-    const profile = review.createdBy.authorProfile;
-    if (!profile || seen.has(profile.id)) continue;
-    if (aiUserId && String(review.createdBy.id) === aiUserId) continue;
-    seen.add(profile.id);
-    faces.push({ src: profile.profileImage ?? '', alt: profile.fullName });
-  }
-  return faces;
-}
-
-/** Faces beside a tab's count, as the consciousness page's tabs show theirs. */
-function TabFaces({ faces }: { faces: { src: string; alt: string }[] }) {
-  if (faces.length === 0) return null;
-  return (
-    <>
-      {/* Padded so the row, which scrolls sideways, doesn't clip the rings. */}
-      <span aria-hidden className="flex py-0.5 pr-0.5 tablet:hidden">
-        <AvatarStack
-          items={faces}
-          size={20}
-          maxItems={2}
-          spacing={-8}
-          showLabel={false}
-          disableTooltip
-          ringColorClass="ring-white"
-        />
-      </span>
-      <span aria-hidden className="hidden py-0.5 pr-0.5 tablet:flex">
-        <AvatarStack
-          items={faces}
-          size={24}
-          maxItems={3}
-          spacing={-8}
-          showLabel={false}
-          disableTooltip
-          ringColorClass="ring-white"
-        />
-      </span>
-    </>
-  );
 }
 
 /**
@@ -103,7 +52,7 @@ export function ProposalTabs({ work, metadata, updatesCount }: ProposalTabsProps
       id: 'reviews',
       label: 'Reviews',
       count: work.peerReviews?.length,
-      after: <TabFaces faces={reviewerFaces(work)} />,
+      after: <TabFaces faces={reviewerFaces(work.peerReviews)} />,
     },
     {
       id: 'conversation',

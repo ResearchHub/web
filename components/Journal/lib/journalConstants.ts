@@ -15,6 +15,9 @@ export interface Editor {
   };
 }
 
+/** The full editorial board's place on a page, for links to it. */
+export const EDITORIAL_BOARD_ID = 'editorial-board';
+
 export const editors: Editor[] = [
   {
     name: 'Ruslan Rust, PhD',
