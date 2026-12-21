@@ -9,8 +9,12 @@ import type {
   OpenAlexOutcomes,
 } from '@/types/researcherProfile';
 
-/** One owner per account surface. The workspace shares this state across turns. */
-export function useResearcherProfile(enabled = true) {
+/**
+ * One owner per account surface. The workspace shares this state across turns.
+ * An owner that outlives the account it loaded for names it (`accountId`), and
+ * another account starts over.
+ */
+export function useResearcherProfile(enabled = true, accountId?: number) {
   const [authors, setAuthors] = useState<OpenAlexAuthor[]>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -19,8 +23,16 @@ export function useResearcherProfile(enabled = true) {
   // Keep new confirmations visible until the transcript is fetched again.
   const [confirmed, setConfirmed] = useState<Record<string, OpenAlexOutcomes>>({});
 
+  const [loadedFor, setLoadedFor] = useState(accountId);
+  if (loadedFor !== accountId) {
+    setLoadedFor(accountId);
+    setAuthors(undefined);
+    setConfirmed({});
+  }
+
   useEffect(() => {
-    if (!enabled) return;
+    // Asked for once: turned off and on again, it keeps what it has.
+    if (!enabled || authors) return;
     let active = true;
     setFailed(false);
     ResearcherProfileService.get().then(
@@ -34,7 +46,7 @@ export function useResearcherProfile(enabled = true) {
     return () => {
       active = false;
     };
-  }, [attempt, enabled]);
+  }, [attempt, enabled, accountId, authors]);
 
   async function write(request: string[] | OpenAlexCardChoice) {
     if (pending.current || !authors) return false;

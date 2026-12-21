@@ -306,8 +306,8 @@ export function WorkspacePage() {
           views={narrow ? PHONE_VIEWS : WIDE_VIEWS}
           value={shownView}
           onChange={chooseView}
-          // A phone's bar holds the menu, the logo, Publish and the account
-          // too: no room for the views' names.
+          // A phone's bar holds the way back, the logo, Publish and the
+          // account too: no room for the views' names.
           compact={isBelowTablet}
         />
       ) : null,

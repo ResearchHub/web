@@ -6,7 +6,12 @@ import { useResearcherProfile } from '@/hooks/useResearcherProfile';
 
 const ProfileContext = createContext<ReturnType<typeof useResearcherProfile> | null>(null);
 
-/** One account load and one write in flight for the composer and all suggestion cards. */
+/**
+ * One account load and one write in flight for the composer and all suggestion
+ * cards. Not keyed by the account: the user loads after the page does, and the
+ * chat under this would be rebuilt then, moving the cursor of whoever is
+ * already typing back to the start of the box.
+ */
 export function ResearcherProfileProvider({
   children,
   enabled,
@@ -15,21 +20,7 @@ export function ResearcherProfileProvider({
   readonly enabled: boolean;
 }) {
   const { user } = useUser();
-  return (
-    <AccountProvider key={user?.id} enabled={enabled && !!user}>
-      {children}
-    </AccountProvider>
-  );
-}
-
-function AccountProvider({
-  children,
-  enabled,
-}: {
-  readonly children: ReactNode;
-  readonly enabled: boolean;
-}) {
-  const profile = useResearcherProfile(enabled);
+  const profile = useResearcherProfile(enabled && !!user, user?.id);
   return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
 }
 

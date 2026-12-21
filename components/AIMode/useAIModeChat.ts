@@ -169,7 +169,10 @@ export function useAIModeChat(): AIModeChatState {
     if (urlIntent) rememberIntent(urlIntent);
   }, [urlIntent, rememberIntent]);
   const intent = urlIntent ?? rememberedIntent;
-  const [selectedGrant, setSelectedGrant] = useState<SelectedGrantDetails | null>(null);
+  const [pickedGrant, setSelectedGrant] = useState<SelectedGrantDetails | null>(null);
+  // It answers a proposal: switched to an RFP of the user's own, the start
+  // screen sets it aside, and has it again on the way back.
+  const selectedGrant = intent === 'need_funding' ? pickedGrant : null;
 
   // An RFP page's Apply leads here with the RFP named (`?rfp=<id>`) and hands
   // over what it knows of it, so it starts out picked, as if chosen on this
@@ -200,10 +203,7 @@ export function useAIModeChat(): AIModeChatState {
     if (handedOffGuide?.grantId === selectedGrant.id) return handedOffGuide.guide;
     return genericRfpGuide(selectedGrant);
   }, [selectedGrant, handedOffGuide]);
-  const starterPrompt =
-    target.kind === 'new' && intent === 'need_funding' && rfpGuide != null
-      ? rfpGuide.starter
-      : null;
+  const starterPrompt = target.kind === 'new' && rfpGuide != null ? rfpGuide.starter : null;
 
   // ---- the first message of a new draft ----
   // It creates the document, then a chat on it, then goes out there. A note
