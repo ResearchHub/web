@@ -29,6 +29,12 @@ interface BaseMenuProps {
   phonePanel?: boolean;
 }
 
+/** A row of the top bar's menus: an icon, a name, and what goes at its end. */
+export const MENU_ROW =
+  'flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 outline-none transition-colors data-[highlighted]:bg-gray-50';
+
+export const MENU_SEPARATOR = 'mx-1 my-1.5 h-px bg-gray-100';
+
 /**
  * A white card on a `phonePanel` menu's grey surface, holding a group of
  * rows. From tablet up the card falls away and the rows sit on the menu.

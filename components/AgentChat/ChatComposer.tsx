@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   type ChangeEvent,
   type ClipboardEvent,
@@ -9,7 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { ArrowUp, Paperclip, Square } from 'lucide-react';
+import { ArrowRight, ArrowUp, Paperclip, Square } from 'lucide-react';
 import { pastedFiles } from '@/utils/pastedFiles';
 import { cn } from '@/utils/styles';
 import { useAgentFileLimits, type ChatAttachments } from '@/hooks/useChatAttachments';
@@ -87,9 +88,93 @@ interface ChatComposerProps {
   readonly voiceSessionKey?: string;
   /** Classes for the send button while a message can go, in place of the brand blue. */
   readonly sendClassName?: string;
+  /**
+   * The message's opening words, on a line of their own above the text that
+   * finishes them. They label the box; the host sends the two together.
+   */
+  readonly stem?: string;
+  /** Extra classes around the words in the box, the text and its `stem`: their size, say. */
+  readonly textClassName?: string;
+  /**
+   * What the send button says, in place of the round arrow. It takes more of
+   * the row, so on a phone the toolbar gets a row of its own above it.
+   */
+  readonly sendLabel?: string;
+  /**
+   * Sending with nothing in the box, for a host that asks for words then.
+   * The send button stays lit for it; left out, it waits for a message.
+   */
+  readonly onSendEmpty?: () => void;
 }
 
-const COUNTER_THRESHOLD = MAX_CHAT_MESSAGE_LENGTH - 1000;
+/** The count of characters shows once this few are left. */
+const COUNTER_ROOM = 1000;
+
+interface SendButtonProps {
+  /** Left out, it can't be pressed. */
+  readonly onPress?: () => void;
+  readonly onStop: () => void;
+  readonly busy: boolean;
+  readonly canStop: boolean;
+  readonly voiceActive: boolean;
+  readonly filesReady: boolean;
+  /** What it says, in place of the round arrow. */
+  readonly label?: string;
+  /** Its colours while it can be pressed. */
+  readonly className?: string;
+}
+
+/** The button at the end of the row: Stop while there is a turn to stop, else Send. */
+function SendButton({
+  onPress,
+  onStop,
+  busy,
+  canStop,
+  voiceActive,
+  filesReady,
+  label,
+  className = 'bg-primary-500 text-white hover:bg-primary-600',
+}: SendButtonProps) {
+  if (busy && canStop) {
+    return (
+      <button
+        type="button"
+        onClick={onStop}
+        title="Stop the assistant"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+      >
+        <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+        <span className="sr-only">Stop</span>
+      </button>
+    );
+  }
+
+  let title = label ? undefined : 'Send message';
+  if (voiceActive) title = 'Finish your recording first';
+  else if (!filesReady) title = 'Waiting for attached files';
+
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      disabled={!onPress}
+      title={title}
+      className={cn(
+        'flex shrink-0 items-center justify-center transition-colors',
+        label
+          ? 'h-10 gap-2 whitespace-nowrap rounded-xl px-4 text-[14.5px] font-semibold disabled:opacity-50'
+          : 'h-8 w-8 rounded-full',
+        // In words, it keeps its colour, paler, while it can't be pressed.
+        onPress || label ? className : 'bg-gray-100 text-gray-400',
+        !onPress && 'cursor-not-allowed'
+      )}
+    >
+      {label ?? <span className="sr-only">Send</span>}
+      {!label && <ArrowUp className="h-4 w-4" aria-hidden="true" />}
+      {label && !busy && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+    </button>
+  );
+}
 
 /**
  * Message input. The draft is owned by the parent so it survives failed sends
@@ -116,7 +201,14 @@ export function ChatComposer({
   minRows = 1,
   voiceSessionKey,
   sendClassName,
+  stem,
+  textClassName,
+  sendLabel,
+  onSendEmpty,
 }: ChatComposerProps) {
+  const fieldId = useId();
+  // The message is its stem and a space too, where it has one.
+  const maxLength = MAX_CHAT_MESSAGE_LENGTH - (stem ? stem.length + 1 : 0);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fileLimits = useAgentFileLimits();
@@ -131,7 +223,7 @@ export function ChatComposer({
       textarea && caretPlacedRef.current
         ? { start: textarea.selectionStart, end: textarea.selectionEnd }
         : { start: value.length, end: value.length };
-    const next = insertSpokenText(value, spoken, caret, MAX_CHAT_MESSAGE_LENGTH);
+    const next = insertSpokenText(value, spoken, caret, maxLength);
     onChange(next.value);
     // After React has put the text in the box.
     requestAnimationFrame(() => {
@@ -142,28 +234,29 @@ export function ChatComposer({
   const voice = useVoiceInput({ sessionKey: voiceSessionKey ?? null, onText: handleSpokenText });
   const voiceActive = voice.phase !== 'idle';
 
-  // Grow with content up to ~6 lines, then scroll.
+  // Grow with content up to the text's maximum height, then scroll.
   useEffect(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
     textarea.style.height = 'auto';
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+    textarea.style.height = `${textarea.scrollHeight}px`;
   }, [value]);
 
   // The server refuses the whole message if any of its files cannot be sent.
   const filesReady = attachments?.ready ?? true;
   const hasContent = value.trim().length > 0 || (attachments?.sendableAlone ?? false);
   // Sending mid-recording would leave the spoken words behind.
-  const canSend = !disabled && !sendDisabled && !busy && !voiceActive && hasContent && filesReady;
-  let sendTitle = 'Send message';
-  if (voiceActive) sendTitle = 'Finish your recording first';
-  else if (!filesReady) sendTitle = 'Waiting for attached files';
+  const free = !disabled && !busy && !voiceActive && filesReady;
+  const send = sendDisabled ? undefined : onSend;
+  const action = hasContent ? send : onSendEmpty;
+  const press = free ? action : undefined;
   const waitingElsewhere = attachments?.waitingElsewhere ?? 0;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    // An Enter that confirms composed text (Japanese, Chinese) does not send it.
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      if (canSend) onSend();
+      press?.();
     }
   };
 
@@ -264,23 +357,32 @@ export function ChatComposer({
         {attachments && (
           <ComposerAttachmentList items={attachments.items} onRemove={handleRemoveFile} />
         )}
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          onFocus={() => {
-            caretPlacedRef.current = true;
-          }}
-          rows={minRows}
-          maxLength={MAX_CHAT_MESSAGE_LENGTH}
-          disabled={disabled}
-          placeholder={placeholder}
-          aria-label="Message the assistant"
-          className="block max-h-40 min-h-[24px] w-full resize-none bg-transparent text-md text-gray-800 placeholder:text-gray-500 focus:outline-none disabled:cursor-not-allowed"
-        />
-        <div className="mt-1.5 flex items-center gap-2">
+        {/* The text takes its size from here, so a `stem` above it matches. */}
+        <div className={cn('text-md', textClassName)}>
+          {stem && (
+            <label htmlFor={fieldId} className="block cursor-text font-medium text-gray-900">
+              {stem}
+            </label>
+          )}
+          <textarea
+            ref={textareaRef}
+            id={fieldId}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            onFocus={() => {
+              caretPlacedRef.current = true;
+            }}
+            rows={minRows}
+            maxLength={maxLength}
+            disabled={disabled}
+            placeholder={placeholder}
+            aria-label={stem ? undefined : 'Message the assistant'}
+            className="block max-h-40 min-h-[24px] w-full resize-none bg-transparent text-gray-800 placeholder:text-gray-500 focus:outline-none disabled:cursor-not-allowed"
+          />
+        </div>
+        <div className={cn('mt-1.5 flex items-center gap-2', sendLabel && 'mt-2.5 flex-wrap')}>
           {attachments && (
             <>
               <input
@@ -306,47 +408,41 @@ export function ChatComposer({
               </button>
             </>
           )}
-          <div className="min-w-0 flex-1">{toolbar}</div>
-          {voiceSessionKey != null && (
-            <VoiceInputControls
-              voice={voice}
-              // A chat being created is about to change the session under it.
-              disabled={disabled || (busy && !canStop)}
+          <div
+            className={cn(
+              'min-w-0 flex-1',
+              sendLabel &&
+                toolbar &&
+                '-order-1 basis-full tablet:!order-none tablet:!flex-1 tablet:!basis-0'
+            )}
+          >
+            {toolbar}
+          </div>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {voiceSessionKey != null && (
+              <VoiceInputControls
+                voice={voice}
+                // A chat being created is about to change the session under it.
+                disabled={disabled || (busy && !canStop)}
+              />
+            )}
+            <SendButton
+              onPress={press}
+              onStop={onStop}
+              busy={busy}
+              canStop={canStop}
+              voiceActive={voiceActive}
+              filesReady={filesReady}
+              label={sendLabel}
+              className={sendClassName}
             />
-          )}
-          {busy && canStop ? (
-            <button
-              type="button"
-              onClick={onStop}
-              title="Stop the assistant"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600"
-            >
-              <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              <span className="sr-only">Stop</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onSend}
-              disabled={!canSend}
-              title={sendTitle}
-              className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors',
-                canSend
-                  ? (sendClassName ?? 'bg-primary-500 text-white hover:bg-primary-600')
-                  : 'cursor-not-allowed bg-gray-100 text-gray-400'
-              )}
-            >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">Send</span>
-            </button>
-          )}
+          </div>
         </div>
       </div>
       {footer}
-      {value.length >= COUNTER_THRESHOLD && (
+      {value.length >= maxLength - COUNTER_ROOM && (
         <p className="mt-1 text-right text-[11px] text-gray-400">
-          {value.length.toLocaleString()} / {MAX_CHAT_MESSAGE_LENGTH.toLocaleString()}
+          {value.length.toLocaleString()} / {maxLength.toLocaleString()}
         </p>
       )}
     </div>

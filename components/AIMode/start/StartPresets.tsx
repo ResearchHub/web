@@ -25,7 +25,7 @@ export function StartPresets({ onSelect, disabled = false }: StartPresetsProps) 
             disabled={disabled}
             title={message}
             className={cn(
-              'max-w-full truncate rounded-md bg-gray-100 px-2.5 py-1 text-sm text-gray-700 transition-colors',
+              'max-w-full truncate rounded-lg bg-gray-100 px-2.5 py-1.5 text-sm text-gray-700 transition-colors',
               'hover:bg-gray-200 hover:text-gray-900',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300',
               'disabled:cursor-not-allowed disabled:opacity-60'

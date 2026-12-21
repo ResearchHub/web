@@ -18,16 +18,10 @@ import { cn } from '@/utils/styles';
 import { useHomeAnalytics } from './homeAnalytics';
 import { HomeAddMenu } from './HomeAddMenu';
 import { HOME_SIDES } from './homeCopy';
+import { PROMPT_BOX, PROMPT_BOX_GREEN } from './promptBoxLook';
 import { useDraftItSubmit } from './useDraftItSubmit';
 import type { PromptDraft } from './usePromptDraft';
 import { useRotatingExample } from './useRotatingExample';
-
-const BOX =
-  'rounded-2xl border border-gray-300 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-12px_rgba(37,99,235,0.18)] transition-shadow focus-within:border-primary-300 focus-within:shadow-[0_0_0_4px_rgba(37,99,235,0.10),0_10px_28px_-12px_rgba(37,99,235,0.22)]';
-
-/** The focus ring in Get funding's green, for a stacked box. */
-const GREEN_RING =
-  'focus-within:border-emerald-300 focus-within:shadow-[0_0_0_4px_rgba(5,150,105,0.10),0_10px_28px_-12px_rgba(5,150,105,0.22)]';
 
 /** The sentence takes the full width; the +, a picked RFP and the button go on the line under it. */
 const GRID =
@@ -137,7 +131,7 @@ export function HomePromptBox({
     <>
       <form
         onSubmit={onSubmit}
-        className={cn(BOX, GRID, stacked ? scientist && GREEN_RING : ONE_LINE)}
+        className={cn(PROMPT_BOX, GRID, stacked ? scientist && PROMPT_BOX_GREEN : ONE_LINE)}
       >
         {/* The stem is the field's label: read out, then what is typed after it. */}
         <div

@@ -20,7 +20,8 @@ export function useResearcherProfile(enabled = true) {
   const [confirmed, setConfirmed] = useState<Record<string, OpenAlexOutcomes>>({});
 
   useEffect(() => {
-    if (!enabled) return;
+    // Asked for once: turned off and on again, it keeps what it has.
+    if (!enabled || authors) return;
     let active = true;
     setFailed(false);
     ResearcherProfileService.get().then(
@@ -34,7 +35,7 @@ export function useResearcherProfile(enabled = true) {
     return () => {
       active = false;
     };
-  }, [attempt, enabled]);
+  }, [attempt, enabled, authors]);
 
   async function write(request: string[] | OpenAlexCardChoice) {
     if (pending.current || !authors) return false;

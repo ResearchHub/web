@@ -3,12 +3,11 @@
 import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Check, ChevronDown, FileText, MoveRight } from 'lucide-react';
-import { MENU_ROW, MENU_SEPARATOR } from '@/app/layouts/components/HelpMenuItems';
 import { useOptionalAIMode } from '@/components/AIMode/AIModeContext';
 import { AssistantActivityDot } from '@/components/AgentChat/AssistantActivityDot';
 import { SHOW_DRAFTS_EVENT } from '@/components/Funding/dashboard/DraftsCarousel';
 import { useFundingDrafting } from '@/components/Funding/useFundingDrafting';
-import { BaseMenu } from '@/components/ui/form/BaseMenu';
+import { BaseMenu, MENU_ROW, MENU_SEPARATOR } from '@/components/ui/form/BaseMenu';
 import { useFundingNotes } from '@/contexts/FundingNotesContext';
 import { cn } from '@/utils/styles';
 

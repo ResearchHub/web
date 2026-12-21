@@ -4,10 +4,9 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Coins, type LucideIcon } from 'lucide-react';
-import { PHONE_CARD } from '@/components/ui/form/BaseMenu';
+import { MENU_ROW, MENU_SEPARATOR, PHONE_CARD } from '@/components/ui/form/BaseMenu';
 import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import { cn } from '@/utils/styles';
-import { MENU_ROW, MENU_SEPARATOR } from '../components/HelpMenuItems';
 import { CURRENCIES } from '../components/helpLinks';
 
 export function MenuSeparator({ className }: { readonly className?: string }) {
