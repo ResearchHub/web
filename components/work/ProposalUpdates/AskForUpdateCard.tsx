@@ -22,22 +22,22 @@ export function AskForUpdateCard({
   return (
     <div
       className={cn(
-        'flex w-full flex-col gap-4 rounded-xl bg-primary-50 p-4',
-        isAlone ? 'tablet:!flex-row tablet:!items-center tablet:!p-5' : 'h-[286px]'
+        'flex w-full flex-col gap-3 rounded-xl bg-primary-50 p-3.5',
+        isAlone ? 'tablet:!flex-row tablet:!items-center tablet:!p-4' : 'h-[252px]'
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <h3
           suppressHydrationWarning
-          className="text-balance text-[19px] font-semibold leading-6 tracking-tight text-gray-900"
+          className="text-balance text-base font-semibold leading-[22px] tracking-tight text-gray-900"
         >
           {question}
         </h3>
-        <p className="text-sm leading-[21px] text-gray-700">
+        <p className="text-sm leading-5 text-gray-700">
           One line is enough.{isEmailed && ' Everyone following your proposal gets it by email.'}
         </p>
       </div>
-      <Button className="h-11 shrink-0 px-5 font-semibold" onClick={onAnswer}>
+      <Button className="shrink-0 font-semibold" onClick={onAnswer}>
         Post an update
       </Button>
     </div>

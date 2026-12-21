@@ -86,22 +86,15 @@ export function ProposalUpdates({
   const cardCount = cards.length + (isAsking ? 1 : 0);
   const isAlone = cardCount === 1;
   const hasMore = updates.length > (isAsking ? COLUMNS - 1 : COLUMNS);
-  const cellClass = cn(!isAlone && 'w-[272px] shrink-0 snap-start tablet:!w-auto');
+  const cellClass = cn(!isAlone && 'w-[248px] shrink-0 snap-start tablet:!w-auto');
 
   return (
     <section
-      aria-label="Updates"
+      aria-label="Author updates"
       className={cn('mt-6', activeTab === 'activity' && 'hidden lg:block')}
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-baseline gap-2 text-xl font-semibold tracking-tight text-gray-900">
-          Updates
-          {updates.length > 1 && (
-            <span className="text-sm font-medium tracking-normal text-gray-500">
-              {updates.length}
-            </span>
-          )}
-        </h2>
+        <h2 className="text-lg font-semibold tracking-tight text-gray-900">Author updates</h2>
         {hasMore && (
           <button
             type="button"
@@ -115,7 +108,7 @@ export function ProposalUpdates({
       </div>
 
       {composer.isOpen ? (
-        <div className="mt-3.5">
+        <div className="mt-3">
           <CommentEditor
             autoFocus
             isSimple
@@ -146,7 +139,7 @@ export function ProposalUpdates({
           // screen: a new row starts at its beginning.
           key={isAsking ? 'asking' : 'updates'}
           className={cn(
-            'mt-3.5',
+            'mt-3',
             !isAlone && [
               // Swipes on a phone, to the screen's edges.
               'scrollbar-hide -mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4',
