@@ -5,7 +5,7 @@ import { HomePage } from '@/components/Home/HomePage';
 import { SCICON_STRIP_CLOSED_COOKIE } from '@/constants/scicon';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
-  title: 'Fund research. Or get yours funded.',
+  title: 'What question should science answer next?',
   description:
     'Say what you want to fund, or what you need funding to study. ResearchHub drafts the request for proposals (RFP) or the proposal from that one sentence.',
   url: '/',
