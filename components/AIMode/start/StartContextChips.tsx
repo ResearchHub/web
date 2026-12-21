@@ -1,18 +1,26 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGoogleScholar, faOrcid } from '@fortawesome/free-brands-svg-icons';
 import { Plug, Plus, Target, X, type LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useSharedResearcherProfile } from '@/contexts/ResearcherProfileContext';
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
-import { ConnectResearcherProfileModal } from '@/components/profile/ProfileEditModal';
 import { useUser } from '@/contexts/UserContext';
 import type { AuthorProfile } from '@/types/authorProfile';
 import type { SelectedGrantDetails } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { cn } from '@/utils/styles';
+
+// The profile form, with its photo editor and pickers, loads on the first
+// click: these chips are also in the prompt under the top bar's +, on every page.
+export const ConnectResearcherProfileModal = dynamic(
+  () =>
+    import('@/components/profile/ProfileEditModal').then((m) => m.ConnectResearcherProfileModal),
+  { ssr: false }
+);
 
 interface StartContextChipsProps {
   /** The RFP the user means to apply to, chosen before the draft exists. */

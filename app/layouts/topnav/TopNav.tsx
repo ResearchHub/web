@@ -17,7 +17,7 @@ import { useUser } from '@/contexts/UserContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
 import { HelpBarButton } from '../components/HelpBarButton';
-import { PublishMenu } from '../PublishMenu';
+import { PublishPopover } from '../PublishPopover';
 import { TopBarBackButton, TopBarBackSpace, backFallbackAt } from './TopBarBack';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
@@ -30,12 +30,13 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
  * The app's top bar, on every page: the logo on the left, then Explore
  * (SiteNav: Funding, Peer review, Journal, Token, Agents, Give). On the
  * right come search, as an icon (or ⌘K), then Log in and Sign up or, signed
- * in, a + to publish, the moderation, wallet and notification icons
- * (TopNavIcons), and the avatar's menu, which holds My funding, the AI agent
- * connection and the currency. On a phone the bar keeps the + and the
- * avatar, whose menu holds the icons' places too, and Sign up, which opens
- * the same sign-in as Log in. Help and Contact us are at the foot of
- * Explore; the site's places are in the page's footer too (SiteFooter).
+ * in, a + to publish (the homepage's prompt, under the bar), the moderation,
+ * wallet and notification icons (TopNavIcons), and the avatar's menu, which
+ * holds My funding, the AI agent connection and the currency. On a phone the
+ * bar keeps the + and the avatar, whose menu holds the icons' places too, and
+ * Sign up, which opens the same sign-in as Log in. Help and Contact us are at
+ * the foot of Explore; the site's places are in the page's footer too
+ * (SiteFooter).
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
  * right under the bar, and search off for visitors, whom that page leads to
@@ -129,7 +130,7 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
 
           {user && !inWorkspace && (
             <>
-              <PublishMenu />
+              <PublishPopover />
               <TopNavIcons user={user} rscDelta={rsc.delta} onOpenWallet={rsc.markSeen} />
             </>
           )}

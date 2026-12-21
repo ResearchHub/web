@@ -23,7 +23,7 @@ const TONES = {
 } as const;
 
 function ItemIcon({ icon }: { readonly icon: UpNextItem['icon'] }) {
-  // Drafting items carry the Publish menu's icons.
+  // Drafting items carry the icon of what they draft.
   if (icon === 'rfp' || icon === 'proposal') {
     return <FontAwesomeIcon icon={FUNDING_KIND_ICON[icon]} className="h-5 w-5" />;
   }

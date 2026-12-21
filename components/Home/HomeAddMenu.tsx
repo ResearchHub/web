@@ -3,9 +3,12 @@
 import { useState, type ReactNode } from 'react';
 import { Check, Plug, Plus, Target } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { SourceLogos, connectedSources } from '@/components/AIMode/start/StartContextChips';
+import {
+  ConnectResearcherProfileModal,
+  SourceLogos,
+  connectedSources,
+} from '@/components/AIMode/start/StartContextChips';
 import { SelectFundingOpportunityModal } from '@/components/modals/SelectFundingOpportunityModal';
-import { ConnectResearcherProfileModal } from '@/components/profile/ProfileEditModal';
 import { BaseMenu, BaseMenuItem } from '@/components/ui/form/BaseMenu';
 import { useUser } from '@/contexts/UserContext';
 import { useResearcherProfile } from '@/hooks/useResearcherProfile';
@@ -26,8 +29,9 @@ export function HomeAddMenu({
   readonly onSelectGrant: (grant: SelectedGrantDetails | null) => void;
 }) {
   const { user, isLoading } = useUser();
-  // Only a member has OpenAlex records to load.
-  const researcher = useResearcherProfile(!!user);
+  // Only a member has OpenAlex records to load, and only the menu shows them.
+  const [opened, setOpened] = useState(false);
+  const researcher = useResearcherProfile(opened && !!user);
   const connected = user ? connectedSources(user.authorProfile, researcher.authors) : [];
   const names = connected.map(({ label }) => label).join(', ');
   const [modal, setModal] = useState<'profile' | 'rfp' | null>(null);
@@ -43,6 +47,7 @@ export function HomeAddMenu({
       <BaseMenu
         align="start"
         className="w-72 p-1.5"
+        onOpenChange={() => setOpened(true)}
         trigger={
           <button
             type="button"
