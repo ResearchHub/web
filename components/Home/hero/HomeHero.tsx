@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
+import { openWelcome } from '@/components/modals/Welcome/openWelcome';
 import { cn } from '@/utils/styles';
-import { useHomeAnalytics } from '../homeAnalytics';
-import { HOME_HEADLINE, HOME_SIDES } from '../homeCopy';
+import { HomeAudienceContext, useHomeAnalytics } from '../homeAnalytics';
+import { HOME_HEADLINE, HOME_LEARN_MORE, HOME_SIDES } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
 import { usePromptDraft } from '../usePromptDraft';
 
@@ -13,13 +15,18 @@ const SIDES: readonly FundingIntent[] = ['fund', 'need_funding'];
 /**
  * The hero, on the band at the top of the page: one headline for both
  * sides, a tab for each (Fund research, Get funding), and the side's prompt
- * under them.
+ * under them. A visitor's headline is a question, with Learn more under it,
+ * which opens the welcome card (how ResearchHub works).
  */
 export function HomeHero() {
   const [side, setSide] = useState<FundingIntent>('fund');
   const draft = usePromptDraft();
   const analytics = useHomeAnalytics();
+  const visitor = useContext(HomeAudienceContext) === 'visitor';
+  const headline = visitor ? HOME_HEADLINE.visitor : HOME_HEADLINE.member;
   const scientist = side === 'need_funding';
+  // On a phone each of the member's two sentences gets a line of its own and never breaks.
+  const sentence = !visitor && 'block whitespace-nowrap tablet:!inline tablet:!whitespace-normal';
 
   const pick = (next: FundingIntent) => {
     if (next === side) return;
@@ -29,20 +36,29 @@ export function HomeHero() {
 
   return (
     <div>
-      {/* On a phone each sentence gets a line of its own and never breaks. */}
-      <h1 className="font-serif text-[min(30px,8.4vw)] font-medium leading-[1.08] tracking-tight text-gray-900 tablet:!text-balance tablet:!text-[36px]">
-        <span className="block whitespace-nowrap tablet:!inline tablet:!whitespace-normal">
-          {HOME_HEADLINE.start}
-        </span>{' '}
-        <em
+      <h1 className="font-serif text-[min(30px,8.4vw)] font-medium leading-[1.08] text-balance tracking-tight text-gray-900 tablet:!text-[36px]">
+        <span className={cn(sentence)}>{headline.start}</span>{' '}
+        <em className={cn(sentence, scientist ? 'text-emerald-700' : 'text-primary-600')}>
+          {headline.accent}
+        </em>
+      </h1>
+      {visitor && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            analytics.ctaClicked('learn_more');
+            openWelcome();
+          }}
           className={cn(
-            'block whitespace-nowrap tablet:!inline tablet:!whitespace-normal',
+            '-mb-1 mt-1.5 inline-flex h-10 items-center gap-1 rounded text-[15px] font-semibold hover:underline tablet:!h-8',
             scientist ? 'text-emerald-700' : 'text-primary-600'
           )}
         >
-          {HOME_HEADLINE.accent}
-        </em>
-      </h1>
+          {HOME_LEARN_MORE}
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </button>
+      )}
       <div
         role="tablist"
         aria-label="What you are here to do"

@@ -5,8 +5,17 @@
 
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 
-/** The hero's headline, for both sides: the accent is set in the side's color. */
-export const HOME_HEADLINE = { start: 'Fund research.', accent: 'Or get yours funded.' };
+/**
+ * The hero's headline on each homepage, the same for both of its sides: the
+ * accent is set in the side's color.
+ */
+export const HOME_HEADLINE = {
+  visitor: { start: 'What question should science', accent: 'answer next?' },
+  member: { start: 'Fund research.', accent: 'Or get yours funded.' },
+} as const;
+
+/** Under a visitor's headline: opens the welcome card, how ResearchHub works. */
+export const HOME_LEARN_MORE = 'Learn more';
 
 /**
  * The hero's two sides, one tab each. The box starts the sentence (`stem`),

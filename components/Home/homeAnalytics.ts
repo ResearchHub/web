@@ -9,6 +9,8 @@ import type { HomeAudience } from './homeLayout';
 export type HomeCta =
   | 'see_all_rfps'
   | 'see_all_proposals'
+  // Under a visitor's headline, opens the welcome card.
+  | 'learn_more'
   // The closing band's button.
   | 'sign_up';
 
