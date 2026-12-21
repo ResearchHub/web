@@ -243,7 +243,7 @@ export function MyFundingPage() {
   const isEmpty = isSettled && !hasFunded && !hasRfps && !hasProposals && !hasReviews;
 
   // Ways to take part for someone with nothing here yet. Starting an RFP or a
-  // proposal happens from the Publish menu, not this page.
+  // proposal happens from the top bar's +, not this page.
   const welcomeActions = (
     <>
       <Link

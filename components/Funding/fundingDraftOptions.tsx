@@ -25,7 +25,7 @@ export interface FundingDraftOption {
  * Each side's colour, as on the homepage hero: blue for money going out (an
  * RFP), green for money coming in (a proposal).
  */
-const TILE: Record<FundingIntent, string> = {
+export const SIDE_TILE: Record<FundingIntent, string> = {
   fund: 'bg-primary-50 text-primary-600',
   need_funding: 'bg-emerald-50 text-emerald-700',
 };
@@ -65,7 +65,10 @@ export function FundingDraftOptionContent({ option }: { readonly option: Funding
     <div className="flex w-full items-center gap-3">
       <div className="flex-shrink-0">
         <div
-          className={cn('flex h-9 w-9 items-center justify-center rounded-lg', TILE[option.intent])}
+          className={cn(
+            'flex h-9 w-9 items-center justify-center rounded-lg',
+            SIDE_TILE[option.intent]
+          )}
         >
           {option.icon}
         </div>

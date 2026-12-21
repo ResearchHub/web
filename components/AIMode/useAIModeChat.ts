@@ -159,10 +159,10 @@ export function useAIModeChat(): AIModeChatState {
   targetRef.current = target;
 
   // ---- what the next draft is ----
-  // A Publish menu item, the Drafts "+" or a New RFP / New proposal button
-  // leads to the start screen for one side of the money; the URL says which,
-  // so the screen does not ask and a reload keeps it. It becomes the side
-  // remembered for a bare `/workspace`.
+  // The prompt under the top bar's +, the Drafts "+" or a New RFP / New
+  // proposal button leads to the start screen for one side of the money; the
+  // URL says which, so the screen does not ask and a reload keeps it. It
+  // becomes the side remembered for a bare `/workspace`.
   const [rememberedIntent, rememberIntent] = useFundingIntent();
   const urlIntent = target.kind === 'new' ? (target.intent ?? null) : null;
   useEffect(() => {
