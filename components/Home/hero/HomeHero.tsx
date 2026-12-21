@@ -6,6 +6,7 @@ import { cn } from '@/utils/styles';
 import { useHomeAnalytics } from '../homeAnalytics';
 import { HOME_HEADLINE, HOME_SIDES } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
+import { usePromptDraft } from '../usePromptDraft';
 
 const SIDES: readonly FundingIntent[] = ['fund', 'need_funding'];
 
@@ -16,6 +17,7 @@ const SIDES: readonly FundingIntent[] = ['fund', 'need_funding'];
  */
 export function HomeHero() {
   const [side, setSide] = useState<FundingIntent>('fund');
+  const draft = usePromptDraft();
   const analytics = useHomeAnalytics();
   const scientist = side === 'need_funding';
 
@@ -69,7 +71,7 @@ export function HomeHero() {
           );
         })}
       </div>
-      <HomePromptBox side={side} />
+      <HomePromptBox side={side} draft={draft} />
     </div>
   );
 }

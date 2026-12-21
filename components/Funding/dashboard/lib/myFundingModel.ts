@@ -428,7 +428,7 @@ export interface UpNextItem {
 
 /**
  * Up next for someone who has not signed in or not taken part yet: the two
- * things the Publish menu starts, an RFP to fund research and a proposal to
+ * things the top bar's + starts, an RFP to fund research and a proposal to
  * raise for it.
  */
 export const STARTER_UP_NEXT: readonly UpNextItem[] = [
