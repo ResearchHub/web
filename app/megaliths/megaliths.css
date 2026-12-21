@@ -123,6 +123,13 @@
   background: rgb(var(--mg-text-rgb) / 0.06);
 }
 
+.megaliths .mg-btn-ghost {
+  color: var(--mg-text);
+}
+.megaliths .mg-btn-ghost:hover {
+  background: rgb(var(--mg-text-rgb) / 0.06);
+}
+
 .megaliths .mg-link {
   display: inline-flex;
   align-items: center;

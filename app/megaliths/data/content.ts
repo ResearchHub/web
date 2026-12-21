@@ -5,7 +5,7 @@ import { TAX_LINE } from './rfp';
 /**
  * The page's own words. Everything here is the Athanatos Foundation's call,
  * "Cast or carved: what could decide how the megaliths were made?" (Draft 3,
- * 2 December 2026, not yet posted), shortened. Nothing is added to it, and
+ * 2 December 2026, posted 21 December as RFP 34097), shortened. Nothing is added to it, and
  * its hedges are kept.
  *
  * Left off the page, to raise with the requester: the link to the open,
@@ -16,8 +16,7 @@ import { TAX_LINE } from './rfp';
  * the list. Everything else the call asks, lists or requires is here.
  *
  * Live facts (the amount, the funder, whether the call is open, the counts)
- * are not here: they come from the RFP (`rfp.ts`). The call's $100,000 is a
- * placeholder and appears nowhere on the page.
+ * are not here: they come from the RFP (`rfp.ts`).
  */
 
 /** A headline: its words, and the last word or two, which take the accent. */

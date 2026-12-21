@@ -1,26 +1,18 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { BadgeCheck } from 'lucide-react';
 import { formatDate, formatUsd, statusLabel } from '@/components/RfpLanding/liveRfp';
 import { DOCUMENT_NAME, DOCUMENT_PLURAL } from '../data/content';
 import { RAISE, TAX_LINE, type Raise, type RfpView } from '../data/rfp';
-import { Faces } from './Faces';
 import { Track } from './Track';
-import { ProposalsPreview } from '@/components/RfpLanding/RfpProposals';
-
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** "13 backers", when there are any; the proposals have a line of their own. */
-function counts(rfp: RfpView): string {
-  return rfp.backerCount > 0 ? count(rfp.backerCount, 'backer', 'backers') : '';
-}
+import { HeroPeople } from '@/components/RfpLanding/RfpProposals';
 
 /**
- * The box's top for a call one funder pays for: what has been raised, then
- * the backers' faces with the counts. The funder itself is named above the
- * headline (`BackedBy`).
+ * The box's top for a call one funder pays for: the funding, then who put it
+ * up. Nothing here asks for money: what the community adds counts toward the
+ * total and is named under the funder once there is any.
  */
 function Funded({ rfp }: { rfp: RfpView }) {
-  const tally = counts(rfp);
   return (
     <>
       <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -28,13 +20,39 @@ function Funded({ rfp }: { rfp: RfpView }) {
           {formatUsd(rfp.totalUsd)}
         </span>
         <span className="text-[15px] text-[var(--mg-soft)]">
-          raised{rfp.status !== 'OPEN' && ` · ${statusLabel(rfp)}`}
+          in funding{rfp.status !== 'OPEN' && ` · ${statusLabel(rfp)}`}
         </span>
       </p>
-      {(rfp.backers.length > 0 || tally) && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] tabular-nums text-[var(--mg-soft)]">
-          {rfp.backers.length > 0 && <Faces rfp={rfp} size={30} max={6} />}
-          {tally && <span>{tally}</span>}
+      {rfp.funder && (
+        <div className="mt-4 flex items-center gap-3 border-t border-[color:var(--mg-line)] pt-4 text-[14px] leading-snug text-[var(--mg-soft)]">
+          {rfp.funder.logoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- a small logo from the API's storage
+            <img
+              src={rfp.funder.logoUrl}
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-full bg-[var(--mg-ground-2)] object-cover ring-1 ring-[rgb(var(--mg-text-rgb)/0.28)]"
+            />
+          )}
+          <p>
+            Funded by{' '}
+            {rfp.funder.profileHref ? (
+              <Link
+                href={rfp.funder.profileHref}
+                className="font-semibold text-[var(--mg-text)] underline decoration-[color:var(--mg-line-2)] underline-offset-4 transition-colors hover:decoration-current"
+              >
+                {rfp.funder.name}
+              </Link>
+            ) : (
+              <span className="font-semibold text-[var(--mg-text)]">{rfp.funder.name}</span>
+            )}
+            {rfp.raisedUsd > 0 && (
+              <span className="block text-[13px] tabular-nums text-[var(--mg-mute)]">
+                with {formatUsd(rfp.raisedUsd)} from the community
+              </span>
+            )}
+          </p>
         </div>
       )}
     </>
@@ -43,8 +61,7 @@ function Funded({ rfp }: { rfp: RfpView }) {
 
 /**
  * The box's top for a raise: what the pool has raised toward the goal and
- * its date, the two-part track with its phases, and the backers' faces with
- * the counts.
+ * its date, and the two-part track with its phases.
  */
 function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
   return (
@@ -58,18 +75,15 @@ function Raising({ rfp, raise }: { rfp: RfpView; raise: Raise }) {
         </span>
       </p>
       <Track rfp={rfp} raise={raise} labels className="mt-4" />
-      <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[13.5px] tabular-nums text-[var(--mg-soft)]">
-        <Faces rfp={rfp} size={24} max={8} />
-        <span>{counts(rfp) || 'Be the first backer'}</span>
-      </div>
     </>
   );
 }
 
 /**
- * The box under the hero's paragraph: what has been raised and who has
- * backed it (`Funded`, or `Raising` on a page that raises toward a goal), the
- * hero's two buttons (`children`) and the tax line as a footer. Every figure
+ * The box under the hero's paragraph: the funding and who put it up
+ * (`Funded`, or `Raising` on a page that raises toward a goal), who is in so
+ * far on one line (the backers, and the letters, which open their tab), the
+ * hero's buttons (`children`) and the tax line as a footer. Every figure
  * is the live RFP's. Before the RFP is loaded it only says the call opens
  * soon.
  */
@@ -88,12 +102,15 @@ export function HeroCard({ rfp, children }: { rfp: RfpView; children: ReactNode 
         ) : (
           <Funded rfp={rfp} />
         )}
-        <ProposalsPreview
-          proposals={rfp.proposals}
-          count={rfp.proposalCount}
-          noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
-          theme="mg"
-        />
+        {loaded && (
+          <HeroPeople
+            rfp={rfp}
+            noun={{ one: DOCUMENT_NAME, many: DOCUMENT_PLURAL }}
+            theme="mg"
+            noBackers="Open to community funding"
+            ringClass="ring-[var(--mg-ground)]"
+          />
+        )}
         {children}
       </div>
       {TAX_LINE && (

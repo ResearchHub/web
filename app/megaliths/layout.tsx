@@ -29,15 +29,12 @@ export const metadata: Metadata = {
     description:
       'Most archaeologists hold that the great stones were quarried, carved and moved; a minority argue some were cast in place. The Athanatos Foundation funds studies that might help decide it, either way.',
     url: '/megaliths',
-    // At launch: the page's own hero at 1200×630, with no amount in it.
-    // image: '/megaliths/og.jpg',
+    image: '/megaliths/og.jpg',
   }),
   title: {
     default: 'Cast or Carved: request for proposals',
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  // TODO(launch): remove once the RFP is live and its `productionPostId` is set.
-  robots: { index: false, follow: false },
 };
 
 export default function MegalithsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
