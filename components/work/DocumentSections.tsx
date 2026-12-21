@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ZoomableImages } from '@/components/ui/ZoomableImages';
 import { PostBlockEditor } from '@/components/work/PostBlockEditor';
+import { DOCUMENT_BODY_CLASS } from '@/components/work/lib/documentBody';
 import { removeTitleFromHTML } from '@/components/Editor/lib/utils/documentTitle';
 import { decodeHtmlEntities, stripHtml } from '@/utils/stringUtils';
 import { cn } from '@/utils/styles';
@@ -42,8 +43,6 @@ function splitSections(html: string): { body: string; intro: string; sections: S
 }
 
 const openFirstSection = (_title: string, index: number) => index === 0;
-
-const BODY_CLASS = '!border-0 !shadow-none !rounded-none !p-0 !mb-0 !bg-transparent';
 
 interface DocumentSectionsProps {
   /** The body as HTML. */
@@ -92,7 +91,7 @@ export function DocumentSections({
   if (sections.length === 0) {
     return (
       <ZoomableImages className="py-6">
-        <PostBlockEditor content={body} className={BODY_CLASS} />
+        <PostBlockEditor content={body} className={DOCUMENT_BODY_CLASS} />
       </ZoomableImages>
     );
   }
@@ -111,7 +110,7 @@ export function DocumentSections({
     <ZoomableImages className="min-w-0 pb-6">
       {intro && (
         <div className="border-b border-gray-200 py-4">
-          <PostBlockEditor content={intro} className={BODY_CLASS} />
+          <PostBlockEditor content={intro} className={DOCUMENT_BODY_CLASS} />
         </div>
       )}
       {sections.map((section, index) => {
@@ -149,7 +148,7 @@ export function DocumentSections({
               className={cn('pb-4', !isOpen && (openOnDesktop ? 'hidden lg:block' : 'hidden'))}
             >
               {(allOpen || rendered.has(index)) && (
-                <PostBlockEditor content={section.html} className={BODY_CLASS} />
+                <PostBlockEditor content={section.html} className={DOCUMENT_BODY_CLASS} />
               )}
             </div>
           </section>

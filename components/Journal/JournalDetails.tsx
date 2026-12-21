@@ -1,216 +1,117 @@
-'use client';
-
-import { ReactNode } from 'react';
-import Link from 'next/link';
-import { ExternalLink, Feather, Library, Users } from 'lucide-react';
-import { editors } from './lib/journalConstants';
-import { EditorCard } from './about/EditorCard';
-import { JournalCollapsibleSection } from './JournalCollapsibleSection';
-import { AvatarStack } from '@/components/ui/AvatarStack';
-import { cn } from '@/utils/styles';
-
-interface JournalSectionProps {
-  className?: string;
-}
-
-const QUICK_LINKS = [
-  {
-    href: '/journal-pioneers',
-    text: 'The Pioneers',
-    icon: Library,
-    external: false,
-  },
-  {
-    href: 'https://docs.researchhub.com/researchhub-foundation/programs-and-initiatives/researchhub-journal-rhj/author-guidelines',
-    text: 'Author Guidelines',
-    icon: Feather,
-    external: true,
-  },
-  {
-    href: 'https://airtable.com/apptLQP8XMy1kaiID/pag5tkxt0V18Xobje/form',
-    text: 'Apply to be a Reviewer',
-    icon: Users,
-    external: true,
-  },
-];
+import { ArrowRight } from 'lucide-react';
+import {
+  HERO_BLOCK_BUTTON,
+  HeroBlock,
+  type HeroBlockFact,
+  HeroBlockFacts,
+  type HeroLink,
+} from '@/components/Home/SplitHero';
+import { type ArrowStep, StepArrows } from '@/components/Home/StepArrows';
+import { Icon } from '@/components/ui/icons/Icon';
+import { EditorFaces } from './EditorFaces';
 
 const JOURNAL_DOCS_URL =
   'https://docs.researchhub.com/researchhub-foundation/programs-and-initiatives/researchhub-journal-rhj';
 
-const EDITOR_AVATARS = editors.map((editor) => ({
-  src: typeof editor.image === 'string' ? editor.image : '',
-  alt: editor.name,
-}));
+const AUTHOR_GUIDELINES_URL = `${JOURNAL_DOCS_URL}/author-guidelines`;
 
-const JOURNAL_FACTS = [
+export const JOURNAL_ISSN = '3070-3395';
+
+/** Every report in the journal is published under CC-BY 4.0. */
+export const JOURNAL_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/';
+
+/** The journal's links, under the headline. */
+export const JOURNAL_LINKS: readonly HeroLink[] = [
   {
-    label: 'License',
-    value: 'CC-BY 4.0',
-    href: 'https://creativecommons.org/licenses/by/4.0/',
+    label: 'Get paid to peer review',
+    href: '/peer-review',
   },
-  { label: 'Peer Review', value: 'Open access, paid' },
-  { label: 'APC', value: '$0 (Free)' },
-] as const;
+];
 
-export function AboutTheJournalContent() {
-  return (
-    <>
-      <p className="text-sm leading-relaxed text-gray-600">
-        A multidisciplinary open-access, registered reports journal exclusively for studies funded
-        on ResearchHub. These reports are accompanied with open-access, unblinded, and paid peer
-        reviews to maximize broad engagement. Additionally, authors are incentivized to share
-        optional monthly updates, to keep funders and readers informed of experimental progress.{' '}
-        <a
-          href={JOURNAL_DOCS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="whitespace-nowrap text-primary-600 transition-colors hover:text-primary-700 hover:underline"
-        >
-          Learn more
-        </a>
-      </p>
-      <dl className="mt-2 divide-y divide-gray-200 border-t border-gray-200">
-        {JOURNAL_FACTS.map((fact) => (
-          <div key={fact.label} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-            <dt className="flex-shrink-0 text-gray-500">{fact.label}</dt>
-            <dd className="text-right font-medium text-gray-900">
-              {'href' in fact && fact.href ? (
-                <a
-                  href={fact.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary-600 hover:text-primary-700 hover:underline"
-                >
-                  {fact.value}
-                </a>
-              ) : (
-                fact.value
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </>
-  );
-}
+const JOURNAL_FACTS: readonly HeroBlockFact[] = [
+  { label: 'Publishing fee', value: '$0' },
+  { label: 'Peer review', value: 'Open and paid' },
+  { label: 'License', value: 'CC-BY 4.0', href: JOURNAL_LICENSE_URL },
+  { label: 'ISSN', value: JOURNAL_ISSN },
+];
 
-function SectionHeading({ children }: { children: ReactNode }) {
-  return <h3 className="text-sm font-semibold text-gray-800">{children}</h3>;
-}
+/** How a study gets into the journal, from its public docs; its reports are at Stage 1 today. */
+const JOURNAL_STEPS: readonly ArrowStep[] = [
+  { key: 'rfp', title: 'RFP', short: 'RFP', text: 'A funder asks a question.' },
+  {
+    key: 'proposal',
+    title: 'Proposal',
+    short: 'Proposal',
+    text: 'Peer reviewed, then funded.',
+  },
+  {
+    key: 'report',
+    title: 'Stage 1 report',
+    short: 'Stage 1',
+    text: 'Methods fixed before any data.',
+  },
+  {
+    key: 'results',
+    title: 'Results',
+    short: 'Results',
+    text: 'Published when the study is done.',
+  },
+];
 
-function EditorList() {
-  return (
-    <div className="space-y-3">
-      {editors.map((editor) => (
-        <EditorCard key={editor.name} editor={editor} />
-      ))}
-    </div>
-  );
-}
-
-/** The journal's description and facts under a heading, open, as the sidebar has them. */
-export function AboutTheJournal({ className }: JournalSectionProps) {
-  return (
-    <div className={cn('space-y-2', className)}>
-      <SectionHeading>About the journal</SectionHeading>
-      <AboutTheJournalContent />
-    </div>
-  );
-}
-
-/** The editorial board under a heading, open, as the sidebar has it. */
-export function EditorialBoardSection({ className }: JournalSectionProps) {
-  return (
-    <div className={cn('space-y-2', className)}>
-      <SectionHeading>Editorial Board</SectionHeading>
-      <EditorList />
-    </div>
-  );
-}
-
-/** The editorial board, collapsed: the avatar stack previews the editors until it opens. */
-export function CollapsibleEditorialBoardSection({ className }: JournalSectionProps) {
-  return (
-    <JournalCollapsibleSection
-      title="Editorial Board"
-      icon={<Users size={16} />}
-      collapsedPreview={
-        <AvatarStack
-          items={EDITOR_AVATARS}
-          size="xs"
-          maxItems={4}
-          showExtraCount
-          showLabel={false}
-          disableTooltip
-          ringColorClass="ring-gray-50"
-        />
-      }
-      className={className}
-    >
-      <EditorList />
-    </JournalCollapsibleSection>
-  );
-}
-
-export function JournalResources({ className }: JournalSectionProps) {
-  return (
-    <div className={cn('space-y-3', className)}>
-      <div className="space-y-2">
-        <SectionHeading>Resources</SectionHeading>
-        <div className="space-y-2">
-          {QUICK_LINKS.map((link) => {
-            const IconComponent = link.icon;
-            const linkClassName =
-              'flex items-center justify-between text-sm text-primary-600 transition-colors hover:text-primary-700';
-            const label = (
-              <div className="flex items-center gap-2">
-                <IconComponent size={16} className="text-primary-600" />
-                <span>{link.text}</span>
-              </div>
-            );
-
-            return link.external ? (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={linkClassName}
-              >
-                {label}
-                <div className="ml-4">
-                  <ExternalLink size={14} className="text-gray-400" />
-                </div>
-              </a>
-            ) : (
-              <Link key={link.href} href={link.href} className={linkClassName}>
-                {label}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="space-y-1 border-t border-gray-200 pt-3 text-xs text-gray-500">
-        <div>ResearchHub Journal is published by ResearchHub.</div>
-        <div>Address: ResearchHub, 548 Market Street PMB 26680, San Francisco, CA 94104, USA</div>
-        <div>ISSN: 3070-3395</div>
-      </div>
-    </div>
-  );
+export function JournalSteps() {
+  return <StepArrows label="How a study gets published" steps={JOURNAL_STEPS} current="report" />;
 }
 
 /**
- * The journal page's right sidebar from 1024px up, as the site had it: about
- * the journal, its editorial board, then resources. Narrower screens get the
- * same in collapsed sections over the reports.
+ * The journal itself, in /fund's blue square beside the page's headline: its
+ * mark, name and volume; its terms beside its editors; then its author
+ * guidelines.
  */
-export function JournalSidebar() {
+export function JournalBlock() {
   return (
-    <div className="space-y-3">
-      <AboutTheJournal />
-      <EditorialBoardSection className="pt-3" />
-      <JournalResources className="border-t border-gray-200 pt-3" />
-    </div>
+    <HeroBlock>
+      <div className="flex items-center gap-4">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center bg-white/10">
+          <Icon name="rhJournal2" size={32} color="white" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[24px] font-semibold leading-[1.1] tracking-[-0.035em] tablet:!text-[32px]">
+            ResearchHub Journal
+          </p>
+          <p className="mt-1 text-[13px] text-white/80">Vol. 1 · 2026</p>
+        </div>
+      </div>
+      <div className="mt-5 grid gap-5 tablet:!grid-cols-2 tablet:!gap-8">
+        <HeroBlockFacts facts={JOURNAL_FACTS} />
+        <EditorFaces />
+      </div>
+      <a
+        href={AUTHOR_GUIDELINES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={HERO_BLOCK_BUTTON}
+      >
+        Read the author guidelines
+        <ArrowRight className="h-4 w-4" aria-hidden />
+      </a>
+    </HeroBlock>
+  );
+}
+
+/** Who publishes the journal, at the page's foot. */
+export function JournalPublisher() {
+  return (
+    <p className="text-[13px] leading-relaxed text-navy/60">
+      ResearchHub Journal is published by ResearchHub, 548 Market Street PMB 26680, San Francisco,
+      CA 94104, USA.{' '}
+      <a
+        href={JOURNAL_DOCS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-medium text-primary-600 hover:underline"
+      >
+        About the journal
+      </a>
+    </p>
   );
 }

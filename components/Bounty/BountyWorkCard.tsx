@@ -4,7 +4,7 @@ import { FC, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Clock, Info, PenLine } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { getActivityBounty, getActivityWork } from '@/components/Activity/lib/activityWork.utils';
 import { BountyDetailsModal } from '@/components/Bounty/BountyInfo';
 import { getBountyDisplayAmount } from '@/components/Bounty/lib/bountyUtil';
@@ -33,10 +33,14 @@ interface BountyWorkCardProps {
   onNavigate?: () => void;
 }
 
+/** A button in the card's foot, narrow so the reward and both buttons share one line on a phone. */
+const CARD_BUTTON = 'h-7 px-2 text-[13px] font-semibold';
+
 interface BountyStatus {
   label: string;
   isActive: boolean;
-  urgent: boolean;
+  /** The label is the time left; `urgent` with under 3 days of it. */
+  countdown?: 'normal' | 'urgent';
 }
 
 /**
@@ -45,36 +49,56 @@ interface BountyStatus {
  */
 function resolveStatus(bounty: Bounty): BountyStatus {
   if (bounty.status === 'ASSESSMENT') {
-    return { label: 'In assessment', isActive: true, urgent: false };
+    return { label: 'In assessment', isActive: true };
   }
 
   if (bounty.status !== 'OPEN') {
-    return { label: 'Ended', isActive: false, urgent: false };
+    return { label: 'Ended', isActive: false };
   }
 
   if (bounty.expirationDate && !isDeadlineInFuture(bounty.expirationDate)) {
-    return { label: 'Ended', isActive: false, urgent: false };
+    return { label: 'Ended', isActive: false };
   }
 
   const days = getRemainingDays(bounty.expirationDate ?? null);
   if (days == null) {
-    return { label: 'Open', isActive: true, urgent: false };
+    return { label: 'Open', isActive: true };
   }
 
   const whole = Math.floor(days);
   return {
     label: days < 1 ? '< 1 day left' : `${whole} day${whole === 1 ? '' : 's'} left`,
     isActive: true,
-    urgent: days < 3,
+    countdown: days < 3 ? 'urgent' : 'normal',
   };
+}
+
+/**
+ * The time left to review, solid so it stands out on any cover: amber in its
+ * last days, dark before. It sits top right, as most covers print their title
+ * on the left.
+ */
+function TimeLeftBadge({ label, urgent }: { readonly label: string; readonly urgent: boolean }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[14px] font-semibold leading-5 shadow-md',
+        urgent ? 'bg-amber-400 text-gray-900' : 'bg-gray-900 text-white'
+      )}
+    >
+      <Clock className="h-4 w-4" strokeWidth={2.25} aria-hidden />
+      {label}
+    </span>
+  );
 }
 
 /**
  * A bounty on the peer review page, built like the homepage's proposal cards:
  * the work's cover with the time left in its corner, its author's face on the
- * cover's edge, its title, then the reward in green beside Details and the
- * button to submit. The title's link stretches over the card, so the card
- * opens the work while the buttons stay buttons.
+ * cover's edge, its title, then the reward in green beside the button to
+ * submit and Learn more, which opens the bounty's details. The title's link
+ * stretches over the card, so the card opens the work while the buttons stay
+ * buttons.
  */
 export const BountyWorkCard: FC<BountyWorkCardProps> = ({ entry, onNavigate }) => {
   const router = useRouter();
@@ -111,7 +135,9 @@ export const BountyWorkCard: FC<BountyWorkCardProps> = ({ entry, onNavigate }) =
   // else's bounty is one reward, however they split it.
   const rewardWord = isFoundation && isReviewBounty ? 'per review' : 'reward';
 
-  const ctaLabel = isQuestion ? 'Answer' : isReviewBounty ? 'Add Review' : 'Solve';
+  let ctaLabel = 'Solve';
+  if (isQuestion) ctaLabel = 'Answer';
+  else if (isReviewBounty) ctaLabel = 'Add review';
 
   const handleNavigate = () => {
     onNavigate?.();
@@ -145,14 +171,12 @@ export const BountyWorkCard: FC<BountyWorkCardProps> = ({ entry, onNavigate }) =
             className="object-cover transition-transform duration-500 group-hover/card:scale-[1.025] motion-reduce:group-hover/card:scale-100"
           />
         )}
-        <span className="absolute left-2.5 top-2.5">
-          <CoverBadge>
-            <Clock
-              className={cn('h-3 w-3', status.urgent ? 'text-amber-600' : 'text-gray-500')}
-              aria-hidden
-            />
-            <span className={cn(status.urgent && 'text-amber-800')}>{status.label}</span>
-          </CoverBadge>
+        <span className="absolute right-2.5 top-2.5">
+          {status.countdown ? (
+            <TimeLeftBadge label={status.label} urgent={status.countdown === 'urgent'} />
+          ) : (
+            <CoverBadge>{status.label}</CoverBadge>
+          )}
         </span>
       </div>
 
@@ -177,37 +201,35 @@ export const BountyWorkCard: FC<BountyWorkCardProps> = ({ entry, onNavigate }) =
           </Link>
         </h3>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
-          <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-[12.5px] text-gray-500">
+        <div className="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-2 pt-3">
+          <p className="flex min-w-0 flex-wrap items-baseline gap-x-1 text-[12.5px] text-gray-500">
             <strong className={cn(AMOUNT, MONEY_GREEN, 'text-[18px] font-semibold tracking-tight')}>
               {showUSD ? reward : `${reward} RSC`}
             </strong>
             {rewardWord}
           </p>
           {/* Above the stretched link, so a click on a button is the button's. */}
-          <span className="relative z-[1] ml-auto flex shrink-0 items-center gap-1.5">
-            {/* An icon alone, so the reward and both buttons share one line on any card. */}
-            <Button
-              variant="outlined"
-              size="sm"
-              onClick={() => setIsDetailsOpen(true)}
-              aria-label="Details"
-              title="Details"
-              className="h-7 w-7 px-0"
-            >
-              <Info className="h-3.5 w-3.5" aria-hidden />
-            </Button>
+          <span className="relative z-[1] ml-auto flex shrink-0 items-center gap-1">
             {status.isActive && (
               <Button
                 variant="dark"
                 size="sm"
                 onClick={handleAddSolutionClick}
-                className="h-7 gap-1.5 px-2.5 text-[13px] font-semibold"
+                aria-label={`${ctaLabel}: ${work.title}`}
+                className={CARD_BUTTON}
               >
-                <PenLine className="h-3.5 w-3.5" aria-hidden />
                 {ctaLabel}
               </Button>
             )}
+            <Button
+              variant="outlined"
+              size="sm"
+              onClick={() => setIsDetailsOpen(true)}
+              aria-label={`Learn more: ${work.title}`}
+              className={CARD_BUTTON}
+            >
+              Learn more
+            </Button>
           </span>
         </div>
       </div>
