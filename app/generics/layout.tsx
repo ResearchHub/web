@@ -29,15 +29,12 @@ export const metadata: Metadata = {
     description:
       'When a drug’s patent expires, companies have little reason to pay to test it for a new use. This call funds clinical trials of off-patent drugs, starting with rapamycin.',
     url: '/generics',
-    // At launch: the page's own hero at 1200×630, with no amount in it.
-    // image: '/generics/og.jpg',
+    image: '/generics/og.jpg',
   }),
   title: {
     default: 'Off-patent drug trials: request for proposals',
     template: `%s | ${SITE_CONFIG.name}`,
   },
-  // TODO(launch): remove once the RFP is live and its `productionPostId` is set.
-  robots: { index: false, follow: false },
 };
 
 export default function GenericsLayout({ children }: Readonly<{ children: React.ReactNode }>) {

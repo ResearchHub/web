@@ -18,6 +18,7 @@ import { formatCurrency } from '@/utils/currency';
 import { Application } from '@/types/funding';
 import { getGrantBadgeAmount } from '@/types/grant';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
+import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
 
 interface FeedItemGrantWithApplicantsProps {
   entry: FeedEntry;
@@ -162,9 +163,6 @@ export const FeedItemGrantWithApplicants: FC<FeedItemGrantWithApplicantsProps> =
     slug: content.slug,
   });
 
-  const badgeAmount = getGrantBadgeAmount(grant);
-  const budgetAmount = showUSD ? Math.round(badgeAmount.usd) : Math.round(badgeAmount.rsc);
-
   const allProposals = grant.applicants?.filter((a) => a.fundraise) ?? [];
   const shown = expanded ? allProposals : allProposals.slice(0, VISIBLE_PROPOSALS);
   const remaining = allProposals.length - VISIBLE_PROPOSALS;
@@ -172,6 +170,15 @@ export const FeedItemGrantWithApplicants: FC<FeedItemGrantWithApplicantsProps> =
 
   const isClosed = grant.status === 'CLOSED' || grant.isExpired || !grant.isActive;
   const isAward = isAwardMechanism(grant.fundingMechanism);
+
+  // An open RFP raising toward a goal leads with the goal, any other with its money.
+  const goalUsd = isClosed ? null : getRaisingGoalUsd(content.id);
+  const badgeAmount = getGrantBadgeAmount(grant);
+  const goalRsc = goalUsd != null && exchangeRate > 0 ? goalUsd / exchangeRate : null;
+  const budgetAmount = Math.round(
+    showUSD ? (goalUsd ?? badgeAmount.usd) : (goalRsc ?? badgeAmount.rsc)
+  );
+  const isRaising = goalUsd != null && (showUSD || goalRsc != null);
 
   const totalRequested = allProposals.reduce((sum, a) => {
     const ask = showUSD ? (a.fundraise?.goalAmount.usd ?? 0) : (a.fundraise?.goalAmount.rsc ?? 0);
@@ -232,7 +239,9 @@ export const FeedItemGrantWithApplicants: FC<FeedItemGrantWithApplicantsProps> =
           </div>
           <div className="flex-shrink-0 self-stretch flex flex-col text-right">
             <div className="text-[9px] uppercase tracking-wider font-semibold text-gray-500 whitespace-nowrap">
-              {isAward ? (
+              {isRaising ? (
+                'Raising'
+              ) : isAward ? (
                 'Prize pool'
               ) : (
                 <>

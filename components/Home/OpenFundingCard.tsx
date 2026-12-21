@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
-import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
+import { getRaisingGoalUsd, isRaisingRfp } from '@/components/Funding/lib/raisingGoals';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
@@ -12,7 +12,7 @@ import { PeerReviewTooltip } from '@/components/tooltips/PeerReviewTooltip';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { CoverBadge } from '@/components/work/WorkCover';
 import type { FeedEntry, FeedGrantContent, Review } from '@/types/feed';
-import { getAvailableFundingUsd, isGrantActive, isRaisingFunds } from '@/types/grant';
+import { getAvailableFundingUsd, isGrantActive } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { formatDeadline } from '@/utils/date';
 import { formatReviewScore } from '@/utils/number';
@@ -283,10 +283,10 @@ export interface RfpAmount {
 export function rfpAmount(content: FeedGrantContent): RfpAmount {
   const { grant } = content;
   if (!isGrantActive(grant)) {
-    const award = isRaisingFunds(grant) ? 0 : (grant.amount.usd ?? 0);
+    const award = isRaisingRfp(content) ? 0 : (grant.amount.usd ?? 0);
     return { usd: award + (grant.fundingPool?.amountRaised.usd ?? 0), word: 'funding' };
   }
-  if (!isRaisingFunds(grant)) return { usd: getAvailableFundingUsd(grant), word: 'available' };
+  if (!isRaisingRfp(content)) return { usd: getAvailableFundingUsd(grant), word: 'available' };
   const goal = getRaisingGoalUsd(content.id);
   return goal != null
     ? { usd: goal, word: 'goal' }
@@ -406,7 +406,7 @@ export function OpenFundingCard({
             <CoverBadge>{grant.status === 'COMPLETED' ? 'Completed' : 'Closed'}</CoverBadge>
           </span>
         ) : (
-          isRaisingFunds(grant) && (
+          isRaisingRfp(content) && (
             <span className="absolute left-2.5 top-2.5">
               <CoverBadge>
                 <RaisingDot />

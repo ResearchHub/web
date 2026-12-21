@@ -3,10 +3,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
+import { getRaisingGoalUsd, isRaisingRfp } from '@/components/Funding/lib/raisingGoals';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
-import { isRaisingFunds } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { buildWorkUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
@@ -34,7 +33,7 @@ export function FeaturedRfp({
   const href = buildWorkUrl({ id: content.id, slug: content.slug, contentType: 'funding_request' });
   const organization = grant.organization || content.organization;
   const raised = grant.fundingPool?.amountRaised.usd ?? 0;
-  const goal = isRaisingFunds(grant) ? getRaisingGoalUsd(content.id) : grant.amount.usd || null;
+  const goal = isRaisingRfp(content) ? getRaisingGoalUsd(content.id) : grant.amount.usd || null;
   const funders = grant.fundingPool?.contributors;
   const fundersTotal = funders?.total ?? 0;
   const pitch = content.textPreview || grant.description;
@@ -46,7 +45,7 @@ export function FeaturedRfp({
           {FEATURED_RFP.label}
           {organization && <span className="hidden tablet:!inline"> · {organization}</span>}
         </span>
-        {isRaisingFunds(grant) && (
+        {isRaisingRfp(content) && (
           <span className="flex shrink-0 items-center gap-1.5">
             <RaisingDot fillClassName="bg-white" />
             {FEATURED_RFP.raising}
