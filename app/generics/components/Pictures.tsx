@@ -891,7 +891,7 @@ function PatentEnds() {
 }
 
 /* Steps two to four are in the hand of the list's pictures, and tell one
-   chain with three props: the coin, the pill, and the trial's clipboard. */
+   story with three props: the coin, the pill, and the trial's clipboard. */
 
 /** A coin seen edge on, as one of a stack; `x` is its left end. */
 const coinEdge = (x: number, y: number, key?: number) => (
@@ -906,20 +906,6 @@ const coinEdge = (x: number, y: number, key?: number) => (
     strokeWidth={1.8}
     fill={TAN}
   />
-);
-
-/** A coin seen face on. */
-const CoinFace = ({ x, y }: { x: number; y: number }) => (
-  <>
-    <circle cx={x} cy={y} r={6.4} {...OUT} strokeWidth={1.8} fill={TAN} />
-    <path
-      d={`M${x - 3} ${y - 1.2}A3.4 3.4 0 0 1 ${x + 1.2} ${y - 3}`}
-      {...OUT}
-      stroke={WHITE}
-      strokeOpacity={0.75}
-      strokeWidth={1.5}
-    />
-  </>
 );
 
 /** The pill: a capsule lying along x, centred on (x, y). */
@@ -957,7 +943,38 @@ const RowFloor = ({ x, w }: { x: number; w: number }) => (
   <ellipse cx={x} cy={75.6} rx={w / 2} ry={2.6} fill="rgb(var(--gx-text-rgb) / 0.11)" />
 );
 
-/* A trial no longer pays: a balance. What a trial costs, a pile of coins
+/* A trial costs millions: the trial's clipboard, and beside it the coins it
+   takes, in stacks that keep growing. */
+function CostsMillions() {
+  const stacks = [
+    { x: 48, coins: 6 },
+    { x: 72, coins: 11 },
+    { x: 96, coins: 8 },
+  ];
+  return (
+    <>
+      <RowFloor x={64} w={116} />
+      <Clipboard x={5}>
+        <Capsule x={17} y={26.4} fill={GREEN} />
+      </Clipboard>
+      {stacks.map(({ x, coins }) => {
+        const coin = (i: number) => coinEdge(x + [0, 1.6, -0.8][i % 3], 68.4 - i * 5.6, i);
+        // The last few of each stack drop on to it.
+        const landed = coins - 3;
+        return (
+          <g key={x}>
+            {Array.from({ length: landed }, (_, i) => coin(i))}
+            <g {...AFTER}>
+              <g {...act('translate(0px, -14px)')}>{[0, 1, 2].map((i) => coin(landed + i))}</g>
+            </g>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+/* Whoever pays cannot earn it back: a balance. What a trial costs, a pile of coins
    that keeps growing, outweighs the one coin the pill would bring back. */
 function NoReturn() {
   const dish = (x: number, y: number) =>
@@ -998,160 +1015,35 @@ function NoReturn() {
   );
 }
 
-/* The trials go unfunded: the trial's clipboard waits beside a money box
-   turned upside down and shaken. Nothing comes out. */
-function Unfunded() {
+/* Doctors can prescribe it anyway: a prescription, signed, and the bottle it
+   fills. The pen's line is the accent's: it is all the drug needs. */
+function PrescribedAnyway() {
   return (
     <>
-      <RowFloor x={22} w={44} />
-      <Clipboard x={5}>
-        <Capsule x={17} y={26.4} fill={GREY} />
-      </Clipboard>
-      {/* Where its money should have landed. */}
-      <ellipse
-        className="gx-pic-blink"
-        cx={78}
-        cy={72}
-        rx={10}
-        ry={3.6}
-        fill="none"
-        stroke={GREEN}
-        strokeWidth={2}
-        strokeDasharray="3.6 3.2"
-        strokeLinecap="round"
-      />
+      <RowFloor x={62} w={112} />
+      {/* The prescription: its sign, two lines, and the signature. */}
+      <rect x={8} y={5} width={52} height={67} rx={4} {...OUT} strokeWidth={2.2} fill={WHITE} />
+      <path d="M8 15V9Q8 5 12 5H56Q60 5 60 9V15Z" {...OUT} strokeWidth={2.2} fill={TAN} />
       <path
-        {...BEFORE}
-        d="M51 24Q46.6 36 51 48M122 22Q126.4 34 122 46"
+        d="M17 39V23H23.4Q28.6 23 28.6 27.6Q28.6 32 23.4 32H17M22.6 32L34 45M34 34.6L24.4 45"
         {...OUT}
-        stroke={GOLD}
-        strokeWidth={2}
+        strokeWidth={2.6}
       />
-      <g {...shake(7, [86, 36])}>
-        {/* Drawn the right way up, then turned over: its legs in the air,
-            the slot in its back facing the floor. */}
-        <g transform="translate(86 36) rotate(200)">
-          <rect
-            x={-10}
-            y={9}
-            width={8.6}
-            height={14}
-            rx={3.4}
-            {...OUT}
-            strokeWidth={2}
-            fill={PINK}
-          />
-          <rect
-            x={14}
-            y={9}
-            width={8.6}
-            height={14}
-            rx={3.4}
-            {...OUT}
-            strokeWidth={2}
-            fill={PINK}
-          />
-          <path d="M26 -5q7.4 -1.6 5.4 -8.4q-3.4 -5 -7.4 -0.6" {...OUT} strokeWidth={2} />
-          <ellipse rx={27.4} ry={18.6} {...OUT} strokeWidth={2.2} fill={BLUSH} />
-          <path d="M-24 8Q-6 22 20 12Q4 17.4 -24 8Z" fill={SHADE} />
-          <rect
-            x={-20}
-            y={10}
-            width={9.4}
-            height={15}
-            rx={3.6}
-            {...OUT}
-            strokeWidth={2}
-            fill={BLUSH}
-          />
-          <rect
-            x={4}
-            y={10}
-            width={9.4}
-            height={15}
-            rx={3.6}
-            {...OUT}
-            strokeWidth={2}
-            fill={BLUSH}
-          />
-          <path d="M-20 20.6H-10.6M4 20.6H13.4" {...OUT} strokeWidth={1.6} />
-          <path d="M-18 -14L-14.4 -25.4L-6 -17" {...OUT} strokeWidth={2} fill={BLUSH} />
-          <ellipse cx={-27} cy={-2} rx={5.8} ry={7.6} {...OUT} strokeWidth={2} fill={PINK} />
-          <circle cx={-28.6} cy={-4.6} r={1.1} fill="var(--gx-text)" />
-          <circle cx={-28.6} cy={0.6} r={1.1} fill="var(--gx-text)" />
-          <circle cx={-15} cy={-5} r={1.8} fill="var(--gx-text)" />
-          <path d="M-5 -18.6H9" {...OUT} strokeWidth={3.4} />
-        </g>
-      </g>
-    </>
-  );
-}
-
-/* Public money has paid before: coins roll from a public building to the
-   trial's clipboard, which gets its ticks, and the pill lights up. */
-function PublicMoney() {
-  const coins = [57, 69.4, 81.8];
-  return (
-    <>
-      <RowFloor x={64} w={122} />
-      <path d="M3 27L23 9L43 27Z" {...OUT} strokeWidth={2.2} fill={CREAM} />
-      {[8.4, 17.2, 26, 34.8].map((x) => (
-        <rect
-          key={x}
-          x={x}
-          y={32}
-          width={4.8}
-          height={27}
-          {...OUT}
-          strokeWidth={1.8}
-          fill={WHITE}
-        />
-      ))}
-      <rect x={5} y={27} width={36} height={5} {...OUT} strokeWidth={2} fill={WHITE} />
-      <rect x={3} y={59} width={40} height={5.4} {...OUT} strokeWidth={2} fill={CREAM} />
-      <rect
-        x={0.9}
-        y={64.4}
-        width={44.2}
-        height={7}
-        rx={1.6}
+      <path d="M41 30H52M41 37H52" {...OUT} strokeWidth={1.6} strokeOpacity={0.4} />
+      <path d="M16 64H52" {...OUT} strokeWidth={1.4} strokeOpacity={0.4} />
+      <path
+        {...AFTER}
+        d="M18 60Q22 49 25 55T31 58Q34 50 37 56T48 56"
         {...OUT}
-        strokeWidth={2}
-        fill={CREAM}
+        stroke={GREEN}
+        strokeWidth={2.4}
       />
-      <g {...AFTER}>
-        <g className="gx-pic-pulse">
-          <Glow x={107} y={27} r={22} />
-        </g>
-      </g>
-      <Clipboard x={90}>
-        <Capsule x={17} y={26.4} fill={GREEN} />
-        <g {...BEFORE}>
-          <Capsule x={17} y={26.4} fill={GREY} />
-        </g>
-        <path
-          {...AFTER}
-          d="M8.2 37.2L10.2 39.4L13.6 34.6M8.2 48.2L10.2 50.4L13.6 45.6M8.2 59.2L10.2 61.4L13.6 56.6"
-          {...OUT}
-          stroke={GREEN}
-          strokeWidth={2.2}
-        />
-      </Clipboard>
-      {/* The coins: at the building's foot before, on their way after. */}
-      {coins.map((x, i) => {
-        const run = x - 33 - i * 4;
-        return (
-          <g
-            key={x}
-            {...act(`translate(${-run}px, 0px) rotate(${-Math.round((run / 6.4) * 57.3)}deg)`, [
-              x,
-              64.6,
-            ])}
-          >
-            <CoinFace x={x} y={64.6} />
-          </g>
-        );
-      })}
+      {/* The bottle, and the pills in it. */}
+      <rect x={76} y={22} width={38} height={50} rx={5} {...OUT} strokeWidth={2.2} fill={GOLD} />
+      <rect x={73} y={9} width={44} height={13} rx={3} {...OUT} strokeWidth={2.2} fill={WHITE} />
+      <path d="M81 12.6V18.4M88 12.6V18.4M95 12.6V18.4M102 12.6V18.4M109 12.6V18.4" {...FINE} />
+      <rect x={76} y={34} width={38} height={26} {...OUT} strokeWidth={1.8} fill={WHITE} />
+      <Capsule x={95} y={47} fill={GREEN} />
     </>
   );
 }
@@ -1175,11 +1067,11 @@ export function IdeaIcon({ id }: { id: string }) {
     case 'no-return':
       picture = <NoReturn />;
       break;
-    case 'unfunded':
-      picture = <Unfunded />;
+    case 'costs-millions':
+      picture = <CostsMillions />;
       break;
     default:
-      picture = <PublicMoney />;
+      picture = <PrescribedAnyway />;
   }
   return (
     <svg viewBox="0 0 128 80" aria-hidden className="gx-row h-[90px] w-[144px] shrink-0">

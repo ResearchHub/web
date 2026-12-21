@@ -122,6 +122,13 @@
   background: rgb(var(--gx-text-rgb) / 0.06);
 }
 
+.generics .gx-btn-ghost {
+  color: var(--gx-text);
+}
+.generics .gx-btn-ghost:hover {
+  background: rgb(var(--gx-text-rgb) / 0.06);
+}
+
 .generics .gx-link {
   display: inline-flex;
   align-items: center;
