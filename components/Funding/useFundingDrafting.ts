@@ -32,9 +32,9 @@ function chatToOpen(note: Pick<Note, 'latestChatId'>): DocumentChat {
 }
 
 /**
- * Drafting happens in the workspace. One answer for every door — the Publish
- * menu, the Drafts "+" in the sidebar, My Funding's New RFP and New proposal
- * buttons, a document's row.
+ * Drafting happens in the workspace. One answer for every door — the Drafts
+ * "+" in the sidebar, My Funding's New RFP and New proposal buttons, a
+ * document's row, a blank page from the top bar's + (`useBlankDraft`).
  */
 export function useFundingDrafting(): FundingDrafting {
   const router = useRouter();

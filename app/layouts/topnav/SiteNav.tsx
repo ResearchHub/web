@@ -73,6 +73,13 @@ const PLACES: ReadonlyArray<Place> = [
     href: '/give',
     visual: 'give',
   },
+  {
+    label: 'SciCon',
+    about: 'Talks from SciCon 2026, our conference on how science is funded and shared.',
+    short: 'Watch the talks',
+    href: '/scicon',
+    visual: 'scicon',
+  },
 ];
 
 /**

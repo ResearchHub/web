@@ -28,7 +28,7 @@ export const SOURCES: Source[] = [
   {
     id: 2,
     label: 'Tegmark, “Importance of quantum decoherence in brain processes”, Phys. Rev. E, 2000',
-    url: 'https://arxiv.org/abs/quant-ph/0005025',
+    url: 'https://arxiv.org/abs/quant-ph/9907009',
   },
   {
     id: 3,
@@ -57,7 +57,7 @@ export const SOURCES: Source[] = [
     id: 7,
     label:
       'Derakhshani et al., Physics of Life Reviews, 2022 (the underground result and Penrose’s own version of collapse)',
-    url: 'https://arxiv.org/pdf/2111.13490',
+    url: 'https://doi.org/10.1016/j.plrev.2022.05.004',
   },
   {
     id: 8,

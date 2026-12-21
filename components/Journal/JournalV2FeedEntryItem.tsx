@@ -4,9 +4,9 @@ import { FC } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { FeedEntry, FeedPostContent } from '@/types/feed';
 import { FeedItemFundraise } from '@/components/Feed/items/DeprecatedFeedItemFundraise';
-import { FeedItemRegisteredReport } from '@/components/Feed/items/FeedItemRegisteredReport';
 import { useFeedItemAnalyticsTracking } from '@/hooks/useFeedItemAnalyticsTracking';
 import { getUnifiedDocumentId } from '@/types/analytics';
+import { RegisteredReportCard } from './RegisteredReportCard';
 
 interface JournalV2FeedEntryItemProps {
   entry: FeedEntry;
@@ -50,10 +50,11 @@ export const JournalV2FeedEntryItem: FC<JournalV2FeedEntryItemProps> = ({
 
   const isRegisteredReport = (entry.content as FeedPostContent).postType === 'REGISTERED_REPORT';
 
+  // A cell of the page's grid, stretching the card to its row's height.
   return (
-    <div ref={ref} className={index === 0 ? undefined : 'mt-8'}>
+    <div ref={ref} className="grid">
       {isRegisteredReport ? (
-        <FeedItemRegisteredReport entry={entry} onFeedItemClick={handleFeedItemClick} />
+        <RegisteredReportCard entry={entry} onOpen={handleFeedItemClick} />
       ) : (
         <FeedItemFundraise entry={entry} onFeedItemClick={handleFeedItemClick} />
       )}

@@ -4,6 +4,7 @@ import {
   statusLabel,
   type LiveRfpView,
 } from '@/components/RfpLanding/liveRfp';
+import { DISCUSSION_TAB, type RfpTabsConfig } from '@/components/RfpLanding/tabs/tabs';
 import type { Work } from '@/types/work';
 
 /**
@@ -22,7 +23,19 @@ export function rfpPostId(preview?: string | string[]): number | null {
 }
 
 /**
- * Everything the page shows about the RFP: the amount raised, the funder,
+ * The page's tabs once its RFP is loaded: the call, the discussion (the RFP
+ * post's comments), the letters of intent and, on phones, the activity, each
+ * at its own address under /megaliths (the letters at /megaliths/proposals,
+ * as on every RFP page).
+ */
+export const TABS: RfpTabsConfig = {
+  base: '/megaliths',
+  discussion: DISCUSSION_TAB,
+  proposalsLabel: 'Submissions',
+};
+
+/**
+ * Everything the page shows about the RFP: the amount, the funder,
  * the backers, the status and the counts all come from the live post, so a
  * change made on the RFP shows here with no change to the page.
  */
@@ -50,10 +63,10 @@ export function callStatus(rfp: RfpView): string {
  * money that reaches the nonprofit fund is deductible, not a ResearchHub
  * balance. Set it to null for a pool that does not qualify.
  *
- * TODO(launch): confirmed for this pool by <who>, <date>; or "none: this
- * pool makes no tax claim", decided by <who>, <date>.
+ * None: nobody has confirmed it for this pool, and the page follows
+ * /lostlight, the same funder's other call, which makes no tax claim.
  */
-export const TAX_LINE: string | null = 'Tax deductible on qualifying contributions';
+export const TAX_LINE: string | null = null;
 
 /**
  * For a page that raises money toward a goal: the target and the date

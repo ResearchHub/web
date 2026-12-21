@@ -1,4 +1,5 @@
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
+import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
 import { buildWorkUrl } from '@/utils/url';
 import { isFoundationUser } from '@/components/Bounty/lib/bountyUtil';
 import type { CurrencyAmount } from '@/utils/currency';
@@ -167,6 +168,10 @@ function getDefaultActivityMessage(entry: FeedEntry): ActivityHeaderMessage {
   const postType = (entry.content as FeedPostContent).postType ?? entry.relatedWork?.postType;
   if (entry.contentType === 'POST' && postType === 'REGISTERED_REPORT') {
     return { actor, verb: 'published registered report' };
+  }
+
+  if (isRaisingGrant(entry)) {
+    return { actor, verb: 'opened an RFP raising' };
   }
 
   return {
@@ -433,11 +438,24 @@ export interface ActivityGrantAmount {
   rsc: number;
 }
 
+/** An RFP opening to raise toward a goal, rather than with a funder's award. */
+function isRaisingGrant(entry: FeedEntry): boolean {
+  return (
+    entry.contentType === 'GRANT' &&
+    getRaisingGoalUsd((entry.content as FeedGrantContent).id) != null
+  );
+}
+
+/** What an RFP opened with: its goal when it raises toward one, else its award. */
 export function getGrantAmount(entry: FeedEntry): ActivityGrantAmount | undefined {
   if (entry.contentType !== 'GRANT') return undefined;
-  const grant = (entry.content as FeedGrantContent).grant;
+  const { id, grant } = entry.content as FeedGrantContent;
   if (!grant?.amount) return undefined;
-  return grant.amount;
+  const { usd, rsc } = grant.amount;
+  const goalUsd = getRaisingGoalUsd(id);
+  if (goalUsd == null || !usd) return grant.amount;
+  // The award holds the rate the API converted at.
+  return { usd: goalUsd, rsc: (rsc / usd) * goalUsd };
 }
 
 /** Raised total on a goal-met FUNDRAISE event. */
@@ -639,7 +657,10 @@ export function getActivityActionLine(
   }
   if (entry.contentType === 'GRANT') {
     const amount = getGrantAmount(entry);
-    return { label: 'Opened an RFP', value: amount ? { kind: 'grant', amount } : undefined };
+    return {
+      label: isRaisingGrant(entry) ? 'Opened an RFP raising' : 'Opened an RFP',
+      value: amount ? { kind: 'grant', amount } : undefined,
+    };
   }
   if (entry.contentType === 'PREREGISTRATION') {
     const mechanism =

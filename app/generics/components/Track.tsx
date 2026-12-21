@@ -3,34 +3,40 @@ import { cn } from '@/utils/styles';
 import { raisedPercent, type Raise, type RfpView } from '../data/rfp';
 
 /**
- * A raise's progress, as one track in two parts: the first fills as money
+ * A raise's progress. With `phases`, as in the hero's box, it is one track
+ * in two parts with the phases named under it: the first fills as money
  * comes in, the second (what the money then pays for) waits, hatched.
- * `labels` names the two phases under it, as in the hero's box; the bar at
- * the bottom shows the track alone.
+ * Without, as in the bar at the bottom, it is the raise alone, toward the
+ * goal.
  */
 export function Track({
   rfp,
   raise,
-  labels = false,
+  phases = false,
   className,
 }: {
   rfp: RfpView;
   raise: Raise;
-  labels?: boolean;
+  phases?: boolean;
   className?: string;
 }) {
   const pct = raisedPercent(rfp, raise);
+  const raised = `${Math.round(pct)}% of ${formatUsd(raise.goalUsd)} raised`;
   return (
     <div className={className}>
       <div
         role="img"
-        aria-label={`Phase 1 of 2: ${Math.round(pct)}% of ${formatUsd(raise.goalUsd)} raised. Phase 2, ${raise.phaseTwo.toLowerCase()}, follows.`}
+        aria-label={
+          phases
+            ? `Phase 1 of 2: ${raised}. Phase 2, ${raise.phaseTwo.toLowerCase()}, follows.`
+            : raised
+        }
         className="flex gap-1.5"
       >
         <div
           className={cn(
-            'flex-[3] overflow-hidden rounded-l-full bg-[rgb(var(--gx-text-rgb)/0.12)]',
-            labels ? 'h-2' : 'h-1.5'
+            'flex-[3] overflow-hidden bg-[rgb(var(--gx-text-rgb)/0.12)]',
+            phases ? 'h-2 rounded-l-full' : 'h-1.5 rounded-full'
           )}
         >
           <span
@@ -38,9 +44,9 @@ export function Track({
             style={{ width: `${pct > 0 ? Math.max(pct, 1.5) : 0}%` }}
           />
         </div>
-        <div className={cn('gx-track-wait flex-[2] rounded-r-full', labels ? 'h-2' : 'h-1.5')} />
+        {phases && <div className="gx-track-wait h-2 flex-[2] rounded-r-full" />}
       </div>
-      {labels && (
+      {phases && (
         <div className="mt-2.5 flex flex-wrap gap-x-1.5 gap-y-1 whitespace-nowrap text-[12.5px] font-semibold leading-snug">
           <p className="flex flex-[3] items-center gap-2 text-[var(--gx-text)]">
             <span aria-hidden className="relative flex h-2.5 w-2.5 shrink-0">

@@ -1,6 +1,7 @@
 import type { RfpGuide } from '@/components/AIMode/rfpGuide';
 import type { FundPanelCopy } from '@/components/RfpLanding/LiveRfpActions';
-import { TAX_LINE } from './rfp';
+import { formatUsdShort } from '@/components/RfpLanding/liveRfp';
+import { RAISE, TAX_LINE } from './rfp';
 
 /**
  * The page's own words. No call text exists yet: ResearchHub is making the
@@ -11,10 +12,8 @@ import { TAX_LINE } from './rfp';
  * Written 2026-11-30. Every figure carries its source (`[[key]]`), and each
  * was checked that day against the source itself: the PubMed abstract for
  * the papers, the article for NPR, the manual for the USPTO, and the
- * registry record for the ambroxol trial. The row was reworded on
- * 2026-12-01 after review, with the RECOVERY abstract read again: it names
- * the Medical Research Council and the National Institute for Health
- * Research as its funders, "and others".
+ * registry record for the ambroxol trial. The FDA's page on off-label use
+ * was read on 2026-12-21.
  *
  * Whose choices these are, for the requester to confirm or change:
  * - The scope ("any drug whose patent has expired, tested for a new use")
@@ -109,31 +108,31 @@ export const IDEAS_HEAD: Headline = { text: 'Why nobody tests an old', emphasis:
 export const IDEA_LINE_LABEL: string | null = null;
 
 /**
- * One chain, each step following from the one before: the patent ends, so a
- * trial stops paying, so the trials go without money, and public money has
- * paid for one before. Each name is a plain statement its own text proves,
- * and each icon is a picture of its name.
+ * Four reasons, and nothing else: each name answers the headline's question
+ * ("nobody tests an old drug because ..."), its text proves the name, and
+ * its icon is a picture of the name. What follows from nobody testing (the
+ * trials still waiting for money) belongs with the drugs, not here.
  */
 export const IDEAS: Idea[] = [
   {
     id: 'patent-ends',
-    name: 'The patent runs out',
-    says: 'A patent gives one company twenty years from filing to sell a drug alone[[uspto]]. After that, anyone may make it.',
+    name: 'Its patent has run out',
+    says: 'A patent gives one company twenty years from filing to sell a drug alone[[uspto]]. After that anyone may make it, so no one company has much reason to study it.',
+  },
+  {
+    id: 'costs-millions',
+    name: 'A trial costs millions',
+    says: 'The trials that win a drug its approval cost a median of $19 million each[[moore]]. A company needs a way to earn that back.',
   },
   {
     id: 'no-return',
-    name: 'A trial no longer pays',
-    says: 'The trials that win a drug its approval cost a median of $19 million each[[moore]]. With every maker selling the same pill, whoever pays cannot earn it back.',
+    name: 'Whoever pays cannot earn it back',
+    says: 'If the trial works, every maker of the pill can sell more of it, not only the one that paid.',
   },
   {
-    id: 'unfunded',
-    name: 'So the trials go unfunded',
-    says: 'A six-year trial of metformin against ageing, in 3,000 people, was still looking for its money in 2024[[npr]].',
-  },
-  {
-    id: 'public-money',
-    name: 'Public money has paid before',
-    says: 'In 2020 it paid for the British trial that found dexamethasone, an old steroid, cut deaths among COVID-19 patients on ventilators by about a third[[recovery]].',
+    id: 'prescribed-anyway',
+    name: 'Doctors can prescribe it anyway',
+    says: 'Once a drug is approved for one use, US doctors may generally prescribe it for others[[fda]]. Nobody has to run the trial first.',
   },
 ];
 
@@ -174,7 +173,7 @@ export const ITEMS: Item[] = [
   {
     n: 2,
     title: 'Metformin, against ageing',
-    text: 'In UK health records, people with diabetes who started on metformin outlived matched people without diabetes[[bannister]]. Records cannot show that the drug was the cause. The trial that could is the one still waiting for its money.',
+    text: 'In UK health records, people with diabetes who started on metformin outlived matched people without diabetes[[bannister]]. Records cannot show that the drug was the cause. A six-year trial in 3,000 people could, but in 2024 it was still looking for its money[[npr]].',
     lines: [
       { label: MADE_FOR, text: 'Type 2 diabetes.' },
       {
@@ -339,8 +338,10 @@ export const TIMELINE = [
 export const GUIDE_SUMMARY =
   'Clinical trials of drugs whose patents have expired, tested for a new use that no company has a reason to pay for. Rapamycin is the lead example.';
 
-/** What the call offers, where the grant's own amount would mislead. None yet. */
-export const GUIDE_FUNDING_LABEL: string | null = null;
+/** What the call offers: its goal, since the grant's own amount reads as money in hand. */
+export const GUIDE_FUNDING_LABEL: string | null = RAISE
+  ? `${formatUsdShort(RAISE.goalUsd)} goal`
+  : null;
 
 export const PROPOSAL_GUIDE: RfpGuide = {
   summary: GUIDE_SUMMARY,
@@ -368,7 +369,7 @@ export const FUND_PANEL: FundPanelCopy = {
   ...(TAX_LINE ? { taxLine: TAX_LINE } : {}),
 };
 
-/** "Talk to us": shown only on a raise, which this page is not. */
+/** "Talk to us": shown once `TALK_TO_TEAM` holds a booking link. */
 export const TALK = {
   title: 'Talk to us',
   text: 'For a larger gift, or a question about how the money is used.',
@@ -449,16 +450,10 @@ export const REFERENCES: Reference[] = [
     url: 'https://doi.org/10.1001/jamainternmed.2018.3931',
   },
   {
-    key: 'npr',
+    key: 'fda',
     label:
-      'Aubrey, “A cheap drug may slow down aging. A study will determine if it works”, NPR, 22 April 2024',
-    url: 'https://www.npr.org/sections/health-shots/2024/04/22/1245872510/a-cheap-drug-may-slow-down-aging-a-study-will-determine-if-it-works',
-  },
-  {
-    key: 'recovery',
-    label:
-      'RECOVERY Collaborative Group, “Dexamethasone in Hospitalized Patients with Covid-19”, New England Journal of Medicine, 2021',
-    url: 'https://doi.org/10.1056/NEJMoa2021436',
+      'US Food and Drug Administration, “Understanding Unapproved Use of Approved Drugs ‘Off Label’”, 2018',
+    url: 'https://www.fda.gov/patients/learn-about-expanded-access-and-other-treatment-options/understanding-unapproved-use-approved-drugs-label',
   },
   {
     key: 'sehgal',
@@ -477,6 +472,12 @@ export const REFERENCES: Reference[] = [
     label:
       'Bannister et al., “Can people with type 2 diabetes live longer than those without?”, Diabetes, Obesity and Metabolism, 2014',
     url: 'https://doi.org/10.1111/dom.12354',
+  },
+  {
+    key: 'npr',
+    label:
+      'Aubrey, “A cheap drug may slow down aging. A study will determine if it works”, NPR, 22 April 2024',
+    url: 'https://www.npr.org/sections/health-shots/2024/04/22/1245872510/a-cheap-drug-may-slow-down-aging-a-study-will-determine-if-it-works',
   },
   {
     key: 'harrison2014',

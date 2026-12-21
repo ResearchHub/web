@@ -23,16 +23,20 @@ export type HomeTab = 'rfps' | 'proposals' | 'funders' | 'scientists';
 /** Amplitude cuts a string property value at 1024 characters. */
 const PROMPT_MAX_CHARS = 1000;
 
-/** Which page an event came from: one of the two homepages, or the Square at `/start`. */
-export type EventAudience = HomeAudience | 'start';
+/**
+ * Where an event came from: one of the two homepages, the Square at `/start`,
+ * or the prompt under the top bar's +, which is on every page.
+ */
+export type EventAudience = HomeAudience | 'start' | 'top_bar';
 
-/** Which page its parts are on. HomePage, and the Square, set it for everything under them. */
+/** Where its parts are. HomePage, the Square and the top bar's + set it for everything under them. */
 export const HomeAudienceContext = createContext<EventAudience>('visitor');
 
 /**
  * Every event the homepage sends, and what each one carries. Each also says
- * which page it came from (`audience`: `visitor` for the landing page,
- * `member` for the members' homepage, `start` for the Square at `/start`) and whether the person was signed in
+ * where it came from (`audience`: `visitor` for the landing page, `member`
+ * for the members' homepage, `start` for the Square at `/start`, `top_bar`
+ * for the prompt under the top bar's +) and whether the person was signed in
  * when it happened: a visitor who later signs up has their earlier events
  * joined to their account, so the user id cannot tell the two apart
  * afterwards. Contribute and Apply on an RFP card also send the RFP funnel's
@@ -70,7 +74,7 @@ function homeEvents(audience: EventAudience, signedIn: boolean) {
     /** Contribute on a card, before the panel asks for an amount. Same `id` and `position`. */
     contributeClicked: (kind: HomeCardKind, id: number, position: number) =>
       log(LogEvent.HOME_CONTRIBUTE_CLICKED, { kind, id, position }),
-    /** The landing page switched to the funders' or the scientists' side. */
+    /** The hero, or the top bar's +, switched to the funders' or the scientists' side. */
     tabSwitched: (tab: HomeTab) => log(LogEvent.HOME_TAB_SWITCHED, { tab }),
     /** `tab`: which list was sorted, since both offer Newest. */
     sortChanged: (tab: HomeTab, sort: string) => log(LogEvent.HOME_SORT_CHANGED, { tab, sort }),

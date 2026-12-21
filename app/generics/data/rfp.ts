@@ -4,6 +4,7 @@ import {
   statusLabel,
   type LiveRfpView,
 } from '@/components/RfpLanding/liveRfp';
+import { DISCUSSION_TAB, type RfpTabsConfig } from '@/components/RfpLanding/tabs/tabs';
 import type { Work } from '@/types/work';
 
 /**
@@ -22,15 +23,28 @@ export function rfpPostId(preview?: string | string[]): number | null {
 }
 
 /**
+ * The page's tabs once its RFP is loaded: the call, the discussion (the RFP
+ * post's comments), the proposals and, on phones, the activity, each at its
+ * own address under /generics.
+ */
+export const TABS: RfpTabsConfig = { base: '/generics', discussion: DISCUSSION_TAB };
+
+/**
  * Everything the page shows about the RFP: the amount raised, the funder,
  * the backers, the status and the counts all come from the live post, so a
  * change made on the RFP shows here with no change to the page.
  */
 export type RfpView = LiveRfpView;
 
-/** The page's live figures from the RFP post, or a call that has not opened. */
+/**
+ * The page's live figures from the RFP post, or a call that has not opened.
+ * The RFP is listed with its goal as its award, which is money still to be
+ * raised, so only what backers have given counts as raised, and no one is
+ * named as having funded it.
+ */
 export function rfpView(work: Work | null): RfpView {
-  return liveRfpView(work);
+  const rfp = liveRfpView(work);
+  return RAISE ? { ...rfp, funder: null, amountUsd: 0, totalUsd: rfp.raisedUsd } : rfp;
 }
 
 /**
@@ -50,10 +64,10 @@ export function callStatus(rfp: RfpView): string {
  * money that reaches the nonprofit fund is deductible, not a ResearchHub
  * balance. Set it to null for a pool that does not qualify.
  *
- * TODO(launch): confirmed for this pool by <who>, <date>; or "none: this
- * pool makes no tax claim", decided by <who>, <date>.
+ * None: nobody has confirmed it for this pool, and the RFP does not take
+ * gifts from donor-advised funds (2026-12-21).
  */
-export const TAX_LINE: string | null = 'Tax deductible on qualifying contributions';
+export const TAX_LINE: string | null = null;
 
 /**
  * For a page that raises money toward a goal: the target and the date
@@ -65,16 +79,19 @@ export const TAX_LINE: string | null = 'Tax deductible on qualifying contributio
  * With a raise the hero's box leads with what has been raised toward the
  * goal on a two-part track, the fund button comes first and is the filled
  * one, the bar shows the track, and "Talk to us" appears before the FAQs.
+ * The funder is not named above the headline: that would read as the goal
+ * already being met.
  */
 export interface Raise {
   goalUsd: number;
-  /** The date the raising ends, ISO: "2027-01-31". */
-  goalBy: string;
+  /** The date the raising ends, ISO: "2027-01-31". Leave it out for an open-ended raise. */
+  goalBy?: string;
   /** One word for the second phase, what the money pays for: "Experiments". */
   phaseTwo: string;
 }
 
-export const RAISE: Raise | null = null;
+/** Set by Kobe Attias, 21 December 2026: a $500k goal, open-ended. */
+export const RAISE: Raise | null = { goalUsd: 500_000, phaseTwo: 'Trials' };
 
 /** Share of the goal raised, 0 to 100. */
 export function raisedPercent(rfp: RfpView, raise: Raise): number {

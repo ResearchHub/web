@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { HomePage } from '@/components/Home/HomePage';
+import { SCICON_STRIP_CLOSED_COOKIE } from '@/constants/scicon';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
   title: 'Fund research. Or get yours funded.',
@@ -10,6 +12,7 @@ export const metadata: Metadata = buildOpenGraphMetadata({
 });
 
 /** What `/` serves a signed-out visitor; proxy.ts sends them here and members to app/page.tsx. */
-export default function LandingPage() {
-  return <HomePage audience="visitor" />;
+export default async function LandingPage() {
+  const sciconClosed = (await cookies()).has(SCICON_STRIP_CLOSED_COOKIE);
+  return <HomePage audience="visitor" sciconClosed={sciconClosed} />;
 }

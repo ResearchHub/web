@@ -229,7 +229,7 @@ function CoverCard({ cover }: { readonly cover: Exclude<HeroCover, { generic: un
   );
 }
 
-/** The Publish menu's icons, so a stand-in card names the same thing the menu starts. */
+/** Stand-in cards, each with the icon of what it starts: an RFP or a proposal. */
 const GENERIC = {
   proposal: {
     icon: FUNDING_KIND_ICON.proposal,

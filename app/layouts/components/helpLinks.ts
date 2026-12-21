@@ -39,6 +39,7 @@ export const FOOTER_LINKS = [
   { label: 'Token', href: '/token' },
   { label: 'Agents', href: '/agents' },
   { label: 'Give', href: '/give' },
+  { label: 'SciCon', href: '/scicon' },
   ...ABOUT_LINKS,
 ];
 

@@ -26,7 +26,8 @@
   {
     "slug": "generics",
     "envVar": "GENERICS_RFP_POST_ID",
-    "productionPostId": null
+    "productionPostId": 34098,
+    "discussion": "discussion"
   },
   {
     "slug": "connectome",
@@ -41,7 +42,8 @@
   {
     "slug": "megaliths",
     "envVar": "MEGALITHS_RFP_POST_ID",
-    "productionPostId": null
+    "productionPostId": 34097,
+    "discussion": "discussion"
   },
   {
     "slug": "fanzor",
