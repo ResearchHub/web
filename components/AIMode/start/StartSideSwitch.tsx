@@ -25,7 +25,7 @@ export function StartSideSwitch({
   readonly disabled?: boolean;
 }) {
   return (
-    <div role="group" aria-label="What you are here to do" className="flex gap-6 tablet:!gap-9">
+    <fieldset aria-label="What you are here to do" className="flex min-w-0 gap-6 tablet:!gap-9">
       {FUNDING_DRAFT_OPTIONS.map(({ id, intent, title }) => {
         const selected = intent === value;
         return (
@@ -50,6 +50,6 @@ export function StartSideSwitch({
           </button>
         );
       })}
-    </div>
+    </fieldset>
   );
 }

@@ -110,6 +110,72 @@ interface ChatComposerProps {
 /** The count of characters shows once this few are left. */
 const COUNTER_ROOM = 1000;
 
+interface SendButtonProps {
+  /** Left out, it can't be pressed. */
+  readonly onPress?: () => void;
+  readonly onStop: () => void;
+  readonly busy: boolean;
+  readonly canStop: boolean;
+  readonly voiceActive: boolean;
+  readonly filesReady: boolean;
+  /** What it says, in place of the round arrow. */
+  readonly label?: string;
+  /** Its colours while it can be pressed. */
+  readonly className?: string;
+}
+
+/** The button at the end of the row: Stop while there is a turn to stop, else Send. */
+function SendButton({
+  onPress,
+  onStop,
+  busy,
+  canStop,
+  voiceActive,
+  filesReady,
+  label,
+  className = 'bg-primary-500 text-white hover:bg-primary-600',
+}: SendButtonProps) {
+  if (busy && canStop) {
+    return (
+      <button
+        type="button"
+        onClick={onStop}
+        title="Stop the assistant"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600"
+      >
+        <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+        <span className="sr-only">Stop</span>
+      </button>
+    );
+  }
+
+  let title = label ? undefined : 'Send message';
+  if (voiceActive) title = 'Finish your recording first';
+  else if (!filesReady) title = 'Waiting for attached files';
+
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      disabled={!onPress}
+      title={title}
+      className={cn(
+        'flex shrink-0 items-center justify-center transition-colors',
+        label
+          ? 'h-10 gap-2 whitespace-nowrap rounded-xl px-4 text-[14.5px] font-semibold disabled:opacity-50'
+          : 'h-8 w-8 rounded-full',
+        // In words, it keeps its colour, paler, while it can't be pressed.
+        onPress || label ? className : 'bg-gray-100 text-gray-400',
+        !onPress && 'cursor-not-allowed'
+      )}
+    >
+      {label ?? <span className="sr-only">Send</span>}
+      {!label && <ArrowUp className="h-4 w-4" aria-hidden="true" />}
+      {label && !busy && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+    </button>
+  );
+}
+
 /**
  * Message input. The draft is owned by the parent so it survives failed sends
  * (409 races, validation errors) and chat switches.
@@ -180,12 +246,10 @@ export function ChatComposer({
   const filesReady = attachments?.ready ?? true;
   const hasContent = value.trim().length > 0 || (attachments?.sendableAlone ?? false);
   // Sending mid-recording would leave the spoken words behind.
-  const canSend = !disabled && !sendDisabled && !busy && !voiceActive && hasContent && filesReady;
-  const canAskForWords = !disabled && !busy && !voiceActive && !hasContent && filesReady;
-  const press = canSend ? onSend : canAskForWords ? onSendEmpty : undefined;
-  let sendTitle = sendLabel ? undefined : 'Send message';
-  if (voiceActive) sendTitle = 'Finish your recording first';
-  else if (!filesReady) sendTitle = 'Waiting for attached files';
+  const free = !disabled && !busy && !voiceActive && filesReady;
+  const send = sendDisabled ? undefined : onSend;
+  const action = hasContent ? send : onSendEmpty;
+  const press = free ? action : undefined;
   const waitingElsewhere = attachments?.waitingElsewhere ?? 0;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -362,39 +426,16 @@ export function ChatComposer({
                 disabled={disabled || (busy && !canStop)}
               />
             )}
-            {busy && canStop ? (
-              <button
-                type="button"
-                onClick={onStop}
-                title="Stop the assistant"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600"
-              >
-                <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                <span className="sr-only">Stop</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={press}
-                disabled={!press}
-                title={sendTitle}
-                className={cn(
-                  'flex shrink-0 items-center justify-center transition-colors',
-                  sendLabel
-                    ? 'h-10 gap-2 whitespace-nowrap rounded-xl px-4 text-[14.5px] font-semibold disabled:opacity-50'
-                    : 'h-8 w-8 rounded-full',
-                  // In words, it keeps its colour, paler, while it can't be pressed.
-                  press || sendLabel
-                    ? (sendClassName ?? 'bg-primary-500 text-white hover:bg-primary-600')
-                    : 'bg-gray-100 text-gray-400',
-                  !press && 'cursor-not-allowed'
-                )}
-              >
-                {sendLabel ?? <span className="sr-only">Send</span>}
-                {!sendLabel && <ArrowUp className="h-4 w-4" aria-hidden="true" />}
-                {sendLabel && !busy && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-              </button>
-            )}
+            <SendButton
+              onPress={press}
+              onStop={onStop}
+              busy={busy}
+              canStop={canStop}
+              voiceActive={voiceActive}
+              filesReady={filesReady}
+              label={sendLabel}
+              className={sendClassName}
+            />
           </div>
         </div>
       </div>

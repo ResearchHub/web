@@ -169,7 +169,7 @@ export function useAIModeChat(): AIModeChatState {
     if (urlIntent) rememberIntent(urlIntent);
   }, [urlIntent, rememberIntent]);
   const intent = urlIntent ?? rememberedIntent;
-  const [pickedGrant, setSelectedGrant] = useState<SelectedGrantDetails | null>(null);
+  const [pickedGrant, setPickedGrant] = useState<SelectedGrantDetails | null>(null);
   // It answers a proposal: switched to an RFP of the user's own, the start
   // screen sets it aside, and has it again on the way back.
   const selectedGrant = intent === 'need_funding' ? pickedGrant : null;
@@ -189,7 +189,7 @@ export function useAIModeChat(): AIModeChatState {
     if (urlGrantId == null) return;
     const handedOff = readHandedOffRfp(urlGrantId);
     if (!handedOff) return;
-    setSelectedGrant(handedOff);
+    setPickedGrant(handedOff);
     const guide = readHandedOffRfpGuide(urlGrantId);
     setHandedOffGuide(guide ? { grantId: urlGrantId, guide } : null);
     AnalyticsService.logEvent(LogEvent.RFP_APPLY_STARTED, {
@@ -262,7 +262,7 @@ export function useAIModeChat(): AIModeChatState {
     try {
       const note = await createDraft();
       rememberWorkspaceView(note.id, 'document');
-      setSelectedGrant(null);
+      setPickedGrant(null);
       selectTarget(documentTarget(note.id, 'new'));
     } catch {
       toast.error('Couldn’t start the draft. Please try again.');
@@ -288,7 +288,7 @@ export function useAIModeChat(): AIModeChatState {
         });
       }
       // The RFP went with the draft it was picked for.
-      setSelectedGrant(null);
+      setPickedGrant(null);
       setSentHandOff((sent) => (sent && sent.noteId == null ? { ...sent, noteId: note.id } : sent));
       setStartedChatId(created.conversation_id);
       selectTarget(documentTarget(note.id, created.conversation_id));
@@ -572,7 +572,7 @@ export function useAIModeChat(): AIModeChatState {
     anyTurnActive,
     intent,
     selectedGrant,
-    setSelectedGrant,
+    setSelectedGrant: setPickedGrant,
     rfpGuide,
     starterPrompt,
     openChat,
