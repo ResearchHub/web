@@ -12,6 +12,7 @@ import type { FeedEntry, FeedGrantContent, FeedPostContent } from '@/types/feed'
 import type { FundingPool } from '@/types/grant';
 import { isHubEditorOrModerator } from '@/utils/permissions';
 import { ListHeading, ShowMoreButton, SortButtons } from '../ListControls';
+import { CARD_GRID_WIDE } from '../OpenFundingCard';
 import { OpenFundingGrid, RFP_SORTS, type RfpSort } from '../OpenFundingGrid';
 import { ProposalGrid } from '../proposals/ProposalGrid';
 import { PROPOSAL_SORTS, type ProposalSort } from '../proposals/useOpenProposals';
@@ -21,9 +22,6 @@ import { useSeenOnce } from '../useSeenOnce';
 import { FeaturedRfp } from './FeaturedRfp';
 import { FUND_HERO, FUND_SECTIONS } from './fundCopy';
 import { WhyGive } from './WhyGive';
-
-/** Three across on a wide screen, two on a tablet, one on a phone. */
-const FUND_GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2 right-sidebar:!grid-cols-3';
 
 /** The proposal sorts, Most raised first: what a funder browsing wants to see moving. */
 const FUND_PROPOSAL_SORTS = [
@@ -195,7 +193,7 @@ export function FundPage({ showAllRfps = false }: { readonly showAllRfps?: boole
             openFunding={{ entries: others, isLoading: openFunding.isLoading }}
             sort={rfpSort}
             page="fund"
-            gridClassName={FUND_GRID}
+            gridClassName={CARD_GRID_WIDE}
             coversFirst={false}
           />
         </section>
@@ -218,7 +216,7 @@ export function FundPage({ showAllRfps = false }: { readonly showAllRfps?: boole
         <ProposalGrid
           proposals={raisingNow}
           page="fund"
-          gridClassName={FUND_GRID}
+          gridClassName={CARD_GRID_WIDE}
           skeletonCount={PROPOSALS_PAGE}
         />
         <ShowMoreButton
@@ -236,7 +234,7 @@ export function FundPage({ showAllRfps = false }: { readonly showAllRfps?: boole
           page="fund"
           empty="No closed RFPs yet."
           coversFirst={false}
-          gridClassName={FUND_GRID}
+          gridClassName={CARD_GRID_WIDE}
         />
         <ShowMoreButton
           hasMore={closed.hasMore}

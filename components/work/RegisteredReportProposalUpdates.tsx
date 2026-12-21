@@ -1,5 +1,4 @@
 import { CommentFeed } from '@/components/Comment/CommentFeed';
-import { Alert } from '@/components/ui/Alert';
 
 interface RegisteredReportProposalUpdatesProps {
   sourceProposalId: number;
@@ -10,9 +9,9 @@ export function RegisteredReportProposalUpdates({
 }: Readonly<RegisteredReportProposalUpdatesProps>) {
   return (
     <div className="mt-6 space-y-6">
-      <Alert variant="info">
-        These updates were posted for the proposal submission that led to this Registered Report.
-      </Alert>
+      <p className="text-[13.5px] leading-5 text-gray-500">
+        Posted on the funded proposal this report came from.
+      </p>
       <CommentFeed
         documentId={sourceProposalId}
         unifiedDocumentId={null}

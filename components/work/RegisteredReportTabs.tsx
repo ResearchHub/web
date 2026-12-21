@@ -1,24 +1,33 @@
 'use client';
 
-import { Bell, FileInput, Star } from 'lucide-react';
 import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Tabs } from '@/components/ui/Tabs';
+import { Tabs, type Tab } from '@/components/ui/Tabs';
+import type { PeerReview } from '@/types/work';
 import { buildRegisteredReportUrl } from '@/utils/registeredReportRoute';
+import { cn } from '@/utils/styles';
+import { TabFaces, reviewerFaces } from './TabFaces';
 
 interface RegisteredReportTabsProps {
   reportId: number;
   slug: string;
   hasSourceProposal: boolean;
-  reviewCount: number;
+  /** The funded proposal's assessed reviews, which the Reviews tab lists. */
+  peerReviews: PeerReview[];
   updateCount: number;
 }
 
+/**
+ * Report, Reviews and Updates over the reading column, stuck to the top as it
+ * scrolls, as a proposal's tabs are. Reviews and Updates are the funded
+ * proposal's, so they show only when the reader can open it. Each tab is its
+ * own address.
+ */
 export function RegisteredReportTabs({
   reportId,
   slug,
   hasSourceProposal,
-  reviewCount,
+  peerReviews,
   updateCount,
 }: Readonly<RegisteredReportTabsProps>) {
   const pathname = usePathname();
@@ -37,68 +46,33 @@ export function RegisteredReportTabs({
     router.prefetch(`${reportHref}/reviews`);
   }, [hasSourceProposal, reportHref, router]);
 
-  const tabs = [
-    {
-      id: 'report',
-      href: reportHref,
-      label: (
-        <div className="flex items-center">
-          <FileInput className="h-4 w-4 mr-2" />
-          <span>Report</span>
-        </div>
-      ),
-    },
+  const tabs: Tab[] = [
+    { id: 'report', label: 'Report', href: reportHref },
     ...(hasSourceProposal
       ? [
           {
-            id: 'updates',
-            href: `${reportHref}/updates`,
-            label: (
-              <div className="flex items-center">
-                <Bell
-                  className={`h-4 w-4 mr-2 ${
-                    activeTab === 'updates' ? 'text-primary-500' : 'text-gray-500'
-                  }`}
-                />
-                <span>Updates</span>
-                <span
-                  className={`ml-2 py-0.5 px-2 rounded-full text-xs ${
-                    activeTab === 'updates'
-                      ? 'bg-primary-100 text-primary-600'
-                      : 'bg-gray-100 text-gray-600'
-                  }`}
-                >
-                  {updateCount}
-                </span>
-              </div>
-            ),
-          },
-          {
             id: 'reviews',
+            label: 'Reviews',
             href: `${reportHref}/reviews`,
-            label: (
-              <div className="flex items-center">
-                <Star
-                  className={`h-4 w-4 mr-2 ${
-                    activeTab === 'reviews' ? 'text-primary-500' : 'text-gray-500'
-                  }`}
-                />
-                <span>Peer Reviews</span>
-                <span
-                  className={`ml-2 py-0.5 px-2 rounded-full text-xs ${
-                    activeTab === 'reviews'
-                      ? 'bg-primary-100 text-primary-600'
-                      : 'bg-gray-100 text-gray-600'
-                  }`}
-                >
-                  {reviewCount}
-                </span>
-              </div>
-            ),
+            count: peerReviews.length,
+            after: <TabFaces faces={reviewerFaces(peerReviews)} />,
           },
+          { id: 'updates', label: 'Updates', href: `${reportHref}/updates`, count: updateCount },
         ]
       : []),
   ];
 
-  return <Tabs tabs={tabs} activeTab={activeTab} onTabChange={() => {}} className="border-b-0" />;
+  return (
+    <div
+      className={cn(
+        'sticky z-20 -mx-4 mt-1 bg-white px-4 transition-[top] duration-300 tablet:!mx-0 tablet:!mt-4 tablet:!px-0',
+        // As ProposalTabs: under the phone top bar while it shows, at the very
+        // top once it slides away, and at the top from tablet up.
+        'top-0 group-data-[top-bar-hidden]/shell:top-[calc(var(--top-bar-height)*-1)]',
+        'tablet:!top-0'
+      )}
+    >
+      <Tabs variant="page" activeTab={activeTab} onTabChange={() => {}} tabs={tabs} />
+    </div>
+  );
 }
