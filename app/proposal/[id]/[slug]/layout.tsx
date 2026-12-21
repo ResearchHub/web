@@ -12,9 +12,9 @@ import { FundPanelProvider } from '@/components/Funding/FundPanelContext';
 import { RecommendedDafGrants } from '@/components/Funding/RecommendedDafGrants';
 import { ProposalByline } from '@/components/work/ProposalByline';
 import { ProposalTabs } from '@/components/work/ProposalTabs';
+import { ProposalUpdates } from '@/components/work/ProposalUpdates/ProposalUpdates';
 import { ProposalActionBar } from '@/components/work/ProposalActionBar';
 import { ProposalCategory } from '@/components/work/ProposalCategory';
-import { ProposalLatestUpdates } from '@/components/work/ProposalLatestUpdates';
 import { ProposalOutline } from '@/components/work/ProposalOutline';
 import { ProposalSidebar } from '@/components/work/ProposalSidebar';
 import { ProposalDiscussion } from '@/components/work/ProposalActivity/ProposalDiscussion';
@@ -98,13 +98,9 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
               <RecommendedDafGrants fundraiseId={metadata.fundraising.id} isOnPhone />
             )}
             <ProposalTabs work={work} metadata={metadata} updatesCount={authorPosts.length} />
+            {/* The newest updates over the proposal, from the fetch above. */}
+            <ProposalUpdates work={work} fundraise={metadata.fundraising} updates={authorPosts} />
             <Suspense>{children}</Suspense>
-            {/* The newest updates, from the fetch above. */}
-            <ProposalLatestUpdates
-              work={work}
-              updates={authorPosts.slice(0, 3)}
-              updatesCount={authorPosts.length}
-            />
             {/* The contents, in the margin left of the text. */}
             <ProposalOutline />
             <ProposalActionBar
