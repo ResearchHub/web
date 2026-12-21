@@ -28,7 +28,7 @@ export const SOURCES: Source[] = [
   {
     id: 2,
     label: 'Tegmark, “Importance of quantum decoherence in brain processes”, Phys. Rev. E, 2000',
-    url: 'https://arxiv.org/abs/quant-ph/0005025',
+    url: 'https://arxiv.org/abs/quant-ph/9907009',
   },
   {
     id: 3,
@@ -56,8 +56,8 @@ export const SOURCES: Source[] = [
   {
     id: 7,
     label:
-      'Derakhshani et al., Physics of Life Reviews, 2022 (the underground result and Penrose’s own version of collapse)',
-    url: 'https://arxiv.org/pdf/2111.13490',
+      'Derakhshani et al., “At the crossroad of the search for spontaneous radiation and the Orch OR consciousness theory”, Physics of Life Reviews, 2022',
+    url: 'https://doi.org/10.1016/j.plrev.2022.05.004',
   },
   {
     id: 8,
@@ -237,6 +237,12 @@ export const SOURCES: Source[] = [
     label:
       'Casali, …, Tononi, Massimini, “A theoretically based index of consciousness independent of sensory processing and behavior”, Science Translational Medicine, 2013',
     url: 'https://doi.org/10.1126/scitranslmed.3006294',
+  },
+  {
+    id: 40,
+    label:
+      'Huang et al., “Brain-penetrant microtubule-stabilizer epothilone B delays isoflurane-induced unconsciousness in mice”, Neuropharmacology, 2026',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/41519196/',
   },
 ];
 
@@ -439,7 +445,7 @@ export const TIMELINE: Moment[] = [
   {
     year: '2000',
     kind: 'objection',
-    text: 'Quantum states in the brain should decohere within about 10⁻¹³ s, far too fast to matter. Orch OR’s authors dispute the model.',
+    text: 'Tegmark estimates that a superposition in a microtubule would lose coherence in about 10⁻¹³ s. Orch OR’s authors dispute his model.',
     cite: 'Tegmark, Phys. Rev. E',
     sources: [2, 3],
     person: {
@@ -542,7 +548,7 @@ export const TIMELINE: Moment[] = [
   {
     year: '2024',
     kind: 'evidence',
-    text: 'Rats given a microtubule-stabilising drug took about a minute longer to go under with an anesthetic. A small study, not yet replicated.',
+    text: 'Under isoflurane anesthesia, eight rats took about a minute longer on average to lose their righting reflex after receiving epothilone B.',
     cite: 'Khan, Wiest et al., eNeuro',
     sources: [11],
     person: { name: 'Sana Khan' },
@@ -603,7 +609,7 @@ export const QUESTIONS: Question[] = [
     name: 'Anesthesia',
     question: 'Do anesthetics switch off consciousness through microtubules?',
     known:
-      'Rats given a microtubule-stabilising drug took about a minute longer to go under (2024), and xenon isotopes with nuclear spin were weaker anesthetics in mice (2018). Neither result has been replicated.',
+      'One lab found that rats and mice given epothilone B, a drug that stabilises microtubules, could right themselves for longer under isoflurane. In a separate mouse study, xenon isotopes with nuclear spin appeared less potent when combined with isoflurane.',
     countsFor: 'Both effects replicate across labs and anesthetics.',
     countsAgainst: 'Replications fail, or ordinary pharmacology explains them.',
     figure: {
@@ -614,7 +620,7 @@ export const QUESTIONS: Question[] = [
         { label: 'Oscillation', tone: 'a' },
       ],
     },
-    sources: [11, 12],
+    sources: [11, 12, 40],
     funded: [
       {
         href: '/proposal/33257/drugging-the-hard-problem-with-general-anesthetics',
@@ -663,7 +669,7 @@ export const QUESTIONS: Question[] = [
     name: 'Quantum states in microtubules',
     question: 'Do microtubules hold quantum states at body temperature, in living cells?',
     known:
-      'In the lab, light energy travels further along microtubules than expected (2023), and tryptophan networks in tubulin radiate together, a quantum optical effect called superradiance (2024). Neither has been seen in a neuron.',
+      'In lab tests, light energy travelled further along microtubules than a standard model predicted. Once tubulin formed microtubules, it also re-emitted a larger share of the light it absorbed. Superradiance could explain that increase.',
     countsFor: 'The same effects measured in living neurons, and replicated.',
     countsAgainst: 'They vanish in cells, or a classical model explains them.',
     figure: {
@@ -683,12 +689,12 @@ export const QUESTIONS: Question[] = [
     name: 'Decoherence',
     question: 'How long can a quantum state survive in a warm, wet brain?',
     known:
-      'Estimates run from 10⁻¹³ s to 10⁻⁵–10⁻⁴ s, against the roughly 25 ms the theory first needed. Nobody has measured it in a neuron.',
+      'Tegmark estimated 10⁻¹³ s for a wave of electric charge in two places at once. Hagan and colleagues estimated 10⁻⁵–10⁻⁴ s for much smaller shifts of atomic nuclei in tubulin. Neither study measured these times in neurons.',
     countsFor: 'A measured lifetime near 10⁻⁵ s or longer.',
     countsAgainst: 'A measured lifetime near 10⁻¹³ s.',
     figure: {
       caption:
-        'The two published estimates on one clock: how long a state in two places at once lasts among jostling water molecules before it settles into one place.',
+        'Both models estimate how quickly a quantum state loses coherence. An early version of Orch OR required it to last about 25 ms.',
       legend: [
         { label: 'Place A', tone: 'a' },
         { label: 'Place B', tone: 'b' },
