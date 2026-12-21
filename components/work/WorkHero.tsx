@@ -29,7 +29,15 @@ interface WorkHeroProps {
  * it all. Below 1024px the picture goes under the text as a 3:1 strip. A
  * click on the picture opens it full screen.
  */
-export function WorkHero({ lead, badges, actions, title, byline, image, imageAlt }: WorkHeroProps) {
+export function WorkHero({
+  lead,
+  badges,
+  actions,
+  title,
+  byline,
+  image,
+  imageAlt,
+}: Readonly<WorkHeroProps>) {
   const [isImageOpen, setIsImageOpen] = useState(false);
 
   return (

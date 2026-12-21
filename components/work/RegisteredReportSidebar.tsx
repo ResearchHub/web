@@ -137,18 +137,19 @@ export function RegisteredReportSidebar({
                     <p className="text-[12.5px] font-medium text-gray-500">
                       {STEP_LABELS[step.stage]}
                     </p>
-                    {href && step.title ? (
+                    {href && step.title && (
                       <Link
                         href={href}
                         className="line-clamp-2 text-[14px] font-medium leading-snug text-gray-900 hover:text-primary-700"
                       >
                         {step.title}
                       </Link>
-                    ) : step.stage === 'proposal' && !step.exists ? (
+                    )}
+                    {step.stage === 'proposal' && !step.exists && (
                       <p className="text-[14px] leading-snug text-gray-500">
                         Restricted or unavailable to you
                       </p>
-                    ) : null}
+                    )}
                   </div>
                 </li>
               );

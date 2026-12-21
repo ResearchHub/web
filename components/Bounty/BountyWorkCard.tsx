@@ -135,7 +135,9 @@ export const BountyWorkCard: FC<BountyWorkCardProps> = ({ entry, onNavigate }) =
   // else's bounty is one reward, however they split it.
   const rewardWord = isFoundation && isReviewBounty ? 'per review' : 'reward';
 
-  const ctaLabel = isQuestion ? 'Answer' : isReviewBounty ? 'Add review' : 'Solve';
+  let ctaLabel = 'Solve';
+  if (isQuestion) ctaLabel = 'Answer';
+  else if (isReviewBounty) ctaLabel = 'Add review';
 
   const handleNavigate = () => {
     onNavigate?.();

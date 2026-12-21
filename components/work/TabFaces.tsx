@@ -22,7 +22,7 @@ export function reviewerFaces(peerReviews: PeerReview[] | undefined): TabFace[] 
 }
 
 /** Faces beside a page tab's count, as the consciousness page's tabs show theirs. */
-export function TabFaces({ faces }: { faces: TabFace[] }) {
+export function TabFaces({ faces }: { readonly faces: TabFace[] }) {
   if (faces.length === 0) return null;
   return (
     <>

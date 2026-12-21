@@ -12,10 +12,14 @@ const LINK_CLASS =
 /** One editor: face, name, role and where they work, then how to reach them. */
 function EditorTile({ editor }: { readonly editor: Editor }) {
   const email = editor.socialLinks.email;
-  const copyEmail = () => {
+  const copyEmail = async () => {
     if (!email) return;
-    navigator.clipboard.writeText(email);
-    toast.success(`Copied ${email}`);
+    try {
+      await navigator.clipboard.writeText(email);
+      toast.success(`Copied ${email}`);
+    } catch {
+      toast.error('Could not copy the email address.');
+    }
   };
 
   return (

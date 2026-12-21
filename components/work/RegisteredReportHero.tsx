@@ -49,7 +49,7 @@ export function RegisteredReportHero({
   peerReviews,
   reviewsUrl,
   proposalUrl,
-}: RegisteredReportHeroProps) {
+}: Readonly<RegisteredReportHeroProps>) {
   const { title, stage } = splitReportStage(work.title);
   const lead = work.authors[0]?.authorProfile;
   const score = averageScore(peerReviews);

@@ -16,8 +16,10 @@ import {
 } from '@/components/Home/OpenFundingCard';
 import { CARD_BYLINE, CardAuthor } from '@/components/Home/proposals/OpenProposalCard';
 import { splitReportStage } from '@/components/work/lib/reportStage';
+import { useCurrencyPreference } from '@/contexts/CurrencyPreferenceContext';
 import type { FeedEntry, FeedPostContent } from '@/types/feed';
 import { formatTimestamp } from '@/utils/date';
+import { formatRSC } from '@/utils/number';
 import { buildAuthorUrl } from '@/utils/url';
 import { cn } from '@/utils/styles';
 import { buildJournalV2FeedItemViewModel } from './lib/journalV2FeedItem';
@@ -35,6 +37,7 @@ export function RegisteredReportCard({
   readonly entry: FeedEntry;
   readonly onOpen?: () => void;
 }) {
+  const { showUSD } = useCurrencyPreference();
   const view = buildJournalV2FeedItemViewModel(entry);
   if (!view) return null;
 
@@ -43,7 +46,7 @@ export function RegisteredReportCard({
   const profileHref = author?.id ? buildAuthorUrl(author.id) : null;
   const { title } = splitReportStage(content.title);
   const fundraise = content.fundraise;
-  const raised = fundraise?.amountRaised.usd ?? 0;
+  const raised = fundraise?.amountRaised[showUSD ? 'usd' : 'rsc'] ?? 0;
   const funders = fundraise?.contributors.numContributors ?? 0;
   const score = view.reviewSummary?.average ?? null;
   const published = entry.timestamp;
@@ -116,9 +119,11 @@ export function RegisteredReportCard({
               <strong
                 className={cn(AMOUNT, MONEY_GREEN, 'text-[18px] font-semibold tracking-tight')}
               >
-                {cardUsd(raised)}
+                {showUSD
+                  ? cardUsd(raised)
+                  : `${formatRSC({ amount: raised, shorten: true, round: true })} RSC`}
               </strong>
-              funded
+              <span>funded</span>
             </p>
           ) : (
             <span />
