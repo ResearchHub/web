@@ -3,6 +3,7 @@
 import type { MouseEvent } from 'react';
 import Image from 'next/image';
 import { VideoThumbnail } from '@/components/Embed/VideoThumbnail';
+import { Avatar } from '@/components/ui/Avatar';
 import type { Comment } from '@/types/comment';
 import { formatTimestamp } from '@/utils/date';
 import { cn } from '@/utils/styles';
@@ -31,9 +32,10 @@ function Figure({
 }
 
 /**
- * One of the authors' updates: its picture or video still on top, then its date,
- * the line it opens with and its first words, larger when it has no picture. On
- * its own in the row it runs the full width, its picture beside the words.
+ * One of the authors' updates: who wrote it and when, always in the top corner,
+ * then its picture or video still, the line it opens with and its first words.
+ * On its own in the row it runs the full width, its picture to the right of the
+ * words.
  */
 export function UpdateCard({
   update,
@@ -47,6 +49,7 @@ export function UpdateCard({
   onOpen: () => void;
   isAlone?: boolean;
 }) {
+  const { createdBy } = update;
   const { title, text, image, video } = getUpdatePreview(update);
   const hasFigure = Boolean(image || video);
 
@@ -63,37 +66,50 @@ export function UpdateCard({
       onClick={open}
       className={cn(
         'flex w-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white text-gray-900 transition-colors hover:border-gray-300 hover:bg-gray-50/60',
-        isAlone ? hasFigure && 'tablet:!flex-row' : 'h-[286px]'
+        isAlone
+          ? hasFigure && 'tablet:!grid tablet:!grid-cols-[1fr_260px] tablet:!grid-rows-[auto_1fr]'
+          : 'h-[252px]'
       )}
     >
+      <div
+        className={cn('flex items-center gap-2 px-3.5 pb-2.5 pt-3.5', isAlone && 'tablet:!px-4')}
+      >
+        <Avatar
+          src={createdBy.authorProfile?.profileImage}
+          alt={createdBy.fullName}
+          size="xs"
+          disableTooltip
+        />
+        <time
+          dateTime={update.createdDate}
+          suppressHydrationWarning
+          className="text-xs font-semibold text-gray-600 first-letter:uppercase"
+        >
+          {formatTimestamp(update.createdDate)}
+        </time>
+      </div>
       {hasFigure && (
         <Figure
           image={image}
           video={video}
           className={cn(
-            'h-[136px] shrink-0 border-b border-gray-100',
+            'h-[96px] shrink-0 border-y border-gray-100',
             isAlone &&
-              'h-[180px] tablet:!h-[220px] tablet:!w-[300px] tablet:!border-b-0 tablet:!border-r'
+              'h-[160px] tablet:!col-start-2 tablet:!row-span-2 tablet:!row-start-1 tablet:!h-[180px] tablet:!border-y-0 tablet:!border-l'
           )}
         />
       )}
-      <span className={cn('flex min-w-0 flex-col gap-1.5 p-4', isAlone && 'tablet:!p-5')}>
-        <time
-          dateTime={update.createdDate}
-          suppressHydrationWarning
-          className="text-[13px] font-semibold leading-[18px] text-gray-600 first-letter:uppercase"
-        >
-          {formatTimestamp(update.createdDate)}
-        </time>
-        {title && (
-          <span className="line-clamp-2 text-base font-semibold leading-[22px]">{title}</span>
+      <span
+        className={cn(
+          'flex min-w-0 flex-col gap-1 px-3.5 pb-3.5 text-sm leading-5',
+          hasFigure && 'pt-2.5',
+          isAlone && 'tablet:!px-4 tablet:!pb-4 tablet:!pt-0'
         )}
+      >
+        {title && <span className="line-clamp-2 font-semibold">{title}</span>}
         <span
           className={cn(
-            'whitespace-pre-line break-words',
-            hasFigure && !isAlone
-              ? 'text-sm leading-[21px] text-gray-700'
-              : 'text-base leading-6 text-gray-900',
+            'whitespace-pre-line break-words text-gray-700',
             textLines({ hasFigure, hasTitle: Boolean(title), isAlone })
           )}
         >
