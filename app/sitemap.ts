@@ -99,6 +99,7 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/effective-altruism`, changeFrequency: 'monthly', priority: 0.7 },
   { url: `${SITE_URL}/endowment`, changeFrequency: 'weekly', priority: 0.6 },
   { url: `${SITE_URL}/agents`, changeFrequency: 'monthly', priority: 0.6 },
+  { url: `${SITE_URL}/scicon`, changeFrequency: 'monthly', priority: 0.6 },
   { url: `${SITE_URL}/about`, changeFrequency: 'monthly', priority: 0.5 },
   { url: `${SITE_URL}/changelog`, changeFrequency: 'weekly', priority: 0.4 },
   { url: `${SITE_URL}/wallet`, changeFrequency: 'monthly', priority: 0.5 },

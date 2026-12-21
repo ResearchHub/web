@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { BadgeCheck, HandHeart, Star } from 'lucide-react';
+import { BadgeCheck, HandHeart, Play, Star } from 'lucide-react';
 import { cn } from '@/utils/styles';
 
 /**
@@ -7,7 +7,14 @@ import { cn } from '@/utils/styles';
  * the list: what you'll find there, drawn in the site's own pieces. Static, so
  * opening the menu fetches nothing but these few images.
  */
-export type ExploreVisualKey = 'funding' | 'give' | 'peer-review' | 'journal' | 'token' | 'agents';
+export type ExploreVisualKey =
+  | 'funding'
+  | 'give'
+  | 'peer-review'
+  | 'journal'
+  | 'token'
+  | 'agents'
+  | 'scicon';
 
 const FRAME = 'relative h-[104px] overflow-hidden rounded-lg ring-1 ring-black/5';
 
@@ -164,6 +171,15 @@ function Agents() {
   );
 }
 
+/** SciCon's title card: the talks on /scicon. */
+function Scicon() {
+  return (
+    <div className={cn(FRAME, 'bg-violet-950')}>
+      <Image src="/scicon/og.jpg" alt="" fill sizes="224px" className="object-cover" />
+    </div>
+  );
+}
+
 const VISUALS: Record<ExploreVisualKey, () => React.JSX.Element> = {
   funding: Funding,
   give: Give,
@@ -171,6 +187,7 @@ const VISUALS: Record<ExploreVisualKey, () => React.JSX.Element> = {
   journal: Journal,
   token: Token,
   agents: Agents,
+  scicon: Scicon,
 };
 
 export function ExploreVisual({ name }: { readonly name: ExploreVisualKey }) {
@@ -280,6 +297,18 @@ function GiveTile() {
   );
 }
 
+/** SciCon's title card, to play. */
+function SciconTile() {
+  return (
+    <div className={cn(TILE, 'items-center justify-center bg-violet-950')}>
+      <Image src="/scicon/og.jpg" alt="" fill sizes="96px" className="object-cover" />
+      <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/90 shadow-sm">
+        <Play className="ml-px h-3 w-3 fill-violet-800 text-violet-800" aria-hidden="true" />
+      </span>
+    </div>
+  );
+}
+
 const TILES: Record<ExploreVisualKey, () => React.JSX.Element> = {
   funding: FundingTile,
   give: GiveTile,
@@ -287,6 +316,7 @@ const TILES: Record<ExploreVisualKey, () => React.JSX.Element> = {
   journal: JournalTile,
   token: TokenTile,
   agents: AgentsTile,
+  scicon: SciconTile,
 };
 
 export function ExploreTile({ name }: { readonly name: ExploreVisualKey }) {

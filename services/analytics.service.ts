@@ -76,6 +76,11 @@ export const LogEvent = {
   HOME_TAB_SWITCHED: 'home_tab_switched',
   HOME_SORT_CHANGED: 'home_sort_changed',
   HOME_ACTIVITY_OPENED: 'home_activity_opened',
+  // SciCon (/scicon): a talk started, with `talk` (its speaker's slug) and `from`
+  // (`player`, the play button, or `card`, one of the talks below it); and a click
+  // on the homepage's SciCon strip.
+  SCICON_TALK_PLAYED: 'scicon_talk_played',
+  SCICON_HOME_STRIP_CLICKED: 'scicon_home_strip_clicked',
 } as const;
 
 export type LogEventValue = (typeof LogEvent)[keyof typeof LogEvent];

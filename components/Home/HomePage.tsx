@@ -11,6 +11,7 @@ import { HomeAudienceContext, useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS, type HomeAudience } from './homeLayout';
 import { HomeHeroBand } from './hero/HomeHeroBand';
 import { MarketSection } from './MarketSection';
+import { SciconStrip } from './SciconStrip';
 import { useOpenFunding } from './useOpenFunding';
 
 /**
@@ -23,7 +24,14 @@ import { useOpenFunding } from './useOpenFunding';
  * after the cards. A row of footer links ends the page, under
  * a dark band with one line about ResearchHub and Sign up for a visitor.
  */
-export function HomePage({ audience }: { readonly audience: HomeAudience }) {
+export function HomePage({
+  audience,
+  sciconClosed,
+}: {
+  readonly audience: HomeAudience;
+  /** Whether this browser has closed the SciCon strip. */
+  readonly sciconClosed: boolean;
+}) {
   const { user, isLoading: isUserLoading } = useUser();
   const router = useRouter();
   const analytics = useHomeAnalytics(audience);
@@ -58,6 +66,7 @@ export function HomePage({ audience }: { readonly audience: HomeAudience }) {
           <div className={cn('grid grid-cols-1 items-start gap-x-9', HOME_COLUMNS)}>
             <div className="min-w-0">
               <HomeHeroBand />
+              <SciconStrip closed={sciconClosed} />
               <div className="mt-10 tablet:!mt-12">
                 <MarketSection openFunding={openFunding} />
               </div>

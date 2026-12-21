@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { HomePage } from '@/components/Home/HomePage';
+import { SCICON_STRIP_CLOSED_COOKIE } from '@/constants/scicon';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
   title: 'Open Science Community & Research Platform',
@@ -14,6 +16,7 @@ export const metadata: Metadata = buildOpenGraphMetadata({
  * Process. proxy.ts sends visitors to the landing page instead. The feed is
  * at `/activity`.
  */
-export default function MemberHomePage() {
-  return <HomePage audience="member" />;
+export default async function MemberHomePage() {
+  const sciconClosed = (await cookies()).has(SCICON_STRIP_CLOSED_COOKIE);
+  return <HomePage audience="member" sciconClosed={sciconClosed} />;
 }
