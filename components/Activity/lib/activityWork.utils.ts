@@ -14,7 +14,8 @@ import {
 import { formatCurrency } from '@/utils/currency';
 import { formatReviewScore, toOptionalNumber } from '@/utils/number';
 import { awardRaisedLabel, isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
-import { getGrantBadgeAmount, type FundingPool } from '@/types/grant';
+import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
+import { getGrantBadgeAmount, isGrantActive, type FundingPool } from '@/types/grant';
 import type {
   ActivityAction,
   FeedBountyContent,
@@ -304,16 +305,35 @@ function resolveGrantBudget(
   return null;
 }
 
+/** The goal an open RFP raises toward, in the reader's currency, or null when it raises none. */
+function resolveGrantGoal(
+  work: ActivityWork,
+  showUSD: boolean,
+  exchangeRate: number
+): string | null {
+  if (!work.grant || !isGrantActive(work.grant)) return null;
+  const goalUsd = getRaisingGoalUsd(work.id);
+  if (goalUsd == null) return null;
+  if (showUSD) return formatAmount(goalUsd, showUSD, exchangeRate, true);
+  return exchangeRate > 0
+    ? formatAmount(goalUsd / exchangeRate, showUSD, exchangeRate, true)
+    : null;
+}
+
 function presentGrant(
   base: WorkCardPresentation,
+  work: ActivityWork,
   grant: NonNullable<ActivityWork['grant']>,
   showUSD: boolean,
   exchangeRate: number
 ): WorkCardPresentation {
   const stats: WorkCardStat[] = [];
+  const goal = resolveGrantGoal(work, showUSD, exchangeRate);
   const budget = resolveGrantBudget(grant, showUSD, exchangeRate);
 
-  if (budget != null) {
+  if (goal != null) {
+    stats.push({ label: 'Raising', value: goal, accent: true });
+  } else if (budget != null) {
     stats.push({ label: 'Available', value: budget, accent: true });
   }
   stats.push({
@@ -361,7 +381,7 @@ export function getWorkCardPresentation(
     return presentFundraise(base, work.fundraise, showUSD, exchangeRate, entry);
   }
   if (slot === 'grant' && work.grant) {
-    return presentGrant(base, work.grant, showUSD, exchangeRate);
+    return presentGrant(base, work, work.grant, showUSD, exchangeRate);
   }
   if (slot === 'bounty' && work.bounty) {
     return presentBounty(base, work.bounty, showUSD, exchangeRate);
@@ -462,6 +482,8 @@ function getSlotStat(
   }
 
   if (slot === 'grant' && work.grant) {
+    const goal = resolveGrantGoal(work, showUSD, exchangeRate);
+    if (goal) return { label: 'Raising', value: goal, tone: 'ask' };
     const budget = resolveGrantBudget(work.grant, showUSD, exchangeRate);
     return budget
       ? {
