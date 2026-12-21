@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { wallStones } from '../art/riso-wall';
+import { cn } from '@/utils/styles';
 
 /**
  * The two inks of the print: a deep purple and a warm orange, overprinting
@@ -48,7 +49,7 @@ type Fill = 'bright-lo' | 'bright-hi' | 'dark-lo' | 'none';
  * From tablet up it fills the hero and sits to the right of the words; on
  * phones it sits under the top bar, above them.
  */
-export function RisoArt() {
+export function RisoArt({ underTabs = false }: { underTabs?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const hostRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -228,7 +229,11 @@ export function RisoArt() {
     <div
       ref={hostRef}
       aria-hidden
-      className="mg-riso-in absolute inset-x-0 top-16 h-[calc(40svh-4rem)] min-h-[216px] overflow-hidden tablet:inset-0 tablet:h-auto"
+      className={cn(
+        'mg-riso-in absolute inset-x-0 h-[calc(40svh-4rem)] min-h-[216px] overflow-hidden tablet:inset-0 tablet:h-auto',
+        // On phones it clears the hero's own header; with the tabs, the bar is above the hero.
+        underTabs ? 'top-0' : 'top-16'
+      )}
     >
       <svg
         ref={svgRef}

@@ -127,6 +127,7 @@ export function HeroPeople({
   noun,
   theme,
   ringClass = 'ring-[var(--rp-ground-2)]',
+  noBackers = 'Be the first backer',
   className,
 }: {
   rfp: Pick<LiveRfpView, 'backers' | 'backerCount' | 'proposals' | 'proposalCount'>;
@@ -134,6 +135,8 @@ export function HeroPeople({
   theme: string | ProposalsTheme;
   /** The faces' rings: the box's own ground. */
   ringClass?: string;
+  /** What stands in for the count before anyone has added to the funding. */
+  noBackers?: string;
   className?: string;
 }) {
   return (
@@ -146,16 +149,20 @@ export function HeroPeople({
       )}
     >
       <span className="flex items-center gap-2">
-        <span className="flex tablet:hidden">
-          <BackerFaces backers={rfp.backers} size={22} max={2} ringClass={ringClass} />
-        </span>
-        <span className="hidden tablet:flex">
-          <BackerFaces backers={rfp.backers} size={24} max={4} ringClass={ringClass} />
-        </span>
+        {rfp.backers.length > 0 && (
+          <>
+            <span className="flex tablet:hidden">
+              <BackerFaces backers={rfp.backers} size={22} max={2} ringClass={ringClass} />
+            </span>
+            <span className="hidden tablet:flex">
+              <BackerFaces backers={rfp.backers} size={24} max={4} ringClass={ringClass} />
+            </span>
+          </>
+        )}
         <span className="tabular-nums">
           {rfp.backerCount > 0
             ? plural(rfp.backerCount, { one: 'backer', many: 'backers' })
-            : 'Be the first backer'}
+            : noBackers}
         </span>
       </span>
       {rfp.proposalCount > 0 ? (
@@ -341,12 +348,15 @@ export function BackersPanel({
   rfp,
   theme,
   amountClass,
+  amountLabel = 'Raised so far',
   action,
 }: {
   rfp: Pick<LiveRfpView, 'totalUsd' | 'funder' | 'backers' | 'backerCount' | 'rfpHref'>;
   theme: string | ProposalsTheme;
   /** The big amount's classes: the page's display face. */
   amountClass: string;
+  /** What the amount is, for a call whose funder put it all up and raises nothing. */
+  amountLabel?: string;
   action?: ReactNode;
 }) {
   const top = rfp.backers.slice(0, 8);
@@ -357,7 +367,7 @@ export function BackersPanel({
       style={themeStyle(theme)}
       className="rounded-[20px] border border-[color:var(--rp-line)] bg-[var(--rp-ground-2)] p-6 tablet:p-7"
     >
-      <p className="text-[14px] text-[var(--rp-mute)]">Raised so far</p>
+      <p className="text-[14px] text-[var(--rp-mute)]">{amountLabel}</p>
       <p
         className={cn(
           'mt-1 text-[48px] leading-none tabular-nums text-[var(--rp-text)]',
@@ -436,6 +446,7 @@ export function RfpProposalsSection({
   apply,
   fund,
   pool = true,
+  amountLabel,
   asTab = false,
 }: {
   rfp: Pick<
@@ -456,6 +467,8 @@ export function RfpProposalsSection({
   apply?: ReactNode;
   fund?: ReactNode;
   pool?: boolean;
+  /** The panel's words over the amount, in place of "Raised so far". */
+  amountLabel?: string;
   /** The Proposals tab, where it is the whole page and not a section among others. */
   asTab?: boolean;
 }) {
@@ -489,6 +502,7 @@ export function RfpProposalsSection({
               rfp={rfp}
               theme={theme}
               amountClass={displayClass}
+              amountLabel={amountLabel}
               action={marked(fund)}
             />
           </div>

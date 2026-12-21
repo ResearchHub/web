@@ -22,9 +22,9 @@ const LABELS: Record<string, string> = { cast: 'Cast', carved: 'Carved' };
  * start (or with `?megaliths-art=off`) the hero keeps its plain ground and
  * still reads.
  */
-export function HeroArt({ hero }: { hero: HeroId }) {
+export function HeroArt({ hero, underTabs = false }: { hero: HeroId; underTabs?: boolean }) {
   // The riso print is drawn in SVG, not on a canvas.
-  return hero === 'riso' ? <RisoArt /> : <CanvasArt hero={hero} />;
+  return hero === 'riso' ? <RisoArt underTabs={underTabs} /> : <CanvasArt hero={hero} />;
 }
 
 function CanvasArt({ hero }: { hero: Exclude<HeroId, 'riso'> }) {
