@@ -17,7 +17,7 @@ import {
 import { SHOW_DRAFTS_EVENT } from '@/components/Funding/dashboard/DraftsCarousel';
 import { usePendingCounts } from '@/components/Moderators/PendingCountsContext';
 import { Avatar } from '@/components/ui/Avatar';
-import { BaseMenu } from '@/components/ui/form/BaseMenu';
+import { BaseMenu, MENU_ROW } from '@/components/ui/form/BaseMenu';
 import { Icon } from '@/components/ui/icons';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { useFundingNotes } from '@/contexts/FundingNotesContext';
@@ -27,7 +27,6 @@ import type { User } from '@/types/user';
 import { signOutUser } from '@/utils/auth';
 import { formatBadgeCount, formatRSC } from '@/utils/number';
 import { cn } from '@/utils/styles';
-import { MENU_ROW } from '../components/HelpMenuItems';
 import { CurrencyRow, MenuGroup, MenuLink } from './TopNavMenuParts';
 
 const COUNT_PILL =

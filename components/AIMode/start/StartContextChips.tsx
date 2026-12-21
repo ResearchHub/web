@@ -43,7 +43,12 @@ export function StartContextChips({
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {user && <ProfileChip key={user.id} />}
-      {showGrant && <RfpChip selectedGrant={selectedGrant} onSelectGrant={onSelectGrant} />}
+      {showGrant && (
+        // On the profile's row for as long as a few words of the RFP's title fit there.
+        <div className="flex min-w-0 flex-1 basis-28">
+          <RfpChip selectedGrant={selectedGrant} onSelectGrant={onSelectGrant} />
+        </div>
+      )}
     </div>
   );
 }

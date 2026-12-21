@@ -16,7 +16,6 @@ import { useTopBarSlot } from '@/contexts/TopBarSlotContext';
 import { useUser } from '@/contexts/UserContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
-import { HelpBarButton } from '../components/HelpBarButton';
 import { PublishPopover } from '../PublishPopover';
 import { TopBarBackButton, TopBarBackSpace, backFallbackAt } from './TopBarBack';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
@@ -40,12 +39,12 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
  * right under the bar, and search off for visitors, whom that page leads to
- * its prompt and Sign up. A detail page (an RFP, a proposal, a profile...)
- * gets its way back here, left of the logo (TopBarBack); from tablet up other
- * pages keep its place empty, so the logo never shifts, while phones start the
- * logo at the left edge. The workspace keeps
- * the bar to the document it has open, its own controls, the help ? and the
- * account (see TopBarSlotContext).
+ * its prompt and Sign up. A detail page (an RFP, a proposal, a profile...) and
+ * the workspace get their way back here, left of the logo (TopBarBack); from
+ * tablet up other pages keep its place empty, so the logo never shifts, while
+ * phones start the logo at the left edge. The workspace keeps the rest of the
+ * bar to the document it has open, its own controls and the account (see
+ * TopBarSlotContext).
  */
 export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home' }) {
   const { user, isLoading } = useUser();
@@ -89,9 +88,13 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
       >
         <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
           {/* From tablet up the way back's place is kept on every page, so the
-              logo stays put when a detail page shows it; phones keep the logo
-              at the left edge instead. */}
-          {backFallback ? <TopBarBackButton fallbackHref={backFallback} /> : <TopBarBackSpace />}
+              logo stays put when a page shows it; phones keep the logo at the
+              left edge instead. */}
+          {backFallback ? (
+            <TopBarBackButton fallbackHref={backFallback} flaskAlone={inWorkspace} />
+          ) : (
+            <TopBarBackSpace />
+          )}
           {/* Phones get the flask alone; from tablet up, the full logo, or the
               flask beside what the workspace has open. */}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
@@ -124,9 +127,6 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
           )}
 
           {slot?.trailing && <div className="flex shrink-0 items-center">{slot.trailing}</div>}
-
-          {/* The workspace's panes fill the screen, so its help is up here. */}
-          {inWorkspace && <HelpBarButton />}
 
           {user && !inWorkspace && (
             <>

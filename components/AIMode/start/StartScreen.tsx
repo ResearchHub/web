@@ -2,25 +2,26 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
-import { startTagline } from '../copy';
 import { ConciergeCard } from './ConciergeCard';
 import { HowItWorksCard, HowItWorksSteps } from './HowItWorks';
+import { StartSideSwitch } from './StartSideSwitch';
 import { VisibilityNote } from './VisibilityNote';
 
 interface StartScreenProps {
-  readonly greeting: string;
   /**
-   * Which side of the money the draft is on, decided by the door the user
-   * came through: the composer's colour, wording and chips follow it.
+   * Which side of the money the draft is on. The door the user came through
+   * names one, and the headline switches it: the composer's words, colour and
+   * chips, and what is under it, follow.
    */
   readonly intent: FundingIntent;
+  readonly onIntentChange: (intent: FundingIntent) => void;
+  /** A draft is on its way: the side is settled. */
+  readonly locked: boolean;
   /**
    * The composer, whose first message creates the draft. For a researcher it
    * carries the profile and RFP chips in its toolbar.
    */
   readonly composer: ReactNode;
-  /** What the picked RFP asks for, when that is not a proposal: "letter of intent". */
-  readonly documentName?: string;
   /** Examples to send, under the composer. */
   readonly presets?: ReactNode;
   /**
@@ -32,35 +33,41 @@ interface StartScreenProps {
 }
 
 /**
- * The screen that starts a new draft: describe the research you want to
- * fund, or the research you need funding for. What the assistant will draft
- * — an RFP or a proposal — was settled by the way in, before a word is
- * typed. One column; the document appears beside the chat once it exists.
+ * The screen that starts a new draft: say what research you want to fund, or
+ * what you need funding to study. The headline is the switch between the two,
+ * and the box under it is the homepage's prompt with everything a chat takes.
+ * It hangs from the top rather than sitting in the middle, so switching never
+ * moves it. One column; the document appears beside the chat once it exists.
  */
 export function StartScreen({
-  greeting,
   intent,
-  documentName,
+  onIntentChange,
+  locked,
   composer,
   presets,
   guide,
 }: StartScreenProps) {
   return (
-    <div className="mx-auto flex min-h-[60vh] w-full max-w-[680px] flex-col justify-center gap-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-serif text-4xl tracking-tight text-gray-900">{greeting}</h2>
-        <p className="text-[15px] text-gray-500">{startTagline(intent, documentName)}</p>
-      </div>
+    <div className="mx-auto w-full max-w-[680px] pt-2 tablet:!pt-[calc(12vh-1.25rem)]">
+      <h2 className="sr-only">Start an RFP or a proposal</h2>
+      <StartSideSwitch value={intent} onChange={onIntentChange} disabled={locked} />
 
-      <div className="-mx-3">{composer}</div>
+      {/* The composer brings 12px of its own on either side and under it. */}
+      <div className="-mx-3 mt-[18px] tablet:!mt-[26px]">{composer}</div>
 
-      {presets && <div className="-mt-2 mb-4">{presets}</div>}
-
-      {/* Under the box, one card each: a funder can talk it through instead;
-          a researcher hears who will see the proposal. */}
-      {intent === 'fund' && <FunderCards />}
-      {intent === 'need_funding' && <VisibilityNote className="-mt-3" />}
-      {intent === 'need_funding' && guide}
+      {/* Under the box, a funder can pick an example or talk it through
+          instead; a researcher hears who will see the proposal. */}
+      {intent === 'fund' ? (
+        <>
+          {presets && <div className="mt-2">{presets}</div>}
+          <FunderCards />
+        </>
+      ) : (
+        <>
+          <VisibilityNote className="mt-1" />
+          {guide && <div className="mt-5">{guide}</div>}
+        </>
+      )}
     </div>
   );
 }
@@ -73,7 +80,7 @@ function FunderCards() {
   const [open, setOpen] = useState(false);
   const stepsId = useId();
   return (
-    <div className="-mt-2 flex flex-col gap-3">
+    <div className="mt-6 flex flex-col gap-3">
       <div className="grid grid-cols-1 gap-3 tablet:grid-cols-2">
         <ConciergeCard />
         <HowItWorksCard
