@@ -1,10 +1,13 @@
 import { faXTwitter } from '@fortawesome/free-brands-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { KeyRound } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import { AuthService } from '@/services/auth.service';
 import { ApiError } from '@/services/types/api';
 import { isValidEmail } from '@/utils/validation';
+import { isPasskeyCancelled } from '@/utils/webauthn';
 import { useAutoFocus } from '@/hooks/useAutoFocus';
+import { usePasskeyLogin, usePasskeySupport } from '@/hooks/usePasskeys';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { useReferral } from '@/contexts/ReferralContext';
 import { Button } from '@/components/ui/Button';
@@ -25,6 +28,8 @@ interface SelectProviderProps {
   callbackUrl?: string;
   /** Why to sign in now, in place of the usual line under the heading. */
   reason?: string;
+  onClose?: () => void;
+  onSuccess?: () => void;
 }
 
 export default function SelectProvider({
@@ -39,9 +44,43 @@ export default function SelectProvider({
   setIsLoading,
   callbackUrl,
   reason,
+  onClose,
+  onSuccess,
 }: SelectProviderProps) {
   const emailInputRef = useAutoFocus<HTMLInputElement>(true);
   const { referralCode } = useReferral();
+  const isPasskeySupported = usePasskeySupport();
+  const { authenticate } = usePasskeyLogin();
+
+  const handlePasskeySignIn = async () => {
+    setError(null);
+    setIsLoading?.(true);
+    let shouldResetLoading = true;
+
+    try {
+      const authToken = await authenticate();
+      const result = await signIn('credentials', { authToken, redirect: false });
+
+      // Check `ok`, not `error`: next-auth reads `error` from the callback URL, which can
+      // still carry `?error=` from an earlier failed Google or X attempt.
+      if (!result?.ok) {
+        setError('Login failed');
+        return;
+      }
+
+      shouldResetLoading = false;
+      onSuccess?.();
+      onClose?.();
+    } catch (err) {
+      if (!isPasskeyCancelled(err)) {
+        setError('Passkey sign-in failed. Try again, or continue with your email.');
+      }
+    } finally {
+      if (shouldResetLoading) {
+        setIsLoading?.(false);
+      }
+    }
+  };
 
   const handleCheckAccount = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -176,6 +215,20 @@ export default function SelectProvider({
           <FontAwesomeIcon icon={faXTwitter} className="h-5 w-5" />
           Continue with X
         </Button>
+        {isPasskeySupported && (
+          <Button
+            type="button"
+            variant="outlined"
+            size="lg"
+            onClick={handlePasskeySignIn}
+            disabled={isLoading}
+            className="mt-3 w-full gap-2.5 font-semibold text-gray-900"
+            data-testid="auth-passkey-continue"
+          >
+            <KeyRound className="h-5 w-5" />
+            Continue with passkey
+          </Button>
+        )}
       </form>
     </div>
   );
