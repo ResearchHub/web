@@ -833,7 +833,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const handlePaymentRequestError = useCallback(
     (message: string, paymentMethod: 'apple_pay' | 'google_pay') => {
       setError(message);
-      AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
+      void AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
         ...analyticsTarget,
         payment_method: paymentMethod,
         error_type: 'stripe',

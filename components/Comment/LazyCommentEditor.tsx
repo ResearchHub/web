@@ -17,7 +17,7 @@ const useCommentEditor = loadLater(() =>
  * that opens the editor as soon as it can; a gray box holds the place of an
  * editor that opens ready to write.
  */
-export function LazyCommentEditor(props: CommentEditorProps) {
+export function LazyCommentEditor(props: Readonly<CommentEditorProps>) {
   const { Component: CommentEditor, hasFailed, load } = useCommentEditor();
   const [isPressed, setIsPressed] = useState(false);
 

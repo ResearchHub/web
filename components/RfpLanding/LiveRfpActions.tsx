@@ -148,7 +148,7 @@ export function LiveRfpActions({
   ]);
 
   const addToPool = useCallback(() => {
-    AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, {
+    void AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, {
       page,
       grant_id: grantId,
       open: canFund,

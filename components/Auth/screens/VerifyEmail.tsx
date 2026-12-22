@@ -19,7 +19,7 @@ export default function VerifyEmail({
   onLinkSent,
   onLogin,
   onBack,
-}: VerifyEmailProps) {
+}: Readonly<VerifyEmailProps>) {
   const { resend, isLoading, error } = useResendVerification();
   const [wasResent, setWasResent] = useState(false);
 
@@ -57,6 +57,10 @@ export default function VerifyEmail({
     );
   }
 
+  let resendLabel = 'Resend the email';
+  if (wasResent) resendLabel = 'Sent again';
+  else if (isLoading) resendLabel = 'Sending...';
+
   return (
     <div>
       <AuthScreenHeader
@@ -76,7 +80,7 @@ export default function VerifyEmail({
         size="lg"
         className="w-full"
       >
-        {wasResent ? 'Sent again' : isLoading ? 'Sending...' : 'Resend the email'}
+        {resendLabel}
       </Button>
       <p className="mt-4 text-sm text-gray-600">
         {wasResent && 'Check your spam folder too. '}

@@ -29,7 +29,7 @@ const LazyKatexMath = dynamic(() =>
  * Maths in a comment. KaTeX loads with the first one: until then the source
  * holds its place, and if KaTeX can't load, the source shows.
  */
-function KatexMath(props: KatexMathProps) {
+function KatexMath(props: Readonly<KatexMathProps>) {
   return (
     <Suspense fallback={<LatexSource {...props} className="invisible" />}>
       <LazyKatexMath {...props} />
