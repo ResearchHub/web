@@ -1,5 +1,5 @@
 import { Avatar } from '@/components/ui/Avatar';
-import { ReviewStars } from '../lib/ReviewExtension';
+import { ReviewStars } from './ReviewStars';
 import { useUser } from '@/contexts/UserContext';
 import { AuthorBadge } from '@/components/ui/AuthorBadge';
 

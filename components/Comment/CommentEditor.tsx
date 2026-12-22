@@ -16,7 +16,7 @@ import { CommentContent } from './lib/types';
 import { useIsMac } from '@/hooks/useIsMac';
 import { CommentEditorBanner } from './components/CommentEditorBanner';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
-import { CollapsedCommentEditor } from './CollapsedCommentEditor';
+import { CollapsedCommentEditor, startsCollapsed } from './CollapsedCommentEditor';
 import { EmbedCarousel } from '@/components/Embed';
 import { extractDocEmbeds } from './lib/embedDoc';
 import { cn } from '@/utils/styles';
@@ -87,7 +87,7 @@ export const CommentEditor = ({
   const isMac = useIsMac();
   const isReview = commentType === 'REVIEW';
   const [isCollapsed, setIsCollapsed] = useState(
-    !isReadOnly && !editing && !autoFocus && (initialContent === '' || initialContent == null)
+    startsCollapsed({ isReadOnly, editing, autoFocus, initialContent })
   );
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
@@ -298,11 +298,11 @@ export const CommentEditor = ({
     setIsCollapsed(true);
   }, [editor, clearDraft, setRating, setSectionRatings]);
 
-  if (!editor) return null;
-
   if (isCollapsed) {
     return <CollapsedCommentEditor commentType={commentType} onExpand={handleExpand} />;
   }
+
+  if (!editor) return null;
 
   const renderEditor = (canReview: boolean, banner: React.ReactNode = null) => (
     <div

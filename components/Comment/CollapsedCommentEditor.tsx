@@ -2,8 +2,19 @@
 
 import { Avatar } from '@/components/ui/Avatar';
 import { useUser } from '@/contexts/UserContext';
+import { useIsHydrated } from '@/hooks/useIsHydrated';
 import { PenLine, Star, User as UserIcon } from 'lucide-react';
 import { CommentType } from '@/types/comment';
+import type { CommentEditorProps } from './CommentEditor';
+
+/** Whether an editor opens as this box: a new comment does, until the writer presses it. */
+export const startsCollapsed = ({
+  isReadOnly,
+  editing,
+  autoFocus,
+  initialContent,
+}: Pick<CommentEditorProps, 'isReadOnly' | 'editing' | 'autoFocus' | 'initialContent'>) =>
+  !isReadOnly && !editing && !autoFocus && !initialContent;
 
 interface CollapsedCommentEditorProps {
   commentType?: CommentType;
@@ -16,7 +27,8 @@ export const CollapsedCommentEditor = ({
   onExpand,
   showStars = true,
 }: CollapsedCommentEditorProps) => {
-  const { user } = useUser();
+  const { user: reader } = useUser();
+  const user = useIsHydrated() ? reader : null;
   const authorProfile = user?.authorProfile;
   const isReview = commentType === 'REVIEW';
   const isAuthorUpdate = commentType === 'AUTHOR_UPDATE';

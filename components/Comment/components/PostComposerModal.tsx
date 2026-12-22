@@ -2,7 +2,7 @@
 
 import { FC } from 'react';
 import { BaseModal } from '@/components/ui/BaseModal';
-import { CommentEditor } from '@/components/Comment/CommentEditor';
+import { LazyCommentEditor } from '@/components/Comment/LazyCommentEditor';
 import type { Comment } from '@/types/comment';
 import type { CommentContent } from '../lib/types';
 
@@ -29,7 +29,7 @@ export const PostComposerModal: FC<PostComposerModalProps> = ({
       maxWidth="md:!max-w-[640px]"
       padding="p-4 sm:p-6"
     >
-      <CommentEditor
+      <LazyCommentEditor
         autoFocus
         commentType="AUTHOR_UPDATE"
         placeholder="Share something with your audience. Paste a YouTube, TikTok, X or LinkedIn link to embed it."

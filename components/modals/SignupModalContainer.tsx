@@ -1,10 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useSession } from 'next-auth/react';
-import SignupPromoModal from '@/components/modals/SignupPromoModal';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { usePathname } from 'next/navigation';
+
+// Loaded with the pop-up: this container is on every page, and the pop-up
+// brings an animation library of its own.
+const SignupPromoModal = dynamic(() => import('@/components/modals/SignupPromoModal'), {
+  ssr: false,
+});
 
 const EXCLUDED_PATHS = [
   '/', // landing page

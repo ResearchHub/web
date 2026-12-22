@@ -10,7 +10,6 @@ import { CurrencyPreferenceProvider } from '@/contexts/CurrencyPreferenceContext
 import { AuthModalProvider } from '@/contexts/AuthModalContext';
 import { UserProvider } from '@/contexts/UserContext';
 import { OrganizationProvider } from '@/contexts/OrganizationContext';
-import { OnchainProvider } from '@/contexts/OnchainContext';
 import { LegacyAuthCookieCleanup } from '@/components/LegacyAuthCookieCleanup';
 import { VerificationProvider } from '@/contexts/VerificationContext';
 import SignupModalContainer from '@/components/modals/SignupModalContainer';
@@ -33,46 +32,44 @@ export function ClientProviders({ children, session }: ClientProvidersProps) {
     <>
       <ApmProvider />
       <LegacyAuthCookieCleanup />
-      <OnchainProvider>
-        <NextAuthProvider session={session}>
-          <ReferralProvider>
-            <AuthModalProvider>
-              <>
-                <UserProvider>
-                  <PendingCountsProvider>
-                    <VerificationProvider>
-                      <ExchangeRateProvider>
-                        <CurrencyPreferenceProvider>
-                          {/* Above the layouts: the top bar's account
-                                menu shows the funding power on every page. */}
-                          <NotificationProvider>
-                            <OrganizationProvider>
-                              {/* Above the layouts: every page's ☰ menu
-                                      lists the drafts, and navigating must
-                                      not fetch them again. */}
-                              <FundingNotesProvider>
-                                <DismissedFeaturesProvider>
-                                  {/* Inside the user providers: the share
-                                          modal's post preview shows the sharer. */}
-                                  <ShareModalProvider>{children}</ShareModalProvider>
-                                  <FeatureNotifications />
-                                  <WelcomeModalContainer />
-                                </DismissedFeaturesProvider>
-                              </FundingNotesProvider>
-                            </OrganizationProvider>
-                          </NotificationProvider>
-                        </CurrencyPreferenceProvider>
-                      </ExchangeRateProvider>
-                    </VerificationProvider>
-                  </PendingCountsProvider>
-                </UserProvider>
-                <SignupModalContainer />
-              </>
-            </AuthModalProvider>
-          </ReferralProvider>
-        </NextAuthProvider>
-        <ToasterProvider />
-      </OnchainProvider>
+      <NextAuthProvider session={session}>
+        <ReferralProvider>
+          <AuthModalProvider>
+            <>
+              <UserProvider>
+                <PendingCountsProvider>
+                  <VerificationProvider>
+                    <ExchangeRateProvider>
+                      <CurrencyPreferenceProvider>
+                        {/* Above the layouts: the top bar's account
+                              menu shows the funding power on every page. */}
+                        <NotificationProvider>
+                          <OrganizationProvider>
+                            {/* Above the layouts: every page's ☰ menu
+                                    lists the drafts, and navigating must
+                                    not fetch them again. */}
+                            <FundingNotesProvider>
+                              <DismissedFeaturesProvider>
+                                {/* Inside the user providers: the share
+                                        modal's post preview shows the sharer. */}
+                                <ShareModalProvider>{children}</ShareModalProvider>
+                                <FeatureNotifications />
+                                <WelcomeModalContainer />
+                              </DismissedFeaturesProvider>
+                            </FundingNotesProvider>
+                          </OrganizationProvider>
+                        </NotificationProvider>
+                      </CurrencyPreferenceProvider>
+                    </ExchangeRateProvider>
+                  </VerificationProvider>
+                </PendingCountsProvider>
+              </UserProvider>
+              <SignupModalContainer />
+            </>
+          </AuthModalProvider>
+        </ReferralProvider>
+      </NextAuthProvider>
+      <ToasterProvider />
     </>
   );
 }

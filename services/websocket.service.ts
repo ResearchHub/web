@@ -1,8 +1,7 @@
 import { getSession } from 'next-auth/react';
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth.config';
 import { EventEmitter } from 'events';
 import { ApiClient } from './client';
+import { getServerAuthToken } from './lib/serverAuthToken';
 
 export enum WebSocketStatus {
   Connecting = 'connecting',
@@ -217,8 +216,7 @@ export class WebSocketService extends EventEmitter {
     try {
       if (typeof window === 'undefined') {
         // Server-side - always get a fresh token
-        const session = await getServerSession(authOptions);
-        return session?.authToken || null;
+        return await getServerAuthToken();
       } else {
         // Client-side - can use cached token
         const cachedToken = ApiClient.getGlobalAuthToken();

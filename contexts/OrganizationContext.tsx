@@ -34,7 +34,9 @@ function OrganizationProvider({ children }: { children: ReactNode }) {
 
   const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [selectedOrg, setSelectedOrg] = useState<Organization | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  // Settled from the start for signed-out visitors, who have none: a change just after
+  // the page loads makes React drop content that is still waiting for its code.
+  const [isLoading, setIsLoading] = useState(status !== 'unauthenticated');
   const [error, setError] = useState<Error | null>(null);
 
   const selectedOrgIdRef = useRef<number | null>(selectedOrg?.id || null);

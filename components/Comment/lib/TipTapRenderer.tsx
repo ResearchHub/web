@@ -1,14 +1,41 @@
 'use client';
 
-import React, { Fragment, ReactNode } from 'react';
+import React, { Fragment, ReactNode, Suspense, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { SectionHeaderProps } from './renderUtils';
-import hljs from 'highlight.js';
-import { useEffect } from 'react';
 import { buildWorkUrl, classifyUrl } from '@/utils/url';
 import { navigateToAuthorProfile } from '@/utils/navigation';
 import { InlineRichLink } from '@/components/Embed';
 import { normalizeRichLinks } from './embedDoc';
-import { BLOCK_MATH_REGEX, INLINE_MATH_REGEX, KatexMath } from './KatexMath';
+import type { KatexMathProps } from './KatexMath';
+
+/** `$...$` inline only — excludes `$$` so display math is not partially eaten. */
+const INLINE_MATH_REGEX = /(?<!\$)\$(?!\$|\d+\$)(.+?)(?<!\$)\$(?!\$|\d)/g;
+
+const BLOCK_MATH_REGEX = /^\$\$([\s\S]+?)\$\$$/;
+
+const LatexSource = ({ latex, className }: KatexMathProps) => (
+  <span className={className}>{latex}</span>
+);
+
+const LazyKatexMath = dynamic(() =>
+  import('./KatexMath').then(
+    (mod) => mod.KatexMath,
+    () => LatexSource
+  )
+);
+
+/**
+ * Maths in a comment. KaTeX loads with the first one: until then the source
+ * holds its place, and if KaTeX can't load, the source shows.
+ */
+function KatexMath(props: KatexMathProps) {
+  return (
+    <Suspense fallback={<LatexSource {...props} className="invisible" />}>
+      <LazyKatexMath {...props} />
+    </Suspense>
+  );
+}
 
 interface TipTapRendererProps {
   content: any;
@@ -246,10 +273,13 @@ const TipTapRenderer: React.FC<TipTapRendererProps> = ({
 
   useEffect(() => {
     // Find all pre code blocks and apply highlighting
-    const codeBlocks = window.document.querySelectorAll('pre code');
-    codeBlocks.forEach((block: Element) => {
-      hljs.highlightElement(block as HTMLElement);
-    });
+    const codeBlocks = window.document.querySelectorAll<HTMLElement>('pre code');
+    if (codeBlocks.length === 0) return;
+    // Few comments have code, so the highlighter loads only for those that do;
+    // if it can't, the code still reads, uncolored.
+    import('highlight.js')
+      .then(({ default: hljs }) => codeBlocks.forEach((block) => hljs.highlightElement(block)))
+      .catch(() => {});
   }, [content]);
 
   return (

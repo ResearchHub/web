@@ -12,6 +12,7 @@ import { AuthorPosts } from '@/components/Comment/components/AuthorPosts';
 import { PostVideoCallout } from './components/PostVideoCallout';
 import { useStorageKey } from '@/utils/storageKeys';
 import { useUser } from '@/contexts/UserContext';
+import { useIsHydrated } from '@/hooks/useIsHydrated';
 import { NewlyCreatedProposalModal } from '@/components/modals/NewlyCreatedProposalModal';
 import { useShareModalContext } from '@/contexts/ShareContext';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
@@ -37,7 +38,8 @@ const ABSTRACT_TITLE = /^(?:\d+[.)]\s*)?abstract\b/i;
 export const FundDocument = ({ work, metadata, content, authorPosts = [] }: FundDocumentProps) => {
   const { activeTab } = useWorkTab();
   const storageKey = useStorageKey('rh-comments');
-  const { user } = useUser();
+  const { user: reader } = useUser();
+  const user = useIsHydrated() ? reader : null;
   const { showShareModal } = useShareModalContext();
   const router = useRouter();
   const searchParams = useSearchParams();

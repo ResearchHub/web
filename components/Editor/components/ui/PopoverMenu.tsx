@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover';
 import { cn } from '@/components/Editor/lib/utils';
-import { icons } from 'lucide-react';
 import { forwardRef } from 'react';
+import { editorIcons, type EditorIconName } from './Icon';
 import { Surface } from './Surface';
 import { Toolbar } from './Toolbar';
 
@@ -73,7 +73,7 @@ export const Item = ({
   isActive,
 }: {
   label: string | React.ReactNode;
-  icon?: keyof typeof icons;
+  icon?: EditorIconName;
   iconComponent?: React.ReactNode;
   close?: boolean;
   disabled?: boolean;
@@ -90,7 +90,7 @@ export const Item = ({
     disabled && 'text-neutral-400 cursor-not-allowed dark:text-neutral-600'
   );
 
-  const IconComponent = icon ? icons[icon] : null;
+  const IconComponent = icon ? editorIcons[icon] : null;
   const IconCustomComponent = iconComponent || null;
 
   const ItemComponent = close ? Popover.Close : 'button';

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { BaseModal } from '@/components/ui/BaseModal';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/form/Input';
-import { CommentEditor } from '@/components/Comment/CommentEditor';
+import { LazyCommentEditor } from '@/components/Comment/LazyCommentEditor';
 import { SessionProvider, useSession } from 'next-auth/react';
 import { Work } from '@/types/work';
 import { PostService } from '@/services/post.service';
@@ -127,7 +127,7 @@ const SessionAwareCommentEditor = (props: any) => {
   const { data: session } = useSession();
 
   if (session) {
-    return <CommentEditor {...props} />;
+    return <LazyCommentEditor {...props} />;
   }
 
   const mockSession = {
@@ -141,7 +141,7 @@ const SessionAwareCommentEditor = (props: any) => {
 
   return (
     <SessionProvider session={mockSession as any}>
-      <CommentEditor {...props} />
+      <LazyCommentEditor {...props} />
     </SessionProvider>
   );
 };

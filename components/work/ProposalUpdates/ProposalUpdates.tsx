@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { CommentEditor } from '@/components/Comment/CommentEditor';
+import { LazyCommentEditor } from '@/components/Comment/LazyCommentEditor';
 import { useAuthorPostComposer } from '@/components/Comment/components/useAuthorPostComposer';
 import { Avatar } from '@/components/ui/Avatar';
 import { useProposalDiscussion } from '@/components/work/ProposalActivity/ProposalDiscussion';
@@ -109,7 +109,7 @@ export function ProposalUpdates({
 
       {composer.isOpen ? (
         <div className="mt-3">
-          <CommentEditor
+          <LazyCommentEditor
             autoFocus
             isSimple
             commentType="AUTHOR_UPDATE"

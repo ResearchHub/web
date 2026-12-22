@@ -3,12 +3,7 @@
 import katex from 'katex';
 import { cn } from '@/utils/styles';
 
-/** `$...$` inline only — excludes `$$` so display math is not partially eaten. */
-export const INLINE_MATH_REGEX = /(?<!\$)\$(?!\$|\d+\$)(.+?)(?<!\$)\$(?!\$|\d)/g;
-
-export const BLOCK_MATH_REGEX = /^\$\$([\s\S]+?)\$\$$/;
-
-interface KatexMathProps {
+export interface KatexMathProps {
   latex: string;
   display?: boolean;
   className?: string;

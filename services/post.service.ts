@@ -6,7 +6,7 @@ import {
   type RawRegisteredReportWorkResponse,
   type RegisteredReportWorkResponse,
 } from '@/types/registeredReport';
-import sanitizeHtml, { Attributes } from 'sanitize-html';
+import type { Attributes } from 'sanitize-html';
 
 interface GetContentOptions {
   cleanIntroEmptyContent?: boolean;
@@ -101,6 +101,10 @@ export class PostService {
       }
 
       let html = await response.text();
+
+      // Imported here: this service is in every page, and the pages that fetch
+      // a body do it on the server.
+      const { default: sanitizeHtml } = await import('sanitize-html');
 
       // Sanitize HTML with allowed tags and attributes
       html = sanitizeHtml(html, {

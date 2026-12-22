@@ -1,6 +1,6 @@
 import { Editor } from '@tiptap/core';
 
-import { icons } from 'lucide-react';
+import type { EditorIconName } from '@/components/Editor/components/ui/Icon';
 
 export interface Group {
   name: string;
@@ -13,7 +13,7 @@ export interface Command {
   label: string;
   description: string;
   aliases?: string[];
-  iconName: keyof typeof icons;
+  iconName: EditorIconName;
   /**
    * Run by the slash-command picker and the `+` insert button — inserts a
    * new node at the cursor or replaces an empty paragraph. Always defined.

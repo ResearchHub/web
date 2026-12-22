@@ -1,6 +1,5 @@
-import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/app/api/auth/[...nextauth]/auth.config';
 import { getSession } from 'next-auth/react';
+import { getServerAuthToken } from './lib/serverAuthToken';
 import { readShared } from './sharedReads';
 import { ApiError } from './types';
 
@@ -38,16 +37,12 @@ export class ApiClient {
   private static async initializeToken(): Promise<string | null> {
     try {
       if (typeof window === 'undefined') {
-        const session = await getServerSession(authOptions);
-        if (session?.authToken) {
-          return session.authToken;
-        }
-      } else {
-        const session = await getSession();
-        if (session?.authToken) {
-          this.globalAuthToken = session.authToken;
-          return session.authToken;
-        }
+        return await getServerAuthToken();
+      }
+      const session = await getSession();
+      if (session?.authToken) {
+        this.globalAuthToken = session.authToken;
+        return session.authToken;
       }
       return null;
     } finally {
