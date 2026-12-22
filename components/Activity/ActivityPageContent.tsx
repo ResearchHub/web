@@ -4,13 +4,15 @@ import { useEffect, useMemo } from 'react';
 import { ActivityFeedList } from './ActivityFeedList';
 import { ActivityPostRow } from './ActivityPostRow';
 import { groupActivityPosts } from './lib/activityGrouping.utils';
+import { DidNotLoad } from '@/components/DidNotLoad';
 import { useActivityFeeds } from '@/contexts/ActivityFeedContext';
 import { useScrollContainer } from '@/contexts/ScrollContainerContext';
 import { isHistoryNavigationTo } from '@/lib/navigationCache';
 
 export function ActivityPageContent() {
   const scrollContainerRef = useScrollContainer();
-  const { entries, isLoading, isLoadingMore, hasMore, loadMore, activate } = useActivityFeeds();
+  const { entries, isLoading, isLoadingMore, hasMore, loadMore, error, retry, activate } =
+    useActivityFeeds();
 
   useEffect(() => {
     activate();
@@ -35,6 +37,7 @@ export function ActivityPageContent() {
       loadMore={loadMore}
       isEmpty={entries.length === 0}
       compactSkeleton
+      emptyState={error && <DidNotLoad what="Activity" onRetry={retry} />}
     >
       {rows.map((row) => (
         <ActivityPostRow key={row.key} row={row} />

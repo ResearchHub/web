@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { PostService } from '@/services/post.service';
-import { handleMissingSlugRedirect } from '@/utils/navigation';
+import { handleMissingSlugRedirect, notFoundOrThrow } from '@/utils/navigation';
 
 interface Props {
   params: Promise<{
@@ -20,7 +20,7 @@ export default async function QuestionRedirectPage({ params }: Props) {
   try {
     question = await PostService.get(id);
   } catch (error) {
-    notFound();
+    notFoundOrThrow(error);
   }
 
   // Redirect to the full URL with slug (outside try-catch)

@@ -46,30 +46,25 @@ export class ActivityService {
   private static readonly DEFAULT_PAGE_SIZE = 20;
 
   private static async fetchActivity(url: string): Promise<ActivityResult> {
-    try {
-      const response = await ApiClient.get<ActivityFeedApiResponse>(url);
+    const response = await ApiClient.get<ActivityFeedApiResponse>(url);
 
-      const entries = markReviewThreads(
-        response.results
-          .map((entry: RawApiFeedEntry) => {
-            try {
-              return transformFeedEntry(entry);
-            } catch {
-              return null;
-            }
-          })
-          .filter((entry): entry is FeedEntry => entry !== null)
-      );
+    const entries = markReviewThreads(
+      response.results
+        .map((entry: RawApiFeedEntry) => {
+          try {
+            return transformFeedEntry(entry);
+          } catch {
+            return null;
+          }
+        })
+        .filter((entry): entry is FeedEntry => entry !== null)
+    );
 
-      return {
-        entries,
-        hasMore: !!response.next,
-        count: response.count ?? entries.length,
-      };
-    } catch (error) {
-      console.error('Error fetching activity feed:', error);
-      return { entries: [], hasMore: false, count: 0 };
-    }
+    return {
+      entries,
+      hasMore: !!response.next,
+      count: response.count ?? entries.length,
+    };
   }
 
   static async getActivity(params?: GetActivityParams): Promise<ActivityResult> {

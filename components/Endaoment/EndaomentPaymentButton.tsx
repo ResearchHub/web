@@ -19,8 +19,8 @@ interface EndaomentPaymentButtonProps {
   readonly connectLabel?: string;
   /** Replaces "Confirm & Pay" once connected. */
   readonly confirmLabel?: string;
-  /** Added to the page Endaoment returns to after connecting. */
-  readonly returnParams?: Record<string, string>;
+  /** The address Endaoment returns to after connecting; this page when left out. */
+  readonly getReturnUrl?: () => string;
 }
 
 /**
@@ -37,7 +37,7 @@ export function EndaomentPaymentButton({
   onConfirm,
   connectLabel,
   confirmLabel = 'Confirm & Pay',
-  returnParams,
+  getReturnUrl,
 }: EndaomentPaymentButtonProps) {
   const { connected, isLoading } = useEndaoment();
 
@@ -58,7 +58,7 @@ export function EndaomentPaymentButton({
         variant="default"
         className="w-full h-12 text-base"
         label={connectLabel}
-        returnParams={returnParams}
+        getReturnUrl={getReturnUrl}
       />
     );
   }

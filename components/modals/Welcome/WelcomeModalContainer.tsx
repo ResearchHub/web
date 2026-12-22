@@ -5,7 +5,8 @@ import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { useUser } from '@/contexts/UserContext';
 import { UserService } from '@/services/user.service';
-import { OPEN_WELCOME_EVENT } from './openWelcome';
+import { isFundReturn } from '@/components/Funding/fundPanelResume';
+import { isWelcomeHeld, OPEN_WELCOME_EVENT } from './openWelcome';
 
 // Loaded only when the card is about to show, so everyone else never downloads it.
 const WelcomeModal = dynamic(() => import('./WelcomeModal').then((m) => m.WelcomeModal), {
@@ -38,7 +39,8 @@ function markSeenHere(userId: number) {
  * Shows the welcome card to a signed-in user who has not been through onboarding yet
  * (`hasCompletedOnboarding` is false), and records that the moment the card shows, not
  * when it is closed, so it never shows twice. It is recorded twice over: on the server,
- * and in this browser, so a failed save never brings it back on the next visit.
+ * and in this browser, so a failed save never brings it back on the next visit. A sign-up
+ * made in order to pay gets it on the next visit instead (`holdWelcome`).
  * `?onboarding`, or anything that calls `openWelcome()` (the homepage's Learn more),
  * opens it for anyone, whatever they have seen.
  */
@@ -56,6 +58,8 @@ export function WelcomeModalContainer() {
   useEffect(() => {
     if (isLoading) return;
     if (isNewUser && userId && shownToUserId.current !== userId) {
+      // Someone who signed up to pay finishes that first.
+      if (isWelcomeHeld() || isFundReturn(window.location.href)) return;
       shownToUserId.current = userId;
       if (!hasSeenHere(userId)) {
         markSeenHere(userId);

@@ -219,6 +219,11 @@ export function OpenFundingGrid({
           imageUrl={contributing.previewImage}
           organization={contributingFunder || undefined}
           isPrize={isAwardMechanism(contributing.grant.fundingMechanism)}
+          returnPath={buildWorkUrl({
+            id: contributing.id,
+            slug: contributing.slug,
+            contentType: 'funding_request',
+          })}
           onContributeSuccess={(pool) => {
             if (pool) setUpdatedPools((pools) => ({ ...pools, [contributing.grant.id]: pool }));
           }}

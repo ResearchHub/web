@@ -283,6 +283,7 @@ export const FeedItemFundraise: FC<FeedItemFundraiseProps> = ({
           onContributeSuccess={handleContributeSuccess}
           fundraise={fundraise}
           proposalTitle={post.title}
+          returnPath={fundingPageUrl}
         />
       )}
     </>

@@ -8,6 +8,7 @@ import { PostDocument } from '@/components/work/PostDocument';
 import { SearchHistoryTracker } from '@/components/work/SearchHistoryTracker';
 import { WorkDocumentTracker } from '@/components/WorkDocumentTracker';
 import { getWorkMetadata } from '@/lib/metadata-helpers';
+import { notFoundOrThrow } from '@/utils/navigation';
 
 interface Props {
   params: Promise<{
@@ -24,7 +25,7 @@ async function getPost(id: string): Promise<Work> {
   try {
     return await PostService.get(id);
   } catch (error) {
-    notFound();
+    notFoundOrThrow(error);
   }
 }
 

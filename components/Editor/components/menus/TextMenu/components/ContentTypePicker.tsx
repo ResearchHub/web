@@ -1,5 +1,4 @@
-import { Icon } from '@/components/Editor/components/ui/Icon';
-import { icons } from 'lucide-react';
+import { Icon, type EditorIconName } from '@/components/Editor/components/ui/Icon';
 import { useMemo } from 'react';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Toolbar } from '@/components/Editor/components/ui/Toolbar';
@@ -13,7 +12,7 @@ export type ContentTypePickerOption = {
   disabled: () => boolean;
   isActive: () => boolean;
   onClick: () => void;
-  icon: keyof typeof icons;
+  icon: EditorIconName;
 };
 
 export type ContentTypePickerCategory = {

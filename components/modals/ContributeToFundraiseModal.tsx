@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect, useMemo, type ReactNode } from 'react';
+import { useSession } from 'next-auth/react';
 import { toast } from 'react-hot-toast';
 import { FundraiseService } from '@/services/fundraise.service';
 import { FundingPoolService } from '@/services/funding-pool.service';
@@ -36,12 +37,14 @@ import { DafGrantInstructions } from '@/components/Funding/DafGrantInstructions'
 import { WireInstructions } from '@/components/Funding/WireInstructions';
 import { AcceptedPaymentMethods } from '@/components/Funding/PaymentMethods';
 import { PanelAmountPicker } from '@/components/Funding/PanelAmountPicker';
-import type { FundPanelResume } from '@/components/Funding/FundPanelContext';
+import { buildFundReturnUrl, type FundPanelResume } from '@/components/Funding/fundPanelResume';
 import {
   FundingThankYou,
   type ThankYouShare,
   type ThankYouStep,
 } from '@/components/Funding/FundingThankYou';
+import { holdWelcome } from '@/components/modals/Welcome/openWelcome';
+import { ApiError } from '@/services/types/api';
 import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { Input } from '@/components/ui/form/Input';
 import { Button } from '@/components/ui/Button';
@@ -107,8 +110,13 @@ interface ContributeModalCommonProps {
   successText?: string;
   /** Panel only: replaces "You added $X to the pool"; gets the amount, e.g. "$1,000". */
   successTitle?: (amount: string) => string;
-  /** Panel only: opens on this method and amount, e.g. back from connecting Endaoment. */
+  /** Panel only: opens on this method and amount, back from signing in or connecting Endaoment. */
   resume?: FundPanelResume | null;
+  /**
+   * For a panel opened from a list: the path of the item's own page. Signing in with Google or X
+   * leaves the page, and only the item's own can reopen the panel. Defaults to the page it's on.
+   */
+  returnPath?: string;
 }
 
 export type ContributeToFundraiseModalProps = ContributeModalCommonProps &
@@ -130,6 +138,8 @@ type ModalView = 'funding' | 'auth' | 'payment' | 'dafProvider' | 'dafGrant' | '
 
 const DEFAULT_AMOUNT_USD = 1000;
 
+const CARD_PROBLEM = "We couldn't charge your card. Try again, or pick another way to pay.";
+
 /**
  * Outer wrapper that lazily provides StripeProvider context.
  *
@@ -141,20 +151,14 @@ const DEFAULT_AMOUNT_USD = 1000;
  * where the modal is rendered but never opened.
  */
 export function ContributeToFundraiseModal(props: ContributeToFundraiseModalProps) {
-  // Track whether the modal has been opened at least once.
-  // Using a ref for the flag (no extra render) and state to trigger the
-  // initial mount when isOpen first becomes true.
-  const hasBeenOpenedRef = useRef(false);
-  const [mountStripe, setMountStripe] = useState(false);
-
-  if (props.isOpen && !hasBeenOpenedRef.current) {
-    hasBeenOpenedRef.current = true;
-    if (!mountStripe) setMountStripe(true);
-  }
+  // State, not a ref: React can throw away the render that first opens the modal (the page is
+  // still hydrating) and start it over, which undoes a state update but not a write to a ref.
+  const [hasBeenOpened, setHasBeenOpened] = useState(props.isOpen);
+  if (props.isOpen && !hasBeenOpened) setHasBeenOpened(true);
 
   // Before modal has ever been opened, render nothing.
   // BaseModal/SwipeableDrawer aren't needed when isOpen has never been true.
-  if (!mountStripe) return null;
+  if (!hasBeenOpened) return null;
 
   const inner = <ContributeToFundraiseModalInner {...props} />;
 
@@ -182,6 +186,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     successText,
     successTitle,
     resume,
+    returnPath,
     isAward: isAwardProp = false,
   } = props;
 
@@ -197,7 +202,12 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   const isAward = !isPoolMode && isAwardProp;
   const poolName = isPoolMode && isAwardProp ? 'prize pool' : 'funding pool';
 
-  const { user, refreshUser, isLoading: isUserLoading } = useUser();
+  const { user, refreshUser, isLoading: isUserLoading, error: accountError } = useUser();
+  const { status: sessionStatus } = useSession();
+  const isSignedIn = !!user;
+  // The account can still be on its way with a session in place, as right after signing in here.
+  const isAccountLoading =
+    isUserLoading || (sessionStatus === 'authenticated' && !user && !accountError);
   const walletAvailability = useWalletAvailability();
   const { exchangeRate } = useExchangeRate();
   const isMobile = useIsMobile();
@@ -244,7 +254,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     raisedBeforeUsd: number;
     fundersBefore: number | null;
   }>({ usd: 0, fromPool: false, method: null, raisedBeforeUsd: 0, fundersBefore: null });
-  /** In the panel, signed out: the method the funder was about to pay with when sent to sign in. */
+  /** The method the funder was about to pay with when sent to sign in, to start on once back. */
   const [pendingMethod, setPendingMethod] = useState<PaymentMethodType | null>(null);
   const [selectedQuickAmount, setSelectedQuickAmount] = useState<number | null>(startQuickAmount);
   const [isSliderControlled, setIsSliderControlled] = useState(false);
@@ -275,9 +285,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       setDafProvider(null);
       setIsWireSent(false);
       setPendingMethod(null);
-      // Back from connecting Endaoment: pick it again, at the amount from before.
-      if (isPanel && resume?.method === 'endaoment') {
-        setDafProvider('ENDAOMENT');
+      // Back from signing in or connecting Endaoment: the same method, at the same amount.
+      if (isPanel && resume) {
+        if (resume.method === 'endaoment') setDafProvider('ENDAOMENT');
+        else setPendingMethod(resume.method);
         if (resume.amountUsd) {
           setAmountUsd(resume.amountUsd);
           setSelectedQuickAmount(resume.amountUsd);
@@ -385,30 +396,63 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
 
   // Track when modal/drawer opens
   useEffect(() => {
-    if (isOpen) {
-      logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_AMOUNT_STEP);
-      // In the panel, a signed-in funder sees the payment methods straight away.
-      if (isPanel && user) logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_STEP);
-    }
+    if (isOpen) logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_AMOUNT_STEP);
     // Only fire when isOpen changes to true, not when amounts change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  // Signed in with the panel open: from the start, by signing in here or in another tab, or once
+  // the page knows the funder again after a round trip. That is the payment step, on the method
+  // they had picked; a wire and a DAF go on to their own screens.
+  useEffect(() => {
+    if (!isOpen || !isSignedIn) return;
+    const isSigningIn = currentView === 'auth';
+    if (isPanel || isSigningIn) {
+      logFunnelStep(
+        LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_STEP,
+        resume ? { resumed: 'true' } : undefined
+      );
+    }
+    if (pendingMethod === 'wire' || pendingMethod === 'daf') {
+      setPendingMethod(null);
+      if (pendingMethod === 'wire') handleWireStart();
+      else setCurrentView('dafProvider');
+    } else if (isSigningIn) {
+      setCurrentView(paymentView);
+    }
+    // Only when the funder opens the panel or signs in, not when amounts or screens change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, isSignedIn]);
+
+  // Signed out, paying starts by signing in; the panel comes back on the same method.
+  const goToSignIn = useCallback(
+    (method: PaymentMethodType | null) => {
+      logFunnelStep(
+        LogEvent.FUNDRAISE_CONTRIBUTION_SIGN_IN_STEP,
+        method ? { payment_method: method } : undefined
+      );
+      holdWelcome();
+      setPendingMethod(method);
+      setCurrentView('auth');
+    },
+    [logFunnelStep]
+  );
+
   const handleContinueToPayment = useCallback(() => {
     if (!user) {
-      setCurrentView('auth');
+      goToSignIn(null);
     } else {
       logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_STEP);
       setCurrentView('payment');
     }
-  }, [user, logFunnelStep]);
+  }, [user, logFunnelStep, goToSignIn]);
 
-  const handleAuthSuccess = useCallback(async () => {
-    logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_STEP);
-    refreshUser?.();
-    // The panel goes back to its one screen, now with the payment methods.
+  // Signed in here. The new session loads the user by itself, and the effect above takes over
+  // once it has; until then the payment methods show as loading.
+  const handleAuthSuccess = useCallback(() => {
+    if (!isPanel) logFunnelStep(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_STEP);
     setCurrentView(paymentView);
-  }, [logFunnelStep, refreshUser, paymentView]);
+  }, [isPanel, logFunnelStep, paymentView]);
 
   // A payment in flight finishes on the panel that started it.
   const handleClose = () => {
@@ -567,23 +611,23 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
           });
 
         if (stripeError) {
-          setError(
-            'We had an issue processing your credit card. Choose a different payment method.'
-          );
+          // Stripe's words for what the funder can fix: a declined or expired card, a wrong code.
+          const isCardProblem =
+            stripeError.type === 'card_error' || stripeError.type === 'validation_error';
+          setError((isCardProblem && stripeError.message) || CARD_PROBLEM);
           AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
             ...analyticsTarget,
             payment_method: paymentMethod,
             error_type: 'stripe',
             error_message: 'Card payment failed',
+            error_code: stripeError.decline_code ?? stripeError.code,
           });
           setIsContributing(false);
           return;
         }
 
         if (stripePaymentIntent?.status !== 'succeeded') {
-          setError(
-            'We had an issue processing your credit card. Choose a different payment method.'
-          );
+          setError(CARD_PROBLEM);
           AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
             ...analyticsTarget,
             payment_method: paymentMethod,
@@ -620,8 +664,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         error_type: 'api',
         error_message: 'Request failed',
       });
-      if (paymentMethod === 'credit_card') {
-        setError('We had an issue processing your credit card. Choose a different payment method.');
+      if (paymentMethod === 'credit_card' && !(err instanceof ApiError)) {
+        setError(CARD_PROBLEM);
       } else {
         setError(extractApiErrorMessage(err, 'Something went wrong. Please try again.'));
       }
@@ -786,6 +830,19 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     [logFunnelStep, finishSuccess, contributionSuccessMessage]
   );
 
+  const handlePaymentRequestError = useCallback(
+    (message: string, paymentMethod: 'apple_pay' | 'google_pay') => {
+      setError(message);
+      void AnalyticsService.logEvent(LogEvent.FUNDRAISE_CONTRIBUTION_PAYMENT_ERROR, {
+        ...analyticsTarget,
+        payment_method: paymentMethod,
+        error_type: 'stripe',
+        error_message: message,
+      });
+    },
+    [analyticsTarget]
+  );
+
   const defaultTitle = isPoolMode
     ? `Add to the ${poolName}`
     : isAward
@@ -817,8 +874,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   // Get subtitle - show proposal/RFP title on funding and payment screens,
   // unless the top content (the RFP's cover card) already shows it.
   const getSubtitle = () => {
-    if (topContent) return undefined;
-    if (currentView === 'funding' || currentView === 'payment') {
+    if (topContent && currentView !== 'auth') return undefined;
+    if (currentView === 'funding' || currentView === 'payment' || currentView === 'auth') {
       return headerSubtitle ?? proposalTitle;
     }
     return undefined;
@@ -877,10 +934,12 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       walletAvailability={walletAvailability}
       offerEndaoment={offerEndaoment}
       // The list waits for what picks a row (the balances), so it appears once, whole.
-      isLoadingMethods={isUserLoading}
+      isLoadingMethods={isAccountLoading}
       isAward={isAward}
       onConfirmPayment={handleConfirmPayment}
       onPaymentRequestSuccess={handlePaymentRequestSuccess}
+      onPaymentRequestError={handlePaymentRequestError}
+      onMethodChange={() => setError(null)}
       onEndaomentPaymentConfirm={handleEndaomentPaymentConfirm}
       onDafGrantStart={handleDafGrantStart}
       onWireStart={handleWireStart}
@@ -889,6 +948,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       onStripeReady={handleStripeReady}
       canPay={canPay}
       pinActionIn={pinActionIn}
+      returnPath={returnPath}
     />
   );
 
@@ -902,12 +962,6 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
   useEffect(() => {
     contentTopRef.current?.scrollIntoView({ block: 'nearest' });
   }, [currentView]);
-
-  // Signed out in the panel, paying starts by signing in; the panel comes back on the same method.
-  const handleSignInToPay = useCallback((method: PaymentMethodType) => {
-    setPendingMethod(method);
-    setCurrentView('auth');
-  }, []);
 
   // The done screen. A DAF grant or a wire hasn't landed yet, and an allocation or a prize isn't
   // the funder's own gift, so only a gift paid on the spot counts toward the goal here.
@@ -1066,7 +1120,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
       return (
         <div className="flex flex-1 flex-col gap-6">
           {/* Signed in, the payment methods show at once, so the cover gives them the room. */}
-          {!user && topContent}
+          {!user && !isAccountLoading && topContent}
           <PanelAmountPicker
             value={getFormattedInputValue()}
             amountUsd={amountUsd}
@@ -1094,7 +1148,7 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
             }
           />
           {paymentStep(footerContainer, {
-            onSignInToPay: user ? undefined : handleSignInToPay,
+            onSignInToPay: user ? undefined : goToSignIn,
           })}
         </div>
       );
@@ -1109,7 +1163,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
             onSuccess={handleAuthSuccess}
             modalView={true}
             showHeader={false}
-            callbackUrl={typeof window !== 'undefined' ? window.location.href : undefined}
+            reason={`Log in or sign up. You'll come straight back to your $${formatDollars(amountUsd)} contribution.`}
+            callbackUrl={buildFundReturnUrl({ method: pendingMethod, amountUsd }, returnPath)}
           />
         );
 

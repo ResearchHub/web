@@ -6,6 +6,8 @@ import type { PaymentRequest, PaymentRequestPaymentMethodEvent } from '@stripe/s
 import { Button } from '@/components/ui/Button';
 import { StripeProvider } from './StripeProvider';
 import { PaymentService, type PaymentIntentTarget } from '@/services/payment.service';
+import { extractApiErrorMessage } from '@/services/lib/serviceUtils';
+import { ApiError } from '@/services/types/api';
 
 interface PaymentRequestButtonProps {
   /** Amount in cents */
@@ -144,7 +146,8 @@ function PaymentRequestButtonInner({
         onSuccess?.();
       } catch (err) {
         event.complete('fail');
-        onError?.('Something went wrong. Please try again.');
+        const fallback = 'Something went wrong. Please try again.';
+        onError?.(err instanceof ApiError ? extractApiErrorMessage(err, fallback) : fallback);
       } finally {
         setIsProcessing(false);
       }

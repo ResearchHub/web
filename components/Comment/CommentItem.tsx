@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType } from '@/types/work';
-import { CommentEditor } from './CommentEditor';
+import { LazyCommentEditor } from './LazyCommentEditor';
 import { PointAnswersEditor } from './PointAnswersEditor';
 import { pointAnswersError, readPointAnswers, type PointAnswers } from './lib/pointAnswers';
 import { requestedReviewPoints } from '@/components/work/KeyInsights/keyInsights';
@@ -261,7 +261,7 @@ export const CommentItem = ({
         );
       }
       return (
-        <CommentEditor
+        <LazyCommentEditor
           initialContent={comment.content}
           commentType={comment.commentType}
           onSubmit={handleEdit}
@@ -328,7 +328,7 @@ export const CommentItem = ({
             {isReplying && !readOnly && (
               <div className="mt-4 border-t pt-4 px-4 pb-4">
                 <h4 className="text-sm font-medium mb-2">Your reply:</h4>
-                <CommentEditor
+                <LazyCommentEditor
                   onSubmit={handleReply}
                   onCancel={() => setReplyingToCommentId(null)}
                   placeholder="Write your reply..."
@@ -367,7 +367,7 @@ export const CommentItem = ({
       >
         {isReplying && !readOnly && (
           <div className="mt-3" data-testid="comment-reply-editor">
-            <CommentEditor
+            <LazyCommentEditor
               onSubmit={handleReply}
               onCancel={() => setReplyingToCommentId(null)}
               placeholder="Write your reply..."

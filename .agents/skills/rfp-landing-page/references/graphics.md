@@ -410,6 +410,8 @@ no-preference)`. With reduced motion the small pictures are their drawn
 - **Text is never dimmed on its way in.** The scroll reveal is a short rise
   only (`<p>-reveal`): a faded line just above the fold reads as greyed-out
   text, and was reported as a bug.
+  The hero's arrival (`<p>-rise`) follows the same rule: a headline that
+  starts invisible kept `/consciousness` blank a second longer on phones.
 - **The page works with no script.** Sections are server components; the
   pictures are in the HTML; only the hero's canvas, the row's arrows and the
   bar need script.

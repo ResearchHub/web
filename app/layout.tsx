@@ -12,7 +12,7 @@ import { Analytics } from '@vercel/analytics/react';
 import Clarity from '@/components/Clarity';
 import WebMcpTools from '@/components/WebMcpTools';
 import { JsonLd } from '@/components/JsonLd';
-import SiteBoundary from '@/components/providers/SiteBoundary';
+import { ClientProviders } from '@/components/providers/ClientProviders';
 import XInAppBrowser from '@/components/XInAppBrowser';
 
 const geistSans = localFont({
@@ -101,21 +101,11 @@ export default async function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <JsonLd data={generateOrganizationStructuredData()} />
         <XInAppBrowser />
-        <SiteBoundary
-          session={session}
-          extras={
-            <>
-              {process.env.GA_MEASUREMENT_ID && (
-                <GoogleAnalytics gaId={process.env.GA_MEASUREMENT_ID} />
-              )}
-              <Analytics />
-              <Clarity />
-              <WebMcpTools />
-            </>
-          }
-        >
-          {children}
-        </SiteBoundary>
+        <ClientProviders session={session}>{children}</ClientProviders>
+        {process.env.GA_MEASUREMENT_ID && <GoogleAnalytics gaId={process.env.GA_MEASUREMENT_ID} />}
+        <Analytics />
+        <Clarity />
+        <WebMcpTools />
       </body>
     </html>
   );

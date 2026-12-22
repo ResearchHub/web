@@ -84,10 +84,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
           AnalyticsService.logSignedUp('google', {});
         }
 
-        // Clean up URL parameter
-        const newUrl = new URL(window.location.href);
-        window.history.replaceState({}, '', newUrl.toString());
-
         // Mark analytics as initialized for this user
         setIsAnalyticsInitialized(true);
       } else if (!user) {

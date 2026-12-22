@@ -3,7 +3,8 @@
 import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType, Work } from '@/types/work';
-import { CommentEditor, CommentEditorProps } from './CommentEditor';
+import type { CommentEditorProps } from './CommentEditor';
+import { LazyCommentEditor } from './LazyCommentEditor';
 import { Button } from '@/components/ui/Button';
 import { CommentProvider, useComments as useCommentsContext } from '@/contexts/CommentContext';
 import { cn } from '@/utils/styles';
@@ -28,6 +29,7 @@ import { useShowProposalTab } from '@/components/work/lib/workTabs';
 import { PointAnswersEditor } from './PointAnswersEditor';
 import { ReviewsWaitingForEditor } from './ReviewsWaitingForEditor';
 import { pointAnswersError, type RequestedPoint } from './lib/pointAnswers';
+import { useIsHydrated } from '@/hooks/useIsHydrated';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { canManageBounties } from '@/components/Bounty/lib/bountyUtil';
 import { useShareModalContext } from '@/contexts/ShareContext';
@@ -361,10 +363,11 @@ function CommentFeedContent({
   const AuthenticatedCommentEditor = useCallback(
     ({ onSubmit, commentType, ...props }: CommentEditorProps) => {
       const { user: currentUser } = useUser();
+      const isHydrated = useIsHydrated();
 
-      if (currentUser) {
+      if (currentUser && isHydrated) {
         return (
-          <CommentEditor
+          <LazyCommentEditor
             onSubmit={onSubmit}
             commentType={commentType}
             isAuthor={isCurrentUserAuthor}

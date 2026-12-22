@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AuthService } from '@/services/auth.service';
+import { ApiError } from '@/services/types/api';
 
 interface UsePasswordResetReturn {
   resetPassword: (email: string) => Promise<void>;
@@ -44,6 +45,30 @@ export const usePasswordReset = (): UsePasswordResetReturn => {
     success,
     reset,
   };
+};
+
+/** Sends a new account its verification link again. `resend` says whether it went out. */
+export const useResendVerification = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const resend = async (email: string): Promise<boolean> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await AuthService.resendVerificationEmail(email);
+      return true;
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "We couldn't send the email. Please try again."
+      );
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return { resend, isLoading, error };
 };
 
 interface UsePasswordResetConfirmReturn {

@@ -75,6 +75,17 @@ export class AuthService {
     }
   }
 
+  /**
+   * Sends another verification link, to an account whose email was never verified; any other
+   * address gets nothing. The API answers the same either way.
+   */
+  static async resendVerificationEmail(email: string) {
+    // Accounts are kept in lower case, and this lookup is exact.
+    return ApiClient.post<{ detail: string }>(`${this.BASE_PATH}/auth/register/resend-email/`, {
+      email: email.trim().toLowerCase(),
+    });
+  }
+
   static async resetPassword(email: string) {
     return ApiClient.post(`${this.BASE_PATH}/auth/password-reset/`, { email });
   }

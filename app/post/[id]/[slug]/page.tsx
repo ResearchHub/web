@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { PostDocument } from '@/components/work/PostDocument';
 import { SearchHistoryTracker } from '@/components/work/SearchHistoryTracker';
 import { WorkDocumentTracker } from '@/components/WorkDocumentTracker';
-import { handlePostRedirect } from '@/utils/navigation';
+import { handlePostRedirect, notFoundOrThrow } from '@/utils/navigation';
 import { getWorkMetadata } from '@/lib/metadata-helpers';
 
 interface Props {
@@ -24,7 +24,7 @@ async function getPost(id: string): Promise<Work> {
   try {
     return await PostService.get(id);
   } catch (error) {
-    notFound();
+    notFoundOrThrow(error);
   }
 }
 

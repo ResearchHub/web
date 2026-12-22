@@ -6,6 +6,7 @@ import VerifyEmail from './screens/VerifyEmail';
 import ForgotPassword from './screens/ForgotPassword';
 import { AuthScreen } from './types';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
+import { rememberReturnPath } from '@/utils/authReturn';
 
 interface AuthContentProps {
   onClose?: () => void;
@@ -14,7 +15,7 @@ interface AuthContentProps {
   initialScreen?: AuthScreen;
   showHeader?: boolean;
   modalView?: boolean;
-  /** URL to redirect to after Google OAuth login */
+  /** Where Google, X and the link in an email sign-up's message come back to. */
   callbackUrl?: string;
   /** Why to sign in now, in place of the first screen's usual line. */
   reason?: string;
@@ -34,6 +35,8 @@ export default function AuthContent({
   const [email, setEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(initialError || null);
+  /** Whether a verification link was just sent, or the account is an old one never verified. */
+  const [isLinkSent, setIsLinkSent] = useState(false);
 
   useEffect(() => {
     if (screen === 'LOGIN') {
@@ -42,6 +45,15 @@ export default function AuthContent({
       AnalyticsService.logEvent(LogEvent.SIGNUP_VIA_EMAIL_INITIATED);
     }
   }, [screen]);
+
+  // Google and X are told where to come back to. The link in a verification email isn't: it opens
+  // /verify, which looks for the address left here.
+  const goToVerifyEmail = (linkSent: boolean) => {
+    const returnTo = callbackUrl ?? new URLSearchParams(window.location.search).get('callbackUrl');
+    if (returnTo) rememberReturnPath(returnTo);
+    setIsLinkSent(linkSent);
+    setScreen('VERIFY_EMAIL');
+  };
 
   const sharedProps = {
     onClose: onClose || (() => {}),
@@ -64,6 +76,7 @@ export default function AuthContent({
           {...sharedProps}
           onContinue={() => setScreen('LOGIN')}
           onSignup={() => setScreen('SIGNUP')}
+          onUnverified={() => goToVerifyEmail(false)}
           isLoading={isLoading}
           reason={reason}
         />
@@ -79,10 +92,18 @@ export default function AuthContent({
         <Signup
           {...sharedProps}
           onBack={() => setScreen('SELECT_PROVIDER')}
-          onVerify={() => setScreen('VERIFY_EMAIL')}
+          onVerify={() => goToVerifyEmail(true)}
         />
       )}
-      {screen === 'VERIFY_EMAIL' && <VerifyEmail {...sharedProps} />}
+      {screen === 'VERIFY_EMAIL' && (
+        <VerifyEmail
+          email={email}
+          isLinkSent={isLinkSent}
+          onLinkSent={() => setIsLinkSent(true)}
+          onLogin={() => setScreen('LOGIN')}
+          onBack={() => setScreen('SELECT_PROVIDER')}
+        />
+      )}
       {screen === 'FORGOT_PASSWORD' && (
         <ForgotPassword {...sharedProps} onBack={() => setScreen('LOGIN')} />
       )}

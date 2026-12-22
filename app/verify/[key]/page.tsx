@@ -9,6 +9,8 @@ import { AuthService } from '@/services/auth.service';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheckCircle, faExclamationCircle } from '@fortawesome/pro-light-svg-icons';
 import { Button } from '@/components/ui/Button';
+import { isFundReturn } from '@/components/Funding/fundPanelResume';
+import { holdWelcome } from '@/components/modals/Welcome/openWelcome';
 import { takeReturnPath } from '@/utils/authReturn';
 
 type VerificationStatus = 'FETCHING' | 'VERIFIED' | 'ERROR';
@@ -18,9 +20,17 @@ export default function VerifyEmailPage() {
   const router = useRouter();
   const [status, setStatus] = useState<VerificationStatus>('FETCHING');
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [signInHref, setSignInHref] = useState('/auth/signin');
 
   useEffect(() => {
     const verifyAndSignIn = async () => {
+      // Where the sign-up began. Signing in below can open a new account's welcome card, which
+      // would cover the payment some of them signed up to make.
+      const returnPath = takeReturnPath();
+      if (returnPath) {
+        setSignInHref(`/auth/signin?callbackUrl=${encodeURIComponent(returnPath)}`);
+        if (isFundReturn(returnPath)) holdWelcome();
+      }
       try {
         if (!params.key) {
           setStatus('ERROR');
@@ -35,8 +45,7 @@ export default function VerifyEmailPage() {
             authToken: res.key,
             redirect: false,
           });
-          // A flow that sent this sign-up to sign in may have asked to get it back.
-          router.replace(takeReturnPath() ?? '/');
+          router.replace(returnPath ?? '/');
         } else {
           // Do not show an error.
           // Show a success message indicating the email is already verified.
@@ -68,7 +77,7 @@ export default function VerifyEmailPage() {
             <>
               <FontAwesomeIcon icon={faCheckCircle} className="text-green-600 text-4xl mb-2" />
               <h1 className="text-xl font-semibold mb-2">Email Verified!</h1>
-              <Button className="w-full h-12" onClick={() => router.replace('/auth/signin')}>
+              <Button className="w-full h-12" onClick={() => router.replace(signInHref)}>
                 Go to Login
               </Button>
             </>
@@ -78,7 +87,7 @@ export default function VerifyEmailPage() {
               <FontAwesomeIcon icon={faExclamationCircle} className="text-red-600 text-4xl mb-2" />
               <h1 className="text-xl font-semibold mb-2">Verification Failed</h1>
               <p className="text-gray-500 mb-4">{errorMessage}</p>
-              <Button className="w-full h-12" onClick={() => router.replace('/auth/signin')}>
+              <Button className="w-full h-12" onClick={() => router.replace(signInHref)}>
                 Go to Login
               </Button>
             </>

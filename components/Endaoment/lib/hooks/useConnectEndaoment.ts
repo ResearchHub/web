@@ -8,10 +8,10 @@ import toast from 'react-hot-toast';
  * It returns a function that can be called to start the connection flow by obtaining
  * an authorization URL and redirecting the user to it.
  *
- * `returnParams` are added to the page Endaoment sends the user back to, so it can
- * pick up where they left off (the fund panel keeps the amount this way).
+ * `getReturnUrl` gives the address Endaoment sends the user back to, so the page can pick
+ * up where they left off (the fund panel). It's this page when left out.
  */
-export function useConnectEndaoment(returnParams?: Record<string, string>) {
+export function useConnectEndaoment(getReturnUrl?: () => string) {
   const [isConnecting, setIsConnecting] = useState(false);
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -22,19 +22,16 @@ export function useConnectEndaoment(returnParams?: Record<string, string>) {
     if (query) {
       url.search = query;
     }
-    for (const [key, value] of Object.entries(returnParams ?? {})) {
-      url.searchParams.set(key, value);
-    }
 
     setIsConnecting(true);
     try {
-      const authUrl = await connectEndaomentAccount(url.toString());
+      const authUrl = await connectEndaomentAccount(getReturnUrl?.() ?? url.toString());
       globalThis.location.href = authUrl;
     } catch {
       toast.error('Unable to connect to Endaoment.');
       setIsConnecting(false);
     }
-  }, [pathname, searchParams, returnParams]);
+  }, [pathname, searchParams, getReturnUrl]);
 
   return { connect, isConnecting };
 }

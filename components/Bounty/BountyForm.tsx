@@ -14,7 +14,8 @@ import { cn } from '@/utils/styles';
 import { Currency } from '@/types/root';
 import { BountyType } from '@/types/bounty';
 import { useUser } from '@/contexts/UserContext';
-import { CommentEditor, CommentEditorProps } from '@/components/Comment/CommentEditor';
+import type { CommentEditorProps } from '@/components/Comment/CommentEditor';
+import { LazyCommentEditor } from '@/components/Comment/LazyCommentEditor';
 import { Switch } from '@headlessui/react';
 import { toast } from 'react-hot-toast';
 import { useComments } from '@/contexts/CommentContext';
@@ -278,7 +279,7 @@ const SessionAwareCommentEditor = (props: CommentEditorProps) => {
 
   // If we have a real session, use it directly
   if (session) {
-    return <CommentEditor {...props} />;
+    return <LazyCommentEditor {...props} />;
   }
 
   // Otherwise, create a mock session with a default user
@@ -294,7 +295,7 @@ const SessionAwareCommentEditor = (props: CommentEditorProps) => {
   // Wrap the CommentEditor with a SessionProvider using our mock session
   return (
     <SessionProvider session={mockSession as any}>
-      <CommentEditor {...props} />
+      <LazyCommentEditor {...props} />
     </SessionProvider>
   );
 };
