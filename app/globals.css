@@ -246,3 +246,44 @@ mark {
   border-radius: 0.125rem;
   font-weight: 500;
 }
+
+/* The Feedback button at the bottom left (FeedbackCorner) sits above whatever
+   covers the bottom of the screen: the Join banner, X's docked post, a phone's
+   home indicator, or a page's pinned actions (`data-bottom-bar`). A landing
+   page's dock is `inert` while the button it repeats is on screen. */
+.feedback-corner {
+  --feedback-lift: 0px;
+  bottom: calc(
+    1rem +
+      max(
+        var(--feedback-lift),
+        var(--join-banner-height, 0px),
+        var(--covered-bottom, 0px),
+        env(safe-area-inset-bottom, 0px)
+      )
+  );
+  transition: bottom 0.3s ease-out;
+}
+
+body:has([data-bottom-bar='dock']:not([inert])) .feedback-corner {
+  --feedback-lift: 5rem;
+}
+
+/* Until these bars make way for the page's right sidebar. */
+@media (max-width: 1023px) {
+  body:has([data-bottom-bar='page']) .feedback-corner {
+    --feedback-lift: 7rem;
+  }
+}
+
+/* A phone has no room beside a landing page's main button, so there the
+   Feedback button waits for the dock. */
+@media (max-width: 767px) {
+  body:has([data-bottom-bar='dock']:not([inert])) .feedback-corner {
+    --feedback-lift: 7rem;
+  }
+
+  body:has([data-bottom-bar='dock'][inert]) .feedback-corner {
+    visibility: hidden;
+  }
+}

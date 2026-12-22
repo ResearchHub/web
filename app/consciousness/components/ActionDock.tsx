@@ -55,6 +55,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
         'pointer-events-none sticky bottom-0 z-40 flex justify-center transition-[transform,opacity] duration-500 ease-out tablet:bottom-5 tablet:px-6',
         ctaInView ? 'translate-y-[130%] opacity-0' : 'translate-y-0 opacity-100'
       )}
+      data-bottom-bar="dock"
       aria-hidden={ctaInView}
       inert={ctaInView}
     >
@@ -127,6 +128,7 @@ function TabDock({ rfp }: { rfp: RfpView }) {
           ? 'translate-y-[130%] opacity-0 tablet:translate-y-28'
           : 'translate-y-0 opacity-100'
       )}
+      data-bottom-bar="dock"
       aria-hidden={ctaInView}
       inert={ctaInView}
     >

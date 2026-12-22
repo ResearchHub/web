@@ -81,6 +81,9 @@ export const LogEvent = {
   // on the homepage's SciCon strip.
   SCICON_TALK_PLAYED: 'scicon_talk_played',
   SCICON_HOME_STRIP_CLICKED: 'scicon_home_strip_clicked',
+  // Feedback sent from the Feedback button, with `page`, the path it was sent from. What
+  // it says goes to the team only.
+  FEEDBACK_SENT: 'feedback_sent',
 } as const;
 
 export type LogEventValue = (typeof LogEvent)[keyof typeof LogEvent];

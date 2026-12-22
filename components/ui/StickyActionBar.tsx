@@ -19,6 +19,7 @@ export function StickyActionBar({ children, besideSidebar = false }: StickyActio
     // one-column page stops growing (COLUMN_CONTAINER), it lines up with the
     // column.
     <div
+      data-bottom-bar="page"
       className={cn(
         'sticky bottom-0 z-20 -mx-4 mt-6 flex items-center gap-2 border-t border-gray-200 bg-white px-4 pt-3',
         'pb-[max(0.75rem,env(safe-area-inset-bottom,0px),var(--covered-bottom,0px))]',

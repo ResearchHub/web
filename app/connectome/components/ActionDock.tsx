@@ -93,6 +93,7 @@ export function ActionDock({ rfp }: { rfp: RfpView }) {
         'pointer-events-none sticky bottom-0 z-40 flex justify-center transition-[transform,opacity] duration-500 ease-out tablet:bottom-5 tablet:px-6',
         shown ? 'translate-y-0 opacity-100' : 'translate-y-[130%] opacity-0'
       )}
+      data-bottom-bar="dock"
       aria-hidden={!shown}
       inert={!shown}
     >

@@ -72,6 +72,8 @@ const RFP_LANDING_REDIRECTS = rfpLandings.flatMap(
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
+  // Next's dev badge, out of the Feedback button's corner.
+  devIndicators: { position: 'bottom-right' },
   redirects: async () => [
     // /give covers giving on ResearchHub, DAFs included.
     { source: '/giving', destination: '/give', permanent: false },
