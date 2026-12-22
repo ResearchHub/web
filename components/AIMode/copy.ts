@@ -2,7 +2,8 @@ import type { FundingIntent } from '@/components/Funding/fundingDirection';
 
 /**
  * User-facing copy for the workspace, in one place so the new-draft wording
- * can change without touching components.
+ * can change without touching components. The start screen's prompt speaks in
+ * the homepage's words (`HOME_SIDES`).
  */
 
 /**
@@ -16,27 +17,6 @@ export const newDraftTitle = (intent: FundingIntent, documentName?: string): str
 /** A new draft's title until the assistant (or the user) names it. */
 export const untitledDraftTitle = (intent: FundingIntent): string =>
   intent === 'fund' ? 'Untitled RFP' : 'Untitled proposal';
-
-/** The heading of the new-draft screen. */
-export const AI_MODE_GREETING = 'Let’s get started';
-
-/** The line under the greeting and what the composer asks for, per side of the money. */
-export const INTENT_COPY: Record<FundingIntent, { tagline: string; placeholder: string }> = {
-  fund: {
-    tagline: 'The fastest way to fund science.',
-    placeholder: 'Describe the research you want to fund…',
-  },
-  need_funding: {
-    tagline: 'Turn your proposal into funded science.',
-    placeholder: 'Describe the research you need funding for…',
-  },
-};
-
-/** The line under the greeting; a researcher's names what the picked RFP asks for. */
-export const startTagline = (intent: FundingIntent, documentName?: string): string =>
-  intent === 'need_funding' && documentName
-    ? `Turn your ${documentName} into funded science.`
-    : INTENT_COPY[intent].tagline;
 
 /**
  * Examples under a new RFP's composer, to show a funder what the assistant

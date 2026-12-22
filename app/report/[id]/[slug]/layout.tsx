@@ -2,13 +2,14 @@ import { Metadata } from 'next';
 import { buildArticleMetadata } from '@/lib/metadata';
 import { stripHtml } from '@/utils/stringUtils';
 import { PageLayout } from '@/app/layouts/PageLayout';
+import { RegisteredReportHero } from '@/components/work/RegisteredReportHero';
 import { RegisteredReportSidebar } from '@/components/work/RegisteredReportSidebar';
-import { WorkInsightsDrawer } from '@/components/work/WorkInsightsDrawer';
-import { RegisteredReportRouteTracker } from '@/components/work/RegisteredReportRouteTracker';
 import { RegisteredReportTabs } from '@/components/work/RegisteredReportTabs';
-import { WorkHeader, WorkTabProvider } from '@/components/work/WorkHeader';
+import { WorkTabProvider } from '@/components/work/WorkHeader';
+import { splitReportStage } from '@/components/work/lib/reportStage';
 import { CommentService } from '@/services/comment.service';
 import {
+  buildRegisteredReportTrackerHref,
   buildRegisteredReportUrl,
   getAccessibleRegisteredReportTracker,
   hasRegisteredReportSourceProposal,
@@ -61,51 +62,54 @@ export default async function RegisteredReportLayout({ params, children }: Reado
   const reviewsTabUrl = hasSourceProposal
     ? `${buildRegisteredReportUrl(payload.work.id, slug)}/reviews`
     : undefined;
+  const proposalStep = tracker.find((step) => step.stage === 'proposal');
+  const proposalUrl =
+    hasSourceProposal && proposalStep
+      ? buildRegisteredReportTrackerHref(proposalStep, payload.work.id)
+      : null;
+  const peerReviews = payload.proposal?.peerReviews ?? [];
 
-  const details = (
+  const details = (className?: string) => (
     <RegisteredReportSidebar
+      reportId={payload.work.id}
+      stage={splitReportStage(payload.work.title).stage}
       proposal={payload.proposal}
+      tracker={tracker}
       reportDoi={payload.work.doi}
       reviewsUrl={reviewsTabUrl}
+      proposalUrl={proposalUrl}
+      className={className}
     />
   );
 
-  // A document page: the report takes what the details' 320px sidebar leaves
-  // of the 1180px box from 1024px up; below that the details open in a sheet
-  // from the header's Insights button.
+  // A document page, as a proposal's: the hero across the top, then the tabs
+  // and the report in the column, and from 1024px up the journal's card and
+  // the report's path and reviews beside it. Below that they close the page.
   return (
     <WorkTabProvider>
       <PageLayout
         contentWidth="document"
         topBanner={
-          <WorkHeader
+          <RegisteredReportHero
             work={payload.work}
             metadata={metadata}
-            reviewsTabUrl={reviewsTabUrl}
-            insightsInSidebar
-            contentWidth="document"
-            preTitle={
-              <RegisteredReportRouteTracker
-                tracker={tracker}
-                reportId={payload.work.id}
-                currentStage="registered_report"
-              />
-            }
-            tabs={
-              <RegisteredReportTabs
-                reportId={payload.work.id}
-                slug={slug}
-                hasSourceProposal={hasSourceProposal}
-                reviewCount={payload.proposal?.peerReviews.length ?? 0}
-                updateCount={authorUpdates.length}
-              />
-            }
+            peerReviews={peerReviews}
+            reviewsUrl={reviewsTabUrl}
+            proposalUrl={proposalUrl}
           />
         }
-        rightSidebar={details}
+        rightSidebarBare
+        rightSidebar={details()}
       >
+        <RegisteredReportTabs
+          reportId={payload.work.id}
+          slug={slug}
+          hasSourceProposal={hasSourceProposal}
+          peerReviews={peerReviews}
+          updateCount={authorUpdates.length}
+        />
         {children}
-        <WorkInsightsDrawer>{details}</WorkInsightsDrawer>
+        {details('mt-12 border-t border-gray-200 pt-8 lg:hidden')}
       </PageLayout>
     </WorkTabProvider>
   );

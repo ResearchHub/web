@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
-import { getRaisingGoalUsd } from '@/components/Funding/lib/raisingGoals';
+import { getRaisingGoalUsd, isRaisingRfp } from '@/components/Funding/lib/raisingGoals';
 import { AvatarStack } from '@/components/ui/AvatarStack';
 import { Button } from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
@@ -12,7 +12,7 @@ import { PeerReviewTooltip } from '@/components/tooltips/PeerReviewTooltip';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { CoverBadge } from '@/components/work/WorkCover';
 import type { FeedEntry, FeedGrantContent, Review } from '@/types/feed';
-import { getAvailableFundingUsd, isGrantActive, isRaisingFunds } from '@/types/grant';
+import { getAvailableFundingUsd, isGrantActive } from '@/types/grant';
 import { formatCompactAmount } from '@/utils/currency';
 import { formatDeadline } from '@/utils/date';
 import { formatReviewScore } from '@/utils/number';
@@ -24,6 +24,10 @@ export const CARD_COVER = 'aspect-[2.8/1]';
 
 /** The two-column grid the homepage's cards sit in. */
 export const CARD_GRID = 'grid grid-cols-1 gap-4 tablet:!grid-cols-2';
+
+/** Three across on a wide screen, two on a tablet, one on a phone: a full-width page's cards (/fund, /journal, /peer-review). */
+export const CARD_GRID_WIDE =
+  'grid grid-cols-1 gap-4 tablet:!grid-cols-2 right-sidebar:!grid-cols-3';
 
 /** A card's frame, lifting on hover; its title's link is stretched over it. */
 export const CARD_SHELL =
@@ -238,9 +242,16 @@ export function CardFoot({
 }
 
 /** The grid's placeholder while its cards load. */
-export function CardGridSkeleton({ count: cards = 6 }: { readonly count?: number }) {
+export function CardGridSkeleton({
+  count: cards = 6,
+  className = CARD_GRID,
+}: {
+  readonly count?: number;
+  /** The grid's columns, as the cards it stands in for. */
+  readonly className?: string;
+}) {
   return (
-    <div className={CARD_GRID} aria-busy>
+    <div className={className} aria-busy>
       {Array.from({ length: cards }, (_, i) => (
         <div key={i} className="overflow-hidden rounded-[14px] border border-gray-200 bg-white">
           <div className={cn(CARD_COVER, 'animate-pulse bg-gray-100')} />
@@ -276,10 +287,10 @@ export interface RfpAmount {
 export function rfpAmount(content: FeedGrantContent): RfpAmount {
   const { grant } = content;
   if (!isGrantActive(grant)) {
-    const award = isRaisingFunds(grant) ? 0 : (grant.amount.usd ?? 0);
+    const award = isRaisingRfp(content) ? 0 : (grant.amount.usd ?? 0);
     return { usd: award + (grant.fundingPool?.amountRaised.usd ?? 0), word: 'funding' };
   }
-  if (!isRaisingFunds(grant)) return { usd: getAvailableFundingUsd(grant), word: 'available' };
+  if (!isRaisingRfp(content)) return { usd: getAvailableFundingUsd(grant), word: 'available' };
   const goal = getRaisingGoalUsd(content.id);
   return goal != null
     ? { usd: goal, word: 'goal' }
@@ -399,7 +410,7 @@ export function OpenFundingCard({
             <CoverBadge>{grant.status === 'COMPLETED' ? 'Completed' : 'Closed'}</CoverBadge>
           </span>
         ) : (
-          isRaisingFunds(grant) && (
+          isRaisingRfp(content) && (
             <span className="absolute left-2.5 top-2.5">
               <CoverBadge>
                 <RaisingDot />

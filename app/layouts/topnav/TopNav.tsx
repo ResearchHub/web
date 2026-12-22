@@ -16,8 +16,7 @@ import { useTopBarSlot } from '@/contexts/TopBarSlotContext';
 import { useUser } from '@/contexts/UserContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
-import { HelpBarButton } from '../components/HelpBarButton';
-import { PublishMenu } from '../PublishMenu';
+import { PublishPopover } from '../PublishPopover';
 import { TopBarBackButton, TopBarBackSpace, backFallbackAt } from './TopBarBack';
 import { TopNavAccountMenu } from './TopNavAccountMenu';
 import { TopNavIcons, useRscDelta } from './TopNavIcons';
@@ -30,20 +29,22 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
  * The app's top bar, on every page: the logo on the left, then Explore
  * (SiteNav: Funding, Peer review, Journal, Token, Agents, Give). On the
  * right come search, as an icon (or ⌘K), then Log in and Sign up or, signed
- * in, a + to publish, the moderation, wallet and notification icons
- * (TopNavIcons), and the avatar's menu, which holds My funding, the AI agent
- * connection and the currency. On a phone the bar keeps the + and the
- * avatar, whose menu holds the icons' places too, and Sign up, which opens
- * the same sign-in as Log in. Help and Contact us are at the foot of
- * Explore; the site's places are in the page's footer too (SiteFooter).
+ * in, a + to publish (the homepage's prompt, under the bar), the moderation,
+ * wallet and notification icons (TopNavIcons), and the avatar's menu, which
+ * holds My funding, the AI agent connection and the currency. On a phone the
+ * bar keeps the + and the avatar, whose menu holds the icons' places too, and
+ * Sign up, which opens the same sign-in as Log in. Help and Contact us are at
+ * the foot of Explore; the site's places are in the page's footer too
+ * (SiteFooter).
  *
  * `home` leaves the hairline off, since the homepage's colored band starts
  * right under the bar, and search off for visitors, whom that page leads to
- * its prompt and Sign up. A detail page (an RFP, a proposal, a profile...)
- * gets its way back here, left of the logo (TopBarBack); other pages keep its
- * place empty, so the logo never shifts. The workspace keeps
- * the bar to the document it has open, its own controls, the help ? and the
- * account (see TopBarSlotContext).
+ * its prompt and Sign up. A detail page (an RFP, a proposal, a profile...) and
+ * the workspace get their way back here, left of the logo (TopBarBack); from
+ * tablet up other pages keep its place empty, so the logo never shifts, while
+ * phones start the logo at the left edge. The workspace keeps the rest of the
+ * bar to the document it has open, its own controls and the account (see
+ * TopBarSlotContext).
  */
 export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home' }) {
   const { user, isLoading } = useUser();
@@ -86,9 +87,14 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
         )}
       >
         <div className="flex h-[var(--top-bar-height)] items-center gap-1.5 px-4 tablet:!gap-2 tablet:!px-8">
-          {/* The way back's place is kept on every page, so the logo stays put
-              when a detail page shows it. */}
-          {backFallback ? <TopBarBackButton fallbackHref={backFallback} /> : <TopBarBackSpace />}
+          {/* From tablet up the way back's place is kept on every page, so the
+              logo stays put when a page shows it; phones keep the logo at the
+              left edge instead. */}
+          {backFallback ? (
+            <TopBarBackButton fallbackHref={backFallback} flaskAlone={inWorkspace} />
+          ) : (
+            <TopBarBackSpace />
+          )}
           {/* Phones get the flask alone; from tablet up, the full logo, or the
               flask beside what the workspace has open. */}
           <Link href="/" aria-label="ResearchHub home" className="flex shrink-0 items-center">
@@ -122,12 +128,9 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
 
           {slot?.trailing && <div className="flex shrink-0 items-center">{slot.trailing}</div>}
 
-          {/* The workspace's panes fill the screen, so its help is up here. */}
-          {inWorkspace && <HelpBarButton />}
-
           {user && !inWorkspace && (
             <>
-              <PublishMenu />
+              <PublishPopover />
               <TopNavIcons user={user} rscDelta={rsc.delta} onOpenWallet={rsc.markSeen} />
             </>
           )}

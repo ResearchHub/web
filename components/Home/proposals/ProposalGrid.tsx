@@ -31,12 +31,18 @@ export function ProposalGrid({
   page = 'home',
   empty = 'No proposals raising money right now.',
   actions,
+  gridClassName = CARD_GRID,
+  skeletonCount,
 }: {
   readonly proposals: OpenProposals;
   readonly page?: CardGridPage;
   /** What an empty grid says. */
   readonly empty?: ReactNode;
   readonly actions?: (entry: FeedEntry) => ReactNode;
+  /** The grid's columns: two by default, as on the homepage. */
+  readonly gridClassName?: string;
+  /** How many placeholders show while it loads, when not the page's usual. */
+  readonly skeletonCount?: number;
 }) {
   const homeAnalytics = useHomeAnalytics();
   const analytics = page === 'home' ? homeAnalytics : null;
@@ -53,7 +59,10 @@ export function ProposalGrid({
   return (
     <div>
       {proposals.isLoading ? (
-        <CardGridSkeleton count={page === 'fund' ? PAGE_CARDS : PROPOSALS_SHOWN} />
+        <CardGridSkeleton
+          count={skeletonCount ?? (page === 'fund' ? PAGE_CARDS : PROPOSALS_SHOWN)}
+          className={gridClassName}
+        />
       ) : proposals.entries.length === 0 ? (
         <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
           {empty}
@@ -62,7 +71,7 @@ export function ProposalGrid({
         <div
           aria-busy={proposals.isSorting}
           className={cn(
-            CARD_GRID,
+            gridClassName,
             'transition-opacity duration-150',
             proposals.isSorting && 'opacity-60'
           )}

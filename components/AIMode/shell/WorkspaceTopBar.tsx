@@ -11,18 +11,15 @@ interface WorkspaceTopBarProps {
   readonly title: string;
   /** At the bar's right end, before the user's own controls: the view switch. */
   readonly end?: ReactNode;
-  /**
-   * Stands in for the back arrow, the title and its actions: the view switch
-   * on a phone, where the bar has no room for both.
-   */
+  /** Stands in for the title: the view switch on a phone, where the bar has no room for both. */
   readonly inPlaceOfTitle?: ReactNode;
 }
 
 /**
- * Puts the workspace's open title in the app's top bar, beside the back
- * arrow, where the page's own name would be, and its controls at the bar's
- * right end (the top bar itself leaves only the account menu beside them on
- * this page). Renders nothing itself: the top
+ * Puts the workspace's open title in the app's top bar, beside the logo,
+ * where the page's own name would be, and its controls at the bar's right end
+ * (the top bar itself leaves only the way back and the account menu beside
+ * them on this page). Renders nothing itself: the top
  * bar's slots live inside `PageLayout`, so this sits among the page's
  * children and hands the title up from there. Before paint, so the bar never
  * shows a frame of the previous document's title, or of no controls, over

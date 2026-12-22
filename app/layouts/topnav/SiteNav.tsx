@@ -5,10 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { BaseMenu, PHONE_CARD } from '@/components/ui/form/BaseMenu';
+import { BaseMenu, MENU_ROW, PHONE_CARD } from '@/components/ui/form/BaseMenu';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/styles';
-import { MENU_ROW } from '../components/HelpMenuItems';
 import { CONCIERGE } from '@/constants/concierge';
 import { openWelcome } from '@/components/modals/Welcome/openWelcome';
 import { ExploreTile, ExploreVisual, type ExploreVisualKey } from './ExploreVisuals';
@@ -72,6 +71,13 @@ const PLACES: ReadonlyArray<Place> = [
     short: 'Give from a DAF',
     href: '/give',
     visual: 'give',
+  },
+  {
+    label: 'SciCon',
+    about: 'Talks from SciCon 2026, our conference on how science is funded and shared.',
+    short: 'Watch the talks',
+    href: '/scicon',
+    visual: 'scicon',
   },
 ];
 

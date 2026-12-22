@@ -1,4 +1,5 @@
-import { FeedEntry, RawApiFeedEntry, transformFeedEntry } from '@/types/feed';
+import type { PioneersSummary } from '../PioneersCard';
+import { FeedEntry, FeedPaperContent, RawApiFeedEntry, transformFeedEntry } from '@/types/feed';
 import rawPioneersEntries from './pioneersFeedEntries.json';
 
 /**
@@ -17,4 +18,26 @@ export function buildPioneersFeedEntries(): FeedEntry[] {
       }
     })
     .filter((entry): entry is FeedEntry => !!entry);
+}
+
+/** What the journal's page says of The Pioneers: how many papers, from which years, and a few authors with a photo. */
+export function summarizePioneers(): PioneersSummary {
+  const entries = buildPioneersFeedEntries();
+  const years = entries.map((entry) => new Date(entry.timestamp).getUTCFullYear());
+  const [first, last] = [Math.min(...years), Math.max(...years)];
+  const authors = entries
+    .flatMap((entry) => (entry.content as FeedPaperContent).authors)
+    .filter((author) => author.profileImage)
+    .slice(0, 3)
+    .map(({ id, fullName, profileImage }) => ({
+      src: profileImage,
+      alt: fullName,
+      authorId: id,
+    }));
+
+  return {
+    papers: entries.length,
+    years: first === last ? `${first}` : `${first}–${last}`,
+    authors,
+  };
 }

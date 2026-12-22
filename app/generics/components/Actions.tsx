@@ -1,8 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowRight, Plus } from 'lucide-react';
+import { ArrowDown, ArrowRight, MessageCircle, Plus } from 'lucide-react';
 import { useRfpActions } from '@/components/RfpLanding/LiveRfpActions';
+import { useOptionalRfpTabs } from '@/components/RfpLanding/tabs/RfpTabsContext';
+import { DISCUSSION_COPY } from '@/components/RfpLanding/tabs/discussion/copy';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { cn } from '@/utils/styles';
 import { APPLY_LABEL, FUND_LABEL, HOW_TO_APPLY_ID } from '../data/content';
@@ -22,6 +24,8 @@ const SIZES: Record<Size, string> = {
  */
 const MAIN = 'gx-btn gx-btn-main';
 const LINE = 'gx-btn gx-btn-line';
+/** Plain words, for the bar's quieter actions. */
+const GHOST = 'gx-btn gx-btn-ghost';
 const APPLY_STYLE = RAISE ? LINE : MAIN;
 const FUND_STYLE = RAISE ? MAIN : LINE;
 
@@ -79,6 +83,36 @@ export function FundButton({
   return (
     <button type="button" onClick={addToPool} className={cn(FUND_STYLE, SIZES[size], className)}>
       <Plus aria-hidden className="h-4 w-4" strokeWidth={2.2} />
+      {label}
+    </button>
+  );
+}
+
+/**
+ * Opens the Discussion tab with its box ready to type in: lined like the
+ * second button, or plain words (`quiet`) in the bar. Only with the tabs,
+ * which a page has once its RFP is loaded.
+ */
+export function DiscussButton({
+  size = 'md',
+  label = DISCUSSION_COPY.start,
+  quiet = false,
+  className,
+}: {
+  size?: Size;
+  label?: string;
+  quiet?: boolean;
+  className?: string;
+}) {
+  const tabs = useOptionalRfpTabs();
+  if (!tabs?.config.discussion) return null;
+  return (
+    <button
+      type="button"
+      onClick={tabs.startDiscussion}
+      className={cn(quiet ? GHOST : LINE, SIZES[size], className)}
+    >
+      <MessageCircle aria-hidden className="h-4 w-4" strokeWidth={2.2} />
       {label}
     </button>
   );

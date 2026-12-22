@@ -29,6 +29,12 @@ interface BaseMenuProps {
   phonePanel?: boolean;
 }
 
+/** A row of the top bar's menus: an icon, a name, and what goes at its end. */
+export const MENU_ROW =
+  'flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 outline-none transition-colors data-[highlighted]:bg-gray-50';
+
+export const MENU_SEPARATOR = 'mx-1 my-1.5 h-px bg-gray-100';
+
 /**
  * A white card on a `phonePanel` menu's grey surface, holding a group of
  * rows. From tablet up the card falls away and the rows sit on the menu.
@@ -44,14 +50,27 @@ export const PHONE_PANEL =
  * Dims the page on phones while a top-bar panel is open, so the panel reads as
  * a layer above it. Taps go through it to the page: one on the bar's next
  * button switches menus, and one anywhere else closes the panel as an outside
- * tap. Render it only while the panel is open.
+ * tap. Render it only while the panel is open. `zIndex` is for a panel that
+ * sits lower than the rest, so its dialogs can open over it. `catchTaps` is
+ * for one that holds typed words: a tap beside it closes it and does nothing
+ * else, so it can't follow a link and lose them.
  */
-export function PhoneScrim() {
+export function PhoneScrim({
+  zIndex = 99999,
+  catchTaps = false,
+}: {
+  readonly zIndex?: number;
+  readonly catchTaps?: boolean;
+}) {
   return createPortal(
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 animate-scrim-in bg-gray-900/30 tablet:!hidden"
-      style={{ zIndex: 99999 }}
+      className={cn(
+        'fixed inset-0 animate-scrim-in bg-gray-900/30 tablet:!hidden',
+        // iOS sends no click for a tap on a plain element unless it has a pointer cursor.
+        catchTaps ? 'cursor-pointer' : 'pointer-events-none'
+      )}
+      style={{ zIndex }}
     />,
     document.body
   );

@@ -26,6 +26,8 @@ export class FeedService {
     userId?: string;
     viewAsUserId?: number;
     includePrivate?: boolean;
+    /** False leaves out what is still open but past its deadline (the API's default keeps it). */
+    includeEnded?: boolean;
   }): Promise<{ entries: FeedEntry[]; hasMore: boolean; count: number }> {
     const queryParams = new URLSearchParams();
     if (params?.page) queryParams.append('page', params.page.toString());
@@ -46,6 +48,7 @@ export class FeedService {
     }
     if (params?.filter) queryParams.append('filter', params.filter);
     if (params?.status) queryParams.append('status', params.status);
+    if (params?.includeEnded === false) queryParams.append('include_ended', 'false');
     if (params?.userId) queryParams.append('user_id', params.userId);
     if (params?.viewAsUserId) {
       queryParams.append('view_as_user_id', params.viewAsUserId.toString());

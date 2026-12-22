@@ -1,35 +1,27 @@
-import 'cal-sans/index.css';
 import { Metadata } from 'next';
 import { buildOpenGraphMetadata } from '@/lib/metadata';
 import { PageLayout } from '@/app/layouts/PageLayout';
-import { RadiatingDot } from '@/components/ui/RadiatingDot';
-import { PeerReviewHero, PeerReviewHowItWorks } from './PeerReviewHero';
-import { PeerReviewDetails, PeerReviewSidebar } from './PeerReviewDetails';
+import { SplitHero } from '@/components/Home/SplitHero';
+import { EditorialBoard } from '@/components/Journal/EditorialBoard';
+import { PEER_REVIEW_LINKS, PeerReviewBlock, PeerReviewSteps } from './PeerReviewHero';
 import { ReviewsPageContent } from './ReviewsPageContent';
 
 export const metadata: Metadata = buildOpenGraphMetadata({
   title: 'Peer Review',
   description:
-    'Browse open peer-review bounties and earn ResearchCoin for reviewing scientific research proposals.',
+    'Browse open peer-review bounties and earn $150 for each accepted review of a scientific research proposal.',
   url: '/peer-review',
 });
 
 /**
- * Peer review, as wide as the homepage: the open bounties in its 900px main
- * column and the program's details in the 320px column beside them, under a
- * hero and How it works that span both.
+ * Peer review, laid out as /journal: the headline beside where peer review
+ * fits in funding and the program's blue block, which holds its terms and its
+ * editors; right under them the open bounties as cards (ReviewsPageContent); then the editorial board in
+ * full.
  */
-export default async function PeerReviewPage() {
+export default function PeerReviewPage() {
   return (
-    <PageLayout
-      rightSidebar={<PeerReviewSidebar />}
-      topBanner={
-        <>
-          <PeerReviewHero />
-          <PeerReviewHowItWorks />
-        </>
-      }
-    >
+    <PageLayout>
       <section className="sr-only">
         <p>
           ResearchHub compensates researchers for peer-reviewing scientific proposals. Unlike
@@ -61,12 +53,29 @@ export default async function PeerReviewPage() {
           ways it can improve.
         </p>
       </section>
-      <PeerReviewDetails />
-      <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900">
-        <RadiatingDot ring color="bg-orange-500" />
-        Open peer-review bounties
-      </h2>
-      <ReviewsPageContent />
+
+      <div className="text-navy">
+        <SplitHero
+          id="peer-review-title"
+          title="Where peer review finally pays."
+          lead="Expert, public reviews of submitted proposals."
+          links={PEER_REVIEW_LINKS}
+          aside={
+            <div className="grid gap-3">
+              <PeerReviewSteps />
+              <PeerReviewBlock />
+            </div>
+          }
+        />
+
+        <div className="mt-10 tablet:!mt-12">
+          <ReviewsPageContent />
+        </div>
+
+        <div className="mt-14 tablet:!mt-16">
+          <EditorialBoard lead="The editors who decide which reviews are accepted." />
+        </div>
+      </div>
     </PageLayout>
   );
 }

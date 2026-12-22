@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { FileText, MessagesSquare, Sparkles } from 'lucide-react';
+import { CircleAlert, FileText, MessagesSquare, Sparkles } from 'lucide-react';
 import { ChatComposer } from '@/components/AgentChat/ChatComposer';
 import { ChatPicker } from '@/components/AgentChat/ChatPicker';
 import { ChatTranscript } from '@/components/AgentChat/ChatTranscript';
@@ -17,18 +17,12 @@ import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import type { AgentChat, ChatExecution } from '@/types/agentChat';
 import { cn } from '@/utils/styles';
 import type { AIModeChatState } from '../useAIModeChat';
-import { AI_MODE_GREETING } from '../copy';
 import { firstBlank } from '../rfpGuide';
 import { RfpGuideRow } from '../start/RfpGuidePanel';
 import { StartContextChips } from '../start/StartContextChips';
-import {
-  START_COMPOSER_MIN_ROWS,
-  startComposerBoxClass,
-  startComposerPlaceholder,
-  startComposerSendClass,
-} from '../start/startComposer';
 import { StartPresets } from '../start/StartPresets';
 import { StartScreen } from '../start/StartScreen';
+import { useStartPrompt } from '../start/useStartPrompt';
 import { ChatMenu } from './ChatMenu';
 import { ChatTitleField } from './ChatTitleField';
 
@@ -108,10 +102,10 @@ function openChatContent(chat: AIModeChatState['chat']): ChatPaneContent {
 /**
  * The chat: on a document, its header (the chat's menu and History), the
  * transcript and the composer; on the screen that starts a new draft, the
- * composer in the middle of the page, and at its foot a way to write the
- * draft without the assistant. A prompt handed over from the homepage skips
- * that screen: it shows as sent, in the chat's own layout, until the chat
- * it starts has it.
+ * composer under the headline that says what for, and at the page's foot a way
+ * to write the draft without the assistant. A prompt handed over from the
+ * homepage skips that screen: it shows as sent, in the chat's own layout,
+ * until the chat it starts has it.
  */
 export function ChatPane({
   state,
@@ -139,6 +133,7 @@ export function ChatPane({
   const onStart = state.target.kind === 'new';
   const handOff = state.handOffPrompt;
   const startScreen = onStart && handOff == null;
+  const startPrompt = useStartPrompt({ state, active: startScreen, composerRef });
   const handOffSend = useMemo(
     () => (handOff == null ? null : { text: handOff, attachments: [], executionId: null }),
     [handOff]
@@ -149,7 +144,7 @@ export function ChatPane({
   // Follows new content while the reader is at the bottom; never yanks the
   // view down once they have scrolled up, and offers a jump back instead.
   // The start screen has no transcript to follow: on a phone it is taller
-  // than the viewport, and following would scroll the greeting away.
+  // than the viewport, and following would scroll the headline away.
   const { scrollRef, handleScroll, isAtBottom, jumpToLatest, follow } =
     useJumpToLatest<HTMLDivElement>({ resetKey: chatId });
   useEffect(() => {
@@ -203,6 +198,8 @@ export function ChatPane({
   // empty box, or one still holding the previous starter word for word.
   const { starterPrompt } = state;
   const appliedStarterRef = useRef<string | null>(null);
+  // On its way into the box, its first blank still to select.
+  const incomingStarterRef = useRef<string | null>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
   useEffect(() => {
@@ -216,16 +213,20 @@ export function ChatPane({
     const current = draftRef.current;
     if (current.trim() !== '' && current !== previous) return;
     const next = starterPrompt ?? '';
+    incomingStarterRef.current = next;
     setDraft(next);
-    const blank = firstBlank(next);
+  }, [onStart, starterPrompt, setDraft]);
+  useEffect(() => {
+    // Once React has put it in the box: any sooner, on a busy page, there is
+    // no text to select yet, and typing would land in front of it.
+    if (incomingStarterRef.current !== draft) return;
+    incomingStarterRef.current = null;
+    const blank = firstBlank(draft);
     const textarea = composerRef.current;
     if (!blank || !textarea) return;
-    // After React has put the text in the box.
-    requestAnimationFrame(() => {
-      textarea.focus();
-      textarea.setSelectionRange(blank.start, blank.end);
-    });
-  }, [onStart, starterPrompt, setDraft]);
+    textarea.focus();
+    textarea.setSelectionRange(blank.start, blank.end);
+  }, [draft]);
 
   // A proposal's first message to an RFP, for the funnel: whether it went
   // out as the starter left it, and whether blanks were left unfilled.
@@ -240,6 +241,7 @@ export function ChatPane({
         signed_in: !state.signedOut,
       });
     }
+    startPrompt.hold(draft);
     void state.send();
   };
 
@@ -312,10 +314,6 @@ export function ChatPane({
       voiceSessionKey={state.signedOut ? undefined : state.sessionKey}
       dropTargetRef={paneRef}
       className={cn('border-t-0', startScreen ? 'bg-white pt-0' : 'bg-gray-50')}
-      boxClassName={startScreen ? startComposerBoxClass(state.intent) : undefined}
-      minRows={startScreen ? START_COMPOSER_MIN_ROWS : 1}
-      sendClassName={startScreen ? startComposerSendClass(state.intent) : undefined}
-      placeholder={startScreen ? startComposerPlaceholder(state.intent) : undefined}
       toolbar={
         isProposal ? (
           <StartContextChips
@@ -328,10 +326,21 @@ export function ChatPane({
       // The model and effort sit under the box, at its right, out of the message's
       // way, for those who may choose them; everyone else gets the API's default.
       footer={
-        canSelectModel ? (
-          <div className="mt-1.5 flex justify-end pr-0.5">{modelControls}</div>
-        ) : undefined
+        <>
+          {startScreen && startPrompt.askFor && (
+            // Read out when it appears.
+            <p
+              role="alert"
+              className="mt-2 flex items-center gap-1.5 pl-1 text-sm font-medium text-red-600"
+            >
+              <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {startPrompt.askFor}
+            </p>
+          )}
+          {canSelectModel && <div className="mt-1.5 flex justify-end pr-0.5">{modelControls}</div>}
+        </>
       }
+      {...(startScreen ? startPrompt.composer : {})}
     />
   );
 
@@ -350,9 +359,9 @@ export function ChatPane({
         return (
           <StartScreen
             composer={composer}
-            greeting={AI_MODE_GREETING}
             intent={state.intent}
-            documentName={state.selectedGrant ? state.rfpGuide?.documentName : undefined}
+            onIntentChange={startPrompt.switchSide}
+            locked={startPrompt.locked}
             guide={
               guideInline && state.rfpGuide && state.selectedGrant ? (
                 <RfpGuideRow guide={state.rfpGuide} grant={state.selectedGrant} />
@@ -362,7 +371,10 @@ export function ChatPane({
               // A funder sees what to ask for; a researcher brings their own topic.
               state.intent === 'fund' ? (
                 <StartPresets
-                  onSelect={(message) => void state.send(message)}
+                  onSelect={(message) => {
+                    startPrompt.hold(message);
+                    void state.send(message);
+                  }}
                   disabled={composerDisabled || composerBusy || state.sendBlocked}
                 />
               ) : undefined
@@ -487,7 +499,7 @@ export function ChatPane({
       </div>
 
       {/* A document's chat keeps the composer docked at the bottom; the start
-          screen seats it in the middle. */}
+          screen seats it under its headline. */}
       {!startScreen && !documentMissing && (
         <div className="shrink-0 border-t border-gray-200 bg-gray-50">
           <div className="mx-auto w-full max-w-[760px] px-3 py-3 tablet:!px-5">{composer}</div>

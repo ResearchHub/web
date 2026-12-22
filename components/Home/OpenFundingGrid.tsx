@@ -106,6 +106,7 @@ export function OpenFundingGrid({
   empty = 'No open RFPs right now.',
   coversFirst = true,
   actions,
+  gridClassName = CARD_GRID,
 }: {
   readonly openFunding: OpenFunding;
   readonly sort: RfpSort;
@@ -115,6 +116,8 @@ export function OpenFundingGrid({
   /** Loads the first covers straight away: false for a grid below the fold. */
   readonly coversFirst?: boolean;
   readonly actions?: (entry: FeedEntry) => ReactNode;
+  /** The grid's columns: two by default, as on the homepage. */
+  readonly gridClassName?: string;
 }) {
   const { entries, isLoading } = openFunding;
   // Pools a contribution here just changed, by grant: the cards show the new
@@ -156,7 +159,7 @@ export function OpenFundingGrid({
   return (
     <div>
       {isLoading ? (
-        <CardGridSkeleton />
+        <CardGridSkeleton className={gridClassName} />
       ) : shown.length === 0 ? (
         <p className="rounded-[14px] border border-dashed border-gray-200 px-4 py-10 text-center text-sm text-gray-500">
           {empty}
@@ -170,7 +173,7 @@ export function OpenFundingGrid({
           )}
         </p>
       ) : (
-        <div className={CARD_GRID}>
+        <div className={gridClassName}>
           {shown.map((entry, index) => (
             <OpenFundingCard
               key={entry.id}

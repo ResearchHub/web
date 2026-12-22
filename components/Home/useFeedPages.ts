@@ -58,7 +58,12 @@ export interface FeedPages {
  * comes back. Back to the page shows the cards loaded before, Show more
  * pages included, without a request.
  */
-export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
+export function useFeedPages(
+  query: FeedQuery,
+  enabled = true,
+  /** Cards a page adds; twelve unless the list asks for fewer. */
+  pageCards = PAGE_CARDS
+): FeedPages {
   const key = JSON.stringify(query);
   // One slot per list, named by the query it started with.
   const [cacheKey] = useState(() => `feed-pages:${key}`);
@@ -69,7 +74,7 @@ export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
   useEffect(() => {
     if (!enabled || loadedKey === key) return;
     let cancelled = false;
-    void fetchPage(key, 1, PAGE_CARDS).then(
+    void fetchPage(key, 1, pageCards).then(
       (result) => {
         if (cancelled) return;
         setLoaded({ key, entries: result.entries, pages: 1, hasMore: result.hasMore });
@@ -82,13 +87,13 @@ export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
     return () => {
       cancelled = true;
     };
-  }, [enabled, key, loadedKey, setLoaded]);
+  }, [enabled, key, loadedKey, setLoaded, pageCards]);
 
   const loadMore = useCallback(() => {
     if (!loaded || loaded.key !== key || !loaded.hasMore || isLoadingMore) return;
     const { key: at, pages } = loaded;
     setIsLoadingMore(true);
-    fetchPage(at, pages + 1, PAGE_CARDS)
+    fetchPage(at, pages + 1, pageCards)
       .then(
         (result) =>
           setLoaded((current) => {
@@ -104,12 +109,12 @@ export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
         () => toast.error("Couldn't load more. Please try again.")
       )
       .finally(() => setIsLoadingMore(false));
-  }, [loaded, key, isLoadingMore, setLoaded]);
+  }, [loaded, key, isLoadingMore, setLoaded, pageCards]);
 
   const refresh = useCallback(() => {
     if (!loaded) return;
     const { key: at, pages } = loaded;
-    fetchPage(at, 1, pages * PAGE_CARDS).then(
+    fetchPage(at, 1, pages * pageCards).then(
       (result) =>
         setLoaded((current) =>
           current?.key === at
@@ -124,7 +129,7 @@ export function useFeedPages(query: FeedQuery, enabled = true): FeedPages {
       // The old totals stay; the next load has the new ones.
       () => undefined
     );
-  }, [loaded, setLoaded]);
+  }, [loaded, setLoaded, pageCards]);
 
   const isSorting = loaded != null && loaded.key !== key;
   return {

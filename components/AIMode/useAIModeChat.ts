@@ -159,17 +159,20 @@ export function useAIModeChat(): AIModeChatState {
   targetRef.current = target;
 
   // ---- what the next draft is ----
-  // A Publish menu item, the Drafts "+" or a New RFP / New proposal button
-  // leads to the start screen for one side of the money; the URL says which,
-  // so the screen does not ask and a reload keeps it. It becomes the side
-  // remembered for a bare `/workspace`.
+  // The prompt under the top bar's +, the Drafts "+" or a New RFP / New
+  // proposal button leads to the start screen for one side of the money; the
+  // URL says which, so the screen does not ask and a reload keeps it. It
+  // becomes the side remembered for a bare `/workspace`.
   const [rememberedIntent, rememberIntent] = useFundingIntent();
   const urlIntent = target.kind === 'new' ? (target.intent ?? null) : null;
   useEffect(() => {
     if (urlIntent) rememberIntent(urlIntent);
   }, [urlIntent, rememberIntent]);
   const intent = urlIntent ?? rememberedIntent;
-  const [selectedGrant, setSelectedGrant] = useState<SelectedGrantDetails | null>(null);
+  const [pickedGrant, setPickedGrant] = useState<SelectedGrantDetails | null>(null);
+  // It answers a proposal: switched to an RFP of the user's own, the start
+  // screen sets it aside, and has it again on the way back.
+  const selectedGrant = intent === 'need_funding' ? pickedGrant : null;
 
   // An RFP page's Apply leads here with the RFP named (`?rfp=<id>`) and hands
   // over what it knows of it, so it starts out picked, as if chosen on this
@@ -186,7 +189,7 @@ export function useAIModeChat(): AIModeChatState {
     if (urlGrantId == null) return;
     const handedOff = readHandedOffRfp(urlGrantId);
     if (!handedOff) return;
-    setSelectedGrant(handedOff);
+    setPickedGrant(handedOff);
     const guide = readHandedOffRfpGuide(urlGrantId);
     setHandedOffGuide(guide ? { grantId: urlGrantId, guide } : null);
     AnalyticsService.logEvent(LogEvent.RFP_APPLY_STARTED, {
@@ -200,10 +203,7 @@ export function useAIModeChat(): AIModeChatState {
     if (handedOffGuide?.grantId === selectedGrant.id) return handedOffGuide.guide;
     return genericRfpGuide(selectedGrant);
   }, [selectedGrant, handedOffGuide]);
-  const starterPrompt =
-    target.kind === 'new' && intent === 'need_funding' && rfpGuide != null
-      ? rfpGuide.starter
-      : null;
+  const starterPrompt = target.kind === 'new' && rfpGuide != null ? rfpGuide.starter : null;
 
   // ---- the first message of a new draft ----
   // It creates the document, then a chat on it, then goes out there. A note
@@ -262,7 +262,7 @@ export function useAIModeChat(): AIModeChatState {
     try {
       const note = await createDraft();
       rememberWorkspaceView(note.id, 'document');
-      setSelectedGrant(null);
+      setPickedGrant(null);
       selectTarget(documentTarget(note.id, 'new'));
     } catch {
       toast.error('Couldn’t start the draft. Please try again.');
@@ -288,7 +288,7 @@ export function useAIModeChat(): AIModeChatState {
         });
       }
       // The RFP went with the draft it was picked for.
-      setSelectedGrant(null);
+      setPickedGrant(null);
       setSentHandOff((sent) => (sent && sent.noteId == null ? { ...sent, noteId: note.id } : sent));
       setStartedChatId(created.conversation_id);
       selectTarget(documentTarget(note.id, created.conversation_id));
@@ -572,7 +572,7 @@ export function useAIModeChat(): AIModeChatState {
     anyTurnActive,
     intent,
     selectedGrant,
-    setSelectedGrant,
+    setSelectedGrant: setPickedGrant,
     rfpGuide,
     starterPrompt,
     openChat,

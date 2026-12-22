@@ -41,11 +41,6 @@ export interface ChangelogPage {
   total: number;
 }
 
-export interface LatestChangelog {
-  id: number;
-  createdDate: string;
-}
-
 export class PostService {
   private static readonly BASE_PATH = '/api/researchhubpost';
 
@@ -84,14 +79,6 @@ export class PostService {
       hasMore: !!response.next,
       total: response.count,
     };
-  }
-
-  /** The newest changelog entry, or null when none is published. */
-  static async getLatestChangelog(): Promise<LatestChangelog | null> {
-    const response = await ApiClient.getPublic<{ id: number; created_date: string } | null>(
-      `${this.BASE_PATH}/changelog/latest/`
-    );
-    return response ? { id: response.id, createdDate: response.created_date } : null;
   }
 
   static async upsert(payload: any): Promise<Work> {
