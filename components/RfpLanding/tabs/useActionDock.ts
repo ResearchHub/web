@@ -68,6 +68,7 @@ export function useActionDock(pageSelector?: string) {
           ? 'translate-y-0 opacity-100'
           : cn('translate-y-[130%] opacity-0', tabs && 'tablet:translate-y-28')
       ),
+      'data-bottom-bar': 'dock',
       'aria-hidden': !shown,
       inert: !shown,
     },

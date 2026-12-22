@@ -22,6 +22,7 @@ import { FeatureNotifications } from '@/components/FeatureNotifications';
 import { DismissedFeaturesProvider } from '@/contexts/DismissedFeaturesContext';
 import { PendingCountsProvider } from '@/components/Moderators/PendingCountsContext';
 import { FundingNotesProvider } from '@/contexts/FundingNotesContext';
+import { FeedbackCorner } from '@/components/Feedback/FeedbackCorner';
 
 interface ClientProvidersProps {
   readonly children: ReactNode;
@@ -57,6 +58,7 @@ export function ClientProviders({ children, session }: ClientProvidersProps) {
                                   <ShareModalProvider>{children}</ShareModalProvider>
                                   <FeatureNotifications />
                                   <WelcomeModalContainer />
+                                  <FeedbackCorner />
                                 </DismissedFeaturesProvider>
                               </FundingNotesProvider>
                             </OrganizationProvider>

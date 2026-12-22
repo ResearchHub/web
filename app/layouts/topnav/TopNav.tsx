@@ -3,9 +3,10 @@
 import { type ComponentProps, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search } from 'lucide-react';
+import { MessageSquareText, Search } from 'lucide-react';
 import { DraftSwitcher } from '@/components/AIMode/shell/DraftSwitcher';
 import { WORKSPACE_PATH } from '@/components/AIMode/workspaceUrl';
+import { FeedbackPopover } from '@/components/Feedback/FeedbackPopover';
 import { SearchModal } from '@/components/Search/SearchModal';
 import { SearchPopover } from '@/components/Search/SearchPopover';
 import { Button } from '@/components/ui/Button';
@@ -43,7 +44,8 @@ const FLASK = <Icon name="flaskFrame" size={30} color="#3971ff" />;
  * the workspace get their way back here, left of the logo (TopBarBack); from
  * tablet up other pages keep its place empty, so the logo never shifts, while
  * phones start the logo at the left edge. The workspace keeps the rest of the
- * bar to the document it has open, its own controls and the account (see
+ * bar to the document it has open, Feedback (elsewhere a button at the bottom
+ * left, FeedbackCorner), its own controls and the account (see
  * TopBarSlotContext).
  */
 export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home' }) {
@@ -124,6 +126,24 @@ export function TopNav({ variant = 'page' }: { readonly variant?: 'page' | 'home
                   <SearchButton onClick={openSearch} />
                 ))}
             </>
+          )}
+
+          {inWorkspace && (
+            <FeedbackPopover
+              side="bottom"
+              align="end"
+              trigger={
+                <button
+                  type="button"
+                  aria-label="Feedback"
+                  title="Feedback"
+                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-gray-700 transition-colors hover:bg-gray-100 data-[state=open]:bg-gray-100"
+                >
+                  <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden tablet:!inline">Feedback</span>
+                </button>
+              }
+            />
           )}
 
           {slot?.trailing && <div className="flex shrink-0 items-center">{slot.trailing}</div>}
