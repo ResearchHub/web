@@ -1,9 +1,9 @@
 import { useState, useMemo, useEffect, useCallback, FC } from 'react';
 import { Comment, CommentFilter } from '@/types/comment';
 import type { ContentType, Work } from '@/types/work';
-import type { KeyInsightOutcome } from '@/types/aiPeerReview';
+import type { KeyInsightItem, KeyInsightOutcome } from '@/types/aiPeerReview';
 import { useRouter } from 'next/navigation';
-import { PointDecisions } from '@/components/work/KeyInsights/PointDecisions';
+import { AwardDecisions } from '@/components/work/KeyInsights/PointDecisions';
 import {
   awardDecisionPoints,
   pointsForPaidReviews,
@@ -24,6 +24,7 @@ import { toast } from 'react-hot-toast';
 import { hasBounties } from '@/components/Bounty/lib/bountyUtil';
 import { useComments } from '@/contexts/CommentContext';
 import { CommentItem } from './CommentItem';
+import { ReviewAwardRow } from './ReviewAwardRow';
 
 interface AwardBountyModalProps {
   isOpen: boolean;
@@ -295,6 +296,98 @@ const AwardSummary: FC<{
   </div>
 );
 
+/**
+ * The footer on a bounty with key insight points: how much is awarded, what is
+ * missing, and the button.
+ */
+const CompactAwardSummary: FC<{
+  totalAwarded: number;
+  totalBountyAmount: number;
+  percentageAwarded: number;
+  isExactlyHundredPercent: boolean;
+  isOverAllocated: boolean;
+  isSubmitting: boolean;
+  isCommentsLoading: boolean;
+  awardedCount: number;
+  pointsLeft: number;
+  /** Points nobody answered and left undecided: they stay in review. */
+  pointsStaying: number;
+  handleSubmitAwards: () => void;
+}> = ({
+  totalAwarded,
+  totalBountyAmount,
+  percentageAwarded,
+  isExactlyHundredPercent,
+  isOverAllocated,
+  isSubmitting,
+  isCommentsLoading,
+  awardedCount,
+  pointsLeft,
+  pointsStaying,
+  handleSubmitAwards,
+}) => {
+  const remaining = totalBountyAmount - totalAwarded;
+  const parts: string[] = [];
+  if (isOverAllocated) parts.push(`Over by ${formatRSC({ amount: -remaining })} RSC`);
+  else if (!isExactlyHundredPercent)
+    parts.push(`${formatRSC({ amount: remaining })} RSC left to award`);
+  if (pointsLeft > 0)
+    parts.push(
+      pointsLeft === 1
+        ? '1 concern needs your decision'
+        : `${pointsLeft} concerns need your decision`
+    );
+  const isReady = parts.length === 0;
+  if (isReady) {
+    parts.push(
+      `${awardedCount} ${awardedCount === 1 ? 'reviewer' : 'reviewers'} · ${formatRSC({ amount: totalBountyAmount })} RSC`
+    );
+    if (pointsStaying > 0)
+      parts.push(
+        pointsStaying === 1
+          ? '1 concern stays in review'
+          : `${pointsStaying} concerns stay in review`
+      );
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
+        <span className="text-gray-700">
+          <span className="font-semibold text-gray-900">Awarded</span>{' '}
+          {Math.min(100, Math.round(percentageAwarded))}%
+        </span>
+        <span
+          className={cn(
+            isOverAllocated ? 'text-red-600' : isReady ? 'text-gray-700' : 'text-amber-700'
+          )}
+        >
+          {parts.join(' · ')}
+        </span>
+      </div>
+      <Progress
+        value={Math.min(100, percentageAwarded)}
+        max={100}
+        className={cn(
+          isOverAllocated && '[&>div]:bg-red-500 bg-red-100',
+          isExactlyHundredPercent && '[&>div]:bg-green-500'
+        )}
+      />
+      <Button
+        onClick={handleSubmitAwards}
+        disabled={!isReady || isSubmitting || isCommentsLoading}
+        className="w-full"
+      >
+        {isSubmitting
+          ? 'Submitting...'
+          : isCommentsLoading
+            ? 'Loading reviews...'
+            : 'Submit awards'}
+      </Button>
+    </div>
+  );
+};
+
 // Quick allocation actions
 const QuickAllocationActions: FC<{
   eligibleCommentIds: number[];
@@ -329,7 +422,16 @@ const FilteredCommentFeed = ({
   onLoadingChange,
   excludeAiReview = false,
   excludeCommentIds,
+  points,
+  awardingIds,
+  onStartAward,
+  onClearAward,
 }: {
+  /** The bounty's key insight points: with any, reviews show as compact rows. */
+  points: KeyInsightItem[];
+  awardingIds: Set<number>;
+  onStartAward: (commentId: number) => void;
+  onClearAward: (commentId: number) => void;
   /** Leave the AI review out: it can't be awarded a bounty with key insight points. */
   excludeAiReview?: boolean;
   excludeCommentIds?: Set<number>;
@@ -486,6 +588,31 @@ const FilteredCommentFeed = ({
     );
   }
 
+  if (points.length > 0) {
+    return (
+      <ul className="flex flex-col">
+        {commentsWithoutBounties.map((comment) => {
+          const amount = awardAmounts[comment.id] || 0;
+          return (
+            <ReviewAwardRow
+              key={comment.id}
+              comment={comment}
+              contentType={contentType}
+              points={points}
+              amount={amount}
+              share={selectedPercentages[comment.id]}
+              isAwarding={amount > 0 || awardingIds.has(comment.id)}
+              onStartAward={() => onStartAward(comment.id)}
+              onShare={(share) => onPercentageClick(comment.id, share)}
+              onAmount={(value) => onAwardChange(comment.id, value)}
+              onClear={() => onClearAward(comment.id)}
+            />
+          );
+        })}
+      </ul>
+    );
+  }
+
   return (
     <div className="divide-y divide-gray-200">
       {commentsWithoutBounties.map((comment) => {
@@ -527,6 +654,8 @@ export const AwardBountyModal = ({
   const [isCommentsLoading, setIsCommentsLoading] = useState(true);
   const { forceRefresh } = useComments();
   const [eligibleCommentIds, setEligibleCommentIds] = useState<number[]>([]);
+  // Rows opened with "+ Award" that have no amount yet.
+  const [awardingIds, setAwardingIds] = useState<Set<number>>(new Set());
 
   // Reset state when modal opens/closes
   useEffect(() => {
@@ -534,6 +663,7 @@ export const AwardBountyModal = ({
       setAwardAmounts({});
       setSelectedPercentages({});
       setEligibleCommentIds([]);
+      setAwardingIds(new Set());
       setIsCommentsLoading(true);
     }
   }, [isOpen]);
@@ -568,21 +698,33 @@ export const AwardBountyModal = ({
     () => pointsForPaidReviews(points, new Set(paidKey ? paidKey.split(',').map(Number) : [])),
     [points, paidKey]
   );
-  const [picked, setPicked] = useState<Record<number, KeyInsightOutcome>>({});
+  // The editor's own choices; `null` takes back a pre-set decision.
+  const [picked, setPicked] = useState<Record<number, KeyInsightOutcome | null>>({});
   useEffect(() => {
     if (isOpen) setPicked({});
   }, [isOpen]);
-  const outcomes = useMemo(
-    () => ({ ...suggestedOutcomes(shownPoints), ...picked }),
-    [shownPoints, picked]
+  const outcomes = useMemo(() => {
+    const merged: Record<number, KeyInsightOutcome | null> = {
+      ...suggestedOutcomes(shownPoints),
+      ...picked,
+    };
+    return Object.fromEntries(Object.entries(merged).filter(([, outcome]) => outcome)) as Record<
+      number,
+      KeyInsightOutcome
+    >;
+  }, [shownPoints, picked]);
+  // Every answered point needs a decision; one nobody answered may stay in review.
+  const answeredIds = useMemo(
+    () => new Set(points.filter((p) => p.checks.length > 0).map((p) => p.id)),
+    [points]
   );
-  const pointsLeft = points.filter((p) => !outcomes[p.id]).length;
+  const pointsLeft = points.filter((p) => p.checks.length > 0 && !outcomes[p.id]).length;
+  const pointsStaying = points.filter((p) => p.checks.length === 0 && !outcomes[p.id]).length;
   const otherBountyReviews = useMemo(
     () => reviewsOfOtherBounties(work?.aiPeerReview, activeBounty?.id),
     [work?.aiPeerReview, activeBounty?.id]
   );
   const handleOutcome = useCallback((itemId: number, outcome: KeyInsightOutcome | null) => {
-    if (!outcome) return; // An award decides every point; nothing to clear.
     setPicked((prev) => ({ ...prev, [itemId]: outcome }));
   }, []);
 
@@ -602,10 +744,11 @@ export const AwardBountyModal = ({
       ...prev,
       [commentId]: value,
     }));
-    setSelectedPercentages((prev) => ({
-      ...prev,
-      [commentId]: 0,
-    }));
+    setSelectedPercentages((prev) => {
+      const next = { ...prev };
+      delete next[commentId];
+      return next;
+    });
   }, []);
 
   const handlePercentageClick = useCallback(
@@ -626,10 +769,35 @@ export const AwardBountyModal = ({
   const handleClearAll = useCallback(() => {
     setAwardAmounts({});
     setSelectedPercentages({});
+    setAwardingIds(new Set());
+  }, []);
+
+  const handleStartAward = useCallback((commentId: number) => {
+    setAwardingIds((prev) => new Set(prev).add(commentId));
+  }, []);
+
+  const handleClearAward = useCallback((commentId: number) => {
+    const drop = <T,>(prev: Record<number, T>) => {
+      const next = { ...prev };
+      delete next[commentId];
+      return next;
+    };
+    setAwardAmounts(drop);
+    setSelectedPercentages(drop);
+    setAwardingIds((prev) => {
+      const next = new Set(prev);
+      next.delete(commentId);
+      return next;
+    });
   }, []);
 
   const handleDistributeEqually = useCallback(
-    (commentIds: number[]) => {
+    (eligibleIds: number[]) => {
+      // With key insights, split among the reviews being awarded, if any.
+      const awarded = eligibleIds.filter(
+        (id) => (awardAmounts[id] || 0) > 0 || awardingIds.has(id)
+      );
+      const commentIds = points.length > 0 && awarded.length > 0 ? awarded : eligibleIds;
       if (commentIds.length === 0) return;
 
       const equalPercentage = 100 / commentIds.length;
@@ -646,7 +814,7 @@ export const AwardBountyModal = ({
       setAwardAmounts(newAwardAmounts);
       setSelectedPercentages(newSelectedPercentages);
     },
-    [totalBountyAmount]
+    [totalBountyAmount, awardAmounts, awardingIds, points.length]
   );
 
   const handleSetEligibleComments = useCallback((commentIds: number[]) => {
@@ -682,7 +850,7 @@ export const AwardBountyModal = ({
       await BountyService.awardBounty(
         activeBounty.id,
         awards,
-        points.map((p) => ({ itemId: p.id, outcome: outcomes[p.id] }))
+        points.filter((p) => outcomes[p.id]).map((p) => ({ itemId: p.id, outcome: outcomes[p.id] }))
       );
       toast.success(
         points.length > 0
@@ -719,6 +887,91 @@ export const AwardBountyModal = ({
     }
   };
 
+  const feed = (
+    <FilteredCommentFeed
+      documentId={comment.thread.objectId}
+      contentType={contentType}
+      totalBountyAmount={totalBountyAmount}
+      awardAmounts={awardAmounts}
+      selectedPercentages={selectedPercentages}
+      onAwardChange={handleCustomAmount}
+      onPercentageClick={handlePercentageClick}
+      onSetEligibleComments={handleSetEligibleComments}
+      onLoadingChange={handleLoadingChange}
+      excludeAiReview={points.length > 0}
+      excludeCommentIds={otherBountyReviews}
+      points={points}
+      awardingIds={awardingIds}
+      onStartAward={handleStartAward}
+      onClearAward={handleClearAward}
+    />
+  );
+
+  if (points.length > 0) {
+    const awardedCount = Object.values(awardAmounts).filter((amount) => amount > 0).length;
+    return (
+      <Modal isOpen={isOpen} onClose={onClose} title="Award bounty">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2">
+          <span className="text-[13px] text-gray-600">
+            <span className="text-sm font-semibold text-gray-900">Reviews</span>
+            <span className="ml-2">
+              {formatRSC({ amount: totalBountyAmount })} RSC
+              {!isCommentsLoading &&
+                ` · ${eligibleCommentIds.length} ${eligibleCommentIds.length === 1 ? 'review' : 'reviews'}`}
+            </span>
+          </span>
+          {!isCommentsLoading && eligibleCommentIds.length > 0 && (
+            <span className="flex gap-3.5 text-[13px] font-medium">
+              <button
+                type="button"
+                onClick={() => handleDistributeEqually(eligibleCommentIds)}
+                className="text-primary-600 hover:text-primary-700"
+              >
+                Split equally
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="text-gray-600 hover:text-gray-900"
+              >
+                Clear all
+              </button>
+            </span>
+          )}
+        </div>
+
+        <div className="-mx-6 max-h-[440px] overflow-y-auto border-t border-gray-100 px-6">
+          {feed}
+        </div>
+
+        <div className="-mx-6 border-t border-gray-200 px-6 py-4">
+          <AwardDecisions
+            points={shownPoints}
+            outcomes={outcomes}
+            onChange={handleOutcome}
+            answeredIds={answeredIds}
+          />
+        </div>
+
+        <div className="-mx-6 -mb-6 border-t border-gray-200 bg-gray-50 px-6 pb-5 pt-3.5">
+          <CompactAwardSummary
+            totalAwarded={totalAwarded}
+            totalBountyAmount={totalBountyAmount}
+            percentageAwarded={percentageAwarded}
+            isExactlyHundredPercent={isExactlyHundredPercent}
+            isOverAllocated={isOverAllocated}
+            isSubmitting={isSubmitting}
+            isCommentsLoading={isCommentsLoading}
+            awardedCount={awardedCount}
+            pointsLeft={pointsLeft}
+            pointsStaying={pointsStaying}
+            handleSubmitAwards={handleSubmitAwards}
+          />
+        </div>
+      </Modal>
+    );
+  }
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Award Bounty">
       <div>
@@ -742,38 +995,8 @@ export const AwardBountyModal = ({
       </div>
 
       <div className="border-t border-gray-200 -mx-6">
-        <div className="max-h-[400px] overflow-y-auto px-6">
-          <FilteredCommentFeed
-            documentId={comment.thread.objectId}
-            contentType={contentType}
-            totalBountyAmount={totalBountyAmount}
-            awardAmounts={awardAmounts}
-            selectedPercentages={selectedPercentages}
-            onAwardChange={handleCustomAmount}
-            onPercentageClick={handlePercentageClick}
-            onSetEligibleComments={handleSetEligibleComments}
-            onLoadingChange={handleLoadingChange}
-            excludeAiReview={points.length > 0}
-            excludeCommentIds={otherBountyReviews}
-          />
-        </div>
+        <div className="max-h-[400px] overflow-y-auto px-6">{feed}</div>
       </div>
-
-      {points.length > 0 && (
-        <div className="-mx-6 border-t border-gray-200 px-6 py-4">
-          <PointDecisions
-            points={shownPoints}
-            outcomes={outcomes}
-            onChange={handleOutcome}
-            mode="award"
-            emptyNote={
-              paidKey
-                ? 'None of the reviews you award answered this point.'
-                : 'Award a review above to see its answer here.'
-            }
-          />
-        </div>
-      )}
 
       {/* Award summary bar */}
       <div className="flex-shrink-0 border-t border-gray-200 bg-white pt-4 -mx-6 px-6 pb-0">
@@ -785,8 +1008,6 @@ export const AwardBountyModal = ({
           isOverAllocated={isOverAllocated}
           isSubmitting={isSubmitting}
           isCommentsLoading={isCommentsLoading}
-          pointCount={points.length}
-          pointsLeft={pointsLeft}
           handleSubmitAwards={handleSubmitAwards}
         />
       </div>

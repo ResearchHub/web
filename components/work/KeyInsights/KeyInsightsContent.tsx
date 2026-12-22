@@ -391,6 +391,12 @@ function InsightRow({
         {inactive && inactiveNote(item) && (
           <p className="text-xs leading-4 text-gray-500">{inactiveNote(item)}</p>
         )}
+        {/* What in the update fixed it, so an editor can check it and restore it if wrong. */}
+        {inactive && item.inactiveReason === 'resolved' && item.fixNote && (
+          <p className="text-pretty border-l-2 border-gray-200 pl-2.5 text-xs leading-[18px] text-gray-600">
+            {item.fixNote}
+          </p>
+        )}
         {checks.length > 0 && <Answers checks={checks} onShowTab={onShowTab} />}
         {editor && !inactive && item.fixSuggestedAt && (
           <FixSuggestion item={item} editor={editor} />
