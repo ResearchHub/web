@@ -14,7 +14,7 @@ import { useStorageKey } from '@/utils/storageKeys';
 import { useUser } from '@/contexts/UserContext';
 import { NewlyCreatedProposalModal } from '@/components/modals/NewlyCreatedProposalModal';
 import { useShareModalContext } from '@/contexts/ShareContext';
-import { buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
+import { aiShareModalParams, buildPublicSharePath, isPubliclyShareable } from '@/utils/share';
 import { useWorkTab } from './WorkHeader/WorkTabContext';
 import { ProposalKeyInsights } from './KeyInsights/ProposalKeyInsights';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
@@ -97,6 +97,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
         docTitle: work.title,
         url: `${window.location.origin}${buildPublicSharePath(work)}`,
         shouldShowConfetti: true,
+        ...aiShareModalParams(work),
       });
     }
   }, [searchParams, router, work, showShareModal, isAuthorPostsExpEnabled]);
