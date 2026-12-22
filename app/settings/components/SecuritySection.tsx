@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { useUser } from '@/contexts/UserContext';
 import { EnableMfaModal } from '@/components/modals/MFA/EnableMfaModal';
 import { DisableMfaModal } from '@/components/modals/MFA/DisableMfaModal';
+import { PasskeySettings } from './PasskeySettings';
 
 export function SecuritySection() {
   const { user } = useUser();
@@ -86,6 +87,10 @@ export function SecuritySection() {
         ) : (
           <Badge className="border-red-700 bg-white text-red-700">Not enabled</Badge>
         )}
+
+        <div className="mt-6 border-t border-gray-200 pt-6">
+          <PasskeySettings />
+        </div>
       </div>
 
       <EnableMfaModal
