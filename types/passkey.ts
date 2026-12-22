@@ -1,5 +1,8 @@
 import { createTransformer } from './transformer';
 
+/** The backend's limit for a passkey name. */
+export const MAX_PASSKEY_NAME_LENGTH = 255;
+
 export interface PasskeyApiResponse {
   id: number;
   name: string;

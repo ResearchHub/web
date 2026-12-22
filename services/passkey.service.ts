@@ -20,10 +20,14 @@ export class PasskeyService {
     );
   }
 
-  static async completeRegistration(credential: RegistrationResponseJSON): Promise<Passkey> {
+  /** If `name` is empty, the backend names the passkey "Passkey". */
+  static async completeRegistration(
+    credential: RegistrationResponseJSON,
+    name: string
+  ): Promise<Passkey> {
     const response = await ApiClient.post<PasskeyApiResponse>(
       `${this.BASE_PATH}/register/complete/`,
-      { credential }
+      { credential, name }
     );
     return transformPasskey(response);
   }
@@ -42,6 +46,10 @@ export class PasskeyService {
       session_id: sessionId,
     });
     return response.key;
+  }
+
+  static async rename(id: number, name: string): Promise<void> {
+    await ApiClient.patch(`${this.BASE_PATH}/${id}/`, { name });
   }
 
   static async remove(id: number): Promise<void> {

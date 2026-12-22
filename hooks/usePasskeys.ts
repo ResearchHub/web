@@ -5,6 +5,7 @@ import { PasskeyService } from '@/services/passkey.service';
 import type { Passkey } from '@/types/passkey';
 import {
   createPasskeyCredential,
+  getDefaultPasskeyName,
   getPasskeyCredential,
   isPasskeySupported,
 } from '@/utils/webauthn';
@@ -20,7 +21,7 @@ export function usePasskeySupport(): boolean {
 }
 
 /**
- * Loads the user's passkeys, and adds and removes them.
+ * Loads the user's passkeys, and adds, renames and removes them.
  */
 export function usePasskeys() {
   const [passkeys, setPasskeys] = useState<Passkey[]>([]);
@@ -49,8 +50,24 @@ export function usePasskeys() {
   const add = useCallback(async () => {
     const options = await PasskeyService.getRegistrationOptions();
     const credential = await createPasskeyCredential(options);
-    const passkey = await PasskeyService.completeRegistration(credential);
+    const passkey = await PasskeyService.completeRegistration(credential, getDefaultPasskeyName());
     setPasskeys((current) => [passkey, ...current]);
+  }, []);
+
+  /** Shows the new name at once, and restores the old name if the request fails. */
+  const rename = useCallback(async (passkey: Passkey, name: string) => {
+    const setName = (value: string) =>
+      setPasskeys((current) =>
+        current.map((item) => (item.id === passkey.id ? { ...item, name: value } : item))
+      );
+
+    setName(name);
+    try {
+      await PasskeyService.rename(passkey.id, name);
+    } catch (error) {
+      setName(passkey.name);
+      throw error;
+    }
   }, []);
 
   const remove = useCallback(async (id: number) => {
@@ -58,7 +75,7 @@ export function usePasskeys() {
     setPasskeys((current) => current.filter((passkey) => passkey.id !== id));
   }, []);
 
-  return { passkeys, isLoading, error, add, remove };
+  return { passkeys, isLoading, error, add, rename, remove };
 }
 
 /**

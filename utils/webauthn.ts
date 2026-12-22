@@ -50,3 +50,41 @@ export function isPasskeyCancelled(error: unknown): boolean {
 export function isPasskeyAlreadyOnDevice(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'InvalidStateError';
 }
+
+// Order matters: most user agents also name the browsers that come later in the list.
+const BROWSERS: ReadonlyArray<[RegExp, string]> = [
+  [/Edg(A|iOS)?\//, 'Edge'],
+  [/OPR\/|OPiOS\//, 'Opera'],
+  [/SamsungBrowser\//, 'Samsung Internet'],
+  [/Firefox\/|FxiOS\//, 'Firefox'],
+  [/Chrome\/|CriOS\//, 'Chrome'],
+  [/Safari\//, 'Safari'],
+];
+
+const PLATFORMS: ReadonlyArray<[RegExp, string]> = [
+  [/iPhone/, 'iPhone'],
+  [/iPad/, 'iPad'],
+  [/Android/, 'Android'],
+  [/CrOS/, 'ChromeOS'],
+  [/Windows/, 'Windows'],
+  [/Macintosh/, 'macOS'],
+  [/Linux/, 'Linux'],
+];
+
+function findName(names: ReadonlyArray<[RegExp, string]>, userAgent: string): string | undefined {
+  return names.find(([pattern]) => pattern.test(userAgent))?.[1];
+}
+
+/**
+ * A default name for a new passkey, such as "Chrome on macOS". Returns an empty string
+ * if the user agent is unknown.
+ */
+export function getDefaultPasskeyName(): string {
+  const { userAgent, maxTouchPoints } = navigator;
+  const browser = findName(BROWSERS, userAgent);
+  const isIPad = /Macintosh/.test(userAgent) && maxTouchPoints > 1;
+  const platform = isIPad ? 'iPad' : findName(PLATFORMS, userAgent);
+
+  if (!browser || !platform) return browser ?? platform ?? '';
+  return `${browser} on ${platform}`;
+}
