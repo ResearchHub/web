@@ -3,7 +3,7 @@
  * the browser's JSON helpers convert them, so no WebAuthn library is needed.
  */
 
-/** Whether the browser has the WebAuthn JSON helpers (Chrome 129, Firefox 119, Safari 18.4). */
+/** Whether the browser has the WebAuthn JSON helpers. */
 export function isPasskeySupported(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -20,7 +20,7 @@ export async function createPasskeyCredential(
     publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options),
   });
   if (!(credential instanceof PublicKeyCredential)) {
-    throw new Error('The browser did not create a passkey');
+    throw new TypeError('The browser did not create a passkey');
   }
   return credential.toJSON() as RegistrationResponseJSON;
 }
@@ -33,7 +33,7 @@ export async function getPasskeyCredential(
     publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options),
   });
   if (!(credential instanceof PublicKeyCredential)) {
-    throw new Error('The browser did not return a passkey');
+    throw new TypeError('The browser did not return a passkey');
   }
   return credential.toJSON() as AuthenticationResponseJSON;
 }
@@ -44,4 +44,9 @@ export async function getPasskeyCredential(
  */
 export function isPasskeyCancelled(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'NotAllowedError';
+}
+
+/** Whether the device already holds a passkey for this account. */
+export function isPasskeyAlreadyOnDevice(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'InvalidStateError';
 }
