@@ -7,6 +7,7 @@ import { ArrowRight } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/Button';
 import type { FeedEntry, FeedPostContent } from '@/types/feed';
 import { cn } from '@/utils/styles';
+import { buildWorkUrl } from '@/utils/url';
 import { CARD_GRID, CardGridSkeleton } from '../OpenFundingCard';
 import type { CardGridPage } from '../OpenFundingGrid';
 import { useHomeAnalytics } from '../homeAnalytics';
@@ -113,6 +114,11 @@ export function ProposalGrid({
           title={contributeTo.title}
           imageUrl={contributeTo.previewImage ?? undefined}
           author={contributeTo.authors[0]?.fullName}
+          returnPath={buildWorkUrl({
+            id: contributeTo.id,
+            slug: contributeTo.slug,
+            contentType: 'preregistration',
+          })}
           onContributeSuccess={proposals.refresh}
         />
       )}

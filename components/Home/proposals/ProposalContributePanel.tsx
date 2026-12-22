@@ -12,6 +12,7 @@ export function ProposalContributePanel({
   title,
   imageUrl,
   author,
+  returnPath,
   onContributeSuccess,
 }: {
   readonly isOpen: boolean;
@@ -20,6 +21,8 @@ export function ProposalContributePanel({
   readonly title: string;
   readonly imageUrl?: string;
   readonly author?: string;
+  /** The proposal's own page, which reopens the panel after a sign-in that leaves this one. */
+  readonly returnPath: string;
   readonly onContributeSuccess: () => void;
 }) {
   return (
@@ -29,6 +32,7 @@ export function ProposalContributePanel({
       onContributeSuccess={onContributeSuccess}
       fundraise={fundraise}
       proposalTitle={title}
+      returnPath={returnPath}
       variant="panel"
       topContent={
         <WorkCoverCard

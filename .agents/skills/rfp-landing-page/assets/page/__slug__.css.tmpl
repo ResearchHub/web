@@ -144,7 +144,8 @@
   color: var(--__p__-mark);
 }
 
-/* The hero's arrival: headline, paragraph and box rise in turn (--i). */
+/* The hero's arrival: headline, paragraph and box rise in turn (--i). Only a
+   rise: they show from the first paint, which slow phones take a while to reach. */
 @media (prefers-reduced-motion: no-preference) {
   .__slug__ .__p__-rise {
     animation: __p__-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -153,11 +154,9 @@
 }
 @keyframes __p__-rise {
   from {
-    opacity: 0;
     transform: translateY(16px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

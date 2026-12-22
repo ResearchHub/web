@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { PaperService } from '@/services/paper.service';
 import { Work } from '@/types/work';
+import { notFoundOrThrow } from '@/utils/navigation';
 
 /**
  * Only the papers published in the journal still have pages; the API answers
@@ -13,7 +14,7 @@ export async function getPaper(id: string): Promise<Work> {
 
   try {
     return await PaperService.get(id);
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundOrThrow(error);
   }
 }

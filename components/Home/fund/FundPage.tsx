@@ -11,6 +11,7 @@ import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import type { FeedEntry, FeedGrantContent, FeedPostContent } from '@/types/feed';
 import type { FundingPool } from '@/types/grant';
 import { isHubEditorOrModerator } from '@/utils/permissions';
+import { buildWorkUrl } from '@/utils/url';
 import { ListHeading, ShowMoreButton, SortButtons } from '../ListControls';
 import { CARD_GRID_WIDE } from '../OpenFundingCard';
 import { OpenFundingGrid, RFP_SORTS, type RfpSort } from '../OpenFundingGrid';
@@ -256,6 +257,11 @@ export function FundPage({ showAllRfps = false }: { readonly showAllRfps?: boole
           imageUrl={featuredContent.previewImage}
           organization={featuredContent.grant.organization || featuredContent.organization}
           isPrize={isAwardMechanism(featuredContent.grant.fundingMechanism)}
+          returnPath={buildWorkUrl({
+            id: featuredContent.id,
+            slug: featuredContent.slug,
+            contentType: 'funding_request',
+          })}
           onContributeSuccess={(pool) => {
             if (pool) setUpdatedPools((pools) => ({ ...pools, [featuredContent.grant.id]: pool }));
           }}

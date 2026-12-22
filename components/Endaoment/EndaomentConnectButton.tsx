@@ -10,8 +10,8 @@ interface EndaomentConnectButtonProps {
   readonly className?: string;
   /** Replaces "Connect Endaoment". */
   readonly label?: string;
-  /** Added to the page Endaoment returns to. */
-  readonly returnParams?: Record<string, string>;
+  /** The address Endaoment returns to; this page when left out. */
+  readonly getReturnUrl?: () => string;
 }
 
 export function EndaomentConnectButton({
@@ -19,9 +19,9 @@ export function EndaomentConnectButton({
   size = 'default',
   className,
   label = 'Connect Endaoment',
-  returnParams,
+  getReturnUrl,
 }: EndaomentConnectButtonProps) {
-  const { connect, isConnecting } = useConnectEndaoment(returnParams);
+  const { connect, isConnecting } = useConnectEndaoment(getReturnUrl);
 
   return (
     <Button

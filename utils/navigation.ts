@@ -1,4 +1,5 @@
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { isDeniedByApi } from '@/services/types';
 import { Work } from '@/types/work';
 import { appendQueryString, generateSlug, buildWorkUrl } from '@/utils/url';
 import { buildRegisteredReportUrl } from '@/utils/registeredReportRoute';
@@ -22,6 +23,18 @@ export const navigateToAuthorProfile = (authorId: number | string | undefined, n
     window.location.href = url;
   }
 };
+
+/**
+ * For a page whose document didn't load. Missing, removed and private ones are
+ * "not found". When the API was busy or failed the page does exist, so the
+ * error page shows instead (`app/error.tsx`): it can try again, and search
+ * engines keep the address.
+ * @param error What loading the document threw
+ */
+export function notFoundOrThrow(error: unknown): never {
+  if (isDeniedByApi(error)) notFound();
+  throw error;
+}
 
 /**
  * Handles redirection for fundraise posts

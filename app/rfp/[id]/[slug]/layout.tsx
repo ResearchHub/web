@@ -18,6 +18,7 @@ import { GrantSidebar } from '@/components/Funding/GrantSidebar';
 import { GrantByline } from '@/components/Funding/GrantByline';
 import { GrantTabs } from '@/components/Funding/GrantTabs';
 import { GrantActionBar } from '@/components/Funding/GrantActionBar';
+import { notFoundOrThrow } from '@/utils/navigation';
 
 interface Props {
   params: Promise<{
@@ -58,8 +59,8 @@ export default async function GrantSlugLayout({ params, children }: Props) {
   let work;
   try {
     work = await PostService.get(id);
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundOrThrow(error);
   }
 
   const grant = work.grant;

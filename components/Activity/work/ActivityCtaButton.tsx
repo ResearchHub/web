@@ -112,6 +112,7 @@ export const ActivityCtaButton: FC<ActivityCtaButtonProps> = ({
           title={work.title}
           imageUrl={work.imageUrl}
           author={work.authors?.[0]?.fullName}
+          returnPath={work.href}
         />
       )}
       {isModalOpen && cta.kind === 'fund-pool' && (
@@ -123,6 +124,7 @@ export const ActivityCtaButton: FC<ActivityCtaButtonProps> = ({
           imageUrl={work.imageUrl}
           organization={cta.organization}
           isPrize={cta.isPrize}
+          returnPath={work.href}
         />
       )}
     </>

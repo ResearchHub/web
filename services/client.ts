@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/api/auth/[...nextauth]/auth.config';
 import { getSession } from 'next-auth/react';
+import { readShared } from './sharedReads';
 import { ApiError } from './types';
 
 export class ApiClient {
@@ -194,11 +195,14 @@ export class ApiClient {
 
   /**
    * Makes an authenticated GET request for endpoints that require authentication.
-   * Automatically includes the auth token in the headers.
+   * Automatically includes the auth token in the headers. Signed-out pages
+   * rendered on the server share their answers for a moment (see `readShared`).
    */
   static async get<T>(path: string): Promise<T> {
     const headers = await this.getHeaders('GET');
-    return this.fetchJson<T>(path, headers);
+    const ask = () => this.fetchJson<T>(path, headers);
+    const isSignedOutPage = typeof window === 'undefined' && !headers['Authorization'];
+    return isSignedOutPage ? readShared(path, ask) : ask();
   }
 
   /**

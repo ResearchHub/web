@@ -210,6 +210,10 @@ export const Tabs: React.FC<TabsProps> = ({
             style={{ background: `linear-gradient(to left, transparent, ${gradient} 40%)` }}
           >
             <button
+              type="button"
+              // For the mouse: from the keyboard, each tab scrolls into view as it gets the focus.
+              tabIndex={-1}
+              aria-hidden="true"
               onClick={() => scroll('left')}
               className="p-1 rounded-full hover:bg-gray-200/80 text-gray-500 hover:text-gray-700"
             >
@@ -257,6 +261,10 @@ export const Tabs: React.FC<TabsProps> = ({
             style={{ background: `linear-gradient(to right, transparent, ${gradient} 40%)` }}
           >
             <button
+              type="button"
+              // For the mouse: from the keyboard, each tab scrolls into view as it gets the focus.
+              tabIndex={-1}
+              aria-hidden="true"
               onClick={() => scroll('right')}
               className="p-1 rounded-full hover:bg-gray-200/80 text-gray-500 hover:text-gray-700"
             >

@@ -8,7 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { PaymentWidget } from './PaymentWidget';
 import { PaymentMethodList } from './PaymentMethodList';
 import { PlatformFeeNote } from './PlatformFeeNote';
-import { FUND_AMOUNT_PARAM } from './FundPanelContext';
+import { buildFundReturnUrl } from './fundPanelResume';
 import { CreditCardForm } from './CreditCardForm';
 import { getPaymentFees } from './lib/fees';
 import { PaymentRequestButton } from './PaymentRequestButton';
@@ -79,6 +79,10 @@ interface PaymentStepProps {
   onChooseDafProvider?: () => void;
   /** Called when Apple Pay/Google Pay payment succeeds */
   onPaymentRequestSuccess?: (paymentMethod?: 'apple_pay' | 'google_pay') => void;
+  /** Called with why an Apple Pay/Google Pay payment didn't go through */
+  onPaymentRequestError?: (message: string, paymentMethod: 'apple_pay' | 'google_pay') => void;
+  /** Called when the funder picks another method, so an error about the last one can go */
+  onMethodChange?: () => void;
   /** Called when Endaoment payment is confirmed */
   onEndaomentPaymentConfirm?: (fundId: string) => void;
   /** Called when Stripe context is ready for payment confirmation */
@@ -112,6 +116,8 @@ interface PaymentStepProps {
   onSignInToPay?: (method: PaymentMethodType) => void;
   /** List layout: the method to start on, e.g. the one picked before signing in. */
   initialMethod?: PaymentMethodType | null;
+  /** The page Endaoment comes back to once connected; the current one when left out. */
+  returnPath?: string;
 }
 
 const formatUsd = (amount: number) =>
@@ -140,6 +146,8 @@ export function PaymentStep({
   error,
   onConfirmPayment,
   onPaymentRequestSuccess,
+  onPaymentRequestError,
+  onMethodChange,
   onEndaomentPaymentConfirm,
   onDafGrantStart,
   onWireStart,
@@ -152,6 +160,7 @@ export function PaymentStep({
   layout = 'dropdown',
   onSignInToPay,
   initialMethod = null,
+  returnPath,
 }: PaymentStepProps) {
   const isList = layout === 'list';
   const isSignedOut = isList && !!onSignInToPay;
@@ -200,7 +209,12 @@ export function PaymentStep({
     dafProvider !== null || startMethod !== null
   );
   useEffect(() => {
-    if (!hasPickedMethod && defaultPaymentMethod !== null) {
+    // Someone back from signing in on another device may have picked a wallet this one lacks.
+    const isMissingWallet =
+      !walletAvailability.checking &&
+      ((selectedMethod === 'apple_pay' && !walletAvailability.applePay) ||
+        (selectedMethod === 'google_pay' && !walletAvailability.googlePay));
+    if ((!hasPickedMethod || isMissingWallet) && defaultPaymentMethod !== null) {
       setSelectedMethod(defaultPaymentMethod);
     }
   }, [
@@ -336,6 +350,7 @@ export function PaymentStep({
   // Handle payment method selection from widget
   const handlePaymentMethodChange = useCallback(
     (method: PaymentMethodType | null) => {
+      onMethodChange?.();
       // Back on the donor-advised fund option, the DAF picked before stays picked.
       // With none picked yet, the option opens the screen to pick one. A wire has nothing to
       // pick, so it always opens its own screen, and Back finds the method picked before.
@@ -373,6 +388,7 @@ export function PaymentStep({
       onWireStart,
       isSignedOut,
       onSignInToPay,
+      onMethodChange,
     ]
   );
 
@@ -482,7 +498,7 @@ export function PaymentStep({
               : 'Google Pay not available on this device'
           }
           onSuccess={() => onPaymentRequestSuccess?.(selectedMethod)}
-          onError={(err) => console.error('Payment request error:', err)}
+          onError={(message) => onPaymentRequestError?.(message, selectedMethod)}
         />
       ) : selectedMethod === 'endaoment' ? (
         <EndaomentPaymentButton
@@ -516,7 +532,8 @@ export function PaymentStep({
     let listConfirmLabel = isAward ? `Award ${amountText}` : `Fund ${amountText}`;
     if (isFundingPoolMethod) listConfirmLabel = `Allocate ${amountText}`;
     if (isDafGrantMethod) listConfirmLabel = 'Continue';
-    if (isSignedOut) listConfirmLabel = 'Continue to fund';
+    // Not while the page is still finding out who is signed in, as right after signing in.
+    if (isSignedOut && !isLoadingMethods) listConfirmLabel = 'Continue to fund';
 
     // Signed out, the card's field waits until after sign-in.
     const cardDetails = isSignedOut ? undefined : (
@@ -591,7 +608,7 @@ export function PaymentStep({
           label={isAward ? 'Prize' : 'Fund research'}
           unavailableText={`${walletName} not available on this device`}
           onSuccess={() => onPaymentRequestSuccess?.(selectedMethod)}
-          onError={(err) => console.error('Payment request error:', err)}
+          onError={(message) => onPaymentRequestError?.(message, selectedMethod)}
         />
       ) : (
         <button
@@ -610,8 +627,10 @@ export function PaymentStep({
         onConfirm={handleEndaomentConfirm}
         connectLabel="Continue to Endaoment"
         confirmLabel={listConfirmLabel}
-        // Back from Endaoment, the panel reopens at this amount.
-        returnParams={{ [FUND_AMOUNT_PARAM]: String(amountInUsd) }}
+        // Back from Endaoment, the panel reopens on it at this amount.
+        getReturnUrl={() =>
+          buildFundReturnUrl({ method: 'endaoment', amountUsd: amountInUsd }, returnPath)
+        }
       />
     ) : (
       <Button

@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { BadgeCheck } from 'lucide-react';
 import { ContributeToFundraiseModal } from '@/components/modals/ContributeToFundraiseModal';
 import { WorkCoverCard } from '@/components/work/WorkCoverCard';
+import { useFundPanelState } from '@/components/Funding/FundPanelContext';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { handOffRfp } from '@/components/AIMode/rfpHandoff';
 import type { RfpGuide } from '@/components/AIMode/rfpGuide';
@@ -97,12 +98,13 @@ export function LiveRfpActions({
   children: ReactNode;
 }) {
   const router = useRouter();
-  const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [pool, setPool] = useState<FundingPool | null>(grant.fundingPool ?? null);
   useEffect(() => setPool(grant.fundingPool ?? null), [grant.fundingPool]);
 
   const toastId = `${page}-action`;
   const isActive = isGrantActive(grant);
+  const canFund = isActive && pool?.status === 'OPEN' && fund != null;
+  const { isFundPanelOpen, resume, openFundPanel, closeFundPanel } = useFundPanelState(canFund);
   const notOpen =
     grant.status === 'PENDING' ? 'This call opens once it is approved.' : 'This call is closed.';
   const grantId = String(grant.id);
@@ -146,14 +148,17 @@ export function LiveRfpActions({
   ]);
 
   const addToPool = useCallback(() => {
-    const open = isActive && pool?.status === 'OPEN' && fund != null;
-    AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, { page, grant_id: grantId, open });
-    if (!open) {
+    AnalyticsService.logEvent(LogEvent.RFP_FUND_CLICKED, {
+      page,
+      grant_id: grantId,
+      open: canFund,
+    });
+    if (!canFund) {
       toast(isActive ? 'This call is not taking contributions.' : notOpen, { id: toastId });
       return;
     }
-    setIsPanelOpen(true);
-  }, [page, isActive, pool, fund, notOpen, toastId, grantId]);
+    openFundPanel();
+  }, [page, isActive, canFund, notOpen, toastId, grantId, openFundPanel]);
 
   const handleContributeSuccess = useCallback(
     (updatedPool?: FundingPool) => {
@@ -171,8 +176,9 @@ export function LiveRfpActions({
       {pool && fund && (
         <ContributeToFundraiseModal
           mode="fundingPool"
-          isOpen={isPanelOpen}
-          onClose={() => setIsPanelOpen(false)}
+          isOpen={isFundPanelOpen}
+          resume={resume}
+          onClose={closeFundPanel}
           onContributeSuccess={handleContributeSuccess}
           fundingPool={pool}
           proposalTitle={title}

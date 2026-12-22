@@ -7,6 +7,7 @@ import { getWorkMetadata } from '@/lib/metadata-helpers';
 import { MetadataService, type WorkMetadata } from '@/services/metadata.service';
 import { PostService } from '@/services/post.service';
 import type { Work } from '@/types/work';
+import { notFoundOrThrow } from '@/utils/navigation';
 
 type ProposalTab = 'reviews' | 'bounties' | 'conversation' | 'updates';
 
@@ -22,8 +23,8 @@ export const getProposalOrNotFound = cache(async (id: string): Promise<Work> => 
 
   try {
     return await PostService.get(id, { shareToken: await getShareToken() });
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundOrThrow(error);
   }
 });
 

@@ -4,13 +4,15 @@ import { useEffect, useMemo } from 'react';
 import { ActivityFeedList } from './ActivityFeedList';
 import { ActivityPostRow } from './ActivityPostRow';
 import { groupActivityPosts } from './lib/activityGrouping.utils';
+import { Button } from '@/components/ui/Button';
 import { useActivityFeeds } from '@/contexts/ActivityFeedContext';
 import { useScrollContainer } from '@/contexts/ScrollContainerContext';
 import { isHistoryNavigationTo } from '@/lib/navigationCache';
 
 export function ActivityPageContent() {
   const scrollContainerRef = useScrollContainer();
-  const { entries, isLoading, isLoadingMore, hasMore, loadMore, activate } = useActivityFeeds();
+  const { entries, isLoading, isLoadingMore, hasMore, loadMore, error, retry, activate } =
+    useActivityFeeds();
 
   useEffect(() => {
     activate();
@@ -35,6 +37,16 @@ export function ActivityPageContent() {
       loadMore={loadMore}
       isEmpty={entries.length === 0}
       compactSkeleton
+      emptyState={
+        error && (
+          <div className="flex flex-col items-center gap-4 py-12 text-center">
+            <p className="text-gray-500">Activity didn’t load.</p>
+            <Button variant="outlined" size="sm" onClick={retry}>
+              Try again
+            </Button>
+          </div>
+        )
+      }
     >
       {rows.map((row) => (
         <ActivityPostRow key={row.key} row={row} />

@@ -2,9 +2,11 @@
  * Where to go once a sign-up is finished. Signing in comes back through the
  * sign-in page's `callbackUrl`, but a new email account only signs in when
  * its verification link is opened (`/verify/<key>`), often in another tab,
- * and that page knows nothing of where the sign-up began. A flow that wants
- * its sign-ups back saves the path here before sending someone to sign in;
- * the verify page takes it, and the flow's own landing clears it.
+ * and that page knows nothing of where the sign-up began. The sign-up form
+ * saves here the address Google and X would come back to (`AuthContent`), and
+ * a flow that wants its sign-ups back can save its own path before sending
+ * someone to sign in; the verify page takes it, and the flow's own landing
+ * clears it.
  *
  * Kept in this browser's localStorage (shared by its tabs) for a day, and
  * only for same-origin relative paths.
@@ -32,9 +34,15 @@ export function safeRelativePath(value: unknown): string | null {
   }
 }
 
-/** Remember `path` as where a sign-up that starts now should end up. */
-export function rememberReturnPath(path: string): void {
-  const safe = safeRelativePath(path);
+/**
+ * Remember `destination`, a path or a full address on this site, as where a
+ * sign-up that starts now should end up.
+ */
+export function rememberReturnPath(destination: string): void {
+  const { origin } = window.location;
+  const safe = safeRelativePath(
+    destination.startsWith(`${origin}/`) ? destination.slice(origin.length) : destination
+  );
   if (safe == null) return;
   try {
     const value: StoredReturnPath = { path: safe, savedAt: Date.now() };

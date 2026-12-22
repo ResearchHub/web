@@ -9,6 +9,7 @@ import { WorkHeader, WorkTabProvider } from '@/components/work/WorkHeader/index'
 import { WorkInsights } from '@/components/work/WorkInsights';
 import { WorkInsightsDrawer } from '@/components/work/WorkInsightsDrawer';
 import { hasWorkInsights } from '@/components/work/lib/workInsights';
+import { notFoundOrThrow } from '@/utils/navigation';
 
 interface Props {
   params: Promise<{
@@ -28,8 +29,8 @@ export default async function PostSlugLayout({ params, children }: Props) {
   let work;
   try {
     work = await PostService.get(id);
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundOrThrow(error);
   }
 
   const metadata = await MetadataService.get(work.unifiedDocumentId?.toString() || '');

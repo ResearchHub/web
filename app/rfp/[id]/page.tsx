@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { PostService } from '@/services/post.service';
-import { handleMissingSlugRedirect } from '@/utils/navigation';
+import { handleMissingSlugRedirect, notFoundOrThrow } from '@/utils/navigation';
 import { createUrlSearchParams, type NextSearchParams } from '@/utils/registeredReportRoute';
 
 interface Props {
@@ -21,8 +21,8 @@ export default async function GrantRedirectPage({ params, searchParams }: Props)
   let grant;
   try {
     grant = await PostService.get(id);
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundOrThrow(error);
   }
 
   handleMissingSlugRedirect(grant, id, 'rfp', createUrlSearchParams(resolvedSearchParams));

@@ -5,6 +5,7 @@ import { AuthService } from '@/services/auth.service';
 import { ApiError } from '@/services/types/api';
 import { isValidEmail } from '@/utils/validation';
 import { useAutoFocus } from '@/hooks/useAutoFocus';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import AnalyticsService, { LogEvent } from '@/services/analytics.service';
 import { useReferral } from '@/contexts/ReferralContext';
 import { Button } from '@/components/ui/Button';
@@ -14,6 +15,8 @@ import { AuthScreenHeader } from './AuthScreenHeader';
 interface SelectProviderProps {
   onContinue: () => void;
   onSignup: () => void;
+  /** The account exists, but its email was never verified. */
+  onUnverified: () => void;
   email: string;
   setEmail: (email: string) => void;
   isLoading: boolean;
@@ -23,13 +26,14 @@ interface SelectProviderProps {
   setIsLoading?: (isLoading: boolean) => void;
   /** URL to redirect to after OAuth login */
   callbackUrl?: string;
-  /** Why to sign in now, in place of the usual line under the heading. */
+  /** Why to sign in now, in place of the usual line under the heading; alone without one. */
   reason?: string;
 }
 
 export default function SelectProvider({
   onContinue,
   onSignup,
+  onUnverified,
   email,
   setEmail,
   isLoading,
@@ -40,7 +44,9 @@ export default function SelectProvider({
   callbackUrl,
   reason,
 }: SelectProviderProps) {
-  const emailInputRef = useAutoFocus<HTMLInputElement>(true);
+  // Not on a phone, where the keyboard would cover the Google and X buttons below.
+  const isPhone = useMediaQuery('(pointer: coarse)');
+  const emailInputRef = useAutoFocus<HTMLInputElement>(isPhone === false);
   const { referralCode } = useReferral();
 
   const handleCheckAccount = async (e?: React.FormEvent) => {
@@ -62,7 +68,7 @@ export default function SelectProvider({
         } else if (response.is_verified) {
           onContinue();
         } else {
-          setError('Please verify your email before logging in');
+          onUnverified();
         }
       } else {
         onSignup();
@@ -98,11 +104,13 @@ export default function SelectProvider({
 
   return (
     <div>
-      {showHeader && (
+      {showHeader ? (
         <AuthScreenHeader
           title="Log in or sign up"
           subtitle={reason ?? 'Fund, publish and review open science.'}
         />
+      ) : (
+        reason && <p className="mb-6 text-[15px] leading-relaxed text-gray-600">{reason}</p>
       )}
 
       {error && <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg">{error}</div>}

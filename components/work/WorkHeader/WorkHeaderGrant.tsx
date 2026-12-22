@@ -31,6 +31,7 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
     organizationProfile,
     isPending,
     isActive,
+    isPoolOpen,
     fundingPool,
     setFundingPool,
     fundingMechanism,
@@ -74,7 +75,7 @@ export function WorkHeaderGrant({ work, metadata, preTitle }: WorkHeaderGrantPro
         hideInsightsButton
       />
 
-      {fundingPool?.status === 'OPEN' && (
+      {isPoolOpen && fundingPool && (
         <RfpPoolContributePanel
           isOpen={isFundPanelOpen}
           resume={resume}

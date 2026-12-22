@@ -137,6 +137,9 @@ export function useActivityFeed({
       const nextError = error instanceof Error ? error : new Error('Failed to load more activity');
       console.error('Error loading more activity:', nextError);
       setError(nextError);
+      // Lists ask for more whenever their end is in view, so a failing page would be asked for
+      // over and over.
+      setLoaded((prev) => prev && { ...prev, hasMore: false });
     } finally {
       setIsLoadingMore(false);
     }
@@ -152,6 +155,8 @@ export function useActivityFeed({
     count: loaded?.count ?? 0,
     page: loaded?.page ?? 1,
     loadMore,
+    /** Asks for the first page again, after it failed. */
+    retry: fetchInitial,
   };
 }
 

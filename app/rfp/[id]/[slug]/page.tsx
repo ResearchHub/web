@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { PostService } from '@/services/post.service';
 import { getWorkMetadata } from '@/lib/metadata-helpers';
 import { GrantContentSwitcher } from '@/components/Funding/GrantContentSwitcher';
+import { notFoundOrThrow } from '@/utils/navigation';
 
 interface Props {
   params: Promise<{
@@ -17,8 +18,8 @@ async function getGrant(id: string) {
   }
   try {
     return await PostService.get(id);
-  } catch {
-    notFound();
+  } catch (error) {
+    notFoundOrThrow(error);
   }
 }
 

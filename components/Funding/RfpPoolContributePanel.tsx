@@ -1,6 +1,6 @@
 'use client';
 
-import type { FundPanelResume } from '@/components/Funding/FundPanelContext';
+import type { FundPanelResume } from '@/components/Funding/fundPanelResume';
 import { ContributeToFundraiseModal } from '@/components/modals/ContributeToFundraiseModal';
 import { WorkCoverCard } from '@/components/work/WorkCoverCard';
 import type { FundingPool } from '@/types/grant';
@@ -18,8 +18,10 @@ interface RfpPoolContributePanelProps {
   readonly isPrize: boolean;
   /** The panel stays open on its "Added to the pool" screen; the page behind catches up. */
   readonly onContributeSuccess?: (updatedPool?: FundingPool) => void;
-  /** Opens on this method and amount, e.g. back from connecting Endaoment. */
+  /** Opens on this method and amount, back from signing in or connecting Endaoment. */
   readonly resume?: FundPanelResume | null;
+  /** From a list: the RFP's own page, which reopens the panel after a sign-in that leaves this one. */
+  readonly returnPath?: string;
 }
 
 /**
@@ -36,6 +38,7 @@ export function RfpPoolContributePanel({
   isPrize,
   onContributeSuccess,
   resume,
+  returnPath,
 }: RfpPoolContributePanelProps) {
   const eyebrow = organization ? `RFP · ${organization}` : 'RFP';
 
@@ -44,6 +47,7 @@ export function RfpPoolContributePanel({
       mode="fundingPool"
       isOpen={isOpen}
       resume={resume}
+      returnPath={returnPath}
       onClose={onClose}
       onContributeSuccess={onContributeSuccess}
       fundingPool={fundingPool}

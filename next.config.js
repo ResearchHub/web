@@ -140,7 +140,7 @@ const nextConfig = {
       permanent: true,
     },
     // Topic (hub) pages and the topic browser are retired.
-    ...['/topic/:path*', '/browse'].map((source) => ({
+    ...['/topic/:path*', '/hubs/:path*', '/browse'].map((source) => ({
       source,
       destination: '/',
       permanent: true,
@@ -175,6 +175,16 @@ const nextConfig = {
       destination: '/proposals',
       permanent: false,
     },
+    // Addresses people still type, or follow from old links and emails.
+    ...[
+      ['/fund/grants', '/fund'],
+      ['/bounties', '/peer-review'],
+      ['/login', '/auth/signin'],
+      ['/signup', '/auth/signin'],
+      ['/terms', '/tos'],
+      ['/contact', '/about'],
+      ['/search', '/'],
+    ].map(([source, destination]) => ({ source, destination, permanent: false })),
     {
       source: '/popular',
       destination: '/',
