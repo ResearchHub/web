@@ -69,13 +69,7 @@ export function keyInsightsFacts(
 interface ProposalKeyInsightsProps {
   work: Work;
   bounties: Bounty[];
-  /**
-   * `tab`: all of it, as the AI insights tab.
-   * `main`: over the content of the other tabs. The card that opens the AI
-   * insights tab, below `lg` only, where the sidebar is hidden, and the
-   * authors' line on the Proposal tab.
-   * `sidebar`: that card in the sidebar.
-   */
+  /** `main` is above the other tabs' content, for screens too narrow for the sidebar. */
   place: 'tab' | 'main' | 'sidebar';
 }
 
@@ -111,7 +105,6 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
   }
 
   const badge = <AiPeerReviewVerdictBadge rating={review.overallRating} />;
-  // The authors learn how to fix a concern, and how the last re-check went.
   const authorLine = (className: string) =>
     isAuthor && review.editorFlowEnabled && review.keyInsight ? (
       <KeyInsightsAuthorLine

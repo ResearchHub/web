@@ -486,11 +486,6 @@ function isAwardedReview(comment: Comment): boolean {
   return !!comment.isAssessed || (comment.awardedBountyAmount ?? 0) > 0;
 }
 
-/**
- * The review form for a bounty with key insight points, on a proposal's
- * Reviews tab: the points, or a full review with stars, which the bounty does
- * not pay.
- */
 function RequestedPointsReview({
   points,
   onSubmit,

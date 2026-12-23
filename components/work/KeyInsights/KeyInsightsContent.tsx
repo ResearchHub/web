@@ -35,14 +35,12 @@ import {
 
 export type KeyInsightsTab = 'reviews' | 'bounties';
 
-/** The card's title row: the title, a flashing dot during a re-run, and a control at the right. */
 export function KeyInsightsHeader({
   as: Title = 'h2',
   action,
   badge,
   isUpdating,
 }: {
-  /** `span` inside a button, where a heading is not allowed. */
   as?: 'h2' | 'span';
   action?: ReactNode;
   /** Beside the title, such as the AI review's verdict. */
@@ -68,10 +66,6 @@ export function KeyInsightsHeader({
   );
 }
 
-/**
- * How many strengths and concerns, and how many points are with reviewers.
- * While some are, "0 concerns" is left out: the ones in review may become it.
- */
 export function KeyInsightsCounts({
   view,
   className,
@@ -122,11 +116,11 @@ export function KeyInsightsCounts({
   );
 }
 
+// "0 concerns" would mislead while points in review may still become concerns.
 function showsConcernCount(view: KeyInsightsView): boolean {
   return view.weaknesses.length > 0 || view.inReview.length === 0;
 }
 
-/** The counts in words, for screen readers. */
 function countsLabel(view: KeyInsightsView): string {
   const parts = [plural(view.strengths.length, 'strength', 'strengths')];
   if (view.inReview.length > 0) parts.push(`${view.inReview.length} in review`);
@@ -136,7 +130,6 @@ function countsLabel(view: KeyInsightsView): string {
   return `${parts.join(', ')}.`;
 }
 
-/** The summary, the balance bar and the counts, at the top of the tab. */
 export function KeyInsightsSummary({ view }: { view: KeyInsightsView }) {
   const pointCount = view.strengths.length + view.inReview.length + view.weaknesses.length;
 
@@ -182,7 +175,6 @@ interface KeyInsightsDetailsProps {
   editor?: KeyInsightsEditor | null;
 }
 
-/** Everything under the summary: facts, review progress, the points. */
 export function KeyInsightsDetails({
   view,
   facts,
@@ -237,7 +229,6 @@ export function KeyInsightsDetails({
           editor={editsPoints}
           inactive
         />
-        {/* Only editors are sent the points an editor removed. */}
         <InsightGroup title="Removed" items={view.removed} {...rowProps} inactive />
       </div>
 

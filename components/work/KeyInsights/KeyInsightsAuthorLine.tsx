@@ -9,7 +9,6 @@ import { CheckingDot } from './CheckingDot';
 
 type Tone = 'hint' | 'wait' | 'later' | 'done' | 'failed';
 
-/** `wait` has no icon: it shows the flashing dot. */
 const TONES: Record<Tone, { row: string; Icon: LucideIcon | null }> = {
   hint: { row: 'border-yellow-300 bg-yellow-50 text-yellow-900', Icon: PencilLine },
   wait: { row: 'border-primary-100 bg-primary-50 text-primary-800', Icon: null },

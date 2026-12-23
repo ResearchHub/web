@@ -21,10 +21,6 @@ export function EditorError({ message }: { message: string | null }) {
   );
 }
 
-/**
- * Remove, on a point reviewers have not decided; it moves to Removed. One in
- * review leaves its bounty, so removing it asks first once it has answers.
- */
 export function RemoveButton({
   item,
   editor,

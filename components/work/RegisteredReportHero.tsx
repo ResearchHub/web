@@ -30,7 +30,6 @@ interface RegisteredReportHeroProps {
   proposalUrl?: string | null;
 }
 
-/** The average of the reviews that count, or undefined while none does. */
 function averageScore(scored: PeerReview[]): number | undefined {
   if (scored.length === 0) return undefined;
   return scored.reduce((total, review) => total + review.score, 0) / scored.length;

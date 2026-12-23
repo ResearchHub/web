@@ -16,12 +16,10 @@ import {
 } from './KeyInsightsContent';
 import type { KeyInsightsView } from './keyInsights';
 
-/** The insights on their tab, which the card on the other tabs moves focus to. */
 export const KEY_INSIGHTS_ID = 'key-insights';
 
 const CARD = 'overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm';
 
-/** The AI insights tab: the summary, the balance bar, then the facts and every point. */
 export function KeyInsightsSection({
   className,
   badge,
@@ -37,7 +35,6 @@ export function KeyInsightsSection({
   /** Beside the title, such as the AI review's verdict. */
   badge?: ReactNode;
   editor?: KeyInsightsEditor | null;
-  /** A line under the title, such as the author's note on fixing concerns. */
   notice?: ReactNode;
   className?: string;
 }) {
@@ -56,11 +53,6 @@ export function KeyInsightsSection({
   );
 }
 
-/**
- * The key insights on the other tabs, in the sidebar or over the content on
- * narrow screens: the first sentence and the counts. All of it opens the
- * AI insights tab.
- */
 export function KeyInsightsLinkCard({
   view,
   badge,
@@ -100,7 +92,6 @@ export function KeyInsightsLinkCard({
   );
 }
 
-/** For the proposal's authors while the first AI review runs: there is nothing to show yet. */
 export function KeyInsightsOnTheirWay({ className }: { className?: string }) {
   return (
     <section aria-label="Key insights" className={cn(CARD, 'px-4 py-3.5', className)}>

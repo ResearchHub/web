@@ -1,6 +1,5 @@
 import { cn } from '@/utils/styles';
 
-/** A flashing blue dot: the AI is reading the proposal, for the first time or again. */
 export function CheckingDot({ className }: { className?: string }) {
   return (
     <span

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 /**
  * `activity` is a phone-only tab with no route of its own: the dock shows it on
- * wide screens. `insights` is the AI's read of a proposal.
+ * wide screens.
  */
 export type TabType =
   | 'paper'
@@ -54,7 +54,6 @@ export function WorkTabProvider({
   hasInsights = true,
 }: {
   children: ReactNode;
-  /** Without insights, their address opens the paper. */
   hasInsights?: boolean;
 }) {
   const pathname = usePathname();

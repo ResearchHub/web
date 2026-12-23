@@ -36,9 +36,7 @@ interface PointAnswersEditorProps {
   onCancel?: () => void;
   /** Where a new review's draft is kept in this browser. */
   storageKey?: string;
-  /** Opens the full review with stars, for a reviewer with more to say. */
   onWriteFullReview?: () => void;
-  /** Open the form at once, as when coming back from the full review. */
   startOpen?: boolean;
 }
 
@@ -285,7 +283,6 @@ export function PointAnswersEditor({
   );
 }
 
-/** A line that switches between answering the points and a full review. */
 export function ReviewKindSwitch({
   text,
   action,
@@ -422,7 +419,6 @@ function PointCard({
         )}
       </div>
 
-      {/* The note comes once there is a verdict to explain. */}
       {(answer.verdict || answer.note || hadNote) && (
         <div className="flex flex-col gap-1">
           <label htmlFor={noteId} className="text-[13px] font-semibold text-gray-700">

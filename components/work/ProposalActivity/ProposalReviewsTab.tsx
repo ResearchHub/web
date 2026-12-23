@@ -42,8 +42,7 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
 /**
  * Where the reviews stand: the score, from the assessed reviews alone, and
  * each reviewer, assessed first. A pending review has no say in the score yet,
- * so it shows no score of its own. A review kept out of the score shows its
- * stars, with no part in it.
+ * so it shows no score of its own.
  */
 function ReviewSummary({ work }: { work: Work }) {
   const { assessed, pending, unscored } = splitReviewsByAssessment(work);

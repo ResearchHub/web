@@ -1,11 +1,7 @@
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 
-/**
- * Whether a review is part of a work's score, as in the API's own average:
- * assessed, with stars, and not kept out of the score (an AI score leaves
- * people's reviews out).
- */
+/** Mirrors the API's own average. */
 export function countsTowardScore(review: {
   score: number | null;
   isAssessed?: boolean;
@@ -14,7 +10,6 @@ export function countsTowardScore(review: {
   return review.isAssessed === true && review.countsInScore !== false && (review.score ?? 0) > 0;
 }
 
-/** A review with stars that has no part in the score, assessed or not. */
 export function isKeptOutOfScore(review: {
   score: number | null;
   countsInScore?: boolean;
@@ -48,7 +43,7 @@ function apiScore(work: Work, metadata?: WorkMetadata): number | undefined {
 /**
  * A work's reviews split by whether the foundation has assessed them. Only
  * assessed reviews count toward the score, as in the API's own average; the
- * others are pending. Reviews kept out of the score come apart from both.
+ * others are pending.
  */
 export function splitReviewsByAssessment(work: Work) {
   const all = work.peerReviews ?? [];
@@ -67,7 +62,6 @@ export function getAssessedReviewScore(work: Work): number | undefined {
   return scored.reduce((total, review) => total + review.score, 0) / scored.length;
 }
 
-/** Whether a work's score is the AI's alone: nobody else's review counts toward it. */
 export function isAiScore(work: Work): boolean {
   const aiUserId = process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
   const scored = (work.peerReviews ?? []).filter(countsTowardScore);

@@ -156,7 +156,6 @@ export function CardReviewScore({
       <span className={cn(AMOUNT, 'font-semibold')}>{formatReviewScore(score)}</span>
     </>
   );
-  // The reviews the score averages.
   const averaged = reviews?.filter(countsTowardScore) ?? [];
   if (!reviewsHref || averaged.length === 0) {
     return <span className="flex shrink-0 items-center gap-1 text-gray-700">{figure}</span>;

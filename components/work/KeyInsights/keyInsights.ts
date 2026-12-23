@@ -37,7 +37,6 @@ export interface KeyInsightsView {
 
 const RUNNING = ['pending', 'processing'];
 
-/** The first AI review is running, so there are no insights yet. */
 export function isFirstRun(review: ProposalReview | null | undefined): boolean {
   return !!review && !review.keyInsight && RUNNING.includes(review.status);
 }
