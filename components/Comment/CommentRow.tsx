@@ -96,19 +96,19 @@ export const CommentRow: FC<CommentRowProps> = ({
   const isVerified = createdBy.isVerified || author?.isVerified;
   const isReview = comment.commentType === 'REVIEW';
   const canTip = isFoundationUser(user?.id) && !isCurrentUserAuthor;
-  // Proposals' reviews count toward the score only once assessed; until then they say so.
+  const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
+  // Proposals' reviews count toward the score only once assessed; until then they say so,
+  // unless the Unassessed reviews group already does.
   const isPendingAssessment =
     isReview &&
     !comment.isAssessed &&
+    !showNewKeyInsights &&
     !comment.isRemoved &&
     (work?.contentType ?? workContentType) === 'preregistration';
   const isAssessedByFoundation =
     isReview &&
     comment.isAssessed &&
     String(createdBy.id) !== process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
-  // With the new key insights, the AI's review leads with its scores and the
-  // long text opens below them.
-  const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
   // With the new key insights, a tip on a review can decide the points it answered.
   const tipDecisionItems =
     canTip && showNewKeyInsights ? tipDecisionPoints(work?.aiPeerReview, comment.id) : [];
@@ -116,6 +116,8 @@ export const CommentRow: FC<CommentRowProps> = ({
     tipDecisionItems.length > 0 && work?.aiPeerReview?.id
       ? { reviewId: work.aiPeerReview.id, points: tipDecisionItems }
       : undefined;
+  // With the new key insights, the AI's review leads with its scores and the
+  // long text opens below them.
   const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
   const isPaidFromBounty =
     showNewKeyInsights &&
