@@ -38,6 +38,7 @@ export interface MfaTotpActivateInitApiResponse {
 export interface MfaTotpActivateConfirmApiRequest {
   activation_token: string;
   code: string;
+  email_code: string;
 }
 
 export interface MfaTotpActivateConfirmApiResponse {

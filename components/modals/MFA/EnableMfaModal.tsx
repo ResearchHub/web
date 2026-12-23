@@ -22,6 +22,7 @@ export function EnableMfaModal({ isOpen, onClose, onSuccess }: Readonly<EnableMf
   const [step, setStep] = useState<Step>('setup');
   const [setupData, setSetupData] = useState<MfaTotpActivateInitApiResponse | null>(null);
   const [code, setCode] = useState('');
+  const [emailCode, setEmailCode] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
   const [isInitLoading, setIsInitLoading] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -33,6 +34,7 @@ export function EnableMfaModal({ isOpen, onClose, onSuccess }: Readonly<EnableMf
       setStep('setup');
       setSetupData(null);
       setCode('');
+      setEmailCode('');
       setRecoveryCodes([]);
       setError(null);
       setShowSecret(false);
@@ -66,12 +68,19 @@ export function EnableMfaModal({ isOpen, onClose, onSuccess }: Readonly<EnableMf
       return;
     }
 
+    const trimmedEmailCode = emailCode.trim();
+    if (!trimmedEmailCode) {
+      setError('Enter the 6-digit code we emailed you');
+      return;
+    }
+
     setIsVerifying(true);
     setError(null);
     try {
       const response = await AuthService.activateMfa({
         activation_token: setupData.activation_token,
         code: trimmedCode,
+        email_code: trimmedEmailCode,
       });
       setRecoveryCodes(response.recovery_codes);
       setStep('recovery');
@@ -203,6 +212,29 @@ export function EnableMfaModal({ isOpen, onClose, onSuccess }: Readonly<EnableMf
               inputMode="numeric"
               autoFocus
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="mfa-email-code"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Verify code from your email
+            </label>
+            <input
+              id="mfa-email-code"
+              type="text"
+              value={emailCode}
+              onChange={(e) => setEmailCode(e.target.value)}
+              placeholder="123456"
+              maxLength={6}
+              className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+              autoComplete="off"
+              inputMode="numeric"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              We emailed a 6-digit code to the address on your account.
+            </p>
           </div>
 
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
