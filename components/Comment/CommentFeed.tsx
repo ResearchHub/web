@@ -24,6 +24,7 @@ import {
   requestedReviewPoints,
   reviewBountyPoints,
 } from '@/components/work/KeyInsights/keyInsights';
+import { aiReviewFirst } from '@/components/work/lib/reviewScore';
 import { isWorkAuthor } from '@/components/work/lib/workAuthors';
 import { RequestedPointsReview } from './RequestedPointsReview';
 import { ReviewsWaitingForEditor } from './ReviewsWaitingForEditor';
@@ -190,7 +191,7 @@ function CommentFeedContent({
     ? filteredComments.filter((comment) => comment.isAssessed)
     : filteredComments;
   const listedComments = groupsWaitingReviews
-    ? displayedComments.filter(isAwardedReview)
+    ? aiReviewFirst(displayedComments.filter(isAwardedReview))
     : displayedComments;
   const waitingReviews = groupsWaitingReviews
     ? displayedComments.filter((comment) => !isAwardedReview(comment))

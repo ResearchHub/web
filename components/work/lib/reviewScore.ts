@@ -45,6 +45,13 @@ export function splitReviewsByAssessment(work: Work) {
   };
 }
 
+/** The same reviews with the AI's own moved to the front. */
+export function aiReviewFirst<T extends { createdBy: { id: number } }>(reviews: T[]): T[] {
+  const aiUserId = process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
+  const isAi = (review: T) => !!aiUserId && String(review.createdBy.id) === aiUserId;
+  return [...reviews.filter(isAi), ...reviews.filter((review) => !isAi(review))];
+}
+
 /** The average of a work's assessed reviews, or undefined while none has a score. */
 export function getAssessedReviewScore(work: Work): number | undefined {
   const scored = (work.peerReviews ?? []).filter(countsTowardScore);

@@ -6,6 +6,7 @@ import { ReviewStatusBanner } from '@/components/Bounty/ReviewStatusBanner';
 import { CommentFeed } from '@/components/Comment/CommentFeed';
 import { Avatar } from '@/components/ui/Avatar';
 import {
+  aiReviewFirst,
   getAssessedReviewScore,
   splitReviewsByAssessment,
 } from '@/components/work/lib/reviewScore';
@@ -47,15 +48,17 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
 
 /**
  * Where the reviews stand: the score, from the assessed reviews alone, and
- * each reviewer, assessed first. A pending review has no say in the score yet,
- * so it shows no score of its own.
+ * each reviewer: the assessed first, led by the AI in the new flow. A pending
+ * review has no say in the score yet, so it shows no score of its own.
  */
 function ReviewSummary({ work }: { work: Work }) {
   const { assessed, pending } = splitReviewsByAssessment(work);
   const score = getAssessedReviewScore(work);
   const showNewKeyInsights = useNewKeyInsights(work.aiPeerReview);
+  const listed = [...assessed, ...pending];
+  const reviews = showNewKeyInsights ? aiReviewFirst(listed) : listed;
 
-  if (assessed.length + pending.length === 0) {
+  if (reviews.length === 0) {
     return (
       <p className="rounded-xl bg-gray-50 px-5 py-4 text-[14px] text-gray-600">No reviews yet.</p>
     );
@@ -82,11 +85,8 @@ function ReviewSummary({ work }: { work: Work }) {
           )}
         </div>
         <ul className="flex min-w-0 flex-1 flex-col gap-1.5 sm:border-l sm:border-gray-200 sm:pl-4">
-          {assessed.map((review) => (
-            <ReviewerRow key={review.id} review={review} pending={false} />
-          ))}
-          {pending.map((review) => (
-            <ReviewerRow key={review.id} review={review} pending />
+          {reviews.map((review) => (
+            <ReviewerRow key={review.id} review={review} pending={!review.isAssessed} />
           ))}
         </ul>
       </div>
