@@ -10,13 +10,6 @@ export function countsTowardScore(review: {
   return review.isAssessed === true && review.countsInScore !== false && (review.score ?? 0) > 0;
 }
 
-export function isKeptOutOfScore(review: {
-  score: number | null;
-  countsInScore?: boolean;
-}): boolean {
-  return review.countsInScore === false && (review.score ?? 0) > 0;
-}
-
 /**
  * A work's average review score, or undefined while it has none. A registered
  * report averages its own peer reviews; anything else takes the score the API
@@ -41,16 +34,14 @@ function apiScore(work: Work, metadata?: WorkMetadata): number | undefined {
 }
 
 /**
- * A work's reviews split by whether the foundation has assessed them. Only
- * assessed reviews count toward the score, as in the API's own average; the
- * others are pending.
+ * A work's reviews split by whether the foundation has assessed them. Not all
+ * assessed ones count toward the score: see `countsTowardScore`.
  */
 export function splitReviewsByAssessment(work: Work) {
   const reviews = work.peerReviews ?? [];
   return {
-    assessed: reviews.filter((review) => review.isAssessed && !isKeptOutOfScore(review)),
+    assessed: reviews.filter((review) => review.isAssessed),
     pending: reviews.filter((review) => !review.isAssessed),
-    unscored: reviews.filter((review) => review.isAssessed && isKeptOutOfScore(review)),
   };
 }
 

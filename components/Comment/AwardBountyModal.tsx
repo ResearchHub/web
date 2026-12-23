@@ -310,7 +310,7 @@ const CompactAwardSummary: FC<{
   isCommentsLoading: boolean;
   awardedCount: number;
   pointsLeft: number;
-  /** Points nobody answered and left undecided: they stay in review. */
+  /** Points nobody answered and left undecided: the bounty closes without them. */
   pointsStaying: number;
   handleSubmitAwards: () => void;
 }> = ({
@@ -345,8 +345,8 @@ const CompactAwardSummary: FC<{
     if (pointsStaying > 0)
       parts.push(
         pointsStaying === 1
-          ? '1 concern stays in review'
-          : `${pointsStaying} concerns stay in review`
+          ? '1 concern stays undecided'
+          : `${pointsStaying} concerns stay undecided`
       );
   }
 

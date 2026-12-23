@@ -34,10 +34,12 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
           countsInScore={review.countsInScore}
           className="bg-gray-200/70 px-2 py-0.5 text-[11.5px] text-gray-600"
         />
+      ) : review.score > 0 ? (
+        <span className="font-semibold text-gray-900">★ {formatReviewScore(review.score)}</span>
       ) : (
-        review.score > 0 && (
-          <span className="font-semibold text-gray-900">★ {formatReviewScore(review.score)}</span>
-        )
+        <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11.5px] font-medium text-green-700">
+          Awarded
+        </span>
       )}
     </li>
   );
@@ -49,11 +51,11 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
  * so it shows no score of its own.
  */
 function ReviewSummary({ work }: { work: Work }) {
-  const { assessed, pending, unscored } = splitReviewsByAssessment(work);
+  const { assessed, pending } = splitReviewsByAssessment(work);
   const score = getAssessedReviewScore(work);
   const showNewKeyInsights = useNewKeyInsights(work.aiPeerReview);
 
-  if (assessed.length + pending.length + unscored.length === 0) {
+  if (assessed.length + pending.length === 0) {
     return (
       <p className="rounded-xl bg-gray-50 px-5 py-4 text-[14px] text-gray-600">No reviews yet.</p>
     );
@@ -85,9 +87,6 @@ function ReviewSummary({ work }: { work: Work }) {
           ))}
           {pending.map((review) => (
             <ReviewerRow key={review.id} review={review} pending />
-          ))}
-          {unscored.map((review) => (
-            <ReviewerRow key={review.id} review={review} pending={false} />
           ))}
         </ul>
       </div>
