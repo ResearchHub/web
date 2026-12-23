@@ -9,7 +9,7 @@ import { PostService } from '@/services/post.service';
 import type { Work } from '@/types/work';
 import { notFoundOrThrow } from '@/utils/navigation';
 
-type ProposalTab = 'reviews' | 'bounties' | 'conversation' | 'updates';
+type ProposalTab = 'reviews' | 'bounties' | 'conversation' | 'updates' | 'insights';
 
 function proposalUrl(id: string, slug: string, tab?: ProposalTab): string {
   return tab ? `/proposal/${id}/${slug}/${tab}` : `/proposal/${id}/${slug}`;

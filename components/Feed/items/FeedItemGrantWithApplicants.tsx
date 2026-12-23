@@ -1,6 +1,7 @@
 'use client';
 
 import { FC, useState } from 'react';
+import { countsTowardScore } from '@/components/work/lib/reviewScore';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FeedEntry, FeedGrantContent } from '@/types/feed';
@@ -62,7 +63,7 @@ const ProposalRow: FC<ProposalRowProps> = ({
     slug: fundraise.title ? generateSlug(fundraise.title) : undefined,
   });
 
-  const assessedReviews = (application.reviews ?? []).filter((r) => r.isAssessed);
+  const assessedReviews = (application.reviews ?? []).filter(countsTowardScore);
   const reviewAvg =
     assessedReviews.length > 0
       ? assessedReviews.reduce((sum, r) => sum + r.score, 0) / assessedReviews.length

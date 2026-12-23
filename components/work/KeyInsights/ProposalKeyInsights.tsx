@@ -16,12 +16,13 @@ import type { KeyInsightFact } from '@/types/aiPeerReview';
 import type { Bounty } from '@/types/bounty';
 import type { Work } from '@/types/work';
 import {
+  KEY_INSIGHTS_ID,
+  KeyInsightsLinkCard,
   KeyInsightsOnTheirWay,
   KeyInsightsSection,
-  KeyInsightsSidebarCard,
 } from './KeyInsightsCards';
 import type { KeyInsightsBounty } from './KeyInsightsContent';
-import { buildKeyInsightsView, keyInsightsStamp, plural } from './keyInsights';
+import { buildKeyInsightsView, isFirstRun, keyInsightsStamp, plural } from './keyInsights';
 
 /**
  * The review bounty the points in review belong to, with its real amount;
@@ -68,12 +69,7 @@ export function keyInsightsFacts(
 interface ProposalKeyInsightsProps {
   work: Work;
   bounties: Bounty[];
-  /**
-   * `main`: at the top of the tab's content. On the Proposal tab at every width;
-   * on the others only below `lg`, where the sidebar is hidden.
-   * `sidebar`: the sidebar card, on every tab but Proposal.
-   */
-  place: 'main' | 'sidebar';
+  place: 'tab' | 'main' | 'sidebar';
 }
 
 /** The AI's key insights on a proposal page, in the place the open tab calls for. */
@@ -84,8 +80,13 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
   const editor = useKeyInsightsEditor(work);
   const pointStates = editor?.pointStates;
   const review = useMemo(
-    () => withPointStates(work.aiPeerReview, pointStates),
-    [work.aiPeerReview, pointStates]
+    () =>
+      withPointStates(
+        work.aiPeerReview,
+        pointStates,
+        new Set(bounties.filter((b) => b.status !== 'CLOSED').map((b) => b.id))
+      ),
+    [work.aiPeerReview, pointStates, bounties]
   );
   const view = useMemo(() => buildKeyInsightsView(review), [review]);
   const { canEdit, selectedOrg } = useWorkPermissions(work);
@@ -93,34 +94,17 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
     !!user &&
     (isWorkAuthor(work.authors, user.authorProfile?.id) || work.createdByUserId === user.id);
 
-  const isProposalTab = activeTab === 'paper';
-  if (place === 'sidebar' && isProposalTab) return null;
-  const className = place === 'sidebar' ? undefined : isProposalTab ? 'mb-4' : 'mb-6 lg:hidden';
+  if ((activeTab === 'insights') !== (place === 'tab') || !review) return null;
 
-  if (!review) return null;
   if (!view) {
     // Nothing to show yet. The authors learn that the first AI review is running.
-    const isRunning = review.status === 'pending' || review.status === 'processing';
-    return isRunning && isAuthor ? <KeyInsightsOnTheirWay className={className} /> : null;
+    const showsOnTheirWay = isFirstRun(review) && isAuthor;
+    if (!showsOnTheirWay) return null;
+    return <KeyInsightsOnTheirWay className={place === 'main' ? 'mb-4 lg:hidden' : undefined} />;
   }
 
-  const props = {
-    view,
-    facts: keyInsightsFacts(
-      work.fundraise?.goalAmount?.usd,
-      review.keyInsight?.facts ?? [],
-      work.authors.length
-    ),
-    stamp: keyInsightsStamp(review),
-    bounty: reviewBounty(bounties, view.bountyId),
-    onShowTab: showTab,
-    badge: <AiPeerReviewVerdictBadge rating={review.overallRating} />,
-  };
-
-  if (place === 'sidebar') return <KeyInsightsSidebarCard {...props} editor={editor} />;
-
-  // The authors learn how to fix a weakness, and how the last re-check went.
-  const authorLine =
+  const badge = <AiPeerReviewVerdictBadge rating={review.overallRating} />;
+  const authorLine = (className: string) =>
     isAuthor && review.editorFlowEnabled && review.keyInsight ? (
       <KeyInsightsAuthorLine
         keyInsight={review.keyInsight}
@@ -128,9 +112,45 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
         editHref={
           canEdit && selectedOrg && work.noteId ? workspaceHref(documentTarget(work.noteId)) : null
         }
+        className={className}
       />
     ) : null;
+
+  if (place !== 'tab') {
+    const isMain = place === 'main';
+    return (
+      <>
+        <KeyInsightsLinkCard
+          view={view}
+          badge={badge}
+          onOpen={() => {
+            showTab('insights');
+            // The card goes away as the tab opens: focus moves to what it opened.
+            requestAnimationFrame(() =>
+              document.getElementById(KEY_INSIGHTS_ID)?.focus({ preventScroll: true })
+            );
+          }}
+          className={isMain ? 'mb-4 lg:hidden' : undefined}
+        />
+        {isMain && activeTab === 'paper' && authorLine('mb-4 rounded-lg border-x')}
+      </>
+    );
+  }
+
   return (
-    <KeyInsightsSection {...props} editor={editor} notice={authorLine} className={className} />
+    <KeyInsightsSection
+      view={view}
+      facts={keyInsightsFacts(
+        work.fundraise?.goalAmount?.usd,
+        review.keyInsight?.facts ?? [],
+        work.authors.length
+      )}
+      stamp={keyInsightsStamp(review)}
+      bounty={reviewBounty(bounties, view.bountyId)}
+      onShowTab={showTab}
+      badge={badge}
+      editor={editor}
+      notice={authorLine('mt-3')}
+    />
   );
 }

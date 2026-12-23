@@ -1,4 +1,5 @@
 import { FeedEntry, FeedPostContent, Review } from '@/types/feed';
+import { countsTowardScore } from '@/components/work/lib/reviewScore';
 import {
   buildRegisteredReportTrackerHref,
   buildRegisteredReportUrl,
@@ -66,12 +67,10 @@ function buildProposalHref(entry: FeedEntry, content: FeedPostContent): string |
 
 function calculateReviewSummary(content: FeedPostContent): JournalV2ReviewSummary | undefined {
   const reviews = Array.isArray(content.reviews)
-    ? content.reviews
-        .filter((review) => review.isAssessed && Number.isFinite(review.score))
-        .map((review) => ({
-          ...review,
-          score: review.score > 5 ? review.score / 2 : review.score,
-        }))
+    ? content.reviews.filter(countsTowardScore).map((review) => ({
+        ...review,
+        score: review.score > 5 ? review.score / 2 : review.score,
+      }))
     : [];
   if (reviews.length === 0) return undefined;
 

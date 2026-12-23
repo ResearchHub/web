@@ -60,6 +60,7 @@ export interface Comment {
   awardedBountyAmount?: number;
   bountyCreatorId?: number;
   isAssessed?: boolean;
+  countsInScore?: boolean;
   expirationDate?: string;
   isPublic?: boolean;
   isRemoved?: boolean;
@@ -140,6 +141,7 @@ export const transformComment = (raw: any): Comment => {
     awardedBountyAmount: raw.awarded_bounty_amount,
     bountyCreatorId: raw.bounty_creator_id,
     isAssessed: raw.review?.is_assessed ?? raw.is_assessed ?? false,
+    countsInScore: raw.review?.counts_in_score ?? true,
     expirationDate: raw.expiration_date,
     isPublic: raw.is_public,
     isRemoved: raw.is_removed,

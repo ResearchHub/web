@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { countsTowardScore } from '@/components/work/lib/reviewScore';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Star } from 'lucide-react';
@@ -155,8 +156,7 @@ export function CardReviewScore({
       <span className={cn(AMOUNT, 'font-semibold')}>{formatReviewScore(score)}</span>
     </>
   );
-  // The reviews the score averages: the assessed ones.
-  const averaged = reviews?.filter((review) => review.isAssessed) ?? [];
+  const averaged = reviews?.filter(countsTowardScore) ?? [];
   if (!reviewsHref || averaged.length === 0) {
     return <span className="flex shrink-0 items-center gap-1 text-gray-700">{figure}</span>;
   }

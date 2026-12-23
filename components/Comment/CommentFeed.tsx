@@ -24,9 +24,9 @@ import {
   requestedReviewPoints,
   reviewBountyPoints,
 } from '@/components/work/KeyInsights/keyInsights';
+import { aiReviewFirst } from '@/components/work/lib/reviewScore';
 import { isWorkAuthor } from '@/components/work/lib/workAuthors';
-import { useShowProposalTab } from '@/components/work/lib/workTabs';
-import { PointAnswersEditor } from './PointAnswersEditor';
+import { RequestedPointsReview } from './RequestedPointsReview';
 import { ReviewsWaitingForEditor } from './ReviewsWaitingForEditor';
 import { pointAnswersError, type RequestedPoint } from './lib/pointAnswers';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
@@ -50,6 +50,7 @@ interface CommentFeedProps {
   work?: Work;
   workAuthors?: Work['authors'];
   belowEditor?: React.ReactNode;
+  reviewReward?: string | null;
   readOnly?: boolean;
   onlyAssessedReviews?: boolean;
 }
@@ -67,6 +68,7 @@ function CommentFeed({
   work,
   workAuthors,
   belowEditor,
+  reviewReward,
   readOnly = false,
   onlyAssessedReviews = false,
 }: CommentFeedProps) {
@@ -128,6 +130,7 @@ function CommentFeed({
           requestedPoints={requestedPoints}
           groupsWaitingReviews={groupsWaitingReviews}
           belowEditor={belowEditor}
+          reviewReward={reviewReward}
           readOnly={readOnly}
           onlyAssessedReviews={onlyAssessedReviews}
         />
@@ -159,6 +162,7 @@ function CommentFeedContent({
   work,
   workAuthors,
   belowEditor,
+  reviewReward,
   readOnly = false,
   onlyAssessedReviews = false,
   requestedPoints = [],
@@ -186,7 +190,7 @@ function CommentFeedContent({
     ? filteredComments.filter((comment) => comment.isAssessed)
     : filteredComments;
   const listedComments = groupsWaitingReviews
-    ? displayedComments.filter(isAwardedReview)
+    ? aiReviewFirst(displayedComments.filter(isAwardedReview))
     : displayedComments;
   const waitingReviews = groupsWaitingReviews
     ? displayedComments.filter((comment) => !isAwardedReview(comment))
@@ -255,6 +259,8 @@ function CommentFeedContent({
             if (overallRating !== null) {
               result.score = overallRating;
               result.reviewScore = overallRating;
+              // As the API keeps it: with the editor flow on, the score is the AI's.
+              if (work?.aiPeerReview?.editorFlowEnabled) result.countsInScore = false;
             }
             toast.success('Review submitted successfully!', { id: toastId });
             if (work && isPubliclyShareable(work)) {
@@ -390,12 +396,23 @@ function CommentFeedContent({
     <div className={cn('space-y-6', className)}>
       {!hideEditor && (
         <div className="mt-4 mb-6">
-          {!readOnly && answersPoints && work && (
+          {!readOnly && answersPoints && (
             <RequestedPointsReview
-              work={work}
               points={requestedPoints}
               onSubmit={handleSubmit}
-              storageKey={storageKey}
+              reward={reviewReward}
+              pointsStorageKey={storageKey}
+              fullReviewStorageKey={editorProps.storageKey ?? storageKey}
+              renderFullReview={(props) => (
+                <AuthenticatedCommentEditor
+                  onSubmit={handleSubmit}
+                  placeholder="Add a comment..."
+                  commentType={commentType}
+                  storageKey={storageKey}
+                  {...editorProps}
+                  {...props}
+                />
+              )}
             />
           )}
           {!readOnly && !answersPoints && (
@@ -474,29 +491,6 @@ function CommentFeedContent({
 /** A moderator's bounty award does not set `isAssessed`, so a bounty payout counts too. */
 function isAwardedReview(comment: Comment): boolean {
   return !!comment.isAssessed || (comment.awardedBountyAmount ?? 0) > 0;
-}
-
-/** The review form for a bounty with key insight points, on a proposal's Reviews tab. */
-function RequestedPointsReview({
-  work,
-  points,
-  onSubmit,
-  storageKey,
-}: {
-  work: Work;
-  points: RequestedPoint[];
-  onSubmit: (params: { content: CommentContent; rating?: number | null }) => Promise<boolean>;
-  storageKey: string;
-}) {
-  const showTab = useShowProposalTab(work);
-  return (
-    <PointAnswersEditor
-      points={points}
-      onSubmit={onSubmit}
-      storageKey={storageKey}
-      onOpenConversation={() => showTab('conversation')}
-    />
-  );
 }
 
 export { CommentFeed };

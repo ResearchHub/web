@@ -2,17 +2,19 @@
 
 import Link from 'next/link';
 import { buttonVariants } from '@/components/ui/Button';
-import { AlertCircle, Check, Clock, Wrench, type LucideIcon } from 'lucide-react';
+import { AlertCircle, Check, Clock, PencilLine, type LucideIcon } from 'lucide-react';
 import type { KeyInsightData } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
+import { CheckingDot } from './CheckingDot';
 
-type Tone = 'hint' | 'wait' | 'done' | 'warn';
+type Tone = 'hint' | 'wait' | 'later' | 'done' | 'failed';
 
-const TONES: Record<Tone, { row: string; Icon: LucideIcon }> = {
-  hint: { row: 'border-teal-200 bg-teal-50 text-teal-900', Icon: Wrench },
-  wait: { row: 'border-primary-100 bg-primary-50 text-primary-800', Icon: Clock },
+const TONES: Record<Tone, { row: string; Icon: LucideIcon | null }> = {
+  hint: { row: 'border-yellow-300 bg-yellow-50 text-yellow-900', Icon: PencilLine },
+  wait: { row: 'border-primary-100 bg-primary-50 text-primary-800', Icon: null },
+  later: { row: 'border-gray-200 bg-gray-50 text-gray-700', Icon: Clock },
   done: { row: 'border-gray-200 bg-gray-50 text-gray-700', Icon: Check },
-  warn: { row: 'border-amber-200 bg-amber-50 text-amber-900', Icon: AlertCircle },
+  failed: { row: 'border-red-200 bg-red-50 text-red-800', Icon: AlertCircle },
 };
 
 /**
@@ -36,14 +38,14 @@ export function authorLine(
 
   if (keyInsight.recheckStatus === 'skipped_limit') {
     return {
-      tone: 'warn',
+      tone: 'later',
       text: "Today's re-check limit is reached. Your update is checked within 12 hours.",
       canEdit: false,
     };
   }
   if (keyInsight.recheckStatus === 'failed') {
     return {
-      tone: 'warn',
+      tone: 'failed',
       text: "The last re-check didn't finish. It runs again after your next update.",
       canEdit: true,
     };
@@ -66,11 +68,13 @@ export function KeyInsightsAuthorLine({
   keyInsight,
   isUpdating,
   editHref,
+  className,
 }: {
   keyInsight: KeyInsightData;
   isUpdating: boolean;
   /** Where Edit proposal goes; no button without one. */
   editHref: string | null;
+  className?: string;
 }) {
   const line = authorLine(keyInsight, isUpdating);
   if (!line) return null;
@@ -80,12 +84,17 @@ export function KeyInsightsAuthorLine({
     <div
       role="status"
       className={cn(
-        'mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-y px-4 py-2 text-[13px] leading-[18px]',
-        row
+        'flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-y px-4 py-2 text-[13px] leading-[18px]',
+        row,
+        className
       )}
     >
       <span className="flex min-w-0 items-start gap-2">
-        <Icon aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+        {Icon ? (
+          <Icon aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+        ) : (
+          <CheckingDot className="mt-[5px]" />
+        )}
         <span className="text-pretty">{line.text}</span>
       </span>
       {line.canEdit && editHref && (
@@ -93,7 +102,7 @@ export function KeyInsightsAuthorLine({
           href={editHref}
           className={cn(
             buttonVariants({ variant: 'outlined', size: 'sm' }),
-            'h-7 shrink-0 border-teal-600 px-2.5 text-[13px] text-teal-700 hover:bg-teal-50'
+            'h-7 shrink-0 border-gray-300 bg-white px-2.5 text-[13px] text-gray-900 hover:bg-gray-50'
           )}
         >
           Edit proposal

@@ -40,6 +40,7 @@ export function WorkHeaderSubtitle({ work, metadata, reviewsUrl }: WorkHeaderSub
       isVerified: pr.createdBy.authorProfile.isVerified,
     },
     isAssessed: pr.isAssessed,
+    countsInScore: pr.countsInScore,
   }));
 
   const isPrivate = work.isPublic === false && work.contentType === 'preregistration';

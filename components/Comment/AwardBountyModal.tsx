@@ -310,7 +310,6 @@ const CompactAwardSummary: FC<{
   isCommentsLoading: boolean;
   awardedCount: number;
   pointsLeft: number;
-  /** Points nobody answered and left undecided: they stay in review. */
   pointsStaying: number;
   handleSubmitAwards: () => void;
 }> = ({
@@ -345,8 +344,8 @@ const CompactAwardSummary: FC<{
     if (pointsStaying > 0)
       parts.push(
         pointsStaying === 1
-          ? '1 concern stays in review'
-          : `${pointsStaying} concerns stay in review`
+          ? '1 concern stays undecided'
+          : `${pointsStaying} concerns stay undecided`
       );
   }
 
@@ -538,9 +537,12 @@ const FilteredCommentFeed = ({
           String(comment.createdBy?.id) === process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
 
         const isOtherBountyReview = !!excludeCommentIds?.has(comment.id);
+        // On a bounty with points, a review with stars can be tipped, not awarded.
+        const isStarReview =
+          points.length > 0 && comment.countsInScore === false && comment.reviewScore > 0;
 
         // Add eligible comments to the result
-        if (!isBountyComment && !isAiReview && !isOtherBountyReview) {
+        if (!isBountyComment && !isAiReview && !isOtherBountyReview && !isStarReview) {
           acc.push(comment);
         }
 
@@ -555,7 +557,7 @@ const FilteredCommentFeed = ({
 
     // Start with top-level comments and flatten
     return flattenComments(allComments);
-  }, [allComments, excludeAiReview, excludeCommentIds]);
+  }, [allComments, excludeAiReview, excludeCommentIds, points.length]);
 
   // Notify parent component about eligible comments when they change
   useEffect(() => {

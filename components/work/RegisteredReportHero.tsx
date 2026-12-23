@@ -9,6 +9,7 @@ import { WorkHeader } from '@/components/work/WorkHeader/WorkHeader';
 import { WorkHero } from '@/components/work/WorkHero';
 import { BYLINE_CHIP_CLASS, BYLINE_LINK_CHIP_CLASS } from '@/components/work/lib/bylineChip';
 import { splitReportStage } from '@/components/work/lib/reportStage';
+import { countsTowardScore } from '@/components/work/lib/reviewScore';
 import { toAuthorListAuthors } from '@/components/work/lib/workAuthors';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { RegisteredReportWork } from '@/types/registeredReport';
@@ -29,9 +30,7 @@ interface RegisteredReportHeroProps {
   proposalUrl?: string | null;
 }
 
-/** The average of the scored reviews, or undefined while none has a score. */
-function averageScore(peerReviews: PeerReview[]): number | undefined {
-  const scored = peerReviews.filter((review) => review.score > 0);
+function averageScore(scored: PeerReview[]): number | undefined {
   if (scored.length === 0) return undefined;
   return scored.reduce((total, review) => total + review.score, 0) / scored.length;
 }
@@ -52,8 +51,9 @@ export function RegisteredReportHero({
 }: Readonly<RegisteredReportHeroProps>) {
   const { title, stage } = splitReportStage(work.title);
   const lead = work.authors[0]?.authorProfile;
-  const score = averageScore(peerReviews);
-  const reviewCount = peerReviews.length;
+  const scored = peerReviews.filter(countsTowardScore);
+  const score = averageScore(scored);
+  const reviewCount = scored.length;
   const publishedDate = work.publishedDate || work.createdDate;
 
   const scoreChip =

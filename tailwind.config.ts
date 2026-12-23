@@ -120,6 +120,12 @@ export default {
           '15%': { opacity: '1' },
           '100%': { transform: 'translate(var(--drift, 0px), -120px) scale(1.1)', opacity: '0' },
         },
+        'slide-from-right': {
+          from: { opacity: '0', transform: 'translateX(32px)' },
+        },
+        'slide-from-left': {
+          from: { opacity: '0', transform: 'translateX(-32px)' },
+        },
         // Controls unrolling from the left (the award modal's share buttons).
         'reveal-x': {
           from: { opacity: '0', clipPath: 'inset(0 100% 0 0)' },
@@ -128,6 +134,8 @@ export default {
       },
       animation: {
         'reveal-x': 'reveal-x 0.26s ease-out both',
+        'slide-from-right': 'slide-from-right 0.22s ease-out',
+        'slide-from-left': 'slide-from-left 0.22s ease-out',
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'pulse-dot': 'pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         radiate: 'radiate-circle 2.5s cubic-bezier(0, 0, 0.2, 1) infinite',

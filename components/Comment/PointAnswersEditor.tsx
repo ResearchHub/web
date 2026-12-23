@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { PointKindIcon } from '@/components/work/KeyInsights/PointKindIcon';
 import { cn } from '@/utils/styles';
-import { CollapsedCommentEditor } from './CollapsedCommentEditor';
 import { CommentEditorBanner } from './components/CommentEditorBanner';
 import { EditorHeader } from './components/EditorHeader';
 import {
@@ -36,13 +35,14 @@ interface PointAnswersEditorProps {
   onCancel?: () => void;
   /** Where a new review's draft is kept in this browser. */
   storageKey?: string;
-  /** Opens the Conversation tab, for anything beyond the points. */
-  onOpenConversation?: () => void;
+  onClose?: () => void;
 }
 
 interface Draft {
   answers: PointAnswers;
 }
+
+const pointsDraftKey = (storageKey: string) => `${storageKey}-points`;
 
 function readDraft(key: string | undefined): Draft | null {
   if (!key) return null;
@@ -71,11 +71,14 @@ function hasContent(draft: Draft | null): boolean {
   );
 }
 
+export function hasPointsDraft(storageKey: string): boolean {
+  return hasContent(readDraft(pointsDraftKey(storageKey)));
+}
+
 /**
  * The review for a bounty that asks about key insight points: one card per
  * point with a verdict and a note, and no overall score. Reviewers answer the
- * points they can review and skip the rest; at least one needs an answer. Nothing else goes
- * in it; the rest of the discussion belongs on the Conversation tab.
+ * points they can review and skip the rest; at least one needs an answer.
  */
 export function PointAnswersEditor({
   points,
@@ -85,21 +88,18 @@ export function PointAnswersEditor({
   savedScore = 0,
   onCancel,
   storageKey,
-  onOpenConversation,
+  onClose,
 }: PointAnswersEditorProps) {
-  const draftKey = editing || !storageKey ? undefined : `${storageKey}-points`;
+  const draftKey = editing || !storageKey ? undefined : pointsDraftKey(storageKey);
   const [answers, setAnswers] = useState<PointAnswers>(initialAnswers ?? {});
-  const [isCollapsed, setIsCollapsed] = useState(!editing);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaved, setIsDraftSaved] = useState(false);
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
 
-  // A saved draft opens the form where the reviewer left it.
   useEffect(() => {
     const draft = readDraft(draftKey);
     if (!hasContent(draft)) return;
     setAnswers(draft!.answers);
-    setIsCollapsed(false);
     setIsDraftSaved(true);
   }, [draftKey]);
 
@@ -130,7 +130,7 @@ export function PointAnswersEditor({
     writeDraft(draftKey, null);
     setAnswers({});
     setIsDraftSaved(false);
-    setIsCollapsed(true);
+    onClose?.();
   };
 
   const submit = async () => {
@@ -153,16 +153,6 @@ export function PointAnswersEditor({
       void submit();
     }
   };
-
-  if (isCollapsed) {
-    return (
-      <CollapsedCommentEditor
-        commentType="REVIEW"
-        showStars={false}
-        onExpand={() => setIsCollapsed(false)}
-      />
-    );
-  }
 
   const status =
     left > 0
@@ -215,19 +205,6 @@ export function PointAnswersEditor({
             />
           ))}
         </ol>
-        {onOpenConversation && (
-          <p className="text-[13px] leading-[18px] text-gray-600">
-            Something else to discuss? Use the{' '}
-            <button
-              type="button"
-              onClick={onOpenConversation}
-              className="font-semibold text-primary-600 hover:text-primary-700 hover:underline"
-            >
-              Conversation
-            </button>{' '}
-            tab.
-          </p>
-        )}
       </div>
 
       <div className="flex flex-col-reverse items-start justify-between gap-2 border-t border-gray-200 px-4 py-2.5 mobile:!flex-row mobile:!items-center">
@@ -306,6 +283,7 @@ function PointCard({
 }) {
   const titleId = useId();
   const noteId = useId();
+  const [hadNote] = useState(answer.note !== '');
   const done = isAnswered(answer);
   const context = point.question || point.description;
 
@@ -389,7 +367,7 @@ function PointCard({
             variant="ghost"
             size="sm"
             onClick={() => onChange({ skipped: true })}
-            className="ml-auto h-8 gap-1.5 px-2.5 text-[13px] text-gray-600"
+            className="h-8 gap-1.5 px-2.5 text-[13px] text-gray-600"
           >
             <SkipForward aria-hidden="true" className="h-3.5 w-3.5" />
             Skip
@@ -397,20 +375,22 @@ function PointCard({
         )}
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor={noteId} className="text-[13px] font-semibold text-gray-700">
-          Your note
-          {!needsNote(answer.verdict) && (
-            <span className="font-normal text-gray-500"> (optional)</span>
-          )}
-        </label>
-        <NoteBox
-          id={noteId}
-          value={answer.note}
-          onChange={(note) => onChange({ note })}
-          placeholder={needsNote(answer.verdict) ? 'Explain your verdict' : 'Anything to add'}
-        />
-      </div>
+      {(answer.verdict || answer.note || hadNote) && (
+        <div className="flex flex-col gap-1">
+          <label htmlFor={noteId} className="text-[13px] font-semibold text-gray-700">
+            Your note
+            {!needsNote(answer.verdict) && (
+              <span className="font-normal text-gray-500"> (optional)</span>
+            )}
+          </label>
+          <NoteBox
+            id={noteId}
+            value={answer.note}
+            onChange={(note) => onChange({ note })}
+            placeholder={needsNote(answer.verdict) ? 'Explain your verdict' : 'Anything to add'}
+          />
+        </div>
+      )}
     </li>
   );
 }

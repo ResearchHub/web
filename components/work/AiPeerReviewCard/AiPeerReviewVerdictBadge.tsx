@@ -13,6 +13,7 @@ export function AiPeerReviewVerdictBadge({ rating }: AiPeerReviewVerdictBadgePro
       content="Automated quality check rated this proposal in the top tier."
       width="w-64"
       position="top"
+      wrapperAs="span"
     >
       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 text-xs font-medium leading-5 text-emerald-700">
         <Gem size={11} />

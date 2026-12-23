@@ -52,11 +52,12 @@ function pendingPointStates(
 
 /**
  * The review with the points removed or restored here moved to their new
- * group: removed points go to Inactive, restored ones back to their list.
+ * group: removed points go to Removed, restored ones back to their list.
  */
 export function withPointStates(
   review: ProposalReview | null | undefined,
-  pointStates: Record<number, KeyInsightMark> | undefined
+  pointStates: Record<number, KeyInsightMark> | undefined,
+  openBountyIds: ReadonlySet<number>
 ): ProposalReview | null | undefined {
   const keyInsight = review?.keyInsight;
   if (!review || !keyInsight || !pointStates || Object.keys(pointStates).length === 0) {
@@ -64,7 +65,16 @@ export function withPointStates(
   }
   const restored = keyInsight.inactiveItems
     .filter((i) => pointStates[i.id] === 'clear')
-    .map((i) => ({ ...i, state: 'clear' as const, inactiveReason: null, inactiveAt: null }));
+    .map((i) => ({
+      ...i,
+      // One removed while in review goes back to its bounty while that is open.
+      state:
+        i.bountyId !== null && openBountyIds.has(i.bountyId)
+          ? ('in_review' as const)
+          : ('clear' as const),
+      inactiveReason: null,
+      inactiveAt: null,
+    }));
   const removed = keyInsight.items
     .filter((i) => pointStates[i.id] === 'removed')
     .map((i) => ({ ...i, state: 'removed' as const }));

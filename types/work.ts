@@ -35,6 +35,7 @@ export interface PeerReview {
   /** First-sentence excerpt of the review body, if provided by the API. */
   contentPreview?: string;
   isAssessed?: boolean;
+  countsInScore?: boolean;
 }
 
 export type WorkType = 'article' | 'review' | 'preprint' | 'preregistration' | 'funding_request';
@@ -242,6 +243,7 @@ export function transformPeerReview(raw: any): PeerReview {
     createdDate: raw.created_date || '',
     contentPreview: extractFirstSentence(raw),
     isAssessed: raw.is_assessed ?? false,
+    countsInScore: raw.counts_in_score ?? true,
   };
 }
 

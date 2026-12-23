@@ -24,16 +24,19 @@ export interface KeyInsightsView {
   inReview: KeyInsightItem[];
   /** Reviewers did not confirm these; they sit behind "Show". */
   notConfirmed: KeyInsightItem[];
-  /** Retired and removed points, for the authors and editors; empty for everyone else. */
   inactive: KeyInsightItem[];
+  removed: KeyInsightItem[];
   stage: KeyInsightsStage;
   /** The review bounty the points in review belong to, if any. */
   bountyId: number | null;
-  /** A run is going: the last completed insights stay, marked "Updating". */
   isUpdating: boolean;
 }
 
 const RUNNING = ['pending', 'processing'];
+
+export function isFirstRun(review: ProposalReview | null | undefined): boolean {
+  return !!review && !review.keyInsight && RUNNING.includes(review.status);
+}
 
 /**
  * The summary's first sentence, and the rest, for payloads that only have
@@ -82,18 +85,15 @@ export function buildKeyInsightsView(
     weaknesses: settled.filter((i) => i.itemType === 'weakness'),
     inReview,
     notConfirmed,
-    inactive: keyInsight.inactiveItems,
+    inactive: keyInsight.inactiveItems.filter((i) => i.state !== 'removed'),
+    removed: keyInsight.inactiveItems.filter((i) => i.state === 'removed'),
     stage: inReview.length > 0 ? 'review' : decided ? 'final' : 'plain',
     bountyId: inReview.find((i) => i.bountyId !== null)?.bountyId ?? null,
     isUpdating:
       RUNNING.includes(review.status) ||
+      keyInsight.recheckStatus === 'pending' ||
       (keyInsight.status !== null && RUNNING.includes(keyInsight.status)),
   };
-}
-
-/** Every point a reader sees, for "Show all N". */
-export function shownCount(view: KeyInsightsView): number {
-  return view.strengths.length + view.weaknesses.length + view.inReview.length;
 }
 
 export function plural(count: number, one: string, many: string): string {

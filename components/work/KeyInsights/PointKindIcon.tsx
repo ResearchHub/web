@@ -1,11 +1,7 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Flag } from 'lucide-react';
 import type { KeyInsightItemType } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
 
-/**
- * The round arrow beside a key insight point: up for a strength, down for a
- * weakness. Decorative; the point's text says which it is for screen readers.
- */
 export function PointKindIcon({
   kind,
   muted = false,
@@ -17,7 +13,7 @@ export function PointKindIcon({
   className?: string;
 }) {
   const isStrength = kind === 'strength';
-  const Icon = isStrength ? ArrowUpRight : ArrowDownRight;
+  const Icon = isStrength ? ArrowUpRight : Flag;
   return (
     <span
       aria-hidden="true"
