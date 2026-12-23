@@ -17,9 +17,11 @@ const wordsOf = (text: string) =>
 
 /** "whether coffee helps" as a question; anything else gets a capital and a question mark. */
 export function asQuestion(text: string): string {
-  const trimmed = text.trim().replace(/[.?!]+$/, '');
-  const claim = trimmed.match(/^(?:if|whether)\s+(.+)$/i);
-  const sentence = claim ? `Is it true that ${claim[1]}` : trimmed;
+  let trimmed = text.trim();
+  while (/[.?!]$/.test(trimmed)) trimmed = trimmed.slice(0, -1);
+  const [first, ...rest] = trimmed.split(' ');
+  const isClaim = rest.length > 0 && ['if', 'whether'].includes(first.toLowerCase());
+  const sentence = isClaim ? `Is it true that ${rest.join(' ')}` : trimmed;
   return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}?`;
 }
 

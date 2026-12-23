@@ -45,7 +45,7 @@ function useTopicPoolData<T>(key: string | null, load: () => Promise<T>): Loaded
       }
     };
     setState((previous) => ({ ...previous, isLoading: true, failed: false }));
-    run();
+    void run();
     window.addEventListener(CHANGED_EVENT, run);
     return () => {
       gone = true;
