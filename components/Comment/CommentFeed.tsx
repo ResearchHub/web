@@ -25,8 +25,7 @@ import {
   reviewBountyPoints,
 } from '@/components/work/KeyInsights/keyInsights';
 import { isWorkAuthor } from '@/components/work/lib/workAuthors';
-import { useShowProposalTab } from '@/components/work/lib/workTabs';
-import { PointAnswersEditor } from './PointAnswersEditor';
+import { PointAnswersEditor, ReviewKindSwitch } from './PointAnswersEditor';
 import { ReviewsWaitingForEditor } from './ReviewsWaitingForEditor';
 import { pointAnswersError, type RequestedPoint } from './lib/pointAnswers';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
@@ -392,9 +391,8 @@ function CommentFeedContent({
     <div className={cn('space-y-6', className)}>
       {!hideEditor && (
         <div className="mt-4 mb-6">
-          {!readOnly && answersPoints && work && (
+          {!readOnly && answersPoints && (
             <RequestedPointsReview
-              work={work}
               points={requestedPoints}
               onSubmit={handleSubmit}
               storageKey={storageKey}
@@ -405,6 +403,7 @@ function CommentFeedContent({
                   commentType={commentType}
                   storageKey={storageKey}
                   {...editorProps}
+                  autoFocus
                 />
               }
             />
@@ -493,42 +492,41 @@ function isAwardedReview(comment: Comment): boolean {
  * not pay.
  */
 function RequestedPointsReview({
-  work,
   points,
   onSubmit,
   storageKey,
   fullReviewEditor,
 }: {
-  work: Work;
   points: RequestedPoint[];
   onSubmit: (params: { content: CommentContent; rating?: number | null }) => Promise<boolean>;
   storageKey: string;
   fullReviewEditor: ReactNode;
 }) {
-  const showTab = useShowProposalTab(work);
   const [isFullReview, setIsFullReview] = useState(false);
+  const [cameBack, setCameBack] = useState(false);
+
+  if (!isFullReview) {
+    return (
+      <PointAnswersEditor
+        points={points}
+        onSubmit={onSubmit}
+        storageKey={storageKey}
+        onWriteFullReview={() => setIsFullReview(true)}
+        startOpen={cameBack}
+      />
+    );
+  }
   return (
     <div className="flex flex-col gap-2">
-      {isFullReview ? (
-        fullReviewEditor
-      ) : (
-        <PointAnswersEditor
-          points={points}
-          onSubmit={onSubmit}
-          storageKey={storageKey}
-          onOpenConversation={() => showTab('conversation')}
-        />
-      )}
-      <p className="text-[13px] leading-[18px] text-gray-600">
-        {isFullReview ? 'Not part of the review bounty.' : 'More to say about the whole proposal?'}{' '}
-        <button
-          type="button"
-          onClick={() => setIsFullReview((prev) => !prev)}
-          className="font-semibold text-primary-600 hover:text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-        >
-          {isFullReview ? 'Answer the bounty instead' : 'Write a full review'}
-        </button>
-      </p>
+      <ReviewKindSwitch
+        text="Not part of the review bounty."
+        action="Answer the bounty instead"
+        onSwitch={() => {
+          setCameBack(true);
+          setIsFullReview(false);
+        }}
+      />
+      {fullReviewEditor}
     </div>
   );
 }

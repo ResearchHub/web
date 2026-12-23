@@ -36,8 +36,10 @@ interface PointAnswersEditorProps {
   onCancel?: () => void;
   /** Where a new review's draft is kept in this browser. */
   storageKey?: string;
-  /** Opens the Conversation tab, for anything beyond the points. */
-  onOpenConversation?: () => void;
+  /** Opens the full review with stars, for a reviewer with more to say. */
+  onWriteFullReview?: () => void;
+  /** Open the form at once, as when coming back from the full review. */
+  startOpen?: boolean;
 }
 
 interface Draft {
@@ -74,8 +76,7 @@ function hasContent(draft: Draft | null): boolean {
 /**
  * The review for a bounty that asks about key insight points: one card per
  * point with a verdict and a note, and no overall score. Reviewers answer the
- * points they can review and skip the rest; at least one needs an answer. Nothing else goes
- * in it; the rest of the discussion belongs on the Conversation tab.
+ * points they can review and skip the rest; at least one needs an answer.
  */
 export function PointAnswersEditor({
   points,
@@ -85,11 +86,12 @@ export function PointAnswersEditor({
   savedScore = 0,
   onCancel,
   storageKey,
-  onOpenConversation,
+  onWriteFullReview,
+  startOpen = false,
 }: PointAnswersEditorProps) {
   const draftKey = editing || !storageKey ? undefined : `${storageKey}-points`;
   const [answers, setAnswers] = useState<PointAnswers>(initialAnswers ?? {});
-  const [isCollapsed, setIsCollapsed] = useState(!editing);
+  const [isCollapsed, setIsCollapsed] = useState(!editing && !startOpen);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaved, setIsDraftSaved] = useState(false);
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
@@ -193,6 +195,14 @@ export function PointAnswersEditor({
         isReadOnly={editing}
       />
 
+      {onWriteFullReview && (
+        <ReviewKindSwitch
+          text="More to say about the whole proposal?"
+          action="Write a full review"
+          onSwitch={onWriteFullReview}
+          className="px-4 py-2"
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800">
         <span>Answer the points you know well. Skip any you're not confident about.</span>
         <span className="font-semibold" aria-live="polite">
@@ -215,19 +225,6 @@ export function PointAnswersEditor({
             />
           ))}
         </ol>
-        {onOpenConversation && (
-          <p className="text-[13px] leading-[18px] text-gray-600">
-            Something else to discuss? Use the{' '}
-            <button
-              type="button"
-              onClick={onOpenConversation}
-              className="font-semibold text-primary-600 hover:text-primary-700 hover:underline"
-            >
-              Conversation
-            </button>{' '}
-            tab.
-          </p>
-        )}
       </div>
 
       <div className="flex flex-col-reverse items-start justify-between gap-2 border-t border-gray-200 px-4 py-2.5 mobile:!flex-row mobile:!items-center">
@@ -285,6 +282,32 @@ export function PointAnswersEditor({
       {/* Only the limit notice: the strip above already says what to do. */}
       {({ canReview, banner }) => form(canReview, canReview ? null : banner)}
     </CommentEditorBanner>
+  );
+}
+
+/** A line that switches between answering the points and a full review. */
+export function ReviewKindSwitch({
+  text,
+  action,
+  onSwitch,
+  className,
+}: {
+  text: string;
+  action: string;
+  onSwitch: () => void;
+  className?: string;
+}) {
+  return (
+    <p className={cn('text-[13px] leading-[18px] text-gray-600', className)}>
+      {text}{' '}
+      <button
+        type="button"
+        onClick={onSwitch}
+        className="font-semibold text-primary-600 hover:text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      >
+        {action}
+      </button>
+    </p>
   );
 }
 
