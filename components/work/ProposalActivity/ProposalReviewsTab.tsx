@@ -22,7 +22,15 @@ import { PROPOSAL_REVIEW_EDITOR_ID } from './ProposalDiscussion';
 
 type PeerReview = NonNullable<Work['peerReviews']>[number];
 
-function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean }) {
+function ReviewerRow({
+  review,
+  pending,
+  showsAwarded,
+}: {
+  review: PeerReview;
+  pending: boolean;
+  showsAwarded: boolean;
+}) {
   const profile = review.createdBy.authorProfile;
   return (
     <li className="flex items-center gap-2 text-[13.5px] text-gray-700">
@@ -38,9 +46,11 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
       ) : review.score > 0 ? (
         <span className="font-semibold text-gray-900">★ {formatReviewScore(review.score)}</span>
       ) : (
-        <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11.5px] font-medium text-green-700">
-          Awarded
-        </span>
+        showsAwarded && (
+          <span className="rounded-full bg-green-50 px-2 py-0.5 text-[11.5px] font-medium text-green-700">
+            Awarded
+          </span>
+        )
       )}
     </li>
   );
@@ -81,7 +91,12 @@ function ReviewSummary({ work }: { work: Work }) {
         </div>
         <ul className="flex min-w-0 flex-1 flex-col gap-1.5 sm:border-l sm:border-gray-200 sm:pl-4">
           {reviews.map((review) => (
-            <ReviewerRow key={review.id} review={review} pending={!review.isAssessed} />
+            <ReviewerRow
+              key={review.id}
+              review={review}
+              pending={!review.isAssessed}
+              showsAwarded={showNewKeyInsights}
+            />
           ))}
         </ul>
       </div>
