@@ -306,6 +306,8 @@ function PointCard({
 }) {
   const titleId = useId();
   const noteId = useId();
+  // A draft's note keeps its box, also once cleared.
+  const [hadNote] = useState(answer.note !== '');
   const done = isAnswered(answer);
   const context = point.question || point.description;
 
@@ -389,7 +391,7 @@ function PointCard({
             variant="ghost"
             size="sm"
             onClick={() => onChange({ skipped: true })}
-            className="ml-auto h-8 gap-1.5 px-2.5 text-[13px] text-gray-600"
+            className="h-8 gap-1.5 px-2.5 text-[13px] text-gray-600"
           >
             <SkipForward aria-hidden="true" className="h-3.5 w-3.5" />
             Skip
@@ -397,20 +399,23 @@ function PointCard({
         )}
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor={noteId} className="text-[13px] font-semibold text-gray-700">
-          Your note
-          {!needsNote(answer.verdict) && (
-            <span className="font-normal text-gray-500"> (optional)</span>
-          )}
-        </label>
-        <NoteBox
-          id={noteId}
-          value={answer.note}
-          onChange={(note) => onChange({ note })}
-          placeholder={needsNote(answer.verdict) ? 'Explain your verdict' : 'Anything to add'}
-        />
-      </div>
+      {/* The note comes once there is a verdict to explain. */}
+      {(answer.verdict || answer.note || hadNote) && (
+        <div className="flex flex-col gap-1">
+          <label htmlFor={noteId} className="text-[13px] font-semibold text-gray-700">
+            Your note
+            {!needsNote(answer.verdict) && (
+              <span className="font-normal text-gray-500"> (optional)</span>
+            )}
+          </label>
+          <NoteBox
+            id={noteId}
+            value={answer.note}
+            onChange={(note) => onChange({ note })}
+            placeholder={needsNote(answer.verdict) ? 'Explain your verdict' : 'Anything to add'}
+          />
+        </div>
+      )}
     </li>
   );
 }

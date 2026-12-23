@@ -28,6 +28,7 @@ import {
   aiReviewAverageScore,
   isAiReviewComment,
 } from '@/components/work/AiPeerReviewCard/AiReviewSummary';
+import { isKeptOutOfScore } from '@/components/work/lib/reviewScore';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { LegacyCommentBanner } from '@/components/LegacyCommentBanner';
 import { TipContentModal } from '@/components/modals/TipContentModal';
@@ -100,6 +101,7 @@ export const CommentRow: FC<CommentRowProps> = ({
   const isPendingAssessment =
     isReview &&
     !comment.isAssessed &&
+    !isKeptOutOfScore({ score: comment.reviewScore, countsInScore: comment.countsInScore }) &&
     !comment.isRemoved &&
     (work?.contentType ?? workContentType) === 'preregistration';
   const isAssessedByFoundation =

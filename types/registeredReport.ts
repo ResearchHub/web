@@ -57,6 +57,7 @@ type RawProposalReview = {
   id: number;
   score?: number | null;
   is_assessed?: boolean;
+  counts_in_score?: boolean;
   created_by?: RawProposalUser | null;
   created_date?: string | null;
 };

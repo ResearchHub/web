@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { countsTowardScore } from '@/components/work/lib/reviewScore';
 import { Sparkles, Star } from 'lucide-react';
 import { Review } from '@/types/feed';
 import { Avatar } from '@/components/ui/Avatar';
@@ -32,7 +33,7 @@ export function PeerReviewTooltip({ reviews, averageScore, href }: PeerReviewToo
     e.stopPropagation();
   };
 
-  const assessedReviews = reviews.filter((r) => r.isAssessed);
+  const assessedReviews = reviews.filter(countsTowardScore);
   const visibleReviews = assessedReviews.slice(0, MAX_VISIBLE_REVIEWERS);
   const reviewsHref = href ? (href.endsWith('/reviews') ? href : `${href}/reviews`) : undefined;
 

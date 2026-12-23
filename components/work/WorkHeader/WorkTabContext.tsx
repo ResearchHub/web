@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 /**
  * `activity` is a phone-only tab with no route of its own: the dock shows it on
- * wide screens. `insights`, the AI's read of a proposal, has no route either.
+ * wide screens. `insights` is the AI's read of a proposal.
  */
 export type TabType =
   | 'paper'
@@ -37,8 +37,7 @@ export function useWorkTab() {
   return ctx ?? NOOP_TAB_CONTEXT;
 }
 
-const ROUTED_TABS: TabType[] = ['updates', 'conversation', 'reviews', 'bounties'];
-const ROUTELESS_TABS: TabType[] = ['activity', 'insights'];
+const ROUTED_TABS: TabType[] = ['updates', 'conversation', 'reviews', 'bounties', 'insights'];
 
 /**
  * Which tab a work's route opens on: `/<type>/<id>/<slug>/<tab>` for each
@@ -50,9 +49,17 @@ function getTabFromPath(path: string): TabType {
   return segment && ROUTED_TABS.includes(segment) ? segment : 'paper';
 }
 
-export function WorkTabProvider({ children }: { children: ReactNode }) {
+export function WorkTabProvider({
+  children,
+  hasInsights = true,
+}: {
+  children: ReactNode;
+  /** Without insights, their address opens the paper. */
+  hasInsights?: boolean;
+}) {
   const pathname = usePathname();
-  const [activeTab, setActiveTab] = useState<TabType>(() => getTabFromPath(pathname));
+  const [openTab, setActiveTab] = useState<TabType>(() => getTabFromPath(pathname));
+  const activeTab = openTab === 'insights' && !hasInsights ? 'paper' : openTab;
   const [insightsOpen, setInsightsOpen] = useState(false);
 
   // A link to another of the work's tabs keeps this layout mounted: follow it.
@@ -60,10 +67,10 @@ export function WorkTabProvider({ children }: { children: ReactNode }) {
   if (pathname !== tabPath) {
     setTabPath(pathname);
     const tabFromPath = getTabFromPath(pathname);
-    // A tab with no route (Activity, Insights) moves the address to the
-    // work's own page as it opens; that move keeps it open.
-    const keepsRoutelessTab = tabFromPath === 'paper' && ROUTELESS_TABS.includes(activeTab);
-    if (!keepsRoutelessTab) setActiveTab(tabFromPath);
+    // Activity has no route: it moves the address to the work's own page as
+    // it opens, and that move keeps it open.
+    const keepsActivity = tabFromPath === 'paper' && activeTab === 'activity';
+    if (!keepsActivity) setActiveTab(tabFromPath);
   }
 
   return (

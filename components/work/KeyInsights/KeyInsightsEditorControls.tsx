@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Loader2, PencilLine } from 'lucide-react';
+import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { Button } from '@/components/ui/Button';
 import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
@@ -20,7 +21,10 @@ export function EditorError({ message }: { message: string | null }) {
   );
 }
 
-/** Remove, on a point nobody has sent to reviewers yet; it moves to Inactive. */
+/**
+ * Remove, on a point reviewers have not decided; it moves to Removed. One in
+ * review leaves its bounty, so removing it asks first once it has answers.
+ */
 export function RemoveButton({
   item,
   editor,
@@ -28,6 +32,9 @@ export function RemoveButton({
   item: KeyInsightItem;
   editor: KeyInsightsEditor;
 }) {
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const remove = () => editor.changePoint(item.id, { state: 'removed' });
+  const hasAnswers = item.state === 'in_review' && item.checks.length > 0;
   return (
     <div className="flex items-center gap-2">
       <Button
@@ -35,7 +42,7 @@ export function RemoveButton({
         variant="ghost"
         size="sm"
         disabled={editor.pending !== null}
-        onClick={() => editor.changePoint(item.id, { state: 'removed' })}
+        onClick={hasAnswers ? () => setIsConfirmOpen(true) : remove}
         className="-ml-2 px-2 text-[13px] text-gray-600 hover:text-gray-900"
       >
         Remove
@@ -43,6 +50,14 @@ export function RemoveButton({
       {editor.pending === `point-${item.id}` && (
         <Loader2 aria-label="Saving" className="h-4 w-4 animate-spin text-gray-500" />
       )}
+      <ConfirmModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={remove}
+        title={`Remove this ${item.itemType === 'strength' ? 'strength' : 'concern'}?`}
+        message="Reviewers already answered it. It leaves the bounty, and their reviews can still be paid."
+        confirmText="Remove"
+      />
     </div>
   );
 }

@@ -185,6 +185,7 @@ export function transformApplication(raw: any): Application {
           score: review.score,
           author: transformAuthorProfile(review.author),
           isAssessed: review.is_assessed ?? false,
+          countsInScore: review.counts_in_score ?? true,
         }))
       : Array.isArray(raw.reviews)
         ? raw.reviews.map((review: any) => ({
@@ -192,6 +193,7 @@ export function transformApplication(raw: any): Application {
             score: review.score,
             author: transformAuthorProfile(review.author),
             isAssessed: review.is_assessed ?? false,
+            countsInScore: review.counts_in_score ?? true,
           }))
         : [],
   };

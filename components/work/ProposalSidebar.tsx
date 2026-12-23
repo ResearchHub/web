@@ -1,9 +1,11 @@
 'use client';
 
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 import { isAwardMechanism } from '@/components/Funding/lib/fundingMechanism';
 import { AwardProposalCard } from './AwardProposalCard';
+import { ProposalKeyInsights } from './KeyInsights/ProposalKeyInsights';
 import { ProposalFundingCard } from './ProposalFundingCard';
 import { ProposalActivityFeed } from './ProposalActivity/ProposalActivityFeed';
 import { ProposalReviewButton } from './ProposalActivity/ProposalReviewButton';
@@ -31,6 +33,7 @@ export function ProposalSidebar({
 }: ProposalSidebarProps) {
   const fundraise = metadata.fundraising;
   const isAward = isAwardMechanism(work.linkedGrant?.fundingMechanism);
+  const showNewKeyInsights = useNewKeyInsights(work.aiPeerReview);
   const review = <ProposalReviewButton metadata={metadata} />;
 
   return (
@@ -58,6 +61,9 @@ export function ProposalSidebar({
         </div>
       )}
       {!fundraise && review}
+      {showNewKeyInsights && (
+        <ProposalKeyInsights work={work} bounties={metadata.bounties || []} place="sidebar" />
+      )}
       {/* On the page itself, no box: a heading over the list. */}
       <section
         aria-label="Activity on this proposal"

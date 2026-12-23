@@ -123,8 +123,7 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
 
   const showNewKeyInsights = useNewKeyInsights(work.aiPeerReview);
 
-  // With the new key insights, the abstract shows open under them, on the tab's
-  // first screen. The first section opens when no section is called "Abstract".
+  // With the new key insights, the abstract shows open on the tab's first screen. The first section opens when no section is called "Abstract".
   const body = work.previewContent || content || '';
   const hasAbstractSection = useMemo(() => ABSTRACT_HEADING.test(body), [body]);
   const openAbstract = useCallback(
@@ -183,6 +182,16 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
             </>
           );
         case 'insights':
+          if (showNewKeyInsights) {
+            return (
+              <ProposalKeyInsights
+                work={work}
+                bounties={metadata.bounties || []}
+                place="tab"
+                key="insights-tab"
+              />
+            );
+          }
           return (
             <AiPeerReviewSection
               aiPeerReview={work.aiPeerReview}

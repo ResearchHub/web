@@ -4,6 +4,7 @@ import { FC, useMemo } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { CountBadge } from '@/components/ui/CountBadge';
 import { AiPeerReviewVerdictBadge } from '@/components/work/AiPeerReviewCard/AiPeerReviewVerdictBadge';
+import { hasInsightsTab } from '@/components/work/lib/insightsTab';
 import type { KeyInsightItem, KeyInsightItemType, ProposalReview } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
 
@@ -29,7 +30,7 @@ export const AiPeerReviewSection: FC<AiPeerReviewSectionProps> = ({ aiPeerReview
     };
   }, [keyInsight]);
 
-  if (aiPeerReview?.status !== 'completed' || !keyInsight) return null;
+  if (!keyInsight || !hasInsightsTab(aiPeerReview)) return null;
 
   const tldr = keyInsight.tldr ?? '';
   const { facts } = keyInsight;

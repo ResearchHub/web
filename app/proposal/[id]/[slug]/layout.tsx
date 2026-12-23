@@ -18,6 +18,7 @@ import { ProposalCategory } from '@/components/work/ProposalCategory';
 import { ProposalOutline } from '@/components/work/ProposalOutline';
 import { ProposalSidebar } from '@/components/work/ProposalSidebar';
 import { ProposalDiscussion } from '@/components/work/ProposalActivity/ProposalDiscussion';
+import { hasInsightsTab } from '@/components/work/lib/insightsTab';
 import { getProposalMetadata, getProposalOrNotFound } from '@/components/work/proposalRouteServer';
 
 interface Props {
@@ -71,7 +72,7 @@ export default async function ProposalSlugLayout({ params, children }: Props) {
   // dock at the right edge: the funding card over everything that happened on
   // the proposal. Below that, Activity and Fund along the bottom.
   return (
-    <WorkTabProvider>
+    <WorkTabProvider hasInsights={hasInsightsTab(work.aiPeerReview)}>
       <FundPanelProvider>
         <ProposalDiscussion work={work}>
           <PageLayout

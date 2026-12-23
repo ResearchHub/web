@@ -2,12 +2,11 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import {
-  ArrowDownRight,
   ArrowUpRight,
   Check,
   ChevronDown,
   ChevronUp,
-  Loader2,
+  Flag,
   UserCheck,
   UserRound,
 } from 'lucide-react';
@@ -15,6 +14,7 @@ import { CountBadge } from '@/components/ui/CountBadge';
 import type { KeyInsightsEditor } from '@/hooks/useKeyInsightsEditor';
 import type { KeyInsightCheck, KeyInsightFact, KeyInsightItem } from '@/types/aiPeerReview';
 import { cn } from '@/utils/styles';
+import { CheckingDot } from './CheckingDot';
 import { IN_REVIEW_SWATCH, KeyInsightsBar } from './KeyInsightsBar';
 import {
   EditableFact,
@@ -35,66 +35,119 @@ import {
 
 export type KeyInsightsTab = 'reviews' | 'bounties';
 
-/** The card's title row: the title, "Updating" during a re-run, and a control at the right. */
+/** The card's title row: the title, a flashing dot during a re-run, and a control at the right. */
 export function KeyInsightsHeader({
+  as: Title = 'h2',
   action,
   badge,
   isUpdating,
 }: {
-  action: ReactNode;
+  /** `span` inside a button, where a heading is not allowed. */
+  as?: 'h2' | 'span';
+  action?: ReactNode;
   /** Beside the title, such as the AI review's verdict. */
   badge?: ReactNode;
   isUpdating?: boolean;
 }) {
+  // A heading cannot sit in a span, nor a div in a button.
+  const Row = Title === 'h2' ? 'div' : 'span';
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 pt-3.5">
-      <div className="flex min-w-0 items-center gap-2">
-        <h2 className="text-base font-semibold text-gray-900">Key insights</h2>
+    <Row className="flex items-center justify-between gap-3 px-4 pt-3.5">
+      <Row className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
+        <Title className="text-base font-semibold text-gray-900">Key insights</Title>
         {badge}
         {isUpdating && (
-          <span role="status" className="inline-flex items-center gap-1 text-xs text-gray-600">
-            <Loader2 aria-hidden="true" className="h-3 w-3 animate-spin" />
-            Updating
+          <span role="status" className="inline-flex items-center gap-1.5 text-xs text-primary-800">
+            <CheckingDot />
+            Checking
           </span>
         )}
-      </div>
+      </Row>
       {action}
-    </div>
+    </Row>
   );
 }
 
-/** The summary, the balance bar and the counts: what shows while closed. */
-export function KeyInsightsSummary({
+/**
+ * How many strengths and concerns, and how many points are with reviewers.
+ * While some are, "0 concerns" is left out: the ones in review may become it.
+ */
+export function KeyInsightsCounts({
   view,
-  size = 'main',
+  className,
 }: {
   view: KeyInsightsView;
-  size?: 'main' | 'side';
+  className?: string;
 }) {
-  const note = view.stage === 'review' ? `${view.inReview.length} in review` : null;
+  const { strengths, weaknesses, inReview } = view;
+  if (strengths.length + weaknesses.length + inReview.length === 0) return null;
+  return (
+    <span
+      className={cn(
+        'flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] leading-[18px] text-gray-700',
+        className
+      )}
+    >
+      <span className="inline-flex items-center gap-1.5">
+        <ArrowUpRight
+          aria-hidden="true"
+          strokeWidth={2.6}
+          className="h-[13px] w-[13px] text-teal-700"
+        />
+        <span>
+          <span className="font-semibold text-gray-900">{strengths.length}</span>{' '}
+          {strengths.length === 1 ? 'strength' : 'strengths'}
+        </span>
+      </span>
+      {inReview.length > 0 && (
+        <span className="inline-flex items-center gap-1.5 font-semibold text-primary-800">
+          <span
+            aria-hidden="true"
+            className="h-2 w-3 rounded-sm"
+            style={{ background: IN_REVIEW_SWATCH }}
+          />
+          {inReview.length} in review
+        </span>
+      )}
+      {showsConcernCount(view) && (
+        <span className="inline-flex items-center gap-1.5">
+          <Flag aria-hidden="true" strokeWidth={2.6} className="h-[13px] w-[13px] text-amber-700" />
+          <span>
+            <span className="font-semibold text-gray-900">{weaknesses.length}</span>{' '}
+            {weaknesses.length === 1 ? 'concern' : 'concerns'}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+function showsConcernCount(view: KeyInsightsView): boolean {
+  return view.weaknesses.length > 0 || view.inReview.length === 0;
+}
+
+/** The counts in words, for screen readers. */
+function countsLabel(view: KeyInsightsView): string {
+  const parts = [plural(view.strengths.length, 'strength', 'strengths')];
+  if (view.inReview.length > 0) parts.push(`${view.inReview.length} in review`);
+  if (showsConcernCount(view)) {
+    parts.push(plural(view.weaknesses.length, 'concern', 'concerns'));
+  }
+  return `${parts.join(', ')}.`;
+}
+
+/** The summary, the balance bar and the counts, at the top of the tab. */
+export function KeyInsightsSummary({ view }: { view: KeyInsightsView }) {
   const pointCount = view.strengths.length + view.inReview.length + view.weaknesses.length;
-  const counts = `${plural(view.strengths.length, 'strength', 'strengths')} and ${plural(
-    view.weaknesses.length,
-    'concern',
-    'concerns'
-  )}`;
 
   return (
     <div className="flex flex-col gap-3 px-4 pb-4 pt-3">
       {view.summaryFirst && (
-        <p
-          className={cn(
-            'text-pretty font-medium leading-normal text-gray-900',
-            size === 'main' ? 'text-base' : 'line-clamp-4 text-[13.5px]'
-          )}
-        >
+        <p className="text-pretty text-base font-medium leading-normal text-gray-900">
           {view.summaryFirst}
           {/* Two sentences on wider screens; the first alone on a phone. */}
           {view.summarySecond && (
-            <span className={size === 'main' ? 'hidden mobile:inline' : undefined}>
-              {' '}
-              {view.summarySecond}
-            </span>
+            <span className="hidden mobile:inline"> {view.summarySecond}</span>
           )}
         </p>
       )}
@@ -104,49 +157,9 @@ export function KeyInsightsSummary({
             strengths={view.strengths}
             inReview={view.inReview}
             weaknesses={view.weaknesses}
-            label={note ? `${counts}. ${note}.` : `${counts}.`}
+            label={countsLabel(view)}
           />
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[13px] leading-[18px] text-gray-700">
-            <span className="inline-flex items-center gap-1.5">
-              <ArrowUpRight
-                aria-hidden="true"
-                strokeWidth={2.6}
-                className="h-[13px] w-[13px] text-teal-700"
-              />
-              <span>
-                <span className="font-semibold text-gray-900">{view.strengths.length}</span>{' '}
-                {view.strengths.length === 1 ? 'strength' : 'strengths'}
-              </span>
-            </span>
-            {note && (
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1.5 font-semibold text-primary-800',
-                  // Between the counts where there is room; under them where there is not.
-                  'order-last w-full',
-                  size === 'main' && 'sm:order-none sm:w-auto'
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-3 rounded-sm"
-                  style={{ background: IN_REVIEW_SWATCH }}
-                />
-                {note}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1.5">
-              <span>
-                <span className="font-semibold text-gray-900">{view.weaknesses.length}</span>{' '}
-                {view.weaknesses.length === 1 ? 'concern' : 'concerns'}
-              </span>
-              <ArrowDownRight
-                aria-hidden="true"
-                strokeWidth={2.6}
-                className="h-[13px] w-[13px] text-amber-700"
-              />
-            </span>
-          </div>
+          <KeyInsightsCounts view={view} className="justify-between" />
         </div>
       )}
     </div>
@@ -167,11 +180,9 @@ interface KeyInsightsDetailsProps {
   onShowTab: (tab: KeyInsightsTab) => void;
   /** Editors and authors with the editor flow on; `null` for everyone else. */
   editor?: KeyInsightsEditor | null;
-  id?: string;
-  hidden?: boolean;
 }
 
-/** Everything under the summary once opened: facts, review progress, the points. */
+/** Everything under the summary: facts, review progress, the points. */
 export function KeyInsightsDetails({
   view,
   facts,
@@ -179,14 +190,12 @@ export function KeyInsightsDetails({
   bounty,
   onShowTab,
   editor = null,
-  id,
-  hidden,
 }: KeyInsightsDetailsProps) {
   const showStrip = view.stage === 'review' && bounty !== null;
   const editsPoints = editor?.canEditPoints ? editor : null;
   const rowProps = { onShowTab, editor: editsPoints };
   return (
-    <div id={id} hidden={hidden}>
+    <div>
       {editor && <EditorError message={editor.error} />}
       <div className="flex flex-col gap-4 border-t border-gray-100 px-4 pb-0.5">
         {facts.length > 0 && (
@@ -228,6 +237,8 @@ export function KeyInsightsDetails({
           editor={editsPoints}
           inactive
         />
+        {/* Only editors are sent the points an editor removed. */}
+        <InsightGroup title="Removed" items={view.removed} {...rowProps} inactive />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-100 px-4 py-2.5 text-xs text-gray-600">
@@ -283,11 +294,13 @@ function InsightGroup({
   items,
   onShowTab,
   editor,
+  inactive = false,
 }: {
   title: string;
   items: KeyInsightItem[];
   onShowTab: (tab: KeyInsightsTab) => void;
   editor: KeyInsightsEditor | null;
+  inactive?: boolean;
 }) {
   if (items.length === 0) return null;
   return (
@@ -298,7 +311,13 @@ function InsightGroup({
       </h3>
       <ul>
         {items.map((item) => (
-          <InsightRow key={item.id} item={item} onShowTab={onShowTab} editor={editor} />
+          <InsightRow
+            key={item.id}
+            item={item}
+            onShowTab={onShowTab}
+            editor={editor}
+            inactive={inactive}
+          />
         ))}
       </ul>
     </section>
@@ -323,7 +342,7 @@ const CHIPS = {
   },
 } as const;
 
-const REMOVABLE = ['clear', 'needs_review'];
+const REMOVABLE = ['clear', 'needs_review', 'in_review'];
 
 function chipFor(item: KeyInsightItem): keyof typeof CHIPS | null {
   if (item.inactiveReason || item.state === 'removed') return null;
@@ -359,7 +378,8 @@ function InsightRow({
           <span
             className={cn(
               'text-[15px] font-semibold leading-[26px]',
-              inactive ? 'text-gray-600' : 'text-gray-900'
+              inactive ? 'text-gray-600' : 'text-gray-900',
+              item.state === 'removed' && 'line-through'
             )}
           >
             <span className="sr-only">{isStrength ? 'Strength: ' : 'Concern: '}</span>

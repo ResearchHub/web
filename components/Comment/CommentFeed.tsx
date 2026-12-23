@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType, Work } from '@/types/work';
 import type { CommentEditorProps } from './CommentEditor';
@@ -255,6 +255,8 @@ function CommentFeedContent({
             if (overallRating !== null) {
               result.score = overallRating;
               result.reviewScore = overallRating;
+              // As the API keeps it: with the editor flow on, the score is the AI's.
+              if (work?.aiPeerReview?.editorFlowEnabled) result.countsInScore = false;
             }
             toast.success('Review submitted successfully!', { id: toastId });
             if (work && isPubliclyShareable(work)) {
@@ -396,6 +398,15 @@ function CommentFeedContent({
               points={requestedPoints}
               onSubmit={handleSubmit}
               storageKey={storageKey}
+              fullReviewEditor={
+                <AuthenticatedCommentEditor
+                  onSubmit={handleSubmit}
+                  placeholder="Add a comment..."
+                  commentType={commentType}
+                  storageKey={storageKey}
+                  {...editorProps}
+                />
+              }
             />
           )}
           {!readOnly && !answersPoints && (
@@ -476,26 +487,49 @@ function isAwardedReview(comment: Comment): boolean {
   return !!comment.isAssessed || (comment.awardedBountyAmount ?? 0) > 0;
 }
 
-/** The review form for a bounty with key insight points, on a proposal's Reviews tab. */
+/**
+ * The review form for a bounty with key insight points, on a proposal's
+ * Reviews tab: the points, or a full review with stars, which the bounty does
+ * not pay.
+ */
 function RequestedPointsReview({
   work,
   points,
   onSubmit,
   storageKey,
+  fullReviewEditor,
 }: {
   work: Work;
   points: RequestedPoint[];
   onSubmit: (params: { content: CommentContent; rating?: number | null }) => Promise<boolean>;
   storageKey: string;
+  fullReviewEditor: ReactNode;
 }) {
   const showTab = useShowProposalTab(work);
+  const [isFullReview, setIsFullReview] = useState(false);
   return (
-    <PointAnswersEditor
-      points={points}
-      onSubmit={onSubmit}
-      storageKey={storageKey}
-      onOpenConversation={() => showTab('conversation')}
-    />
+    <div className="flex flex-col gap-2">
+      {isFullReview ? (
+        fullReviewEditor
+      ) : (
+        <PointAnswersEditor
+          points={points}
+          onSubmit={onSubmit}
+          storageKey={storageKey}
+          onOpenConversation={() => showTab('conversation')}
+        />
+      )}
+      <p className="text-[13px] leading-[18px] text-gray-600">
+        {isFullReview ? 'Not part of the review bounty.' : 'More to say about the whole proposal?'}{' '}
+        <button
+          type="button"
+          onClick={() => setIsFullReview((prev) => !prev)}
+          className="font-semibold text-primary-600 hover:text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        >
+          {isFullReview ? 'Answer the bounty instead' : 'Write a full review'}
+        </button>
+      </p>
+    </div>
   );
 }
 

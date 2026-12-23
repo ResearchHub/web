@@ -323,7 +323,7 @@ export const buildWorkUrl = ({
   id?: string | number | null;
   contentType: ContentType;
   slug?: string;
-  tab?: 'reviews' | 'bounties' | 'conversation' | 'updates';
+  tab?: 'reviews' | 'bounties' | 'conversation' | 'updates' | 'insights';
   shareToken?: string | null;
 }) => {
   let baseUrl = '';

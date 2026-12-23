@@ -35,6 +35,8 @@ export interface PeerReview {
   /** First-sentence excerpt of the review body, if provided by the API. */
   contentPreview?: string;
   isAssessed?: boolean;
+  /** False when a review with stars is kept out of the score, as with the AI score. */
+  countsInScore?: boolean;
 }
 
 export type WorkType = 'article' | 'review' | 'preprint' | 'preregistration' | 'funding_request';
@@ -242,6 +244,7 @@ export function transformPeerReview(raw: any): PeerReview {
     createdDate: raw.created_date || '',
     contentPreview: extractFirstSentence(raw),
     isAssessed: raw.is_assessed ?? false,
+    countsInScore: raw.counts_in_score ?? true,
   };
 }
 

@@ -148,6 +148,8 @@ export interface Review {
   score: number;
   author: AuthorProfile;
   isAssessed?: boolean;
+  /** False when a review with stars is kept out of the score, as with the AI score. */
+  countsInScore?: boolean;
 }
 
 // Create a base interface for all feed content types
@@ -747,6 +749,7 @@ export function transformActivityRelatedWork(raw: any): Work | undefined {
           score: review.score,
           author: transformAuthorProfile(review.author),
           isAssessed: review.is_assessed ?? true,
+          countsInScore: review.counts_in_score ?? true,
         }))
       : undefined,
   };
@@ -972,6 +975,7 @@ export const transformFeedEntry = (feedEntry: RawApiFeedEntry): FeedEntry => {
                 score: review.score,
                 author: transformAuthorProfile(review.author),
                 isAssessed: review.is_assessed ?? false,
+                countsInScore: review.counts_in_score ?? true,
               }))
             : [],
         };
@@ -1238,6 +1242,7 @@ export const transformFeedEntry = (feedEntry: RawApiFeedEntry): FeedEntry => {
                   score: review.score,
                   author: transformAuthorProfile(review.author),
                   isAssessed: review.is_assessed ?? false,
+                  countsInScore: review.counts_in_score ?? true,
                 }))
               : [],
           };
