@@ -35,7 +35,6 @@ interface PointAnswersEditorProps {
   onCancel?: () => void;
   /** Where a new review's draft is kept in this browser. */
   storageKey?: string;
-  /** After a new review is submitted or discarded. */
   onClose?: () => void;
 }
 
@@ -284,7 +283,6 @@ function PointCard({
 }) {
   const titleId = useId();
   const noteId = useId();
-  // A draft's note keeps its box, also once cleared.
   const [hadNote] = useState(answer.note !== '');
   const done = isAnswered(answer);
   const context = point.question || point.description;

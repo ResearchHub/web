@@ -310,7 +310,6 @@ const CompactAwardSummary: FC<{
   isCommentsLoading: boolean;
   awardedCount: number;
   pointsLeft: number;
-  /** Points nobody answered and left undecided: the bounty closes without them. */
   pointsStaying: number;
   handleSubmitAwards: () => void;
 }> = ({

@@ -47,7 +47,6 @@ export function KeyInsightsHeader({
   badge?: ReactNode;
   isUpdating?: boolean;
 }) {
-  // A heading cannot sit in a span, nor a div in a button.
   const Row = Title === 'h2' ? 'div' : 'span';
   return (
     <Row className="flex items-center justify-between gap-3 px-4 pt-3.5">

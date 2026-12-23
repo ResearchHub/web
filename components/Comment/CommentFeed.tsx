@@ -50,7 +50,6 @@ interface CommentFeedProps {
   work?: Work;
   workAuthors?: Work['authors'];
   belowEditor?: React.ReactNode;
-  /** What the review bounty pays, such as "$150". */
   reviewReward?: string | null;
   readOnly?: boolean;
   onlyAssessedReviews?: boolean;

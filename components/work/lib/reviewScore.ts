@@ -1,7 +1,6 @@
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 
-/** Mirrors the API's own average. */
 export function countsTowardScore(review: {
   score: number | null;
   isAssessed?: boolean;
@@ -33,10 +32,6 @@ function apiScore(work: Work, metadata?: WorkMetadata): number | undefined {
   return work.metrics?.reviewScore;
 }
 
-/**
- * A work's reviews split by whether the foundation has assessed them. Not all
- * assessed ones count toward the score: see `countsTowardScore`.
- */
 export function splitReviewsByAssessment(work: Work) {
   const reviews = work.peerReviews ?? [];
   return {
@@ -45,7 +40,6 @@ export function splitReviewsByAssessment(work: Work) {
   };
 }
 
-/** The same reviews with the AI's own moved to the front. */
 export function aiReviewFirst<T extends { createdBy: { id: number } }>(reviews: T[]): T[] {
   const aiUserId = process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
   const isAi = (review: T) => !!aiUserId && String(review.createdBy.id) === aiUserId;

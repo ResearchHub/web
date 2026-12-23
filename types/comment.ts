@@ -60,7 +60,6 @@ export interface Comment {
   awardedBountyAmount?: number;
   bountyCreatorId?: number;
   isAssessed?: boolean;
-  /** False when a review with stars is kept out of the score. */
   countsInScore?: boolean;
   expirationDate?: string;
   isPublic?: boolean;

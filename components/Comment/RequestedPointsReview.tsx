@@ -30,7 +30,6 @@ export function RequestedPointsReview({
   renderFullReview,
 }: {
   points: RequestedPoint[];
-  /** What the review bounty pays, such as "$150". */
   reward?: string | null;
   onSubmit: (params: { content: CommentContent; rating?: number | null }) => Promise<boolean>;
   pointsStorageKey: string;

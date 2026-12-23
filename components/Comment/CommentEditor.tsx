@@ -31,7 +31,6 @@ export interface CommentEditorProps {
   }) => Promise<boolean | void> | void;
   onCancel?: () => void;
   onReset?: () => void;
-  /** Called instead of closing to the one-line box, and after a review is submitted. */
   onCollapse?: () => void;
   onUpdate?: (content: CommentContent) => void;
   onContentChange?: (plainText: string, html: string) => void;

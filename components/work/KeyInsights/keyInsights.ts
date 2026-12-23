@@ -24,14 +24,11 @@ export interface KeyInsightsView {
   inReview: KeyInsightItem[];
   /** Reviewers did not confirm these; they sit behind "Show". */
   notConfirmed: KeyInsightItem[];
-  /** Retired points, for the authors and editors; empty for everyone else. */
   inactive: KeyInsightItem[];
-  /** Points an editor removed, for editors; empty for everyone else. */
   removed: KeyInsightItem[];
   stage: KeyInsightsStage;
   /** The review bounty the points in review belong to, if any. */
   bountyId: number | null;
-  /** A run is going or waiting to: the last completed insights stay, marked "Checking". */
   isUpdating: boolean;
 }
 

@@ -46,11 +46,6 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
   );
 }
 
-/**
- * Where the reviews stand: the score, from the assessed reviews alone, and
- * each reviewer: the assessed first, led by the AI in the new flow. A pending
- * review has no say in the score yet, so it shows no score of its own.
- */
 function ReviewSummary({ work }: { work: Work }) {
   const { assessed, pending } = splitReviewsByAssessment(work);
   const score = getAssessedReviewScore(work);

@@ -123,7 +123,6 @@ export const FundDocument = ({ work, metadata, content, authorPosts = [] }: Fund
 
   const showNewKeyInsights = useNewKeyInsights(work.aiPeerReview);
 
-  // Opens the abstract, or the first section when none is called "Abstract".
   const body = work.previewContent || content || '';
   const hasAbstractSection = useMemo(() => ABSTRACT_HEADING.test(body), [body]);
   const openAbstract = useCallback(

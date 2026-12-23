@@ -69,7 +69,6 @@ export function keyInsightsFacts(
 interface ProposalKeyInsightsProps {
   work: Work;
   bounties: Bounty[];
-  /** `main` is above the other tabs' content, for screens too narrow for the sidebar. */
   place: 'tab' | 'main' | 'sidebar';
 }
 

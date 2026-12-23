@@ -97,8 +97,6 @@ export const CommentRow: FC<CommentRowProps> = ({
   const isReview = comment.commentType === 'REVIEW';
   const canTip = isFoundationUser(user?.id) && !isCurrentUserAuthor;
   const showNewKeyInsights = useNewKeyInsights(work?.aiPeerReview);
-  // Proposals' reviews count toward the score only once assessed; until then they say so,
-  // unless the Unassessed reviews group already does.
   const isPendingAssessment =
     isReview &&
     !comment.isAssessed &&
@@ -116,8 +114,6 @@ export const CommentRow: FC<CommentRowProps> = ({
     tipDecisionItems.length > 0 && work?.aiPeerReview?.id
       ? { reviewId: work.aiPeerReview.id, points: tipDecisionItems }
       : undefined;
-  // With the new key insights, the AI's review leads with its scores and the
-  // long text opens below them.
   const isAiReview = showNewKeyInsights && isAiReviewComment(comment) && !comment.isRemoved;
   const isPaidFromBounty =
     showNewKeyInsights &&

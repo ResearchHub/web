@@ -35,7 +35,6 @@ export interface PeerReview {
   /** First-sentence excerpt of the review body, if provided by the API. */
   contentPreview?: string;
   isAssessed?: boolean;
-  /** False when a review with stars is kept out of the score. */
   countsInScore?: boolean;
 }
 

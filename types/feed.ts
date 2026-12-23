@@ -148,7 +148,6 @@ export interface Review {
   score: number;
   author: AuthorProfile;
   isAssessed?: boolean;
-  /** False when a review with stars is kept out of the score. */
   countsInScore?: boolean;
 }
 
