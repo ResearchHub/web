@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import { Comment, CommentType } from '@/types/comment';
 import { ContentType, Work } from '@/types/work';
 import type { CommentEditorProps } from './CommentEditor';
@@ -25,7 +25,7 @@ import {
   reviewBountyPoints,
 } from '@/components/work/KeyInsights/keyInsights';
 import { isWorkAuthor } from '@/components/work/lib/workAuthors';
-import { PointAnswersEditor, ReviewKindSwitch } from './PointAnswersEditor';
+import { RequestedPointsReview } from './RequestedPointsReview';
 import { ReviewsWaitingForEditor } from './ReviewsWaitingForEditor';
 import { pointAnswersError, type RequestedPoint } from './lib/pointAnswers';
 import { useIsHydrated } from '@/hooks/useIsHydrated';
@@ -49,6 +49,8 @@ interface CommentFeedProps {
   work?: Work;
   workAuthors?: Work['authors'];
   belowEditor?: React.ReactNode;
+  /** What the review bounty pays, such as "$150". */
+  reviewReward?: string | null;
   readOnly?: boolean;
   onlyAssessedReviews?: boolean;
 }
@@ -66,6 +68,7 @@ function CommentFeed({
   work,
   workAuthors,
   belowEditor,
+  reviewReward,
   readOnly = false,
   onlyAssessedReviews = false,
 }: CommentFeedProps) {
@@ -127,6 +130,7 @@ function CommentFeed({
           requestedPoints={requestedPoints}
           groupsWaitingReviews={groupsWaitingReviews}
           belowEditor={belowEditor}
+          reviewReward={reviewReward}
           readOnly={readOnly}
           onlyAssessedReviews={onlyAssessedReviews}
         />
@@ -158,6 +162,7 @@ function CommentFeedContent({
   work,
   workAuthors,
   belowEditor,
+  reviewReward,
   readOnly = false,
   onlyAssessedReviews = false,
   requestedPoints = [],
@@ -395,17 +400,19 @@ function CommentFeedContent({
             <RequestedPointsReview
               points={requestedPoints}
               onSubmit={handleSubmit}
-              storageKey={storageKey}
-              fullReviewEditor={
+              reward={reviewReward}
+              pointsStorageKey={storageKey}
+              fullReviewStorageKey={editorProps.storageKey ?? storageKey}
+              renderFullReview={(props) => (
                 <AuthenticatedCommentEditor
                   onSubmit={handleSubmit}
                   placeholder="Add a comment..."
                   commentType={commentType}
                   storageKey={storageKey}
                   {...editorProps}
-                  autoFocus
+                  {...props}
                 />
-              }
+              )}
             />
           )}
           {!readOnly && !answersPoints && (
@@ -484,46 +491,6 @@ function CommentFeedContent({
 /** A moderator's bounty award does not set `isAssessed`, so a bounty payout counts too. */
 function isAwardedReview(comment: Comment): boolean {
   return !!comment.isAssessed || (comment.awardedBountyAmount ?? 0) > 0;
-}
-
-function RequestedPointsReview({
-  points,
-  onSubmit,
-  storageKey,
-  fullReviewEditor,
-}: {
-  points: RequestedPoint[];
-  onSubmit: (params: { content: CommentContent; rating?: number | null }) => Promise<boolean>;
-  storageKey: string;
-  fullReviewEditor: ReactNode;
-}) {
-  const [isFullReview, setIsFullReview] = useState(false);
-  const [cameBack, setCameBack] = useState(false);
-
-  if (!isFullReview) {
-    return (
-      <PointAnswersEditor
-        points={points}
-        onSubmit={onSubmit}
-        storageKey={storageKey}
-        onWriteFullReview={() => setIsFullReview(true)}
-        startOpen={cameBack}
-      />
-    );
-  }
-  return (
-    <div className="flex flex-col gap-2">
-      <ReviewKindSwitch
-        text="Not part of the review bounty."
-        action="Answer the bounty instead"
-        onSwitch={() => {
-          setCameBack(true);
-          setIsFullReview(false);
-        }}
-      />
-      {fullReviewEditor}
-    </div>
-  );
 }
 
 export { CommentFeed };

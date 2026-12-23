@@ -46,12 +46,11 @@ function apiScore(work: Work, metadata?: WorkMetadata): number | undefined {
  * others are pending.
  */
 export function splitReviewsByAssessment(work: Work) {
-  const all = work.peerReviews ?? [];
-  const reviews = all.filter((review) => !isKeptOutOfScore(review));
+  const reviews = work.peerReviews ?? [];
   return {
-    assessed: reviews.filter((review) => review.isAssessed),
+    assessed: reviews.filter((review) => review.isAssessed && !isKeptOutOfScore(review)),
     pending: reviews.filter((review) => !review.isAssessed),
-    unscored: all.filter(isKeptOutOfScore),
+    unscored: reviews.filter((review) => review.isAssessed && isKeptOutOfScore(review)),
   };
 }
 

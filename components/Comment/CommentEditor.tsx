@@ -31,6 +31,8 @@ export interface CommentEditorProps {
   }) => Promise<boolean | void> | void;
   onCancel?: () => void;
   onReset?: () => void;
+  /** Called instead of closing to the one-line box, and after a review is submitted. */
+  onCollapse?: () => void;
   onUpdate?: (content: CommentContent) => void;
   onContentChange?: (plainText: string, html: string) => void;
   placeholder?: string;
@@ -60,6 +62,7 @@ export const CommentEditor = ({
   onSubmit,
   onCancel,
   onReset,
+  onCollapse,
   onUpdate,
   onContentChange,
   placeholder = 'Write a comment...',
@@ -170,7 +173,12 @@ export const CommentEditor = ({
     clearDraft,
     setRating,
     setSectionRatings,
-    onReviewSuccess: editing ? undefined : () => refetchAvailabilityRef.current(),
+    onReviewSuccess: editing
+      ? undefined
+      : () => {
+          refetchAvailabilityRef.current();
+          onCollapse?.();
+        },
   });
 
   // Configure editor click handler for links and keyboard shortcuts
@@ -280,13 +288,18 @@ export const CommentEditor = ({
     setTimeout(() => editor?.commands.focus('end'), 0);
   }, [editor]);
 
+  const collapse = useCallback(() => {
+    if (onCollapse) onCollapse();
+    else setIsCollapsed(true);
+  }, [onCollapse]);
+
   const handleDiscard = useCallback(() => {
     if (editor && editor.getText().trim().length > 0) {
       setIsDiscardModalOpen(true);
       return;
     }
-    setIsCollapsed(true);
-  }, [editor]);
+    collapse();
+  }, [editor, collapse]);
 
   const confirmDiscard = useCallback(() => {
     if (editor) {
@@ -295,8 +308,8 @@ export const CommentEditor = ({
     clearDraft();
     setRating(0);
     setSectionRatings({});
-    setIsCollapsed(true);
-  }, [editor, clearDraft, setRating, setSectionRatings]);
+    collapse();
+  }, [editor, clearDraft, setRating, setSectionRatings, collapse]);
 
   if (isCollapsed) {
     return <CollapsedCommentEditor commentType={commentType} onExpand={handleExpand} />;

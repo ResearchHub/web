@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { PointKindIcon } from '@/components/work/KeyInsights/PointKindIcon';
 import { cn } from '@/utils/styles';
-import { CollapsedCommentEditor } from './CollapsedCommentEditor';
 import { CommentEditorBanner } from './components/CommentEditorBanner';
 import { EditorHeader } from './components/EditorHeader';
 import {
@@ -36,13 +35,15 @@ interface PointAnswersEditorProps {
   onCancel?: () => void;
   /** Where a new review's draft is kept in this browser. */
   storageKey?: string;
-  onWriteFullReview?: () => void;
-  startOpen?: boolean;
+  /** After a new review is submitted or discarded. */
+  onClose?: () => void;
 }
 
 interface Draft {
   answers: PointAnswers;
 }
+
+const pointsDraftKey = (storageKey: string) => `${storageKey}-points`;
 
 function readDraft(key: string | undefined): Draft | null {
   if (!key) return null;
@@ -71,6 +72,10 @@ function hasContent(draft: Draft | null): boolean {
   );
 }
 
+export function hasPointsDraft(storageKey: string): boolean {
+  return hasContent(readDraft(pointsDraftKey(storageKey)));
+}
+
 /**
  * The review for a bounty that asks about key insight points: one card per
  * point with a verdict and a note, and no overall score. Reviewers answer the
@@ -84,22 +89,18 @@ export function PointAnswersEditor({
   savedScore = 0,
   onCancel,
   storageKey,
-  onWriteFullReview,
-  startOpen = false,
+  onClose,
 }: PointAnswersEditorProps) {
-  const draftKey = editing || !storageKey ? undefined : `${storageKey}-points`;
+  const draftKey = editing || !storageKey ? undefined : pointsDraftKey(storageKey);
   const [answers, setAnswers] = useState<PointAnswers>(initialAnswers ?? {});
-  const [isCollapsed, setIsCollapsed] = useState(!editing && !startOpen);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaved, setIsDraftSaved] = useState(false);
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
 
-  // A saved draft opens the form where the reviewer left it.
   useEffect(() => {
     const draft = readDraft(draftKey);
     if (!hasContent(draft)) return;
     setAnswers(draft!.answers);
-    setIsCollapsed(false);
     setIsDraftSaved(true);
   }, [draftKey]);
 
@@ -130,7 +131,7 @@ export function PointAnswersEditor({
     writeDraft(draftKey, null);
     setAnswers({});
     setIsDraftSaved(false);
-    setIsCollapsed(true);
+    onClose?.();
   };
 
   const submit = async () => {
@@ -153,16 +154,6 @@ export function PointAnswersEditor({
       void submit();
     }
   };
-
-  if (isCollapsed) {
-    return (
-      <CollapsedCommentEditor
-        commentType="REVIEW"
-        showStars={false}
-        onExpand={() => setIsCollapsed(false)}
-      />
-    );
-  }
 
   const status =
     left > 0
@@ -193,14 +184,6 @@ export function PointAnswersEditor({
         isReadOnly={editing}
       />
 
-      {onWriteFullReview && (
-        <ReviewKindSwitch
-          text="More to say about the whole proposal?"
-          action="Write a full review"
-          onSwitch={onWriteFullReview}
-          className="px-4 py-2"
-        />
-      )}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-primary-100 bg-primary-50 px-4 py-2 text-[13px] leading-[18px] text-primary-800">
         <span>Answer the points you know well. Skip any you're not confident about.</span>
         <span className="font-semibold" aria-live="polite">
@@ -280,31 +263,6 @@ export function PointAnswersEditor({
       {/* Only the limit notice: the strip above already says what to do. */}
       {({ canReview, banner }) => form(canReview, canReview ? null : banner)}
     </CommentEditorBanner>
-  );
-}
-
-export function ReviewKindSwitch({
-  text,
-  action,
-  onSwitch,
-  className,
-}: {
-  text: string;
-  action: string;
-  onSwitch: () => void;
-  className?: string;
-}) {
-  return (
-    <p className={cn('text-[13px] leading-[18px] text-gray-600', className)}>
-      {text}{' '}
-      <button
-        type="button"
-        onClick={onSwitch}
-        className="font-semibold text-primary-600 hover:text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-      >
-        {action}
-      </button>
-    </p>
   );
 }
 

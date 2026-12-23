@@ -28,7 +28,6 @@ import {
   aiReviewAverageScore,
   isAiReviewComment,
 } from '@/components/work/AiPeerReviewCard/AiReviewSummary';
-import { isKeptOutOfScore } from '@/components/work/lib/reviewScore';
 import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import { LegacyCommentBanner } from '@/components/LegacyCommentBanner';
 import { TipContentModal } from '@/components/modals/TipContentModal';
@@ -101,7 +100,6 @@ export const CommentRow: FC<CommentRowProps> = ({
   const isPendingAssessment =
     isReview &&
     !comment.isAssessed &&
-    !isKeptOutOfScore({ score: comment.reviewScore, countsInScore: comment.countsInScore }) &&
     !comment.isRemoved &&
     (work?.contentType ?? workContentType) === 'preregistration';
   const isAssessedByFoundation =
@@ -178,7 +176,10 @@ export const CommentRow: FC<CommentRowProps> = ({
               {isVerified && <VerifiedBadge size="sm" showTooltip />}
               {isWorkAuthor && <AuthorBadge size="sm" />}
               {isPendingAssessment && (
-                <PendingReviewChip className="whitespace-nowrap px-2 py-1 text-xs" />
+                <PendingReviewChip
+                  countsInScore={comment.countsInScore}
+                  className="whitespace-nowrap px-2 py-1 text-xs"
+                />
               )}
               {isEditor && <EditorBadge hubs={author?.editorOfHubs} size="sm" />}
               {isReview && (

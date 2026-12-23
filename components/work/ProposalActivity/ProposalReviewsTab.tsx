@@ -1,6 +1,7 @@
 'use client';
 
 import { Star } from 'lucide-react';
+import { usePeerReviewReward } from '@/components/Bounty/lib/usePeerReviewReward';
 import { ReviewStatusBanner } from '@/components/Bounty/ReviewStatusBanner';
 import { CommentFeed } from '@/components/Comment/CommentFeed';
 import { Avatar } from '@/components/ui/Avatar';
@@ -29,7 +30,10 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
         {profile.fullName}
       </span>
       {pending ? (
-        <PendingReviewChip className="bg-gray-200/70 px-2 py-0.5 text-[11.5px] text-gray-600" />
+        <PendingReviewChip
+          countsInScore={review.countsInScore}
+          className="bg-gray-200/70 px-2 py-0.5 text-[11.5px] text-gray-600"
+        />
       ) : (
         review.score > 0 && (
           <span className="font-semibold text-gray-900">★ {formatReviewScore(review.score)}</span>
@@ -103,6 +107,7 @@ function ReviewSummary({ work }: { work: Work }) {
 /** A proposal's Reviews tab: where the reviews stand, then the review editor and the reviews. */
 export function ProposalReviewsTab({ work, metadata }: { work: Work; metadata: WorkMetadata }) {
   const storageKey = useStorageKey('rh-comments');
+  const reviewReward = usePeerReviewReward(metadata.bounties || []);
 
   return (
     <div className="min-w-0 pb-8">
@@ -120,6 +125,7 @@ export function ProposalReviewsTab({ work, metadata }: { work: Work; metadata: W
           contentType={work.contentType}
           commentType="REVIEW"
           workAuthors={work.authors}
+          reviewReward={reviewReward}
           belowEditor={<ReviewStatusBanner bounties={metadata.bounties || []} />}
           editorProps={{
             placeholder: 'Write your review...',

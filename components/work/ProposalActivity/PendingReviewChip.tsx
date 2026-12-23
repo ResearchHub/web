@@ -7,10 +7,16 @@ import { cn } from '@/utils/styles';
  * "Pending" on a peer review that hasn't been assessed yet, with a tooltip
  * saying why it has no say in the score.
  */
-export function PendingReviewChip({ className }: { className?: string }) {
+export function PendingReviewChip({
+  countsInScore = true,
+  className,
+}: {
+  countsInScore?: boolean;
+  className?: string;
+}) {
   return (
     <Tooltip
-      content="This review hasn't been assessed yet. Only assessed reviews count toward the score."
+      content={`This review hasn't been assessed yet.${countsInScore ? ' Only assessed reviews count toward the score.' : ''}`}
       position="top"
       width="w-60"
       wrapperAs="span"
