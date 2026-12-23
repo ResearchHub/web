@@ -10,6 +10,8 @@ interface ShareModalContextType {
     action: ShareAction;
     shouldShowConfetti?: boolean;
     aiPostId?: number;
+    /** A post already written for this page; no draft is asked for. */
+    postText?: string;
     previewImageUrl?: string;
   }) => void;
   hideShareModal: () => void;
@@ -32,6 +34,7 @@ export function ShareModalProvider({ children }: { children: ReactNode }) {
   const [action, setAction] = useState<ShareAction>('USER_FUNDED_PROPOSAL');
   const [shouldShowConfetti, setShouldShowConfetti] = useState(true);
   const [aiPostId, setAiPostId] = useState<number>();
+  const [postText, setPostText] = useState<string>();
   const [previewImageUrl, setPreviewImageUrl] = useState<string>();
 
   const showShareModal = useCallback(
@@ -41,6 +44,7 @@ export function ShareModalProvider({ children }: { children: ReactNode }) {
       action,
       shouldShowConfetti,
       aiPostId,
+      postText,
       previewImageUrl,
     }: {
       url: string;
@@ -48,6 +52,7 @@ export function ShareModalProvider({ children }: { children: ReactNode }) {
       action: ShareAction;
       shouldShowConfetti?: boolean;
       aiPostId?: number;
+      postText?: string;
       previewImageUrl?: string;
     }) => {
       setShareUrl(url);
@@ -56,6 +61,7 @@ export function ShareModalProvider({ children }: { children: ReactNode }) {
       setIsOpen(true);
       setShouldShowConfetti(shouldShowConfetti ?? true);
       setAiPostId(aiPostId);
+      setPostText(postText);
       setPreviewImageUrl(previewImageUrl);
     },
     []
@@ -77,6 +83,7 @@ export function ShareModalProvider({ children }: { children: ReactNode }) {
         action={action}
         shouldShowConfetti={shouldShowConfetti}
         aiPostId={aiPostId}
+        postText={postText}
         previewImageUrl={previewImageUrl}
       />
     </ShareModalContext.Provider>

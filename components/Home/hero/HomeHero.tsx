@@ -5,12 +5,18 @@ import { ArrowRight } from 'lucide-react';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 import { openWelcome } from '@/components/modals/Welcome/openWelcome';
 import { cn } from '@/utils/styles';
+import { TOPIC_POOLS_ON } from '@/utils/topicPools';
 import { HomeAudienceContext, useHomeAnalytics } from '../homeAnalytics';
 import { HOME_HEADLINE, HOME_LEARN_MORE, HOME_SIDES } from '../homeCopy';
 import { HomePromptBox } from '../HomePromptBox';
+import { AskPrompt } from '../pools/AskPrompt';
 import { usePromptDraft } from '../usePromptDraft';
 
-const SIDES: readonly FundingIntent[] = ['fund', 'need_funding'];
+/** `ask` only while funding pools are on: a question from someone with no budget. */
+type HeroTab = FundingIntent | 'ask';
+const TABS: readonly HeroTab[] = TOPIC_POOLS_ON
+  ? ['ask', 'fund', 'need_funding']
+  : ['fund', 'need_funding'];
 
 /**
  * The hero, on the band at the top of the page: one headline for both
@@ -19,7 +25,7 @@ const SIDES: readonly FundingIntent[] = ['fund', 'need_funding'];
  * which opens the welcome card (how ResearchHub works).
  */
 export function HomeHero() {
-  const [side, setSide] = useState<FundingIntent>('fund');
+  const [side, setSide] = useState<HeroTab>(TABS[0]);
   const draft = usePromptDraft();
   const analytics = useHomeAnalytics();
   const visitor = useContext(HomeAudienceContext) === 'visitor';
@@ -28,9 +34,10 @@ export function HomeHero() {
   // On a phone each of the member's two sentences gets a line of its own and never breaks.
   const sentence = !visitor && 'block whitespace-nowrap tablet:!inline tablet:!whitespace-normal';
 
-  const pick = (next: FundingIntent) => {
+  const pick = (next: HeroTab) => {
     if (next === side) return;
     setSide(next);
+    if (next === 'ask') return;
     analytics.tabSwitched(next === 'fund' ? 'funders' : 'scientists');
   };
 
@@ -62,9 +69,12 @@ export function HomeHero() {
       <div
         role="tablist"
         aria-label="What you are here to do"
-        className="mb-3.5 mt-3 flex gap-7 border-b border-gray-200 tablet:!mt-4"
+        className={cn(
+          'mb-3.5 mt-3 flex border-b border-gray-200 tablet:!mt-4',
+          TABS.length > 2 ? 'gap-4 mobile:!gap-7' : 'gap-7'
+        )}
       >
-        {SIDES.map((key) => {
+        {TABS.map((key) => {
           const on = key === side;
           return (
             <button
@@ -74,7 +84,8 @@ export function HomeHero() {
               aria-selected={on}
               onClick={() => pick(key)}
               className={cn(
-                '-mb-px h-11 border-b-2 px-0.5 text-[15px] font-semibold transition-colors tablet:!h-10',
+                '-mb-px h-11 whitespace-nowrap border-b-2 px-0.5 text-[15px] font-semibold transition-colors tablet:!h-10',
+                TABS.length > 2 && 'text-[14px] mobile:!text-[15px]',
                 on
                   ? key === 'need_funding'
                     ? 'border-emerald-700 text-gray-900'
@@ -82,12 +93,12 @@ export function HomeHero() {
                   : 'border-transparent text-gray-600 hover:text-gray-900'
               )}
             >
-              {HOME_SIDES[key].tab}
+              {key === 'ask' ? 'Ask a question' : HOME_SIDES[key].tab}
             </button>
           );
         })}
       </div>
-      <HomePromptBox side={side} draft={draft} />
+      {side === 'ask' ? <AskPrompt /> : <HomePromptBox side={side} draft={draft} />}
     </div>
   );
 }

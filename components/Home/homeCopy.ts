@@ -3,6 +3,7 @@
  * components.
  */
 
+import { TOPIC_POOLS_ON } from '@/utils/topicPools';
 import type { FundingIntent } from '@/components/Funding/fundingDirection';
 
 /**
@@ -42,7 +43,7 @@ export const HOME_SIDES: Record<
       'cheap tests for microplastics in tap water',
       'early detection of pancreatic cancer',
     ],
-    action: 'Draft RFP',
+    action: TOPIC_POOLS_ON ? 'Draft open call' : 'Draft RFP',
     empty: 'Say what you want to fund first.',
   },
   need_funding: {

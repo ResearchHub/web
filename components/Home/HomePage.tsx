@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation';
 import { PageLayout } from '@/app/layouts/PageLayout';
 import { useUser } from '@/contexts/UserContext';
 import { cn } from '@/utils/styles';
+import { TOPIC_POOLS_ON } from '@/utils/topicPools';
 import { HomeActivityCard } from './HomeActivityCard';
 import { HomeClosingBand } from './HomeClosingBand';
 import { HomeAudienceContext, useHomeAnalytics } from './homeAnalytics';
 import { HOME_COLUMNS, type HomeAudience } from './homeLayout';
 import { HomeHeroBand } from './hero/HomeHeroBand';
 import { MarketSection } from './MarketSection';
+import { HomePools } from './pools/HomePools';
 import { SciconStrip } from './SciconStrip';
 import { useOpenFunding } from './useOpenFunding';
 
@@ -67,6 +69,11 @@ export function HomePage({
             <div className="min-w-0">
               <HomeHeroBand />
               <SciconStrip closed={sciconClosed} />
+              {TOPIC_POOLS_ON && (
+                <div className="mt-10 tablet:!mt-12">
+                  <HomePools />
+                </div>
+              )}
               <div className="mt-10 tablet:!mt-12">
                 <MarketSection openFunding={openFunding} />
               </div>
