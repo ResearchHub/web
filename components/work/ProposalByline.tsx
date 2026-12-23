@@ -7,7 +7,6 @@ import { useProposalDiscussion } from '@/components/work/ProposalActivity/Propos
 import { BYLINE_CHIP_CLASS, BYLINE_LINK_CHIP_CLASS } from '@/components/work/lib/bylineChip';
 import {
   getAssessedReviewScore,
-  isAiScore,
   splitReviewsByAssessment,
 } from '@/components/work/lib/reviewScore';
 import { NonprofitSection } from '@/components/work/components/NonprofitSection';
@@ -45,7 +44,6 @@ export function ProposalByline({
   // Only assessed reviews count; pending ones wait on the Reviews tab.
   const reviewScore = getAssessedReviewScore(work);
   const reviewCount = splitReviewsByAssessment(work).assessed.length;
-  const showsAiScore = isAiScore(work);
   const postedDate = work.publishedDate || work.createdDate;
 
   return (
@@ -90,8 +88,7 @@ export function ProposalByline({
             <Star className="h-3 w-3 fill-current" aria-hidden="true" />
             {formatReviewScore(reviewScore)}
             {/* Shorter on phones, so the chips keep to one line. */}
-            {showsAiScore && <span className="font-medium">AI score</span>}
-            {!showsAiScore && reviewCount > 0 && (
+            {reviewCount > 0 && (
               <>
                 <span className="tablet:hidden"> ({reviewCount})</span>
                 <span className="hidden tablet:inline">

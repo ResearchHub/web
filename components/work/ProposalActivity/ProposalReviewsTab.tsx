@@ -7,7 +7,6 @@ import { CommentFeed } from '@/components/Comment/CommentFeed';
 import { Avatar } from '@/components/ui/Avatar';
 import {
   getAssessedReviewScore,
-  isAiScore,
   splitReviewsByAssessment,
 } from '@/components/work/lib/reviewScore';
 import type { WorkMetadata } from '@/services/metadata.service';
@@ -52,8 +51,6 @@ function ReviewSummary({ work }: { work: Work }) {
   const { assessed, pending, unscored } = splitReviewsByAssessment(work);
   const score = getAssessedReviewScore(work);
 
-  const showsAiScore = isAiScore(work);
-
   if (assessed.length + pending.length + unscored.length === 0) {
     return (
       <p className="rounded-xl bg-gray-50 px-5 py-4 text-[14px] text-gray-600">No reviews yet.</p>
@@ -73,11 +70,9 @@ function ReviewSummary({ work }: { work: Work }) {
             <span className="text-[15px] font-semibold text-gray-900">No score yet</span>
           )}
           <span className="text-[12.5px] text-gray-500 sm:mt-1">
-            {showsAiScore
-              ? 'AI score'
-              : assessed.length > 0
-                ? `${assessed.length} assessed review${pluralizeSuffix(assessed.length)}`
-                : 'None assessed yet'}
+            {assessed.length > 0
+              ? `${assessed.length} assessed review${pluralizeSuffix(assessed.length)}`
+              : 'None assessed yet'}
           </span>
         </div>
         <ul className="flex min-w-0 flex-1 flex-col gap-1.5 sm:border-l sm:border-gray-200 sm:pl-4">
@@ -94,7 +89,8 @@ function ReviewSummary({ work }: { work: Work }) {
       </div>
       {pending.length > 0 && (
         <p className="mt-3 border-t border-gray-200 pt-3 text-[12.5px] text-gray-500">
-          {!showsAiScore && 'Only assessed reviews count toward the score. '}
+          {pending.some((review) => review.countsInScore !== false) &&
+            'Only assessed reviews count toward the score. '}
           {pending.length} review
           {pluralizeSuffix(pending.length)} {pending.length === 1 ? 'is' : 'are'} pending
           assessment.

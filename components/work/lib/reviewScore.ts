@@ -60,14 +60,3 @@ export function getAssessedReviewScore(work: Work): number | undefined {
   if (scored.length === 0) return undefined;
   return scored.reduce((total, review) => total + review.score, 0) / scored.length;
 }
-
-export function isAiScore(work: Work): boolean {
-  const aiUserId = process.env.NEXT_PUBLIC_AI_REVIEW_USER_ID;
-  const scored = (work.peerReviews ?? []).filter(countsTowardScore);
-  return (
-    !!aiUserId &&
-    work.aiPeerReview?.editorFlowEnabled === true &&
-    scored.length > 0 &&
-    scored.every((review) => String(review.createdBy.id) === aiUserId)
-  );
-}
