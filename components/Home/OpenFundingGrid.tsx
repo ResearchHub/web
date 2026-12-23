@@ -12,6 +12,7 @@ import { buildWorkUrl } from '@/utils/url';
 import type { FeedEntry, FeedGrantContent } from '@/types/feed';
 import { type FundingPool, isGrantActive } from '@/types/grant';
 import { cn } from '@/utils/styles';
+import { TOPIC_POOLS_ON } from '@/utils/topicPools';
 import { CARD_GRID, CardGridSkeleton, OpenFundingCard, rfpAmount } from './OpenFundingCard';
 import { useHomeAnalytics } from './homeAnalytics';
 import type { OpenFunding } from './useOpenFunding';
@@ -167,7 +168,7 @@ export function OpenFundingGrid({
             <>
               {' '}
               <Link href="/fund" className="font-medium text-primary-600 hover:underline">
-                See all RFPs
+                {TOPIC_POOLS_ON ? 'See all open calls' : 'See all RFPs'}
               </Link>
             </>
           )}
@@ -204,7 +205,7 @@ export function OpenFundingGrid({
             onClick={() => analytics.ctaClicked('see_all_rfps')}
             className={cn(buttonVariants({ variant: 'ghost', size: 'md' }), 'gap-1.5')}
           >
-            See all RFPs
+            {TOPIC_POOLS_ON ? 'See all open calls' : 'See all RFPs'}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>

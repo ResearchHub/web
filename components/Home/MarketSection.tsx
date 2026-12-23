@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from 'react';
 import { useCachedState } from '@/hooks/useCachedState';
+import { TOPIC_POOLS_ON } from '@/utils/topicPools';
 import { type HomeSection, useHomeAnalytics } from './homeAnalytics';
 import { ListHeading, SortButtons } from './ListControls';
 import { HOME_RFP_SORTS, type HomeRfpSort, OpenFundingGrid } from './OpenFundingGrid';
@@ -66,7 +67,7 @@ export function MarketSection({ openFunding }: { readonly openFunding: OpenFundi
       <section aria-labelledby="home-rfps" id="open" className="scroll-mt-6">
         <SectionHeading
           id="home-rfps"
-          title="Open RFPs"
+          title={TOPIC_POOLS_ON ? 'Open calls' : 'Open RFPs'}
           section="open_funding"
           sorts={
             rfpSortsReady && (

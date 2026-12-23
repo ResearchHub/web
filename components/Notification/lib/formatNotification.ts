@@ -179,6 +179,11 @@ const NOTIFICATION_TYPE_MAP = {
     useAvatar: true,
     title: 'New proposal submitted',
   },
+  POOL_QUESTION_UPDATE: {
+    icon: 'openGrant',
+    useAvatar: false,
+    title: 'News on a question you’re part of',
+  },
   PROPOSAL_PEER_REVIEW: {
     icon: 'openGrant',
     useAvatar: true,
@@ -245,6 +250,7 @@ const NOTIFICATION_TONE_BY_TYPE: Partial<
   GRANT_APPROVED: 'violet',
   GRANT_APPLICATION_SUBMITTED: 'violet',
   PROPOSAL_PEER_REVIEW: 'violet',
+  POOL_QUESTION_UPDATE: 'blue',
 
   GRANT_DECLINED: 'red',
   CONTENT_DECLINED: 'red',
@@ -657,6 +663,9 @@ function buildMessageText(
     // RFP owner notifications
     case 'GRANT_APPLICATION_SUBMITTED':
       return `${userName} submitted a new proposal to your RFP: "${truncatedTitle}"`;
+
+    case 'POOL_QUESTION_UPDATE':
+      return notification.body[0]?.value ?? `News on "${truncatedTitle}"`;
 
     case 'PROPOSAL_PEER_REVIEW':
       return `${userName} peer reviewed a proposal linked to your RFP`;
