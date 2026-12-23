@@ -9,6 +9,7 @@ import {
   getAssessedReviewScore,
   splitReviewsByAssessment,
 } from '@/components/work/lib/reviewScore';
+import { useNewKeyInsights } from '@/hooks/useNewKeyInsights';
 import type { WorkMetadata } from '@/services/metadata.service';
 import type { Work } from '@/types/work';
 import { formatReviewScore } from '@/utils/number';
@@ -50,6 +51,7 @@ function ReviewerRow({ review, pending }: { review: PeerReview; pending: boolean
 function ReviewSummary({ work }: { work: Work }) {
   const { assessed, pending, unscored } = splitReviewsByAssessment(work);
   const score = getAssessedReviewScore(work);
+  const showNewKeyInsights = useNewKeyInsights(work.aiPeerReview);
 
   if (assessed.length + pending.length + unscored.length === 0) {
     return (
@@ -69,11 +71,13 @@ function ReviewSummary({ work }: { work: Work }) {
           ) : (
             <span className="text-[15px] font-semibold text-gray-900">No score yet</span>
           )}
-          <span className="text-[12.5px] text-gray-500 sm:mt-1">
-            {assessed.length > 0
-              ? `${assessed.length} assessed review${pluralizeSuffix(assessed.length)}`
-              : 'None assessed yet'}
-          </span>
+          {(!showNewKeyInsights || assessed.length === 0) && (
+            <span className="text-[12.5px] text-gray-500 sm:mt-1">
+              {assessed.length > 0
+                ? `${assessed.length} assessed review${pluralizeSuffix(assessed.length)}`
+                : 'None assessed yet'}
+            </span>
+          )}
         </div>
         <ul className="flex min-w-0 flex-1 flex-col gap-1.5 sm:border-l sm:border-gray-200 sm:pl-4">
           {assessed.map((review) => (

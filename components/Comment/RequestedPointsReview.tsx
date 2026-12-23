@@ -153,7 +153,7 @@ function ReviewTypeChoice({
         <ReviewTypeOption
           Icon={Star}
           title="Full review"
-          text="Rate the whole proposal in your own words. Not part of the bounty."
+          text="Rate the whole proposal in your own words."
           onClick={() => onChoose('full')}
         />
       </div>
