@@ -97,7 +97,7 @@ export function ProposalKeyInsights({ work, bounties, place }: ProposalKeyInsigh
   if ((activeTab === 'insights') !== (place === 'tab') || !review) return null;
 
   if (!view) {
-    // Nothing to show yet. The authors learn that the first AI review is running.
+    // Nothing to show yet. The authors learn that the first key insights are on their way.
     const showsOnTheirWay = isFirstRun(review) && isAuthor;
     if (!showsOnTheirWay) return null;
     return <KeyInsightsOnTheirWay className={place === 'main' ? 'mb-4 lg:hidden' : undefined} />;

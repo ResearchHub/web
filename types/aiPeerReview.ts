@@ -114,7 +114,10 @@ type ProposalReviewFields = {
   /** Empty until the review is completed, and on payloads without `category_scores`. */
   categoryScores: AiReviewCategoryScore[];
   keyInsight: KeyInsightData | null;
+  /** The key insights run, also while it has nothing to show and `keyInsight` is null. */
+  keyInsightStatus: ReviewStatus | null;
   createdDate: string | null;
+  updatedDate: string | null;
   /** Whether the editor, reviewer and award flow is on for this proposal. */
   editorFlowEnabled: boolean;
 };
@@ -294,6 +297,8 @@ export const transformProposalReview = createTransformer<any, ProposalReviewFiel
   overallRating: parseOverallRating(raw.overall_rating),
   categoryScores: transformCategoryScores(raw),
   keyInsight: transformKeyInsight(raw.key_insight),
+  keyInsightStatus: oneOf(raw.key_insight?.status, reviewStatuses),
   createdDate: strOrNull(raw.created_date),
+  updatedDate: strOrNull(raw.updated_date),
   editorFlowEnabled: raw.editor_flow_enabled === true,
 }));
