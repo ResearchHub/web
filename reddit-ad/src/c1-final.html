@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script><script src=icons.js></script><script src=c11.js></script>
+<style>.tt{display:grid;place-items:center}.tt .ico{margin-top:-30px;line-height:1}.tt .ico svg{width:118px;height:118px}.cap{position:absolute;left:10px;bottom:10px;background:#fff;color:#1d1b2c;font:600 25px/1.12 Geist;padding:7px 11px;border-radius:6px;max-width:calc(100% - 20px);letter-spacing:-.01em}.num{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:#ffffffe8;color:#1d1b2c;font:800 26px 'Bricolage Grotesque';display:grid;place-items:center}</style>
+<style>html,body{width:var(--W);height:var(--H)}</style>
+<body><div class=card id=k></div><div class=grain style="opacity:.22"></div>
+<script>
+// Final c1 ad, laid out for one Reddit size given in the hash: #W,H,cardWidth,tileHeight,headSize
+const [W,H,CW,TH,HS]=location.hash.slice(1).split(',').map(Number);
+document.documentElement.style.cssText=`--W:${W}px;--H:${H}px`;
+const k=document.getElementById('k');k.style.width=CW+'px';
+const FT=`<div class=ft><div class=study style="font-size:44px;line-height:1.08">ResearchHub is researching consciousness.</div><div class=btn style="padding:24px 30px;font-size:42px">Submit your theory</div></div>`;
+k.innerHTML=HD('Select all squares that are','conscious','',HS)+TILES([['indigo','moon','Asleep'],['pink','baby','Newborn'],['blue','fish','Fish'],['brown','worm','Worm'],['green','sprout','Plant'],['orange','thermometer','Thermostat'],['ink','bot','AI chatbot'],['purple','brain','Lab-grown brain'],['teal','syringe','Under anesthesia']])+FT;
+k.querySelectorAll('.t').forEach(t=>t.style.height=TH+'px');
+document.fonts.ready.then(()=>setTimeout(()=>{const s=Math.min(1,(H-80)/k.offsetHeight);k.style.transformOrigin='top left';k.style.transform=`scale(${s})`;
+k.style.left=(W-CW*s)/2+'px';k.style.top=(H-k.offsetHeight*s)/2+'px';document.body.dataset.ready=1},120))
+</script>

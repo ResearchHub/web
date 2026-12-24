@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><script src=lib.js></script>
+<style>body{background:#fffdf7}.n{position:absolute;font:800 112px 'Bricolage Grotesque';letter-spacing:-.04em;line-height:1}svg{fill:none;stroke:#1d1b2c;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}</style>
+<body><div class="abs h" style="left:60px;top:54px;font-size:132px">Consciousness</div><div class=abs style="left:66px;top:192px;font-size:38px;font-weight:600">Assembly instructions</div>
+<svg class=abs width=1080 height=1350 style="left:0;top:0"><path d="M60 270H1020M60 566H1020M60 866H1020" stroke-width=5 />
+<g id=neuron transform="translate(372 420) scale(.94)"></g>
+<g id=person transform="translate(330 1028) scale(.9)"></g></svg>
+<div class=n style="left:60px;top:294px">1</div><div class=n style="left:60px;top:894px">3</div>
+<div class=abs style="left:0;top:569px;width:1080px;height:295px;background:var(--gold)"></div><div class=n style="left:60px;top:594px">2</div>
+<div class=abs style="left:250px;top:606px;width:770px;height:220px;border:8px dashed #1d1b2c;border-radius:26px;display:grid;place-items:center"><span class=h style="font-size:78px;letter-spacing:-.03em">Your theory here</span></div>
+<div class="abs h" style="right:60px;top:366px;font-size:84px;letter-spacing:-.03em;text-align:right">× 86 billion</div>
+<div class=abs style="left:60px;right:60px;bottom:48px;display:flex;justify-content:space-between;align-items:center"><span class=cta>Step 2 is missing. Add your theory.</span><img class=logo style="height:48px" src="../../public/logo_blue.png"></div>
+<script>
+neuron.innerHTML=`<path d="M-58 6C-64 -40 -26 -58 4 -48C42 -60 66 -18 50 14C40 46 -2 58 -26 42C-44 42 -56 26 -58 6Z" fill="#fffdf7"/><circle cx=-4 cy=-4 r=16 fill="#1d1b2c"/>
+<path d="M-44 -34C-66 -64 -76 -84 -74 -116M-60 -60C-84 -66 -100 -76 -114 -96M-6 -50C-8 -80 2 -100 -8 -128M-2 -92C12 -104 22 -112 26 -130M-58 8C-92 8 -112 -8 -142 -2M-100 2C-112 16 -124 24 -142 28M-38 36C-58 62 -74 74 -78 108M-58 64C-82 72 -96 82 -108 104M2 50C0 78 14 92 8 122"/>
+<path d="M50 14C92 34 112 -18 152 4C178 18 186 24 200 20M200 20C216 4 226 0 240 -18M200 20C218 26 232 30 246 46M200 20C214 14 232 12 250 12"/>`;
+// the plain little figure from every manual, smelling a flower, pleased
+person.innerHTML=`<path d="M-30 -52C-38 -104 34 -110 38 -62C42 -20 -24 -8 -30 -52Z" fill="#fffdf7"/><path d="M-10 -14C-52 -2 -56 60 -58 112C-58 178 -50 186 4 186C58 186 62 176 60 112C58 60 56 0 18 -14" fill="#fffdf7"/>
+<path d="M10 -66C14 -72 20 -72 24 -66M6 -40C14 -30 24 -32 30 -40"/><path d="M30 46C70 70 98 52 122 8" /><circle cx=124 cy=4 r=9 fill="#fffdf7"/>
+<path d="M124 60C124 20 124 -10 128 -56"/><path d="M124 34C142 30 152 18 154 6C138 8 126 18 124 34Z" fill="#fffdf7"/>
+<g fill="#e8336f">${[0,1,2,3,4,5].map(i=>`<ellipse cx="${128+34*Math.cos(i*1.0472)}" cy="${-84+34*Math.sin(i*1.0472)}" rx=22 ry=17 transform="rotate(${i*60} ${128+34*Math.cos(i*1.0472)} ${-84+34*Math.sin(i*1.0472)})"/>`).join('')}</g><circle cx=128 cy=-84 r=17 fill="#ffc83d"/>`;
+document.body.dataset.ready=1</script>
+<div class="abs h" style="right:60px;top:946px;font-size:88px;letter-spacing:-.03em;text-align:right">Smells<br>lovely</div>

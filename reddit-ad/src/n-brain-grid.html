@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script>
+<style>#bg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.c{height:190px;position:relative;overflow:hidden;background:#fff}.c i{position:absolute;inset:0;background-color:#e6e0f3;background-repeat:no-repeat}.c.on i{inset:16px}</style>
+<body>
+<div class=card style="left:60px;top:50px;width:960px">
+<div class=hd><div class=s>Select all squares with</div><div class=h>consciousness</div><div class=s style="font-size:34px;margin-top:14px;opacity:.92">Front of the brain or the back? Still argued over.</div></div>
+<div id=bg></div>
+<div style="border-top:3px solid #ebe8f0;margin:22px -20px 0;padding:22px 24px 2px;display:flex;justify-content:space-between;align-items:center;gap:30px">
+<div class=study style="font-size:38px;line-height:1.08">ResearchHub is launching a<br>large consciousness study.</div><div class=btn style="padding:24px 30px;font-size:42px">Add experiment</div></div></div>
+<div class=grain style="opacity:.25"></div>
+<script>
+const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),p=d.data,a=[30,26,60],m=[132,122,168],b=[252,248,255];
+for(let i=0;i<p.length;i+=4){const v=Math.min(1,p[i]/255*1.04);for(let k=0;k<3;k++)p[i+k]=v<.5?a[k]+(m[k]-a[k])*v*2:m[k]+(b[k]-m[k])*(v-.5)*2}
+g.putImageData(d,0,0);const u=c.toDataURL(),s=.47,W=im.width*s,H=im.height*s,ox=(920-1749*s)/2-180*s,oy=(784-1526*s)/2-126*s;
+const S={6:1,7:1,11:1,4:'?'};let h='';
+for(let r=0;r<4;r++)for(let q=0;q<4;q++){const k=r*4+q,on=S[k],x=q*232,y=r*198,sh=on?16:0,sc=on?(224-32)/224:1;
+ h+=`<div class="c${on?' on':''}"><i style="background-image:url(${u});background-size:${W*sc}px ${H*sc}px;background-position:${(ox-x)*sc}px ${(oy-y)*sc}px"></i>${on=='?'?QMARK:on?CHECK:''}</div>`}
+bg.innerHTML=h;document.body.dataset.ready=1};im.src=BRAIN;
+</script>

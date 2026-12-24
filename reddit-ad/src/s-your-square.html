@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script>
+<style>.t{height:250px}.lb{position:absolute;left:12px;bottom:12px;right:12px;font-weight:600;font-size:28px;line-height:1.1;letter-spacing:-.01em}.lb span{display:inline-block;background:#fff;color:var(--ink);padding:6px 12px 7px;border-radius:8px}</style>
+<body>
+<div class=card style="left:60px;top:50px;width:960px">
+<div class=hd style="padding-bottom:34px"><div class=s>Select the square with</div><div class=h>your theory</div></div>
+<div class=g id=g></div>
+FOOTER</div>
+<div class=grain style="opacity:.25"></div>
+<script>
+document.querySelector('.card').innerHTML=document.querySelector('.card').innerHTML.replace('FOOTER',FOOT());
+const g=document.getElementById('g');
+const hex=[0,1,2,3,4,5].map(k=>[150+62*Math.cos(k*Math.PI/3-Math.PI/2),92+62*Math.sin(k*Math.PI/3-Math.PI/2)]);
+const S=[
+['#3971ff','Global workspace',`<path d="M138 26H162L214 166H86Z" fill="${Y}" opacity=.85 /><rect x=128 y=8 width=44 height=24 rx=6 fill="${I}"/><ellipse cx=150 cy=166 rx=72 ry=16 fill="${P}"/><circle cx=150 cy=128 r=14 fill="${I}"/><path d="M136 160Q150 136 164 160Z" fill="${I}"/>`],
+['#2b2275','Integrated information',`<g stroke="${P}" stroke-width=4 opacity=.55>${hex.flatMap((a,i)=>hex.slice(i+1).map(b=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>`)).join('')}</g>${hex.map(([x,y])=>`<circle cx=${x} cy=${y} r=14 fill="${Y}"/>`).join('')}`],
+['#e8336f','Higher-order thought',`<path d="${headD(166,112,170)}" fill="${P}"/><path d="${headD(170,82,62)}" fill="#e8336f"/>`],
+['#12985a','Predictive processing',`<path d="M70 100Q150 30 230 100Q150 170 70 100Z" fill="${P}"/><circle cx=150 cy=100 r=30 fill="${I}"/><circle cx=160 cy=90 r=8 fill="${P}"/><path d="M96 46A84 84 0 0 1 222 60" stroke="${P}" stroke-width=8 fill=none stroke-linecap=round /><path d="M206 44L224 62L200 70" stroke="${P}" stroke-width=8 fill=none stroke-linecap=round stroke-linejoin=round />`],
+null,
+['#1d1b2c','Orch OR',`<g transform="rotate(-20 150 96)"><rect x=96 y=16 width=108 height=166 rx=20 fill="none" stroke="${Y}" stroke-width=6 />${[0,1,2,3,4,5].flatMap(r=>[0,1,2,3].map(c=>`<circle cx=${114+c*24} cy=${36+r*26} r=10 fill="${(r+c)%2?Y:P}"/>`)).join('')}</g>`],
+['#ff7a45','Recurrent processing',`<g stroke="${I}" stroke-width=13 fill=none stroke-linecap=round stroke-linejoin=round><path d="M96 82A60 60 0 0 1 200 70"/><path d="M186 46L202 72L174 80"/><path d="M204 112A60 60 0 0 1 100 124"/><path d="M114 148L98 122L126 114"/></g>`],
+['#f4ede0','Attention schema',`<path d="${headD(196,112,170)}" fill="${I}"/><g stroke="#3971ff" stroke-width=8 fill=none stroke-linecap=round>${[34,62,90].map(r=>`<path d="M${152-r*.75} ${82-r*.66}A${r} ${r} 0 0 0 ${152-r*.75} ${82+r*.66}"/>`).join('')}</g>`],
+['#c9c4d8','Panpsychism',`<g fill=none stroke="${I}" stroke-width=7>${[0,60,120].map(a=>`<ellipse cx=150 cy=96 rx=86 ry=30 transform="rotate(${a} 150 96)"/>`).join('')}</g><circle cx=150 cy=96 r=18 fill="#e8336f"/>`]];
+g.innerHTML=S.map(t=>t?`<div class=t style="background:${t[0]}"><svg viewBox="0 0 300 210" preserveAspectRatio="xMidYMin meet" style="height:190px;margin-top:4px">${t[2]}</svg><div class=lb><span>${t[1]}</span></div></div>`
+ :`<div class=t style="background:#eef3ff;outline:5px dashed #3971ff;outline-offset:-14px;display:grid;place-items:center;text-align:center"><div><div class=h style="font-size:120px;color:var(--blue);line-height:.8">+</div><div class=h style="font-size:46px;color:var(--blue);margin-top:10px;letter-spacing:-.02em">Yours?</div></div></div>`).join('');
+document.fonts.ready.then(()=>document.body.dataset.ready=1)</script>

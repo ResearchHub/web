@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script>
+<style>#pic{height:560px;margin-top:10px;background:#f3efe6;position:relative;overflow:hidden;border-radius:6px}
+#in{margin-top:22px;height:128px;border:4px solid #c9c5d6;border-radius:12px;display:flex;align-items:center;padding:0 32px;font-size:50px;color:#9a95ab}
+#in i{width:5px;height:62px;background:var(--blue);margin-right:14px}</style>
+<body>
+<div class=card style="left:60px;top:50px;width:960px">
+<div class=hd style="padding-bottom:34px"><div class=s>Type the word you see</div><div class=h style="font-size:104px">Easy to type.<br>Hard to explain.</div></div>
+<div id=pic><svg viewBox="0 0 920 560" width=920 height=560><defs><filter id=w x="-10%" y="-30%" width="120%" height="160%"><feTurbulence type=fractalNoise baseFrequency=".006 .012" numOctaves=2 seed=7 /><feDisplacementMap in=SourceGraphic scale=30 /></filter>
+<filter id=n><feTurbulence type=fractalNoise baseFrequency=".9" numOctaves=2 seed=3 /><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .2  0 0 0 -1.6 1.05"/></filter></defs>
+<rect width=920 height=560 filter="url(#n)" opacity=.35 />
+<g filter="url(#w)"><text x=480 y=330 text-anchor=middle font-family="Bricolage Grotesque" font-weight=800 font-size=124 letter-spacing=0 fill="#1d1b2c" transform="rotate(-6 460 290) skewX(-6)">consciousness</text>
+<path d="M40 370C220 250 430 400 610 270S850 230 890 300" stroke="#1d1b2c" stroke-width=8 fill=none /><path d="M30 220C250 290 520 170 890 240" stroke="#e8336f" stroke-width=7 fill=none /></g></svg></div>
+<div id=in><i></i>Now explain how it works</div>
+FOOTER</div>
+<div class=grain style="opacity:.25"></div>
+<script>document.body.innerHTML=document.body.innerHTML.replace('FOOTER',FOOT());document.fonts.ready.then(()=>document.body.dataset.ready=1)</script>

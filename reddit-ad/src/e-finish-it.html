@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><script src=lib.js></script>
+<style>body{background:radial-gradient(70% 50% at 92% 8%,#ffd0d9 0,transparent 70%),radial-gradient(70% 45% at 0% 50%,#ffe2a0 0,transparent 75%),radial-gradient(80% 50% at 100% 80%,#bfd0ff 0,transparent 75%),#f5ecdf}</style>
+<body><canvas class=abs id=k width=2160 height=2700 style="width:1080px;height:1350px;mix-blend-mode:multiply"></canvas>
+<div class="abs h" style="left:56px;top:50px;font-size:134px">Finish this<br>sentence.</div>
+<div class=abs id=card style="left:96px;top:446px;width:888px;height:330px;background:#fffdf8;border-radius:34px;transform:rotate(-3deg);box-shadow:-7px -5px 0 0 #3971ff,9px 7px 0 0 #e8336f,0 40px 60px -10px #1d1b2c55"><div class=h style="padding:50px 0 0 54px;font-size:106px">Consciousness is</div><div style="position:absolute;left:58px;bottom:58px;width:9px;height:90px;background:var(--blue)"></div><div style="position:absolute;left:58px;right:58px;bottom:46px;height:6px;background:#1d1b2c;border-radius:3px"></div></div>
+<div class=abs style="left:56px;right:56px;bottom:48px;display:flex;justify-content:space-between;align-items:center"><span class=cta>Add your theory</span><img class=logo src="../../public/logo_blue.png"></div>
+<div class=grain></div>
+<script>
+const g=k.getContext('2d');g.scale(2,2);const H=1080,cx=600,cy=880,p=new Path2D(headD(cx,cy,H));g.lineJoin='round';
+g.fillStyle='#ffe3a1';g.fill(p);const probe=document.createElement('canvas').getContext('2d');
+g.save();g.clip(p);waves(g,(x,y)=>probe.isPointInPath(p,x,y),[180,300,1080,1350],17,[cx-40,cy+20],[cx+150,cy+90],86);
+g.restore();g.strokeStyle=C.indigo;g.lineWidth=8;g.stroke(p);
+const f=g.createLinearGradient(0,1130,0,1262);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,'#000');g.globalCompositeOperation='destination-out';g.fillStyle=f;g.fillRect(0,1130,1080,230);
+document.body.dataset.ready=1</script>

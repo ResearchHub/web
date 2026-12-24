@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><style>@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=block");.study{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.025em}.btn{background:var(--blue);color:#fff;border-radius:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap}.W{color:#fffaf2}.G{color:#ffc83d}</style><script src=lib.js></script><script src=band.js></script><body data-dark=1><style>body{background:#2a2838}</style><canvas class=abs id=c width=1080 height=1088 style="left:0;top:0"></canvas>
+<div class="abs h W" style="left:60px;top:46px;width:960px;font-size:76px">A and B are the same grey.</div>
+<div class="abs study G" style="left:60px;top:982px;width:960px;font-size:52px">Your eyes say no. Who's right?</div>
+<script>const g=c.getContext('2d'),im=g.createImageData(1080,1088),N=7,S=100,X0=190,Y0=240,sx=700,sy=610;
+const sm=t=>t<0?0:t>1?1:t*t*(3-2*t);
+for(let y=0;y<1088;y++)for(let x=0;x<1080;x++){const k=(y*1080+x)*4;const i=Math.floor((x-X0)/S),j=Math.floor((y-Y0)/S);let v;
+if(i<0||j<0||i>=N||j>=N){v=[42,40,56]}else{const L=(i+j)%2?120:200;const d=Math.hypot((x-sx)/1.15,y-sy);const f=1-.4*(1-sm((d-200)/150));const q=L*f;v=[q,q,q]}
+im.data[k]=v[0];im.data[k+1]=v[1];im.data[k+2]=v[2];im.data[k+3]=255}
+g.putImageData(im,0,0);
+// cylinder casting the shadow
+const cx=880,cy=470;const cg=g.createLinearGradient(cx-70,0,cx+70,0);cg.addColorStop(0,'#1f8a4c');cg.addColorStop(.6,'#43c878');cg.addColorStop(1,'#1a6e3c');g.fillStyle=cg;g.fillRect(cx-70,cy-300,140,300);g.beginPath();g.ellipse(cx,cy,70,26,0,0,7);g.fill();g.fillStyle='#5fe094';g.beginPath();g.ellipse(cx,cy-300,70,26,0,0,7);g.fill();
+g.font='800 64px "Bricolage Grotesque"';g.textAlign='center';g.textBaseline='middle';
+const ax=X0+1*S+S/2,ay=Y0+2*S+S/2,bx=X0+4*S+S/2,by=Y0+2*S+S/2;g.fillStyle='#fff';g.fillText('A',ax,ay);g.fillText('B',bx,by);
+console.log(JSON.stringify([...g.getImageData(ax-40,ay-40,1,1).data],[...g.getImageData(bx-40,by-40,1,1).data]));ready()</script>

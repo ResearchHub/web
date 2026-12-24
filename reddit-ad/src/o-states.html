@@ -1,0 +1,26 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=ad.css><link rel=stylesheet href=captcha.css><script src=lib.js></script><script src=captcha.js></script>
+<style>.t{height:268px}.lb{position:absolute;left:12px;bottom:12px;background:#fff;color:var(--ink);font-weight:600;font-size:31px;padding:6px 14px 7px;border-radius:8px;letter-spacing:-.01em}</style>
+<body>
+<div class=card style="left:60px;top:50px;width:960px">
+<div class=hd style="padding-bottom:34px"><div class=s>Select all squares with</div><div class=h>consciousness</div></div>
+<div class=g id=g></div>
+<div style="border-top:3px solid #ebe8f0;margin:22px -20px 0;padding:22px 24px 2px;display:flex;justify-content:space-between;align-items:center;gap:30px">
+<div class=study style="font-size:38px;line-height:1.08">ResearchHub is launching a<br>large consciousness study.</div><div class=btn style="padding:24px 30px;font-size:42px">Add experiment</div></div></div>
+<div class=grain style="opacity:.25"></div>
+<script>
+
+const head=(f,cx=196,cy=128,H=200)=>`<path d="${headD(cx,cy,H)}" fill="${f}"/>`;
+const eyeO=(c,cx=196,cy=128,H=200)=>`<circle cx=${cx-.19*H} cy=${cy-.16*H} r=${H*.028} fill="${c}"/>`;
+const eyeC=(c,cx=196,cy=128,H=200)=>`<path d="M${cx-.23*H} ${cy-.165*H}Q${cx-.19*H} ${cy-.125*H} ${cx-.15*H} ${cy-.165*H}" stroke="${c}" stroke-width=${H*.024} fill=none stroke-linecap=round />`;
+const zz=(c,x,y,s=1)=>`<g fill=none stroke="${c}" stroke-width=${10*s} stroke-linecap=round stroke-linejoin=round><path d="M${x} ${y}H${x+34*s}L${x} ${y+38*s}H${x+34*s}"/><path d="M${x+44*s} ${y+44*s}H${x+64*s}L${x+44*s} ${y+66*s}H${x+64*s}"/></g>`;
+const S=[
+['#3971ff','Awake',head(P)+eyeO(I)+`<g stroke="${Y}" stroke-width=9 stroke-linecap=round>${[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return `<path d="M${62+Math.cos(a)*40} ${62+Math.sin(a)*40}L${62+Math.cos(a)*52} ${62+Math.sin(a)*52}"/>`}).join('')}</g><circle cx=62 cy=62 r=28 fill="${Y}"/>`],
+['#2b2275','Dreaming',head(P)+eyeC(I)+`<g fill="${P}"><circle cx=48 cy=64 r=24 /><circle cx=80 cy=50 r=30 /><circle cx=106 cy=70 r=22 /><rect x=40 y=64 width=74 height=26 rx=13 /><circle cx=112 cy=104 r=8 /><circle cx=124 cy=120 r=5 /></g><path d="M78 52L82 63L93 64L85 71L88 82L78 76L68 82L71 71L63 64L74 63Z" fill="${Y}"/>`],
+['#1d1b2c','Deep sleep',head('#c9c4d8')+eyeC(I)+zz(Y,34,28,1.25)],
+['#12985a','Anesthesia',head(P)+eyeC(I)+`<rect x=38 y=22 width=50 height=66 rx=12 fill="${P}"/><path d="M50 42H76M50 56H76" stroke="#12985a" stroke-width=6 stroke-linecap=round /><path d="M63 88V112Q63 136 96 138H124" stroke="${P}" stroke-width=7 fill=none stroke-linecap=round />`],
+['#c9c4d8','Coma',head('#6f6a86')+eyeC(I)+`<rect x=16 y=22 width=120 height=78 rx=12 fill="${I}"/><path d="M26 66H58L66 50L74 80L82 66H126" stroke="#3ee08a" stroke-width=6 fill=none stroke-linecap=round stroke-linejoin=round />`],
+['#ffc83d','Newborn',head(I,206,150,150)+eyeC(Y,206,150,150)+`<path d="M210 64Q196 44 214 38Q232 36 228 54" stroke="${I}" stroke-width=9 fill=none stroke-linecap=round />`],
+['#e8336f','Meditating',`<g fill=none stroke="${P}" stroke-width=6 opacity=.45>${[70,98,126].map(r=>`<circle cx=214 cy=100 r=${r} />`).join('')}</g>`+head(P)+eyeC(I)],
+['#ff7a45','Hypnosis',head(P)+`<circle cx=158 cy=96 r=10 fill="${I}"/><path d="${(()=>{let d='';for(let t=0;t<=6*Math.PI;t+=.2){const r=2+t*2.4;d+=(t?'L':'M')+(62+r*Math.cos(t)).toFixed(1)+' '+(64+r*Math.sin(t)).toFixed(1)}return d})()}" stroke="${I}" stroke-width=6 fill=none stroke-linecap=round />`],
+['#f4ede0','On autopilot',head(I)+eyeO(P)+`<g fill=none stroke="${I}" stroke-width=10><circle cx=66 cy=70 r=44 /><circle cx=66 cy=70 r=12 /><path d="M24 62Q66 52 108 62M66 82V112"/></g>`]];
+g.innerHTML=S.map(([c,l,s])=>`<div class=t style="background:${c}"><svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMax meet">${s}</svg><span class=lb>${l}</span></div>`).join('');document.body.dataset.ready=1</script>
