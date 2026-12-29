@@ -8,6 +8,7 @@ import { GRANT_APPLICATION_VISIBILITY_OPTIONS } from '@/components/Notebook/Publ
 import type { SelectOption } from '@/components/Notebook/PublishingForm/schema';
 import { cn } from '@/utils/styles';
 import { FIRST_DRAFT_AMOUNTS, FIRST_DRAFT_GOALS, FIRST_DRAFT_QUESTION_COPY } from '../copy';
+import { readAmount, showAmount, wholeDollars } from '../document/masthead/amountInput';
 import { formatAmount } from '../document/masthead/mastheadWidgets';
 import { APPLICATION_ICONS } from '../document/VisibilityChoices';
 import { EDITING_FIELD_CLASS, EDITING_INPUT_CLASS } from '../document/masthead/MastheadLine';
@@ -19,8 +20,6 @@ import {
   type FirstDraftQuestions,
 } from './useFirstDraftQuestions';
 
-/** Whole dollars, with room for any amount a fund would name. */
-const MAX_AMOUNT_DIGITS = 12;
 /** The schema's limit on an organization's name. */
 const MAX_ORGANIZATION_LENGTH = 200;
 
@@ -324,7 +323,8 @@ function AmountField({
   questions,
 }: AnswerProps & { readonly question: 'amount' | 'goal' }) {
   const { typed, type, answer } = questions;
-  const digits = typed?.text ?? '';
+  const amount = typed?.text ?? '';
+  const digits = wholeDollars(amount);
   return (
     <TypedField onSave={() => answer({ [question]: digits })} canSave={digits !== ''} onBack={type}>
       <span className="font-medium text-gray-900">$</span>
@@ -334,15 +334,9 @@ function AmountField({
         inputMode="numeric"
         aria-label="Amount in US dollars"
         placeholder="0"
-        value={digits && Number(digits).toLocaleString('en-US')}
+        value={showAmount(amount)}
         onChange={(event) =>
-          type({
-            question,
-            text: event.target.value
-              .replaceAll(/\D/g, '')
-              .replace(/^0+/, '')
-              .slice(0, MAX_AMOUNT_DIGITS),
-          })
+          type({ question, text: readAmount(event.target.value, showAmount(amount)) })
         }
         className={cn(EDITING_INPUT_CLASS, 'font-medium')}
       />

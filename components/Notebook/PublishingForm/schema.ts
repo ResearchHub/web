@@ -13,9 +13,19 @@ const addIssue = (ctx: z.RefinementCtx, path: string, message: string) => {
 const parseBudget = (budget?: string): number =>
   Number.parseFloat(budget?.replaceAll(/[^0-9.]/g, '') || '0');
 
+/** The API stores a funding goal with nine digits before the decimal point. */
+const FUNDING_GOAL_LIMIT = 1_000_000_000;
+
+export const isFundingGoalTooLarge = (budget?: string): boolean =>
+  parseBudget(budget) >= FUNDING_GOAL_LIMIT;
+
 const validatePreregistration = (data: any, ctx: z.RefinementCtx) => {
-  if (!isAwardMechanism(data.selectedGrant?.fundingMechanism) && parseBudget(data.budget) <= 0) {
-    addIssue(ctx, 'budget', 'Funding goal must be greater than 0');
+  if (!isAwardMechanism(data.selectedGrant?.fundingMechanism)) {
+    if (parseBudget(data.budget) <= 0) {
+      addIssue(ctx, 'budget', 'Funding goal must be greater than 0');
+    } else if (isFundingGoalTooLarge(data.budget)) {
+      addIssue(ctx, 'budget', 'Funding goal must be less than $1 billion');
+    }
   }
   if (!data.coverImage?.file && !data.coverImage?.url) {
     addIssue(ctx, 'coverImage', 'Cover image is required for proposal');
