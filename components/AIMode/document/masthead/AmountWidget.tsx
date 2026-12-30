@@ -4,15 +4,10 @@ import { useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import type { PublishingFormData } from '@/components/Notebook/PublishingForm/schema';
 import { cn } from '@/utils/styles';
+import { readAmount, showAmount, wholeDollars } from './amountInput';
 import { AddDetail, DetailValue, EDITING_FIELD_CLASS, EDITING_INPUT_CLASS } from './MastheadLine';
 import { formatAmount, type MastheadWidgetConfig } from './mastheadWidgets';
 import { useLeaveToCommit } from './useLeaveToCommit';
-
-/** Whole dollars, with room for any amount a fund would name. */
-const MAX_DIGITS = 12;
-
-const withSeparators = (digits: string): string =>
-  digits ? new Intl.NumberFormat('en-US').format(Number.parseInt(digits, 10)) : '';
 
 interface AmountWidgetProps {
   readonly config: MastheadWidgetConfig;
@@ -55,7 +50,7 @@ export function AmountWidget({
 
 /**
  * The amount as a small field: digits, shown with thousands separators.
- * Enter or leaving it keeps the amount, Escape does not.
+ * Enter or leaving it keeps the amount in whole dollars, Escape does not.
  */
 export function AmountEditor({
   config,
@@ -68,10 +63,11 @@ export function AmountEditor({
 }) {
   const { setValue } = useFormContext<PublishingFormData>();
   const startDigits = Number(initial) > 0 ? String(Math.trunc(Number(initial))) : '';
-  const [digits, setDigits] = useState(startDigits);
+  const [amount, setAmount] = useState(startDigits);
   const ref = useRef<HTMLSpanElement>(null);
 
   const commit = () => {
+    const digits = wholeDollars(amount);
     if (digits !== startDigits) {
       setValue('budget', digits, { shouldDirty: true, shouldValidate: true });
     }
@@ -88,11 +84,8 @@ export function AmountEditor({
         inputMode="numeric"
         aria-label={`${config.label} in US dollars`}
         placeholder="0"
-        value={withSeparators(digits)}
-        onChange={(event) => {
-          const next = event.target.value.replaceAll(/\D/g, '').replace(/^0+/, '');
-          setDigits(next.slice(0, MAX_DIGITS));
-        }}
+        value={showAmount(amount)}
+        onChange={(event) => setAmount(readAmount(event.target.value, showAmount(amount)))}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
             event.preventDefault();

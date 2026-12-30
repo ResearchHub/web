@@ -49,7 +49,7 @@ interface PublishDetailsProps {
 export function PublishDetails({ readiness, title, onRename }: PublishDetailsProps) {
   const { articleType, note } = usePublishingController();
   const values = useWatch<PublishingFormData>() as PublishingFormData;
-  const { missing, titleMissing, titleTooShort, missingNames } = readiness;
+  const { missing, titleMissing, titleTooShort, goalTooLarge, missingNames } = readiness;
   // One editor at a time.
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -78,6 +78,7 @@ export function PublishDetails({ readiness, title, onRename }: PublishDetailsPro
       values={values}
       noteId={note?.id ?? null}
       attention={missing.includes(config.field)}
+      tooLarge={config.field === 'budget' && goalTooLarge}
       optional={optional}
       {...rowState(config.id)}
     />
@@ -294,6 +295,7 @@ function DetailRow({
   values,
   noteId,
   attention,
+  tooLarge,
   optional,
   editing,
   onEditingChange,
@@ -303,6 +305,8 @@ function DetailRow({
   /** The note the RFP a proposal answers is saved to; null until it has loaded. */
   readonly noteId: number | null;
   readonly attention: boolean;
+  /** It is an amount over what the work can be published with. */
+  readonly tooLarge: boolean;
   readonly optional: boolean;
 }) {
   const { canOverrideLockedDetails } = usePublishingController();
@@ -338,6 +342,11 @@ function DetailRow({
       return (
         <Row
           {...shared}
+          hint={
+            !editing && tooLarge ? (
+              <span className="text-amber-700">Must be less than $1 billion</span>
+            ) : undefined
+          }
           inlineEditor={
             editing ? (
               <span className="flex min-w-0 flex-1 justify-end">
