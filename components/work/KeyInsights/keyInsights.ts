@@ -34,8 +34,17 @@ export interface KeyInsightsView {
 
 const RUNNING = ['pending', 'processing'];
 
+// The insights run starts about two minutes after the AI review ends. Past this
+// limit it is not coming, so an old proposal without insights shows no card.
+const FIRST_INSIGHTS_WAIT_MS = 15 * 60 * 1000;
+
+/** The first key insights are on their way: the AI review or the insights run is going. */
 export function isFirstRun(review: ProposalReview | null | undefined): boolean {
-  return !!review && !review.keyInsight && RUNNING.includes(review.status);
+  if (!review || review.keyInsight) return false;
+  if (RUNNING.includes(review.status)) return true;
+  if (review.status !== 'completed' || !review.updatedDate) return false;
+  if (review.keyInsightStatus !== null && !RUNNING.includes(review.keyInsightStatus)) return false;
+  return Date.now() - new Date(review.updatedDate).getTime() < FIRST_INSIGHTS_WAIT_MS;
 }
 
 /**
