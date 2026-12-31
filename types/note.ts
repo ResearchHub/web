@@ -235,6 +235,55 @@ export interface NoteVersionEvent {
 
 export const NOTE_VERSION_CREATED = 'note_version_created';
 
+/**
+ * One entry of a note's version history: a version anyone wrote, with a run
+ * of one person's editor autosaves folded into its last version.
+ */
+export interface NoteHistoryEntry {
+  /** The version this entry restores: the last of the run. */
+  versionId: number;
+  createdDate: string;
+  /** When the run began; the same as `createdDate` for a single version. */
+  firstCreatedDate: string;
+  /** Plain string on the wire — {@link NoteVersionSource} lists the known values. */
+  createdVia: string | null;
+  createdBy: { id: number; firstName: string; lastName: string } | null;
+  /** Saves folded into this entry. */
+  versionCount: number;
+  /** The earlier version this entry began by restoring, if it did. */
+  restoredFrom: { versionId: number; createdDate: string | null } | null;
+}
+
+export interface NoteHistory {
+  /** The note's current version: the one shown in the editor once it is saved. */
+  latestVersionId: number | null;
+  /** Newest first. */
+  entries: NoteHistoryEntry[];
+}
+
+export const transformNoteHistoryEntry = createTransformer<any, NoteHistoryEntry>((raw) => ({
+  versionId: raw.id,
+  createdDate: raw.created_date,
+  firstCreatedDate: raw.first_created_date ?? raw.created_date,
+  createdVia: raw.created_via ?? null,
+  createdBy: raw.created_by
+    ? {
+        id: raw.created_by.id,
+        firstName: raw.created_by.first_name ?? '',
+        lastName: raw.created_by.last_name ?? '',
+      }
+    : null,
+  versionCount: raw.version_count ?? 1,
+  restoredFrom: raw.restored_from
+    ? { versionId: raw.restored_from.id, createdDate: raw.restored_from.created_date ?? null }
+    : null,
+}));
+
+export const transformNoteHistory = (raw: any): NoteHistory => ({
+  latestVersionId: raw?.latest_version ?? null,
+  entries: (raw?.results ?? []).map(transformNoteHistoryEntry),
+});
+
 const readId = (value: unknown): number | null => {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string' && value !== '' && Number.isFinite(Number(value))) {
