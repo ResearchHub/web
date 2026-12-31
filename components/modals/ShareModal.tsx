@@ -16,6 +16,8 @@ export type ShareAction =
   | 'USER_OPENED_PROPOSAL'
   | 'USER_PEER_REVIEWED'
   | 'USER_FUNDED_PROPOSAL'
+  | 'USER_ASKED_QUESTION'
+  | 'USER_PLEDGED_QUESTION'
   | 'USER_SHARED_DOCUMENT';
 
 interface ShareConfig {
@@ -65,11 +67,23 @@ export const SHARE_CONFIGS: Record<ShareAction, ShareConfig> = {
     ),
     socialText: (docTitle) => `I just funded: ${docTitle} on ResearchHub!`,
   },
+  USER_ASKED_QUESTION: {
+    IconComponent: PartyPopper,
+    title: () => <>Your question is open. Share it</>,
+    description: () => <>At 10 backers, a reviewer checks it.</>,
+    socialText: (docTitle) => docTitle,
+  },
+  USER_PLEDGED_QUESTION: {
+    IconComponent: PartyPopper,
+    title: () => <>You’re in. Bring one more?</>,
+    description: () => <>More backers means more money for the study.</>,
+    socialText: (docTitle) => docTitle,
+  },
   USER_SHARED_DOCUMENT: {
     IconComponent: Share,
     title: (docTitle, url) => {
       const getShareType = (url: string): string => {
-        if (url.includes('/question/')) return 'Question';
+        if (url.includes('/question/') || url.includes('/pools/questions/')) return 'Question';
         if (url.includes('/report/')) return 'Registered Report';
         if (url.includes('/post/')) return 'Preprint';
         if (url.includes('/paper/')) return 'Paper';
@@ -102,6 +116,8 @@ interface ShareModalProps {
   shouldShowConfetti?: boolean;
   /** Post id of a proposal or RFP; swaps the description for an AI-written post preview. */
   aiPostId?: number;
+  /** A post that came with the page, shown in the same preview with nothing to wait for. */
+  postText?: string;
   /** The image the shared link's card shows on social sites. */
   previewImageUrl?: string;
 }
@@ -114,16 +130,18 @@ export default function ShareModal({
   action,
   shouldShowConfetti = true,
   aiPostId,
+  postText,
   previewImageUrl,
 }: ShareModalProps) {
   const config = SHARE_CONFIGS[action];
-  const hasAiPost = aiPostId != null;
+  const hasAiPost = aiPostId != null || postText != null;
   const fallbackText = config.socialText(docTitle).trim();
   const generated = useGeneratedSharePost(isOpen ? aiPostId : null);
   const [draft, setDraft] = useState<string | null>(null);
   // While the draft is being written the preview shows a placeholder, but the
   // buttons still share the title so a quick click is never a dead end.
-  const previewText = draft ?? generated.text ?? (generated.failed ? fallbackText : null);
+  const previewText =
+    draft ?? postText ?? generated.text ?? (generated.failed ? fallbackText : null);
   const [displayData, setDisplayData] = useState<{
     title: React.ReactNode;
     description: React.ReactNode;

@@ -94,6 +94,10 @@ interface ContributeModalCommonProps {
    * unbounded, which is how single-proposal funding behaves.
    */
   maxAmountUsd?: number;
+  /** The amount it opens on, when the funder picked one before opening it. No others are offered. */
+  initialAmountUsd?: number;
+  /** fundingPool mode: replaces the line on what adding to an RFP's pool does. */
+  poolNote?: string;
   /**
    * `modal`, the default: the amount, then the payment, in a centred modal.
    * `panel`: the amount with the payment methods, fees and confirm button right
@@ -181,6 +185,8 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     progressOverride,
     successMessage,
     maxAmountUsd,
+    initialAmountUsd,
+    poolNote,
     variant = 'modal',
     topContent: topContentProp,
     successText,
@@ -234,10 +240,11 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
     successMessage ?? "Thanks. We'll add your gift once the wire reaches our fund.";
   // Opens on the usual amount, or on what's left when a cap is lower, so the
   // first amount shown can be paid.
+  const usualAmountUsd = initialAmountUsd ?? DEFAULT_AMOUNT_USD;
   const startAmountUsd =
-    maxAmountUsd != null && maxAmountUsd < DEFAULT_AMOUNT_USD
+    maxAmountUsd != null && maxAmountUsd < usualAmountUsd
       ? Math.floor(maxAmountUsd)
-      : DEFAULT_AMOUNT_USD;
+      : usualAmountUsd;
   const startQuickAmount = startAmountUsd === DEFAULT_AMOUNT_USD ? DEFAULT_AMOUNT_USD : null;
   const [amountUsd, setAmountUsd] = useState(startAmountUsd);
   const [isContributing, setIsContributing] = useState(false);
@@ -896,12 +903,14 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
         label={isPanel ? 'Amount' : 'Amount in USD'}
         className="text-lg"
       />
-      <QuickAmountSelector
-        selectedAmount={selectedQuickAmount}
-        onAmountSelect={handleQuickAmountSelect}
-        remainingGoalUsd={quickAmountCeilingUsd}
-        showRemaining={hasGoal}
-      />
+      {initialAmountUsd == null && (
+        <QuickAmountSelector
+          selectedAmount={selectedQuickAmount}
+          onAmountSelect={handleQuickAmountSelect}
+          remainingGoalUsd={quickAmountCeilingUsd}
+          showRemaining={hasGoal}
+        />
+      )}
     </fieldset>
   );
 
@@ -1185,9 +1194,10 @@ function ContributeToFundraiseModalInner(props: Readonly<ContributeToFundraiseMo
                 <div className="flex gap-3 rounded-lg border border-primary-100 bg-primary-50 px-4 py-3 text-sm leading-snug text-primary-900">
                   <Coins className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
                   <p>
-                    {isAwardProp
-                      ? 'Adding to the prize pool grows the prize and lets the funder award more to the best results.'
-                      : 'Adding to the funding pool increases the funder’s funding budget and allows more funds to be allocated towards the best research proposals.'}
+                    {poolNote ??
+                      (isAwardProp
+                        ? 'Adding to the prize pool grows the prize and lets the funder award more to the best results.'
+                        : 'Adding to the funding pool increases the funder’s funding budget and allows more funds to be allocated towards the best research proposals.')}
                   </p>
                 </div>
               )}
